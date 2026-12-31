@@ -1,10 +1,15 @@
 /** Det totalentreprenøren blir enig i om vederlaget, lest av enigheten kjernen gir før aksepten sendes. */
 
+import { innsigelseneIGodtakelsen, oppgjoerstekst } from '#kjerne/innganger/blankett.ts';
 import type { Krav } from '#kjerne/typer.ts';
 import type { Enighet, Utledning } from '#kjerne/utledning/typer.ts';
-import { vederlagetIEnigheten } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  enighetenErBetinget,
+  tilstandenIVederlaget,
+  vederlagetIEnigheten,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { kravposterUtenFastBeloep, type Brevet } from './lesing';
-import { STILLING } from './tekster';
+import { SKJEMA, STILLING } from './tekster';
 
 /**
  * Beløpet i enigheten, og postene i endringsordren som står når kravet mot dem er avslått (EO-U73
@@ -20,10 +25,37 @@ export function vederlagetIAksepten(
   if (enighet?.grunnlag.utfall.beloep === undefined) return [];
   const { beloep, avslaatt, heleKravetAvslaatt } = vederlagetIEnigheten(u, enighet);
   const uten = kravposterUtenFastBeloep(enighet.grunnlag.utfall, krav);
+  const svaret = u.svar[enighet.grunnlag.svar]!.svar;
+  const poster = tilstandenIVederlaget(u);
+  // #3631. Summen i enigheten teller tap som null, selv uten et oppgitt beløp.
+  const harTall = poster.some(
+    ({ svar, besvart }) => svar && !svar.venter && besvart?.beloepsresultat != null
+  );
+  const oppgjoer = poster.flatMap(({ besvart, svar }) => {
+    if (!besvart || !svar) return [];
+    const { post } = besvart;
+    const navn = post.betegnelse;
+    const rest = svar.ledd[0]!.oppgjoer?.staar_igjen;
+    const innsigelser = innsigelseneIGodtakelsen(svaret, svar, post).map(
+      ({ hjemmel, mener, kilder }) =>
+        STILLING.omfatterPost(navn, hjemmel, mener, kilder, svaret.dokument)
+    );
+    return [
+      ...innsigelser,
+      ...(svar.tapt ? [STILLING.tapt(navn)] : []),
+      ...(svar.venter ? [SKJEMA.venterPaaTilbud(navn)] : []),
+      ...('form' in svar.godtatt && svar.godtatt.form === 'avslaatt' && !heleKravetAvslaatt
+        ? [STILLING.oppgjoer(navn, oppgjoerstekst(svar.godtatt))]
+        : []),
+      ...(rest ? [STILLING.staarIgjen(navn, rest)] : []),
+    ];
+  });
   return [
+    ...(enighetenErBetinget(u, enighet) ? [STILLING.vilkaarForVederlaget] : []),
+    ...oppgjoer,
     ...(heleKravetAvslaatt
       ? [STILLING.avslaget(svarbrevet)]
-      : STILLING.beloepet(beloep, uten, svarbrevet)),
+      : STILLING.beloepet(harTall ? beloep : null, uten, svarbrevet)),
     ...(avslaatt ?? []).map((p) => STILLING.staarSomFoer(p)),
   ];
 }

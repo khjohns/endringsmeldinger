@@ -4,87 +4,66 @@
   #2697). Varslene
   står som leselinjer, og én rad er åpen om gangen (`system.md`, «Én leselinje til du åpner»):
   varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3) og datoen etter punkt
-  34.1.3 (U-1 i BF-48). «Hvordan varsler du?» sender brevet fra løsningen eller registrerer et
-  varsel sendt utenfor løsningen, med én dato for alle varslene (U-5). Kjernen tilbyr
+  34.1.3 (U-1 i BF-48). Kjernen tilbyr
   bestemmelsene, lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
+  import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { varsleneISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import { arbeidetI } from '#lib/kjernesak/vederlagskrav.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Knapp from './Knapp.svelte';
-  import Varselmaaten from './Varselmaaten.svelte';
-  import Korrespondansen from './Korrespondansen.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
+  import { fristvarslerTilSkjemaet } from './fristkrav';
+  import { varselsdatoene } from './varselsdatoene';
+  import { varsellinjeneIFristen } from './varsellinjene';
   import Spoersmaal from './Spoersmaal.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
   import Varselrader from './Varselrader.svelte';
-  import {
-    brevet,
-    brevene,
-    forholdetISaken,
-    sisteKunnskapsdatoen,
-    kunnskapsdatoTilbudt,
-  } from './lesing';
+  import { brevet, brevene, forholdetISaken } from './lesing';
   import type { Mangel } from './mangler';
-  import type { VedleggForNySak } from './nysak';
+  import { sendelinjen } from './tidslinjelinjene';
   import { sendeflyt } from './sendeflyt.svelte';
-  import { korrespondansenoekkel, tomKorrespondanse } from './korrespondansen';
   import {
     dagensDato,
+    FRISTKRAV,
     HODET,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
-    OPPGITT,
+    klarOverUtgiftene,
+    VARSELNAVN,
     VEDERLAGSVARSEL,
   } from './tekster';
   import { underlinjen } from './varselrader';
   import {
-    kanVarsle,
     manglerIVarslingen,
     tilbudteHjemler,
     VARSELHJEMLENE,
     varslingen,
-    vedleggIVarslingen,
     type Varselrad,
-    type Vederlagsvarselhjemmel,
     type Varslingsvalg,
   } from './vederlagsvarsel';
 
   let {
     kjernesak,
-    grense,
     u,
     valg = $bindable(),
     onbrevkontroll,
     onforkast,
-    onregistrert,
-    onkunnskapsdato,
   }: {
     kjernesak: Kjernesakkontekst;
-    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
-    grense: VedleggForNySak;
     u: Utledning;
     valg: Varslingsvalg;
-    onbrevkontroll: (
-      k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggIVarslingen> }
-    ) => void;
+    onbrevkontroll: (k: TilBrevkontrollen) => void;
     onforkast: () => void;
-    /** Varslene sendt utenfor løsningen er registrert. */
-    onregistrert: () => void;
-    /** TE endrer datoen etter § 34.1.3 i et eget brev (U-10 i BF-48). */
-    onkunnskapsdato?: (varselet: string) => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
   const iDag = dagensDato();
 
-  const { kanSende, kanRegistrere } = $derived(kanVarsle(kjernesak.handlinger));
-  const registreres = $derived(valg.utenfor !== null);
-  const tilbudt = $derived(tilbudteHjemler(kjernesak.handlinger, registreres));
+  const tilbudt = $derived(tilbudteHjemler(kjernesak.handlinger));
   const alleBrev = $derived(brevene(u));
   const paaberopelsen = $derived(
     alleBrev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument) ?? null
@@ -92,35 +71,26 @@
   const forholdet = $derived(forholdetISaken(u));
   // U-3, D-2: varslene som alt er gitt i saken, med brevet.
   const gitte = $derived(varsleneISporet(u, 'vederlag'));
-  // U-10 og D-7 i BF-48: etter at datoen er oppgitt, står den fast i et varsel fra løsningen, med
-  // veien til det egne brevet (`kunnskapsdatoIVarselet` i kjernen). Et varsel som registreres, kan
-  // ha datoen brevet oppga (U-11, D-1).
-  const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
-  const datoenStaarFast = $derived(!!sisteKunnskapsdato && !registreres);
-  const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
-
+  const fristvarsel = $derived(valg.rader.find((r) => r.hjemmel === '33.4'));
+  const bareFrist = $derived(!!fristvarsel && valg.rader.length === 1);
+  const tidligere = $derived(fristvarsel ? varsellinjeneIFristen(u, alleBrev) : []);
+  const spoerOmAarsak = $derived(fristvarsel && fristvarslerTilSkjemaet(u).harVarslet);
   // Den åpne raden: `null` er ingen. En ny rad åpnes.
   let aapen = $state<string | null>(null);
 
-  const navnet = (r: Varselrad) => KRAVSKJEMA.varselnavn[r.hjemmel]!;
-  const sendes = $derived(registreres ? valg.utenfor!.dato || null : iDag);
+  const navnet = (r: Varselrad) => VARSELNAVN[r.hjemmel];
   const mangler: Mangel[] = $derived(
-    manglerIVarslingen(valg, uid, navnet, sendes, tilbudt, kjernesak.kunnskapsdatoEtterBrevet)
+    manglerIVarslingen(valg, uid, navnet, iDag, tilbudt, kjernesak.kunnskapsdatoEtterBrevet)
   );
   const kommando = $derived(varslingen(valg));
-  const vedlegg = $derived(vedleggIVarslingen(valg));
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
   let oppsummering = $state<HTMLElement | null>(null);
 
-  let radene = $state<Varselrader<Vederlagsvarselhjemmel> | null>(null);
+  let radene = $state<Varselrader<Kravvarselhjemmel> | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
     if (aapen !== m.post) await radene?.gaaTil(m, e);
-  }
-  function velgMaate(x: 'send' | 'registrer') {
-    valg.utenfor = x === 'registrer' ? (valg.utenfor ?? tomKorrespondanse()) : null;
-    if (datoenStaarFast) for (const r of valg.rader) r.klarOver = '';
   }
 
   const punkter = $derived(
@@ -129,7 +99,7 @@
       tittel: `${i + 1}. ${navnet(r)}`,
       // Det som står under navnet, er en setning, så den står under tittelen som i svarene.
       status: [],
-      linjer: [{ tekst: underlinjen(r, registreres) ?? '', lag: null }],
+      linjer: [{ tekst: underlinjen(r) ?? '' }],
     }))
   );
   // En rad i panelet åpner raden og flytter fokus dit, som «Endre» (#2944).
@@ -144,76 +114,45 @@
         ? [
             {
               naar: r.klarOver,
-              hva: OPPGITT.klar_over_utgiftene,
+              hva: klarOverUtgiftene(r.utgifter ?? 'produktivitet'),
               kilde: VEDERLAGSVARSEL.oppgisIVarselet,
             },
           ]
         : []
     ),
-    ...(registreres
-      ? valg.utenfor!.dato
-        ? [{ naar: valg.utenfor!.dato, hva: OPPGITT.sendt, kilde: VEDERLAGSVARSEL.oppgisIVarselet }]
-        : []
-      : [{ naar: iDag, hva: VEDERLAGSVARSEL.sendes, kilde: KRAVSKJEMA.naarDuSender }]),
+    sendelinjen(VEDERLAGSVARSEL.sendes),
   ]);
 
   function seBrevet() {
     return flyt.send({
       mangler: mangler.length ? () => oppsummering : null,
       kommando,
-      vedlegg,
-      registrert: registreres ? onregistrert : null,
       kanIkkeLages: KRAVSKJEMA.kanIkkeLages,
       tilBrevkontrollen: (brevet) =>
-        onbrevkontroll({ kommando, vedlegg, ...brevet, virkninger: [VEDERLAGSVARSEL.virkning] }),
+        onbrevkontroll({
+          kommando,
+          ...brevet,
+          virkninger: [
+            ...(bareFrist ? [] : [VEDERLAGSVARSEL.virkning]),
+            ...(fristvarsel
+              ? [FRISTKRAV.virkningVarsel(varselsdatoene(u, '33.4').klarOver?.dato, iDag)]
+              : []),
+          ],
+        }),
     });
   }
 </script>
 
-{#snippet fastDato()}
-  <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
-  {#if kunnskapsdatoVarselet && onkunnskapsdato}
-    <div>
-      <Knapp variant="lenke" onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
-        >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
-      >
-    </div>
-  {/if}
-{/snippet}
-
-{#snippet maaten()}
-  {#if kanSende && kanRegistrere}
-    <Varselmaaten
-      sendtFoer={registreres}
-      normalsvar={VEDERLAGSVARSEL.gisIBrevet}
-      onbytt={() => velgMaate(registreres ? 'send' : 'registrer')}
-    />
-  {/if}
-  {#if valg.utenfor}
-    <div class="innrykk">
-      <Korrespondansen
-        id={(felt) => id(korrespondansenoekkel('utenfor', felt))}
-        bind:valg={valg.utenfor}
-        feil={(felt) => feil(korrespondansenoekkel('utenfor', felt))}
-        {grense}
-        kapittelB
-      />
-    </div>
-  {/if}
-{/snippet}
-
 <Brevskjema
   id={id('tittel')}
-  tittel={registreres ? VEDERLAGSVARSEL.tittelRegistrert : VEDERLAGSVARSEL.tittel}
+  tittel={VEDERLAGSVARSEL.tittel}
   {kjernesak}
   {u}
   avsender="TE"
-  sendes={!registreres}
-  spor={['vederlag']}
+  spor={bareFrist ? ['frist'] : fristvarsel ? ['vederlag', 'frist'] : ['vederlag']}
   oppfolging={paaberopelsen
     ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
     : null}
-  part={kjernesak.part}
   {flyt}
   {mangler}
   manglerTittel={KRAVSKJEMA.mangler}
@@ -222,16 +161,11 @@
   forkastTekst={VEDERLAGSVARSEL.forkastTekst}
   {onforkast}
   knapp={{
-    tekst: registreres ? VEDERLAGSVARSEL.registrer : KRAVSKJEMA.seBrevet,
+    tekst: KRAVSKJEMA.seBrevet,
     onclick: seBrevet,
-    opptatt: registreres && kjernesak.sender,
   }}
 >
   {#snippet panel()}
-    <!-- U-5: ved registrering sier panelet at løsningen ikke lager brevtekst. -->
-    {#snippet handling()}
-      <p class="panelmerknad">{VEDERLAGSVARSEL.ingenBrevtekst}</p>
-    {/snippet}
     <Kravpunkter
       {punkter}
       tittel={VEDERLAGSVARSEL.panel}
@@ -239,16 +173,20 @@
       hjelp={punkter.length ? undefined : VEDERLAGSVARSEL.tomt}
       onpunkt={visRaden}
       aktiv={aapen ? id(`rad-${aapen}`) : null}
-      handling={registreres ? handling : undefined}
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Skjematidslinje {u} spor="vederlag" regler={kjernesak.regler} {utfylt} />
+    <Skjematidslinje
+      {u}
+      spor={bareFrist ? 'frist' : 'vederlag'}
+      regler={kjernesak.regler}
+      {utfylt}
+    />
   {/snippet}
 
   <Spoersmaal anker={id('varslene')} id={id('varslene-tittel')} tittel={VEDERLAGSVARSEL.varslene}>
     <p class="intro">
-      {registreres ? VEDERLAGSVARSEL.radhjelpRegistrert : VEDERLAGSVARSEL.radhjelp}
+      {VEDERLAGSVARSEL.radhjelp}
     </p>
     <Varselrader
       bind:this={radene}
@@ -256,42 +194,29 @@
       bind:valg
       bind:aapen
       {tilbudt}
+      {spoerOmAarsak}
       rekkefoelge={VARSELHJEMLENE}
-      {registreres}
-      {sendes}
-      {datoenStaarFast}
-      sisteKunnskapsdato={!!sisteKunnskapsdato}
-      {fastDato}
+      sendes={iDag}
       klarOverHjelp={KUNNSKAPSDATO.hjelp}
       {feil}
     />
-    {#if gitte.length}
+    {#if gitte.length || tidligere.length}
       <ul class="gitte">
         {#each gitte as g (g.id)}
           <li>
-            {VEDERLAGSVARSEL.gitt(
-              KRAVSKJEMA.varselnavn[g.hjemmel] ?? g.hjemmel,
-              brevet(u, g.dokument),
-              arbeidetI(u, g.id)
-            )}
+            {VEDERLAGSVARSEL.gitt(VARSELNAVN[g.hjemmel], brevet(u, g.dokument), arbeidetI(u, g.id))}
           </li>
+        {/each}
+        {#each tidligere as v (v.noekkel)}
+          <li>{VEDERLAGSVARSEL.gitt(VARSELNAVN[v.hjemmel], v.brev, undefined)}</li>
         {/each}
       </ul>
     {/if}
   </Spoersmaal>
-
-  {#if kanSende && kanRegistrere}
-    <Spoersmaal>{@render maaten()}</Spoersmaal>
-  {:else}
-    <Spoersmaal id={id('maate-tittel')} tittel={VEDERLAGSVARSEL.hvordan}
-      >{@render maaten()}</Spoersmaal
-    >
-  {/if}
 </Brevskjema>
 
 <style>
   .intro,
-  .dempet,
   .gitte {
     font-size: 14px;
     color: var(--ink-2);
@@ -303,15 +228,5 @@
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .innrykk {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-  }
-  .panelmerknad {
-    margin-bottom: var(--spacing-3);
-    font-size: 14px;
-    color: var(--ink-2);
   }
 </style>

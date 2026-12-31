@@ -1,11 +1,11 @@
 {
   "id": "BF-08",
   "tittel": "Byggherren svarer på påberopelsen av forholdet, og totalentreprenøren tar stilling til svaret",
-  "brukerhistorie": "BH svarer på gjeldende versjon av TEs påberopelse av forholdet med kontraktens valg for forholdet, gjør eventuelt gjeldende at varselet etter punkt 32.2 kom for sent, og ser før sending om svaret er en endringsordre, om partene blir enige om forholdet og hva det gjør med svarene på vederlag og frist. Har BH svart utenfor løsningen, legger BH svaret til som korrespondanse med kategorien svar, eller viser til det i svaret på vederlag eller frist, eller svarer på forholdet i samme brev. BH kan sende et nytt svar. TE ser hva svaret betyr og hva TE kan gjøre, og godtar svaret. Avslår BH forholdet, også subsidiært, avsluttes saken. Gjør BH gjeldende at varselet kom for sent og er subsidiært enig i forholdet, avsluttes saken ikke.",
+  "brukerhistorie": "BH svarer på gjeldende versjon av TEs påberopelse av forholdet med kontraktens valg for forholdet, gjør eventuelt gjeldende at varselet etter punkt 32.2 kom for sent, og ser før sending om svaret er en endringsordre, om partene blir enige om forholdet og hva det gjør med svarene på vederlag og frist. Har BH svart utenfor løsningen, kan BH sende svaret som brev, nevne det under «Forbehold» eller svare på forholdet i samme brev som på vederlag eller frist. BH kan sende et nytt svar. TE ser hva svaret betyr og hva TE kan gjøre, og godtar svaret. Avslår BH forholdet, også subsidiært, avsluttes saken. Gjør BH gjeldende at varselet kom for sent og er subsidiært enig i forholdet, avsluttes saken ikke.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "En ny sak. TE påberoper irregulær endring (punkt 32.1), der punkt 32.2 gjelder, i brev 1 og krever vederlagsjustering i brev 2. BH har ikke svart. BH gjør gjeldende at varselet kom for sent og er subsidiært enig i at pålegget innebærer en endring (F-2), og TE godtar avslaget (F-9). F-1 og F-3 til F-5 prøves i komponenttesten for skjemaet, og F-7 og F-8 venter på henvisningen (#1306) og nytt svar."
+    "beskrivelse": "En ny sak. TE påberoper irregulær endring (punkt 32.1), der punkt 32.2 gjelder, i brev 1 og krever vederlagsjustering i brev 2. BH har ikke svart. BH gjør gjeldende at varselet kom for sent og er subsidiært enig i at pålegget innebærer en endring (F-2), og TE godtar avslaget (F-9). F-1 og F-3 til F-5 prøves i komponenttesten for skjemaet, og steg 5 viser F-7."
   },
   "bestilling": "BF-08.md",
   "prototype": {
@@ -19,7 +19,7 @@
         "start": "svar",
         "handlinger": [
           {
-            "staar": "Legg svaret til i saken som korrespondanse, og velg at det er et svar."
+            "staar": "Send svaret som brev."
           },
           {
             "staar": "Svaret er en endringsordre etter punkt 32.3 første ledd a."
@@ -108,22 +108,16 @@
         "start": "henvisning",
         "handlinger": [
           {
-            "staar": "Et svar på brev 1 blir ikke registrert som svar på brev 4."
+            "staar": "Det er ikke registrert svar på påberopelsen."
           },
           {
-            "velg": "Nei, ikke på brev 4"
+            "staar": "Gå til forholdet"
           },
           {
-            "staar": "Byggherren har ennå ikke svart på totalentreprenørens påberopelse"
+            "staar": "Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
           },
           {
             "staar": "Her kan du nevne et tidligere svar."
-          },
-          {
-            "velg": "Ja, på brev 4"
-          },
-          {
-            "staar": "vises det til byggherrens e-post"
           },
           {
             "trykk": "Ta med svaret på forholdet i samme brev"
@@ -300,12 +294,13 @@
           ]
         },
         {
-          "tekst": "BH ser at frafall er et valg bare der pålegget er byggherrens eget, og ikke sammen med at varselet kom for sent. Frafallet avklarer forholdet, totalentreprenøren kan ikke godta det, og endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
+          "tekst": "BH ser at frafall er et valg bare der pålegget er byggherrens eget. Med en innsigelse mot varselet gjelder frafallet bare hvis innsigelsen ikke fører frem. Uten innsigelse avklarer frafallet forholdet, og totalentreprenøren kan ikke godta det. BH ser også at endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
           "kilde": [
             "GR-U18",
             "GR-U9",
             "GR-U23",
-            "GR-U28"
+            "GR-U28",
+            "VS-U167"
           ]
         },
         {
@@ -322,24 +317,23 @@
           ]
         },
         {
-          "tekst": "BH finner «Registrer tidligere svar» ved tittelen i svaret på forholdet. Lenken åpner skjemaet for korrespondansen, der et svar gitt før legges til med kategorien svar og gjelder fra datoen BH oppgir at det ble sendt. Svaret på vederlag eller frist viser veien dit med «Gå til forholdet». Byggherrens egen endringsordre sendt utenfor løsningen er ikke med (U-9, U-14, avgrensningen).",
+          "tekst": "BH kan gå til forholdet fra svaret på vederlag eller frist med «Gå til forholdet». Har BH svart utenfor løsningen, sender BH svaret som brev. Dokumentet alene endrer ikke utfallet (U-9, U-14). Den tidligere bekreftelsen (U-8) er opphevet. En endringsordre sendt utenfor løsningen er utenfor dette forløpet.",
           "kilde": [
-            "OV-U101",
-            "OV-U98",
-            "OV-U46",
+            "OV-U150",
             "GR-U35",
+            "OV-U101",
             "OV-U6",
             "GR-U43",
             "GR-U47"
           ]
         },
         {
-          "tekst": "BH viser ikke til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist. BH kan nevne det i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (D-10).",
+          "tekst": "De tidligere valgene for henvisning (D-15 og U-9) er opphevet. BH viser ikke til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist. BH kan nevne det i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (D-10).",
           "kilde": [
             "GR-U34",
             "GR-U36",
-            "GR-U43",
             "GR-U44",
+            "GR-U43",
             "GR-U47"
           ]
         }
@@ -553,6 +547,16 @@
       "dato": "2026-12-26",
       "forhold": "VS-U146 punkt 20, #3524",
       "hva": "Et trekk eller et godtatt avslag avslutter saken. TE tar forholdet opp igjen i en ny sak."
+    },
+    {
+      "dato": "2026-12-27",
+      "forhold": "VS-U167, #3561",
+      "hva": "Forståelsen sa at frafall ikke kan velges sammen med at varselet kom for sent. Det kan det, og frafallet gjelder da bare hvis innsigelsen ikke fører frem."
+    },
+    {
+      "dato": "2026-12-30",
+      "forhold": "GR-U47, OV-U150 punkt 3, #3153",
+      "hva": "Steg 5 viser forbeholdet og et nytt svar i samme brev. Et tidligere svar sendes som brev."
     }
   ]
 }

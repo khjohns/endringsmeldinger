@@ -8,5 +8,15 @@
     "dato": "2026-12-26",
     "issue": "#3524",
     "grunn": "kjernen skriver svaret på forholdet og varslene i påberopelsen i det nye formatet"
+  },
+  {
+    "dato": "2026-12-27",
+    "issue": "#3552",
+    "grunn": "et dokument og forholdet skrives i formen kjernen har etter OV-U150 og VS-U146, og den gamle formen leses ikke"
+  },
+  {
+    "dato": "2026-12-30",
+    "issue": "#3629",
+    "grunn": "Kravene om vederlag og frist viser til varslene, og svarene lagrer innsigelsene og det byggherren godkjenner. Kjernen leser ikke de gamle kravene og svarene med lagret utregning (VS-U146, VS-U165, #3631 og #3629)."
   }
 ]

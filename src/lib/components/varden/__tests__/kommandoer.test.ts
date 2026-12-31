@@ -15,13 +15,11 @@ import {
   tomPost,
   tomtSvar,
   valgFraSvaret,
-  varseletIValgene,
   vederlagssvaret,
   type Postvalg,
   type Svarvalg,
 } from '../kommandoer';
-import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
-import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
+import { vederlagsutkastet } from '#kjerne/spor/vederlag/kommando.ts';
 
 const grunnforhold = skrevet([opprettet], 'TE', {
   type: 'krav',
@@ -58,7 +56,7 @@ const svar = (
   vederlagssvaret(
     {
       ...tomtSvar(),
-      iTide: true,
+      omVarselet: 'ingen',
       poster: { P1: { ...tomPost(), form: 'godtar', ...post } },
       begrunnelser,
       forbehold,
@@ -84,12 +82,19 @@ describe('resultatet Varden sender, regnes av kjernen (#1301, B-13)', () => {
   });
 
   it('godkjent hele beløpet gir kjernens resultat for vurderingene', () => {
-    const kommando = svar(medKrav(150_000), { beloep: 'hele' });
-    expect(kommando.svar[0].resultat).toEqual({
+    const journal = medKrav(150_000);
+    const krav = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav!;
+    const kommando = svar(journal, { beloep: 'hele' });
+    expect(kommando.svar[0].resultat).toStrictEqual({
       resultat: 'godkjent',
       godkjent_beloep: 150_000,
-      // OV-U31, KA-U57 (e): beløpet for posten i hvert lag; svaret har ett lag.
-      poster: [{ gjelder: expect.any(String), lag: [{ lag: 1, beloep: 150_000 }] }],
+      // OV-U155: posten har ett ubetinget ledd.
+      poster: [
+        {
+          gjelder: kravposterI(krav)[0]!.id,
+          ledd: [{ beloep: 150_000, foererFram: [], foererIkkeFram: [] }],
+        },
+      ],
     });
   });
 
@@ -104,10 +109,12 @@ describe('resultatet Varden sender, regnes av kjernen (#1301, B-13)', () => {
 });
 
 describe('postene i svaret', () => {
-  it('et krav uten posten etter § 34.1.3 annet ledd gir ingen vurdering av posten (OV-U23)', () => {
+  it('en kravpost uten et særskilt krav, der byggherren ikke har sagt noe om varselet etter punkt 34.1.3, får ingen vurdering av det (OV-U23, OV-U152)', () => {
     const kommando = svar(medKrav(125_000), { beloep: 'deler', delbeloep: '100 000' });
     expect(
-      Object.keys(kommando.svar[0].vurderinger).filter((f) => f.startsWith('produktivitet_'))
+      Object.keys(
+        (kommando.svar[0].vurderinger.kravposter as Record<string, unknown>[])[0]!
+      ).filter((f) => f.startsWith('saerskilt_') || f === 'begrenset_beloep')
     ).toEqual([]);
     expect(kommando.svar[0].resultat).toMatchObject({ godkjent_beloep: 100_000 });
   });
@@ -158,7 +165,7 @@ describe('svaret per kravpost (KA-U57, #1663)', () => {
     const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const kommando = vederlagssvaret(
       {
-        iTide: true,
+        omVarselet: 'ingen',
         poster: {
           P1: { ...tomPost(), form: 'godtar', beloep: 'hele', delbeloep: '' },
           P2: { ...tomPost(), form: 'regningsarbeid', beloep: 'deler', delbeloep: '30 000' },
@@ -179,7 +186,7 @@ describe('svaret per kravpost (KA-U57, #1663)', () => {
     const u = utledJournal(toPoster, KJERNE);
     const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const valg = {
-      iTide: true,
+      omVarselet: 'ingen',
       poster: {
         P1: { ...tomPost(), form: 'regningsarbeid', beloep: 'hele', delbeloep: '' },
         P2: { ...tomPost(), form: null, beloep: 'hele', delbeloep: '' },
@@ -192,7 +199,7 @@ describe('svaret per kravpost (KA-U57, #1663)', () => {
     expect(v1).toMatchObject({ gjelder: p1!.id, aksepterer: false });
     expect(v2, 'P2 uten valgt form sendes uten den').not.toHaveProperty('aksepterer');
     const formen = (id: string) =>
-      lagForUtkastet(utkast, sakenNaa(u), KJERNE.regler).standpunkter.find(
+      vederlagsutkastet(utkast, u, KJERNE.regler).standpunkter.find(
         (x) => x.art === 'oppgjoersform' && x.gjelder === id
       );
     expect(formen(p1!.id)?.besvart, 'laget for oppgjørsformen i P1').toBe(true);
@@ -203,7 +210,7 @@ describe('svaret per kravpost (KA-U57, #1663)', () => {
     const u = utledJournal(toPoster, KJERNE);
     const kommando = vederlagssvaret(
       {
-        iTide: true,
+        omVarselet: 'ingen',
         poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'hele', delbeloep: '' } },
         begrunnelser: {},
         forbehold: '',
@@ -224,7 +231,12 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
     innhold: {
       kravposter: [
         { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
-        { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+        {
+          beskrivelse: 'Spunt',
+          oppgjoersform: 'enhetspriser',
+          justert: true,
+          enhetspris: '1 100 kr per tonn',
+        },
       ],
     },
     utdypning: 'To kravposter etter en beregningsregel.',
@@ -232,9 +244,9 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
   const u = utledJournal(regelkrav, KJERNE);
   const krav = u.spor.vederlag.gjeldendeKrav!;
   const [p1, p2] = kravposterI(krav);
-  const valgene = (P1: Partial<Postvalg>, P2: Partial<Postvalg> = {}) => ({
+  const valgene = (P1: Partial<Postvalg>, P2: Partial<Postvalg> = {}): Svarvalg => ({
     ...tomtSvar(),
-    iTide: true,
+    omVarselet: 'ingen',
     poster: { P1: { ...tomPost(), ...P1 }, P2: { ...tomPost(), ...P2 } },
   });
   const kravpostene = (P1: Partial<Postvalg>, P2: Partial<Postvalg> = {}) =>
@@ -247,7 +259,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
     expect(
       kravpostene(
         { form: 'godtar', kreverTilbud: true, beloep: 'hele' },
-        { form: 'godtar', varsletITide: true, godtarJustering: true }
+        { form: 'godtar', omVarselet: 'ingen' }
       )
     ).toEqual([
       { gjelder: p1!.id, aksepterer: true },
@@ -269,94 +281,92 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
     });
   });
 
-  it('for punkt 34.4 sendes «ikke gitt eller kom for sent», også subsidiært når BH mener enhetspriser, og «i tide» bare som oppgivelsen (VS-U63, oppdragsgiver 23.11 i #2171, #2309)', () => {
-    expect(kravpostene({ form: 'godtar', varsletITide: false })[0]).toMatchObject({
-      varslet_i_tide: false,
-    });
-    // «I tide» er bare oppgivelsen av en innsigelse som står, og her står ingen (`varseletIValgene`).
-    expect(kravpostene({ form: 'godtar', varsletITide: true })[0]).not.toHaveProperty(
-      'varslet_i_tide'
-    );
-    expect(kravpostene({ form: 'godtar', varsletITide: null })[0]).not.toHaveProperty(
-      'varslet_i_tide'
-    );
-    expect(kravpostene({ form: 'enhetspriser', varsletITide: false })[0]).toMatchObject({
-      aksepterer: false,
-      oensket_oppgjoersform: 'enhetspriser',
-      varslet_i_tide: false,
-    });
-  });
+  it.each([
+    ['ingen', { varslet_i_tide: true }],
+    ['for_sent', { varslet_i_tide: false, mener_om_varselet: 'for_sent' }],
+    ['mangler', { varslet_i_tide: false, mener_om_varselet: 'mangler' }],
+    ['for_sent_og_mangler', { varslet_i_tide: false, mener_om_varselet: 'for_sent_og_mangler' }],
+    [null, {}],
+  ] as const)(
+    'for punkt 34.4 sendes svaret «%s» om varselet, også når byggherren mener enhetspriser (VS-U146 punkt 12 og 14, #2171)',
+    (omVarselet, ventet) => {
+      expect(kravpostene({ form: 'godtar', omVarselet })[0]).toEqual({
+        gjelder: p1!.id,
+        aksepterer: true,
+        ...ventet,
+      });
+      expect(kravpostene({ form: 'enhetspriser', omVarselet })[0]).toEqual({
+        gjelder: p1!.id,
+        aksepterer: false,
+        oensket_oppgjoersform: 'enhetspriser',
+        ...ventet,
+      });
+    }
+  );
 
-  it('et «i tide» for punkt 34.4 uten en innsigelse å gi opp står ikke i valgene, men for punkt 34.3.3 står det (VS-U63, VS-U77 punkt 30, review av #2314)', () => {
-    const iTide = { ...tomPost(), varsletITide: true };
-    expect(varseletIValgene(u, p1!, iTide), 'regningsarbeid').toBeNull();
-    expect(varseletIValgene(u, p2!, iTide), 'justerte enhetspriser').toBe(true);
-    expect(varseletIValgene(u, p1!, { ...tomPost(), varsletITide: false })).toBe(false);
-    expect(varseletIValgene(u, p1!, tomPost()), 'ingen innsigelse står').toBeNull();
-  });
-
-  it('en innsigelse etter punkt 34.4 gjentas uten et valg, men ikke når kravposten etterpå krever justerte enhetspriser (VS-U77 punkt 9 og 14, review av #2314)', () => {
+  it('en innsigelse etter punkt 34.4 gjentas ikke av seg selv: den er ubesvart i det nye svaret, og kjernen avviser svaret til den er gjentatt eller frafalt (VS-U146 punkt 12)', () => {
     const medSvar = skrevet(
       regelkrav,
       'BH',
       vederlagssvaret(
-        valgene({ form: 'godtar', varsletITide: false }, { form: 'godtar', godtarJustering: true }),
+        valgene(
+          { form: 'godtar', omVarselet: 'for_sent' },
+          { form: 'godtar', omVarselet: 'ingen' }
+        ),
         u,
         KJERNE.regler
       )
     );
-    const etterSvaret = utledJournal(medSvar, KJERNE);
-    expect(varseletIValgene(etterSvaret, p1!, tomPost()), 'innsigelsen gjentas').toBe(false);
-    const nyForm = utledJournal(
-      skrevet(medSvar, 'TE', {
-        type: 'krav',
-        spor: 'vederlag',
-        innhold: {
-          kravposter: [
-            { id: p1!.id, beskrivelse: 'Pumping', oppgjoersform: 'enhetspriser', justert: true },
-            { id: p2!.id, beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
-          ],
-        },
-        utdypning: 'P1 etter enhetspriser.',
-      }),
-      KJERNE
-    );
-    const p1Ny = kravposterI(nyForm.spor.vederlag.gjeldendeKrav!)[0]!;
-    expect(
-      varseletIValgene(nyForm, p1Ny, tomPost()),
-      'ingen innsigelse etter punkt 34.3.3'
-    ).toBeNull();
+    const etter = utledJournal(medSvar, KJERNE);
+    const { gjeldendeSvar, gjeldendeKrav } = etter.spor.vederlag;
+    const fylt = valgFraSvaret(gjeldendeSvar!, gjeldendeKrav!, new Set());
+    expect([fylt.poster.P1!.omVarselet, fylt.poster.P2!.omVarselet]).toEqual([null, 'ingen']);
+    const nytt = (omVarselet: Postvalg['omVarselet']) =>
+      somNyttSvar(
+        vederlagssvaret(
+          { ...fylt, poster: { ...fylt.poster, P1: { ...fylt.poster.P1!, omVarselet } } },
+          etter,
+          KJERNE.regler
+        )!,
+        fylt.erstatter
+      );
+    expect(() => skrevet(medSvar, 'BH', nytt(null))).toThrow(/varslet_i_tide: mangler/);
+    expect(() => skrevet(medSvar, 'BH', nytt('for_sent'))).not.toThrow();
+    expect(() => skrevet(medSvar, 'BH', nytt('ingen'))).not.toThrow();
   });
 
-  it('med en annen beregningsregel står varselet etter punkt 34.3.3 og justeringen subsidiært, og kjernen tar imot svaret (VS-U56)', () => {
+  it('med en annen beregningsregel står varselet etter punkt 34.3.3 og justeringen subsidiært, og kjernen tar imot svaret (VS-U158, VS-U160)', () => {
     const kommando = vederlagssvaret(
       valgene(
-        { form: 'godtar' },
-        { form: 'regningsarbeid', varsletITide: false, godtarJustering: false }
+        { form: 'godtar', omVarselet: 'ingen' },
+        { form: 'regningsarbeid', omVarselet: 'for_sent', godtarJustering: false }
       ),
       u,
       KJERNE.regler
     )!;
     expect(kommando.svar[0].vurderinger.kravposter).toEqual([
-      { gjelder: p1!.id, aksepterer: true },
+      { gjelder: p1!.id, aksepterer: true, varslet_i_tide: true },
       {
         gjelder: p2!.id,
         aksepterer: false,
         oensket_oppgjoersform: 'regningsarbeid',
         varslet_i_tide: false,
+        mener_om_varselet: 'for_sent',
+        hvis_kravets_form: true,
         godtar_justering: false,
       },
     ]);
     const tekst = laastTekst(skrevet(regelkrav, 'BH', kommando).at(-1)!)!.join('\n');
-    // LV-U107: brevet sier hvilke innsigelser svaret på varselet og justeringen forutsetter.
+    // LV-U107: brevet sier hva svaret på justeringen og varselet forutsetter. Avslaget på justeringen
+    // går foran innsigelsen mot varselet (VS-U158).
     expect(
       tekst
         .replaceAll('\u00a0', ' ')
         .split('\n')
-        .filter((l) => l.startsWith('Svaret nedenfor'))
+        .flatMap((l) => l.match(/(?:Standpunktet|Innsigelsen) .* fører frem\.$/) ?? [])
     ).toEqual([
-      'Svaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn.',
-      'Svaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn og varselet etter punkt 34.3.3 kom i tide.',
+      'Standpunktet til justeringen gjelder bare hvis avslaget på oppgjørsformen ikke fører frem.',
+      'Innsigelsen har bare betydning hvis verken avslaget på oppgjørsformen eller avslaget på justeringen av enhetsprisene fører frem.',
     ]);
   });
 
@@ -365,7 +375,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
     expect((utkast.vurderinger.kravposter as Record<string, unknown>[])[0]).toEqual({
       gjelder: p1!.id,
     });
-    const lag = lagForUtkastet(utkast, sakenNaa(u), KJERNE.regler);
+    const lag = vederlagsutkastet(utkast, u, KJERNE.regler);
     expect(
       lag.standpunkter.find((x) => x.art === 'oppgjoersform' && x.gjelder === p1!.id)?.besvart
     ).toBe(false);
@@ -373,13 +383,13 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
 });
 
 describe('varselet etter punkt 34.1.2 i svaret (#1842)', () => {
-  it('ved endring etter punkt 34.1.1 sendes ikke svaret om varselet, selv om valget står fra før (OV-U15)', () => {
+  it('også ved endring etter punkt 34.1.1 sendes svaret om varselet (VS-U167)', () => {
     const k = vederlagssvaret(
-      { ...tomtSvar(), iTide: true, poster: { P1: { ...tomPost(), form: 'godtar' } } },
+      { ...tomtSvar(), omVarselet: 'ingen', poster: { P1: { ...tomPost(), form: 'godtar' } } },
       utledJournal(medVederlag, KJERNE),
       KJERNE.regler
     )!;
-    expect(k.svar[0]!.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
+    expect(k.svar[0]!.vurderinger).toMatchObject({ hovedkrav_varslet_i_tide: true });
   });
 
   it('ved svikt sendes svaret om varselet (kontrollsak)', () => {
@@ -403,7 +413,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
   });
   const foerste: Svarvalg = {
     ...tomtSvar(),
-    iTide: true,
+    omVarselet: 'ingen',
     poster: {
       P1: { ...tomPost(), form: 'godtar', beloep: 'hele' },
       // Beløpet med hardt mellomrom som tusenskille, som `visKroner` skriver det.
@@ -484,14 +494,19 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     expect(() => skrevet(etterKollegaen, 'BH', sent)).toThrow(/Svaret er endret/);
   });
 
-  it('en annen oppgjørsform, kravet om tilbud, varselet og justeringen fylles ut som de ble sendt, uten beløp der det ikke ble spurt om det (KA-U71, KA-U72, VS-U77 punkt 9)', () => {
+  it('en annen oppgjørsform, kravet om tilbud og justeringen fylles ut som de ble sendt, uten beløp der det ikke ble spurt om det, og innsigelsene velges på nytt (KA-U71, KA-U72, VS-U146 punkt 12)', () => {
     const regelkrav = skrevet(grunnforhold, 'TE', {
       type: 'krav',
       spor: 'vederlag',
       innhold: {
         kravposter: [
           { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
-          { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+          {
+            beskrivelse: 'Spunt',
+            oppgjoersform: 'enhetspriser',
+            justert: true,
+            enhetspris: '1 100 kr per tonn',
+          },
           { beskrivelse: 'Rør', oppgjoersform: 'tilbud', beloep: 40_000 },
         ],
       },
@@ -499,14 +514,14 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     });
     const svaret: Svarvalg = {
       ...tomtSvar(),
-      iTide: false,
+      omVarselet: 'for_sent',
       poster: {
-        P1: { ...tomPost(), form: 'godtar', varsletITide: false },
+        P1: { ...tomPost(), form: 'godtar', omVarselet: 'for_sent' },
         P2: {
           ...tomPost(),
           form: null,
           kreverTilbud: true,
-          varsletITide: true,
+          omVarselet: 'ingen',
           godtarJustering: false,
         },
         P3: { ...tomPost(), form: 'regningsarbeid' },
@@ -526,31 +541,46 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
         sendt.spor.vederlag.gjeldendeKrav!,
         new Set()
       )
-    ).toEqual({ ...svaret, erstatter: sendt.spor.vederlag.gjeldendeSvar!.id });
+    ).toEqual({
+      ...svaret,
+      // En innsigelse velges på nytt (VS-U146 punkt 12).
+      omVarselet: null,
+      poster: { ...svaret.poster, P1: { ...svaret.poster.P1!, omVarselet: null } },
+      erstatter: sendt.spor.vederlag.gjeldendeSvar!.id,
+    });
   });
 });
 
-describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
+describe('kravposten med et særskilt krav etter § 34.1.3 annet ledd (#2422, OV-U152)', () => {
   const medSaerskilt = skrevet(grunnforhold, 'TE', {
     type: 'krav',
     spor: 'vederlag',
     innhold: {
-      kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150_000 }],
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40_000 } },
+      kravposter: [
+        { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150_000 },
+        {
+          beskrivelse: 'Forstyrrelser',
+          oppgjoersform: 'tilbud',
+          beloep: 40_000,
+          saerskilt: 'produktivitet',
+        },
+      ],
     },
   });
   const valgene: Svarvalg = {
     ...tomtSvar(),
-    iTide: true,
-    poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'hele' } },
-    saerskilt: {
-      // OV-U106: standpunktet til oppgjørsformen for posten.
-      form: 'godtar',
-      kreverTilbud: false,
-      varsletITide: false,
-      begrenset: '10 000',
-      beloep: 'deler',
-      delbeloep: '30 000',
+    omVarselet: 'ingen',
+    poster: {
+      P1: { ...tomPost(), form: 'godtar', beloep: 'hele' },
+      P2: {
+        ...tomPost(),
+        // OV-U106: standpunktet til oppgjørsformen for posten.
+        form: 'godtar',
+        omSaerskiltVarsel: 'for_sent',
+        begrenset: '10\u00a0000',
+        beloep: 'deler',
+        delbeloep: '30\u00a0000',
+      },
     },
   };
   const medSvar = skrevet(
@@ -559,26 +589,30 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     vederlagssvaret(valgene, utledJournal(medSaerskilt, KJERNE), KJERNE.regler)
   );
   const u = utledJournal(medSvar, KJERNE);
+  const saerskilt = kravposterI(u.spor.vederlag.gjeldendeKrav!)[1]!.id;
 
   it('kjernen tar imot svaret med begrensningen prinsipalt og beløpet subsidiært (VS-U5)', () => {
     const svaret = u.spor.vederlag.gjeldendeSvar!;
     // OV-U106: valget for oppgjørsformen står i kommandoen som for en kravpost.
     expect(
-      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.saerskilt === 'produktivitet')
+      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.gjelder === saerskilt)
     ).toMatchObject({ hjemmel: '34.2.2', aksepterer: true });
     expect(
-      svaret.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3')
+      svaret.standpunkter.find(
+        (s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === saerskilt
+      )
     ).toMatchObject({ iTide: false, begrenset: 10_000 });
     expect(
-      svaret.standpunkter.find((s) => s.art === 'beloep' && s.saerskilt === 'produktivitet')
+      svaret.standpunkter.find((s) => s.art === 'beloep' && s.gjelder === saerskilt)
     ).toMatchObject({ godkjent: 30_000 });
   });
 
-  it('et nytt svar åpner med svaret på posten slik det ble sendt (HF-U29)', () => {
+  it('et nytt svar åpner med svaret på posten slik det ble sendt, og innsigelsen velges på nytt (HF-U29, VS-U146 punkt 12)', () => {
     expect(
       valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Set())
     ).toEqual({
       ...valgene,
+      poster: { ...valgene.poster, P2: { ...valgene.poster.P2!, omSaerskiltVarsel: null } },
       erstatter: u.spor.vederlag.gjeldendeSvar!.id,
     });
   });
@@ -586,7 +620,7 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
   it('tilbudet for posten ikke akseptert: kjernen tar imot svaret uten beløpet og begrensningen som står i valgene (KA-U72, OV-U106)', () => {
     const avslaatt: Svarvalg = {
       ...valgene,
-      saerskilt: { ...valgene.saerskilt!, form: 'regningsarbeid' },
+      poster: { ...valgene.poster, P2: { ...valgene.poster.P2!, form: 'regningsarbeid' } },
     };
     const u = utledJournal(
       skrevet(
@@ -598,21 +632,25 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
     );
     const svaret = u.spor.vederlag.gjeldendeSvar!;
     expect(
-      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.saerskilt === 'produktivitet')
+      svaret.standpunkter.find((s) => s.art === 'oppgjoersform' && s.gjelder === saerskilt)
     ).toMatchObject({ aksepterer: false, oensket: 'regningsarbeid' });
     expect(
-      svaret.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3')
+      svaret.standpunkter.find(
+        (s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === saerskilt
+      )
     ).not.toHaveProperty('begrenset');
     expect(
-      svaret.standpunkter.find((s) => s.art === 'beloep' && s.saerskilt === 'produktivitet')
+      svaret.standpunkter.find((s) => s.art === 'beloep' && s.gjelder === saerskilt)
     ).not.toHaveProperty('godkjent');
   });
 
   it('kontrollsak: et krav uten posten får ikke svaret på den i valgene', () => {
     const uten = utledJournal(medKrav(125_000), KJERNE);
     const kommando = vederlagssvaret(valgene, uten, KJERNE.regler)!;
-    expect(
-      Object.keys(kommando.svar[0].vurderinger).filter((f) => f.startsWith('produktivitet_'))
-    ).toEqual([]);
+    expect(kommando.svar[0].vurderinger.kravposter).toEqual([
+      expect.objectContaining({
+        gjelder: kravposterI(uten.spor.vederlag.gjeldendeKrav!)[0]!.id,
+      }),
+    ]);
   });
 });

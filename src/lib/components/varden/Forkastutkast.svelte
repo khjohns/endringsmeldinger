@@ -4,21 +4,22 @@
   handlingen ikke kan gjøres om. Fokus går tilbake til lenken når dialogen lukkes uten forkasting.
   Knappene står som `system.md` sier, og alle skjemaene har de samme knappene (designvalget 17.11
   i #2119, oppdragsgiver 27.11 i #2493). Skjemaet for ny sak har «Avbryt» på lenken (S2 i #1414)
-  og sin egen tittel og tekst. Et krav eller svar som legges til fra korrespondansen, spør heller om
-  korrespondansen skal legges til uten skjemaet, med veien tilbake til skjemaet (`avbrudd`, U-9 i
-  BF-49).
+  og sin egen tittel og tekst. Dokumentet som ikke hører til saken, bruker den samme dialogen med
+  sine egne knapper (OV-U150 punkt 2).
 -->
 <script lang="ts">
   import Knapp from './Knapp.svelte';
-  import Melding from './Melding.svelte';
-  import { BREVUTKAST, LEGG_TIL, SKJEMA } from './tekster';
+  import { BREVUTKAST, SKJEMA } from './tekster';
 
   let {
     tekst,
     onforkast,
     knapp = SKJEMA.forkast,
     tittel = BREVUTKAST.forkastSpoersmaal,
-    avbrudd = null,
+    behold = SKJEMA.behold,
+    bekreft = SKJEMA.forkast,
+    iTeksten = false,
+    navn,
   }: {
     tekst: string;
     onforkast: () => void;
@@ -26,44 +27,35 @@
     knapp?: string;
     /** Spørsmålet øverst i dialogen. */
     tittel?: string;
-    /**
-     * U-9 i BF-49: skjemaet for kravet eller svaret lagt til lukkes. `leggTil` legger
-     * korrespondansen til som dokumentasjon og gir det som hindret, eller `null`.
-     */
-    avbrudd?: { hva: 'krav' | 'svar'; leggTil: () => Promise<string | null> } | null;
+    /** Den trygge knappen. */
+    behold?: string;
+    /** Den røde knappen. */
+    bekreft?: string;
+    /** Lenkeknappen står på en linje i teksten, ikke nederst i et skjema. */
+    iTeksten?: boolean;
+    /** Navnet på lenkeknappen for skjermleseren, når flere har den samme teksten. */
+    navn?: string;
   } = $props();
   const uid = $props.id();
 
   let dialog = $state<HTMLDialogElement | null>(null);
   let forkastet = false;
-  let hindring = $state<string | null>(null);
-  let opptatt = $state(false);
 
   function forkast() {
     forkastet = true;
     dialog?.close();
     onforkast();
   }
-
-  async function leggTil(a: NonNullable<typeof avbrudd>) {
-    opptatt = true;
-    try {
-      hindring = await a.leggTil();
-    } finally {
-      opptatt = false;
-    }
-    if (hindring) return;
-    forkastet = true;
-    dialog?.close();
-  }
 </script>
 
 <Knapp
   variant="lenke"
-  iFlukt
+  iFlukt={!iTeksten}
+  kompakt={iTeksten}
   id={`${uid}-forkast`}
+  aria-label={navn}
   onclick={() => {
-    hindring = null;
+    forkastet = false;
     dialog?.showModal();
   }}>{knapp}</Knapp
 >
@@ -77,25 +69,12 @@
     if (!forkastet) document.getElementById(`${uid}-forkast`)?.focus();
   }}
 >
-  {#if avbrudd}
-    <h2 id={`${uid}-tittel`}>{LEGG_TIL.avbrudd.tittel(avbrudd.hva)}</h2>
-    <p id={`${uid}-tekst`}>{LEGG_TIL.avbrudd.tekst(avbrudd.hva)}</p>
-    {#if hindring}<div class="hindring"><Melding art="feil" tekst={hindring} /></div>{/if}
-    <div class="knapper">
-      <Knapp variant="primaer" {opptatt} onclick={() => leggTil(avbrudd)}
-        >{LEGG_TIL.avbrudd.ja}</Knapp
-      >
-      <Knapp onclick={forkast}>{LEGG_TIL.avbrudd.nei}</Knapp>
-      <Knapp variant="lenke" onclick={() => dialog?.close()}>{LEGG_TIL.avbrudd.tilbake}</Knapp>
-    </div>
-  {:else}
-    <h2 id={`${uid}-tittel`}>{tittel}</h2>
-    <p id={`${uid}-tekst`}>{tekst}</p>
-    <div class="knapper">
-      <Knapp onclick={() => dialog?.close()}>{SKJEMA.behold}</Knapp>
-      <Knapp variant="fare" onclick={forkast}>{SKJEMA.forkast}</Knapp>
-    </div>
-  {/if}
+  <h2 id={`${uid}-tittel`}>{tittel}</h2>
+  <p id={`${uid}-tekst`}>{tekst}</p>
+  <div class="knapper">
+    <Knapp onclick={() => dialog?.close()}>{behold}</Knapp>
+    <Knapp variant="fare" onclick={forkast}>{bekreft}</Knapp>
+  </div>
 </dialog>
 
 <style>
@@ -120,9 +99,6 @@
     margin-top: var(--spacing-2);
     font-size: 14px;
     color: var(--ink-2);
-  }
-  .hindring {
-    margin-top: var(--spacing-3);
   }
   .knapper {
     display: flex;

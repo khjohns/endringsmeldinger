@@ -1,45 +1,25 @@
-/**
- * Det siden for fristforlengelsen viser i kortet «Kravet og svaret» (BF-45, U-2–U-5, U-13), lest av
- * kjernens utledning og av svaret slik det ble sendt (MM-U50, D-1): kravet med dagene for hver frist,
- * lagene som gjelder hele kravet, lagene som er ulike per frist med dagene for hver frist, avslaget
- * av dagene for en frist med begrunnelsen i brevets ord og forbeholdet etter GR-U34 (D-11). Gjeldende
- * frist regnes av fristtabellen og forlengelsene i andre saker (D-9, KA-U77), og en ny frist av
- * gjeldende frist og dagene (G-4). Modulen avgjør ingenting selv.
- */
-
+// BF-45. Kravet, vilkårene for hver frist og begrunnelsen i det sendte brevet.
 import { sakensKode } from '#kjerne/format/brevet.ts';
-import { forlengetFrist } from '#kjerne/regler/hverdager.ts';
-import {
-  betegnelsen,
-  dageneILagene,
-  erInnsigelseIFristen,
-  gjelderHeleFristkravet,
-  innholdIFristen,
-  innsigelsenIFristen,
-  utregningIFristen,
-} from '#kjerne/spor/frist/format.ts';
-import type { Krav, Standpunkt, Svar } from '#kjerne/typer.ts';
+import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
+import { betegnelsen, innholdIFristen, utregningIFristen } from '#kjerne/spor/frist/format.ts';
+import type { Fristinnsigelse, Fristrad, Krav } from '#kjerne/typer.ts';
 import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
-import { svaretPaaGjeldende, type Brevet, type Fristtabellen } from './lesing';
+import {
+  medForbehold,
+  standpunktene,
+  svaretPaaGjeldende,
+  type Brevet,
+  type Fristtabellen,
+} from './lesing';
 import { TIDSLINJE } from './tekster';
 import type { Fristlinje } from './varsellinjene';
-import { lageneISvaret, medForbehold, utenLag, type Svarlaget } from './svarlagene';
+import { varselbrevVedSvaret, type Standpunktliste } from './svarvilkaar';
 
-/** Dagene i et lag for én frist. */
-export interface Fristlaget {
-  lag: number;
-  etikett: string | null;
-  /** Innsigelsene laget gjelder hvis ikke fører frem, som raden heter etter (U-4). */
-  vilkaar: Svarlaget['vilkaar'];
-  heller: boolean;
-  /** `null` når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11). */
-  dager: number | null;
-}
+export type Dagene = Pick<Fristrad, 'innsigelser' | 'alternativer'>;
 
-/** En frist i kravet som gjelder, med dagene i kravet og i lagene som er ulike per frist (U-4). */
 export interface Fristen {
   id: string;
   nummer: string | null;
@@ -47,45 +27,18 @@ export interface Fristen {
   /** Fristen i fristtabellen, eller `null` når den ikke er registrert (KA-U79). */
   fristId: number | null;
   krevd: number;
-  lagene: Fristlaget[];
-  /** Byggherren avslår dagene for fristen (KA-U80, U-13), med laget og begrunnelsen i brevet. */
-  avslag: { etikett: string | null; begrunnelse: string | null } | null;
-}
-
-/** Et lag som gjelder hele kravet (U-3), med dagene når laget gir alle fristene de samme. */
-export interface Felleslaget extends Svarlaget {
-  dager: number | null;
+  dager: Dagene | null;
+  gjelderIkke: readonly Fristinnsigelse[];
+  avslag: { begrunnelse: string | null } | null;
 }
 
 export interface KravetOgSvaretIFristen {
   kravbrev: Brevet;
-  /** Brevet med svaret på kravet som gjelder, eller `null` før byggherren har svart på det. */
   svarbrev: Brevet | null;
   frister: Fristen[];
-  felles: Felleslaget[];
-  /** Standpunktene som brevet ga uten eget lag (U-3, OV-U42). */
-  utenLag: Standpunkt[];
-  /** Lagene som er ulike per frist, med vilkåret, som står én gang over fristene (U-4). */
-  perFrist: Svarlaget[];
-  /** Svaret ble gitt mens forholdet ikke var besvart, så forbeholdet gjelder (GR-U34, D-11). */
+  felles: Standpunktliste;
   forbehold: boolean;
 }
-
-/**
- * Et lag gjelder hele kravet når standpunktet i det rammer varselet, svaret på forespørselen eller
- * hindringen, eller er en grunn fra forholdet. Det leses av standpunktene, ikke av at dagene er like
- * (G-2, D-2, D-3). Et lag med innsigelsen mot varselet som svaret ble lest med, har ingen
- * standpunkter og gjelder hele kravet som standpunktet til varselet ville gjort (VS-U119).
- */
-const gjelderAlle = (l: Svarlaget): boolean =>
-  l.iSporet < 1 ||
-  l.innsigelsene.some(({ innsigelse }) => innsigelse.art === 'varsel') ||
-  l.standpunkter.some(
-    ({ standpunkt }) => gjelderHeleFristkravet(standpunkt) && erInnsigelseIFristen(standpunkt)
-  );
-
-const forAlleFristene = ({ standpunkt }: Svarlaget['standpunkter'][number]): boolean =>
-  gjelderHeleFristkravet(standpunkt);
 
 /**
  * Kravet som gjelder i fristen og byggherrens svar på det, eller `null` uten krav. `alle` er brevene i
@@ -103,81 +56,57 @@ export function kravetOgSvaretIFristen(
   if (!kravbrev) return null;
   const svar = svaretPaaGjeldende(u, 'frist');
   const svarbrev = svar ? brev(svar.dokument) : null;
-  const frister: Fristen[] = innholdIFristen(krav).frister.map((f) => ({
-    id: f.id,
-    nummer: f.nummer ?? null,
-    navn: f.navn,
-    fristId: f.frist_id ?? null,
-    krevd: f.dager,
-    lagene: [],
-    avslag: null,
-  }));
-  const ut: KravetOgSvaretIFristen = {
-    kravbrev,
-    svarbrev,
-    frister,
-    felles: [],
-    utenLag: [],
-    perFrist: [],
-    forbehold: false,
-  };
-  if (!svar || !svarbrev) return ut;
-
-  const rader = new Map(utregningIFristen(svar.utregning).frister.map((r) => [r.gjelder, r]));
-  const sporlag = Math.max(0, ...[...rader.values()].map((r) => r.lag.length));
-  const lagene = lageneISvaret(u, svar, alle, sporlag, 'dager', innsigelsenIFristen);
-  const dagerI = (gjelder: string, l: Svarlaget): number | null | undefined => {
-    const laget = l.iSporet < 1 ? undefined : rader.get(gjelder)?.lag[l.iSporet - 1];
-    return laget && (laget.dager ?? null);
-  };
-  const felles = lagene.flatMap((l): Felleslaget[] => {
-    if (!gjelderAlle(l)) {
-      const standpunkter = l.standpunkter.filter(forAlleFristene);
-      return standpunkter.length ? [{ ...l, standpunkter, dager: null }] : [];
+  const rader = new Map(
+    svar ? utregningIFristen(svar.utregning).frister.map((r) => [r.gjelder, r]) : []
+  );
+  const unntak = new Map<string, Fristinnsigelse[]>();
+  const felles: Standpunktliste = { grunner: [], standpunkter: [] };
+  if (svar) {
+    for (const l of standpunktene(svar, u)) {
+      if ('grunn' in l) {
+        const b = brev(l.brev.id);
+        if (b) felles.grunner.push({ grunn: l.grunn, brev: b });
+      } else if (l.standpunkt.art === 'dager') {
+        if (l.standpunkt.gjelderIkke) unntak.set(l.standpunkt.gjelder, l.standpunkt.gjelderIkke);
+      } else {
+        const p = l.standpunkt;
+        felles.standpunkter.push({
+          standpunkt: p,
+          brev: p.art === 'rettidighet' ? varselbrevVedSvaret(u, svar, p, alle) : null,
+          vilkaar: l.vilkaar && { vilkaar: l.vilkaar, heller: false },
+        });
+      }
     }
-    const dagene = new Set(frister.map((f) => dagerI(f.id, l)));
-    const [dager] = dagene;
-    return [{ ...l, dager: dagene.size === 1 && dager !== undefined ? dager : null }];
-  });
-  const perFrist = lagene
-    .filter((l) => !gjelderAlle(l))
-    .map((l) => ({ ...l, standpunkter: l.standpunkter.filter((s) => !forAlleFristene(s)) }));
+  }
   // Byggherrens begrunnelse har punktet som nøkkel, og punktet for dagene i en frist er fristen
   // (KA-U46, `temaer` i `kjerne/spor/frist/tekst.ts`).
   const begrunnelse = (frist: string) =>
-    (svarbrev.avsnitt ?? [])
+    (svarbrev?.avsnitt ?? [])
       .flatMap(partstekstene)
       .filter((t) => t.noekkel === frist)
       .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
-  const virkning = new Map(svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v]));
-  const grunnlag = lagene.filter((l) => l.iSporet < 1).length;
-  const avslaget = (frist: string): Fristen['avslag'] => {
-    const d = svar.standpunkter.find(
-      (x) => x.art === 'dager' && x.gjelder === frist && x.resultat === 'avslaatt'
-    );
-    if (!d) return null;
-    const v = virkning.get(d.id)?.virkning;
-    // Et avslag uten eget lag gjelder i alle lagene, og står uten etikett.
-    const lag = typeof v === 'number' ? lagene[v + grunnlag - 1] : undefined;
-    return { etikett: lag?.etikett ?? null, begrunnelse: begrunnelse(frist) };
-  };
   return {
-    ...ut,
-    frister: frister.map((f) => ({
-      ...f,
-      lagene: perFrist.flatMap((l) => {
-        const dager = dagerI(f.id, l);
-        return dager === undefined
-          ? []
-          : [{ lag: l.lag, etikett: l.etikett, vilkaar: l.vilkaar, heller: l.heller, dager }];
-      }),
-      avslag: avslaget(f.id),
-    })),
+    kravbrev,
+    svarbrev,
     felles,
-    utenLag: utenLag(svar, 'dager'),
-    perFrist,
-    forbehold: medForbehold(u, svar, svarbrev),
+    frister: innholdIFristen(krav).frister.map((f) => {
+      const rad = rader.get(f.id);
+      return {
+        id: f.id,
+        nummer: f.nummer ?? null,
+        navn: f.navn,
+        fristId: f.frist_id ?? null,
+        krevd: f.dager,
+        gjelderIkke: unntak.get(f.id) ?? [],
+        dager: rad ? { innsigelser: rad.innsigelser, alternativer: rad.alternativer } : null,
+        avslag:
+          (rad?.subsidiaert_resultat ?? rad?.resultat) === 'avslaatt'
+            ? { begrunnelse: begrunnelse(f.id) }
+            : null,
+      };
+    }),
+    forbehold: !!svar && !!svarbrev && medForbehold(u, svar, svarbrev),
   };
 }
 
@@ -213,15 +142,12 @@ export function gjeldendeFrist(fristId: number | null, { datoer }: Fristtabellen
   };
 }
 
-/** Ny frist ved dagene, regnet fra gjeldende frist (G-4, U-5), eller `null` uten dager eller dato. */
-export const nyFrist = (gjeldende: GjeldendeFrist, dager: number | null): string | null =>
-  gjeldende?.art === 'kjent' && dager !== null && dager > 0
-    ? forlengetFrist(gjeldende.dato, dager)
-    : null;
-
-/** Det største antallet dager i kravet og lagene, som skalaen er felles for (U-2). */
+/** Det største antallet dager i kravet og svaret, som skalaen er felles for (U-2). */
 export const stoerstAntall = (k: KravetOgSvaretIFristen): number =>
-  Math.max(0, ...k.frister.flatMap((f) => [f.krevd, ...f.lagene.map((l) => l.dager ?? 0)]));
+  Math.max(
+    0,
+    ...k.frister.flatMap((f) => [f.krevd, ...(f.dager?.alternativer.map((l) => l.dager) ?? [])])
+  );
 
 /** Dagene i hvert krav i fristen, etter brevet med kravet, i rekkefølgen i brevet (U-12). */
 export function kravdagene(
@@ -239,39 +165,26 @@ export function kravdagene(
   );
 }
 
-/** Fristene svaret ikke har noe antall dager for i det første laget (VS-U88 punkt 11). */
-export const fristerUtenDager = (svar: Pick<Svar, 'utregning'>): string[] =>
-  'frister' in svar.utregning
-    ? [...dageneILagene(svar.utregning)].flatMap(([frist, [foerste]]) =>
-        foerste === null ? [frist] : []
-      )
-    : [];
-
-/** Betegnelsene på `fristerUtenDager`, eller ingen når det gjelder alle fristene i kravet. */
-export function fristnavnUtenDager(svar: Svar, krav: readonly Krav[]): string[] {
-  const uten = new Set(fristerUtenDager(svar));
-  const kravet = krav.find((k) => k.id === svar.gjelder);
-  const frister = kravet ? innholdIFristen(kravet).frister : [];
-  return uten.size === frister.length
-    ? []
-    : frister.flatMap((f) => (uten.has(f.id) ? [betegnelsen(f)] : []));
-}
-
 /**
  * U-14: fristene i kravet i byggherrens skjema, med fristen som gjelder som dato og det som er krevd
  * under. En frist som ikke er registrert, eller der fristen som gjelder er ukjent, står ikke.
  */
-export const fristlinjeneIKravet = (krav: Krav, tabell: Fristtabellen): Fristlinje[] =>
+export const fristlinjeneIKravet = (
+  krav: Krav,
+  tabell: Fristtabellen,
+  bestridelsen: Utledning['bestridelsen']
+): Fristlinje[] =>
   innholdIFristen(krav).frister.flatMap((f) => {
-    const gjeldende = f.frist_id === undefined ? null : gjeldendeFrist(f.frist_id, tabell);
-    const ny = nyFrist(gjeldende, f.dager);
-    return gjeldende?.art === 'kjent' && ny
+    const d = tabell.datoer.find((d) => d.fristId === f.frist_id);
+    if (!d?.gjeldende) return [];
+    const ny = datoVedFristkrav(d, bestridelsen, f.dager);
+    return ny?.nyDato
       ? [
           {
             noekkel: f.id,
-            naar: gjeldende.dato,
+            naar: d.gjeldende,
             hva: betegnelsen(f),
-            kilde: TIDSLINJE.krevdForlenget(f.dager, ny),
+            kilde: TIDSLINJE.krevdForlenget(f.dager, ny.nyDato, ny.erstatter),
             krevd: false,
           },
         ]

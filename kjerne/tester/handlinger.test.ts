@@ -15,6 +15,8 @@ import { utled } from '../sakstyper/register.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { handlinger, tilbudte, type TilbudtHandling } from '../kommandoer/handlinger.ts';
+import { PAABEROPELSE, sak, vederlagskrav } from './brevsak.ts';
+import { dokument, FAST, svikt } from './omleggingsforloep.ts';
 
 const STARTJOURNALER = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -67,26 +69,76 @@ describe('sporet og hjemmelen i de tilbudte handlingene (#1703)', () => {
     for (const { noekler, h } of alle) expect(noekler).toContain(h.noekkel);
   });
 
-  it('hver handling unntatt registreringen av et brev hører til et spor, og innlegget viser til brevet (OV-U16, G-7 i BF-03)', () => {
+  it('bare registrering av brev og innlegg kan mangle spor, og varselhenvisningen hører til riktig kravspor (OV-U16, G-7 i BF-03, U13, VS-U163)', () => {
     // G-7 i BF-03: innlegget hører til sporet til brevet det viser til, som står i kommandoen.
-    const utenSpor = alle
-      .filter(
-        ({ h }) => h.spor === null && h.type !== 'registrere_brev' && h.type !== 'sende_innlegg'
+    const feilSpor = alle
+      .filter(({ h, part }) =>
+        h.type === 'vise_til_varsel'
+          ? part !== 'TE' ||
+            !(
+              (h.noekkel === 'vise_til_varsel' && h.spor === 'vederlag') ||
+              (h.noekkel === 'vise_til_varsel:frist' && h.spor === 'frist')
+            )
+          : h.spor === null && h.type !== 'registrere_brev' && h.type !== 'sende_innlegg'
       )
-      .map(({ forloep, part, h }) => `${forloep} ${part} ${h.noekkel}`);
-    expect(utenSpor).toEqual([]);
+      .map(({ forloep, part, h }) => `${forloep} ${part} ${h.noekkel} (${h.spor})`);
+    expect(feilSpor).toEqual([]);
     expect(alle.filter(({ h }) => h.type === 'registrere_brev').every(({ h }) => !h.spor)).toBe(
       true
     );
   });
 
+  it('bare totalentreprenøren kan vise til et varsel etter punkt 34.1.2 når kravet står (U13, VS-U163 punkt 2, VS-U164)', () => {
+    const s = svikt();
+    const valg = dokument(s, '34.1.2', '2026-09-20');
+    const brev = { type: 'viser_til_varsel', til: [valg] };
+    const henvisninger = (part: Part) =>
+      tilbudte(s.u(), part).filter((h) => h.type === 'vise_til_varsel');
+    expect(henvisninger('TE')).toEqual([]);
+    expect(s.avvist('TE', brev)).toBe('INGEN_KRAV');
+    s.send('TE', vederlagskrav([FAST]));
+    const krav = s.krav('vederlag');
+    expect(henvisninger('BH')).toEqual([]);
+    expect(s.avvist('BH', brev)).toBe('FEIL_PART');
+    expect(henvisninger('TE')).toMatchObject([{ noekkel: 'vise_til_varsel', spor: 'vederlag' }]);
+    const rad = s.send('TE', brev);
+    expect(rad.data.utsagn).toMatchObject([
+      {
+        art: 'viser_til_varsel',
+        gjelder: krav,
+        til: [
+          {
+            id: valg.varsel,
+            hjemmel: '34.1.2',
+            henvisning: { dokument: valg.dokument, dato: valg.dato },
+          },
+        ],
+      },
+    ]);
+    expect(s.krav('vederlag')).toBe(krav);
+  });
+
   it('et varsel får hjemmelen og sporet etter OV-U5, OV-U25, VS-U48 og VS-U52', () => {
-    const varslene = alle.filter(({ h }) => h.type === 'varsle' || h.type === 'sende_varsel');
+    const varslene = alle.filter(({ h }) => h.type === 'sende_varsel');
     for (const { h } of varslene) {
       expect(h.hjemmel, h.noekkel).not.toBeNull();
       expect(h.spor, h.noekkel).toBe(VARSLENE[h.hjemmel!]);
     }
     expect(new Set(varslene.map(({ h }) => h.hjemmel))).toEqual(new Set(Object.keys(VARSLENE)));
+  });
+
+  it('en ny korrigering hører til forholdet og gjelder den siste datoopplysningen (MM-U59 punkt 10)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const rad = s.send('TE', {
+      type: 'korrigering',
+      gjelder: s.krav('forhold'),
+      paalegg_mottatt: '2026-09-20',
+    });
+    const [{ id }] = rad.data.utsagn as [{ id: string }];
+    expect(tilbudte(s.u(), 'TE').filter((h) => h.type === 'korrigere')).toMatchObject([
+      { gjelder: id, spor: 'forhold', noekkel: `korrigere:${id}` },
+    ]);
   });
 
   it('svaret på en forespørsel hører til fristen (§ 33.6.2), korrigeringen til forholdet (MM-U59)', () => {

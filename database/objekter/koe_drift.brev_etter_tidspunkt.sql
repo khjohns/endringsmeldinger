@@ -20,14 +20,17 @@ BEGIN
 
   DECLARE @brev TABLE (
     prosjekt_id nvarchar(100), sak_id nvarchar(36), event_id nvarchar(36), opprettet datetime2(3),
-    skrevet nvarchar(4000), side nvarchar(4000), filnavn nvarchar(4000), catenda_project_id nvarchar(4000),
+    skrevet nvarchar(4000), side nvarchar(4000), brev nvarchar(4000), catenda_project_id nvarchar(4000),
     levering nvarchar(20), catenda_topic_nummer int, catenda_topic_id nvarchar(100), catenda_dokument_id nvarchar(max),
     er_brev bit);
-  -- Et registrert brev er bare vedleggene i Catenda (LV-U11), og avsenderen kan være motparten
-  -- (OV-U80). Et vedlegg kvitteres én gang, også når flere registreringer har det. En retting uten
-  -- dokument og vedlegg er ikke et brev og skal ikke leveres.
+  -- Et dokument en part har lagt til, er bare vedleggene i Catenda (LV-U11), og hvert punkt i det har
+  -- avsenderen (OV-U150 punkt 2). Et vedlegg kvitteres én gang, også når flere dokumenter har det. En
+  -- retting uten vedlegg skal ikke leveres.
+  -- Et registrert brev fra forrige versjon har ingen punkter, og avsenderen står i dokumentet når den er
+  -- motparten. Den formen leses til B-17 er passert (DL-U22, #3648).
   INSERT @brev
-  SELECT o.prosjekt_id, o.sak_id, o.event_id, o.opprettet, d.skrevet, d.side, d.filnavn, d.catenda_project_id,
+  SELECT o.prosjekt_id, o.sak_id, o.event_id, o.opprettet, d.skrevet, d.side,
+         COALESCE(d.filnavn, IIF(d.punkter IS NULL, N'registrert brev', N'dokument')), d.catenda_project_id,
          IIF(j.tilstand = N'utfoert', N'levert', N'ikke levert'), t.catenda_topic_nummer, t.catenda_topic_id,
          IIF(d.filnavn IS NOT NULL, k.catenda_id,
            (SELECT STRING_AGG(CAST(v.catenda_id AS nvarchar(max)), N', ')
@@ -36,8 +39,13 @@ BEGIN
          IIF(d.filnavn IS NOT NULL OR EXISTS (SELECT 1 FROM koe.brevets_vedlegg(o.innhold)), 1, 0)
     FROM koe.leveringsoppdrag o
    CROSS APPLY (SELECT JSON_VALUE(o.innhold, '$.brev.tidsstempel') AS skrevet,
-                       ISNULL(JSON_VALUE(o.innhold, '$.brev.dokument.avsender'),
-                              JSON_VALUE(o.innhold, '$.brev.avsender.part')) AS side,
+                       COALESCE((SELECT STRING_AGG(a.avsender, N', ') WITHIN GROUP (ORDER BY a.avsender)
+                                   FROM (SELECT DISTINCT avsender
+                                           FROM OPENJSON(o.innhold, '$.brev.dokument.innhold')
+                                                WITH (avsender nvarchar(10) '$.avsender')) a),
+                                JSON_VALUE(o.innhold, '$.brev.dokument.avsender'),
+                                JSON_VALUE(o.innhold, '$.brev.avsender.part')) AS side,
+                       JSON_QUERY(o.innhold, '$.brev.dokument.innhold') AS punkter,
                        JSON_VALUE(o.innhold, '$.dokument.filnavn') AS filnavn,
                        JSON_VALUE(o.innhold, '$.maal.catenda_project_id') AS catenda_project_id) d
     LEFT JOIN koe.jobb j ON j.leveringsoppdrag_id = o.id AND j.jobbtype = N'levering'
@@ -45,7 +53,7 @@ BEGIN
     LEFT JOIN koe.sak_catenda_topic t ON t.sak_id = o.sak_id AND t.prosjekt_id = o.prosjekt_id
    WHERE o.opprettet > @fra;
 
-  SELECT p.name AS kontrakt, b.prosjekt_id, ISNULL(b.filnavn, N'registrert brev') AS brev, b.side,
+  SELECT p.name AS kontrakt, b.prosjekt_id, b.brev, b.side,
          b.skrevet AS skrevet_utc, b.levering, IIF(b.opprettet > @etter, N'ja', N'kanskje') AS gaar_tapt,
          b.catenda_topic_nummer, b.catenda_topic_id, b.catenda_dokument_id, b.catenda_project_id,
          b.sak_id, b.event_id

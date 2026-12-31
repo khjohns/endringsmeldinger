@@ -8,38 +8,47 @@
   angitt (U-9).
 -->
 <script lang="ts">
-  import { akseptfristen, brevtraaden, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    akseptfristen,
+    beggeDelene,
+    slikDenVises,
+    sporetTilPunktet,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { opplysninger, vedSvaret as omForesporslene } from './foresporsler';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
+  import { punkteneIRegistreringene, traaddelene } from './dokumentlista';
+  import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
+  import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import {
     brevITraaden,
-    brevMedUtsagn,
+    brevMedElement,
     brevene,
+    erRettet,
     oppfoelgingene,
+    registreringene,
     type Brevet,
     type Sideprops,
   } from './lesing';
-  import { FRISTEN, dagensDato, kalenderdager } from './tekster';
+  import { FRISTEN, FRISTSVAR, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
-  import { erUbesvart } from '#kjerne/spor/frist/frysing.ts';
 
   let {
     u,
+    part,
+    oninnlegg,
     sporvisning = null,
     fristtabell = { datoer: [] },
     vist = null,
     smal = false,
     uleste,
     onles,
-    datoene,
-    rettbare = [],
-    onrett,
     onspor,
     handlingerVed = [],
     handling,
@@ -59,22 +68,43 @@
   const traad = $derived(brevITraaden(alle, 'frist'));
   const k = $derived(kravetOgSvaretIFristen(u, alle));
   const dagene = $derived(kravdagene(u));
+  const varselsvar = $derived(Map.groupBy(saken.spor.frist.svarPaaVarsler, (s) => s.dokument));
+  const kravsvar = $derived(beggeDelene(u, 'frist').flatMap((s) => s.svar));
+
+  function punktene(b: Brevet) {
+    return b.art === 'registrert' && !erRettet(b)
+      ? punkteneIRegistreringene([b, ...b.ogsaaLagtTil]).filter(
+          (p) => sporetTilPunktet(p) === 'frist'
+        )
+      : [];
+  }
+
+  const harKrav = (b: Brevet) =>
+    dagene.has(b.id) || punktene(b).some((p) => p.art === 'krav' && p.avsender === 'TE');
+
+  // En henvisning i et dokument er valgfri. Uten den viser vi bare datoen for svaret.
+  function kravVedSvaret(b: Brevet): Brevet[] | null {
+    if (b.art === 'svar') {
+      const svar = kravsvar.find((s) => s.dokument === b.id);
+      const krav = svar && brevMedElement(u, svar.gjelder);
+      return krav ? [krav] : null;
+    }
+    const svar = punktene(b).filter((p) => p.art === 'svar' && p.avsender === 'BH');
+    if (!svar.length) return null;
+    const krav = traad.filter(
+      (k) =>
+        svar.some(
+          (p) =>
+            p.svarer_paa?.hendelse === k.id ||
+            k.ogsaaLagtTil.some((r) => r.id === p.svarer_paa?.hendelse)
+        ) && harKrav(k)
+    );
+    return krav.length || svar.some((p) => !p.svarer_paa) ? krav : null;
+  }
+
+  const foresporsler = $derived(sporvisning?.foresporsler ?? []);
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
   const varsel = $derived(saken.spor.frist.varsler['33.4'] ?? null);
-  // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10, OV-U109).
-  const foresporsel = $derived.by(() => {
-    const f = saken.spor.frist.foresporsler.findLast(erUbesvart);
-    return f ? brevMedUtsagn(u, f.foresporsel) : null;
-  });
-  // Forespørslene sendt etter et krav om dager, med brevet kravet står i (U-8 i BF-47, OV-U111).
-  const kravFoer = $derived(
-    new Map(
-      saken.spor.frist.foresporsler.flatMap(({ foresporsel, kravFoer }) => {
-        const b = kravFoer === null ? null : brevMedUtsagn(u, foresporsel);
-        return b ? [[b.id, brevMedUtsagn(u, kravFoer!)] as const] : [];
-      })
-    )
-  );
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
   $effect(() => {
     onoeverst?.(oeverst);
@@ -91,22 +121,76 @@
   {/if}
 {/snippet}
 
+<!-- VS-U97 E6: Datoen for utsagnet, også når partene oppgir ulike datoer. -->
+{#snippet datoene(b: Brevet, hva: 'krav' | 'svar')}
+  {#if b.art === 'registrert'}
+    {#each registreringene(b) as r (r.id)}
+      {#if r.sendt}<p>{FRISTEN.utsagn(hva, r.sendt, r.lagtTilAv)}</p>{/if}
+    {/each}
+  {:else}
+    <p>{FRISTEN.utsagn(hva, b.registrert)}</p>
+  {/if}
+{/snippet}
+
+{#snippet vedSvaret(b: Brevet, krav: Brevet[])}
+  <Melding art="info" levende={false}>
+    {#each krav as k (k.id)}{@render datoene(k, 'krav')}{/each}
+    {@render datoene(b, 'svar')}
+    <p>{FRISTEN.sentSvar}</p>
+    {#if oninnlegg}
+      <Knapp variant="lenke" kompakt onclick={() => oninnlegg?.(b.id)}
+        >{FRISTEN.innleggOmSvaret}</Knapp
+      >
+    {/if}
+  </Melding>
+{/snippet}
+
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
 {#snippet nederst(b: Brevet)}
-  {#if kravFoer.has(b.id)}
+  {#each foresporsler.filter((f) => f.hendelse === b.id || b.ogsaaLagtTil.some((r) => r.id === f.hendelse)) as f (f.foresporsel)}
     <Melding art="info" levende={false}>
-      {FRISTEN.kravFoerForesporselen(kravFoer.get(b.id) ?? null)}
+      {#each opplysninger(u, f, alle, levering) as linje, i (i)}<p>{linje}</p>{/each}
+      {#if f.venterPaaDagene}<p>
+          <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->
+          {FRISTEN.foresporsel(
+            b.sendt ?? b.registrert,
+            kalenderdager(b.sendt ?? b.registrert, dagensDato())
+          )}
+        </p>{/if}
+    </Melding>
+  {/each}
+  {#each varselsvar.get(b.id) ?? [] as svar (svar.id)}
+    {#each svar.standpunkter as p (p.id)}
+      {#if p.art === 'spesifisering' || p.art === 'ikke_svar' || (p.art === 'rettidighet' && p.hjemmel === '33.6.2')}
+        <Melding art="info" levende={false}>
+          <p>{FRISTEN.standpunkt(p)}</p>
+          {#if p.art === 'ikke_svar'}<p>{FRISTSVAR.utenVirkning}</p>{/if}
+        </Melding>
+      {/if}
+    {/each}
+  {/each}
+  {#if part === 'TE' && b.art === 'svar'}
+    {@const svar = kravsvar.find((s) => s.dokument === b.id)}
+    {@const linjer = svar ? omForesporslene(u, svar, foresporsler, alle, levering) : []}
+    {#if linjer.length}<Melding art="info" levende={false}>
+        {#each linjer as linje (linje)}<p>{linje}</p>{/each}
+      </Melding>{/if}
+  {/if}
+  {#if harKrav(b)}
+    <Melding art="info" levende={false}>
+      {@render datoene(b, 'krav')}
+      <p>{FRISTEN.svarfrist}</p>
+      {#if b.art === 'registrert' && part === 'BH' && oninnlegg}
+        <Knapp variant="lenke" kompakt onclick={() => oninnlegg?.(b.id)}
+          >{FRISTEN.innleggOmKravet}</Knapp
+        >
+      {/if}
     </Melding>
   {/if}
-  {#if foresporsel?.id === b.id}
-    <Melding art="info" levende={false}>
-      <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->
-      {FRISTEN.foresporsel(
-        b.sendt ?? b.registrert,
-        kalenderdager(b.sendt ?? b.registrert, dagensDato())
-      )}
-    </Melding>
+  {#if part === 'TE'}
+    {@const krav = kravVedSvaret(b)}
+    {#if krav}{@render vedSvaret(b, krav)}{/if}
   {/if}
   <Datolinjer {b} {akseptfrist} />
 {/snippet}
@@ -123,20 +207,17 @@
     {traadlenkene}
     spor="frist"
     {levering}
+    medLeveringstid={foresporsler.map((f) => f.hendelse)}
     brevMedAkseptfrist={akseptfrist?.brev}
     {vedleggslevering}
-    deler={brevtraaden(u)}
+    deler={traaddelene(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
-    dokumentasjon={u.ikkeVurderteBrev}
     {forslag}
     {nederst}
     {vist}
     {smal}
     {uleste}
     {onles}
-    {datoene}
-    {rettbare}
-    {onrett}
     {handlingerVed}
     {handling}
     {brevet}
@@ -144,6 +225,7 @@
 </Sporside>
 
 <VarslerOgDatoer {u} {alle} spor="frist" {onles} />
+<IkkeSendtSomBrev {u} {alle} spor="frist" {onles} />
 {@render varselblokk?.()}
 
 {#if k}

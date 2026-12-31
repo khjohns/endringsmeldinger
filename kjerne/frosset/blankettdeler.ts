@@ -8,14 +8,17 @@
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { laastMedOppbygning } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import type {
-  Avsnitt,
-  Blankettledd,
-  Blankettradrute,
-  Blankettrute,
-  Krav,
-  Svar,
-  Utsagn,
+import {
+  type Avsnitt,
+  type Blankettledd,
+  type Blankettradrute,
+  type Blankettrute,
+  erKravspor,
+  type Krav,
+  type FoerstGitt,
+  type MenerOmVarselet,
+  type Svar,
+  type Utsagn,
 } from '../typer.ts';
 import {
   innsigelsenFoer,
@@ -29,6 +32,7 @@ import {
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
 import { BLANKETTENS_ORDLYD as ORD, liste, medHardeMellomrom, skillet, stor } from './ordlyd.ts';
+import type { Innsigelseskilde } from './standpunkt.ts';
 import { AKSEPTFRISTEN } from './tekst.ts';
 
 /** En setning der ordene står mellom leddene som ikke er ren tekst. */
@@ -83,6 +87,8 @@ export interface Blankettdel extends Delnavn {
   ruter: Blankettrute[];
   /** Avsnittet er en innsigelse mot hele kravet: det som må være riktig for delene etter den. */
   innsigelse?: Forutsetning;
+  /** Felles vilkår for beløpene når forholdet er omstridt (#3631). */
+  vilkaarForBeloep?: string;
   /** Ingen innsigelse rammer standpunktet, så delen står ikke under noen forutsetning (LV-U107). */
   ubetinget?: true;
   /**
@@ -110,7 +116,7 @@ export interface Sporsblankett {
 type Rettidighet = StandpunktIArt['rettidighet'];
 /** Et standpunkt som kan være en innsigelse: rettidigheten, eller kravet om antall dager (§ 33.6.1). */
 type Innsigelse = Rettidighet | StandpunktIArt['spesifisering'];
-type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
+export type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
 
 type Forutsetningsrute = Extract<Blankettrute, { art: 'forutsetning' }>;
 
@@ -168,6 +174,13 @@ export class Blankettbygger {
     );
   }
 
+  /** BL-18: Flere varsler deler overskriften på det første. */
+  varseloverskrift(id: string, enkeltvarsel: string): string | undefined {
+    const { utsagn } = this.t.nytt;
+    if (utsagn.find((u) => u.art === 'varsel')?.id !== id) return undefined;
+    return utsagn.some((u) => u.art === 'varsel' && u.id !== id) ? ORD.varslene : enkeltvarsel;
+  }
+
   /** Henvisningen til en del i brevet, som «1» i «del 1». */
   delen(del: Delnavn): Blankettledd {
     const l = { art: 'delhenvisning' as const, del: 0 };
@@ -186,18 +199,24 @@ export class Blankettbygger {
     {
       erklaering,
       storForbokstav = false,
+      sendt,
     }: {
       erklaering?: Brevhenvisning['erklaering'];
       storForbokstav?: boolean;
+      /** Datoen parten oppga for et dokument, når den er en annen enn i dokumentet. */
+      sendt?: string;
     } = {}
   ): Brevhenvisning {
     const { j, nytt } = this.t;
-    const d = j.dokumentMed(dokument)!;
+    // Et dokument en part har lagt til, er ikke et brev og har ikke nummer. Da gjelder omtalen.
+    const d = j.dokumentMed(dokument);
+    const nummer = d?.brevnummer ?? null;
     const entydig =
-      !j.erRegistrert(dokument) &&
-      d.brevnummer !== null &&
-      j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === d.brevnummer).length === 1;
-    const tekst = entydig ? ORD.brevet(d.brevnummer!, norskDato(d.registrert)) : j.brevet(dokument);
+      nummer !== null &&
+      j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === nummer).length === 1;
+    const tekst = entydig
+      ? ORD.brevet(nummer, norskDato(d!.registrert))
+      : j.brevet(dokument, sendt);
     return {
       art: 'brevhenvisning',
       tekst: storForbokstav ? stor(tekst) : tekst,
@@ -210,7 +229,34 @@ export class Blankettbygger {
   brevetMed(id: string, valg?: Parameters<Blankettbygger['brevet']>[2]): Brevhenvisning {
     const d = this.t.j.dokumentMed(id);
     if (!d) throw new KanIkkeUttrykkes(`brevet viser til ${id}, som ikke finnes i saken`);
-    return this.brevet(d.id, id === d.id ? undefined : id, valg);
+    return this.brevet(
+      d.id,
+      id === d.id
+        ? undefined
+        : d.utsagn.some((x) => x.id === id) ||
+            d.krav.some((x) => x.id === id) ||
+            d.svar.some((x) => x.id === id || x.standpunkter.some((p) => p.id === id))
+          ? id
+          : undefined,
+      valg
+    );
+  }
+
+  /** Kilden kan også være et innlegg eller et dokument uten brevnummer (VS-U146 punkt 13). */
+  foerstGitt(sted: FoerstGitt): Brevhenvisning {
+    const svar = this.t.j.dokumentMed(sted.hendelse)?.svar.find((s) => s.id === sted.element);
+    const punkt = svar?.standpunkter.find(
+      (p) =>
+        p.art === 'rettidighet' &&
+        p.foerstGitt?.some(
+          (x) => x.hendelse === sted.hendelse && x.varsel === sted.varsel && x.post === sted.post
+        )
+    );
+    return this.brevet(sted.hendelse, punkt?.id ?? sted.element, { sendt: sted.dato });
+  }
+
+  kilder(p: Pick<Innsigelse, 'hjemmel'>) {
+    return this.t.saken.innsigelseneFoer.kilder.filter((x) => x.hjemmel === p.hjemmel);
   }
 
   /**
@@ -218,32 +264,91 @@ export class Blankettbygger {
    * Kilden er innsigelsen når brevet har én mot det samme varselet, ellers bare brevet.
    */
   innsigelsen(p: Innsigelse): Brevhenvisning | null {
-    const dokument = innsigelsenFoer(p, this.t);
-    if (!dokument) return null;
+    if (p.art === 'rettidighet' && p.foerstGitt) {
+      const sted = p.foerstGitt.find((x) => x.hendelse !== this.t.nytt.id);
+      return sted ? this.foerstGitt(sted) : null;
+    }
+    const dokument = innsigelsenFoer(p, this.t)?.dokument;
+    return dokument ? this.innsigelsenI(dokument, p) : null;
+  }
+
+  /** `dokument` med innsigelsen som svarer til `p`, når brevet har bare én. */
+  innsigelsenI(dokument: string, p: Innsigelse): Brevhenvisning {
+    const kilden = this.innsigelseneI(dokument, p);
+    return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
+  }
+
+  /** Innsigelsene i `dokument` som svarer til `p`: mot det samme varselet, eller ellers etter samme bestemmelse. */
+  private innsigelseneI(dokument: string, p: Innsigelse): Innsigelse[] {
     const like = this.t.j
       .dokumentMed(dokument)!
       .svar.flatMap((s) => s.standpunkter)
       .filter((q): q is Innsigelse => q.art === p.art && q.hjemmel === p.hjemmel && !q.iTide);
     const samme = like.filter((q) => q.gjelder === p.gjelder);
-    const kilden = samme.length ? samme : like;
-    return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
+    return samme.length ? samme : like;
+  }
+
+  /** Det innsigelsen `p` gikk ut på i `brevet` den først ble gjort i, eller `undefined` når den er lik eller uavklart. */
+  mente(p: Rettidighet, brevet: Brevhenvisning | null): MenerOmVarselet | undefined {
+    if (!brevet) return undefined;
+    const kilden = this.kilden(p, brevet);
+    if (kilden) return kilden.foerst;
+    if (!this.t.j.dokumentMed(brevet.kilde.dokument)) return undefined;
+    const ment = new Set(
+      this.innsigelseneI(brevet.kilde.dokument, p).map((q) =>
+        'mener' in q ? (q.mener ?? 'for_sent') : 'for_sent'
+      )
+    );
+    return ment.size === 1 ? [...ment][0] : undefined;
+  }
+
+  private kilden(p: Rettidighet, brevet: Brevhenvisning): Innsigelseskilde | undefined {
+    return this.kilder(p).find(
+      (x) =>
+        x.gitt.hendelse === brevet.kilde.dokument &&
+        (x.gitt.post === p.gjelder || !x.gitt.post || p.hjemmel === '34.1.2') &&
+        (!p.foerstGitt ||
+          p.foerstGitt.some((v) => v.varsel === x.gitt.varsel && v.hendelse === x.gitt.hendelse)) &&
+        (!p.foresporsler || p.foresporsler.some((h) => h.element === x.gitt.varsel)) &&
+        (!p.motVarslene || (x.gitt.varsel && p.motVarslene.includes(x.gitt.varsel)))
+    );
   }
 
   /**
    * Standpunktet om rettidighet, der `om` er det som kom for sent eller i tide, og `foelgen` er
    * leddsetningen byggherren gjør gjeldende, som «at kravet derfor er tapt» (BL-7). `null` når
-   * standpunktet ikke står i brevet (VS-U108). `post` er kravposten standpunktet gjelder.
+   * standpunktet ikke står i brevet (VS-U108). `post` er kravposten standpunktet gjelder, og
+   * `foer` innsigelsen det gjentar eller gir opp.
    */
   rettidigheten(
     p: Rettidighet,
     om: Setning,
     foelgen?: string,
-    post?: string
+    post?: string,
+    foer: Brevhenvisning | null = this.innsigelsen(p)
   ): Blankettledd[] | null {
     if (utelates(p, this.t)) return null;
-    const foer = this.innsigelsen(p);
-    if (!p.iTide) return standpunktsledd(...ORD.forSent(om, foer, foelgen));
-    return standpunktsledd(...(foer ? ORD.girOpp(foer, om, post) : ORD.gjoerIkkeGjeldende(om)));
+    if (!p.iTide)
+      return standpunktsledd(
+        ...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer), p.hjemmel === '33.6.2')
+      );
+    if (foer && p.hjemmel === '33.6.2')
+      return standpunktsledd(...ORD.girOpp(foer, om, post, this.kilden(p, foer)?.ment, true));
+    return standpunktsledd(
+      ...(foer
+        ? p.hjemmel.startsWith('34.')
+          ? ORD.girOppMot(foer, om, post)
+          : ORD.girOpp(foer, om, post)
+        : p.hjemmel === '33.4' || p.hjemmel.startsWith('34.')
+          ? ORD.ingenInnsigelse(p.hjemmel)
+          : ORD.gjoerIkkeGjeldende(om))
+    );
+  }
+
+  /** Brevet med kravet saken har når svaret bare gjelder et varsel, eller `null` (VS-U163 punkt 2, VS-U164). */
+  kravetSvaretIkkeGjelder(s: Pick<Svar, 'spor' | 'gjelder'>): Brevhenvisning | null {
+    const krav = erKravspor(s.spor) ? this.t.saken.gjeldendeKrav[s.spor] : null;
+    return krav === null || krav === s.gjelder ? null : this.brevetMed(krav);
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */

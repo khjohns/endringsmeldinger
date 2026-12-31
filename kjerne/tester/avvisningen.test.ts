@@ -7,6 +7,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { lesJournal } from '../format/leser.ts';
+import { KJERNE } from '../versjon.ts';
 import { medP1 } from './klient.ts';
 import {
   type Data,
@@ -16,7 +18,8 @@ import {
   sak,
   sakMedKrav,
   svar,
-  tilbud,
+  vederlagskrav,
+  vederlagssvar,
 } from './brevsak.ts';
 
 /**
@@ -51,22 +54,25 @@ describe('en vurdering kjernen ikke har et standpunkt for, avvises', () => {
   });
 });
 
-/**
- * OV-U89 punkt 9: en påberopelse etter § 34.1.3 mot rigg og drift avvises, og forsvinner ikke
- * (MM-U2). Kontrollsaken er samme svar uten påberopelsen.
- */
-describe('en påberopelse etter § 34.1.3 mot rigg og drift avvises (OV-U89 punkt 9)', () => {
-  it.each([true, false])('rigg_varslet_i_tide: %s', (iTide) => {
-    const s = sakMedKrav();
-    const brev = (v: Data) => ({
-      type: 'brev',
-      svar: [svar('vederlag', s.krav('vederlag'), v, VEDERLAG_DELVIS[1])],
+const rigg = { beskrivelse: 'Forlenget byggetid', saerskilt: 'rigg_og_drift', beloep: 20000 };
+
+describe('svaret på rigg og drift etter punkt 34.1.3 (VS-U146 V6, VS-U165, MM-U43)', () => {
+  it.each([true, false, null])('avviser det gamle feltet rigg_varslet_i_tide med %s', (verdi) => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', vederlagskrav([rigg]));
+    const gyldig = vederlagssvar(s, {
+      P1: {
+        vurdering: 'godkjent',
+        saerskilt_varslet_i_tide: verdi ?? true,
+        ...(verdi === false ? { begrenset_beloep: 12000 } : {}),
+      },
     });
-    expect(s.avvist('BH', brev({ ...VEDERLAG_DELVIS[0], rigg_varslet_i_tide: iTide }))).toBe(
-      'UGYLDIG_VURDERING'
-    );
-    expect(s.avvist('BH', brev(VEDERLAG_DELVIS[0]))).toBeNull();
-    expect(s.avvist('BH', brev({ ...VEDERLAG_DELVIS[0], rigg_varslet_i_tide: null }))).toBeNull();
+    const brev = (vurderinger: Data) => ({ type: 'brev', svar: [{ ...gyldig, vurderinger }] });
+    expect(s.avvisning('BH', brev(gyldig.vurderinger))).toBeNull();
+    const avvist = s.avvisning('BH', brev({ ...gyldig.vurderinger, rigg_varslet_i_tide: verdi }));
+    expect(avvist?.regel).toBe('UGYLDIG_VURDERING');
+    expect(avvist?.melding).toContain('rigg_varslet_i_tide');
   });
 });
 
@@ -181,47 +187,47 @@ describe('svaret på kravpostene i kommandoen (KA-U57 (c) og (d), OV-U23, MM-U2)
   });
 });
 
-/**
- * #1775: rigg og drift i forlenget byggetid (OV-U89 punkt 17) er ikke i formatet før #1724 har
- * satt formen. Kravet med posten avvises og forenkles ikke til et krav uten den, og en lagret rad
- * med posten er ikke forstått (MM-U2). Kontrollsaken er samme krav uten posten. Posten etter
- * § 34.1.3 annet ledd er uendret.
- */
-describe('rigg og drift i vederlagskravet avvises til posten er bygget (MM-U2, #1775)', () => {
-  const riggposten = { rigg_og_drift: { beloep: 20000 } };
-  const produktivitetsposten = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
-  const vederlagskravet = (saerskilt?: Data) => ({
-    type: 'krav',
-    spor: 'vederlag',
-    innhold: tilbud(150000, saerskilt ? { saerskilt } : {}),
-  });
+describe('rigg og drift som kravpost (OV-U89 punkt 6 og 17, VS-U146 V6, MM-U43)', () => {
+  const produktivitet = {
+    beskrivelse: 'Nedsatt produktivitet',
+    saerskilt: 'produktivitet',
+    oppgjoersform: 'tilbud',
+    beloep: 40000,
+  };
+  const gammelRigg = { rigg_og_drift: { beloep: 20000 } };
+  const gammelProduktivitet = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
 
   it.each([
-    ['alene', riggposten],
-    ['med posten etter § 34.1.3 annet ledd', { ...produktivitetsposten, ...riggposten }],
-  ])('kravet med rigg og drift %s avvises med posten i meldingen', (_n, saerskilt) => {
-    const s = sakMedKrav();
-    const a = s.avvisning('TE', vederlagskravet(saerskilt));
-    expect(a?.melding).toContain(
-      '$.innhold.saerskilt.rigg_og_drift: posten for rigg og drift i forlenget byggetid er ikke bygget ennå, så kravet kan ikke sendes med den'
-    );
-    expect(s.avvisning('TE', vederlagskravet()), 'kontrollsaken uten posten').toBeNull();
-    expect(
-      s.avvisning('TE', vederlagskravet(produktivitetsposten)),
-      'posten etter § 34.1.3 annet ledd'
-    ).toBeNull();
-  });
+    ['alene', [rigg], gammelRigg],
+    ['med nedsatt produktivitet', [rigg, produktivitet], { ...gammelProduktivitet, ...gammelRigg }],
+    ['bare nedsatt produktivitet', [produktivitet], gammelProduktivitet],
+  ] as [string, Data[], Data][])(
+    'godtar kravpostene og avviser det gamle feltet saerskilt (%s)',
+    (_navn, poster, saerskilt) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      expect(s.avvisning('TE', vederlagskrav(poster, { saerskilt }))).toMatchObject({
+        regel: 'UGYLDIG_FORM',
+        melding: '$.innhold.saerskilt: ukjent felt',
+      });
+      const rad = s.send('TE', vederlagskrav(poster));
+      expect(rad.data.krav).toMatchObject([{ spor: 'vederlag', kravposter: poster }]);
+      expect(s.u().forstaatt).toBe(true);
+    }
+  );
 
-  it('en lagret rad med rigg og drift i vederlagskravet er ikke forstått', () => {
-    const s = sakMedKrav();
-    s.send('TE', vederlagskravet(produktivitetsposten));
+  it('en lagret rad med det gamle feltet saerskilt er ikke forstått', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', vederlagskrav([rigg, produktivitet]));
     expect(s.u().forstaatt, 'kontrollsaken').toBe(true);
     const kravet = (s.journal.at(-1)!.data.krav as Data[])[0];
-    expect(kravet, 'forutsetning: raden har vederlagskravet').toMatchObject({
-      spor: 'vederlag',
-      saerskilt: produktivitetsposten,
+    expect(kravet).toMatchObject({ spor: 'vederlag', kravposter: [rigg, produktivitet] });
+    kravet.saerskilt = { ...gammelProduktivitet, ...gammelRigg };
+    expect(lesJournal(s.journal, KJERNE.leserformat).at(-1)).toMatchObject({
+      art: 'ukjent',
+      grunn: '$.krav[0].saerskilt: ukjent felt',
     });
-    kravet.saerskilt = { ...produktivitetsposten, ...riggposten };
     expect(s.u().forstaatt).toBe(false);
   });
 });

@@ -7,58 +7,45 @@
 <script lang="ts">
   import { File } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
+  import Dokumentpunkter from './Dokumentpunkter.svelte';
+  import Forkastutkast from './Forkastutkast.svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
-  import Rettingslinjer from './Rettingslinjer.svelte';
-  import {
-    registreringene,
-    type Brevet,
-    type Brevref,
-    type Datolinjene,
-    type Leveringen,
-  } from './lesing';
-  import { LEGG_TIL, LEVERINGEN, REGISTRERT, TRAADEN } from './tekster';
+  import { punkteneIRegistreringene } from './dokumentlista';
+  import { registreringene, type Brevet, type Leveringen } from './lesing';
+  import { LEVERINGEN, REGISTRERT, TRAADEN } from './tekster';
 
   let {
     brev,
-    dokumentasjon = false,
+    saksbrev = [],
     vedleggslevering = new Map(),
-    datoene = new Map(),
-    rettbare = [],
-    onrett,
-    egen,
+    egne = [],
     onpaanytt,
-    sammeDag = [],
+    onikkeisaken,
     iRaden = false,
     oeverst,
   }: {
     /** Det siden viser først ved et brev, som beløpet i et krav og varselet i et eldre krav (U-15). */
     oeverst?: Snippet<[Brevet]>;
     brev: Brevet;
+    /** Brevene i saken, for det punktene i dokumentet svarer på. */
+    saksbrev?: readonly Brevet[];
     /** Under 1181 px står registreringene i raden, som alt har kategorien, typen og tittelen. */
     iRaden?: boolean;
-    /** Korrespondansen står som dokumentasjon (OV-U19). */
-    dokumentasjon?: boolean;
     vedleggslevering?: ReadonlyMap<string, Leveringen>;
-    /** Datoene for varslene og kravene lagt til, og rettingene av dem, per registrering (`datolinjene`). */
-    datoene?: ReadonlyMap<string, Datolinjene>;
-    rettbare?: readonly string[];
-    onrett?: (gjelder: string) => void;
     /** Egen registrering parten kan rette (U-12 i BF-49, OV-U133). */
-    egen?: Brevet;
+    egne?: readonly Brevet[];
     onpaanytt?: (b: Brevet) => void;
-    /** Brevene kjernen har sammenliknet med et brev sendt samme dag (`sendtSammeDag`, OV-U104). */
-    sammeDag?: readonly Brevref[];
+    /** Dokumentet hører ikke til saken (OV-U150 punkt 2). */
+    onikkeisaken?: (b: Brevet) => void;
   } = $props();
 
   const alle = $derived(registreringene(brev));
+  const punkter = $derived(punkteneIRegistreringene(alle));
   const sendt = $derived(REGISTRERT.sendtRadene(alle));
   const antall = $derived(alle.reduce((n, r) => n + r.vedlegg.length, 0));
   const stansede = $derived(
     alle.flatMap((r) => r.vedlegg).filter((v) => vedleggslevering.get(v.vedlegg_id)?.stanset).length
-  );
-  const kategori = $derived(
-    dokumentasjon ? TRAADEN.dokumentasjon : LEGG_TIL.merke[brev.kategori ?? 'dokumentasjon']
   );
   const flereSider = $derived(new Set(alle.map((r) => r.lagtTilAv)).size > 1);
 </script>
@@ -66,7 +53,7 @@
 <article class="registreringene" class:iRaden>
   {#if !iRaden}
     <p class="stempel">{REGISTRERT.stempel}</p>
-    <p class="type">{kategori} · {REGISTRERT.typen(brev)}</p>
+    <p class="type">{REGISTRERT.merket(alle)} · {REGISTRERT.typen(brev)}</p>
     <h3>{TRAADEN.hva(brev)}</h3>
   {/if}
   <p class="lagt-til">
@@ -75,9 +62,15 @@
       brev.sammeOppgittAv
     )}
   </p>
-  {#if brev.ikkeFyltUt && !brev.rettetAv && !iRaden}<p class="merke">{LEGG_TIL.ikkeFyltUt}</p>{/if}
 
   {#if oeverst}<div class="oeverst">{@render oeverst(brev)}</div>{/if}
+
+  {#if punkter.length}
+    <section>
+      <h4>{REGISTRERT.sagt}</h4>
+      <div class="sagt"><Dokumentpunkter {punkter} alle={saksbrev} /></div>
+    </section>
+  {/if}
 
   <section>
     <h4>{REGISTRERT.sendtTittel}</h4>
@@ -92,13 +85,6 @@
         </div>
       {/each}
     </dl>
-    {#each alle as r (r.id)}
-      {#if datoene.has(r.id)}
-        <div class="datoene">
-          <Rettingslinjer linjene={datoene.get(r.id)!} {rettbare} {onrett} />
-        </div>
-      {/if}
-    {/each}
   </section>
 
   <section>
@@ -107,19 +93,36 @@
         <span class="antall">{antall}</span>{:else}{REGISTRERT.registreringene}{/if}
     </h4>
     {#each alle as r (r.id)}
+      {@const egen = egne.find((b) => b.id === r.id)}
       <div class="gruppe" data-registrering={r.id}>
         <p class="gruppehode">
           <b>{REGISTRERT.siden(r.lagtTilAv)}</b>
           <span>{REGISTRERT.lagtTilDag(r.registrert)}</span>
-          {#if egen?.id === r.id && onpaanytt}
-            <Knapp
-              variant="lenke"
-              kompakt
-              aria-label={REGISTRERT.rettNavn(egen.beskrivelse ?? '')}
-              onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
-            >
-          {/if}
         </p>
+        {#if egen}
+          <div class="handlinger">
+            {#if onpaanytt}
+              <Knapp
+                variant="lenke"
+                kompakt
+                aria-label={REGISTRERT.rettNavn(egen.beskrivelse ?? '')}
+                onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
+              >
+            {/if}
+            {#if onikkeisaken}
+              <Forkastutkast
+                iTeksten
+                knapp={REGISTRERT.boert.knapp}
+                navn={REGISTRERT.boert.navn(egen.beskrivelse ?? '')}
+                tittel={REGISTRERT.boert.tittel}
+                tekst={REGISTRERT.boert.tekst}
+                behold={REGISTRERT.boert.avbryt}
+                bekreft={REGISTRERT.boert.knapp}
+                onforkast={() => onikkeisaken(egen)}
+              />
+            {/if}
+          </div>
+        {/if}
         {#if r.retter}<p class="retter">{REGISTRERT.retterLang(r.retter)}</p>{/if}
         {#if r.vedlegg.length}
           <ul aria-label={REGISTRERT.vedleggeneLagtTilAv(r.lagtTilAv)}>
@@ -141,19 +144,13 @@
   </section>
 
   {#if brev.rettetAv}<p class="om erstattet">{REGISTRERT.erstattet(brev.rettetAv)}</p>{/if}
+  {#if brev.ikkeISaken}<p class="om erstattet">{REGISTRERT.ikkeISaken(brev.ikkeISaken)}</p>{/if}
   {#if stansede}
     <div class="melding">
       <Melding art="info" ikon levende={false} data-stanset>
         <strong>{LEVERINGEN.stanset}</strong>
         <p>{REGISTRERT.stanset(stansede, antall)}</p>
       </Melding>
-    </div>
-  {/if}
-  {#if sammeDag.length}
-    <div class="melding">
-      <Melding art="info" levende={false} underStatus={Boolean(stansede)}
-        >{LEGG_TIL.sammeDag(sammeDag)}</Melding
-      >
     </div>
   {/if}
 </article>
@@ -205,16 +202,6 @@
     border-radius: 50%;
     background: linear-gradient(90deg, var(--surface) 50%, var(--brand) 50%);
   }
-  .merke {
-    display: inline-block;
-    margin-top: var(--spacing-2);
-    padding: 1px var(--spacing-2);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-merke);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
   section {
     margin-top: var(--spacing-6);
   }
@@ -239,6 +226,17 @@
   dl {
     margin-top: var(--spacing-2);
   }
+  .sagt {
+    margin-top: var(--spacing-2);
+    padding-top: var(--spacing-2);
+    border-top: var(--rule);
+  }
+  .handlinger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-4);
+    margin-bottom: var(--spacing-1);
+  }
   .par {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
@@ -257,10 +255,6 @@
   }
   dd.tom {
     color: var(--ink-2);
-  }
-  .datoene {
-    padding-top: var(--spacing-2);
-    border-top: var(--rule-subtle);
   }
   .gruppe {
     margin-top: var(--spacing-2);
@@ -313,9 +307,6 @@
   .erstattet,
   .melding {
     margin-top: var(--spacing-5);
-  }
-  .melding + .melding {
-    margin-top: var(--spacing-2);
   }
   @media (max-width: 560px) {
     .registreringene {

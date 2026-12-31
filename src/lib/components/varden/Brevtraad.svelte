@@ -15,7 +15,7 @@
   import type { Part, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import Melding from './Melding.svelte';
-  import Rettingslinjer from './Rettingslinjer.svelte';
+  import Varselendring from './Varselendring.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import {
     enighetsparet,
@@ -25,10 +25,11 @@
     type Brevet,
     type Brevref,
     type Brevinnholdet,
-    type Datolinjene,
     type Leveringen,
   } from './lesing';
-  import { FORHOLDET, LEGG_TIL, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
+  import { avsendereI } from './avsendere';
+  import { FORHOLDET, REGISTRERT, TRAADEN, VARSELENDRINGEN, kortDatoMedAar } from './tekster';
+  import type { Varselendringen } from './varselbrevet';
 
   let {
     brev,
@@ -38,13 +39,10 @@
     paaberopelse,
     brevMedAkseptfrist = null,
     fulgtOpp = new Map(),
+    varselendring = null,
     varsleneIBrevet = new Map(),
-    dokumentasjon,
     forslag,
     korrigerbare = [],
-    datoene = new Map(),
-    rettbare = [],
-    onrett,
     lukketNaa = false,
     lukketVed,
     vist = null,
@@ -55,6 +53,7 @@
     handling,
     brevet,
     nederst,
+    medLeveringstid = [],
     levering = new Map(),
     vedleggslevering = new Map(),
     traadlenkene,
@@ -74,24 +73,21 @@
     paaberopelse?: string;
     /** Brevet med akseptfristen, der raden sier når brevet ble levert (`akseptfristen`). */
     brevMedAkseptfrist?: string | null;
+    /** Rader der tidspunktet allerede står i opplysningene om forespørselen. */
+    medLeveringstid?: readonly string[];
     /** Brevet som følger opp et eldre krav, etter brevet med det eldre (`oppfoelgingene`). */
     fulgtOpp?: Map<string, Brevref>;
+    /** Det som er endret i varselet etter byggherrens siste svar på forholdet (VS-U146 punkt 11). */
+    varselendring?: Varselendringen | null;
     /**
      * Varslene et brev med krav om vederlagsjustering også gir, som datolinja nevner
-     * (`varsleneIBrevene`, #3109).
+     * (`varsleneIKravene`, #3109).
      */
     varsleneIBrevet?: ReadonlyMap<string, readonly Vederlagsvarselhjemmel[]>;
-    /** De registrerte brevene kjernen ikke vurderer innholdet i (OV-U19). */
-    dokumentasjon: string[];
     /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610, #2626). */
     forslag?: Snippet;
     /** Opplysningene om datoen kjernen tilbyr å korrigere (`korrigere:<id>`, MM-U59 punkt 10). */
     korrigerbare?: string[];
-    /** Datoene for varslene og kravene lagt til, og rettingene av dem, per brev (`datolinjene`). */
-    datoene?: ReadonlyMap<string, Datolinjene>;
-    /** Varslene og kravene kjernen tilbyr TE å rette datoen for (`rette_datoen:<id>`, BF-50). */
-    rettbare?: readonly string[];
-    onrett?: (gjelder: string) => void;
     /** Saken er lukket nå, når korrigeringen av datoen tilbys (MM-U51). */
     lukketNaa?: boolean;
     /** Saken var lukket da brevet ble sendt (MM-U50, GR-U27). */
@@ -333,6 +329,7 @@
     {@const registrert = b.art === 'registrert'}
     {@const i = innhold.get(b.id)}
     {@const fulgt = fulgtOpp.get(b.id)}
+    {@const endringen = varselendring?.svaret === b.id ? varselendring : null}
     {@const regs = registrert ? registreringene(b) : []}
     {@const begge = new Set(regs.map((r) => r.lagtTilAv)).size > 1}
     {@const side = registrert ? b.lagtTilAv : b.avsender}
@@ -351,10 +348,11 @@
          det under (LV-U94). Leveringen står ved svaret med akseptfristen (G-5 og U-11 i BF-44,
          HF-U23 punkt 4). -->
     {@const levert = levering.get(b.id)}
-    {@const leveringen =
-      levert?.levert === null && !levert.stanset
+    {@const leveringen = medLeveringstid.includes(b.id)
+      ? null
+      : levert?.levert === null && !levert.stanset
         ? TRAADEN.levering(b.registrert, null)
-        : aapen && levert?.levert && brevMedAkseptfrist === b.id
+        : levert?.levert && (spor === 'frist' || (aapen && brevMedAkseptfrist === b.id))
           ? TRAADEN.levering(b.registrert, levert.levert)
           : null}
     {@const delene = deler.get(b.id) ?? []}
@@ -373,6 +371,12 @@
         : []),
       ...(registrert ? [[{ tekst: REGISTRERT.lagtTilAv(regs) }]] : []),
       ...TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id)),
+      ...(endringen?.byttet
+        ? [[{ tekst: VARSELENDRINGEN.byttetI }, { brev: endringen.byttet.i }]]
+        : []),
+      ...(endringen?.rettet
+        ? [[{ tekst: VARSELENDRINGEN.rettetI }, { brev: endringen.rettet.i }]]
+        : []),
       ...TRAADEN.medVarsel(varsleneIBrevet.get(b.id) ?? []),
     ]}
     {@const vedleggene = registrert ? regs.flatMap((r) => r.vedlegg) : b.vedlegg}
@@ -432,7 +436,7 @@
             >{#if titteltreff}{titteltreff.foer}<mark>{titteltreff.ord}</mark
               >{titteltreff.etter}{:else}{hva}{/if}</button
           ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
-            >{TRAADEN.fra(b.avsender)}{paret ? TRAADEN.enighet(paret.ord) : ''}</span
+            >{TRAADEN.fra(avsendereI(b))}{paret ? TRAADEN.enighet(paret.ord) : ''}</span
           >
         </h4>
         <!-- Linja brytes mellom hele ledd, og skilletegnet foran et ledd som begynner en ny linje,
@@ -484,37 +488,28 @@
       {#if levering.get(b.id)?.stanset}<div class="stanset">
           <Stansetlevering avsender={b.avsender} />
         </div>{/if}
-      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || leveringen || nederst}
+      {#if registrert || i || b.vedlegg.length || leveringen || nederst}
         <div class="innhold">
           {#if registrert}
             <!-- U-16 i BF-49: kategorien, typen, avsenderen, sendedatoen og antall vedlegg i én linje,
                  og under den bare det som avviker. Resten står i høyre kolonne. -->
             <p class="om">
-              <b
-                >{dokumentasjon.includes(b.id)
-                  ? TRAADEN.dokumentasjon
-                  : LEGG_TIL.merke[b.kategori ?? 'dokumentasjon']}</b
-              ><span aria-hidden="true">{SKILLE_I_TEKST}</span>{REGISTRERT.typen(b)}{sendt.felles
+              <b>{REGISTRERT.merket(regs)}</b><span aria-hidden="true">{SKILLE_I_TEKST}</span
+              >{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
-                : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"
-                  ><span aria-hidden="true">·&nbsp;</span><File
-                    size={14}
-                    aria-hidden="true"
-                  />{TRAADEN.antallVedlegg(vedleggene.length)}</span
+                : ''}{#if vedleggene.length}<span aria-hidden="true">&nbsp;·</span>{MELLOMROM}<span
+                  class="vedleggstall"
+                  ><File size={14} aria-hidden="true" />{TRAADEN.antallVedlegg(
+                    vedleggene.length
+                  )}</span
                 >{/if}
-              {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
             </p>
             {#if sendt.avvik}<p class="om">{sendt.avvik}</p>{/if}
             {#each regs as r (r.id)}
               {#if r.retter}<p class="om">{REGISTRERT.retter(r.retter)}</p>{/if}
-              <!-- En rettet dato står i raden, og «Rett datoen» i høyre kolonne (U-16 i BF-49, U-5 i BF-50). -->
-              {#if datoene.has(r.id) && !(valgt && smal)}
-                <Rettingslinjer linjene={datoene.get(r.id)!} rettbare={[]} bareRettet />
-              {/if}
             {/each}
             {#if b.rettetAv}<p class="om">{REGISTRERT.erstattet(b.rettetAv)}</p>{/if}
-          {:else if datoene.has(b.id)}
-            <Rettingslinjer linjene={datoene.get(b.id)!} {rettbare} {onrett} />
+            {#if b.ikkeISaken}<p class="om">{REGISTRERT.ikkeISaken(b.ikkeISaken)}</p>{/if}
           {/if}
           <!-- Standpunktene og utdragene står i kortet «Påberopelsen og svaret» og i brevet, ikke i raden (#3107). -->
           {#if i && aapen}
@@ -526,6 +521,7 @@
                 >{FORHOLDET.sisteOpplysningVedSvaret(i.sisteOpplysningVedSvaret)}</Melding
               >
             {/if}
+            {#if endringen}<Varselendring {endringen} />{/if}
             {#if i.opplysning && !i.opplysning.korrigering && lukketNaa && korrigerbare.includes(i.opplysning.id)}
               <!-- Under brevet, ikke i det parten skrev (oppdragsgiver 06.11, #1646). -->
               <Melding art="info" levende={false}>{FORHOLDET.korrigerILukket}</Melding>
@@ -927,15 +923,6 @@
   .om > span[aria-hidden] {
     color: var(--ink-3);
   }
-  .om .merke {
-    margin-left: var(--spacing-2);
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    padding: 1px var(--spacing-2);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-merke);
-  }
   .vedleggstall {
     white-space: nowrap;
   }
@@ -999,7 +986,7 @@
   .stanset {
     padding-top: var(--spacing-2);
   }
-  /* Som `underStatus` i `Melding`, og 3 px for kanten informasjonen ikke har i tråden. */
+  /* Teksten begynner på samme sted som i meldingen over: ikonet på 18 px, og 3 px for kanten. */
   .stanset + .innhold > :global(.melding[data-art='info']:not(:has(> svg)) > .tekst) {
     padding-left: calc(21px + var(--spacing-3));
   }

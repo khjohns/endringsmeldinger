@@ -1,7 +1,13 @@
 /** Kortene og historikken på siden for saken (U-15, U-22 og U-26 i BF-56). */
 import { describe, expect, it } from 'vitest';
 import type { Handling, Sakspakke } from '#lib/api/godkjenning.ts';
-import { forrigePakke, historikken, kortpakkene, svareneSomVenter } from '../pakkene.ts';
+import {
+  forrigePakke,
+  historikken,
+  kortpakkene,
+  sporeneSomVenter,
+  venterISammeSpor,
+} from '../pakkene.ts';
 
 const FORHOLDET = { svar: { spor: 'forhold', gjelder: 'paaberopelsen' } };
 const VEDERLAGET = { svar: { spor: 'vederlag', gjelder: 'kravet' } };
@@ -14,7 +20,7 @@ const pakke = (nr: number, p: Partial<Sakspakke> = {}): Sakspakke => ({
   godkjenner: 'Ola Berg',
   lagt_fram: `2026-10-0${nr}T08:00:00.000Z`,
   kommentar: null,
-  verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+  verdi: { beloep: 0, frister: [], deler: [] },
   beloep_lagt_fram: 0,
   handling: null,
   venter_paa_deg: false,
@@ -52,10 +58,19 @@ describe('kortene', () => {
     expect(idene([pakke(2), retur], () => false)).toEqual(['p2']);
   });
 
-  it('et svar på bare varselet erstatter ikke det returnerte svaret på hele kravet (VS-U96 punkt 38)', () => {
+  it('et eget varselsvar erstatter ikke det returnerte svaret på hele kravet (VS-U146 punkt 16)', () => {
     const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
-    const varselet = { svar: { ...VEDERLAGET.svar, bare_varselet: true } };
+    const varselet = { svar: { ...VEDERLAGET.svar, vurderinger: { varslet_i_tide: false } } };
     expect(idene([pakke(2, { kommando: varselet }), retur])).toEqual(['p2', 'p1']);
+  });
+
+  it('skiller varsler etter 33.4 og 33.6.1 i samme trukne krav (VS-U146 punkt 8 og 16)', () => {
+    const om = (vurderinger: object) => ({
+      svar: { spor: 'frist', gjelder: 'kravet', vurderinger },
+    });
+    const retur = pakke(1, { kommando: om({ varslet_i_tide: false }) });
+    expect(forrigePakke([retur], om({ spesifisert_krav_ok: false }))).toBeNull();
+    expect(forrigePakke([retur], om({ varslet_i_tide: true }))).toBe(retur);
   });
 
   it('et godkjent brev har ikke noe kort', () => {
@@ -71,9 +86,16 @@ it('forrige pakke er den nyeste som svarer på det samme', () => {
 
 it('svaret som venter, tilbys ikke, men et returnert gjør det', () => {
   const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
-  const noekler = svareneSomVenter([pakke(2), retur]);
-  expect(noekler).toContain('svare:forhold');
-  expect(noekler).not.toContain('svare:vederlag');
+  expect(sporeneSomVenter([pakke(2), retur])).toEqual(['forhold']);
+});
+
+it('en revisjon av svaret på et varsel for seg sperrer fristen, og ikke de andre sporene (GFK-U40)', () => {
+  const varselet = { type: 'revisjon', erstatter: 's', svar: { spor: 'frist', gjelder: 'v' } };
+  const venter = pakke(1, { kommando: varselet });
+  expect(sporeneSomVenter([venter])).toEqual(['frist']);
+  const nytt = (...spor: string[]) => ({ svar: spor.map((s) => ({ spor: s, gjelder: s })) });
+  expect(venterISammeSpor([venter], nytt('forhold', 'frist'))).toBe(venter);
+  expect(venterISammeSpor([venter], nytt('forhold', 'vederlag'))).toBeUndefined();
 });
 
 describe('historikken', () => {

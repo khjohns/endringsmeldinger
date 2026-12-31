@@ -102,9 +102,9 @@ export function stedene({ saker }: Pick<FastForloep, 'saker'>): Steder {
     const kode = koder.get(rad.sak_id)!;
     const { forhold, vederlag, frist, ...saken } = rad;
     Object.assign(ut, {
-      [`${kode} forholdet`]: forhold,
-      [`${kode} vederlaget`]: vederlag,
-      [`${kode} fristen`]: frist,
+      [`${kode} forholdet`]: utenIDokument(forhold),
+      [`${kode} vederlaget`]: utenIDokument(vederlag),
+      [`${kode} fristen`]: utenIDokument(frist),
       [`${kode} saken`]: saken,
     });
   }
@@ -116,6 +116,10 @@ export function stedene({ saker }: Pick<FastForloep, 'saker'>): Steder {
   const uten = JSON.stringify(ut).replace(ID, (id) => koder.get(id) ?? 'id');
   return JSON.parse(uten) as Steder;
 }
+
+/** Grunnlaget er eldre enn `i_dokument`, som er lik i hver rad uten et dokument. `idokument.test.ts` prøver feltet. */
+const utenIDokument = (sporet: object) =>
+  Object.fromEntries(Object.entries(sporet).filter(([felt]) => felt !== 'i_dokument'));
 
 const PROSJEKTET = 'Rapportprosjektet';
 
@@ -133,16 +137,17 @@ async function rapportprosjektet(): Promise<FastForloep> {
 }
 
 /**
- * Forløpene slik kjernen skriver dem nå. Et forløp der et steg ikke kan utføres, eller som kjernen
- * ikke forstår, er ikke med. `feil` har de andre feilene, som aldri kan føres.
+ * Forløpene slik kjernen skriver dem nå. Et steg kjernen avviser, hoppes over, så brevet mangler. Et
+ * forløp der et steg ikke kan prøves, eller som kjernen ikke forstår, er ikke med. `feil` har de andre feilene, som aldri kan føres.
  */
 export async function resultatet(
   bare?: ReadonlySet<string>
 ): Promise<{ resultat: Resultat; feil: string[] }> {
   const resultat: Resultat = {};
   const feil: string[] = [];
-  // Forventningene prøves i testene av forløpene. Her vises tallet som er ulikt.
-  const alle = kjoeringene(() => undefined);
+  // Forventningene prøves i testene av forløpene. Her utføres bare stegene, så en forventning som ikke
+  // holder, ikke stopper forløpet og skjuler en forskjell lenger ut.
+  const alle = kjoeringene(undefined, false);
   for (const [id, kjoeringen] of [...alle, [PROSJEKTET, rapportprosjektet] as const]) {
     if (bare && !bare.has(id)) continue;
     try {

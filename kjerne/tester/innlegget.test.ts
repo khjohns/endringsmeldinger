@@ -119,6 +119,7 @@ describe('innlegget er et eget brev med henvisning til ett brev i saken (BF-03 D
     const s = sakMedKrav();
     const registrert = s.send('BH', {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'BH', art: 'annet' }],
       ...SOM_BREV,
       sendt: '2026-10-04',
       dokumentasjon: [VEDLEGGET],
@@ -204,6 +205,7 @@ describe('det innlegget må ha (MM-U47 punkt 2 og designdelen)', () => {
     const { s } = medSvaret();
     const registrering = {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'BH', art: 'annet' }],
       ...SOM_BREV,
       sendt: '2026-10-04',
       beskrivelse: 'Brev om fremdriften',
@@ -250,7 +252,9 @@ describe('det innlegget må ha (MM-U47 punkt 2 og designdelen)', () => {
         },
       ],
     });
-    expect(s.u().begrensninger.map((b) => b.grunn)).toEqual(['et registrert brev har et innlegg']);
+    expect(s.u().begrensninger.map((b) => b.grunn)).toEqual([
+      expect.stringContaining('$.opplysninger: ukjent felt'),
+    ]);
   });
 });
 

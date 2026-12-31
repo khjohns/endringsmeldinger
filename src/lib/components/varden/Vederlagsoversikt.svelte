@@ -5,39 +5,27 @@
   samme som på siden for forholdet (#1898).
 -->
 <script lang="ts">
-  import {
-    akseptfristen,
-    avsluttetAvTeFoer,
-    brevtraaden,
-    beggeDelene,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, avsluttetAvTeFoer, beggeDelene } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
+  import { traaddelene } from './dokumentlista';
+  import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaret from './KravetOgSvaret.svelte';
   import {
     brevITraaden,
-    brevMedUtsagn,
     brevene,
-    kunnskapsdatobrevet,
-    kunnskapsdatoene,
+    kunnskapsdatovarslene,
     oppfoelgingene,
     type Brevet,
     type Sideprops,
   } from './lesing';
   import Knapp from './Knapp.svelte';
-  import { KUNNSKAPSDATO, LEGG_TIL, VEDERLAGET } from './tekster';
-  import { foersteVarsel3413 } from '#lib/kjernesak/vederlagskrav.ts';
-  import {
-    kravbeloepene,
-    kravetOgSvaret,
-    varseletIEldreKrav,
-    varsleneIBrevene,
-    varsleneIKravene,
-  } from './vederlagsoversikt';
+  import { KUNNSKAPSDATO, VEDERLAGET } from './tekster';
+  import { kravbeloepene, kravetOgSvaret, varsleneIKravene } from './vederlagsoversikt';
 
   let {
     u,
@@ -47,9 +35,6 @@
     smal = false,
     uleste,
     onles,
-    datoene,
-    rettbare = [],
-    onrett,
     onspor,
     handlingerVed = [],
     handling,
@@ -59,7 +44,7 @@
     traadlenkene,
     onoeverst,
     merknad,
-    kunnskapsdatoVarselet = null,
+    kunnskapsdatoerTilbudt = [],
     onkunnskapsdato,
     onverktoy,
     ondatohandling,
@@ -72,24 +57,13 @@
   const k = $derived(kravetOgSvaret(u, alle));
   const beloepene = $derived(kravbeloepene(u));
   const varslene = $derived(varsleneIKravene(u, alle));
-  const iEldreKrav = $derived(varseletIEldreKrav(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
-  const varsleneIBrevet = $derived(varsleneIBrevene(u, alle));
   const akseptfrist = $derived(akseptfristen(u, 'vederlag'));
   // Datoen TE ble klar over at utgiftene etter punkt 34.1.3 ville påløpe, ved varselet og brevene
   // med den (U-7 i BF-48).
-  const kunnskapsdatoer = $derived(kunnskapsdatoene(u));
-  // Varselet kjernen tilbyr handlingen for, også et krav utenfor rekken (`foersteVarsel3413`).
-  const saerskiltvarselet = $derived.by(() => {
-    const id = foersteVarsel3413(u);
-    return id === null ? null : (brevMedUtsagn(u, id)?.id ?? null);
-  });
-  const svaretI = $derived(
-    new Map(
-      beggeDelene(u, 'vederlag')
-        .flatMap((x) => x.svar)
-        .map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null])
-    )
+  const datovarslene = $derived(kunnskapsdatovarslene(u));
+  const svarbrevene = $derived(
+    new Set(beggeDelene(u, 'vederlag').flatMap((x) => x.svar.map((s) => s.dokument)))
   );
   $effect(() => {
     onoeverst?.(oeverst);
@@ -99,30 +73,31 @@
     onverktoy?.(verktoy);
     return () => onverktoy?.(undefined);
   });
-  const datohandlingVed = $derived(kunnskapsdatobrevet(kunnskapsdatoer, saerskiltvarselet));
 </script>
 
 <!-- «Oppgi» eller «Endre når utgiftene ble kjent» i verktøylinja over brevet med TEs siste
      opplysning, eller over varselet når datoen ikke er oppgitt (U-4 i BF-48, #3087). -->
 {#snippet verktoy(b: Brevet)}
-  {#if kunnskapsdatoVarselet && onkunnskapsdato && datohandlingVed === b.id}<Knapp
-      variant="lenke"
-      kompakt
-      data-datohandling={b.id}
-      onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
-      >{kunnskapsdatoer.some((o) => o.siste) ? KUNNSKAPSDATO.endre : KUNNSKAPSDATO.oppgi}</Knapp
-    >{/if}
+  {#each datovarslene as v (v.id)}
+    {#if onkunnskapsdato && kunnskapsdatoerTilbudt.includes(v.id) && v.handlingVed === b.id}<Knapp
+        variant="lenke"
+        kompakt
+        data-datohandling={b.id}
+        onclick={() => onkunnskapsdato(v.id)}
+        >{(v.opplysningene.some((o) => o.siste) ? KUNNSKAPSDATO.endre : KUNNSKAPSDATO.oppgi)(
+          v.navn
+        )}</Knapp
+      >{/if}
+  {/each}
 {/snippet}
 
 <!-- Beløpet i kravet, med hjemlene kravet også varsler etter (U-12), øverst i registreringene i
      høyre kolonne. Tråden viser det ikke (#3106). -->
 {#snippet oeverst(b: Brevet)}
   {@const n = beloepene.get(b.id)}
-  {@const poster = iEldreKrav.get(b.id)}
   {#if n !== undefined}<p class="kravtall">
       {VEDERLAGET.kravbeloep(n, varslene.get(b.id))}
     </p>{/if}
-  {#if poster}<p class="kravtall">{LEGG_TIL.varseletGittMedKravet(poster)}</p>{/if}
 {/snippet}
 
 <!-- Datoen etter punkt 34.1.3 og handlingen står under datoen for forholdet, og akseptfristen sist
@@ -130,16 +105,17 @@
 {#snippet fristen(b: Brevet)}
   <Datolinjer {b} {akseptfrist}>
     {#snippet foerFristen()}
-      <Kunnskapsdatolinje
-        {b}
-        {traad}
-        opplysningene={kunnskapsdatoer}
-        varselbrev={saerskiltvarselet}
-        vedSvaret={svaretI.get(b.id)}
-        lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}
-        kanOppgis={!!kunnskapsdatoVarselet && !!onkunnskapsdato}
-        {ondatohandling}
-      />
+      {#each datovarslene as varselet (varselet.id)}
+        <Kunnskapsdatolinje
+          {b}
+          {traad}
+          {varselet}
+          erSvaret={svarbrevene.has(b.id)}
+          lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}
+          kanOppgis={kunnskapsdatoerTilbudt.includes(varselet.id) && !!onkunnskapsdato}
+          {ondatohandling}
+        />
+      {/each}
     {/snippet}
   </Datolinjer>
 {/snippet}
@@ -155,10 +131,9 @@
     brev={traad}
     {traadlenkene}
     spor="vederlag"
-    deler={brevtraaden(u)}
+    deler={traaddelene(u)}
     {fulgtOpp}
-    {varsleneIBrevet}
-    dokumentasjon={u.ikkeVurderteBrev}
+    varsleneIBrevet={varslene}
     {forslag}
     nederst={fristen}
     {levering}
@@ -168,9 +143,6 @@
     {smal}
     {uleste}
     {onles}
-    {datoene}
-    {rettbare}
-    {onrett}
     {handlingerVed}
     {handling}
     {brevet}
@@ -178,6 +150,7 @@
 </Sporside>
 
 <VarslerOgDatoer {u} {alle} spor="vederlag" {onles} />
+<IkkeSendtSomBrev {u} {alle} spor="vederlag" {onles} />
 {@render varselblokk?.()}
 
 {#if k}<KravetOgSvaret

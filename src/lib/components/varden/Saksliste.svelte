@@ -308,7 +308,9 @@
                       <span class="kolonnenavn">{KOLONNE[spor]}</span>
                       <span class="celle">
                         <span class="verdi">{k.tekst}</span>
-                        {#if k.utenFast}<span class="uten">{k.utenFast}</span>{/if}
+                        {#each [k.utenFast, k.venterPaaTilbud].filter((t) => t !== null) as t (t)}<span
+                            class="uten">{t}</span
+                          >{/each}
                       </span>
                       {#if k.merknad}<span class="merknad">{k.merknad}</span>{/if}
                     {/if}
@@ -778,6 +780,7 @@
     }
     .rad {
       grid-template-columns: 1.2fr 1fr;
+      align-items: start;
       gap: 10px 6px;
       padding: 16px;
     }

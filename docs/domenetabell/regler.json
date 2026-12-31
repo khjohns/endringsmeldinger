@@ -1,6 +1,6 @@
 {
   "formatversjon": 1,
-  "omfang": "Kravversjon og aksept i vederlags- og fristsporet (SK-02, SK-03), med tilgrensende rader om godtatt preklusjon (SK-01), låste varsler (SK-12) og byggherrens vurdering av rettidighet. Grunnlagsavhengigheten: grunnlagsendring med og uten endret underkategori, subsidiært svar mens grunnlaget venter på nytt svar, frafall (§ 32.3 c) og trukket grunnlag. EO-særforløpene: endringsordre i KOE-saken, når en KOE-sak kan inngå i en endringsordre, EO-sakens livsløp og koblingen mellom EO-sak og KOE-sak. Forsering er ikke dekket. Radene KA-20–KA-26 gjelder målmodellen etter MM-U1–MM-U8 og KA-U6: et varsel registrert etter et senere krav, en bestridelse, en godtatt preklusjon etter en regelendring, et svar som avviker fra dagens utledning, en sak kjernen ikke kan tolke, et avvikende grunnlagssvar mens beløp og dager er avtalt, og trekk av et krav partene er enige om. Bevis-sakene deres står i bevis-saker-maalmodell.json og kjøres mot TS-kjernen i kjerne/ (#304, #308).",
+  "omfang": "Kravversjon og aksept i vederlags- og fristsporet (SK-02, SK-03), med tilgrensende rader om godtatt preklusjon (SK-01), varsler i dokumenter (VS-U146 punkt 10, 11 og 17) og byggherrens vurdering av rettidighet. Grunnlagsavhengigheten: grunnlagsendring med og uten endret underkategori, subsidiært svar mens grunnlaget venter på nytt svar, frafall (§ 32.3 c) og trukket grunnlag. EO-særforløpene: endringsordre i KOE-saken, når en KOE-sak kan inngå i en endringsordre, EO-sakens livsløp og koblingen mellom EO-sak og KOE-sak. Forsering er ikke dekket. Radene KA-20–KA-26 gjelder målmodellen etter MM-U1–MM-U8 og KA-U6: et varsel registrert etter et senere krav, en bestridelse, en godtatt preklusjon etter en regelendring, et svar som avviker fra dagens utledning, en sak kjernen ikke kan tolke, et avvikende grunnlagssvar mens beløp og dager er avtalt, og trekk av et krav partene er enige om. Bevis-sakene deres står i bevis-saker-maalmodell.json og kjøres mot TS-kjernen i kjerne/ (#304, #308).",
   "tolkningsstatuser": {
     "avklart_tolkning": "Forventningen følger av et vedtak i hovedplanen 3.1. Vedtaket er kilden; tabellen gjentar det ikke.",
     "arbeidshypotese": "Forventningen er utledet av vedtak eller standardtekst, men slutningen er ikke selv vedtatt. Må avklares før den brukes som bindende produktkrav.",
@@ -35,13 +35,6 @@
       "dato": "2026-10-05",
       "ref": "../plans/vedtak.md",
       "radetikett": "SK-01: godtar TE byggherrens svar om at grunnlaget er varslet for sent"
-    },
-    {
-      "id": "V-SK12",
-      "type": "vedtak",
-      "dato": "2026-10-05",
-      "ref": "../plans/vedtak.md",
-      "radetikett": "SK-12: datoen og metoden for et varsel fra TE settes én gang"
     },
     {
       "id": "V-TFR01",
@@ -1682,13 +1675,6 @@
       "radetikett": "MM-U65: Før den fullstendige rettingsflyten etter punkt 1–7 er bygget, retter avsenderen en feil kategori eller et feil varsel etter punkt 9 med et innlegg med henvisning til brevet."
     },
     {
-      "id": "OV-U45",
-      "type": "vedtak",
-      "dato": "2026-10-25",
-      "ref": "../plans/vedtak.md#ov-u45",
-      "radetikett": "OV-U45: Når byggherren svarer på vederlag eller frist mens gjeldende versjon av grunnlaget ikke er besvart i appen"
-    },
-    {
       "id": "GR-U34",
       "type": "vedtak",
       "dato": "2026-11-05",
@@ -1939,6 +1925,83 @@
       "dato": "2026-12-25",
       "ref": "../plans/vedtak.md#vs-u146",
       "radetikett": "VS-U146: Vedtak 2 i utkast 15 gjelder som samlevedtak for varslene og innsigelsen"
+    },
+    {
+      "id": "OV-U150",
+      "type": "vedtak",
+      "dato": "2026-12-25",
+      "ref": "../plans/vedtak.md#ov-u150",
+      "radetikett": "OV-U150: Vedtak 1 i utkast 15 gjelder som samlevedtak for det partene har sagt utenfor løsningen"
+    },
+    {
+      "id": "OV-U151",
+      "type": "vedtak",
+      "dato": "2026-12-25",
+      "ref": "../plans/vedtak.md#ov-u151",
+      "radetikett": "OV-U151: Trekker totalentreprenøren påberopelsen, eller godtar de avslaget på forholdet, er saken avsluttet"
+    },
+    {
+      "id": "OV-U153",
+      "type": "vedtak",
+      "dato": "2026-12-25",
+      "ref": "../plans/vedtak.md#ov-u153",
+      "radetikett": "OV-U153: Nei. Et dokument legges alltid til med en fil"
+    },
+    {
+      "id": "VS-U167",
+      "type": "vedtak",
+      "dato": "2026-12-26",
+      "ref": "../plans/vedtak.md#vs-u167",
+      "radetikett": "VS-U167: Skjemaet fjerner aldri byggherrens mulighet"
+    },
+    {
+      "id": "VS-U163",
+      "type": "vedtak",
+      "dato": "2026-12-26",
+      "ref": "../plans/vedtak.md#vs-u163",
+      "radetikett": "VS-U163: 1. **Varselet** etter punkt 33.4 gjelder forholdet"
+    },
+    {
+      "id": "VS-U164",
+      "type": "vedtak",
+      "dato": "2026-12-26",
+      "ref": "../plans/vedtak.md#vs-u164",
+      "radetikett": "VS-U164: Ja. Punkt 1–3 i 76 D gjelder tilsvarende"
+    },
+    {
+      "id": "OV-U152",
+      "type": "vedtak",
+      "dato": "2026-12-25",
+      "ref": "../plans/vedtak.md#ov-u152",
+      "radetikett": "OV-U152:"
+    },
+    {
+      "id": "LV-U107",
+      "type": "vedtak",
+      "dato": "2026-12-20",
+      "ref": "../plans/vedtak.md#lv-u107",
+      "radetikett": "LV-U107: Brevet sier for hvert standpunkt som bare gjelder dersom en innsigelse ikke fører fram"
+    },
+    {
+      "id": "VS-U165",
+      "type": "vedtak",
+      "dato": "2026-12-26",
+      "ref": "../plans/vedtak.md#vs-u165",
+      "radetikett": "VS-U165: Byggherren svarer for hver kravpost og hver frist, og skriver selv tallet for hver innsigelse"
+    },
+    {
+      "id": "OV-U155",
+      "type": "vedtak",
+      "dato": "2026-12-27",
+      "ref": "../plans/vedtak.md#ov-u155",
+      "radetikett": "OV-U155: Svaret har ingen lag. For hver kravpost sier det hva byggherren godkjenner"
+    },
+    {
+      "id": "MM-U79",
+      "type": "vedtak",
+      "dato": "2026-12-27",
+      "ref": "../plans/vedtak.md#mm-u79",
+      "radetikett": "MM-U79: Byggherrens svar fryser det de har skrevet"
     }
   ],
   "rader": [
@@ -2081,9 +2144,9 @@
     },
     {
       "id": "KA-09",
-      "tilfelle": "TE godtar et fristsvar som er prinsipalt avslått fordi varselet etter § 33.4 kom for sent, med subsidiært godkjente dager.",
-      "forventet": "Godtatt avslag (`AVSLATT_AKSEPTERT`). De subsidiære dagene gjør ikke sporet `GODKJENT`.",
-      "bh_standpunkt": "Prinsipalt avslått (preklusjon trukket av systemet), subsidiært godkjente dager.",
+      "tilfelle": "TE godtar et svar der byggherren gjør innsigelse etter punkt 33.4 og bare godkjenner dager hvis innsigelsen ikke fører fram.",
+      "forventet": "Svaret gir ikke sammenfall selv om byggherren subsidiært godkjenner alle dagene. Når TE godtar svaret, registreres enighet om 0 dager.",
+      "bh_standpunkt": "Byggherren mener at varselet kom for sent og har ikke oppgitt noe annet antall dager ved tap.",
       "rettslig_virkning": "Aksepten gjelder hele svaret, også preklusjonen (KA-U1). Etter § 33.4 annet ledd er kravet da tapt, og de subsidiære dagene får ingen virkning. Om byggherrens innsigelse kom i tide (§ 5 tredje ledd), er uten betydning når TE godtar den.",
       "rettidighet": "Byggherrens vurdering av varselet: for sent.",
       "tidsakse": "registrering",
@@ -2092,7 +2155,11 @@
         "NS-33.4-2",
         "V-B13-PREKLUSJON",
         "V-TFR01",
-        "NS-5-3"
+        "NS-5-3",
+        "VS-U146",
+        "VS-U163",
+        "VS-U165",
+        "GR-U10"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -2239,7 +2306,7 @@
     {
       "id": "KA-18b",
       "tilfelle": "Byggherren vurderer spesifiseringen som i tide.",
-      "forventet": "`spesifisert_krav_ok` er `true` i hendelsen og tilstanden.",
+      "forventet": "Standpunktet til spesifiseringen etter punkt 33.6.1 er «i tide». Svaret har ingen begrensning av dagene etter denne bestemmelsen.",
       "bh_standpunkt": "Ingen begrensning etter § 33.6.1.",
       "rettslig_virkning": "Kravet begrenses ikke etter § 33.6.1. Har byggherren ikke gjort sen spesifisering gjeldende i tide, anses den gitt i tide (§ 5 tredje ledd).",
       "rettidighet": "I tide.",
@@ -2247,15 +2314,20 @@
       "kilder": [
         "KA-U4",
         "NS-33.6.1",
-        "NS-5-3"
+        "NS-5-3",
+        "VS-U4",
+        "VS-U146",
+        "VS-U163",
+        "VS-U165",
+        "MM-U79"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
     {
       "id": "KA-18c",
       "tilfelle": "Byggherren vurderer spesifiseringen som for sent.",
-      "forventet": "`spesifisert_krav_ok` er `false`, og svaret har utløseren `reduksjon_spesifisert`.",
-      "bh_standpunkt": "Begrensning etter § 33.6.1, regnet av serveren.",
+      "forventet": "Standpunktet til spesifiseringen etter punkt 33.6.1 er «for sent». For hver frist står både dagene byggherren måtte forstå og dagene de godkjenner hvis innsigelsen ikke fører fram. Innsigelsen hindrer sammenfall selv om tallene er like.",
+      "bh_standpunkt": "Byggherren oppgir hvor mange dager de måtte forstå at TE hadde krav på.",
       "rettslig_virkning": "TE har bare krav på slik fristforlengelse som byggherren måtte forstå (§ 33.6.1). Forutsetter at innsigelsen er fremsatt i tide (§ 5 tredje ledd, § 33.7 annet ledd); det avgjør ikke produktet.",
       "rettidighet": "For sent.",
       "tidsakse": "registrering",
@@ -2264,7 +2336,12 @@
         "NS-33.6.1",
         "NS-5-3",
         "NS-33.7-2",
-        "V-B13"
+        "V-B13",
+        "VS-U4",
+        "VS-U146",
+        "VS-U163",
+        "VS-U165",
+        "MM-U79"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -2287,35 +2364,45 @@
     },
     {
       "id": "KA-19",
-      "tilfelle": "TE spesifiserer fristkravet, eller registrerer varselet etter § 33.4 på nytt, med en annen dato enn den registrerte.",
-      "forventet": "Spesifiseringen eller registreringen avvises, og varselet står med datoen og metoden det fikk første gang. Låsen gjelder et registrert varsel, ikke et varsel som bare er utledet av det spesifiserte kravet (KA-20).",
+      "tilfelle": "TE viser i fristkravet til et varsel etter punkt 33.4 i et dokument, eller legger til dokumentasjon på et tidligere varsel etter kravet.",
+      "forventet": "Dokumentet er ikke et eget varselsbrev. Det kan legges til flere dokumenter med ulike datoer uten at det endrer et sendt krav eller svar. Viser kravet til et varsel i feil dokument, avvises det. En ny kravversjon som viser til samme varsel, må bruke datoen som gjelder for varselet. TE kan rette datoen i et eget brev (VS-U146 punkt 11 og 17).",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Varselet er sendt én gang. Datoen kan ikke flyttes av en senere kravversjon.",
+      "rettslig_virkning": "Varselet brukes med datoen TE har oppgitt. En ny kravversjon kan ikke flytte datoen.",
       "rettidighet": "—",
       "tidsakse": "sendt_mottatt",
       "kilder": [
-        "V-SK12",
-        "MM-U1",
-        "HF-U1"
+        "OV-U150",
+        "VS-U146",
+        "VS-U163",
+        "MM-U50"
       ],
-      "tolkningsstatus": "avklart_tolkning"
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/spor/frist/kommando.ts#fristvarselIDokument",
+        "kjerne/spor/frist/kommando.ts#valgteFristvarsler"
+      ],
+      "regelkoder": [
+        "UKJENT_VARSEL",
+        "VARSELDATOEN_KAN_IKKE_ENDRES"
+      ]
     },
     {
       "id": "KA-20",
-      "tilfelle": "TE har sendt et spesifisert fristkrav uten registrert varsel etter § 33.4, og byggherren har påberopt at varselet kom for sent. TE registrerer deretter varselet med en tidligere sendedato.",
-      "forventet": "Registreringen godtas som første registrering, uten ny kravversjon. Byggherrens svar står og er fortsatt gjeldende svar, med virkningen det hadde (OV-U5). Preklusjonen i svaret gjaldt det første fristkravet, det første varselet appen kjente. Visningen sier at svaret gjaldt et annet varsel enn det som nå er registrert, og appen gir ikke svaret virkning for det registrerte varselet. TE kan godta svaret, og byggherren kan sende et nytt svar, også når TE har godtatt det (HF-U36 punkt 1 og 3). Har TE godtatt svaret før registreringen, bevares enigheten, og løsningen avgjør ikke om den står (MM-U60 punkt 23).",
-      "bh_standpunkt": "Svaret står uendret, med påberopelsen mot det første fristkravet. Byggherren har ikke tatt stilling til rettidigheten av det registrerte varselet.",
-      "rettslig_virkning": "Varselet er registrert for første gang. Preklusjonen faller ikke av seg selv.",
-      "rettidighet": "Byggherrens vurdering av det første fristkravet som varsel: for sent. Det registrerte varselet: ikke vurdert.",
+      "tilfelle": "Fristkravet er selv varselet etter punkt 33.4. Etter at byggherren har gjort innsigelse mot varslingen, legger TE til et dokument med et tidligere varsel.",
+      "forventet": "Kravet og svaret står uendret. TE kan fortsatt godta svaret. Har TE allerede godtatt det, bevares enigheten. Byggherren kan i begge tilfeller sende et nytt svar (HF-U36 punkt 1 og 3).",
+      "bh_standpunkt": "Innsigelsen gjelder fortsatt fristkravet som varsel.",
+      "rettslig_virkning": "Dokumentet endrer ikke utfallet i løsningen. Partene avgjør hvilken betydning varselet har.",
+      "rettidighet": "Byggherren mener at fristkravet som varsel kom for sent. Varselet i dokumentet er ikke vurdert.",
       "tidsakse": "sendt_mottatt",
       "kilder": [
         "MM-U1",
-        "V-SK12",
         "KA-U1",
-        "OV-U5",
-        "VS-U20",
         "HF-U36",
-        "MM-U60"
+        "MM-U50",
+        "OV-U150",
+        "VS-U146",
+        "VS-U163",
+        "MM-U79"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -2347,7 +2434,8 @@
         "MM-U60",
         "MM-U50",
         "KA-U1",
-        "HF-U35"
+        "HF-U35",
+        "MM-U79"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -2365,7 +2453,8 @@
         "MM-U50",
         "V-B13-REGELVERSJON",
         "GR-U4",
-        "HF-U36"
+        "HF-U36",
+        "MM-U79"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "regelkoder": [
@@ -2640,7 +2729,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
-        "kjerne/frosset/standpunkt.ts#godkjennerHeleKravet"
+        "kjerne/spor/forhold/format.ts#godkjennerForholdet"
       ]
     },
     {
@@ -2783,7 +2872,7 @@
       "funksjoner": [
         "kjerne/utledning/predikater.ts#kanInngaaIEo",
         "kjerne/utledning/predikater.ts#kraveneErAvgjort",
-        "kjerne/spor/forhold/frysing.ts#forholdetErAvklart"
+        "kjerne/spor/forhold/utledning.ts#forholdssvaretsVirkning"
       ]
     },
     {
@@ -2823,30 +2912,29 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/forhold/frysing.ts#forholdetErAvklart",
+        "kjerne/spor/forhold/utledning.ts#forholdssvaretsVirkning",
         "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
     {
       "id": "GR-17",
-      "tilfelle": "Byggherren frafaller pålegget og påberoper samtidig at grunnlaget er varslet for sent (§ 32.2).",
-      "forventet": "Svaret avvises, og journalen er uendret.",
+      "tilfelle": "Byggherren frafaller pålegget og har samtidig en innsigelse mot varselet etter § 32.2.",
+      "forventet": "Svaret godtas ([VS-U167](../plans/vedtak.md#vs-u167)). Frafallet er subsidiært til innsigelsen, så forholdet er ikke avklart, og kravene er subsidiære.",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Frafall skjer mot endringsordre og kan ikke kombineres med preklusjon.",
-      "rettidighet": "Byggherrens § 32.2-vurdering: for sent. Det er kombinasjonen som avvises.",
+      "rettslig_virkning": "Løsningen avgjør ikke om innsigelsen fører fram. Totalentreprenøren kan ikke godta frafallet (GR-U9).",
+      "rettidighet": "Byggherrens § 32.2-vurdering: for sent eller mangler.",
       "tidsakse": "registrering",
       "kilder": [
-        "V-235",
+        "VS-U167",
+        "VS-U146",
+        "GR-U9",
         "NS-32.3-1c",
         "NS-32.2-1"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/frosset/utregning.ts#regnUtSvar",
-        "kjerne/kommandoer/nyttelast.ts#kontrollerSvar"
-      ],
-      "regelkoder": [
-        "UGYLDIG_VURDERING"
+        "kjerne/spor/forhold/utledning.ts#forholdssvaretsVirkning"
       ]
     },
     {
@@ -2937,7 +3025,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/predikater.ts#enighetensVirkning",
-        "kjerne/spor/forhold/frysing.ts#forholdetErAvklart",
+        "kjerne/spor/forhold/utledning.ts#forholdssvaretsVirkning",
         "kjerne/utledning/predikater.ts#kraveneErAvgjort"
       ]
     },
@@ -2993,7 +3081,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/frosset/standpunkt.ts#godkjennerHeleKravet",
+        "kjerne/spor/frist/frysing.ts#standpunkteneGodkjennerFristen",
         "kjerne/utledning/predikater.ts#enighetensVirkning"
       ],
       "regelkoder": [
@@ -3015,7 +3103,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
-        "kjerne/frosset/standpunkt.ts#godkjennerHeleKravet"
+        "kjerne/spor/vederlag/frysing.ts#standpunkteneGodkjennerVederlaget"
       ],
       "regelkoder": [
         "ENIGHET_I_SPORET"
@@ -3036,7 +3124,8 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
-        "kjerne/frosset/standpunkt.ts#godkjennerHeleKravet"
+        "kjerne/spor/forhold/kommando.ts#akseptAvFrafallet",
+        "kjerne/spor/forhold/frysing.ts#frafaller"
       ],
       "regelkoder": [
         "FRAFALL_KAN_IKKE_GODTAS"
@@ -3058,71 +3147,45 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
-        "kjerne/frosset/standpunkt.ts#godkjennerHeleKravet"
+        "kjerne/spor/forhold/format.ts#godkjennerForholdet"
       ]
     },
     {
       "id": "GR-28",
-      "tilfelle": "TE trekker grunnlaget etter at byggherren har godkjent det uten å påberope preklusjon.",
-      "forventet": "I en underkategori under ENDRING som § 32.2 gjelder for, avvises trekket, og journalen er uendret: godkjenningen er en endringsordre. For underkategorien EO og for kategorier utenfor ENDRING godtas trekket. Før byggherren har svart, og etter avslag eller frafall, kan TE trekke grunnlaget, men ikke når byggherren tidligere har godkjent det i et svar som er en endringsordre, også etter en ny grunnlagsversjon ([EO-U12](../plans/vedtak.md#eo-u12)). Om godkjenningen er en endringsordre, avgjøres av brevet: hvorvidt § 32.2 gjaldt da det ble skrevet, ikke regelsettet senere (MM-U9), og også når brevet ikke sier noe om varslingen (GR-U12). En godkjenning i registrert korrespondanse har samme virkning som et svar fra appen ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98)), men er ikke en endringsordre i saken og sperrer ikke trekket. Det gjelder også byggherrens registrerte endringsordre etter [OV-U6](../plans/vedtak.md#ov-u6): opplysningen gir ingen egen virkning (GR-29).",
+      "tilfelle": "TE trekker påberopelsen etter at byggherren har godkjent forholdet.",
+      "forventet": "Trekket godtas, og saken er avsluttet ([VS-U146](../plans/vedtak.md#vs-u146) punkt 19 og 20). Kravene i saken faller bort. Det gjelder også etter en ny versjon av påberopelsen. Bare en endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer trekket.",
       "bh_standpunkt": "Godkjent grunnlag.",
-      "rettslig_virkning": "Etter § 32.3 a er godkjenningen en endringsordre, som binder TE (§ 31.3 annet ledd).",
+      "rettslig_virkning": "Godkjenningen er en endringsordre etter § 32.3 a. Trekket er TEs avkall på egne krav og opphever ikke endringsordren.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
+        "VS-U146",
         "KA-U13",
-        "EO-U12",
-        "GR-U10",
-        "GR-U11",
         "KA-U6",
-        "MM-U9",
-        "GR-U12",
-        "GR-U13",
-        "KA-U14",
-        "OV-U6",
-        "OV-U80",
-        "OV-U98"
+        "GR-U5"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/forhold/utledning.ts#trekkAvPaaberopelsenErSperret",
-        "kjerne/spor/forhold/frysing.ts#blirEndringsordre",
-        "kjerne/spor/forhold/kommando.ts#trekkAvPaaberopelsen"
-      ],
-      "regelkoder": [
-        "FORHOLD_ER_ENDRINGSORDRE"
+        "kjerne/spor/forhold/kommando.ts#FORUTSETNINGER_I_FORHOLDET",
+        "kjerne/utledning/bortfallet.ts#bortfalletVed"
       ]
     },
     {
       "id": "GR-29",
-      "tilfelle": "Byggherren har godkjent grunnlaget uten å påberope preklusjon i en underkategori § 32.2 gjelder for, i korrespondanse som er registrert i appen. Den som registrerte, har oppgitt at brevet var en endringsordre etter § 31.3, at det ikke var det, eller ingenting.",
-      "forventet": "Med opplysningen om at brevet er en endringsordre etter § 31.3, er godkjenningen byggherrens svar etter [OV-U6](../plans/vedtak.md#ov-u6): partene er enige ved sammenfall, og grunnlaget er avklart. Opplysningen vises, men gir ingen egen virkning i appen. Uten opplysningen har godkjenningen samme virkning som et svar fra appen ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98)): den er gjeldende svar, gir enighet ved sammenfall og avklart grunnlag, men ingen endringsordre (OV-U6), og byggherren reviderer den fra appen. I alle tilfellene kan TE trekke grunnlaget som avkall etter KA-U6 og GR-U5: en endringsordre byggherren har registrert, sperrer ikke trekket, og et registrert brev gir ingen sperre. Opplysningen gis bare ved byggherrens endringsordre som svar etter OV-U6 ([OV-U13](../plans/vedtak.md#ov-u13)). En opplysning om at § 31.3 ikke er oppfylt, en opplysning ved et annet registrert brev og en senere avklaring gir en sak som ikke er forstått.",
+      "tilfelle": "Byggherren har godkjent forholdet i et dokument som er lagt til i saken.",
+      "forventet": "Dokumentet endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1): Forholdet er ubesvart, dokumentet er ingen endringsordre i saken, og TE kan trekke påberopelsen. En endringsordre på papir legges inn i skjemaet for ny endringsordre (punkt 7).",
       "bh_standpunkt": "Godkjent grunnlag.",
-      "rettslig_virkning": "§ 32.3 a gir en endringsordre bare når § 31.3 også er oppfylt. Opplysningen er registratorens, ikke en rettslig avgjørelse. Et trekk opphever ikke et pålegg eller en utførelsesplikt.",
+      "rettslig_virkning": "Dokumentet har den betydningen det har mellom partene.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "GR-U12",
-        "GR-U10",
-        "KA-U13",
-        "KA-U6",
-        "GR-U5",
-        "MM-U9",
-        "GR-U13",
-        "KA-U14",
-        "MM-U60",
-        "MM-U50",
-        "OV-U6",
-        "OV-U4",
+        "OV-U150",
         "OV-U13",
-        "OV-U80",
-        "OV-U98"
+        "OV-U6"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#utledSporene",
-        "kjerne/spor/forhold/utledning.ts#trekkAvPaaberopelsenErSperret",
-        "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre"
       ]
     },
     {
@@ -3497,9 +3560,9 @@
     {
       "id": "GR-31",
       "tilfelle": "Byggherren har frafalt pålegget (§ 32.3 c) i et svar sendt fra appen, og reviderer svaret.",
-      "forventet": "Revisjonen godtas, også til avslag og til påberopelse etter § 32.2 (MM-U34 punkt 6 og 7). Løsningen viser frafallet sammen med det nye svaret, uten å trekke konklusjonen. Står en revisjon til avslag eller til påberopelse etter § 32.2 i et registrert brev, har den samme virkning som revisjonen fra appen og erstatter frafallet (OV-U80, OV-U98). Står den i en rad som ikke er registrert og ikke er sendt fra appen, er saken forstått, og revisjonen er det gjeldende svaret på grunnlaget.",
+      "forventet": "Revisjonen godtas, også til avslag og til innsigelse etter § 32.2 (MM-U34 punkt 6 og 7), og erstatter frafallet. Løsningen viser frafallet sammen med det nye svaret, uten å trekke konklusjonen. Et avslag i et dokument endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1).",
       "bh_standpunkt": "Frafalt, med grunnlaget varslet i tide.",
-      "rettslig_virkning": "Løsningen avgjør ikke om byggherren fortsatt er bundet av løftet om endringsordre for utført arbeid (MM-U60 punkt 8). Et registrert frafall har samme virkning som et frafall fra appen (OV-U80, OV-U98).",
+      "rettslig_virkning": "Løsningen avgjør ikke om byggherren fortsatt er bundet av løftet om endringsordre for utført arbeid (MM-U60 punkt 8).",
       "rettidighet": "Frafallet sa at varselet etter § 32.2 kom i tide. En senere påberopelse av at det kom for sent godtas og vises sammen med det tidligere standpunktet (MM-U34 punkt 6).",
       "tidsakse": "registrering",
       "kilder": [
@@ -3510,19 +3573,18 @@
         "MM-U60",
         "MM-U50",
         "MM-U43",
-        "OV-U80",
-        "OV-U98"
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/nyttelast.ts#kontrollerSvar",
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/striden.ts#strid"
       ]
     },
     {
       "id": "GR-32",
       "tilfelle": "Byggherren har frafalt pålegget i et svar sendt fra appen, og TE sender en ny grunnlagsversjon.",
-      "forventet": "Byggherren kan svare på den nye versjonen med frafall, endringsordre, avslag eller påberopelse etter § 32.2, og svaret godtas (MM-U34 punkt 6 og 7). Løsningen viser frafallet sammen med det nye svaret, uten å trekke konklusjonen. Står et avslag eller en påberopelse etter § 32.2 av den nye versjonen i et registrert brev, har det samme virkning (OV-U80, OV-U98). En ny versjon med en annen underkategori avvises (GR-U22).",
+      "forventet": "Byggherren kan svare på den nye versjonen med frafall, endringsordre, avslag eller påberopelse etter § 32.2, og svaret godtas (MM-U34 punkt 6 og 7). Løsningen viser frafallet sammen med det nye svaret, uten å trekke konklusjonen. Et svar i et dokument endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). En ny versjon med en annen underkategori avvises (GR-U22).",
       "bh_standpunkt": "Frafalt på den forrige versjonen. Ikke vurdert for den nye versjonen.",
       "rettslig_virkning": "Løsningen avgjør ikke om frafallet fortsatt binder byggherren etter den nye versjonen (MM-U60 punkt 8).",
       "rettidighet": "Byggherrens «i tide» etter § 32.2 i frafallet vises sammen med en senere påberopelse, uten at løsningen trekker konklusjonen (MM-U34 punkt 6).",
@@ -3536,13 +3598,12 @@
         "MM-U60",
         "MM-U50",
         "MM-U43",
-        "OV-U80",
-        "OV-U98"
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/nyttelast.ts#kontrollerSvar",
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/striden.ts#strid"
       ]
     },
     {
@@ -3671,33 +3732,23 @@
     },
     {
       "id": "GR-38",
-      "tilfelle": "TE retter datoen for et varsel eller et krav TE har sendt utenfor løsningen og lagt til som korrespondanse, i et eget brev fra løsningen med henvisning til brevet med varselet eller kravet, til en senere eller en tidligere dato. Saken kan være lukket.",
-      "forventet": "Brevet godtas og nevner den nye datoen, varselet eller kravet med henvisningen og datoen som gjaldt da rettingen ble sendt. Det er ikke en ny kravversjon, og brevet det retter, står uendret. Den nye datoen gjelder straks som TEs siste opplysning, også når den er tidligere, og datoen i den siste rettingen gjelder. Datoen som gjelder, er premiss for nye svar og for hvilket varsel som er det første løsningen kjenner, mens et svar sendt før rettingen står med datoen som gjaldt da. Et krav fra løsningen sier datoen som gjelder for varselet og viser til rettingen. Rettingen godtas også i en sak lukket etter GR-U27 og endrer ikke utfallet. Den avvises når varselet eller kravet er sendt fra løsningen, når datoen er den samme som gjelder, når en varseldato er før datoen i påberopelsen, og når varselet etter § 32.2 da blir senere enn påberopelsen.",
-      "bh_standpunkt": "Byggherren tar stilling til den nye datoen i et senere svar, i et nytt svar eller i et innlegg.",
-      "rettslig_virkning": "Løsningen avgjør ikke hvilken dato som er riktig, eller om totalentreprenøren er bundet av den første datoen (MM-U63).",
+      "tilfelle": "TE retter datoen for et varsel i et dokument, eller en dato TE har oppgitt i påberopelsen.",
+      "forventet": "Rettes dokumentet, legges et nytt dokument til i stedet for det første, og ingen av dem endrer utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1 og 2). Datoen TE oppga for dokumentet i påberopelsen, rettes i et kort brev ([VS-U146](../plans/vedtak.md#vs-u146) punkt 11). Er påberopelsen besvart, gjelder svaret det gamle til byggherren har svart på nytt. Et brev som oppgir datoen TE alt har oppgitt, avvises. Datoen for et brev kan ikke rettes. Rettingen godtas også når saken er avsluttet eller stengt (punkt 7 og 20).",
+      "bh_standpunkt": "Byggherren tar stilling til den nye datoen i et nytt svar eller i et innlegg.",
+      "rettslig_virkning": "Løsningen avgjør ikke hvilken dato som er riktig.",
       "rettidighet": "Ikke vurdert av løsningen.",
       "tidsakse": "registrering",
       "kilder": [
+        "OV-U150",
+        "VS-U146",
         "MM-U59",
-        "MM-U63",
-        "LV-U83",
-        "VS-U58",
-        "VS-U86",
-        "OV-U98",
-        "OV-U123",
-        "EO-U49",
-        "GR-U27",
-        "MM-U50",
-        "KA-U16"
+        "MM-U68"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/kommandoer/rettingen.ts#rettingen",
-        "kjerne/kommandoer/nyttelast.ts#kontrollerRettingen",
-        "kjerne/utledning/rettingen.ts#datoEtterRettingene",
-        "kjerne/utledning/dagene.ts#datoenSomGjelder",
-        "kjerne/frosset/brevtekst.ts#utsagnstekst",
-        "kjerne/frosset/brevdeler.ts#varseletFoer"
+        "kjerne/kommandoer/varselendring.ts#kontrollerRettingen",
+        "kjerne/spor/forhold/kommando.ts#kontrollerKorrigering",
+        "kjerne/utledning/dokumentene.ts#dokumenteneI"
       ],
       "regelkoder": [
         "DATOEN_ER_UENDRET"
@@ -3706,21 +3757,23 @@
     {
       "id": "GR-39",
       "tilfelle": "Byggherren svarer på vederlag eller frist fra løsningen mens gjeldende versjon av påberopelsen ikke er besvart og forholdet ikke er avklart ved frafall.",
-      "forventet": "Uten henvisning har brevet forbeholdet etter GR-U34 punkt 3, uten setningen om at byggherren ennå ikke har svart (GR-U43). Byggherren registrerer et tidligere svar under forholdet, svarer på forholdet i samme brev eller nevner svaret i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (GR-U47). Kjernen tar fortsatt imot henvisningen etter GR-U34 punkt 6 i egne felt (#3153): Et dokument i kommandoen gir henvisningen. Kommandoen avvises med henvisningen når forholdet er besvart eller avklart, eller brevet svarer på forholdet. Det registrerte dokumentet er korrespondanse fra byggherren, og datoen er ikke etter brevet.",
-      "bh_standpunkt": "Byggherrens opplysning om svaret utenfor løsningen, som løsningen ikke kontrollerer.",
-      "rettslig_virkning": "Henvisningen gir ikke noe svar på forholdet og følger ikke med en ny versjon av påberopelsen (GR-U34 punkt 7).",
+      "forventet": "Første svar og revisjon har forbeholdet om forholdet først i brevet. Byggherren kan nevne et tidligere svar i fritekst under «Forbehold». Kommandoen avviser egne felt for en henvisning. Svarer byggherren på forholdet i samme brev, faller det automatiske forbeholdet bort.",
+      "bh_standpunkt": "Byggherren sender det tidligere svaret på forholdet som brev for å få det med i utfallet.",
+      "rettslig_virkning": "Fritekst lar forholdet stå ubesvart. En henvisning i et eldre brev bevares slik den ble sendt.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "OV-U45",
         "GR-U34",
         "GR-U43",
-        "GR-U47"
+        "GR-U47",
+        "OV-U150",
+        "MM-U60"
       ],
       "tolkningsstatus": "avklart_tolkning",
-      "regelkoder": [
-        "INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN",
-        "UGYLDIG_DATO"
+      "funksjoner": [
+        "kjerne/kommandoer/kommando.ts#formfeil",
+        "kjerne/regler/forhold.ts#forbeholdetGjelder",
+        "kjerne/spor/forhold/tekst.ts#forholdetFraByggherren"
       ]
     },
     {
@@ -3791,8 +3844,8 @@
     },
     {
       "id": "KA-35",
-      "tilfelle": "En hendelse som ikke er registrert korrespondanse, strider mot en enighet, mot at et krav er falt bort, eller mot en endringsordre som omfatter saken: et svar på eller en aksept om et krav som er falt bort, en aksept av et frafall, noe som endrer utfallet i en sak som inngår i en sendt endringsordre, eller et sammenfall som ikke stemmer med standpunktene i brevet.",
-      "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsaken uten enigheten, trekket eller endringsordren er forstått. Et nytt krav etter et trekk av bare kravet er forstått og står (OV-U144 punkt 3).",
+      "tilfelle": "En hendelse som ikke er registrert korrespondanse, strider mot en enighet, mot at et krav er falt bort, eller mot en endringsordre som omfatter saken: et svar på eller en aksept om et krav som er falt bort, en aksept av et frafall, noe som endrer utfallet i en avsluttet sak eller i en sak som inngår i en sendt endringsordre, eller et sammenfall som ikke stemmer med standpunktene i brevet.",
+      "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsaken uten enigheten, trekket eller endringsordren er forstått. Et nytt krav etter trekk av bare kravet er forstått og står. Etter trekk av påberopelsen eller godtatt avslag på forholdet er saken avsluttet (VS-U146 punkt 20).",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Kontrollen gjelder at dataene henger sammen, ikke en rettslig avgjørelse om gyldighet.",
       "rettidighet": "—",
@@ -3804,58 +3857,44 @@
         "GR-U9",
         "KA-U11",
         "MM-U34",
-        "OV-U144"
+        "VS-U146",
+        "OV-U151"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/striden.ts#strid"
       ]
     },
     {
       "id": "KA-36",
-      "tilfelle": "Byggherren registrerer et brev sendt utenfor appen der godkjenningen av grunnlaget, som partene er enige om ved sammenfall, trekkes tilbake. Brevet er oppgitt sendt før grunnlagskravet.",
-      "forventet": "Saken er forstått. Revisjonen svarer på en kravversjon som ikke var gjeldende da den ble sendt, så den får ingen virkning ([OV-U98](../plans/vedtak.md#ov-u98)): enigheten står, og ingenting sperres. Var kravversjonen gjeldende da revisjonen ble sendt, har den samme virkning som en revisjon fra appen ([OV-U80](../plans/vedtak.md#ov-u80), MM-U34 punkt 11).",
-      "bh_standpunkt": "Brevet slik det ble sendt.",
-      "rettslig_virkning": "Et brev uten virkning endrer ikke den registrerte enigheten. Appen avgjør ikke tvisten.",
+      "tilfelle": "Byggherren legger til et dokument der godkjenningen av forholdet, som partene er enige om ved sammenfall, trekkes tilbake.",
+      "forventet": "Dokumentet endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1): Enigheten står, og ingenting sperres.",
+      "bh_standpunkt": "Dokumentet slik det ble sendt.",
+      "rettslig_virkning": "Dokumentet har den betydningen det har mellom partene. Løsningen avgjør ikke tvisten.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "MM-U43",
-        "GR-U10",
-        "KA-U52",
-        "MM-U34",
-        "MM-U60",
-        "MM-U50",
-        "OV-U80",
-        "OV-U98"
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre"
       ]
     },
     {
       "id": "KA-37",
-      "tilfelle": "TE registrerer sitt eget brev med en ny kravversjon i et spor med enighet, i et spor der hele kravet er trukket, eller med en aksept av et frafall, en aksept av et svar partene alt er enige om, eller et trekk etter at kravene er avgjort.",
-      "forventet": "Saken er forstått. En kravversjon i et spor med enighet har samme virkning som en ny versjon fra appen og blir gjeldende krav ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98)). Et krav sendt senere enn trekket er et nytt krav og venter på svar. Et krav sendt senest samme dag er falt bort ([OV-U144](../plans/vedtak.md#ov-u144) punkt 4). Aksepten av et frafall eller av et svar partene alt er enige om, strider mot journalen og står uten virkning (MM-U43 punkt 9). Trekket er dokumentasjon etter [OV-U98](../plans/vedtak.md#ov-u98) og sendes fra appen. Ingenting sperres.",
+      "tilfelle": "TE legger til et dokument med en ny versjon av kravet eller påberopelsen i et spor med enighet, eller etter at kravet er trukket.",
+      "forventet": "Dokumentet endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1): Kravet i dokumentet blir ikke gjeldende, og enigheten eller trekket står.",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Et registrert brev endrer ikke enigheten eller trekket. Appen avgjør ikke tvisten.",
+      "rettslig_virkning": "Dokumentet har den betydningen det har mellom partene. Løsningen avgjør ikke tvisten.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "MM-U43",
-        "KA-U52",
-        "MM-U34",
-        "KA-U11",
-        "GR-U9",
-        "GR-U8",
-        "OV-U80",
-        "OV-U98",
-        "OV-U144"
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre"
       ]
     },
     {
@@ -3875,7 +3914,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#strid",
+        "kjerne/utledning/striden.ts#strid",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
       ],
       "regelkoder": [
@@ -3884,43 +3923,36 @@
     },
     {
       "id": "KA-40",
-      "tilfelle": "En part registrerer et brev sendt utenfor appen med TEs aksept, etter trekket, av et svar i sporet, eller et svar fra byggherren med sammenfall på et krav etter at TE har trukket det. Trekket kan gjelde sporet eller grunnlaget.",
-      "forventet": "Saken er forstått. Aksepten og svaret strider mot journalen og står uten virkning ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98), MM-U43 punkt 9): sporet har ingen enighet, og en godkjenning av et trukket grunnlag er ikke en endringsordre i saken. Det gjelder også en revisjon av et svar partene er enige om, og et svar som viser til en registrert kravversjon uten virkning.",
-      "bh_standpunkt": "Brevet slik det ble sendt.",
-      "rettslig_virkning": "Et trekk er bare TEs avkall på eget krav. Appen sier ikke at brevet ikke er en endringsordre, bare at godkjenningen er uten virkning i saken.",
+      "tilfelle": "En part legger til et dokument med TEs aksept av et svar i sporet, eller med et svar fra byggherren på kravet, etter at TE har trukket det.",
+      "forventet": "Dokumentet endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1): Sporet har ingen enighet, og kravet er fortsatt trukket.",
+      "bh_standpunkt": "Dokumentet slik det ble sendt.",
+      "rettslig_virkning": "Et trekk er bare TEs avkall på eget krav. Dokumentet har den betydningen det har mellom partene.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "MM-U43",
-        "KA-U14",
-        "GR-U9",
-        "GR-U10",
-        "OV-U80",
-        "OV-U98"
+        "OV-U150",
+        "KA-U12"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre"
       ]
     },
     {
       "id": "KA-41",
-      "tilfelle": "Byggherren registrerer et brev sendt utenfor appen med et svar uten sammenfall på et krav etter at TE har trukket det, for eksempel et avslag, eller et frafall av pålegget etter at grunnlaget er trukket.",
-      "forventet": "Saken er forstått. Svaret strider mot journalen og står uten virkning ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98), MM-U43 punkt 9): det blir ikke gjeldende svar, et frafall gjør ikke pålegget frafalt, sporet er fortsatt trukket, og svaret skaper ingen enighet.",
-      "bh_standpunkt": "Brevet slik det ble sendt.",
+      "tilfelle": "Byggherren legger til et dokument der pålegget frafalles, etter at TE har trukket påberopelsen.",
+      "forventet": "Den avsluttede saken tar imot dokumentet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 2). Pålegget er ikke frafalt, og saken er fortsatt avsluttet (punkt 1).",
+      "bh_standpunkt": "Dokumentet slik det ble sendt.",
       "rettslig_virkning": "Et trekk er bare TEs avkall på eget krav. Appen avgjør ikke tvisten.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "MM-U43",
-        "KA-U14",
-        "GR-U9",
-        "OV-U80",
-        "OV-U98"
+        "OV-U150",
+        "VS-U146"
       ],
       "tolkningsstatus": "arbeidshypotese",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#strid"
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre"
       ]
     },
     {
@@ -3970,7 +4002,7 @@
     {
       "id": "VS-06",
       "tilfelle": "TE sender et eget varsel etter § 33.4 fra appen, uten dager, før fristkravet.",
-      "forventet": "Varselet er et eget brev med serverens dato og teksten i VS-U15, og det er sporets registrerte varsel: svaret på et senere fristkrav vurderer rettidigheten av det. Et nytt varsel, sendt eller registrert, og et fristkrav som oppgir en dato for varselet, avvises (VARSEL_REGISTRERT). Varselet avvises før grunnlaget er sendt, som registreringen. Når et fristkrav er sendt, avvises et varsel fra appen (FRISTKRAV_SENDT), mens et varsel sendt tidligere utenfor appen kan registreres med sin dato (VS-U16).",
+      "forventet": "Varselet er et eget brev med serverens dato, og svaret på et senere fristkrav vurderer om det kom i tide. Totalentreprenøren kan sende et nytt varsel, også etter fristkravet, så lenge saken ikke er avsluttet eller stengt ([VS-U163](../plans/vedtak.md#vs-u163) punkt 1). Et senere varsel endrer ikke kravet eller svaret (punkt 2). Et varsel sendt tidligere utenfor løsningen legges til som et dokument og endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Varselet avvises før påberopelsen er sendt.",
       "bh_standpunkt": "Byggherrens vurdering av varselet: for sent.",
       "rettslig_virkning": "Appen avgjør ikke om varselet kom i tide.",
       "rettidighet": "Byggherrens vurdering av varselet etter § 33.4.",
@@ -3978,10 +4010,10 @@
       "kilder": [
         "VS-U15",
         "MM-U1",
-        "V-SK12",
         "MM-U60",
         "MM-U50",
-        "VS-U16"
+        "VS-U163",
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -3989,15 +4021,13 @@
         "kjerne/kommandoer/nyttelast.ts#nyttelastkontroll"
       ],
       "regelkoder": [
-        "VARSEL_REGISTRERT",
-        "PAABEROPELSE_IKKE_SENDT",
-        "FRISTKRAV_SENDT"
+        "PAABEROPELSE_IKKE_SENDT"
       ]
     },
     {
       "id": "VS-07",
-      "tilfelle": "TE sender et eget varsel etter § 34.1.2 fra appen, uten beløp, eller registrerer et varsel sendt utenfor appen.",
-      "forventet": "Varselet etter § 34.1.2 står i vederlagssporet og er et eget brev med serverens dato og teksten i LV-U19, eller en registrering med datoen og brevet som vedlegg. Det er sporets registrerte varsel: påberopelsen etter § 34.1.2 i svaret på vederlagskravet gjelder det. Et nytt varsel, sendt eller registrert, avvises (VARSEL_REGISTRERT). Når vederlagskravet er sendt, avvises et varsel fra appen (VEDERLAGSKRAV_SENDT), mens et varsel sendt tidligere utenfor appen kan registreres. Der TE krever endring, godtas varselet uten virkning (OV-U15, KA-46).",
+      "tilfelle": "TE sender et eget varsel etter § 34.1.2 fra appen, uten beløp, eller legger til et varsel sendt utenfor appen.",
+      "forventet": "Varselet er et eget brev med serverens dato, og innsigelsen etter § 34.1.2 i svaret på vederlagskravet gjelder det. Totalentreprenøren kan sende et nytt varsel, også etter vederlagskravet, så lenge saken ikke er avsluttet eller stengt ([VS-U164](../plans/vedtak.md#vs-u164)). Et senere varsel endrer ikke kravet eller svaret. Et varsel sendt tidligere utenfor løsningen legges til som et dokument og endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Der totalentreprenøren krever en endring, trengs ikke varselet, men det godtas (OV-U15, KA-46).",
       "bh_standpunkt": "Byggherrens vurdering av varselet: for sent.",
       "rettslig_virkning": "Appen avgjør ikke om varselet kom i tide.",
       "rettidighet": "Byggherrens vurdering av varselet etter § 34.1.2.",
@@ -4005,50 +4035,46 @@
       "kilder": [
         "OV-U5",
         "VS-U15",
-        "VS-U16",
         "VS-U20",
-        "V-SK12",
         "KA-U2",
         "OV-U15",
-        "LV-U19"
+        "LV-U19",
+        "VS-U163",
+        "VS-U164",
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
         "kjerne/kommandoer/nyttelast.ts#nyttelastkontroll"
-      ],
-      "regelkoder": [
-        "VARSEL_REGISTRERT",
-        "VEDERLAGSKRAV_SENDT"
       ]
     },
     {
       "id": "VS-08",
       "tilfelle": "TE sender et vederlagskrav med en kravpost med regningsarbeid eller justerte enhetspriser som er varsel for seg, og oppgir at varselet for posten alt er gitt i et varsel som står i saken.",
-      "forventet": "Kravposten viser til varselet med et valgfritt felt, og varselet viser ikke til kravposten ([VS-U54](../plans/vedtak.md#vs-u54)). Kravet sier hvor varselet ble gitt og er ikke varselet selv ([VS-U50](../plans/vedtak.md#vs-u50), [VS-U55](../plans/vedtak.md#vs-u55)), også når varselet ble gitt etter det første kravet og når saken har flere varsler etter samme bestemmelse. En kravpost som viser til et varsel etter en annen bestemmelse, til noe som ikke er et varsel i saken før kravet, eller som ikke er varsel for seg ([VS-U49](../plans/vedtak.md#vs-u49)), avvises (KRAVPOSTVARSELET), og en slik lagret kravpost gjør saken ikke forstått.",
-      "bh_standpunkt": "—",
+      "forventet": "Kravposten viser til varselet, og kravet sier hvor det ble gitt og er ikke selv varselet, også når varselet ble gitt etter det første kravet, og når saken har flere varsler etter samme bestemmelse. Kravposten kan vise til et varsel etter en annen bestemmelse, og byggherren kan mene at det ikke gjelder dette ([VS-U146](../plans/vedtak.md#vs-u146) punkt 9 og 14). En kravpost som viser til noe som ikke er et varsel i saken før kravet, avvises (UKJENT_VARSEL).",
+      "bh_standpunkt": "Byggherren kan mene at varselet mangler eller kom for sent (VS-U146 punkt 14).",
       "rettslig_virkning": "Løsningen kontrollerer ikke at varselet gjaldt posten (VS-U50), og avgjør ikke om det kom i tide (VS-U48).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "VS-U49",
         "VS-U50",
         "VS-U54",
-        "VS-U55"
+        "VS-U55",
+        "VS-U146"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/vederlag/utledning.ts#kravpostvarslene",
-        "kjerne/spor/vederlag/utledning.ts#kravpostvarseletStrider"
+        "kjerne/spor/vederlag/kommando.ts#valgtVederlagsvarsel"
       ],
       "regelkoder": [
-        "KRAVPOSTVARSELET"
+        "UKJENT_VARSEL"
       ]
     },
     {
       "id": "VS-09",
       "tilfelle": "TE legger i kravskjemaet til et dokument sendt utenfor løsningen som varselet etter § 34.3.3 eller § 34.4 for en kravpost.",
-      "forventet": "Dokumentet står i saken som et eget brev: registrert korrespondanse med kategorien varsel, med TE som avsender og datoen det ble sendt, før kravet ([VS-U53](../plans/vedtak.md#vs-u53)). Kravposten viser til det ([VS-U54](../plans/vedtak.md#vs-u54)), og kravet legger dokumentet ved og sier at det er TE som opplyser at varselet ble gitt i det ([VS-U51](../plans/vedtak.md#vs-u51)). Oppgir flere kravposter samme dokument, er det ett brev med ett varsel per bestemmelse postene trenger ([VS-U52](../plans/vedtak.md#vs-u52)), og kravet legger det ved én gang; samme dokument med ulik dato eller med andre vedlegg avvises. Varselet og kravet skrives i én transaksjon, så et avvist krav etterlater ikke varselet. Står brevet alt i saken som korrespondanse TE har lagt til, registreres det ikke på nytt, og TE velger varselet for det brevet ([OV-U123](../plans/vedtak.md#ov-u123)). Kravet kan i tillegg ha egne vedlegg (#1823), men ikke dokumentet med varselet en gang til, og ikke et vedlegg som alt ligger ved et varsel for en kravpost i saken, så et varsel sendt før kravet fortsatt gjelder kravposten ([VS-U55](../plans/vedtak.md#vs-u55)).",
+      "forventet": "Dokumentet legges til i saken før kravet, med totalentreprenøren som avsender og datoen det ble sendt. Kravposten viser til varselet i dokumentet med den datoen ([VS-U146](../plans/vedtak.md#vs-u146) punkt 10), og kravet legger dokumentet ved ([OV-U150](../plans/vedtak.md#ov-u150) punkt 3). Oppgir flere kravposter samme dokument, er det ett dokument med ett varsel per bestemmelse (VS-U146 punkt 8), og kravet legger det ved én gang. Dokumentet og kravet skrives i én transaksjon, så et avvist krav etterlater ikke dokumentet. Står dokumentet alt i saken, legges det ikke til på nytt.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Løsningen kontrollerer ikke at dokumentet er et varsel for posten, og byggherren kan bestride datoen (VS-U50).",
       "rettidighet": "—",
@@ -4057,40 +4083,41 @@
         "VS-U52",
         "VS-U50",
         "VS-U51",
-        "VS-U54"
+        "VS-U54",
+        "VS-U146",
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/vederlag/kommando.ts#medVarslene",
-        "kjerne/spor/vederlag/kommando.ts#vedleggetErEtVarsel"
+        "kjerne/spor/vederlag/kommando.ts#valgtVederlagsvarsel"
       ],
       "regelkoder": [
-        "KRAVPOSTVARSELET"
+        "UKJENT_VARSEL"
       ]
     },
     {
       "id": "VS-10",
       "tilfelle": "TE oppgir i kravet om vederlagsjustering at varselet etter § 34.1.2 eller § 34.1.3, eller begge, er gitt før kravet i et dokument sendt utenfor løsningen.",
-      "forventet": "Varselet registreres i samme handling som kravet, som korrespondanse med kategorien varsel og datoen dokumentet ble sendt ([VS-U34](../plans/vedtak.md#vs-u34)). Kravet sier hvor varselet er gitt, og legger dokumentet ved ([VS-U125](../plans/vedtak.md#vs-u125)), også når et annet varsel eller et tidligere krav er det første etter bestemmelsen, og når § 34.1.2 ikke krever varsel. Datoen for utgiftene etter § 34.1.3 står på varselet. Er samme dokument oppgitt for flere varsler, også for kravpostene, er det én registrering med alle varslene, og dokumentet ligger ved kravet én gang ([VS-U96](../plans/vedtak.md#vs-u96)). Står brevet alt i saken som korrespondanse TE har lagt til, registreres det ikke på nytt, og TE velger varselet for det brevet ([OV-U123](../plans/vedtak.md#ov-u123)). Avvises kravet, registreres heller ikke varselet.",
+      "forventet": "Dokumentet legges til i saken i samme handling som kravet, med datoen det ble sendt ([VS-U34](../plans/vedtak.md#vs-u34)). Kravet viser til varselet i dokumentet ([VS-U146](../plans/vedtak.md#vs-u146) punkt 10) og legger dokumentet ved ([VS-U125](../plans/vedtak.md#vs-u125)), også når § 34.1.2 ikke krever varsel. Kravet sier når totalentreprenøren ble klar over utgiftene etter § 34.1.3 (VS-U146 punkt 17). Varsler samme dokument etter to bestemmelser, er det to varsler i ett dokument (VS-U146 punkt 8), og dokumentet ligger ved kravet én gang ([VS-U96](../plans/vedtak.md#vs-u96)). Står dokumentet alt i saken, legges det ikke til på nytt. Et nytt dokument kan legges til etter kravet uten å endre utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Avvises kravet, legges heller ikke dokumentet til.",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Varselet gjelder med datoen TE har oppgitt. Et varsel etter § 34.1.3, § 34.3.3 eller § 34.4 oppgitt i kravet regnes også som varsel etter § 34.1.2 på vilkårene i VS-U98. Løsningen avgjør ikke om varselet kom i tide.",
+      "rettslig_virkning": "Varselet gjelder med datoen TE har oppgitt. Løsningen avgjør ikke om varselet kom i tide.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
         "VS-U34",
         "VS-U96",
-        "VS-U98",
         "VS-U125",
-        "OV-U123"
+        "OV-U123",
+        "VS-U146",
+        "OV-U150"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/vederlag/kommando.ts#medVarslene",
-        "kjerne/spor/vederlag/kommando.ts#dokumentetISaken"
+        "kjerne/spor/vederlag/kommando.ts#valgtVederlagsvarsel",
+        "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
       ],
       "regelkoder": [
-        "KRAVPOSTVARSELET",
-        "VARSEL_REGISTRERT"
+        "UKJENT_VARSEL"
       ]
     },
     {
@@ -4154,8 +4181,8 @@
     },
     {
       "id": "KA-46",
-      "tilfelle": "Byggherren svarer på et vederlagskrav for svikt eller andre forhold og vurderer om varselet om hovedkravet kom i tide (§ 34.1.2).",
-      "forventet": "Vurderingen lagres som standpunktet `rettidighet` med hjemmel `34.1.2`. Det gjelder TEs registrerte varsel etter § 34.1.2 som står før svaret, ellers det første vederlagskravet i sporet, også etter en ny kravversjon (OV-U5, VS-U20). «Nei» gir preklusjon prinsipalt og beløpet subsidiært, og aldri sammenfall. Ved aksept er utfallet 0 kr. For en endring avvises vurderingen.",
+      "tilfelle": "Byggherren svarer på et vederlagskrav og vurderer om varselet om hovedkravet kom i tide (§ 34.1.2).",
+      "forventet": "Byggherren vurderer varslingen etter punkt 34.1.2 samlet. Svaret viser hvilke varsler innsigelsen gjelder, også når en ny kravversjon bygger på det første kravet som varsel. En innsigelse hindrer sammenfall. Ved aksept gjelder beløpet byggherren oppgir for hver berørt kravpost hvis innsigelsen fører fram. For en kravpost med beløp er tallet 0 kr når byggherren ikke oppgir noe annet. For en endring trengs ikke varselet, men byggherren kan likevel gjøre innsigelsen (VS-U164 og VS-U167).",
       "bh_standpunkt": "Preklusjon etter § 34.1.2, med beløpet subsidiært.",
       "rettslig_virkning": "Kravet tapes ved for sent varsel (§ 34.1.2 annet ledd). Forutsetter at innsigelsen er fremsatt i tide; det avgjør ikke produktet.",
       "rettidighet": "Byggherrens vurdering av varselet om hovedkravet.",
@@ -4167,16 +4194,21 @@
         "V-B13-PREKLUSJON",
         "GR-U7",
         "GR-U10",
-        "AV-479",
         "NS-34.1.2-2",
-        "OV-U5"
+        "OV-U5",
+        "VS-U164",
+        "VS-U167",
+        "VS-U146",
+        "VS-U165",
+        "MM-U79",
+        "OV-U155"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
     {
       "id": "KA-47",
       "tilfelle": "Byggherren svarer på et vederlagskrav med tilbud og tar stilling til om tilbudet aksepteres (§ 34.2.2).",
-      "forventet": "Vurderingen lagres som standpunktet `metode` med hjemmel `34.2.2`. «Nei» krever metoden byggherren mener vederlaget skal justeres etter, enhetspriser (§ 34.3) eller regningsarbeid (§ 34.4). Beløpet står som byggherrens standpunkt, ikke subsidiært, og svaret gir aldri sammenfall.",
+      "forventet": "Byggherren tar stilling til oppgjørsformen for hver kravpost. Godtar de ikke tilbudet om fast sum, oppgir de enhetspriser (punkt 34.3) eller regningsarbeid (punkt 34.4). Da tar de ikke stilling til beløpet, og svaret gir ikke sammenfall.",
       "bh_standpunkt": "Byggherren aksepterer ikke tilbudet, og mener vederlaget skal justeres etter enhetspriser eller som regningsarbeid.",
       "rettslig_virkning": "Uten aksept justeres vederlaget etter § 34.3 og § 34.4 (§ 34.2.2 første ledd). Hvilken av dem som gjelder, avgjør ikke appen.",
       "rettidighet": "—",
@@ -4188,7 +4220,10 @@
         "GR-U7",
         "GR-U10",
         "AV-479",
-        "NS-34.2.2-1"
+        "NS-34.2.2-1",
+        "KA-U72",
+        "MM-U79",
+        "OV-U155"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -4240,29 +4275,23 @@
     },
     {
       "id": "KA-50",
-      "tilfelle": "En part registrerer et brev sendt utenfor appen med et krav, et svar, en aksept eller et trekk.",
-      "forventet": "Saken er forstått. Et svar, også byggherrens endringsordre som svar ([OV-U6](../plans/vedtak.md#ov-u6)), og TEs aksept har samme virkning som fra appen, med datoen avsenderen oppgir ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98)). Svaret godtas når kravversjonen det svarer på, var gjeldende på sendedatoen, og aksepten når svaret den godtar, var byggherrens gjeldende svar da. Et svar sendt før byggherrens gjeldende svar på samme kravversjon blir ikke gjeldende ([OV-U103](../plans/vedtak.md#ov-u103)). Ellers avviser kommandoen registreringen, og i journalen står elementet uten virkning. Et brev sendt samme dag som et annet er ikke sendt før det, og visningen merker at rekkefølgen innen dagen er ukjent ([OV-U104](../plans/vedtak.md#ov-u104)). Etter et registrert svar reviderer byggherren det fra appen. En registrert godkjenning er ikke en endringsordre i saken og sperrer ikke trekket (GR-29). Et krav har samme virkning som fra appen. Et krav sendt før totalentreprenørens siste krav i sporet blir ikke gjeldende, og hjemmelen i kravet TE har sendt fra appen, står (GR-U22), men datoen regnes med når appen avgjør hvilket varsel som kom først ([OV-U102](../plans/vedtak.md#ov-u102)). Trekket er dokumentasjon. Varselet har virkning etter OV-U5.",
-      "bh_standpunkt": "Svaret slik avsenderen har lagt det til, med datoen det ble sendt.",
-      "rettslig_virkning": "Appen kontrollerer ikke at dokumentet er det parten oppgir. Der skjemaet og dokumentet spriker, er dokumentet partens meddelelse (OV-U80). Skal et trekk få virkning, sendes det fra appen.",
+      "tilfelle": "En part legger til et dokument med et krav, et svar, en aksept eller et trekk.",
+      "forventet": "Saken er forstått, og dokumentet endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Bare den som har sagt det, kan sende det som brev (punkt 2), og brevet endrer utfallet fra det er sendt (punkt 3). Den samme godkjenningen i et brev fra løsningen gir enighet ved sammenfall.",
+      "bh_standpunkt": "Standpunktet slik dokumentet har det, med datoen parten oppgir.",
+      "rettslig_virkning": "Løsningen kontrollerer ikke det parten oppgir om dokumentet.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "OV-U5",
-        "OV-U6",
-        "GR-U22",
+        "OV-U150",
+        "OV-U153",
         "GR-U10",
-        "OV-U80",
-        "OV-U98",
-        "OV-U102",
-        "OV-U103",
-        "OV-U104"
+        "GR-U7"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/registreringen.ts#dokumentasjonIBrevet",
-        "kjerne/utledning/registreringen.ts#registreringenStrider",
-        "kjerne/utledning/varslene.ts#kravSomVarsler",
-        "kjerne/utledning/visning.ts#merknader"
+        "kjerne/utledning/utled.ts#utledKravOmEndringsordre",
+        "kjerne/utledning/dokumentene.ts#dokumenteneI",
+        "kjerne/format/leser.ts#lesJournal"
       ]
     },
     {
@@ -4361,7 +4390,7 @@
     {
       "id": "KA-56",
       "tilfelle": "TE har sendt et vederlagskrav. Byggherren svarer med ett beløp for hele kravet, når kravet har én kravpost med fast sum, og når det har flere kravposter.",
-      "forventet": "Byggherren svarer per kravpost ([KA-U59](../plans/vedtak.md#ka-u59)). Et svar med ett beløp på et krav med flere kravposter avvises, og et svar på hver kravpost godtas. Et svar med ett beløp på et krav med én kravpost med fast sum godtas. En kravpost etter en beregningsregel får ikke et beløp i svaret ([OV-U115](../plans/vedtak.md#ov-u115) punkt 5). Til svaret på rigg og drift er bygget, avvises svaret på et krav med rigg og drift; det er en avgrensning i byggingen, ikke en forventning fra vedtaket.",
+      "forventet": "Byggherren svarer per kravpost ([KA-U59](../plans/vedtak.md#ka-u59)). Et svar med ett beløp på et krav med flere kravposter avvises, og et svar på hver kravpost godtas. Et svar med ett beløp på et krav med én kravpost med fast sum godtas. En kravpost etter en beregningsregel får ikke et beløp i svaret ([OV-U115](../plans/vedtak.md#ov-u115) punkt 5).",
       "bh_standpunkt": "Beløpsvurderingen av vederlagskravet.",
       "rettslig_virkning": "Avgjør ikke hva partene har avtalt. Samling av poster på tvers hører til endringsordren (KA-U59).",
       "rettidighet": "—",
@@ -4372,7 +4401,6 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/vederlag/kommando.ts#hindrerSvarPaaKravet",
         "kjerne/spor/vederlag/frysing.ts#kravpostvurderinger"
       ],
       "regelkoder": [
@@ -4417,7 +4445,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/vederlag/utledning.ts#saerskiltStrider"
+        "kjerne/spor/vederlag/utledning.ts#kravposteneStrider"
       ],
       "regelkoder": [
         "KRAVPOSTENE"
@@ -4443,38 +4471,27 @@
     },
     {
       "id": "KA-60",
-      "tilfelle": "En part legger til et brev sendt utenfor appen med et krav eller en påberopelse, sendt før totalentreprenørens siste krav i sporet, med annet innhold enn de andre kravversjonene: færre eller andre kravposter eller frister, et annet forhold eller en annen dato for pålegget eller kunnskapen.",
-      "forventet": "Et vederlagskrav eller fristkrav prøves mot kravversjonene sendt før det, også de utenfor rekken, og ikke mot dem sendt etter ([OV-U118](../plans/vedtak.md#ov-u118)). Mangler en kravpost eller frist fra en av dem, avvises det uten trekk i brevet. Totalentreprenøren oppgir hvilke kravposter som er de samme som i sporet, og en ny kravpost får neste betegnelse. En senere kravversjon kan ta den med under betegnelsen uten å måtte ta den med eller trekke den ([OV-U119](../plans/vedtak.md#ov-u119)). Et vederlagskrav lagt til er varselet etter punkt 34.3.3 eller 34.4 for en kravpost når vilkårene i [OV-U120](../plans/vedtak.md#ov-u120) er oppfylt. Gjaldt en innsigelse kravposten med et annet varsel, tar byggherren stilling til om den også gjelder det eldre kravet ([VS-U137](../plans/vedtak.md#vs-u137)). En påberopelse med et annet forhold, en annen gruppe eller en annen endringsordre avvises ([OV-U121](../plans/vedtak.md#ov-u121)). En påberopelse med en annen dato tas imot, og totalentreprenørens siste opplysning står, men den avvises når opplysningen er senere enn dagen brevet ble sendt ([OV-U122](../plans/vedtak.md#ov-u122)).",
+      "tilfelle": "TE sender en ny versjon av kravet eller påberopelsen med færre eller andre kravposter eller frister, eller en annen gruppe forhold. Eller en part legger til et dokument med et slikt krav.",
+      "forventet": "I et brev må en kravpost og en frist fra en tidligere kravversjon tas med eller trekkes ([KA-U56](../plans/vedtak.md#ka-u56), [KA-U76](../plans/vedtak.md#ka-u76)), og en påberopelse med en annen gruppe avvises. Et dokument prøves ikke mot kravversjonene og endrer ikke utfallet, uansett når det ble sendt ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1 og 2).",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Kravet blir ikke gjeldende (OV-U102). Et trekk i brevet registreres som brevet sier, og partene vurderer hva det betyr.",
+      "rettslig_virkning": "Dokumentet har den betydningen det har mellom partene.",
       "rettidighet": "Ikke vurdert av løsningen.",
       "tidsakse": "registrering",
       "kilder": [
-        "OV-U98",
-        "OV-U102",
-        "OV-U104",
-        "OV-U118",
-        "OV-U119",
-        "OV-U120",
-        "OV-U121",
-        "OV-U122",
-        "VS-U137"
+        "OV-U150",
+        "KA-U56",
+        "KA-U76"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/gjeldende.ts#kravversjoneneKravetProevesMot",
         "kjerne/spor/vederlag/kommando.ts#kravpostsperre",
-        "kjerne/spor/vederlag/utledning.ts#kravpostvarslene",
-        "kjerne/spor/vederlag/utledning.ts#varslerIEldreKrav",
         "kjerne/spor/frist/kommando.ts#fristsperre",
-        "kjerne/spor/forhold/kommando.ts#kategorisperre",
-        "kjerne/spor/forhold/kommando.ts#datosperre"
+        "kjerne/spor/forhold/kommando.ts#kategorisperre"
       ],
       "regelkoder": [
         "KRAVPOSTENE",
         "FRISTENE",
-        "ANNEN_HJEMMEL",
-        "OPPLYSNINGEN_ETTER_BREVET"
+        "ANNEN_HJEMMEL"
       ]
     },
     {
@@ -4504,7 +4521,7 @@
     {
       "id": "EO-30",
       "tilfelle": "Totalentreprenøren bestrider ett eller flere utsagn i en endringsordre, en post eller et avslag, i en ny KOE med forholdet endringsordre, i brevet med den første påberopelsen. Senere krever totalentreprenøren vederlag eller frist i KOE-en, trekker kravet i en gruppe eller tar det inn igjen.",
-      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, i et brev lagt til, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har gjort opp. Etter et avslag bestrides avslaget, og ikke posten det lot stå. Hver kravpost sier hvilket bestridt utsagn den gjelder, og med ett bestridt utsagn i gruppen er det det (EO-U75). Et krav som gjør en post eller en frist lavere enn det som står, avvises til totalentreprenøren har bekreftet det (EO-U73), men ikke et krav lagt til (OV-U143). Godtar totalentreprenøren et svar som avslår hele kravet mot en post, er posten ikke lenger bestridt (EO-U74). Totalentreprenøren kan i samme sak igjen kreve noe for en post som ikke lenger er bestridt, når ingen annen sak bestrider posten eller et avslag som lot den stå, og ingen ny endringsordre har gjort den opp (EO-U76 punkt 4). En betinget enighet er ikke nok (GR-U7). Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med disse unntakene: Et krav lagt til prøves ikke mot regelen (EO-U66). Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69), og en fast sum kravposten hadde sist, kan stå eller settes ned, men ikke økes (EO-U68). Mot et fradrag med beløp kan en post etter enhetspriser eller på regningsarbeid stå uendret fra et krav lagt til (EO-U68, EO-U70). Bestridelsen følger posten: Den opphører når totalentreprenøren har trukket alle kravene mot posten eller avslaget, eller sier i en ny versjon av kravet at posten ikke lenger bestrides. Gjelder posten flere frister, må det gjelde alle fristene (EO-U76 punkt 1). Legges en aksept av avslaget til i ettertid, opphører ikke bestridelsen når totalentreprenøren har sendt et nytt krav mot posten en senere dag enn aksepten (EO-U76 punkt 2). Trekker totalentreprenøren påberopelsen, eller godtar avslaget på forholdet, er alle bestridelsene i KOE-en opphevet. Kjernen lar fortsatt bestridelsen følge vederlagsgruppen, og avviser at kravet tas inn igjen i KOE-en (#3325).",
+      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har gjort opp. Etter et avslag bestrides avslaget, og ikke posten det lot stå. Hver kravpost sier hvilket bestridt utsagn den gjelder, og med ett bestridt utsagn i gruppen er det det (EO-U75). Et krav som gjør en post eller en frist lavere enn det som står, avvises til totalentreprenøren har bekreftet det (EO-U73). Godtar totalentreprenøren et svar som avslår hele kravet mot en post, er posten ikke lenger bestridt (EO-U74). Totalentreprenøren kan i samme sak igjen kreve noe for en post som ikke lenger er bestridt, når ingen annen sak bestrider posten eller et avslag som lot den stå, og ingen ny endringsordre har gjort den opp (EO-U76 punkt 4). En betinget enighet er ikke nok (GR-U7). Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med ett unntak: Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69). Et krav i et dokument prøves ikke mot regelen og endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Bestridelsen følger posten: Den opphører når totalentreprenøren har trukket alle kravene mot posten eller avslaget, eller sier i en ny versjon av kravet at posten ikke lenger bestrides. Gjelder posten flere frister, må det gjelde alle fristene (EO-U76 punkt 1). Legges en aksept av avslaget til i ettertid, opphører ikke bestridelsen når totalentreprenøren har sendt et nytt krav mot posten en senere dag enn aksepten (EO-U76 punkt 2). Trekker totalentreprenøren påberopelsen, eller godtar avslaget på forholdet, er alle bestridelsene i KOE-en opphevet. Kjernen lar fortsatt bestridelsen følge vederlagsgruppen, og avviser at kravet tas inn igjen i KOE-en (#3325).",
       "bh_standpunkt": "Byggherren svarer med en ny endringsordre som omfatter KOE-en, og erstatter det som er bestridt, eller avslår kravet, så det står. Byggherren kan også svare på kravet i KOE-en, og svarer uttrykkelig at posten eller fristen skal bli 0 når det er meningen (EO-U73). Uten det er svaret et avslag, også med 0 kr (KA-U88 punkt 4) eller 0 dager.",
       "rettslig_virkning": "Løsningen prøver ikke om KOE-en er uenig i utsagnet, og avgjør ikke om byggherren fortsatt er bundet av det (EO-U49 punkt 63).",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4519,15 +4536,12 @@
         "GR-U40",
         "EO-U62",
         "EO-U65",
-        "EO-U66",
-        "EO-U68",
+        "OV-U150",
         "EO-U69",
-        "EO-U70",
         "EO-U73",
         "EO-U74",
         "EO-U75",
         "KA-U88",
-        "OV-U143",
         "EO-U76"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -4544,7 +4558,6 @@
         "BESTRIDELSE_UTEN_PAABEROPELSE",
         "BESTRIDELSE_I_NY_VERSJON",
         "BESTRIDELSE_UTEN_ENDRINGSORDRE",
-        "BESTRIDELSE_LAGT_TIL",
         "ENDRINGSORDREN_FINNES_IKKE",
         "UTSAGNET_FINNES_IKKE",
         "FRADRAG_MED_ANDRE_UTSAGN",
@@ -4554,7 +4567,6 @@
         "KRAVET_ER_TRUKKET",
         "KRAV_MOT_FRADRAGET_UTEN_BELOEP",
         "KRAV_MOT_FRADRAGET_MED_BELOEP",
-        "KRAV_MOT_FRADRAGET_OEKT",
         "KRAVPOSTEN_UTEN_UTSAGN",
         "KRAVPOSTEN_BESTRIDER_IKKE",
         "KRAVET_ER_LAVERE",
@@ -4624,17 +4636,12 @@
     }
   ],
   "koder_uten_rad": {
-    "KRAVET_ER_VARSELET": "Kontrollen av kommandoen: et brev som alt står i saken som et krav som gjelder som varselet etter punkt 33.4, 34.1.2 eller 34.1.3, tas ikke imot som varsel etter samme bestemmelse (VS-U74). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts`.",
-    "SVAR_PER_KRAVPOST": "Kontrollen av kommandoen: svaret på rigg og drift er ikke bygget, så svaret på et krav med posten tilbys ikke (arbeidsvalg 5 i spørsmålsfila 10.11 for #1663). Det er en avgrensning i byggingen, og ingen rad sier avvisningen.",
     "ANNEN_ENDRINGSORDRE": "Kontrollen av kommandoen: når grunnlaget er sendt, står endringsordren i underkategorien endringsordre, og en annen endringsordre påberopes i en ny sak (GR-U40 punkt 7 og 9). Ingen rad sier avvisningen; den prøves i `kjerne/tester/revisjonen.test.ts`.",
-    "FORESPORSEL_BEGRUNNET": "Kontrollen av kommandoen: etter TEs begrunnelse etter § 33.6.2 annet ledd b sendes ingen ny forespørsel fra appen (VS-U30). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`.",
-    "FORESPORSEL_SENDT": "Kontrollen av kommandoen: høyst én forespørsel etter § 33.6.2 fra appen i saken; en senere sendes utenfor appen (VS-U31). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`.",
-    "INGEN_FORESPORSEL": "Kontrollen av kommandoen: TEs begrunnelse etter § 33.6.2 annet ledd b gjelder en forespørsel fra appen (VS-U27). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`.",
-    "FORESPORSEL_BESVART": "Kontrollen av kommandoen: én begrunnelse etter § 33.6.2 annet ledd b per forespørsel, og ingen etter at et fristkrav har svart (KA-U1, VS-U17). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`.",
+    "INGEN_FORESPORSEL": "TE må vise til en forespørsel fra byggherren når de oppgir at kravet eller begrunnelsen svarer på den (VS-U163 punkt 4). Ingen rad sier avvisningen. `kjerne/tester/foresporselskilder.test.ts` prøver både ugyldige henvisninger og valg av én av flere forespørsler.",
+    "FORESPORSEL_BESVART": "Et krav og en begrunnelse er alternative svar på samme forespørsel etter punkt 33.6.2 (KA-U1, VS-U17, VS-U163 punkt 4). Ingen rad sier avvisningen av et nytt svar på den samme forespørselen. Den prøves i `kjerne/tester/foresporselen.test.ts` og `kjerne/tester/foresporsleroginnsigelser.test.ts`.",
     "ALLEREDE_SVART": "Kontrollen av kommandoen: et svar på en kravversjon som allerede har et svar, avvises, og svaret revideres i stedet. Ingen rad sier avvisningen; den prøves i `kjerne/tester/revisjonen.test.ts`.",
     "INGEN_INNSIGELSE": "Kontrollen av kommandoen: et svar på et varsel som står alene, eller bare på varselet i kravet, må påberope at et varsel kom for sent, gi opp en påberopelse fra før, eller ha standpunktet til justeringen etter punkt 34.3.3 (VS-U109, VS-U110). Ingen rad sier avvisningen; den prøves i `kjerne/tester/barevarselet.test.ts`, `kjerne/tester/varselsvar.test.ts` og `kjerne/tester/fristvarselsvar.test.ts`.",
     "INGEN_VARSEL": "Kontrollen av kommandoen: et svar på et varsel som står alene, må gjelde et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 første ledd eller 34.4 fra totalentreprenøren (VS-U79, VS-U96 punkt 30–32). Et svar bare på varselet må gjelde en kravversjon som selv er varselet etter punkt 33.4, 34.3.3 første ledd eller 34.4 (VS-U96 punkt 38). Ingen rad sier avvisningen; den er en forutsetning i `hindrerSvaretPaaVarselet` og `hindrerSvaretBarePaaVarselet`, og prøves i `kjerne/tester/barevarselet.test.ts`.",
-    "KRAVET_ER_BESVART": "Kontrollen av kommandoen: byggherren kan svare på et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 første ledd eller 34.4 som står alene, og sende et nytt svar på det, fram til byggherren har svart på en kravversjon med det varselet gjelder (VS-U96 punkt 33). Det gjelder også svaret bare på varselet når kravet selv er varselet (punkt 38). Ingen rad sier avvisningen; den er en forutsetning i `hindrerSvaretPaaVarselet`, `hindrerSvaretBarePaaVarselet` og `hindrerSvaretPaaFristvarselet`, og prøves i `kjerne/tester/varselsvar.test.ts`, `kjerne/tester/fristvarselsvar.test.ts` og `kjerne/tester/barevarselet.test.ts`.",
     "VARSELVALGET_MANGLER": "Kontrollen av kommandoen: har saken et varsel etter punkt 34.3.3 eller 34.4 som ingen kravpost viser til, tas et vederlagskrav ikke imot før hver kravpost kravet ellers ville vært varselet for, sier hvilket varsel den gjelder eller at kravet er varselet (VS-U87 punkt 23). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts`.",
     "VEDLEGG_FINNES_IKKE": "Kontrollen av at vedleggene kommandoen viser til, finnes i saken og prosjektet (LV-U14, arbeidsvalg 3 i #790). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts` og `server/tester/vedlegg.test.ts`.",
     "ANNET_RESULTAT": "Kontrollen av kommandoen: resultatet klienten sender, må være det serveren regner ut av vurderingene. Ingen vedtak sier avvisningen, og ingen rad sier den; den prøves i `kjerne/tester/kjerne.test.ts`.",
@@ -4647,19 +4654,10 @@
     "INGEN_SVAR": "Kontrollen av kommandoen: en revisjon uten et svar på gjeldende krav avvises. Ingen rad sier avvisningen; den prøves i `kjerne/tester/kjerne.test.ts`.",
     "TEKST_KAN_IKKE_LAGRES": "Formkontroll av teksten i kommandoen (#373), ikke en regel i domenet.",
     "VURDERING_UTENFOR_KJERNEN": "Avvisningen av en vurdering kjernen ennå ikke kan lagre (`utenforOmfanget`). Raden VS-03 viste til den til sperren etter en innsigelse mot vederlagskravet ble fjernet (VS-U24, #517); ingen rad sier avvisningen nå.",
-    "VEDLEGG_MANGLER": "Kontrollen av kommandoen: et fristkrav som registrerer varselet etter § 33.4, må ha brevet med varselet som vedlegg (OV-U5; at vedlegget bare kreves første gang, er arbeidsvalget i #909). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts`.",
     "FEIL_PART": "Kontrollen av kommandoen: en handling som bare én part kan gjøre, avvises for den andre, og bare TE kan opprette saken (#664). KA-42, der den sto, er utsatt (OV-U7). Den prøves i `kjerne/tester/opprettelse.test.ts`.",
     "BEGRUNNELSE_MANGLER": "Kontrollen av teksten i svaret og fristkravet (KA-U24, KA-U31, KA-U33). KA-42, der den sto, er utsatt (OV-U7). Den prøves i `kjerne/tester/brevtekst.test.ts`.",
-    "VARSLINGSPLIKT_GJELDER_IKKE": "Avvisningen der varslingsplikten ikke gjelder forholdet som er påberopt: varselet etter § 32.2 som registreres (GR-U11) og svaret på varselet etter § 34.1.2 der saken gjelder en endring (VS-U87 punkt 32, OV-U89 punkt 13). For svaret er den en forutsetning i `hindrerSvaretPaaVarselet`, så svaret heller ikke tilbys (#2464). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts` og `kjerne/tester/varselsvar.test.ts`.",
-    "DATO_KAN_IKKE_LESES": "Kontrollen av varselet etter § 32.2 i `nyttelast.ts` (VS-U38): et vern når en av datoene ikke kan leses. Skjemaet avviser en dato som ikke kan leses før kontrollen, så ingen rad og ingen bevis-sak når den.",
-    "VARSEL_ETTER_PAABEROPELSEN": "Kontrollen av varselet etter § 32.2 sendt utenfor løsningen i `nyttelast.ts` (VS-U38): datoen kan ikke være senere enn påberopelsen. Ingen rad sier avvisningen ennå (#807); den prøves i `kjerne/tester/varslene.test.ts`.",
-    "KRAV_FOER_GRUNNLAGSDATOEN": "Kontrollen av et krav i fristen eller vederlaget lagt til mot datoen i påberopelsen i `nyttelast.ts` (`kravetsDato`, VS-U122, #2764), i kommandoen, i tilbudet av kategorien (G-1 i BF-49), i rettingen av kravdatoen (D-7 i BF-50) og i korrigeringen av datoen i påberopelsen (`korrigeringEtterVarslene`, svaret 13.12 i #2764). Ingen rad sier avvisningen ennå; den prøves i `kjerne/tester/kravdatoen.test.ts` og `kjerne/tester/rettingen.test.ts`.",
-    "VARSEL_FOER_GRUNNLAGSDATOEN": "Kontrollen av varselet om forholdet mot datoen i grunnlagskravet i `nyttelast.ts` (VS-U58, VS-U59, #1730): et registrert varsel, varselet i et fristkrav, en korrigering av datoen og en retting av varseldatoen (MM-U63). Ingen rad sier avvisningen ennå; den prøves i `kjerne/tester/varslene.test.ts` og `kjerne/tester/rettingen.test.ts`, og for rettingen i bevis-saken F-MM-RETT1 for GR-38.",
-    "IKKE_GJELDENDE_PAA_SENDEDATOEN": "Kontrollen av kommandoen: en registrering av et svar eller en aksept som ikke får virkning med datoen avsenderen oppgir, avvises (OV-U98). KA-50 sier avvisningen, men ingen bevis-sak for målmodellen prøver kommandoen med en oppgitt dato; den prøves i `kjerne/tester/registrering.test.ts`.",
-    "KRAV_FOER_FORESPORSELEN": "Kontrollen av kommandoen: et svar på forespørselen etter § 33.6.2 avvises når totalentreprenøren hadde sendt et krav om dager før den, lagt til etterpå (OV-U109). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`.",
-    "KRAVET_ER_IKKE_VARSELET": "Kontrollen av kommandoen: kunnskapsdatoen etter § 34.1.3 annet ledd står i vederlagskravet bare når kravet er det første varselet løsningen kjenner (VS-U86 punkt 9 og 12, D-2 i BF-48). Ingen rad sier avvisningen; den prøves i `kjerne/tester/kunnskapsdatoen.test.ts` (#2012).",
     "UGYLDIG_HENVISNING": "Kontrollen av kommandoen: brevet som supplerer eller endrer kunnskapsdatoen etter § 34.1.3, viser til det første varselet etter § 34.1.3 (VS-U86 punkt 14, D-6 i BF-48). Rettingen av datoen viser til et varsel eller et krav TE har lagt til som korrespondanse (MM-U59 punkt 8 og 18, D-2 i BF-50). Ingen rad sier avvisningen; den prøves i `kjerne/tester/kunnskapsdatoen.test.ts` (#2012) og `kjerne/tester/rettingen.test.ts`, og for rettingen i bevis-saken F-MM-RETT1 for GR-38.",
-    "SAERSKILT_VARSEL_GITT_I_KRAVET": "Kontrollen av handlingen: har et krav krevd posten etter punkt 34.1.3 annet ledd, er kravet det særskilte varselet, og et nytt fra løsningen avvises (OV-U135). Ingen rad sier avvisningen; den prøves i `kjerne/tester/saerskilt.test.ts` og `kjerne/tester/kunnskapsdatoen.test.ts`.",
+    "UGYLDIG_INNSIGELSESHENVISNING": "Ingen rad prøver henvisningen til hvor innsigelsen først ble gitt (VS-U146 punkt 13). Etter frafall kan byggherren bare vise til en senere innsigelse for den aktuelle kravposten. `kjerne/tester/foerstGitt.test.ts` prøver både avvisningen og en gyldig ny kilde. `kjerne/tester/innsigelsenmotvarselet.test.ts` prøver henvisninger til rettede dokumenter (OV-U150 punkt 2).",
     "INGEN_KORRESPONDANSE": "Kontrollen av kommandoen: henvisningen til samme korrespondanse må gjelde en registrering motparten har lagt til i saken, ikke et brev sendt fra løsningen (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
     "ULIK_AVSENDER": "Kontrollen av kommandoen: to registreringer som oppgir ulik avsender, er ikke samme korrespondanse (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
     "PAABEROPELSEN_KAN_IKKE_OMTALES": "Kontrollen av kommandoen: endringsordren viser til brevet med påberopelsen med merkingen og datoen (LV-U53), og et brev uten merking kan den ikke vise til (#3060). Serveren sender ikke et brev uten merking, så avvisningen gjelder bare en journal fra før det. Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts`.",
@@ -4669,6 +4667,14 @@
     "SAERSKILT_FRADRAG_UTEN_BELOEP": "Kontrollen av kommandoen: et fradrag i den særskilte vederlagsjusteringen har et beløp (EO-U67). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FRADRAG_MED_KRAV": "Kontrollen av kommandoen: et fradrag uten beløp gjelder ingen kravpost (GFK-U38). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FEIL_SAKSTYPE": "Kontrollen av kommandoen: handlingene i en KOE-sak gjøres ikke i en EO-sak, og en endringsordre omfatter bare KOE-saker (EO-U49 punkt 1 og 5). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts` og `kjerne/tester/sakstyperegisteret.test.ts`.",
-    "FORHOLD_AVVIST": "Kontrollen av kommandoen: har en aksept av avslaget på forholdet blitt lagt til i ettertid, og et krav sendt etter aksepten står, tas ikke imot en ny påberopelse eller et nytt svar på forholdet (VS-U146 punkt 20, OV-U144 punkt 4). Ingen rad sier avvisningen; den prøves i `kjerne/tester/bortfallet.test.ts`."
+    "FORHOLD_AVVIST": "Kontrollen av kommandoen: har en aksept av avslaget på forholdet blitt lagt til i ettertid, og et krav sendt etter aksepten står, tas ikke imot en ny påberopelse eller et nytt svar på forholdet (VS-U146 punkt 20, OV-U144 punkt 4). Ingen rad sier avvisningen; den prøves i `kjerne/tester/bortfallet.test.ts`.",
+    "SAMME_VARSEL": "Kontrollen av kommandoen: påberopelsen eller byttet viser ikke til det samme varselet to ganger, og et varsel byttes ikke med seg selv (VS-U146 punkt 11). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varselendringen.test.ts` og `kjerne/tester/varseletipaaberopelsen.test.ts`.",
+    "UKJENT_PUNKT": "Kontrollen av kommandoen: ID-en til et punkt i en retting er ID-en til et punkt i dokumentet som rettes (OV-U150 punkt 2). Ingen rad sier avvisningen.",
+    "VARSEL_ETTER_KRAVET": "Kontrollen av kommandoen: et varsel er ikke sendt en senere dag enn påberopelsen som bygger på det (VS-U146 punkt 17). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varselendringen.test.ts`.",
+    "KRAVET_BYGGER_PAA_VARSELET": "Forutsetningen for svaret på et varsel for seg: bygger et krav som står i saken, på varselet, besvares varselet i svaret på kravet (VS-U146 punkt 16). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varselsvar.test.ts` og `kjerne/tester/barevarselet.test.ts`.",
+    "RIGG_OG_DRIFT_I_ENDRINGSORDREN": "Kontrollen av kommandoen: endringsordren kan ennå ikke gjøre opp en kravpost for rigg og drift i forlenget byggetid. Det er en avgrensning i byggingen, og ingen rad sier avvisningen. Den prøves i `kjerne/tester/riggogdrift.test.ts`.",
+    "VARSELET_GJELDER_ANDRE_UTGIFTER": "Kontrollen av kommandoen: et varsel etter punkt 34.1.3 gjelder én type utgifter (V6 i VS-U146), så en særskilt kravpost viser ikke til et varsel om den andre typen. Ingen rad sier avvisningen; den prøves i `kjerne/tester/riggogdrift.test.ts`.",
+    "FEIL_VARSELTYPE": "Formkontrollen av kommandoen: bare varselet etter punkt 34.1.3 oppgir typen utgifter. Ingen rad sier avvisningen, og ingen test prøver den.",
+    "UGYLDIG_KRAV": "Formkontrollen av kommandoen som bytter varsel i påberopelsen: påberopelsen har ingen kravposter. Ingen rad sier avvisningen, og ingen test prøver den."
   }
 }

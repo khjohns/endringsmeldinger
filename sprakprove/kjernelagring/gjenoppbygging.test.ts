@@ -78,12 +78,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
       saker[navn] = bane.sakId;
       await lesSak(bane.sakId, await bane.journal(), lager, KJERNE);
     };
-    // Forholdet prekludert etter § 32.2 i SAMORD, som regelendringen i prøven rører.
+    // Kravet er avslått etter punkt 34.1.2 i en sak om svikt, som regelendringen i prøven rører.
     await lag('rørt av regelendringen', [
-      'krav_samord',
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+      },
+      { handling: 'krav', spor: 'vederlag', belop: 100000 },
+      { handling: 'brev', svar: [{ spor: 'forhold', resultat: 'godkjent' }] },
       {
         handling: 'brev',
-        svar: [{ spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: false }],
+        svar: [
+          {
+            spor: 'vederlag',
+            vurdering: 'delvis',
+            godkjent_belop: 60000,
+            varslet_i_tide: false,
+          },
+        ],
       },
     ]);
     // Et samlet brev er en blankett, som bare en versjon med format 5 kan skrive (B-10).
@@ -115,10 +129,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
       expect(etter.svar).toEqual(foer.get(id)!.svar);
     }
     const rort = await lager.les(saker['rørt av regelendringen']);
-    expect(rort?.visning.spor.forhold.etiketter).toContain('regel_endret_etter_brevet');
+    // VS-U167: innsigelsen beholder virkningen også når varsel ikke kreves.
+    expect(rort?.visning.spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
+    expect(rort?.visning.spor.vederlag.etiketter).not.toContain('regel_endret_etter_brevet');
     // Kontrollsak: en sak regelendringen ikke rører, får ingen merknad.
     const urort = await lager.les(saker['enighet om beløpet']);
-    expect(urort?.visning.spor.forhold.etiketter).not.toContain('regel_endret_etter_brevet');
+    expect(urort?.visning.spor.vederlag.etiketter).not.toContain('regel_endret_etter_enighet');
+    expect(urort?.visning.spor.vederlag.etiketter).not.toContain('regel_endret_etter_brevet');
   });
 
   it('finner en sak med en ny hendelse etter bufferen, og bare den', async () => {

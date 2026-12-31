@@ -11,22 +11,7 @@ const FORLENGELSENE = 'spor/frist/utledning.ts:forlengelseneISaken';
 export const DOKUMENTENE: Lesbar[] = [
   // Dokumentene og utsagnene i dem (typer.ts).
   ['Dokument', 'relasjon', 'avsender'],
-  // D-12 i BF-49: skjemaet parten avbrøt, for merket i visningen. Ingen regel leser det.
-  ['Dokument', 'utsagn', 'ikkeFyltUt', ['utledning/registreringen.ts:registreringer']],
-  // OV-U17, OV-U79: parten som la til brevet, eier registreringen og opplysningen om datoen.
-  [
-    'Dokument',
-    'relasjon',
-    'lagtTilAv',
-    [
-      'utledning/registreringen.ts:registreringer',
-      'utledning/utled.ts:utledSporene.lesDokumentet',
-      'kommandoer/vedlegg.ts:brevLagtTil',
-    ],
-  ],
-  ['Dokument', 'utsagn', 'krav svar utsagn opplysninger'],
-  // OV-U16: sporene et brev registrert som dokumentasjon hører til. Ingen regel leser dem (OV-U4).
-  ['Dokument', 'relasjon', 'spor', ['format/leser.ts:dokumentasjonsbrev']],
+  ['Dokument', 'utsagn', 'krav svar utsagn'],
   ['Domenehendelse', 'relasjon', 'art id versjon dokument grunn'],
   // #2998: henvisningen fra en annen sak. KOE-saken leser den som at saken inngår i en
   // endringsordre (EO-U49 punkt 12, #2999).
@@ -39,7 +24,7 @@ export const DOKUMENTENE: Lesbar[] = [
   ],
   // MM-U2, #2079: tittelen fra opprettelsen, til sakslisten og saksbildet.
   ['Domenehendelse', 'utsagn', 'tittel', ['format/leser.ts:sakstittelen']],
-  ['Krav', 'relasjon', 'id spor erstatter gjelder'],
+  ['Krav', 'relasjon', 'id spor erstatter'],
   ['Krav', 'utsagn', 'innhold'],
   // #1707, #1711: kravinnholdet leses gjennom den typede tilgangen i formatfila for sporet (#1783).
   ['Krav.innhold', 'utsagn', 'frister trekker', ['spor/frist/format.ts']],
@@ -86,43 +71,6 @@ export const DOKUMENTENE: Lesbar[] = [
   ],
   // VS-U87 punkt 22 og 23: om kravet er varselet for posten.
   ['Kravpost', 'utsagn', 'oppgjoersform', ['spor/vederlag/format.ts:varselhjemmel']],
-  // VS-U87 punkt 23 og beslutningsdelen: valget av varsel på kravposten, en relasjon til et varsel
-  // i saken eller til kravet selv.
-  [
-    'Kravpost',
-    'relasjon',
-    'varsel',
-    [
-      'spor/vederlag/format.ts:varseletPostenViserTil',
-      'spor/vederlag/utledning.ts:kravpostvarseletStrider',
-      'spor/vederlag/utledning.ts:valgetRettes',
-      'spor/vederlag/kommando.ts:varselvalgetMangler',
-      // Er et eldre krav ikke varselet etter OV-U120 vilkår 3, står valget om at kravet er det.
-      'spor/vederlag/utledning.ts:kravpostvarslene',
-    ],
-  ],
-  [
-    'Kravpostvarselet',
-    'relasjon',
-    'art varsel',
-    [
-      'spor/vederlag/format.ts:varseletPostenViserTil',
-      'spor/vederlag/utledning.ts:kravpostvarseletStrider',
-    ],
-  ],
-  [
-    'spor/vederlag/format.ts',
-    'relasjon',
-    'varseletPostenViserTil',
-    [
-      'spor/vederlag/utledning.ts:kravpostvarslene',
-      'spor/vederlag/utledning.ts:kravpostvarseletStrider',
-      'spor/vederlag/utledning.ts:viserTilEtVarsel',
-      'spor/vederlag/utledning.ts:valgetRettes',
-      'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
-      'spor/vederlag/kommando.ts:varselvalgetMangler',
-    ],
-  ],
   // OV-U115 punkt 5: om kravposten følger en beregningsregel, og ikke en fast sum (#2844).
   ['typer.ts:etterBeregningsregel', 'utsagn', 'oppgjoersform'],
   [
@@ -150,98 +98,14 @@ export const DOKUMENTENE: Lesbar[] = [
     'anslag beskrivelse bestrider justert kostnadsoverslag pns',
     ['spor/vederlag/tekst.ts'],
   ],
-  // OV-U89 punkt 17: rigg og drift i forlenget byggetid, utenfor kravpostene.
-  [
-    'Vederlagsinnhold.saerskilt',
-    'utsagn',
-    'rigg_og_drift rigg_og_drift.beloep',
-    ['spor/vederlag/format.ts:krevdRigg'],
-  ],
-  // OV-U23: posten etter § 34.1.3 annet ledd i vederlagskravet.
-  ['Vederlagsinnhold', 'utsagn', 'saerskilt', ['spor/vederlag/format.ts']],
-  // KA-U83: den særskilte vederlagsjusteringen tas med eller trekkes uttrykkelig.
-  [
-    'Vederlagsinnhold',
-    'utsagn',
-    'saerskilt saerskilt.produktivitet trekker_saerskilt',
-    ['spor/vederlag/utledning.ts:saerskiltStrider'],
-  ],
-  [
-    'Vederlagsinnhold',
-    'utsagn',
-    'trekker_saerskilt',
-    ['spor/vederlag/format.ts:innholdIVederlaget', 'spor/vederlag/tekst.ts'],
-  ],
-  [
-    'Vederlagsinnhold.saerskilt',
-    'utsagn',
-    'produktivitet',
-    [
-      'spor/vederlag/format.ts:harProduktivitetspost',
-      'spor/vederlag/format.ts:produktivitetspostI',
-    ],
-  ],
-  ['Svar', 'relasjon', 'id spor gjelder erstatter dokument paaberopelse'],
-  ['Svar', 'utsagn', 'standpunkter'],
-  ['Svar', 'frosset', 'beslutningsgrunnlag'],
-  [
-    'Svar',
-    'frosset svar',
-    'utregning',
-    ['spor/frist/frysing.ts:fristenGodkjent', 'spor/vederlag/frysing.ts:godkjennerHeleKravet'],
-  ],
-  [
-    'Vederlagsutregning',
-    'frosset svar',
-    'resultat',
-    ['spor/vederlag/frysing.ts:godkjennerHeleKravet'],
-  ],
-  ['Fristutregning', 'frosset svar', 'frister', ['spor/frist/frysing.ts:fristenGodkjent']],
-  ['Fristrad', 'frosset svar', 'resultat', ['spor/frist/frysing.ts:fristenGodkjent']],
-  // GFK-U26: dagene i første lag i byggherrens gjeldende svar, og dagene TE har godtatt.
-  ['Svar', 'frosset svar', 'utregning', [FORLENGELSENE]],
+  ['Svar', 'relasjon', 'spor'],
   ['spor/frist/format.ts', 'frosset svar', 'utregningIFristen', [FORLENGELSENE]],
   ['Fristutregning', 'frosset svar', 'frister', [FORLENGELSENE]],
-  ['Fristrad', 'frosset svar', 'gjelder lag', [FORLENGELSENE]],
-  ['Fristlag', 'frosset svar', 'dager', [FORLENGELSENE]],
+  ['Fristrad', 'frosset svar', 'gjelder', ['spor/frist/utledning.ts:forlengelseneISaken']],
   ['Enighetsgrunnlag', 'frosset svar', 'utfall', [FORLENGELSENE]],
   ['Utfall', 'frosset svar', 'frister frister.gjelder frister.dager', [FORLENGELSENE]],
-  // MM-U9: et fristsvar som er subsidiært til avslaget av forholdet, tas ikke med (GFK-U27, GFK-U28).
-  ['Sporutledning', 'relasjon', 'subsidiaer', [FORLENGELSENE]],
-  // FO-U1, #2120: forseringen leser om svaret er subsidiært til forholdet, og dagene i første lag.
-  ['Sporutledning', 'relasjon', 'subsidiaer', ['spor/frist/utledning.ts:prinsipaltAvslaatteDager']],
-  ['Svar', 'frosset svar', 'utregning', ['spor/frist/utledning.ts:prinsipaltAvslaatteDager']],
-  [
-    'spor/frist/format.ts',
-    'frosset svar',
-    'utregningIFristen',
-    ['spor/frist/utledning.ts:prinsipaltAvslaatteDager'],
-  ],
-  [
-    'Fristutregning',
-    'frosset svar',
-    'frister',
-    ['spor/frist/utledning.ts:prinsipaltAvslaatteDager'],
-  ],
-  [
-    'Fristrad',
-    'frosset svar',
-    'gjelder godkjent_dager',
-    ['spor/frist/utledning.ts:prinsipaltAvslaatteDager'],
-  ],
   // GFK-U19: fristen etter dagene i de andre sakene som forlenger den.
-  [
-    'Forlengelse',
-    'frosset svar',
-    'fristId dager',
-    ['spor/frist/utledning.ts:fristenEtterForlengelsene'],
-  ],
-  [
-    'regler/hverdager.ts',
-    'regelsett',
-    'forlengetFrist',
-    ['spor/frist/utledning.ts:fristenEtterForlengelsene'],
-  ],
+  ['Forlengelse', 'frosset svar', 'fristId', ['spor/frist/utledning.ts:fristenEtterForlengelsene']],
   ['Utsagn', 'relasjon', 'id art gjelder'],
   // OV-U5: bestemmelsen TEs varsel er gitt etter, § 33.4 eller § 34.1.2.
   ['Utsagn', 'utsagn', 'hjemmel'],
@@ -251,20 +115,11 @@ export const DOKUMENTENE: Lesbar[] = [
     'utsagn',
     'hjemmel iTide resultat godkjent oppfylt vurdert aksepterer oensket godtar kreverTilbud',
   ],
-  // D-5, KA-U74: dagene byggherren måtte forstå, for hver frist i kravet.
-  ['Standpunkt', 'utsagn', 'maatteForstaa'],
-  ['Standpunkt.maatteForstaa', 'relasjon', 'frist'],
-  ['Standpunkt.maatteForstaa', 'utsagn', 'dager'],
   // OV-U26, OV-U31, VS-U5: posten beløpet gjelder, og beløpet etter begrensningen etter § 34.1.3.
-  ['Standpunkt', 'utsagn', 'saerskilt begrenset'],
-  ['Opplysning', 'relasjon', 'id hva gjelder dokument brev'],
-  ['Opplysning', 'utsagn', 'dato oppfylt'],
-  ['Beslutningsgrunnlag', 'frosset', 'regelversjon virkninger sammenfall varslingsplikt'],
-  // MM-U69: innsigelsene svaret ble lest med, frosset med svaret.
-  ['Beslutningsgrunnlag', 'frosset', 'innsigelser_lest_med'],
+  ['Standpunkt', 'utsagn', 'begrenset'],
+  ['Beslutningsgrunnlag', 'frosset', 'regelversjon sammenfall varslingsplikt'],
   // GR-U32, LV-U41: ordene for standpunktet til forholdet, lest av det frosne svaret og påberopelsen.
   ['Forholdsordene', 'frosset', 'endringsordre varslingsplikt risiko', ['spor/forhold/tekst.ts']],
-  ['Standpunktsvirkning', 'frosset', 'standpunkt art virkning'],
   // EO-U49 beslutningsdelen (EO-U41) og EO-U50: dagene i postene, og KOE-saken i endringsordren.
   [
     'Endringsordrepost',
@@ -279,12 +134,6 @@ export const DOKUMENTENE: Lesbar[] = [
     'Utfall',
     'frosset svar',
     'frister frister.gjelder frister.dager',
-    ['spor/frist/utledning.ts:enighetenOmDagene'],
-  ],
-  [
-    'spor/forhold/utledning.ts',
-    'predikat',
-    'forholdetErAvvistVedEnighet',
     ['spor/frist/utledning.ts:enighetenOmDagene'],
   ],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', [FORLENGELSENE]],
@@ -314,4 +163,261 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Journalrad.data', 'rad', 'utsagn', ['format/leser.ts']],
   ['Utsagn', 'utsagn', 'utsagn', ['format/leser.ts']],
   ['spor/forhold/format.ts', 'utsagn', 'innholdIForholdet', ['format/leser.ts']],
+  // OV-U150 punkt 1 og 2: dokumentene partene har lagt til. Utfallet leser dem ikke. Rettingene, henvisningene
+  // til dem og omtalen i brevet gjør det (OV-U130 til OV-U134, VS-U146 punkt 10).
+  [
+    'Domenehendelse',
+    'utsagn',
+    'lagtTil',
+    [
+      'frosset/brevdeler.ts',
+      'utledning/dokumentene.ts:avvikIHenvisningene',
+      'utledning/dokumentene.ts:dokumenteneI',
+    ],
+  ],
+  ['Domenehendelse', 'relasjon', 'retter lagtTilAv', ['utledning/dokumentene.ts:dokumenteneI']],
+  [
+    'LagtTil',
+    'relasjon',
+    'id',
+    [
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'kommandoer/nyttelast.ts:punkteneIRettingen',
+      'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/skriving.ts:lagtTil',
+      'utledning/dokumentene.ts:dokumenteneI',
+      'utledning/dokumentene.ts:dokumenteneI.rett',
+      'utledning/dokumentene.ts:sammeKorrespondanse',
+    ],
+  ],
+  [
+    'LagtTil',
+    'relasjon',
+    'lagtTilAv',
+    [
+      'kommandoer/nyttelast.ts:retting',
+      'utledning/dokumentene.ts:dokumenteneI',
+      'utledning/dokumentene.ts:dokumenteneI.rett',
+      'utledning/dokumentene.ts:sammeKorrespondanse',
+      'utledning/dokumentene.ts:sammeKorrespondanseFeil',
+    ],
+  ],
+  ['LagtTil', 'relasjon', 'retter', ['utledning/dokumentene.ts:dokumenteneI']],
+  [
+    'LagtTil',
+    'relasjon',
+    'sammeKorrespondanse',
+    ['utledning/dokumentene.ts:dokumenteneI', 'utledning/dokumentene.ts:sammeKorrespondanse'],
+  ],
+  [
+    'LagtTil',
+    'utsagn',
+    'innhold',
+    [
+      'format/blanketten.ts',
+      'frosset/brevdeler.ts',
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'kommandoer/nyttelast.ts:punkteneIRettingen',
+      'kommandoer/skriving.ts:lagtTil',
+      'utledning/dokumentene.ts:harSagtNoe',
+      'utledning/dokumentene.ts:varseletIDokumentet',
+    ],
+  ],
+  [
+    'LagtTil',
+    'utsagn',
+    'sendt',
+    [
+      'frosset/brevdeler.ts',
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'utledning/dokumentene.ts:sammeKorrespondanse',
+    ],
+  ],
+  ['LagtTil', 'utsagn', 'korrespondansetype', ['frosset/brevdeler.ts']],
+  [
+    'Dokumentpunkt',
+    'relasjon',
+    'id',
+    [
+      'format/blanketten.ts',
+      'format/leser.ts',
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'kommandoer/nyttelast.ts:punkteneIRettingen',
+      'kommandoer/skriving.ts:lagtTil',
+    ],
+  ],
+  [
+    'Dokumentpunkt',
+    'relasjon',
+    'varsel_id',
+    [
+      'format/leser.ts',
+      'kommandoer/skriving.ts:lagtTil',
+      'utledning/dokumentene.ts:varseletIDokumentet',
+    ],
+  ],
+  [
+    'Dokumentpunkt',
+    'relasjon',
+    'avsender',
+    [
+      'frosset/brevdeler.ts',
+      'utledning/dokumentene.ts:harSagtNoe',
+      'utledning/dokumentene.ts:varseletIDokumentet',
+    ],
+  ],
+  ['Dokumentpunkt', 'relasjon', 'spor', ['kommandoer/kommando.ts:dokumentet']],
+  ['Dokumentpunkt', 'relasjon', 'svarer_paa', ['kommandoer/nyttelast.ts:detPunkteneSvarerPaa']],
+  [
+    'Dokumentpunkt',
+    'utsagn',
+    'art',
+    ['format/leser.ts', 'kommandoer/kommando.ts:dokumentet', 'kommandoer/skriving.ts:lagtTil'],
+  ],
+  ['Dokumentpunkt', 'utsagn', 'hjemmel', ['kommandoer/kommando.ts:dokumentet']],
+  [
+    'DokumentISaken',
+    'relasjon',
+    'rettetAv',
+    [
+      'kommandoer/nyttelast.ts:retting',
+      'utledning/dokumentene.ts:dokumenteneI.rett',
+      'utledning/dokumentene.ts:gjeldendeDokumenter',
+      'utledning/dokumentene.ts:sammeKorrespondanse',
+      'utledning/dokumentene.ts:sammeKorrespondanse.siste',
+    ],
+  ],
+  [
+    'Utledning',
+    'utsagn',
+    'dokumentene',
+    [
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'kommandoer/nyttelast.ts:punkteneIRettingen',
+      'kommandoer/nyttelast.ts:retting',
+      'kommandoer/nyttelast.ts:sammeKorrespondansen',
+      'kommandoer/skriving.ts:lagtTil',
+      'utledning/dokumentene.ts:gjeldendeDokumenter',
+    ],
+  ],
+  [
+    'HenvisningTilHendelse',
+    'relasjon',
+    'hendelse element dato',
+    ['kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes'],
+  ],
+  ['Dokumentet', 'relasjon', 'korrespondanse', ['utledning/dokumentene.ts:avvikIHenvisningene']],
+  [
+    'Punktutkast',
+    'kommando',
+    'id',
+    [
+      'kommandoer/kommando.ts:dokumentet',
+      'kommandoer/nyttelast.ts:punkteneIRettingen',
+      'kommandoer/skriving.ts:lagtTil',
+    ],
+  ],
+  [
+    'utledning/dokumentene.ts',
+    'predikat',
+    'gjeldendeDokumenter',
+    ['kommandoer/nyttelast.ts:henvisningenIInnlegget'],
+  ],
+  [
+    'utledning/dokumentene.ts',
+    'predikat',
+    'dokumenteneI avvikIHenvisningene',
+    ['utledning/utled.ts:utledKravOmEndringsordre'],
+  ],
+  [
+    'utledning/dokumentene.ts:dokumenteneI',
+    'utsagn',
+    'dokumentene samme feil',
+    ['utledning/utled.ts:utledKravOmEndringsordre'],
+  ],
+  [
+    'format/blanketten.ts',
+    'relasjon',
+    'avvikIKildene',
+    ['utledning/dokumentene.ts:avvikIHenvisningene'],
+  ],
+  // VS-U146 punkt 9, 10 og 17: varslene påberopelsen bygger på, og stedet hvert av dem står.
+  ['Krav', 'utsagn', 'varsler', ['spor/forhold/format.ts', 'spor/forhold/tekst.ts']],
+  [
+    'VarselIPaaberopelsen',
+    'relasjon',
+    'id',
+    [
+      'kommandoer/handlinger.ts:kandidater',
+      'spor/forhold/format.ts',
+      'spor/forhold/tekst.ts',
+      'utledning/dokumentene.ts:avvikIHenvisningene',
+    ],
+  ],
+  [
+    'VarselIPaaberopelsen',
+    'relasjon',
+    'henvisning',
+    [
+      'spor/forhold/format.ts',
+      'spor/forhold/tekst.ts',
+      'utledning/dokumentene.ts:avvikIHenvisningene',
+    ],
+  ],
+  [
+    'VarselIPaaberopelsen.henvisning',
+    'relasjon',
+    'element',
+    ['spor/forhold/tekst.ts', 'utledning/dokumentene.ts:varseletIDokumentet'],
+  ],
+  [
+    'Varselsted',
+    'relasjon',
+    'dokument',
+    [
+      'spor/forhold/format.ts',
+      'utledning/dokumentene.ts:avvikIHenvisningene',
+      'utledning/utled.ts:utledSporene.registrerVarselet',
+    ],
+  ],
+  ['Varselsted', 'relasjon', 'hendelse', ['spor/forhold/format.ts']],
+  [
+    'spor/forhold/format.ts',
+    'relasjon',
+    'stedet',
+    ['spor/forhold/tekst.ts', 'utledning/utled.ts:utledSporene.lesBrevet'],
+  ],
+  [
+    'spor/forhold/utledning.ts',
+    'relasjon',
+    'varsleneEtterDato',
+    ['kommandoer/handlinger.ts:kandidater', 'spor/forhold/kommando.ts:harVarselvalget'],
+  ],
+  [
+    'spor/forhold/utledning.ts',
+    'relasjon',
+    'varsleneISaken',
+    ['kommandoer/handlinger.ts:elementenesSpor'],
+  ],
+  ['Utsagn', 'relasjon', 'til', ['utledning/utled.ts:utledSporene.sorter']],
+  [
+    'spor/forhold/utledning.ts',
+    'predikat',
+    'varselendringene',
+    ['utledning/utled.ts:utledSporene'],
+  ],
+  // VS-U146 punkt 12 og 20 (FM-77): det trekket eller aksepten førte til, frosset i brevet. Bare teksten leser det.
+  ['Utsagn', 'frosset', 'utfall', ['frosset/brevtekst.ts']],
+  ['Forholdsutfall', 'frosset', 'faller_bort', ['frosset/brevtekst.ts']],
+  // VS-U146 punkt 14: varselet mangler, kom for sent, eller begge deler.
+  ['Standpunkt', 'utsagn', 'mener', ['spor/forhold/tekst.ts']],
+  [
+    'typer.ts',
+    'utsagn',
+    'MENER_OM_VARSELET',
+    ['format/format.ts', 'regler/svarkontroll.ts:kontrollerForholdet', 'spor/forhold/format.ts'],
+  ],
+
+  ['VarselOmFristen', 'utsagn', 'hjemmel', ['typer.ts:erFristvarsler']],
 ];

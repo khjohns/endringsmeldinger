@@ -8,16 +8,15 @@ export type Klasse =
   | 'utsagn'
   /** Identiteten og relasjonene mellom utsagnene: `id`, `gjelder`, `erstatter`, spor og avsender. */
   | 'relasjon'
-  /** Beslutningsgrunnlaget slik brevet ble sendt (MM-U9, MM-U11 (opphevet av MM-U50)). */
+  /** Beslutningsgrunnlaget slik brevet ble sendt (MM-U9, MM-U79). */
   | 'frosset'
   /** Utledet av utsagnene og relasjonene, med vedtaket ved siden av (`utledning/utled.ts`, 2.6). */
   | 'predikat'
   /** Regelsettet: inndata og utdata når ett svar regnes ut av byggherrens vurderinger (B-13). */
   | 'regelsett'
   /**
-   * Byggherrens frosne svar etter B-13, i serverens utregning: «godkjent eller
-   * avslått, beløp eller dager» (MM-U11 (opphevet av MM-U50)). Leses bare av `godkjennerHeleKravet`,
-   * når brevet fryses, og ikke av `utfall()` eller annet som kalles ved lesing.
+   * Det byggherren godkjente for hver kravpost og frist, med vilkår og rekkefølge
+   * (MM-U79). Hver rad angir hvor det sendte svaret kan leses.
    */
   | 'frosset svar'
   /** Kommandoen klienten sender, før den er godtatt. */

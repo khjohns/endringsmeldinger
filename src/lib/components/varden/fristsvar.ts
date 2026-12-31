@@ -5,18 +5,25 @@
  */
 
 import type { Postene, Svargrunnlag } from './oppdatertsvar';
-import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
+import { stilt } from './svarskjema';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
-import { innholdIFristen, type FristIKravet } from '#kjerne/spor/frist/format.ts';
+import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import {
   begrunnelsenKanAvvisesSomSvar,
   foresporselenISvaret,
-  innsigelseneIFristen,
+  fristskjema,
 } from '#lib/kjernesak/fristsvar.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { definert, kravetSvaretGjelder, standpunktet, svarbrevet } from './kommandoer';
-import type { Krav, Svar } from '#kjerne/typer.ts';
+import { definert, standpunktet, svarbrevet } from './kommandoer';
+import {
+  FRISTINNSIGELSER,
+  type Fristinnsigelse,
+  type Krav,
+  type Svar,
+  type Foresporselshenvisning,
+  type MenerOmVarselet,
+} from '#kjerne/typer.ts';
 import { HJEMMEL } from '#kjerne/format/format.ts';
 
 export type Dagevalg = 'alle' | 'deler' | 'avslaatt';
@@ -28,6 +35,8 @@ export interface Fristvalg {
   deldager: string;
   /** Dagene BH måtte forstå at TE hadde krav på, når kravet ble spesifisert for sent (D-5). */
   maatteForstaa: string;
+  hvisTapt?: string;
+  gjelderIkke?: Fristinnsigelse[];
 }
 
 /**
@@ -37,13 +46,16 @@ export interface Fristvalg {
 export interface Fristsvarvalg extends Svargrunnlag {
   /** Varselet etter punkt 33.4. */
   varselITide: boolean | null;
-  /** Varselet og spørsmålet `varselITide` og `taus.varsel` svarer på (`foelgVarselspoersmaalet`). */
+  menerOmVarselet?: MenerOmVarselet;
+  /** Varselet og spørsmålet `varselITide` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   /** Som `varselspoersmaal`, for `foresporselITide` og for `spesifisertITide`. */
   foresporselspoersmaal?: string;
   spesifiseringsspoersmaal?: string;
   /** Svaret på forespørselen etter punkt 33.6.2, når svaret har et standpunkt til det. */
   foresporselITide: boolean | null;
+  foresporsler?: Foresporselshenvisning[];
+  menerOmSvaret?: MenerOmVarselet;
   /**
    * VS-U95: begrunnelsen etter punkt 33.6.2 annet ledd b er ikke et svar etter annet ledd. Står i
    * stedet for `foresporselITide` (`begrunnelsenKanAvvisesSomSvar`).
@@ -53,11 +65,6 @@ export interface Fristsvarvalg extends Svargrunnlag {
   hindret: boolean | null;
   /** Spesifiseringen etter punkt 33.6.1. */
   spesifisertITide: boolean | null;
-  /**
-   * VS-U119: et svar lagt til sier ikke noe om varselet etter punkt 33.4, svaret på forespørselen
-   * etter punkt 33.6.2 eller spesifiseringen etter punkt 33.6.1. Standpunktet står da som `null`.
-   */
-  taus: { varsel: boolean; foresporsel: boolean; spesifisering: boolean };
   frister: Record<string, Fristvalg>;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
   begrunnelser: Record<string, string>;
@@ -78,7 +85,6 @@ export const tomtFristsvar = (): Fristsvarvalg => ({
   begrunnelseIkkeSvar: false,
   hindret: null,
   spesifisertITide: null,
-  taus: { varsel: false, foresporsel: false, spesifisering: false },
   frister: {},
   begrunnelser: {},
   forbehold: '',
@@ -93,14 +99,8 @@ export function heleDager(tekst: string): number | undefined {
   return /^\d+$/.test(t) ? Number(t) : undefined;
 }
 
-/**
- * Dagene BH måtte forstå, eller `undefined` når de ikke er besvart. Et svar lagt til kan la være å
- * oppgi dem (VS-U88 punkt 11), så en tekst som ikke er et tall, er der `NaN`, som kjernen avviser.
- */
-export function dageneMaatteForstaa(f: Fristvalg, lagtTil: boolean): number | undefined {
-  const n = heleDager(f.maatteForstaa);
-  return n === undefined && lagtTil && f.maatteForstaa.trim() ? NaN : n;
-}
+/** Dagene BH måtte forstå, eller `undefined` når de ikke er besvart. */
+export const dageneMaatteForstaa = (f: Fristvalg): number | undefined => heleDager(f.maatteForstaa);
 
 /**
  * Dagene BH godkjenner for fristen, eller `undefined` når de ikke er besvart. Under «Noen» blir
@@ -144,30 +144,77 @@ export function velgDagene(f: Fristvalg, d: Dagevalg | null, krevd: number): voi
   f.dager = d;
 }
 
+/** Avkrysningene følger innsigelsene byggherren har valgt i dette svaret. */
+export function valgteInnsigelser(
+  v: Pick<Fristsvarvalg, 'varselITide' | 'foresporselITide' | 'spesifisertITide'>
+) {
+  const svar = {
+    '33.4': v.varselITide,
+    '33.6.2': v.foresporselITide,
+    '33.6.1': v.spesifisertITide,
+  };
+  return FRISTINNSIGELSER.filter((h) => svar[h] === false);
+}
+
 /** Én vurdering per frist i kravet, i kravets rekkefølge (`fristvurderinger` i kjernen). */
 function vurderingene(
   v: Fristsvarvalg,
-  frister: readonly FristIKravet[],
+  krav: Krav,
+  u: Utledning,
+  regler: Regelsett,
   medForesporsel: boolean,
-  ikkeSvar: boolean,
-  lagtTil: boolean
-): Svarvurdering {
-  return definert({
+  ikkeSvar: boolean
+) {
+  const frister = innholdIFristen(krav).frister;
+  const foresporselITide = medForesporsel && !ikkeSvar ? v.foresporselITide : null;
+  const valgte = valgteInnsigelser({
+    varselITide: v.varselITide,
+    foresporselITide,
+    spesifisertITide: v.spesifisertITide,
+  });
+  const vurderinger = definert({
+    mener_om_varselet: v.varselITide === false ? v.menerOmVarselet : undefined,
     frist_varsel_ok: v.varselITide ?? undefined,
-    foresporsel_svar_ok:
-      medForesporsel && !ikkeSvar ? (v.foresporselITide ?? undefined) : undefined,
+    foresporsler: v.foresporsler?.length ? v.foresporsler : undefined,
+    mener_om_svaret: foresporselITide === false ? v.menerOmSvaret : undefined,
+    foresporsel_svar_ok: foresporselITide ?? undefined,
     begrunnelse_ikke_svar: ikkeSvar || undefined,
     vilkar_oppfylt: v.hindret ?? undefined,
     spesifisert_krav_ok: v.spesifisertITide ?? undefined,
     frister: frister.map((f) => {
       const valgt = fristvalget(v, f.id);
+      const unntak = valgte.filter((h) => valgt.gjelderIkke?.includes(h));
       return definert({
+        gjelder_ikke: unntak.length ? unntak : undefined,
         dager: godkjenteDager(valgt, f.dager),
-        dager_maatte_forstaa:
-          v.spesifisertITide === false ? dageneMaatteForstaa(valgt, lagtTil) : undefined,
       });
     }),
   });
+  // VS-U169. Behold teksten i utkastet, men send bare tall for feltene kjernen stiller.
+  if (
+    !frister.some(
+      ({ id }) => v.frister[id]?.hvisTapt?.trim() || v.frister[id]?.maatteForstaa.trim()
+    )
+  )
+    return vurderinger;
+  const felt = fristskjema(
+    { spor: 'frist', gjelder: krav.id, vurderinger, resultat: {}, regelversjon: regler.versjon },
+    u
+  );
+  return {
+    ...vurderinger,
+    frister: frister.map(({ id }, i) => {
+      const valgt = fristvalget(v, id);
+      const tap = valgt.hvisTapt?.trim();
+      return definert({
+        ...vurderinger.frister[i],
+        hvis_tapt: tap && stilt(felt, 'hvis_tapt', id) ? (heleDager(tap) ?? NaN) : undefined,
+        dager_maatte_forstaa: stilt(felt, 'dager_maatte_forstaa', id)
+          ? dageneMaatteForstaa(valgt)
+          : undefined,
+      });
+    }),
+  };
 }
 
 /**
@@ -179,19 +226,18 @@ export function fristsvaret(
   v: Fristsvarvalg,
   u: Utledning,
   regler: Regelsett,
-  punktene: readonly string[] = [],
-  sendt: string | null = null
+  punktene: readonly string[] = []
 ): { type: 'brev'; svar: Svarutkast[] } | null {
-  const { krav, paaberopelse } = kravetSvaretGjelder(u, 'frist', sendt);
+  const krav = u.spor.frist.gjeldendeKrav;
   if (!krav) return null;
-  const foresporsel = foresporselenISvaret(u);
-  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav);
+  const valg = v.foresporsler?.length ? v.foresporsler : undefined;
+  const foresporsel = foresporselenISvaret(u, valg);
+  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav, valg);
   return svarbrevet(
     'frist',
     krav,
-    vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar, sendt !== null),
-    // VS-U119: et svar lagt til leses med innsigelsene det ikke sier noe om, som i kjernen.
-    { paaberopelse, foresporsel, staar: innsigelseneIFristen(u, sendt), lagtTil: sendt !== null },
+    vurderingene(v, krav, u, regler, foresporsel !== null, ikkeSvar),
+    { paaberopelse: u.spor.forhold.gjeldendeKrav, foresporsel },
     v,
     regler,
     punktene
@@ -200,8 +246,8 @@ export function fristsvaret(
 
 /**
  * Valgene i skjemaet for et nytt svar på kravet, fylt ut med standpunktene i svaret det erstatter,
- * så byggherren endrer det byggherren vil (HF-U29, G-8 i BF-46), unntatt standpunktene i `velgesPaaNytt`
- * (`varsleneSomVelgesPaaNytt`). Dagene for hver frist er dagene
+ * unntatt innsigelser og standpunktene i `velgesPaaNytt` (VS-U146 punkt 12, HF-U36).
+ * Dagene for hver frist er dagene
  * byggherren vurderte, også når de står subsidiært. Begrunnelsene og forbeholdet skrives på nytt.
  */
 export function valgFraFristsvaret(
@@ -210,19 +256,25 @@ export function valgFraFristsvaret(
   velgesPaaNytt: ReadonlySet<string>
 ): Fristsvarvalg {
   const iTide = (hjemmel: string) =>
-    velgesPaaNytt.has(hjemmel)
-      ? null
-      : (standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide ?? null);
+    !velgesPaaNytt.has(hjemmel) &&
+    standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide
+      ? true
+      : null;
+  const foresporsel = standpunktet(svar, 'rettidighet', (p) => p.hjemmel === '33.6.2');
+  const begrunnelse = standpunktet(svar, 'ikke_svar');
   const spesifisering = standpunktet(svar, 'spesifisering');
   const frister: Record<string, Fristvalg> = {};
   for (const f of innholdIFristen(krav).frister) {
-    const vurdert = standpunktet(svar, 'dager', (s) => s.gjelder === f.id)?.vurdert;
-    const maatte = spesifisering?.maatteForstaa?.find((m) => m.frist === f.id)?.dager;
+    const standpunkt = standpunktet(svar, 'dager', (s) => s.gjelder === f.id);
+    const vurdert = standpunkt?.vurdert;
+    const maatte = standpunkt?.dagerMaatteForstaa;
     const dager = dagevalget(vurdert, f.dager);
     frister[f.id] = {
       dager,
       deldager: dager === 'deler' ? String(vurdert) : '',
       maatteForstaa: maatte === undefined ? '' : String(maatte),
+      hvisTapt: standpunkt?.hvisTapt?.toString(),
+      gjelderIkke: standpunkt?.gjelderIkke?.slice(),
     };
   }
   return {
@@ -230,9 +282,10 @@ export function valgFraFristsvaret(
     erstatter: svar.id,
     varselITide: iTide(HJEMMEL.frist),
     foresporselITide: iTide('33.6.2'),
-    begrunnelseIkkeSvar: standpunktet(svar, 'ikke_svar') !== undefined,
+    foresporsler: foresporsel?.foresporsler ?? begrunnelse?.foresporsler,
+    begrunnelseIkkeSvar: begrunnelse !== undefined,
     hindret: standpunktet(svar, 'hindring')?.oppfylt ?? null,
-    spesifisertITide: velgesPaaNytt.has('33.6.1') ? null : (spesifisering?.iTide ?? null),
+    spesifisertITide: !velgesPaaNytt.has('33.6.1') && spesifisering?.iTide ? true : null,
     frister,
   };
 }
@@ -246,7 +299,7 @@ const dagevalget = (vurdert: number | undefined, krevd: number): Dagevalg | null
  * En seksjon med plass i brevet står på en av plassene til seksjonene som har det, i brevets
  * rekkefølge. En seksjon uten beholder plassen sin i skjemaets rekkefølge (#2359). Har ingen
  * seksjon plass, fordi brevet ikke kan lages mens byggherren skriver, står seksjonene som sist
- * (`forrige`), så de ikke bytter plass uten at et valg har endret lagene (arbeidsvalg 2 i #2507).
+ * (`forrige`), så de ikke bytter plass uten at et valg har endret vilkårene (arbeidsvalg 2 i #2507).
  */
 export function iBrevetsRekkefoelge<T extends string>(
   punkter: readonly T[],

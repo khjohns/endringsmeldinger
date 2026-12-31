@@ -1,8 +1,6 @@
 <!--
-  Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og
-  vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). Typen, datoen det ble
-  sendt, sendemåten for et brev (U-1 i BF-49), dokumentet og den korte beskrivelsen (OV-U79, VS-U34, VS-U38, A1 i
-  #2056). Skjemaet gir ID-en til hvert felt, så
+  Dokumentet partene har sendt eller fått utenfor løsningen (OV-U150 punkt 2): typen, datoen det ble
+  sendt, sendemåten for et brev (U-1 i BF-49), filen (OV-U153) og den korte beskrivelsen. Skjemaet gir ID-en til hvert felt, så
   oppsummeringen av feilene kan flytte fokus dit.
 -->
 <script lang="ts">
@@ -23,17 +21,15 @@
     endret = () => {},
     kapittelB = false,
     hva = 'varsel',
-    etterTypen,
     foerBeskrivelsen,
-    dokumentetNaar,
   }: {
     /** ID-en til feltet for hver del. */
     id: (felt: Korrespondansefelt) => string;
     valg: Korrespondansevalg;
     /** Feilen ved feltet, eller `null`. */
     feil?: (felt: Korrespondansefelt) => string | null;
-    /** Opplastingen av dokumentet, eller `null` når dokumentet ikke kan legges ved ennå (#1488). */
-    grense: VedleggForNySak | null;
+    /** Opplastingen av dokumentet. */
+    grense: VedleggForNySak;
     /** Kalles når et felt endres, så skjemaet kan fjerne feilen ved det. */
     endret?: (felt: Korrespondansefelt) => void;
     /**
@@ -43,12 +39,8 @@
     kapittelB?: boolean;
     /** Det korrespondansen er etter kontrakten, som bestemmer ordene (OV-U80). */
     hva?: Korrespondansehva;
-    /** Feltet etter typen, som avsenderen i skjemaet for korrespondanse lagt til (U-1 i BF-49). */
-    etterTypen?: Snippet;
-    /** Det skjemaet spør om før beskrivelsen, som kategorien (prototypen `#reg-skjema`). */
+    /** Det skjemaet spør om før beskrivelsen: punktene i dokumentet (OV-U150 punkt 2). */
     foerBeskrivelsen?: Snippet;
-    /** Hjelpen ved dokumentet når den også sier når det legges i saken og i Catenda (#3224). */
-    dokumentetNaar?: string;
   } = $props();
 
   const iDag = dagensDato();
@@ -74,7 +66,6 @@
     }
     feil={feil('type')}
   />
-  {@render etterTypen?.()}
   <Datofelt
     id={id('dato')}
     etikett={KORRESPONDANSEN.dato}
@@ -104,27 +95,20 @@
     />
   {/if}
 
-  {#if grense}
-    <Filvalg
-      id={id('dokument')}
-      etikett={KORRESPONDANSEN.dokumentet(hva)}
-      hjelp={dokumentetNaar ?? KORRESPONDANSEN.dokumentetHjelp(hva)}
-      {grense}
-      bind:vedlegg={
-        () => valg.vedlegg,
-        (v) => {
-          valg.vedlegg = v;
-          endret('dokument');
-        }
+  <Filvalg
+    id={id('dokument')}
+    etikett={KORRESPONDANSEN.dokumentet(hva)}
+    hjelp={KORRESPONDANSEN.dokumentetHjelp(hva)}
+    {grense}
+    bind:vedlegg={
+      () => valg.vedlegg,
+      (v) => {
+        valg.vedlegg = v;
+        endret('dokument');
       }
-      feil={feil('dokument')}
-    />
-  {:else}
-    <div class="felt">
-      <span class="etikett">{KORRESPONDANSEN.dokumentet(hva)}</span>
-      <p class="hjelp">{KORRESPONDANSEN.dokumentetIkkeEnnaa}</p>
-    </div>
-  {/if}
+    }
+    feil={feil('dokument')}
+  />
 
   {@render foerBeskrivelsen?.()}
 
@@ -150,19 +134,5 @@
   .kapittel-b {
     margin: 0;
     color: var(--ink-2);
-  }
-  .felt {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-  }
-  .etikett {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .hjelp {
-    color: var(--ink-3);
-    font-size: 14px;
   }
 </style>

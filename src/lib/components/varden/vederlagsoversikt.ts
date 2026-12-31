@@ -1,130 +1,102 @@
-/**
- * Det siden for vederlaget viser i kortet «Kravet og svaret» (BF-44, U-2–U-4, U-13, U-14), lest
- * av kjernens utledning og av svaret slik det ble sendt (MM-U50, D-1 og D-2): kravet som
- * gjelder med postene, det byggherren godkjenner i hvert lag med vilkåret og det laget bygger
- * på, oversiktstabellen slik brevet har den (OV-U73) og forbeholdet etter GR-U34 (D-3).
- * Modulen avgjør ingenting selv.
+/** Kravet og svaret (BF-44). Kjernen gir stillingen nå og det byggherren svarte
+ * på hver post. Tabellen og unntakene står slik de ble sendt (MM-U79, #3631).
  */
-
 import { medMellomrom, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
-import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
+import { tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
-  beloepeneILagene,
-  erInnsigelseIVederlaget,
-  innsigelsenIVederlaget,
-  krevdSamlet,
+  type Standpunktsvilkaar,
+  erKravetSelv,
   kravposterI,
-  postenIStandpunktet,
+  krevdSamlet,
+  stedetForVarselet,
 } from '#kjerne/spor/vederlag/format.ts';
-import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
-import { plassene } from '#kjerne/frosset/byggeklosser.ts';
+import {
+  posteneIOversikten,
+  postenISvaret,
+  staarIOppgjoersformen,
+} from '#kjerne/spor/vederlag/tekst.ts';
 import type {
   Blankettcelle,
-  Krav,
   Kravpost,
   Oppgjoersform,
   Standpunkt,
-  Svar,
   Vederlagsvarselhjemmel,
 } from '#kjerne/typer.ts';
-import { alleKravene, sakenNaa, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  alleKravene,
+  grunnerFraForholdet,
+  oversiktenISvaret,
+  slikDenVises,
+  tilstandenIVederlaget,
+  varsleneForVederlagskravet,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
-import { avsnitteneOm, svaretPaaGjeldende, type Brevet } from './lesing';
-import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
+import { medForbehold, omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
+import { varselbrevVedSvaret, type Standpunktliste, type Innsigelsen } from './svarvilkaar';
 
-/** Et lag i byggherrens svar, med beløpet byggherren godkjenner (U-2). */
-export interface Laget extends Svarlaget {
-  /** Summen byggherren godkjenner i laget, og `null` i et lag med en grunn fra forholdet. */
-  beloep: number | null;
-  /** Beløpet per post med fast beløp, lest fra samme utregning som summen. */
-  postbeloep: ReadonlyMap<string, number>;
-  /**
-   * Brevets tekst om oppgjørsformen når ingen post har et beløp i laget fordi byggherren ikke
-   * godtar oppgjørsformen, i stedet for 0 kr (oppdragsgiver 03.12, #2584). Ellers `null`.
-   */
-  forklaring: string | null;
-}
-
-/** En post i kravet som gjelder, med oppgjørsformen og det krevde beløpet (U-4). */
-export interface Posten {
-  /** Nøkkelen til posten: betegnelsen, eller `'produktivitet'` (`posteneIOversikten`). */
+type Tilstand = ReturnType<typeof tilstandenIVederlaget>[number];
+export interface Posten extends Pick<Tilstand, 'tilstand' | 'besvart'> {
   post: string;
-  /** Navnet kjernen gir raden for posten (`posteneIOversikten`). */
   navn: string;
-  oppgjoersform: Oppgjoersform;
+  oppgjoersform?: Oppgjoersform;
   krevd: number | null;
-  kravpost: Kravpost | null;
-  /**
-   * Innsigelsen mot beregningsregelen for posten, som et senere lag for posten gjelder hvis ikke
-   * fører frem (OV-U32, svar A 24.11 i #2242).
-   */
-  innsigelser: Postinnsigelse[];
+  godkjent: number | null;
+  beloepsresultat: NonNullable<Tilstand['besvart']>['beloepsresultat'];
+  kravpost: Kravpost;
+  innsigelser: 'beregningsregel'[];
+  utenHovedinnsigelsen: boolean;
+  staarIgjen?: string;
+  unntak: string[];
+  forklaring?: string;
 }
-
-/** En innsigelse som bare gjelder én kravpost i vederlaget. */
-export type Postinnsigelse = 'beregningsregel';
-
 export interface KravetOgSvaret {
   kravbrev: Brevet;
-  /** Brevet med svaret på kravet som gjelder, eller `null` før byggherren har svart på det. */
   svarbrev: Brevet | null;
-  /** Summen av de faste beløpene i kravet, og `null` uten et fast beløp (OV-U73). */
   krevd: number | null;
+  godkjent: number | null;
+  utenFast: number;
+  ubetingetAntall: number;
+  betingetAntall: number;
+  vilkaarForAntallet: Innsigelsen[];
   poster: Posten[];
-  lagene: Laget[];
-  /** Oversiktstabellen slik brevet har den, med kolonnene først og summen sist (U-14). */
+  trukket: Kravpost[];
+  liste: Standpunktliste;
+  vilkaar: Innsigelsen[];
+  merknader: { standpunkt: Standpunkt; post: Posten }[];
   tabell: string[][] | null;
-  /** Nøkkelen til posten for hver rad i tabellen etter kolonnene (`Avsnitt.poster`). */
   postradene: string[];
-  /** Svaret ble gitt mens forholdet ikke var besvart, så forbeholdet gjelder (GR-U34, D-3). */
   forbehold: boolean;
 }
 
 const somTall = (oere: Oere | null) => (oere === null ? null : tilTall(oere));
 
-/** Postene i kravet med navnene oversiktstabellen gir dem (`posteneIOversikten`). */
-const postene = (krav: Krav): Posten[] =>
-  posteneIOversikten(krav).map((p) => ({
-    post: p.post,
-    navn: p.navn,
-    oppgjoersform: p.oppgjoersform,
-    krevd: somTall(p.krevd),
-    kravpost: p.kravpost,
-    innsigelser: [],
-  }));
-
-/**
- * Innsigelsen i svaret mot beregningsregelen for kravposten `id`, med et standpunkt til posten i
- * et senere lag (`erInnsigelseIVederlaget`, `lagIKravposten`, OV-U32). Justeringen står alltid i
- * det siste laget for posten, så den får aldri et vilkår her.
- */
-function innsigelserIPosten(svar: Svar, id: string): Postinnsigelse[] {
-  const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, 0);
-  const lag = (x: Standpunkt) => plass.standpunkt(x.id).lag;
-  const senere = (l: number) =>
-    svar.standpunkter.some((x) => 'gjelder' in x && x.gjelder === id && (lag(x) ?? 0) > l);
-  return svar.standpunkter.flatMap((x): Postinnsigelse[] => {
-    // Et tilbud etter § 34.2.2 er ikke en beregningsregel (`lagIKravposten` hopper over det).
-    if (x.art !== 'oppgjoersform' || x.hjemmel === '34.2.2' || !erInnsigelseIVederlaget(x))
-      return [];
-    const l = lag(x);
-    return x.gjelder === id && l !== null && senere(l) ? ['beregningsregel'] : [];
-  });
+/** Fotnotene ved den enkelte posten i den sendte blanketten (#3631). */
+function unntakene(brev: Brevet | null, post: string) {
+  return (brev?.avsnitt ?? [])
+    .flatMap(({ oppbygning: o }) =>
+      o?.art === 'blankett'
+        ? o.ruter.flatMap((r) =>
+            r.art === 'post' && r.rad.noekkel === post
+              ? (r.rad.ruter ?? []).flatMap((f) =>
+                  f.art === 'felt' ? [tekstenILeddene(f.tekst)] : []
+                )
+              : []
+          )
+        : []
+    )
+    .filter((t) => t.startsWith('*'));
 }
 
-/**
- * Tabellen over beløpene i svarbrevet, med nøkkelen til posten for hver rad, eller `null` når brevet
- * ikke har den. I brevet står nummeret i sin egen kolonne, og her sammen med navnet. Merkene til
- * fotnotene er ikke med: vilkårene står ved beløpet i laget.
- */
+/** Nummer og navn står sammen i kortet. Behold vilkåret og merket fra brevet. */
 function oversiktenI({ avsnitt }: Brevet): Pick<KravetOgSvaret, 'tabell' | 'postradene'> | null {
   for (const { oppbygning } of avsnitt ?? []) {
     if (oppbygning?.art !== 'blankett') continue;
     const t = oppbygning.ruter.find((x) => x.art === 'tabell' && x.gjelder === 'kravpost');
     if (t?.art !== 'tabell') continue;
     const raden = (celler: readonly Blankettcelle[]) => {
-      const [nummer, navn, ...resten] = celler.map((c) => tekstenILeddene(c.tekst));
+      const [nummer, navn, ...resten] = celler.map(
+        (c) => tekstenILeddene(c.tekst) + (c.merke ?? '')
+      );
       return [medMellomrom(nummer, navn), ...resten];
     };
     return {
@@ -142,6 +114,17 @@ function oversiktenI({ avsnitt }: Brevet): Pick<KravetOgSvaret, 'tabell' | 'post
 /** Henvisningene til NS 8407 i parentes, som kortet utelater (oppdragsgiver 03.12, #2584). */
 const UTEN_HENVISNING = / \((?:NS[\s\u00a0]8407[\s\u00a0])?punkt[\s\u00a0][^)]*\)/g;
 
+export function innsigelsenFor({ vilkaar, standpunkt }: Standpunktsvilkaar): Innsigelsen {
+  if (vilkaar === 'avslag') return { art: 'justering', gjelder: standpunkt.gjelder };
+  if (vilkaar === 'annen') return { art: 'beregningsregel', gjelder: standpunkt.gjelder };
+  return {
+    art: 'varsel',
+    hjemmel: vilkaar,
+    ...(vilkaar === '34.3.3' ? { gjelder: standpunkt.gjelder } : {}),
+    mener: standpunkt.art === 'rettidighet' ? standpunkt.mener : undefined,
+  };
+}
+
 /**
  * Kravet som gjelder i vederlaget og byggherrens svar på det, eller `null` uten krav. `alle` er
  * brevene i saken (`brevene(u)`).
@@ -156,73 +139,100 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   const samlet = krevdSamlet(krav);
   const svar = svaretPaaGjeldende(u, 'vederlag');
   const svarbrev = svar ? brev(svar.dokument) : null;
+  const tilstander = tilstandenIVederlaget(u);
+  const liste: Standpunktliste = { grunner: [], standpunkter: [] };
+  const merknader: KravetOgSvaret['merknader'] = [];
+  const oversikten = svarbrev && oversiktenI(svarbrev);
+  const utfall = svar && oversiktenISvaret(svar, tilstander);
+  const poster = posteneIOversikten(krav).map((p): Posten => {
+    const { tilstand, besvart } = tilstander.find((t) => t.post.id === p.kravpost.id)!;
+    const linje = utfall?.poster.find((x) => x.gjelder === p.kravpost.id);
+    const staarIgjen = linje?.unntak[0]?.oppgjoer?.staar_igjen;
+    return {
+      post: p.post,
+      navn: p.navn,
+      oppgjoersform: p.oppgjoersform,
+      krevd: somTall(p.krevd),
+      kravpost: p.kravpost,
+      besvart,
+      tilstand,
+      staarIgjen,
+      godkjent: linje?.hoved.beloep ?? null,
+      beloepsresultat: linje?.beloepsresultat ?? null,
+      innsigelser: linje?.hoved.foererFram.includes('annen') ? ['beregningsregel'] : [],
+      utenHovedinnsigelsen: linje?.unntatt ?? false,
+      // Det som står igjen, har egen tekst i kortet (VS-U164).
+      unntak: unntakene(svarbrev, p.post).filter(
+        (_, i) => linje?.unntak[i]?.oppgjoer?.staar_igjen === undefined
+      ),
+    };
+  });
   const ut: KravetOgSvaret = {
     kravbrev,
     svarbrev,
     krevd: samlet > 0n ? tilTall(samlet) : null,
-    poster: postene(krav),
-    lagene: [],
-    tabell: null,
-    postradene: [],
-    forbehold: false,
-  };
-  if (!svar || !svarbrev) return ut;
-
-  // Laget i sporet er laget i brevet uten grunnene fra forholdet foran (OV-U73, HF-U34).
-  const iLagene = [...beloepeneILagene(svar.utregning)];
-  const sporlag = Math.max(0, ...iLagene.map(([, l]) => l.length));
-  // Beløpet posten har i laget i utregningen, som i tabellen i brevet (OV-U31, LV-U97). En post uten
-  // fast beløp i laget har ikke et beløp (OV-U115, #2584). Summen regnes i hele øre (OV-U59).
-  const medPostbeloep = new Set<Laget>();
-  const lagene: Laget[] = lageneISvaret(u, svar, alle, sporlag, null, innsigelsenIVederlaget).map(
-    (l) => {
-      const postbeloep = new Map<string, number>();
-      let sum = 0n;
-      for (const [post, lag] of l.iSporet > 0 ? iLagene : []) {
-        const belop = lag[l.iSporet - 1];
-        if (belop === null || belop === undefined) continue;
-        postbeloep.set(post, belop);
-        sum += beloep(belop)!;
-      }
-      const harBeloep = postbeloep.size > 0;
-      const laget: Laget = {
-        ...l,
-        postbeloep,
-        beloep: l.iSporet < 1 ? null : tilTall(sum),
-        forklaring: null,
-      };
-      if (harBeloep) medPostbeloep.add(laget);
-      return laget;
-    }
-  );
-  // Byggherren mener en annen oppgjørsform: brevet sier det i punktet for posten, uten beløp.
-  const avvist = new Set<string>();
-  for (const l of lagene) {
-    for (const { standpunkt: sp } of l.standpunkter)
-      if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket)
-        avvist.add(postenIStandpunktet(sp));
-    if (l.beloep === null || medPostbeloep.has(l) || !avvist.size) continue;
-    const tekst = ut.poster
-      // OV-U106: også for den særskilte posten.
-      .filter((p) => avvist.has(p.kravpost?.id ?? p.post))
-      .flatMap((p) => (svarbrev.avsnitt ?? []).flatMap((a) => avsnitteneOm(a, p.post)))
-      .join(' ')
-      .replace(UTEN_HENVISNING, '');
-    if (tekst) l.forklaring = tekst;
-  }
-  const oversikten = oversiktenI(svarbrev);
-  return {
-    ...ut,
-    poster: ut.poster.map((p) => ({
-      ...p,
-      innsigelser: p.kravpost ? innsigelserIPosten(svar, p.kravpost.id) : [],
-    })),
-    // MM-U50: leseren har kontrollert at nøklene svarer til radene.
-    postradene: oversikten?.postradene ?? [],
-    lagene,
+    godkjent: utfall?.godkjent ?? null,
+    utenFast: utfall?.utenFast ?? 0,
+    ubetingetAntall: utfall?.ubetingetAntall ?? 0,
+    betingetAntall: utfall?.betingetAntall ?? 0,
+    vilkaarForAntallet: utfall?.vilkaarForAntallet.map(innsigelsenFor) ?? [],
+    poster,
+    liste,
+    vilkaar: utfall?.vilkaar.map(innsigelsenFor) ?? [],
+    merknader,
+    trukket: tilstander
+      .filter((t) => t.tilstand === 'trukket' && !poster.some((p) => p.kravpost.id === t.post.id))
+      .map((t) => t.post),
     tabell: oversikten?.tabell ?? null,
-    forbehold: medForbehold(u, svar, svarbrev),
+    postradene: oversikten?.postradene ?? [],
+    forbehold: !!svar && !!svarbrev && medForbehold(u, svar, svarbrev),
   };
+  if (!svar || !svarbrev || !utfall) return ut;
+
+  const grunnlag = u.svar[svar.id]?.forholdssvaret;
+  const g = grunnlag && u.svar[grunnlag]?.svar;
+  if (g) {
+    const b = brev(g.dokument);
+    if (b)
+      liste.grunner = grunnerFraForholdet(g).map((grunn) => ({
+        grunn,
+        brev: b,
+      }));
+  }
+  const leggTil = (standpunkt: Standpunkt, vilkaar: Innsigelsen[] = []) =>
+    liste.standpunkter.push({
+      standpunkt,
+      brev:
+        standpunkt.art === 'rettidighet' ? varselbrevVedSvaret(u, svar, standpunkt, alle) : null,
+      vilkaar: vilkaar.length ? { vilkaar, heller: false } : undefined,
+    });
+  const punkter = utfall.standpunkter;
+  for (const { x } of punkter) if (postenISvaret(x) === undefined) leggTil(x);
+  for (const post of poster) {
+    for (const { x, foran } of punkter) {
+      if (postenISvaret(x) !== post.kravpost.id || staarIOppgjoersformen(x, svar.standpunkter))
+        continue;
+      if (x.art === 'beloep') {
+        if (post.beloepsresultat) leggTil(x);
+        continue;
+      }
+      if (x.art === 'rettidighet' && x.hjemmel === '34.4') {
+        if (!x.iTide) merknader.push({ standpunkt: x, post });
+        continue;
+      }
+      if (x.art === 'oppgjoersform' && !x.aksepterer && x.oensket)
+        post.forklaring = (svarbrev.avsnitt ?? [])
+          .flatMap((a) => omOppgjoersformen(a, post.post))
+          .join(' ')
+          .replace(UTEN_HENVISNING, '');
+      // Hovedvarselet og beregningsregelen står allerede i oversikten.
+      const vilkaar = foran
+        .filter((i) => i.vilkaar === 'avslag' || i.vilkaar === '34.3.3')
+        .map(innsigelsenFor);
+      leggTil(x, vilkaar);
+    }
+  }
+  return ut;
 }
 
 /**
@@ -231,6 +241,26 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
  */
 export const postIRaden = (k: KravetOgSvaret, r: number): Posten | undefined =>
   k.poster.find((p) => p.post === k.postradene[r]);
+
+/**
+ * Varslene etter punkt 34.4 kravposten bygger på (VS-U146 punkt 9), med brevet eller dokumentet
+ * varselet står i, og datoen det hadde da kravet ble sendt. `brev` er `null` for et varsel i en annen sak.
+ */
+export const varsleneFoerArbeidet = (
+  { kravpost }: Pick<Posten, 'kravpost'>,
+  alle: readonly Brevet[]
+): { id: string; brev: Brevet | null; dato: string }[] =>
+  (kravpost.varsler ?? []).flatMap((v) =>
+    v.hjemmel === '34.4'
+      ? [
+          {
+            id: v.id,
+            brev: alle.find((b) => b.id === stedetForVarselet(v)) ?? null,
+            dato: v.henvisning.dato,
+          },
+        ]
+      : []
+  );
 
 /** Summen av de faste beløpene i hvert krav i vederlaget, etter brevet med kravet (U-12). */
 export function kravbeloepene(u: Utledning): Map<string, number> {
@@ -243,61 +273,28 @@ export function kravbeloepene(u: Utledning): Map<string, number> {
 }
 
 /**
- * Hjemlene et krav i vederlaget også er varselet etter, etter brevet med kravet (U-12): kravet er
- * brevet kjernen leser som varselet etter hjemmelen (`varseletFoerKravet`, OV-U5), og brevet har
- * punktet for varselet, som det får der varslingsplikten gjelder (VS-U3, OV-U15). Et brev uten
- * punktet sier ikke at det varsler, og står uten hjemmelen.
+ * Hjemlene et krav i vederlaget også er varselet etter, etter brevet med kravet (U-12). Etter punkt
+ * 34.1.2 er kravet brevet kjernen leser som varselet (`varsleneForVederlagskravet`), eller det totalentreprenøren selv sier
+ * (VS-U164), og brevet har punktet for varselet, som det får der varslingsplikten gjelder (VS-U3,
+ * OV-U15). Etter de andre bestemmelsene bygger en kravpost på kravet selv (VS-U146 punkt 9).
  */
 export function varsleneIKravene(
   u: Utledning,
   alle: Brevet[]
 ): Map<string, Vederlagsvarselhjemmel[]> {
-  const saken = slikDenVises(u);
-  const ut = new Map<string, Vederlagsvarselhjemmel[]>();
-  for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
-    const id = varseletFoerKravet(saken, hjemmel);
-    const brev = alle.find((b) => b.id === id);
-    if (!brev || !saken.spor.vederlag.krav.some((k) => k.dokument === brev.id)) continue;
-    if (!brev.avsnitt?.some((a) => a.punkt === hjemmel)) continue;
-    ut.set(brev.id, [...(ut.get(brev.id) ?? []), hjemmel]);
-  }
-  return ut;
-}
-
-/**
- * U-15 i BF-49, OV-U120: kravpostene et eldre krav er varselet for, etter brevet med det eldre
- * kravet (`varseleneIEldreKrav`).
- */
-export function varseletIEldreKrav(u: Utledning): Map<string, string[]> {
-  const saken = slikDenVises(u);
-  const navn = new Map(
-    [...saken.spor.vederlag.kravUtenforRekken, ...saken.spor.vederlag.krav]
-      .flatMap(kravposterI)
-      .map((p) => [p.id, p.betegnelse])
+  return new Map(
+    alleKravene(u, 'vederlag').flatMap((k) => {
+      const brev = alle.find((b) => b.id === k.dokument);
+      if (!brev) return [];
+      const selv = (v: Parameters<typeof erKravetSelv>[0]) => erKravetSelv(v, k.dokument);
+      const etter3412 =
+        !!brev.avsnitt?.some((a) => a.punkt === '34.1.2') &&
+        varsleneForVederlagskravet(u, k).some((v) => v.id === k.id);
+      const hjemler = new Set<Vederlagsvarselhjemmel>([
+        ...(etter3412 ? (['34.1.2'] as const) : []),
+        ...kravposterI(k).flatMap((p) => (p.varsler ?? []).filter(selv).map((v) => v.hjemmel)),
+      ]);
+      return hjemler.size ? [[brev.id, [...hjemler].sort()] as const] : [];
+    })
   );
-  const ut = new Map<string, string[]>();
-  for (const v of varseleneIEldreKrav(sakenNaa(saken))) {
-    const betegnelse = navn.get(v.gjelder);
-    if (betegnelse && !ut.get(v.dokument)?.includes(betegnelse))
-      ut.set(v.dokument, [...(ut.get(v.dokument) ?? []), betegnelse]);
-  }
-  return ut;
-}
-
-/**
- * Varslene datolinja nevner ved et brev med krav om vederlagsjustering (#3109): hjemlene kravet også
- * er varselet etter (`varsleneIKravene`), og hjemlene for kravpostene et eldre krav er varselet for
- * (`varseleneIEldreKrav`, OV-U120).
- */
-export function varsleneIBrevene(
-  u: Utledning,
-  alle: Brevet[]
-): Map<string, Vederlagsvarselhjemmel[]> {
-  const ut = new Map<string, Vederlagsvarselhjemmel[]>();
-  const legg = (id: string, h: Vederlagsvarselhjemmel) => {
-    if (!ut.get(id)?.includes(h)) ut.set(id, [...(ut.get(id) ?? []), h]);
-  };
-  for (const [id, hjemler] of varsleneIKravene(u, alle)) for (const h of hjemler) legg(id, h);
-  for (const v of varseleneIEldreKrav(sakenNaa(slikDenVises(u)))) legg(v.dokument, v.hjemmel);
-  return ut;
 }

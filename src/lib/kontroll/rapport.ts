@@ -5,7 +5,12 @@
  */
 
 import type { Hovedkategori } from '../../../kjerne/regler/typer.ts';
-import type { Sakskode, StaaendePost } from '../../../kjerne/typer.ts';
+import {
+  kroner,
+  oppgjoerstekst,
+  VEDERLAGET_I_BLANKETTEN as BLANKETT,
+} from '../../../kjerne/innganger/blankett.ts';
+import type { Sakskode, StaaendePost, Vederlagsledd } from '../../../kjerne/typer.ts';
 import type {
   Koerad,
   Rapporten,
@@ -13,7 +18,12 @@ import type {
   Rapportsummer,
 } from '../../../kjerne/utledning/rapport.ts';
 import type { Stilling } from '../../../kjerne/utledning/telling.ts';
-import type { Enighetsvirkning, Saksbetegnelse } from '../../../kjerne/utledning/visning.ts';
+import {
+  FEILET_VED_VARSELET,
+  type Enighetsvirkning,
+  type IDokument,
+  type Saksbetegnelse,
+} from '../../../kjerne/utledning/visning.ts';
 
 /** En sak i rapporten med det lagringen vet om den. */
 export interface SakIRapporten {
@@ -32,6 +42,82 @@ export type Rapportsvaret = Rapporten & {
 };
 
 export const SVAR_IKKE_REGISTRERT = 'Svar ikke registrert';
+/** Det raden sier i stedet når et dokument har svaret, varselet eller kravet (OV-U150 punkt 4). */
+export const SVAR_I_DOKUMENT = 'Svar i et dokument';
+export const VARSEL_ELLER_KRAV_I_DOKUMENT = 'Varsel eller krav i et dokument';
+export const utenSvarteksten = ({ i_dokument }: { i_dokument: IDokument }): string =>
+  i_dokument.svar ? SVAR_I_DOKUMENT : SVAR_IKKE_REGISTRERT;
+
+export const FORBEHOLD_OM_FORHOLDET =
+  'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.';
+
+const oppramsing = new Intl.ListFormat('nb-NO');
+
+/** VS-U169. Ta med dagtallene som ikke får plass i de to svarkolonnene. */
+export function dagerMedVilkaar(
+  dagtall: readonly number[] | undefined,
+  betingelse: Koerad['frist']['svar_betinget'] | undefined
+): string | null {
+  if (!dagtall || (!betingelse && dagtall.length <= 2)) return null;
+  return `Svaret oppgir ${oppramsing.format(dagtall.map(String))} dager under ulike vilkår.`;
+}
+
+export const avslaattOppgjoersform = (poster: string[]) =>
+  `${poster.length === 1 ? 'Oppgjørsformen' : 'Oppgjørsformene'} for ${oppramsing.format(poster)} er avslått`;
+
+type Svarpost = NonNullable<Koerad['vederlag']['svarposter']>[number];
+
+function postensOppgjoer({ post, betinget_tilbud }: Svarpost, ledd: Vederlagsledd): string {
+  if (ledd.beloep !== undefined) return `${post} ${kroner(ledd.beloep)}`;
+  switch (ledd.oppgjoer.form) {
+    case 'tapt':
+      return `Kravet i ${post} er tapt`;
+    case 'ikke_sagt':
+      return `Oppgjørsformen for ${post} er uavklart`;
+    case 'avslaatt': {
+      const avslag = betinget_tilbud
+        ? `Byggherren krever tilbud for ${post}`
+        : avslaattOppgjoersform([post]);
+      const rest = ledd.oppgjoer.staar_igjen;
+      return rest === undefined ? avslag : `${avslag}. ${BLANKETT.staarIgjen(rest)}`;
+    }
+    default:
+      return `${post} ${oppgjoerstekst(ledd.oppgjoer)}`;
+  }
+}
+
+interface Svarlinje {
+  tekst: string;
+  subsidiaert: boolean;
+  venter?: true;
+}
+
+/** VS-U165 og #3631. Behold også like beløp med ulike vilkår. I Excel har ventingen egen kolonne. */
+export function posteneMedVilkaar({
+  svarposter,
+  svar_betinget,
+}: Koerad['vederlag']): Svarlinje[] | null {
+  if (!svarposter?.some((p) => p.ledd.length > 1)) return null;
+  return svarposter.flatMap((p): Svarlinje[] => {
+    if (p.venter) {
+      const rest = p.ledd[0]!.oppgjoer?.staar_igjen;
+      const subsidiaert = !!svar_betinget;
+      return [
+        { tekst: `${p.post} venter på tilbud`, subsidiaert, venter: true },
+        ...(rest ? [{ tekst: `${p.post} – ${BLANKETT.staarIgjen(rest)}`, subsidiaert }] : []),
+      ];
+    }
+    return p.ledd.map((del) => {
+      const vilkaar = BLANKETT.vilkaaret(del.foererIkkeFram, del.foererFram);
+      const tekst = postensOppgjoer(p, del);
+      return {
+        tekst: BLANKETT.medVilkaar(tekst, vilkaar, del),
+        subsidiaert: !!svar_betinget || del.foererIkkeFram.length > 0,
+      };
+    });
+  });
+}
+
 export const KAN_IKKE_REGNES = 'Kan ikke regnes';
 
 export const RESULTAT = {
@@ -47,7 +133,7 @@ export const RESULTAT = {
 export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string }> = {
   krevd: { telles: true, i_summene: 'Ja' },
   uten_beloep: { telles: true, i_summene: 'Nei, uten beløp' },
-  varslet: { telles: true, i_summene: 'Nei, bare varslet' },
+  varslet: { telles: true, i_summene: 'Nei, varslet' },
   bestrider: { telles: false, i_summene: 'Nei, bestrider en endringsordre' },
   inngaar_i_endringsordre: { telles: false, i_summene: 'Nei, inngår i en endringsordre' },
   trukket: { telles: false, i_summene: 'Nei, trukket' },
@@ -56,6 +142,7 @@ export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string 
     telles: false,
     i_summene: 'Nei, avslaget på forholdet er godtatt',
   },
+  falt_bort: { telles: false, i_summene: 'Nei, falt bort' },
   ikke_krevd: { telles: false, i_summene: 'Ikke krevd' },
 };
 
@@ -120,13 +207,13 @@ const SVARET_ETTER_31_3 = {
 };
 
 export function forholdssvaret({ gruppe, underkategori, forhold }: Koerad): string | null {
-  if (forhold.uten_svar) return SVAR_IKKE_REGISTRERT;
+  if (forhold.uten_svar) return utenSvarteksten(forhold);
   if (!forhold.svar || !gruppe) return null;
-  const { resultat, subsidiaert } = forhold.svar;
+  const { resultat, mener_om_varselet: mener } = forhold.svar;
   const ordene = underkategori === 'endringsordre' ? SVARET_ETTER_31_3 : FORHOLDSSVARET[gruppe];
   const svaret = resultat === 'paalegg_frafalt' ? 'Frafaller pålegget' : ordene[resultat];
-  return subsidiaert
-    ? `Gjør gjeldende at varselet kom for sent. Subsidiært: ${svaret.charAt(0).toLowerCase()}${svaret.slice(1)}`
+  return mener
+    ? `Gjør gjeldende at varselet ${FEILET_VED_VARSELET[mener]}. Subsidiært: ${svaret.charAt(0).toLowerCase()}${svaret.slice(1)}`
     : svaret;
 }
 
@@ -284,7 +371,8 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
   {
     navn: 'Varsler om fristforlengelse',
     enhet: 'antall',
-    forklaring: 'Antall saker der totalentreprenøren har varslet, men ikke krevd et antall dager.',
+    forklaring:
+      'Antall saker der totalentreprenøren har varslet, men ikke sendt et krav med et antall dager.',
     verdi: (s) => s.frist.varslet,
   },
   {
@@ -347,7 +435,7 @@ export const SLIK_LESES_SUMMENE: readonly { spoersmaal: string; svar: string }[]
   },
   {
     spoersmaal: 'Hva sier rapporten ikke?',
-    svar: `Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «${SVAR_IKKE_REGISTRERT}» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til dagen rapporten er regnet ut. Fristene står ved kravet i saken.`,
+    svar: `Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «${SVAR_IKKE_REGISTRERT}» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til dagen rapporten er regnet ut. Fristene står ved kravet i saken. «${SVAR_I_DOKUMENT}» og «${VARSEL_ELLER_KRAV_I_DOKUMENT}» viser at det finnes et dokument partene har lagt til i saken. Dokumentet endrer ikke utfallet eller summene.`,
   },
 ];
 

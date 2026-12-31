@@ -1,13 +1,12 @@
 /**
- * Kravet mot et bestridt fradrag, utenom bevis-sakene F-3231-1 til F-3231-8: kravet om tilbud i et
- * svar utenfor rekken, og meldingene som sier hvordan totalentreprenøren kan gå videre (#3231).
+ * Kravet mot et bestridt fradrag, utenom bevis-sakene F-3231-1 til F-3231-8: kravet om tilbud i svaret
+ * før det gjeldende, og meldingene som sier hvordan totalentreprenøren kan gå videre (#3231).
  */
 
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
 import { NYTTELAST_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -34,7 +33,7 @@ async function koe2(id: string, antall: number, mer: Steg[] = []): Promise<Utled
 
 /** Avvisningen av kravpostene i et krav fra løsningen, med ID-en til en kravpost fra før i `post`. */
 function avvisningen(u: Utledning, ...poster: Post[]) {
-  const kjente = [...u.spor.vederlag.krav, ...u.spor.vederlag.kravUtenforRekken].flatMap(
+  const kjente = u.spor.vederlag.krav.flatMap(
     (k) => k.innhold.kravposter as { id: string; betegnelse: string }[]
   );
   const kravposter = poster.map(({ post, ...p }) => ({
@@ -44,50 +43,41 @@ function avvisningen(u: Utledning, ...poster: Post[]) {
   }));
   return NYTTELAST_I_VEDERLAGET.kravsperre(
     { type: 'krav', spor: 'vederlag', innhold: { kravposter } },
-    sakenPaaDagen(u, null),
-    '2026-09-25'
+    u
   );
 }
 
 const ETTER_ENHETSPRISER = { oppgjoersform: 'enhetspriser' };
 const fastSum = (beloep: number) => ({ oppgjoersform: 'tilbud', beloep });
 
-it('byggherren ba om tilbud i et svar sendt før det gjeldende, og kravposten kan ha fast sum (EO-U69, OV-U103)', async () => {
-  const svar = (navn: string, post: Post, mer: Post = {}): Steg => ({
-    handling: 'brev',
+it('byggherren ba om tilbud i svaret før det gjeldende, og kravposten kan ha fast sum (EO-U69, OV-U103)', async () => {
+  const krav: Steg = {
+    handling: 'krav',
     sak: 'KOE-2',
-    navn,
-    svar: [
-      { spor: 'forhold', navn: `${navn}-g`, resultat: 'godkjent' },
-      {
-        spor: 'vederlag',
-        navn: `${navn}-v`,
-        kravposter: [{ post: 'P1', metode_akseptert: false, ...post }],
-      },
-    ],
-    ...mer,
-  });
-  const gjeldende: Steg[] = [
-    {
-      handling: 'krav',
-      sak: 'KOE-2',
+    spor: 'vederlag',
+    navn: 'K2-v1',
+    kravposter: [ETTER_ENHETSPRISER],
+  };
+  const svar = (handling: 'brev' | 'revisjon', post: Post): Steg => {
+    const vurderingene = {
       spor: 'vederlag',
-      navn: 'K2-v1',
-      kravposter: [ETTER_ENHETSPRISER],
-      sendt: '2026-09-20',
-    },
-    { handling: 'tiden_gaar', til: '2026-09-25' },
-    svar('D2', { oensket_metode: 'regningsarbeid' }),
-  ];
-  const uten = await koe2('F-3231-1', 4, gjeldende);
+      kravposter: [{ post: 'P1', metode_akseptert: false, ...post }],
+    };
+    return handling === 'brev'
+      ? { handling, sak: 'KOE-2', svar: [{ spor: 'forhold', resultat: 'godkjent' }, vurderingene] }
+      : { handling, sak: 'KOE-2', ...vurderingene };
+  };
+  const regningsarbeid = { oensket_metode: 'regningsarbeid' };
+  const uten = await koe2('F-3231-1', 4, [krav, svar('brev', regningsarbeid)]);
   expect(avvisningen(uten, { post: 'P1', ...fastSum(40000) })?.regel).toBe(
     'KRAV_MOT_FRADRAGET_MED_BELOEP'
   );
   const med = await koe2('F-3231-1', 4, [
-    ...gjeldende,
-    svar('D1', { krever_tilbud: true }, { sendt: '2026-09-22' }),
+    krav,
+    svar('brev', { krever_tilbud: true }),
+    svar('revisjon', regningsarbeid),
   ]);
-  expect(med.spor.vederlag.svarUtenforRekken).toHaveLength(1);
+  expect(med.spor.vederlag.svar).toHaveLength(2);
   expect(avvisningen(med, { post: 'P1', ...fastSum(40000) })).toBeNull();
 });
 
@@ -99,26 +89,11 @@ describe('meldingen sier hvordan totalentreprenøren kan gå videre (docs/sprak.
     );
   });
 
-  it('en fast sum som økes mot et fradrag uten beløp', async () => {
-    const u = await koe2('F-3231-3', 5);
-    expect(
-      avvisningen(u, { post: 'P1', ...fastSum(45000) }, { post: 'P2', ...ETTER_ENHETSPRISER })
-        ?.melding
-    ).toBe(
-      'KOE-en bestrider et fradrag uten beløp, så beløpet i kravposten P1 kan stå på 40\u00a0000\u00a0kr eller settes ned, men ikke økes. Krever totalentreprenøren mer, sendes kravposten etter enhetspriser eller regningsarbeid. Ber byggherren om et tilbud for kravposten, kan den sendes med fast sum.'
+  it('en ny kravpost uten fast sum mot et fradrag med beløp', async () => {
+    const u = await koe2('F-3231-4', 4);
+    expect(avvisningen(u, fastSum(20000), ETTER_ENHETSPRISER)?.melding).toBe(
+      'KOE-en bestrider et fradrag med beløp, så kravpost nr. 2 må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg.'
     );
-  });
-
-  it('en kravpost uten fast sum mot et fradrag med beløp', async () => {
-    const u = await koe2('F-3231-4', 5);
-    const p2 = { post: 'P2', ...fastSum(20000) };
-    expect(avvisningen(u, { post: 'P1', oppgjoersform: 'regningsarbeid' }, p2)?.melding).toBe(
-      'KOE-en bestrider et fradrag med beløp, så kravposten P1 må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg. Posten kan også stå uendret, med enhetspriser uten justering.'
-    );
-    expect(
-      avvisningen(u, { post: 'P1', ...ETTER_ENHETSPRISER }, p2, ETTER_ENHETSPRISER)?.melding
-    ).toBe(
-      'KOE-en bestrider et fradrag med beløp, så kravpost nr. 3 må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg.'
-    );
+    expect(avvisningen(u, fastSum(20000)), 'kontrollsak').toBeNull();
   });
 });

@@ -5,7 +5,7 @@ Formål: holde verktøysvarene i en skyøkt små (#2401, punkt 2). Ansvarlig: kh
 Avhengigheter: bare standardbiblioteket.
 
   python3 scripts/kort_logg.py -- npx tsc -p server/tsconfig.json
-  python3 scripts/kort_logg.py --hale 30 -- npx vitest run --project node
+  python3 scripts/kort_logg.py --hale 30 -- npx vitest run --project 'node*'
 
 Skriptet skriver stien til loggen, utfallet, linjene som ser ut som feil (høyst
 `--feil`, uten gjentakelser) og de siste `--hale` linjene, der testverktøyene skriver

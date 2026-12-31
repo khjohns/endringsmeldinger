@@ -11,12 +11,13 @@
   import {
     avsluttetAvTe,
     avsluttetAvTeFoer,
-    brevtraaden,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';
+  import { traaddelene } from './dokumentlista';
+  import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import PaaberopelsenOgSvaret from './PaaberopelsenOgSvaret.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
@@ -31,6 +32,7 @@
     type Sideprops,
   } from './lesing';
   import { FORHOLDET } from './tekster';
+  import { varselendringen } from './varselbrevet';
 
   let {
     u,
@@ -41,9 +43,6 @@
     smal = false,
     uleste,
     onles,
-    datoene,
-    rettbare = [],
-    onrett,
     onspor,
     onkorriger,
     handlingerVed = [],
@@ -88,18 +87,15 @@
     spor="forhold"
     {levering}
     {vedleggslevering}
-    deler={brevtraaden(u)}
+    deler={traaddelene(u)}
     {innhold}
     paaberopelse={saken.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}
-    dokumentasjon={u.ikkeVurderteBrev}
+    varselendring={varselendringen(u)}
     {vist}
     {smal}
     {uleste}
     {onles}
-    {datoene}
-    {rettbare}
-    {onrett}
     {korrigerbare}
     lukketNaa={avsluttetAvTe(u)}
     lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}
@@ -110,6 +106,7 @@
 </Sporside>
 
 <VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
+<IkkeSendtSomBrev {u} {alle} spor="forhold" {onles} />
 
 <PaaberopelsenOgSvaret {u} {alle} {innhold} {sporvisning} />
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />

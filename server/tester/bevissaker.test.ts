@@ -23,6 +23,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { lesSaken } from '../lager.ts';
 import { vedleggI, type Kommando } from '../../kjerne/kommandoer/kommando.ts';
+import { FRISTVARSLER, proevFristvarselet } from '../../kjerne/tester/fristvarsel334.ts';
 import { minnebane, type Bane } from '../../kjerne/tester/bane.ts';
 import { FRISTTABELLEN, kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts';
 import { partFor } from '../../kjerne/tester/klient.ts';
@@ -61,41 +62,22 @@ const BARE_I_MINNET = {
       'F-MM-E5',
       'F-MM-E6',
       'F-MM-E7',
-      'F-MM-G18',
-      'F-MM-G43',
-      'F-MM-G44',
-      'F-MM-G45',
-      'F-MM-G45-kontroll',
-      'F-MM-G45-regel',
-      'F-MM-G46',
-      'F-MM-U326n',
-      'F-MM-R1',
-      'F-MM-R1-kontroll',
-      'F-MM-G20',
       'F-MM-G21',
-      'F-MM-G22',
       'F-MM-E9',
       'F-MM-G19',
       'F-MM-E8',
-      'F-MM-S342',
       'F-MM-U326a',
       'F-MM-U326a-kontroll',
       'F-MM-U326b',
       'F-MM-U326c',
       'F-MM-U326d',
-      'F-MM-U326f',
       'F-MM-U326h',
       'F-MM-U326h-kontroll',
-      'F-MM-IK6',
       'F-MM-IK6b',
       'F-MM-IK6-kontroll',
       'F-MM-U326b-kontroll',
       'F-MM-U326c-kontroll',
       'F-MM-U326d-kontroll',
-      'F-MM-U326j',
-      'F-MM-U326k',
-      'F-MM-U326l',
-      'F-MM-U326m',
       'F-MM-U20a',
       'F-MM-U20a-kontroll',
       'F-MM-U20b',
@@ -104,22 +86,10 @@ const BARE_I_MINNET = {
       'F-MM-U20d',
       'F-MM-U20c-kontroll',
       'F-MM-U20d-kontroll',
-      'F-MM-U20e',
-      'F-MM-U20f',
-      'F-MM-U20g',
-      'F-MM-U20h',
-      'F-MM-U20i',
-      'F-MM-U20j',
-      'F-MM-U20k',
       'F-MM-G28',
       'F-MM-G34',
-      'F-MM-OV-U4-registrert-svar',
-      'F-MM-G37',
       'F-MM-G37x',
-      'F-MM-G38',
-      'F-MM-G41',
       'F-MM-G41x',
-      'F-MM-G42x',
       'F-MM-GR-U14-uten-beskrivelse',
       'F-VS-U89a',
       'F-1377d',
@@ -134,7 +104,7 @@ const BARE_I_MINNET = {
       'F-MM-C3e',
       'F-MM-C3d-kontroll',
       'F-MM-AC',
-      'F-MM-G15',
+      'F-MM-R1-kontroll',
       'F-MM-LV-U2-annen-tekst',
     ],
   },
@@ -146,15 +116,7 @@ const BARE_I_MINNET = {
   klokka: {
     grunn:
       'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen. Testen under prøver begge deler.',
-    forloep: [
-      'F-MM-HF-U23-akseptfrist',
-      'F-MM-OV-U118',
-      'F-MM-OV-U118-frist',
-      'F-3222-1',
-      'F-3222-1-kontroll',
-      'F-3222-2',
-      'F-3222-3',
-    ],
+    forloep: ['F-MM-HF-U23-akseptfrist'],
   },
 } satisfies Record<string, { grunn: string; forloep: string[] }>;
 
@@ -374,6 +336,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
       },
     };
   }
+
+  it.each(FRISTVARSLER)('33.4 – $navn', FORLOEPSGRENSE, async (tilfelle) => {
+    const bane = await serverbane();
+    const brev = await proevFristvarselet(bane, tilfelle, async (kommando, versjon, regel) => {
+      const svar = await send(bane.sakId, kommando, 'TE', versjon);
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+      expect.soft(svar.kropp.rule).toBe(regel);
+    });
+    if (!brev) return;
+    for (const bruker of [o.te, o.bh]) {
+      const lest = await kall(server.url, `/api/kjerne/saker/${bane.sakId}`, {
+        bruker,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(lest.status).toBe(200);
+      const rad = (lest.kropp.journal as Journalrad[]).find((r) => r.event_id === brev.event_id);
+      expect(rad?.data).toEqual(brev.data);
+    }
+  });
 
   const utenfor = new Set(Object.values(BARE_I_MINNET).flatMap((g) => g.forloep));
   // Et forløp med flere saker kjøres bare i minnet (#3057, #3175).

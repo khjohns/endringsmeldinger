@@ -9,16 +9,18 @@ import { describe, expect, it } from 'vitest';
 import { partensTekster } from '../format/blanketten.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
-import { harProduktivitetspost, kravposterI } from '../spor/vederlag/format.ts';
+import {
+  standpunkteneMedVilkaar,
+  svarenePaaKravpostene,
+  kravposterI,
+} from '../spor/vederlag/format.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
-import { visning } from '../utledning/visning.ts';
+import { senkningen, visning } from '../utledning/visning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
-import type { VarselIKravet } from '../frosset/byggeklosser.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
   FRISTKRAV,
@@ -31,10 +33,38 @@ import {
   sakMedKrav,
   svar,
   tekst,
-  tilbud,
-  utenFelt,
+  tilbud as tilbudUtenSaerskilt,
 } from './brevsak.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+
+const tilbud = (beloep?: number, rest: Data = {}): Data => {
+  const { saerskilt: gammelPost, ...innhold } = rest;
+  const krav = tilbudUtenSaerskilt(beloep, innhold);
+  if (!gammelPost) return krav;
+  return {
+    ...krav,
+    kravposter: [
+      ...((krav.kravposter as Data[] | undefined) ?? []),
+      {
+        beskrivelse: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        saerskilt: 'produktivitet',
+        ...(gammelPost as { produktivitet: Data }).produktivitet,
+        varsler: [{ hjemmel: '34.1.3', kravet: true }],
+      },
+    ],
+  };
+};
+
+const medSaerskiltSvar = (vurderinger: Data, gjelder: string): Data => {
+  const post: Data = { gjelder };
+  const hoved: Data = {};
+  for (const [felt, verdi] of Object.entries(vurderinger)) {
+    if (felt.startsWith('produktivitet_')) {
+      const navn = felt.slice('produktivitet_'.length);
+      post[navn === 'varslet_i_tide' ? 'saerskilt_varslet_i_tide' : navn] = verdi;
+    } else hoved[felt] = verdi;
+  }
+  return { ...hoved, kravposter: [...((hoved.kravposter as Data[] | undefined) ?? []), post] };
+};
 
 /** Brevet som én tekst med vanlige mellomrom, så ordlyden kan leses i forventningene. */
 const brevet = (rad: Journalrad) => laast(rad).join('\n\n').replaceAll('\u00a0', ' ');
@@ -80,9 +110,14 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
         'vederlag',
         s.krav('vederlag'),
         // Tilbudet er akseptert, med mindre `vurderinger` sier noe annet om P1.
-        medP1(
-          { produktivitet_varslet_i_tide: true, ...vurderinger },
-          { aksepterer: true, ...(vurderinger.kravposter as Data[] | undefined)?.[0] }
+        medSaerskiltSvar(
+          medP1(
+            { produktivitet_varslet_i_tide: true, ...vurderinger },
+            { aksepterer: true, ...(vurderinger.kravposter as Data[] | undefined)?.[0] }
+          ),
+          kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find(
+            (p) => p.saerskilt === 'produktivitet'
+          )!.id
         ),
         resultat
       ),
@@ -91,7 +126,7 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
   const fullt = { resultat: 'godkjent', godkjent_beloep: 190000 };
 
   /** Feltet i kommandoen for posten, foran `godkjent_beloep`. */
-  const felt = { kravposten: 'P1.', produktivitet: 'produktivitet_' } as const;
+  const felt = { kravposten: 'P1.', produktivitet: 'P2.' } as const;
   const postsvar = (
     post: keyof typeof felt,
     resten: Data,
@@ -259,7 +294,7 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
         }
       );
     expect(s.avvisning('BH', begrenset(10000.001))?.melding).toBe(
-      'Vurderingene kan ikke regnes ut: produktivitet_begrenset_beloep: 10000.001 har brøkdeler av øre.'
+      'Vurderingene kan ikke regnes ut: P2.begrenset_beloep: 10000.001 har brøkdeler av øre.'
     );
     expect(s.avvist('BH', begrenset(10000.01)), 'kontrollsak').toBeNull();
   });
@@ -279,7 +314,11 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
     expect(
       s.avvist(
         'TE',
-        krav({ saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000.001 } } })
+        krav(
+          tilbud(undefined, {
+            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000.001 } },
+          })
+        )
       )
     ).toBe('UGYLDIG_FORM');
     const anslag = { beskrivelse: 'P2', oppgjoersform: 'enhetspriser', anslag: 5000.001 };
@@ -305,7 +344,12 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
   });
   const post1 = { betegnelse: 'P1', beskrivelse: 'Ny fundamentering', oppgjoersform: 'tilbud' };
   const regning = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   const poster = (s: ReturnType<typeof sakMedKrav>) =>
     kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => [p.betegnelse, p.id]);
 
@@ -334,41 +378,30 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     s.send('TE', krav([regning], { trekker: [p1] }));
     expect(poster(s).map(([b]) => b)).toEqual(['P2']);
     const p2 = poster(s)[0]![1]!;
-    s.send(
-      'TE',
-      krav([
-        { ...regning, id: p2 },
-        { ...post1, id: p1, beloep: 1000 },
-      ])
-    );
+    const varsel = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id;
+    const medVarsel = { ...regning, id: p2, varsler: [{ hjemmel: '34.4', varsel }] };
+    s.send('TE', krav([medVarsel, { ...post1, id: p1, beloep: 1000 }]));
     expect(poster(s)).toEqual([
       ['P2', p2],
       ['P1', p1],
     ]);
     // En ny kravpost får P3. Den trekkes, og den neste nye kravposten får P4, selv om forrige
     // versjon bare har P2 og P1 (KA-U53).
-    s.send('TE', krav([{ ...regning, id: p2 }, { ...post1, id: p1, beloep: 1000 }, justert]));
+    s.send('TE', krav([medVarsel, { ...post1, id: p1, beloep: 1000 }, justert]));
     const p3 = poster(s)[2]![1]!;
+    const varselP3 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[2]!.varsler![0]!.id;
+    s.send('TE', krav([medVarsel, { ...post1, id: p1, beloep: 1000 }], { trekker: [p3] }));
     s.send(
       'TE',
-      krav(
-        [
-          { ...regning, id: p2 },
-          { ...post1, id: p1, beloep: 1000 },
-        ],
-        { trekker: [p3] }
-      )
+      krav([
+        medVarsel,
+        { ...post1, id: p1, beloep: 1000 },
+        { ...justert, varsler: [{ hjemmel: '34.3.3', varsel: varselP3 }] },
+      ])
     );
-    s.send('TE', krav([{ ...regning, id: p2 }, { ...post1, id: p1, beloep: 1000 }, justert]));
     expect(poster(s).map(([b]) => b)).toEqual(['P2', 'P1', 'P4']);
     expect(
-      s.avvist(
-        'TE',
-        krav([
-          { ...regning, id: p2 },
-          { ...post1, id: randomUUID(), beloep: 1 },
-        ])
-      ),
+      s.avvist('TE', krav([medVarsel, { ...post1, id: randomUUID(), beloep: 1 }])),
       'en kravpost som aldri har stått i sporet'
     ).toBe('KRAVPOSTENE');
   });
@@ -408,6 +441,25 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
   it('kravposten med regningsarbeid eller justerte enhetspriser er varselet i den første versjonen den står i, ikke i den neste (VS-U48)', () => {
     const s = sakMedKrav();
     const foerste = brevet(s.send('TE', krav([{ ...post1, beloep: 125000 }, regning, justert])));
+    const [, p2, p3] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    const neste = brevet(
+      s.send(
+        'TE',
+        krav([
+          { ...post1, beloep: 125000 },
+          {
+            ...regning,
+            id: p2!.id,
+            kostnadsoverslag: 20000,
+            varsler: [{ hjemmel: '34.4', varsel: p2!.varsler![0]!.id }],
+          },
+          { ...justert, id: p3!.id, varsler: [{ hjemmel: '34.3.3', varsel: p3!.varsler![0]!.id }] },
+        ])
+      )
+    );
+    const [, nyP2, nyP3] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    expect(nyP2!.varsler).toEqual(p2!.varsler);
+    expect(nyP3!.varsler).toEqual(p3!.varsler);
     expect(foerste).toContain(VARSLER['34.4']('P2'));
     expect(foerste).toContain(VARSLER['34.3.3']('P3'));
     // KA-U61: brevet sier hvilke poster som er tilbud, og oppgjørsformen for de andre.
@@ -415,18 +467,8 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       [
         'P1\tNy fundamentering\tSpesifisert tilbud punkt 34.2.1\t125 000 kr',
         'P2\tPumping\tRegningsarbeid punkt 34.4\tEtter regning',
-        'P3\tSpunt\tJusterte enhetspriser punkt 34.3.2\tEtter enhetspriser',
+        'P3\tSpunt 100 kr per enhet\tJusterte enhetspriser punkt 34.3.2\tEtter enhetspriser',
       ].join('\n')
-    );
-    const neste = brevet(
-      s.send(
-        'TE',
-        krav([
-          { ...post1, beloep: 125000 },
-          { ...regning, betegnelse: 'P2', kostnadsoverslag: 20000 },
-          { ...justert, betegnelse: 'P3' },
-        ])
-      )
     );
     expect(neste).not.toContain('Totalentreprenøren varsler');
     // KA-U66: kostnadsoverslaget står ved posten med sitt eget navn, ikke som det krevde.
@@ -446,21 +488,24 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     );
     expect(andre).toContain(VARSLER['34.4']('P1'));
     expect(andre).toContain(VARSLER['34.4']('P2'));
+    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    const varselP1 = { hjemmel: '34.4', varsel: p1!.varsler![0]!.id };
+    const varselP2 = { hjemmel: '34.4', varsel: p2!.varsler![0]!.id };
     // P1 skifter tilbake til fast sum og så til regningsarbeid igjen: hun har hatt
     // oppgjørsformen før, så varselet dobles ikke.
     s.send(
       'TE',
       krav([
         { ...post1, beloep: 125000 },
-        { ...regning, betegnelse: 'P2' },
+        { ...regning, betegnelse: 'P2', varsler: [varselP2] },
       ])
     );
     const fjerde = brevet(
       s.send(
         'TE',
         krav([
-          { ...regning, betegnelse: 'P1', beskrivelse: 'Ny fundamentering' },
-          { ...regning, betegnelse: 'P2' },
+          { ...regning, betegnelse: 'P1', beskrivelse: 'Ny fundamentering', varsler: [varselP1] },
+          { ...regning, betegnelse: 'P2', varsler: [varselP2] },
         ])
       )
     );
@@ -472,8 +517,8 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       'TE',
       krav([
         { ...post1, beloep: 125000 },
-        { ...regning, betegnelse: 'P2' },
-        { ...justert, justert: false },
+        { ...regning, betegnelse: 'P2', varsler: [varselP2] },
+        { beskrivelse: justert.beskrivelse, oppgjoersform: justert.oppgjoersform, justert: false },
       ])
     );
     const sjette = brevet(
@@ -481,7 +526,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'TE',
         krav([
           { ...post1, beloep: 125000 },
-          { ...regning, betegnelse: 'P2' },
+          { ...regning, betegnelse: 'P2', varsler: [varselP2] },
           { ...justert, betegnelse: 'P3' },
         ])
       )
@@ -497,7 +542,11 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'TE',
         krav([
           { ...post1, beloep: 125000 },
-          { ...justert, justert: false },
+          {
+            beskrivelse: justert.beskrivelse,
+            oppgjoersform: justert.oppgjoersform,
+            justert: false,
+          },
         ])
       )
     );
@@ -514,7 +563,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(tekst).not.toContain('avkall');
   });
 
-  it('svaret på to kravposter med fast sum navngir kravposten i brevet og linjen, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)', () => {
+  it('svaret på to kravposter med fast sum navngir kravposten i brevet, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)', () => {
     const s = sakMedKrav();
     s.send(
       'TE',
@@ -558,7 +607,8 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
         'Godkjent beløp 100 000 kr',
         'P2\tPumping\tSpesifisert tilbud\tKrevd 40 000 kr',
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at P2 skal gjøres opp som regningsarbeid (punkt 34.4). Regningsarbeid',
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at P2 skal gjøres opp som regningsarbeid (punkt 34.4).',
+        'Godkjent Regningsarbeid',
       ].join('\n\n'),
       '3 Forbehold\n\nByggherrens forbehold',
     ]);
@@ -568,12 +618,13 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       { punkt: 'P1', foerstIPunktet: 'P1 Ny fundamentering' },
       { punkt: 'P2', foerstIPunktet: 'P2 Pumping' },
     ]);
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: godkjent med 100\u00a0000\u00a0kr for P1, tilbudet for P2 ikke akseptert (punkt\u00a034.2.2).'
+    const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
+    expect(b).not.toHaveProperty('linje');
+    expect(svarenePaaKravpostene(s.u().spor.vederlag.gjeldendeSvar!).map((p) => p.godtatt)).toEqual(
+      [{ beloep: 100000 }, { form: 'regningsarbeid' }]
     );
     // OV-U73: P2 har ikke fast beløp og regnes ikke med.
-    const utregning = (rad.data.svar as Data[])[0].utregning as Data;
+    const utregning = s.u().spor.vederlag.gjeldendeSvar!.utregning;
     expect(utregning).toMatchObject({ godkjent_beloep: 100000 });
     expect(utregning.subsidiaert_godkjent_beloep).toBeUndefined();
     s.send('TE', {
@@ -587,6 +638,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(s.u().spor.vederlag.enighet?.grunnlag.utfall).toEqual({
       beloep: 100000,
       uten_fast_beloep: [p2],
+      oppgjoersformer: [{ gjelder: p2, oppgjoer: { form: 'regningsarbeid' } }],
     });
   });
 
@@ -624,7 +676,13 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     const [post] = kravposterI(gjeldende);
     const v = {
       kravposter: [
-        { gjelder: post!.id, vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true },
+        {
+          gjelder: post!.id,
+          vurdering: 'delvis',
+          godkjent_beloep: 100000,
+          aksepterer: true,
+          varslet_i_tide: true,
+        },
       ],
     };
     const feilen = (f: () => unknown) => {
@@ -660,7 +718,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     innhold: { kravposter, ...rest },
   });
   const regning = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   /** Saken der vederlagskravet bare har kravpostene `kravposter`, P2 og videre (P1 er trukket). */
   const sakMed = (...kravposter: Data[]) => {
     const s = sakMedKrav();
@@ -668,25 +731,25 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     return s;
   };
   /**
-   * Svaret med vurderingene for kravpostene etter betegnelse, og utregningen fra regelen, med
-   * innsigelsene fra svarene før som står (`staar`).
+   * Svaret med vurderingene for kravpostene etter betegnelse, og utregningen fra regelen. Byggherren
+   * har ingen innsigelse mot varslene `svarene` ikke nevner.
    */
-  const svaret = (
-    s: ReturnType<typeof sakMedKrav>,
-    svarene: Record<string, Data>,
-    staar: readonly VarselIKravet[] = []
-  ) => {
+  const svaret = (s: ReturnType<typeof sakMedKrav>, svarene: Record<string, Data>) => {
     const u = s.u();
     const k = u.spor.vederlag.gjeldendeKrav!;
     const v = {
-      kravposter: kravposterI(k).map((p) => ({ gjelder: p.id, ...svarene[p.betegnelse] })),
+      kravposter: kravposterI(k).map((p) => ({
+        gjelder: p.id,
+        ...(p.oppgjoersform === 'regningsarbeid' || p.justert ? { varslet_i_tide: true } : {}),
+        ...svarene[p.betegnelse],
+      })),
     };
     let resultat: Data = {};
     try {
       const r = regnUtSvar(
         'vederlag',
         v,
-        { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav, staar },
+        { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav },
         KJERNE.regler
       );
       resultat = { resultat: r.resultat, godkjent_beloep: r.godkjent_beloep };
@@ -696,17 +759,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     return { type: 'brev', svar: [svar('vederlag', k.id, v, resultat)] };
   };
   const gjeldende = (s: ReturnType<typeof sakMedKrav>) => s.u().spor.vederlag.gjeldendeSvar!;
-  /** Laget hvert standpunkt står i, etter arten og hjemmelen. */
-  const lagene = (s: ReturnType<typeof sakMedKrav>) => {
-    const sv = gjeldende(s);
-    const virkning = new Map(
-      sv.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v.virkning])
-    );
-    return sv.standpunkter.map((p) => [
-      p.art === 'rettidighet' ? `${p.art} ${p.hjemmel}` : p.art,
-      virkning.get(p.id),
+  const vilkaarene = (s: ReturnType<typeof sakMedKrav>) =>
+    standpunkteneMedVilkaar(gjeldende(s)).map(({ x, foran }) => [
+      x.art === 'rettidighet' ? x.art + ' ' + x.hjemmel : x.art,
+      foran.map((i) => i.vilkaar),
     ]);
-  };
 
   it('byggherren som godtar beregningsregelen, tar ikke stilling til et beløp, og svaret faller sammen med kravet (OV-U115 punkt 5, HF-U28)', () => {
     const s = sakMed(regning);
@@ -720,24 +777,32 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       hjemmel: '34.4',
       aksepterer: true,
     });
-    expect(sv.utregning.poster).toEqual([{ gjelder: expect.any(String), lag: [{ lag: 1 }] }]);
+    expect(sv.utregning.poster).toEqual([
+      {
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        ledd: [{ foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } }],
+      },
+    ]);
     expect(sv.beslutningsgrunnlag.sammenfall, 'D-17: enig i beregningsregelen').toBe(true);
     expect(brevet(rad)).toContain(
       'Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
     );
   });
 
-  it('byggherren som mener den andre beregningsregelen, må oppgi den, og kan ikke mene den TE krever (OV-U115 punkt 1 og 5)', () => {
+  it('byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme (OV-U115 punkt 5, VS-U146 punkt 15)', () => {
     const s = sakMed(regning);
-    expect(s.avvisning('BH', svaret(s, { P2: { aksepterer: false } }))?.melding).toContain(
-      'P2.oensket_oppgjoersform: mangler når beregningsregelen ikke godtas'
-    );
+    expect(s.avvisning('BH', svaret(s, { P2: { aksepterer: false } }))).toBeNull();
     expect(
       s.avvisning(
         'BH',
         svaret(s, { P2: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' } })
       )?.melding
     ).toContain('P2.oensket_oppgjoersform: er oppgjørsformen totalentreprenøren krever');
+    const t = sakMed(regning);
+    t.send('BH', svaret(t, { P2: { aksepterer: false } }));
+    expect(gjeldende(t).standpunkter.find((p) => p.art === 'oppgjoersform')).toMatchObject({
+      godkjenner: 'oppgjoersform_avslaatt',
+    });
     const rad = s.send(
       'BH',
       svaret(s, { P2: { aksepterer: false, oensket_oppgjoersform: 'enhetspriser' } })
@@ -758,10 +823,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).standpunkter.find((p) => p.art === 'oppgjoersform')).toEqual({
       id: expect.any(String),
       art: 'oppgjoersform',
-      gjelder: expect.any(String),
+      gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
       hjemmel: '34.4',
       aksepterer: false,
       kreverTilbud: true,
+      kravetsForm: 'regningsarbeid',
+      godkjenner: 'oppgjoersform_avslaatt',
     });
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'KA-U71').toBe(false);
     expect(brevet(rad)).toContain(
@@ -787,7 +854,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ).toContain('P1.krever_tilbud: gjelder bare en kravpost etter en beregningsregel');
   });
 
-  it('innsigelsen etter punkt 34.3.3 åpner et lag for justeringen, og avviser ikke hele kravet (VS-U4, KA-U64, arbeidsvalg 1 punkt 4)', () => {
+  it('innsigelsen etter punkt 34.3.3 gir et eget vilkår for justeringen, og avviser ikke hele kravet (VS-U4, KA-U64, arbeidsvalg 1 punkt 4)', () => {
     const s = sakMed(justert);
     expect(
       s.avvisning('BH', svaret(s, { P2: { aksepterer: true } }))?.melding,
@@ -797,14 +864,28 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       'BH',
       svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true } })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['rettidighet 34.3.3', 1],
-      ['justering', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', []],
+      ['justering', ['34.3.3']],
+      ['beloep', ['34.3.3']],
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
-      { gjelder: expect.any(String), lag: [{ lag: 1 }, { lag: 2 }] },
+      {
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        ledd: [
+          {
+            foererFram: ['34.3.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+          },
+          {
+            foererFram: [],
+            foererIkkeFram: ['34.3.3'],
+            oppgjoer: { form: 'enhetspriser', justert: true },
+          },
+        ],
+      },
     ]);
     expect(gjeldende(s).utregning.resultat, 'ikke prekludert, uten fast beløp').toBe(
       'delvis_godkjent'
@@ -814,14 +895,15 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     // innsigelsen ikke fører frem.
     expect(brevet(rad)).toContain(
       [
-        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.',
-        'Svaret nedenfor for P2 gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.',
-        'Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.',
+        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.',
+        'Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp. Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt 34.3.3 ikke fører frem.',
+        'Godkjent Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3)',
+        '* Justerte enhetspriser hvis innsigelsen etter punkt 34.3.3 ikke fører frem.',
       ].join('\n\n')
     );
   });
 
-  it('byggherren som mener regningsarbeid, kan subsidiært gjøre gjeldende at varselet etter punkt 34.3.3 kom for sent, og videre subsidiært bestride justeringen (VS-U56)', () => {
+  it('byggherren som mener regningsarbeid, kan subsidiært bestride justeringen og deretter gjøre innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160)', () => {
     const s = sakMed(justert);
     s.send(
       'BH',
@@ -834,50 +916,60 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 2],
-      ['justering', 3],
-      ['beloep', 3],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['justering', ['annen']],
+      ['rettidighet 34.3.3', ['annen', 'avslag']],
+      ['beloep', ['annen', 'avslag', '34.3.3']],
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
-      { gjelder: expect.any(String), lag: [{ lag: 1 }, { lag: 2 }, { lag: 3 }] },
+      {
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        ledd: [
+          {
+            foererFram: ['annen', 'avslag', '34.3.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'regningsarbeid' },
+          },
+          {
+            foererFram: ['avslag', '34.3.3'],
+            foererIkkeFram: ['annen'],
+            oppgjoer: { form: 'enhetspriser' },
+          },
+          {
+            foererFram: ['34.3.3'],
+            foererIkkeFram: ['annen', 'avslag'],
+            oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+          },
+          {
+            foererFram: [],
+            foererIkkeFram: ['annen', 'avslag', '34.3.3'],
+            oppgjoer: { form: 'ikke_sagt' },
+          },
+        ],
+      },
     ]);
     // Ordlyden i linjen er design; at hvert standpunkt står i linjen med TEs oppgjørsform som
     // hjemmel, er KA-U54 og KA-U68.
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt beregningsregelen ikke godtatt (punkt\u00a034.3), subsidiært varselet etter punkt\u00a034.3.3 kom for sent, videre subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2).'
-    );
+    expect(
+      svarenePaaKravpostene(gjeldende(s)).map((p) =>
+        p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+      )
+    ).toEqual([['regningsarbeid', 'enhetspriser', 'enhetspriser', 'ikke_sagt']]);
   });
 
-  it('standpunktet til varselet etter punkt 34.4 får ingen virkning og åpner ikke et lag, men gir ikke sammenfall (KA-U64, D-17)', () => {
+  it('standpunktet til varselet etter punkt 34.4 gir verken tap eller hinder for sammenfall (VS-U146 V8)', () => {
     const s = sakMed(regning);
     const rad = s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['rettidighet 34.4', 'uten_virkning'],
-      ['beloep', 1],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['rettidighet 34.4', []],
+      ['beloep', []],
     ]);
-    expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
+    expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     // OV-U32, LV-U107, LV-U109: standpunktet står uten følge, og ingen standpunkter forutsetter at
     // det ikke fører frem.
-    expect(brevet(rad)).toContain(`${IKKE_VARSLET}.\n\n3 Forbehold`);
-    expect(brevet(rad)).not.toContain('Svaret nedenfor for P2');
-  });
-
-  it('linjen har innsigelsen etter punkt 34.4 fra et tidligere svar når det nye svaret godtar beregningsregelen og ikke nevner varselet (VS-U81, #3426)', () => {
-    const s = sakMed(regning);
-    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
-    s.send('TE', krav([{ ...regning, id: p2 }]));
-    const dagenEtter = new Date(Date.parse(s.journal.at(-1)!.tidsstempel) + 86_400_000);
-    s.send('BH', {
-      ...lagtTilSvar(s, { P2: { aksepterer: true } }),
-      sendt: dagenEtter.toISOString().slice(0, 10),
-    });
-    expect(gjeldende(s).beslutningsgrunnlag.linje.replaceAll('\u00a0', ' ')).toBe(
-      'Byggherrens standpunkt: beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent, som gjort gjeldende i et tidligere svar.'
-    );
+    expect(brevet(rad)).toContain(`${IKKE_VARSLET}.\n\nGodkjent Regningsarbeid\n\n3 Forbehold`);
   });
 
   it('når kravet er varselet for posten, sier svaret på kravposten at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge (LV-U109, VS-U96 punkt 22)', () => {
@@ -890,35 +982,36 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(tekst).not.toContain('kom for sent');
   });
 
-  it('VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende at varselet for posten kom for sent', () => {
+  it('VS-U146 punkt 12: «i tide» etter punkt 34.4 kreves også uten tidligere innsigelse', () => {
     const s = sakMed(regning, { ...regning, beskrivelse: 'Lensing' });
-    expect(
-      s.avvisning(
-        'BH',
-        svaret(s, { P2: { aksepterer: true, varslet_i_tide: true }, P3: { aksepterer: true } })
-      )?.melding,
-      'første svar'
-    ).toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten'
-    );
-    s.send(
-      'BH',
+    const med = (p2: boolean, p3: boolean | undefined) =>
       svaret(s, {
-        P2: { aksepterer: true, varslet_i_tide: false },
-        P3: { aksepterer: true },
-      })
+        P2: { aksepterer: true, varslet_i_tide: p2 },
+        P3: { aksepterer: true, varslet_i_tide: p3 },
+      });
+    expect(s.avvisning('BH', med(true, undefined))?.melding).toContain(
+      'P3.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
     );
-    expect(
-      s.avvisning('BH', {
-        type: 'revisjon',
-        erstatter: gjeldende(s).id,
-        svar: svaret(s, {
-          P2: { aksepterer: true, varslet_i_tide: false },
-          P3: { aksepterer: true, varslet_i_tide: true },
-        }).svar[0],
-      })?.melding,
-      'innsigelsen mot P2 gjelder ikke P3'
-    ).toContain('P3.varslet_i_tide: byggherren har ikke gjort gjeldende');
+    expect(s.avvisning('BH', med(true, true))).toBeNull();
+    s.send('BH', med(false, true));
+    const revisjon = {
+      type: 'revisjon',
+      erstatter: gjeldende(s).id,
+      svar: med(false, true).svar[0],
+    };
+    expect(s.avvisning('BH', revisjon)).toBeNull();
+    expect(gjeldende(s).standpunkter.filter((p) => p.art === 'rettidighet')).toEqual([
+      expect.objectContaining({
+        hjemmel: '34.4',
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        iTide: false,
+      }),
+      expect.objectContaining({
+        hjemmel: '34.4',
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
+        iTide: true,
+      }),
+    ]);
   });
 
   it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
@@ -934,10 +1027,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(brevet(rad)).toContain(
       'Varsel før oppstart punkt 34.4 Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
     );
-    // VS-U77 punkt 31: innsigelsen er gitt opp, så det er ingen å gi opp igjen.
-    expect(s.avvisning('BH', oppgivelse())?.melding ?? '', 'etter oppgivelsen').toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende'
-    );
+    // VS-U146 punkt 12: også neste svar må si om BH har en innsigelse.
+    expect(s.avvisning('BH', oppgivelse()), 'etter oppgivelsen').toBeNull();
   });
 
   it('oppgivelsen viser til innsigelsen i brevet, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, LV-U109)', () => {
@@ -954,182 +1045,6 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(brevet(rad)).toContain(
       'Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
     );
-  });
-
-  it('oppgivelsen av en innsigelse i et svar sendt utenfor løsningen viser til brevet uten å gjengi ordene, fordi de ikke er kjent (MM-U50, LV-U109)', () => {
-    const s = sakMed(regning);
-    s.send('BH', {
-      ...svaret(s, {}),
-      svar: [
-        utenFelt(
-          utenFelt(
-            svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }).svar[0]!,
-            'utdypning'
-          ),
-          'utdypninger'
-        ),
-      ],
-      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-    const rad = s.send('BH', {
-      type: 'revisjon',
-      erstatter: gjeldende(s).id,
-      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
-    });
-    expect(brevet(rad)).toContain(
-      'Byggherren gir opp innsigelsen i byggherrens brev av 5. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
-    );
-  });
-
-  it('VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen (VS-U77 punkt 9 og 12)', () => {
-    const s = sakMed(regning);
-    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    s.send('BH', {
-      type: 'revisjon',
-      erstatter: gjeldende(s).id,
-      svar: utenFelt(
-        utenFelt(svaret(s, { P2: { aksepterer: true } }).svar[0]!, 'utdypning'),
-        'utdypninger'
-      ),
-      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-    expect(
-      s.avvisning('BH', {
-        type: 'revisjon',
-        erstatter: gjeldende(s).id,
-        svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
-      })
-    ).toBeNull();
-  });
-
-  it('VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken står, også når et svar fra løsningen sendt senere ikke sier noe (VS-U77 punkt 12, OV-U103)', () => {
-    const s = sakMed(regning);
-    s.send('BH', svaret(s, { P2: { aksepterer: true } }));
-    const senere = gjeldende(s).id;
-    const innsigelsen = svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }).svar[0]!;
-    s.send('BH', {
-      type: 'brev',
-      svar: [utenFelt(utenFelt(innsigelsen, 'utdypning'), 'utdypninger')],
-      sendt: '2026-10-05',
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-    expect(s.u().spor.vederlag.svarUtenforRekken, 'forutsetning').toHaveLength(1);
-    expect(gjeldende(s).id, 'forutsetning').toBe(senere);
-    expect(
-      s.avvisning('BH', {
-        type: 'revisjon',
-        erstatter: senere,
-        svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
-      })
-    ).toBeNull();
-  });
-
-  it('VS-U63: byggherrens siste standpunkt etter punkt 34.4 er det sist sendte, også når et eldre svar legges til senere (OV-U98, VS-U77 punkt 12)', () => {
-    const s = sakMed(regning);
-    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    const oppgivelse = () => ({
-      type: 'revisjon',
-      erstatter: gjeldende(s).id,
-      svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
-    });
-    s.send('BH', oppgivelse());
-    const eldre = svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }).svar[0]!;
-    s.send('BH', {
-      type: 'brev',
-      svar: [utenFelt(utenFelt(eldre, 'utdypning'), 'utdypninger')],
-      sendt: '2026-10-05',
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-    expect(
-      s.avvisning('BH', oppgivelse())?.melding ?? '',
-      'oppgitt etter det eldre svaret'
-    ).toContain('P2.varslet_i_tide: byggherren har ikke gjort gjeldende');
-  });
-
-  /** Et brev med svaret lagt til, uten utdypningene, som brevet sendt utenfor løsningen. */
-  const lagtTilSvar = (s: ReturnType<typeof sakMedKrav>, svarene: Record<string, Data>) => ({
-    type: 'brev',
-    svar: [utenFelt(utenFelt(svaret(s, svarene).svar[0]!, 'utdypning'), 'utdypninger')],
-    ...SOM_BREV,
-    dokumentasjon: [randomUUID()],
-  });
-
-  it('VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4 og gir et annet sendt samme dag den opp, er rekkefølgen ukjent, og innsigelsen kan gis opp (OV-U104)', () => {
-    const utfall = (medGjentakelsen: boolean) => {
-      const s = sakMed(regning);
-      s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-      const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
-      s.send('TE', krav([{ ...regning, id: p2 }]));
-      // VS-U80: et svar fra løsningen gjentar innsigelsen, så svaret som ikke sier noe om
-      // varselet, er lagt til.
-      const dagenEtter = new Date(Date.parse(s.journal.at(-1)!.tidsstempel) + 86_400_000);
-      s.send('BH', {
-        ...lagtTilSvar(s, { P2: { aksepterer: true } }),
-        sendt: dagenEtter.toISOString().slice(0, 10),
-      });
-      const lagtTil = (iTide: boolean) => {
-        const sv = svaret(s, { P2: { aksepterer: true, varslet_i_tide: iTide } }).svar[0]!;
-        s.send('BH', {
-          type: 'brev',
-          svar: [utenFelt(utenFelt(sv, 'utdypning'), 'utdypninger')],
-          sendt: '2026-10-07',
-          ...SOM_BREV,
-          dokumentasjon: [randomUUID()],
-        });
-      };
-      if (medGjentakelsen) lagtTil(false);
-      lagtTil(true);
-      expect(s.u().spor.vederlag.svarUtenforRekken, 'forutsetning').toHaveLength(
-        medGjentakelsen ? 2 : 1
-      );
-      return s.avvisning('BH', {
-        type: 'revisjon',
-        erstatter: gjeldende(s).id,
-        svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
-      });
-    };
-    expect(utfall(true)).toBeNull();
-    expect(utfall(false)?.melding ?? '', 'kontrollsak: oppgivelsen uten gjentakelsen').toContain(
-      'P2.varslet_i_tide: byggherren har ikke gjort gjeldende'
-    );
-  });
-
-  /**
-   * D i #2762: svaret S1 lagt til med innsigelsen etter punkt 34.4, og en revisjon av S1 lagt til som
-   * gir den opp, sendt `revisjonenSendt`.
-   */
-  const oppgivelsenLagtTil = (revisjonenSendt: (s1: string) => string) => {
-    const s = sakMed(regning);
-    const s1 = s.journal.at(-1)!.tidsstempel.slice(0, 10);
-    s.send('BH', {
-      ...lagtTilSvar(s, { P2: { aksepterer: true, varslet_i_tide: false } }),
-      sendt: s1,
-    });
-    const sv = svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0]!;
-    return s.avvisning('BH', {
-      type: 'revisjon',
-      erstatter: gjeldende(s).id,
-      svar: utenFelt(utenFelt(sv, 'utdypning'), 'utdypninger'),
-      sendt: revisjonenSendt(s1),
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-  };
-  const dagenEtter = (dag: string) =>
-    new Date(Date.parse(dag) + 86_400_000).toISOString().slice(0, 10);
-
-  it('#2762 D: en revisjon lagt til, sendt samme dag som svaret med innsigelsen etter punkt 34.4, kan gi opp innsigelsen (OV-U123, VS-U96 punkt 7)', () => {
-    expect(oppgivelsenLagtTil((s1) => s1)).toBeNull();
-  });
-
-  it('#2762 D, kontrollsak: sendt dagen etter svaret med innsigelsen godtas oppgivelsen', () => {
-    expect(oppgivelsenLagtTil(dagenEtter)).toBeNull();
   });
 
   it('standpunktet til varselet og justeringen gjelder bare kravposter som har dem (KA-U64, KA-U68)', () => {
@@ -1175,87 +1090,127 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
-      ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 'uten_virkning'],
-      ['justering', 2],
-      ['beloep', 2],
+    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    expect(gjeldende(s).utregning.poster).toEqual([
+      { gjelder: p1!.id, ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 125000 }] },
+      {
+        gjelder: p2!.id,
+        ledd: [
+          { foererFram: ['annen'], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+          { foererFram: [], foererIkkeFram: ['annen'], oppgjoer: { form: 'enhetspriser' } },
+        ],
+      },
     ]);
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: godkjent med 125\u00a0000\u00a0kr for P1, prinsipalt beregningsregelen for P2 ikke godtatt (punkt\u00a034.3), subsidiært justeringen av enhetsprisene for P2 bestridt (punkt\u00a034.3.2).'
-    );
+    // VS-U158 og MM-U79: varselet kom i tide. Bare beregningsregelen er et vilkår.
+    expect(gjeldende(s).standpunkter.slice(3)).toMatchObject([
+      { art: 'rettidighet', hjemmel: '34.3.3', gjelder: p2!.id, iTide: true },
+      { art: 'justering', gjelder: p2!.id, godtar: false },
+      { art: 'beloep', gjelder: p2!.id, rekkefolge: ['annen'] },
+    ]);
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', []],
+      ['justering', ['annen']],
+      ['beloep', ['annen']],
+    ]);
+    expect(
+      svarenePaaKravpostene(gjeldende(s)).map((p) =>
+        p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+      )
+    ).toEqual([[125000], ['regningsarbeid', 'enhetspriser']]);
   });
 
-  it('linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten og i laget den står i (KA-U64, VS-U56, OV-U32)', () => {
+  it('innsigelsen etter punkt 34.3.3 gjelder justeringen i riktig kravpost (KA-U64, VS-U56, OV-U32)', () => {
     const s = sakMedP1(justert, { ...justert, beskrivelse: 'Avstivning' });
     s.send(
       'BH',
       svaret(s, {
         P1: { aksepterer: true, vurdering: 'godkjent' },
         P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
-        P3: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid', varslet_i_tide: false },
+        P3: {
+          aksepterer: false,
+          oensket_oppgjoersform: 'regningsarbeid',
+          varslet_i_tide: false,
+          hvis_kravets_form: true,
+          godtar_justering: true,
+        },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
-      ['oppgjoersform', 'upaavirket'],
-      ['rettidighet 34.3.3', 1],
-      ['justering', 2],
-      ['beloep', 2],
-      ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', []],
+      ['justering', ['34.3.3']],
+      ['beloep', ['34.3.3']],
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', ['annen']],
+      ['justering', ['annen', '34.3.3']],
+      ['beloep', ['annen', '34.3.3']],
     ]);
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: godkjent med 125\u00a0000\u00a0kr for P1, prinsipalt varselet etter punkt\u00a034.3.3 for P2 kom for sent, beregningsregelen for P3 ikke godtatt (punkt\u00a034.3), subsidiært varselet etter punkt\u00a034.3.3 for P3 kom for sent.'
-    );
+    expect(
+      svarenePaaKravpostene(gjeldende(s)).map((p) =>
+        p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+      )
+    ).toEqual([
+      [125000],
+      ['enhetspriser', 'enhetspriser'],
+      ['regningsarbeid', 'enhetspriser', 'enhetspriser'],
+    ]);
   });
 
   it.each([
-    ['regningsarbeid', () => sakMed(regning), {}, 'beregningsregelen godtatt (punkt 34.4)'],
+    ['regningsarbeid', () => sakMed(regning), {}, [{ form: 'regningsarbeid' }], []],
     [
       'regningsarbeid med innsigelsen etter punkt 34.4 (KA-U64)',
       () => sakMed(regning),
       { varslet_i_tide: false },
-      'beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent',
+      [{ form: 'regningsarbeid' }],
+      ['34.4'],
     ],
     [
       'enhetspriser',
       () => sakMed({ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser' }),
       {},
-      'beregningsregelen godtatt (punkt 34.3)',
+      [{ form: 'enhetspriser' }],
+      [],
     ],
     [
       'justerte enhetspriser',
       () => sakMed(justert),
       { varslet_i_tide: true, godtar_justering: true },
-      'beregningsregelen godtatt (punkt 34.3), justeringen av enhetsprisene godtatt (punkt 34.3.2)',
+      [{ form: 'enhetspriser', justert: true }],
+      [],
     ],
     [
       'regningsarbeid ved siden av en kravpost med fast beløp',
       () => sakMedP1(regning),
       {},
-      'godkjent med 125 000 kr for P1, beregningsregelen for P2 godtatt (punkt 34.4)',
+      [{ beloep: 125000 }, { form: 'regningsarbeid' }],
+      [],
     ],
   ])(
-    'linjen sier hva byggherren har godtatt for en kravpost uten beløp: %s (OV-U115 punkt 5, #3426)',
-    (_, saken, p2, forventet) => {
+    'svaret sier hva byggherren har godtatt for en kravpost uten beløp: %s (OV-U115 punkt 5, #3426)',
+    (_, saken, p2, forventet, innsigelser) => {
       const s = saken();
       const svarene = {
         P1: { aksepterer: true, vurdering: 'godkjent' },
         P2: { aksepterer: true, ...p2 },
       };
       s.send('BH', svaret(s, svarene));
-      expect(gjeldende(s).beslutningsgrunnlag.linje.replaceAll('\u00a0', ' ')).toBe(
-        `Byggherrens standpunkt: ${forventet}.`
-      );
+      const poster = svarenePaaKravpostene(gjeldende(s));
+      expect(poster.map((p) => p.godtatt)).toEqual(forventet);
+      expect(
+        gjeldende(s)
+          .standpunkter.filter((p) => p.art === 'rettidighet' && !p.iTide)
+          .map((p) => 'hjemmel' in p && p.hjemmel)
+      ).toEqual(innsigelser);
     }
   );
 
-  it('et tilbud byggherren ikke aksepterer, rammer bare sin egen kravpost, i det første laget og uten et eget lag, og de andre er upåvirket (arbeidsvalget 10.11 i #1760, KA-U72, OV-U33)', () => {
+  it('et tilbud byggherren ikke aksepterer, gjelder bare sin egen kravpost (arbeidsvalget 10.11 i #1760, KA-U72, OV-U33)', () => {
     const s = sakMedP1({ beskrivelse: 'Rør', oppgjoersform: 'tilbud', beloep: 25000 });
     s.send(
       'BH',
@@ -1264,11 +1219,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         P2: { aksepterer: true, vurdering: 'godkjent' },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['oppgjoersform', []],
+      ['beloep', []],
     ]);
     expect(s.u().forstaatt, JSON.stringify(s.u().begrensninger)).toBe(true);
   });
@@ -1277,21 +1232,22 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const s = sakMed(regning);
     const sv = (s.send('BH', svaret(s, { P2: { aksepterer: true } })).data.svar as Data[])[0]!;
     expect(s.u().forstaatt, 'kontrollsak').toBe(true);
-    const beloepet = (sv.standpunkter as Data[]).find((p) => p.art === 'beloep')!;
-    sv.standpunkter = [{ ...beloepet, beloep: 5000 }];
-    sv.utregning = {
-      resultat: 'godkjent',
-      godkjent_beloep: 5000,
-      poster: [{ gjelder: beloepet.gjelder, lag: [{ lag: 1, beloep: 5000 }] }],
-    };
-    const grunnlag = sv.beslutningsgrunnlag as Data;
-    grunnlag.virkninger = (grunnlag.virkninger as Data[]).filter(
-      (v) => v.standpunkt === beloepet.id
+    const standpunkter = sv.standpunkter as Data[];
+    const beloepet = standpunkter.find((p) => p.art === 'beloep')!;
+    beloepet.beloep = 5000;
+    expect(s.u().forstaatt).toBe(false);
+    expect(
+      s
+        .u()
+        .begrensninger.map((b) => b.grunn)
+        .join(' ')
+    ).toContain(
+      'standpunktet til beløpet har et beløp, men kravposten følger en beregningsregel (OV-U115 punkt 5)'
     );
-    const u = s.u();
-    expect(u.forstaatt).toBe(false);
-    expect(u.begrensninger.map((b) => b.grunn)).toEqual([
-      'standpunktet til beløpet har et beløp for en kravpost etter en beregningsregel',
+    sv.standpunkter = [beloepet];
+    expect(s.u().forstaatt).toBe(false);
+    expect(s.u().begrensninger.map((b) => b.grunn)).toEqual([
+      'svaret mangler standpunktet til oppgjørsformen eller beløpet',
     ]);
   });
 
@@ -1309,6 +1265,38 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       bestemmelse: '34.3.3',
     });
   });
+
+  it.each([true, false])(
+    'justeringen får vilkår bare for posten med ny innsigelse, P3 varslet i tide: %s (HF-U33, MM-U79)',
+    (iTide) => {
+      const s = sakMed(justert, { ...justert, beskrivelse: 'Boring' });
+      const godtar = { aksepterer: true, godtar_justering: true };
+      s.send('BH', svaret(s, { P2: godtar, P3: godtar }));
+      const tidligereSvar = gjeldende(s).id;
+      const ny = svaret(s, { P2: godtar, P3: { ...godtar, varslet_i_tide: iTide } });
+      s.send('BH', { type: 'revisjon', erstatter: tidligereSvar, svar: (ny.svar as Data[])[0] });
+      const u = s.u();
+      const p3 = kravposterI(u.spor.vederlag.gjeldendeKrav!).find((p) => p.betegnelse === 'P3')!;
+      const ventet = iTide
+        ? null
+        : { tidligereSvar, senket: [], justeringIkkeGodtatt: [p3.id], bestemmelse: '34.3.3' };
+      expect(senkningen(u, 'vederlag')).toEqual(ventet);
+      // Kontrollparet bruker de samme gyldige brevene. Senkningen skal bare lese de frosne svarene.
+      let lest = 0;
+      for (const svar of u.spor.vederlag.svar) {
+        const b = svar.beslutningsgrunnlag;
+        expect(b).not.toHaveProperty('virkninger');
+        Object.defineProperty(b, 'virkninger', {
+          get() {
+            lest++;
+            throw new Error('Senkningen leste gamle lag');
+          },
+        });
+      }
+      expect(senkningen(u, 'vederlag')).toEqual(ventet);
+      expect(lest).toBe(0);
+    }
+  );
 
   it('godtar byggherren justeringen av enhetsprisene bare subsidiært i et nytt svar, er det en senkning (HF-U32, HF-U33)', () => {
     const s = sakMed(justert);
@@ -1358,7 +1346,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const betegnelse = new Map(
         kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => [p.id, p.betegnelse])
       );
-      return standpunkteneTilVarslene(sakenNaa(u)).map((x) => ({
+      return standpunkteneTilVarslene(u).map((x) => ({
         post: betegnelse.get(x.gjelder),
         hjemmel: x.hjemmel,
         iTide: x.iTide,
@@ -1366,31 +1354,13 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       }));
     };
 
-    it('et svar lagt til som ikke sier noe om varselet etter punkt 34.3.3, endrer ikke innsigelsen fra svaret før (VS-U77 punkt 9 og 12)', () => {
-      const s = sakMed(justert);
-      s.send(
-        'BH',
-        svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true } })
-      );
-      const foer = gjeldende(s).dokument;
-      s.send('BH', lagtTil(s, { P2: { aksepterer: true, godtar_justering: true } }, dagen(s)));
-      expect(standpunktene(s)).toEqual([
-        { post: 'P2', hjemmel: '34.3.3', iTide: false, dokument: foer },
-      ]);
-    });
-
-    it('et svar lagt til som ikke sier noe om varselet der innsigelsen står, gir ikke sammenfall (VS-U77 punkt 9 og 12, OV-U115 punkt 25, #2316)', () => {
+    it('innsigelsen hindrer sammenfall til den er gitt opp (OV-U115 punkt 25, #2316)', () => {
       const s = sakMed(justert);
       s.send(
         'BH',
         svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true } })
       );
       expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'innsigelsen i svaret').toBe(false);
-      s.send('BH', lagtTil(s, { P2: { aksepterer: true, godtar_justering: true } }, dagen(s)));
-      expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'taus om varselet').toBe(false);
-      expect(s.u().forstaatt, 'utledningen godtar brevet').toBe(true);
-      // Kontrollsak: når innsigelsen er gitt opp, faller et svar som ikke sier noe om varselet,
-      // sammen med kravet.
       s.send(
         'BH',
         revisjon(s, { P2: { aksepterer: true, varslet_i_tide: true, godtar_justering: true } })
@@ -1400,77 +1370,21 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       expect(s.u().forstaatt).toBe(true);
     });
 
-    it('et svar lagt til som ikke sier noe om varselet etter punkt 34.4 der innsigelsen står, gir ikke sammenfall (VS-U77 punkt 9, 12 og 31, #2316)', () => {
-      const s = sakMed(regning);
-      s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-      s.send('BH', lagtTil(s, { P2: { aksepterer: true } }, dagen(s)));
-      expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
-      // Kontrollsak: uten en innsigelse fra før faller samme svar sammen med kravet.
-      const t = sakMed(regning);
-      t.send('BH', svaret(t, { P2: { aksepterer: true } }));
-      t.send('BH', revisjon(t, { P2: { aksepterer: true } }));
-      expect(gjeldende(t).beslutningsgrunnlag.sammenfall).toBe(true);
-    });
-
-    it('et svar lagt til samme dag som innsigelsen, som ikke sier noe om varselet, gir ikke sammenfall (VS-U77 punkt 9, OV-U104, #2316)', () => {
-      const lagtTil = (foer: Data) => {
-        const s = sakMed(regning);
-        const forrige = svaret(s, { P2: foer }).svar[0]!;
-        s.send('BH', {
-          type: 'brev',
-          svar: [utenFelt(utenFelt(forrige, 'utdypning'), 'utdypninger')],
-          sendt: '2026-10-05',
-          ...SOM_BREV,
-          dokumentasjon: [randomUUID()],
-        });
-        const taus = svaret(s, { P2: { aksepterer: true } }).svar[0]!;
-        s.send('BH', {
-          type: 'revisjon',
-          erstatter: gjeldende(s).id,
-          svar: utenFelt(utenFelt(taus, 'utdypning'), 'utdypninger'),
-          sendt: '2026-10-05',
-          ...SOM_BREV,
-          dokumentasjon: [randomUUID()],
-        });
-        expect(s.u().forstaatt).toBe(true);
-        return gjeldende(s).beslutningsgrunnlag.sammenfall;
-      };
-      expect(lagtTil({ aksepterer: true, varslet_i_tide: false })).toBe(false);
-      expect(lagtTil({ aksepterer: true }), 'kontrollsak: uten innsigelsen').toBe(true);
-    });
-
-    /**
-     * Et svar lagt til som erstatter det gjeldende, sendt dagen `sendt`, med utregningen regnet
-     * med innsigelsene som står den dagen, som serveren regner den (VS-U81).
-     */
-    const lagtTil = (
-      s: ReturnType<typeof sakMedKrav>,
-      svarene: Record<string, Data>,
-      sendt: string
-    ) => {
-      const staar = standpunkteneTilVarslene(sakenPaaDagen(s.u(), sendt)).filter((x) => !x.iTide);
-      const ny = (svaret(s, svarene, staar).svar as Data[])[0]!;
-      return {
-        type: 'revisjon',
-        erstatter: gjeldende(s).id,
-        svar: utenFelt(utenFelt(ny, 'utdypning'), 'utdypninger'),
-        sendt,
-        ...SOM_BREV,
-        dokumentasjon: [randomUUID()],
-      };
-    };
-    const dagen = (s: ReturnType<typeof sakMedKrav>) => s.journal.at(-1)!.tidsstempel.slice(0, 10);
-
     it.each([
       ['34.3.3', justert, { godtar_justering: true }],
       ['34.4', regning, {}],
     ] as const)(
-      'et svar fra løsningen som ikke sier noe om varselet etter punkt %s der innsigelsen står, avvises (VS-U80, VS-U77 punkt 9)',
+      'et svar fra løsningen som ikke sier noe om varselet etter punkt %s, avvises med og uten en innsigelse fra før (VS-U146 punkt 12)',
       (_, post, rest) => {
         const s = sakMed(post);
         s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, ...rest } }));
-        expect(s.avvist('BH', revisjon(s, { P2: { aksepterer: true, ...rest } }))).toBe(
-          'UGYLDIG_VURDERING'
+        expect(
+          s.avvisning(
+            'BH',
+            revisjon(s, { P2: { aksepterer: true, varslet_i_tide: undefined, ...rest } })
+          )?.melding
+        ).toContain(
+          'P2.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
         );
         expect(
           s.avvisning(
@@ -1479,10 +1393,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
           ),
           'kontrollsak: svaret gjentar innsigelsen'
         ).toBeNull();
-        // Kontrollsak: uten en innsigelse fra før kan svaret være taust om varselet.
         const t = sakMed(post);
-        t.send('BH', svaret(t, { P2: { aksepterer: true, ...rest } }));
-        expect(t.avvisning('BH', revisjon(t, { P2: { aksepterer: true, ...rest } }))).toBeNull();
+        const taust = { P2: { aksepterer: true, varslet_i_tide: undefined, ...rest } };
+        expect(t.avvisning('BH', svaret(t, taust))?.melding, 'det første svaret').toContain(
+          'P2.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
+        );
       }
     );
 
@@ -1494,80 +1409,26 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
       s.send('TE', krav([{ ...justert, justert: false, id: p2 }]));
-      expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toEqual([]);
+      expect(standpunkteneTilVarslene(s.u())).toEqual([]);
       s.send('BH', svaret(s, { P2: { aksepterer: true } }));
       expect(gjeldende(s).utregning.resultat).toBe('godkjent');
       expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     });
 
-    it('visningen sier ikke at regelen er endret for et svar lagt til som er lest med innsigelsen fra svaret før (VS-U81, MM-U9)', () => {
+    it('«i tide» etter punkt 34.3.3 må også besvares i revisjonen (VS-U146 punkt 12)', () => {
       const s = sakMed(justert);
-      s.send(
-        'BH',
-        svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true } })
-      );
-      s.send('BH', lagtTil(s, { P2: { aksepterer: true, godtar_justering: true } }, dagen(s)));
-      expect(lagene(s), 'forutsetning: justeringen står subsidiært').toContainEqual([
-        'justering',
-        2,
-      ]);
-      expect(visning(s.u(), KJERNE.regler).spor.vederlag.etiketter).not.toContain(
-        'regel_endret_etter_brevet'
-      );
-    });
-
-    it('et svar lagt til som ikke sier noe om varselet der innsigelsen etter punkt 34.3.3 står, fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)', () => {
-      const lesMed = (foer: Data) => {
-        const s = sakMed(justert);
-        s.send('BH', svaret(s, { P2: { aksepterer: true, ...foer, godtar_justering: true } }));
-        s.send('BH', lagtTil(s, { P2: { aksepterer: true, godtar_justering: true } }, dagen(s)));
-        expect(s.u().forstaatt).toBe(true);
-        const sv = gjeldende(s);
-        return {
-          lagene: lagene(s),
-          poster: (sv.utregning.poster as Data[]).map((p) => p.lag),
-          resultat: sv.utregning.resultat,
-          sammenfall: sv.beslutningsgrunnlag.sammenfall,
-          linje: sv.beslutningsgrunnlag.linje,
-        };
-      };
-      // Innsigelsen står ikke i svaret, så oppgjørsformen står i det første laget og ikke som
-      // upåvirket (OV-U33).
-      expect(lesMed({ varslet_i_tide: false })).toEqual({
-        lagene: [
-          ['oppgjoersform', 1],
-          ['justering', 2],
-          ['beloep', 2],
-        ],
-        poster: [[{ lag: 1 }, { lag: 2 }]],
-        resultat: expect.not.stringMatching(/^godkjent$/),
-        sammenfall: false,
-        // Linjen har innsigelsen prinsipalt (VS-U81).
-        linje:
-          'Byggherrens standpunkt: varselet etter punkt\u00a034.3.3 kom for sent, som gjort gjeldende i et tidligere svar.',
-      });
-      // Kontrollsak: når byggherren sa at varselet kom i tide, står justeringen prinsipalt.
-      expect(lesMed({ varslet_i_tide: true })).toMatchObject({
-        lagene: [
-          ['oppgjoersform', 1],
-          ['justering', 1],
-          ['beloep', 1],
-        ],
-        poster: [[{ lag: 1 }]],
-        sammenfall: true,
-      });
-    });
-
-    it('«i tide» etter punkt 34.3.3 står mot et senere svar som ikke sier noe om varselet (VS-U77 punkt 8 og 30)', () => {
-      const s = sakMed(justert);
-      s.send(
-        'BH',
-        svaret(s, { P2: { aksepterer: true, varslet_i_tide: true, godtar_justering: true } })
-      );
+      const med = { aksepterer: true, varslet_i_tide: true, godtar_justering: true };
+      s.send('BH', svaret(s, { P2: med }));
       const foer = gjeldende(s).dokument;
-      s.send('BH', revisjon(s, { P2: { aksepterer: true, godtar_justering: true } }));
+      expect(
+        s.avvisning('BH', revisjon(s, { P2: { ...med, varslet_i_tide: undefined } }))?.melding
+      ).toContain(
+        'P2.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
+      );
+      s.send('BH', revisjon(s, { P2: med }));
+      expect(gjeldende(s).dokument).not.toBe(foer);
       expect(standpunktene(s)).toEqual([
-        { post: 'P2', hjemmel: '34.3.3', iTide: true, dokument: foer },
+        { post: 'P2', hjemmel: '34.3.3', iTide: true, dokument: gjeldende(s).dokument },
       ]);
     });
 
@@ -1595,7 +1456,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       });
       s.send('BH', svaret(s, med(false)));
       expect(brevet(s.send('BH', revisjon(s, med(true))))).toContain(
-        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 og gjør ikke gjeldende at varselet kom for sent.'
+        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 mot varselet i kravet.'
       );
       // Kontrollsak: uten en innsigelse fra før står standpunktet om varselet ikke i brevet (VS-U108).
       const t = sakMed(justert);
@@ -1613,7 +1474,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const foerste = brevet(s.send('BH', svaret(s, svarene)));
       expect(foerste, 'det første svaret viser ikke til noe').not.toContain('jf. innsigelsen');
       const paaP2 =
-        'Byggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i brev 5 av 6. oktober 2026, og at totalentreprenøren derfor bare har krav';
+        'Byggherren gjør gjeldende at varselet i kravet kom for sent, jf. innsigelsen i brev 5 av 6. oktober 2026, og at totalentreprenøren derfor bare har krav';
       const paaP3 = `${IKKE_VARSLET}, jf. innsigelsen i brev 5 av 6. oktober 2026.`;
       const andre = brevet(s.send('BH', revisjon(s, svarene)));
       expect(andre).toContain(paaP2);
@@ -1634,17 +1495,20 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       expect(standpunktene(s)).toEqual([
         { post: 'P2', hjemmel: '34.3.3', iTide: false, dokument: gjeldende(s).dokument },
+        { post: 'P3', hjemmel: '34.4', iTide: true, dokument: gjeldende(s).dokument },
       ]);
       expect(
         s.avvisning(
           'BH',
           revisjon(s, {
             P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
-            P3: { aksepterer: true, varslet_i_tide: true },
+            P3: { aksepterer: true, varslet_i_tide: undefined },
           })
         )?.melding,
         'innsigelsen mot varselet etter punkt 34.3.3 for P2 er ingen innsigelse etter punkt 34.4 for P3'
-      ).toContain('P3.varslet_i_tide: byggherren har ikke gjort gjeldende');
+      ).toContain(
+        'P3.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
+      );
     });
   });
 });
@@ -1824,7 +1688,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     it('en ny fristversjon med en begrunnelse i innledningen avvises', () => {
       const s = sakMedKrav();
       const frist = {
-        ...utenFelt(FRISTKRAV, 'varsel'),
+        ...FRISTKRAV,
         innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
       };
       s.send('TE', frist);
@@ -1852,20 +1716,28 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       s.send('TE', vederlagskrav(tilbud(125000, saerskilt)));
       return s;
     };
-    const trekk = { trekker_saerskilt: ['produktivitet'] };
+    const id = (s: ReturnType<typeof sak>) =>
+      kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find((p) => p.saerskilt === 'produktivitet')!
+        .id;
+    const trekk = (s: ReturnType<typeof sak>) => ({ trekker: [id(s)] });
+    const medId = (postId: string) => ({
+      saerskilt: { produktivitet: { ...saerskilt.saerskilt.produktivitet, id: postId } },
+    });
 
     it('brevet sier at totalentreprenøren trekker kravet, og den nye versjonen har ikke posten', () => {
       const s = medPosten();
-      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk)));
-      const punktet: Partial<Avsnitt> = tekst(rad).find((a) => a.punkt === 'produktivitet') ?? {};
+      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
+      const punktet: Partial<Avsnitt> = tekst(rad).find((a) => a.punkt === 'P2') ?? {};
       expect(punktet.laast).toBe(
-        'Totalentreprenøren trekker kravet om særskilt justering av vederlaget (punkt\u00a034.1.3 annet ledd), fremsatt i brev 2 av 3. oktober 2026.'
+        'Totalentreprenøren trekker kravet i P2 Nedsatt produktivitet eller forstyrrelser på annet arbeid, fremsatt i brev 2 av 3. oktober 2026.'
       );
       expect(brevet(rad)).not.toContain('avkall');
       expect(brevet(rad), 'posten står ikke i tabellen lenger').not.toContain(
-        'Nedsatt produktivitet eller forstyrrelser på annet arbeid'
+        'P2\tNedsatt produktivitet eller forstyrrelser på annet arbeid'
       );
-      expect(harProduktivitetspost(s.u().spor.vederlag.gjeldendeKrav!)).toBe(false);
+      expect(
+        kravposterI(s.u().spor.vederlag.gjeldendeKrav!).some((p) => p.saerskilt === 'produktivitet')
+      ).toBe(false);
       expect(s.u().forstaatt).toBe(true);
     });
 
@@ -1873,78 +1745,94 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       const s = medPosten();
       expect(s.avvisning('TE', vederlagskrav(tilbud(125000)))).toEqual({
         regel: 'KRAVPOSTENE',
-        melding: 'Kravversjonen mangler den særskilte vederlagsjusteringen uten at den er trukket.',
+        melding: 'Kravversjonen mangler P2 uten at den er trukket.',
       });
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, saerskilt))), 'tatt med').toBeNull();
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk))), 'trukket').toBeNull();
+      expect(s.avvist('TE', vederlagskrav(tilbud(125000, medId(id(s))))), 'tatt med').toBeNull();
+      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk(s)))), 'trukket').toBeNull();
     });
 
     it('et trekk gjelder posten i forrige versjon, én gang, og posten kan ikke både tas med og trekkes', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       s.send('TE', vederlagskrav(tilbud(125000)));
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk))), 'ikke i forrige').toBe(
-        'KRAVPOSTENE'
-      );
-      const m = medPosten();
-      expect(m.avvist('TE', vederlagskrav(tilbud(125000, { ...saerskilt, ...trekk })))).toBe(
-        'KRAVPOSTENE'
-      );
       expect(
-        m.avvist(
-          'TE',
-          vederlagskrav(tilbud(125000, { trekker_saerskilt: ['produktivitet', 'produktivitet'] }))
-        )
+        s.avvist('TE', vederlagskrav(tilbud(125000, { trekker: [randomUUID()] }))),
+        'ikke i forrige'
       ).toBe('KRAVPOSTENE');
+      const m = medPosten();
+      expect(m.avvist('TE', vederlagskrav(tilbud(125000, { ...medId(id(m)), ...trekk(m) })))).toBe(
+        'KRAVPOSTENE'
+      );
+      expect(m.avvist('TE', vederlagskrav(tilbud(125000, { trekker: [id(m), id(m)] })))).toBe(
+        'KRAVPOSTENE'
+      );
     });
 
     it('posten kan tas med igjen i en senere versjon', () => {
       const s = medPosten();
-      s.send('TE', vederlagskrav(tilbud(125000, trekk)));
-      s.send('TE', vederlagskrav(tilbud(125000, saerskilt)));
-      expect(harProduktivitetspost(s.u().spor.vederlag.gjeldendeKrav!)).toBe(true);
+      const postId = id(s);
+      s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
+      s.send('TE', vederlagskrav(tilbud(125000, medId(postId))));
+      expect(
+        kravposterI(s.u().spor.vederlag.gjeldendeKrav!).some((p) => p.saerskilt === 'produktivitet')
+      ).toBe(true);
       expect(s.u().forstaatt).toBe(true);
     });
 
     it('er posten den eneste i kravet, trekkes den ikke alene, og vederlagskravet trekkes i stedet (KA-U22)', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
-      s.send('TE', vederlagskrav(saerskilt));
-      expect(s.avvisning('TE', vederlagskrav(trekk))).toEqual({
-        regel: 'KRAVPOSTENE',
-        melding:
-          'Kravversjonen har ingen poster igjen når den særskilte vederlagsjusteringen er trukket.',
+      s.send('TE', vederlagskrav(tilbud(undefined, saerskilt)));
+      expect(s.avvisning('TE', vederlagskrav({ kravposter: [], ...trekk(s) }))).toEqual({
+        regel: 'UGYLDIG_FORM',
+        melding: '$.innhold.kravposter: har færre enn 1 elementer',
       });
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk))), 'kontrollsak').toBeNull();
-      expect(s.avvist('TE', vederlagskrav({ trekker_saerskilt: [] })), 'tomt trekk').toBe(
+      expect(
+        s.avvist(
+          'TE',
+          vederlagskrav({
+            ...tilbud(125000, trekk(s)),
+            kravposter: [
+              { beskrivelse: 'Ny fundamentering', oppgjoersform: 'tilbud', beloep: 125000 },
+            ],
+          })
+        ),
+        'kontrollsak'
+      ).toBeNull();
+      expect(s.avvist('TE', vederlagskrav({ kravposter: [], trekker: [] })), 'tomt trekk').toBe(
         'UGYLDIG_FORM'
       );
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      expect(s.u().spor.vederlag.gjeldendeKrav).toBeNull();
     });
 
     it('et trekk uten andre poster får meldingen om det som hindrer: posten som mangler, eller posten som ikke er med i forrige versjon', () => {
       const s = medPosten();
-      expect(s.avvisning('TE', vederlagskrav(trekk))?.melding).toBe(
+      expect(s.avvisning('TE', vederlagskrav({ kravposter: [], ...trekk(s) }))?.melding).toBe(
+        '$.innhold.kravposter: har færre enn 1 elementer'
+      );
+      const ny = [{ beskrivelse: 'Rør', oppgjoersform: 'tilbud', beloep: 100 }];
+      expect(s.avvisning('TE', vederlagskrav({ kravposter: ny, ...trekk(s) }))?.melding).toBe(
         'Kravversjonen mangler P1 uten at den er trukket.'
       );
       const f = sak();
       f.send('TE', PAABEROPELSE);
-      expect(f.avvisning('TE', vederlagskrav(trekk))?.melding).toBe(
-        'Kravversjonen trekker den særskilte vederlagsjusteringen, som ikke er med i forrige kravversjon.'
+      expect(f.avvisning('TE', vederlagskrav({ kravposter: ny, ...trekk(s) }))?.melding).toBe(
+        `Kravversjonen trekker kravposten ${id(s)}, som ikke er med i forrige kravversjon.`
       );
     });
 
     it('en lagret versjon uten posten og uten trekk har en begrensning, og trekket leses tilbake', () => {
       const s = medPosten();
-      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk)));
+      const trukket = trekk(s).trekker;
+      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
       const kravet = (rad.data.krav as Data[])[0]!;
-      expect(kravet.trekker_saerskilt).toEqual(['produktivitet']);
+      expect(kravet.trekker).toEqual(trukket);
       expect(JSON.stringify(s.u().begrensninger), 'kontrollsak').not.toContain(
-        'mangler den særskilte vederlagsjusteringen uten at den er trukket'
+        'mangler P2 uten at den er trukket'
       );
-      delete kravet.trekker_saerskilt;
-      expect(JSON.stringify(s.u().begrensninger)).toContain(
-        'mangler den særskilte vederlagsjusteringen uten at den er trukket'
-      );
+      delete kravet.trekker;
+      expect(JSON.stringify(s.u().begrensninger)).toContain('mangler P2 uten at den er trukket');
     });
   });
 

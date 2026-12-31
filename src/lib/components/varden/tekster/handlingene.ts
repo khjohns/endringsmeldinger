@@ -1,9 +1,9 @@
-import { kroner } from '#kjerne/frosset/tekst.ts';
+import { kroner, dager } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
-import { I_EN_NY_SAK, brevref } from './felles';
-import { innsigelsesordene } from './svaret';
-import { dato, oppramset, punkt, haerdet } from './format';
-import type { Spor } from '#kjerne/typer.ts';
+import { I_EN_NY_SAK, brevref, brevrefStor } from './felles';
+import { FEILET_VED_VARSELET, innsigelsesordene } from './svaret';
+import { dato, kl, punkt, haerdet } from './format';
+import type { MenerOmVarselet, Spor } from '#kjerne/typer.ts';
 
 /**
  * Brevtypene kjernen kan tilby i sporet, i fast rekkefølge, med teksten de vises med. En
@@ -15,7 +15,9 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
   { type: 'godta', tekst: 'Godta svaret' },
   { type: 'krav', tekst: 'Oppdater kravet' },
   { type: 'sende_varsel', tekst: 'Send varsel' },
-  { type: 'varsle', tekst: 'Registrer et varsel som er sendt på annen måte' },
+  { type: 'bytte_varsel', tekst: 'Bytt varselet påberopelsen bygger på' },
+  { type: 'rette_varseldato', tekst: 'Rett datoen for varselet' },
+  { type: 'vise_til_varsel', tekst: 'Vis til et varsel etter punkt 34.1.2' },
   { type: 'svare_paa_foresporsel', tekst: 'Svar på forespørselen om dagene' },
   // Står ved totalentreprenørens varsel etter punkt 33.4 (U-1 i BF-47).
   { type: 'sende_foresporsel', tekst: 'Be om antall dager' },
@@ -86,7 +88,28 @@ export const FORESPORSELEN = haerdet({
   /** Når kjernen ikke kan lage forespørselen og ikke sier hvorfor. */
   kanIkkeLages: 'Forespørselen kan ikke lages nå.',
   svar: 'Totalentreprenøren skal svare uten ugrunnet opphold, med antall dager og begrunnelsen for dem, eller begrunne hvorfor grunnlaget for å beregne kravet ikke foreligger (punkt 33.6.2 annet ledd).',
-  bareEn: 'Du kan ikke sende en ny forespørsel herfra etter denne.',
+  sendt: (b: Brevref, sendt: string, registrert: string, levert?: string | null) =>
+    `${brevrefStor(b)}. Sendt ${dato(sendt)} ${kl(registrert)}.` +
+    (levert ? ` Levert til Catenda ${dato(levert)} ${kl(levert)}.` : ''),
+  rettelse: (d: string) => `Byggherren viser til den rettede versjonen datert ${dato(d)}.`,
+  svarPaa: (d: string) => `Totalentreprenøren svarte på versjonen datert ${dato(d)}.`,
+  utenDager: (d: string) => `Totalentreprenøren svarte uten dager ${dato(d)}.`,
+  medDager: (svar: boolean, antall: number, frist: string | undefined, d: string) =>
+    `Totalentreprenøren ${svar ? 'svarte på forespørselen og krevde' : 'krevde'} ${dager(antall)}${frist ? ' for ' + frist : ''} ${dato(d)}.`,
+  gjelder: 'Hva gjelder forespørselen?',
+  mangler: 'Skriv hva forespørselen gjelder.',
+  velg: 'Hvilke forespørsler gjelder svaret?',
+  manglerValg: 'Velg forespørselen eller forespørslene svaret gjelder.',
+  fjernValget: 'Fjern det gamle valget',
+  endret: 'En valgt forespørsel er endret eller kan ikke lenger velges. Velg på nytt.',
+  mottak:
+    'Partene vurderer når totalentreprenøren mottok forespørselen og om innsigelsen fører frem.',
+  senere: 'Skriv i begrunnelsen hvis totalentreprenøren mottok forespørselen senere.',
+  tredje:
+    'Totalentreprenøren må svare uten ugrunnet opphold etter mottak. Kravet tapes hvis totalentreprenøren verken angir og begrunner antall dager eller begrunner hvorfor dagene ikke kan beregnes (punkt 33.6.2 tredje ledd).',
+  dokument: 'Partene vurderer om dokumentet oppfyller kravet til brev.',
+  visBrev: 'Se brevet før sending',
+  avbryt: 'Avbryt',
 });
 
 export const STILLING = haerdet({
@@ -95,19 +118,42 @@ export const STILLING = haerdet({
   // Etter § 34.3.3 står justeringen subsidiært, ikke beløpet (VS-U4, KA-U64), og i fristen
   // dagene (#2346). Punkt 33.6.2 gjelder svaret på forespørselen, ikke et varsel.
   // K-1 i #1290, KA-U64, VS-U63.
-  omfatter: (hjemmel: string, spor: Spor) =>
+  omfatter: (hjemmel: string, spor: Spor, mener: MenerOmVarselet) =>
     hjemmel === '34.4'
-      ? `Aksepten omfatter også at byggherren gjør gjeldende at ${innsigelsesordene('34.4', { henvisning: true })}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
-      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
-  /** GR-U38, VS-U88 punkt 11 og 15: `fristene` er dem svaret ikke oppgir dagene for, når kravet har flere. */
-  utenDager: (b: Brevref, fristene: readonly string[]) =>
-    `Svaret i ${brevref(b)} oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå at totalentreprenøren hadde krav på${fristene.length ? ` for ${oppramset([...fristene])}` : ''} (${punkt('33.6.1')}). Godtar du svaret, er partene enige, men uten et antall dager${fristene.length ? ' der' : ''}. ${fristene.length > 1 ? 'Fristene' : 'Fristen'} blir ikke forlenget i løsningen.`,
+      ? `Aksepten omfatter også at byggherren gjør gjeldende at ${mener === 'for_sent' ? innsigelsesordene('34.4', { henvisning: true }) : `varselet etter ${punkt('34.4')} ${FEILET_VED_VARSELET[mener]}`}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
+      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} ${FEILET_VED_VARSELET[mener]}${spor === 'frist' ? ', ikke bare de subsidiære dagene' : ''}.`,
+  /** Innsigelsen etter punkt 32.2 i svaret på forholdet, der ingenting er subsidiært i beløp eller dager. */
+  omfatterForholdet: (mener: MenerOmVarselet) =>
+    `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('32.2')} ${FEILET_VED_VARSELET[mener]}.`,
   /** OV-U69 */
   heleSvaret: (b: Brevref) =>
     `Aksepten gjelder hele svaret i ${brevref(b)} slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.`,
   /** U-4 i BF-46: aksepten sendes etter akseptfristen (HF-U23 punkt 7 og 8). */
   etterAkseptfristen: (frist: string) =>
     `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,
+  omfatterPost: (
+    post: string,
+    hjemmel: string,
+    mener: MenerOmVarselet,
+    kilder: { gjelder?: string; hendelse: string; dato: string }[],
+    svar: string
+  ): string => {
+    const om = kilder
+      .map((v) =>
+        [
+          v.gjelder ? `«${v.gjelder}»` : '',
+          v.hendelse === svar ? '' : `først gjort gjeldende ${dato(v.dato)}`,
+        ]
+          .filter(Boolean)
+          .join(', ')
+      )
+      .filter(Boolean);
+    return `${post}${om.length ? ` (${om.join(' og ')})` : ''}. ${STILLING.omfatter(hjemmel, 'vederlag', mener)}`;
+  },
+  oppgjoer: (post: string, tekst: string) => `${post}. ${tekst}.`,
+  vilkaarForVederlaget: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
+  staarIgjen: (post: string, tekst: string) => `Dette står igjen for ${post}: ${tekst}`,
+  tapt: (post: string) => `Kravet i ${post} er tapt.`,
   beloep: (beloep: number, b: Brevref) =>
     `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
   /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
@@ -120,7 +166,7 @@ export const STILLING = haerdet({
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.
    */
   beloepet: (beloep: number | null, uten: string[], b: Brevref): string[] => {
-    if (!uten.length) return [STILLING.beloep(beloep ?? 0, b)];
+    if (!uten.length) return beloep === null ? [] : [STILLING.beloep(beloep, b)];
     const liste = uten.length > 1 ? `${uten.slice(0, -1).join(', ')} og ${uten.at(-1)}` : uten[0];
     return beloep === null
       ? [
@@ -135,6 +181,9 @@ export const STILLING = haerdet({
   /** VS-U146 punkt 20: aksepten av avslaget på forholdet. */
   avslutterSaken: (medKrav: boolean) =>
     `Saken avsluttes${medKrav ? ', og kravene i saken faller bort' : ''}. ${I_EN_NY_SAK}`,
+  /** VS-U146 punkt 12: aksepten av svaret med innsigelsen etter punkt 32.2, når forholdet ikke er avslått. */
+  innsigelsen: (medKrav: boolean) =>
+    `${medKrav ? 'Kravene i saken faller bort, men saken' : 'Saken'} er fortsatt åpen.`,
   kilde: (b: Brevref) => `Virkningen er regnet ut fra ${brevref(b)} slik det ble sendt.`,
   godtarBrev: (b: Brevref) => `Du godtar hele svaret i ${brevref(b)}`,
 });

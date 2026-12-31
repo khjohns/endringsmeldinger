@@ -55,7 +55,10 @@ async function lastOpp(...navn: string[]) {
   await fireEvent.change(document.querySelector('input[type=file]')!, {
     target: { files: navn.map((n) => new File(['%PDF-1.4'], n, { type: 'application/pdf' })) },
   });
-  for (const n of navn) await screen.findByRole('button', { name: `Fjern ${n}` });
+  // Filene lastes opp etter tur. Vent på filnavnene før det kostbare
+  // oppslaget av knapper, så oppslaget ikke blokkerer neste opplasting.
+  for (const n of navn) await screen.findByText(n);
+  for (const n of navn) screen.getByRole('button', { name: `Fjern ${n}` });
 }
 async function forkast(knapp = 'Forkast utkast') {
   await trykk('Forkast utkast');
@@ -63,25 +66,9 @@ async function forkast(knapp = 'Forkast utkast') {
     within(await screen.findByRole('dialog')).getByRole('button', { name: knapp })
   );
 }
-const VARSELET = 'Varselet er gitt før';
 
 describe.each<[string, Parameters<typeof vis>, string[], string[]?]>([
   ['innlegget', ['BF-01', 'te-har-mottatt-svaret', 'vederlag'], ['Send innlegg']],
-  [
-    'vederlagskravet',
-    ['BF-51', 'sporene-er-tomme', 'vederlag'],
-    ['Send krav om vederlagsjustering', VARSELET],
-  ],
-  [
-    'fristkravet',
-    ['BF-51', 'sporene-er-tomme', 'frist'],
-    ['Send krav om fristforlengelse', VARSELET],
-  ],
-  [
-    'vederlagsvarselet',
-    ['BF-37', 'te-skal-varsle', 'vederlag'],
-    ['Send varsel før regningsarbeidet settes i gang', 'Legg til et varsel du har sendt før'],
-  ],
   ['den første påberopelsen i saken', ['BF-01', 'start', 'forhold'], [], ['Oppdater påberopelse']],
 ])('vedleggene i %s (#3329)', (_, saken, veien, nyttUtkast = veien) => {
   it('«Fjern» sletter vedlegget, og «Forkast utkast» sletter resten', async () => {
@@ -100,95 +87,19 @@ describe.each<[string, Parameters<typeof vis>, string[], string[]?]>([
   });
 });
 
-describe('vedleggene i korrespondansen (#3329)', () => {
-  const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
-  async function aapneKorrespondansen() {
+describe('filene i dokumentet (#3329)', () => {
+  async function aapneDokumentet() {
     const sak = await vis('BF-51', 'sporene-er-tomme', 'vederlag');
     await trykk(LEGG_TIL.tittel);
     return sak;
   }
-  async function tilKravet() {
-    const sak = await aapneKorrespondansen();
-    await radio('E-post');
-    await radio('Totalentreprenøren');
-    await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
-      target: { value: '2026-09-28' },
-    });
-    await lastOpp('kravet.pdf', 'tegningen.pdf');
-    await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
-      target: { value: 'Kravet.' },
-    });
-    await radio(LEGG_TIL.merke.krav);
-    await trykk(LEGG_TIL.gaaVidere);
-    await screen.findAllByRole('button', { name: LEGG_TIL.leggTilKravet });
-    return sak;
-  }
 
   it('«Fjern» sletter vedlegget, og «Avbryt» sletter resten', async () => {
-    const { filene } = await aapneKorrespondansen();
+    const { filene } = await aapneDokumentet();
     await lastOpp('a.pdf', 'b.pdf');
     await trykk('Fjern a.pdf');
     await waitFor(() => expect(filene()).toEqual(['b.pdf']));
     await trykk(LEGG_TIL.avbryt);
-    await waitFor(() => expect(filene()).toEqual([]));
-  });
-
-  it('et vedlegg fjernet i «Endre korrespondansen» står til endringen gjelder', async () => {
-    const { filene, slettVedlegg } = await tilKravet();
-    await trykk(LEGG_TIL.endre);
-    await trykk('Fjern tegningen.pdf');
-    await lastOpp('ny.pdf');
-    await trykk(LEGG_TIL.avbryt);
-    // Bare vedlegget som kom til i endringen, er borte.
-    await waitFor(() => expect(filene()).toEqual(['kravet.pdf', 'tegningen.pdf']));
-    expect(slettVedlegg).toHaveBeenCalledTimes(1);
-    await trykk(LEGG_TIL.endre);
-    await trykk('Fjern tegningen.pdf');
-    await trykk(LEGG_TIL.gaaVidere);
-    await waitFor(() => expect(filene()).toEqual(['kravet.pdf']));
-  });
-
-  it('«Forkast utkast» for kravet som legges til, sletter vedleggene i korrespondansen', async () => {
-    const { filene } = await tilKravet();
-    expect(filene()).toEqual(['kravet.pdf', 'tegningen.pdf']);
-    await forkast(LEGG_TIL.avbrudd.nei);
-    await waitFor(() => expect(filene()).toEqual([]));
-  });
-
-  it('korrespondansen lagt til som dokumentasjon binder vedleggene, og de slettes ikke når et annet utkast forkastes', async () => {
-    const { filene, slettVedlegg } = await tilKravet();
-    await forkast(LEGG_TIL.avbrudd.ja);
-    await screen.findByText(LEGG_TIL.avbrudd.lagtTil);
-    await trykk(LEGG_TIL.tittel);
-    await lastOpp('ny.pdf');
-    await trykk(LEGG_TIL.avbryt);
-    await waitFor(() => expect(filene()).toEqual(['kravet.pdf', 'tegningen.pdf']));
-    expect(slettVedlegg).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('et vedlegg i et varsel som er angret (#3329)', () => {
-  it('slettes når kravet er sendt, for brevet har det ikke', async () => {
-    const { filene, slettVedlegg } = await vis('BF-51', 'sporene-er-tomme', 'frist');
-    await trykk('Send krav om fristforlengelse');
-    await trykk(VARSELET);
-    await lastOpp('varselet.pdf');
-    await trykk('Gi varselet i dette brevet');
-    expect(filene()).toEqual(['varselet.pdf']);
-    expect(slettVedlegg).not.toHaveBeenCalled();
-    await fireEvent.click(screen.getByRole('radio', { name: /Overtakelse/ }));
-    await fireEvent.input(screen.getByRole('textbox', { name: /^Antall dager/ }), {
-      target: { value: '10' },
-    });
-    await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
-      target: { value: 'Tegningene kom for sent.' },
-    });
-    await trykk('Se brevet før sending');
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
-    expect(filene()).toEqual(['varselet.pdf']);
-    await trykk('Send til byggherren');
     await waitFor(() => expect(filene()).toEqual([]));
   });
 });
@@ -222,51 +133,7 @@ describe('en opplasting eller en sending som er i gang (#3329)', () => {
     expect(screen.queryByRole('button', { name: 'Fjern stor.pdf' })).toBeNull();
   });
 
-  it('filen slettes når varselet er forkastet og kravet om fristforlengelse står, og kravet kan få nye vedlegg', async () => {
-    const { ferdig, slipp } = signal();
-    const { filene, slettVedlegg } = await vis('BF-51', 'sporene-er-tomme', 'frist', {
-      lastetOpp: ferdig,
-    });
-    await trykk('Send krav om fristforlengelse');
-    await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
-      target: { value: 'Tegningene kom for sent.' },
-    });
-    await til(/^Fristforlengelse/);
-    await trykk(/^Send varsel/);
-    await trykk('Legg til et varsel du har sendt før');
-    await velg('stor.pdf');
-    await forkast();
-    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(
-      'Tegningene kom for sent.'
-    );
-    slipp();
-    await waitFor(() => expect(slettVedlegg).toHaveBeenCalledTimes(1));
-    expect(filene()).toEqual([]);
-    await trykk(VARSELET);
-    await lastOpp('varselet.pdf');
-    expect(filene()).toEqual(['varselet.pdf']);
-  });
-
-  it('filen kommer ikke i et nytt krav når hele utkastet er forkastet fra varselet', async () => {
-    const { ferdig, slipp } = signal();
-    const { filene, slettVedlegg } = await vis('BF-51', 'sporene-er-tomme', 'frist', {
-      lastetOpp: ferdig,
-    });
-    await trykk('Send krav om fristforlengelse');
-    await trykk(VARSELET);
-    await velg('stor.pdf');
-    await til(/^Fristforlengelse/);
-    await trykk(/^Send varsel/);
-    await forkast();
-    await trykk('Send krav om fristforlengelse');
-    await trykk(VARSELET);
-    slipp();
-    await waitFor(() => expect(slettVedlegg).toHaveBeenCalledTimes(1));
-    expect(filene()).toEqual([]);
-    expect(screen.queryByRole('button', { name: 'Fjern stor.pdf' })).toBeNull();
-  });
-
-  it('vedlegget i påberopelsen står når korrespondanse blir lagt til før forholdet er valgt', async () => {
+  it('vedlegget i påberopelsen står når et dokument blir lagt til før forholdet er valgt', async () => {
     const { ferdig, slipp } = signal();
     const { filene, slettVedlegg } = await vis('BF-01', 'start', 'forhold', { sendt: ferdig });
     await til(/^Vederlagsjustering/);
@@ -280,15 +147,15 @@ describe('en opplasting eller en sending som er i gang (#3329)', () => {
     await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
       target: { value: 'E-posten.' },
     });
-    await fireEvent.click(
-      screen.getByRole('radio', { name: new RegExp(`^${LEGG_TIL.merke.dokumentasjon}`) })
-    );
+    await fireEvent.change(screen.getByRole('combobox', { name: LEGG_TIL.arten }), {
+      target: { value: 'annet' },
+    });
     await trykk('Legg til');
     await til(/Forholdet/);
     await trykk('Fortsett utkastet');
     await lastOpp('a.pdf');
     slipp();
-    await screen.findByText(LEGG_TIL.lagtTil.dokumentasjon);
+    await screen.findByText(LEGG_TIL.lagtTil);
     await new Promise((r) => setTimeout(r));
     expect(slettVedlegg).not.toHaveBeenCalled();
     expect(filene()).toEqual(['eposten.pdf', 'a.pdf']);

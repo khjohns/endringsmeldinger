@@ -1,12 +1,12 @@
 /**
  * Byggherrens svar på fristkravet slik Varden sender det (`fristsvaret`), fra valgene i skjemaet
- * og til kjernen tar imot kommandoen (G-4 i BF-20). Kjernen regner resultatet og lagene; testene
+ * og til kjernen tar imot kommandoen (G-4 i BF-20). Kjernen regner resultatet og vilkårene; testene
  * viser at skjemaet gir én vurdering per frist (KA-U74) og standpunktene for hele kravet.
  */
 
 import { describe, expect, it } from 'vitest';
 import { laastTekst, utledJournal } from '#kjerne/kommandoer/skriving.ts';
-import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
+import { skjemaForUtkastet } from '#kjerne/kommandoer/svarskjema.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
@@ -23,7 +23,6 @@ import {
   velgDagene,
   type Fristsvarvalg,
 } from '../fristsvar';
-import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 
 const medFristkrav = skrevet(medGrunnlag, 'TE', {
   type: 'krav',
@@ -110,14 +109,14 @@ describe('svaret på fristkravet Varden sender (G-4 i BF-20)', () => {
     expect(s.utdypning).toBe('Vi tar forbehold om fremdriftsplanen.');
   });
 
-  it('lagene i utkastet regnes også før dagene er besvart (M-8 i BF-20)', () => {
+  it('vilkårene i utkastet vises også før dagene er besvart (M-8 i BF-20)', () => {
     const valg = { ...tomtFristsvar(), varselITide: false };
-    const lag = lagForUtkastet(
+    const skjema = skjemaForUtkastet(
       fristsvaret(valg, u, KJERNE.regler)!.svar[0],
-      sakenNaa(u),
+      u,
       KJERNE.regler
     );
-    const dager = lag.standpunkter.filter((s) => s.art === 'dager');
+    const dager = skjema.standpunkter.filter((s) => s.art === 'dager');
     expect(dager.map((s) => s.gjelder)).toEqual([f1!.id, f2!.id]);
     expect(dager[0]!.forutsetninger).toContainEqual({ innsigelse: '33.4' });
   });
@@ -178,8 +177,7 @@ describe('dagene i feltene', () => {
   });
 });
 
-// HF-U29 og G-8 i BF-46: et nytt svar åpner med standpunktene i svaret det erstatter, så skjemaet
-// sender det samme svaret når byggherren ikke endrer noe. Begrunnelsene skrives på nytt.
+// HF-U36 og VS-U146 punkt 12. Begrunnelsene skrives på nytt.
 describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', () => {
   const rundtur = (valg: Fristsvarvalg) => {
     const journal = skrevet(medFristkrav, 'BH', fristsvaret(valg, u, KJERNE.regler)!);
@@ -195,11 +193,21 @@ describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', ()
 
   it.each([
     ['delvis og alle dagene, alt i tide', besvart()],
-    ['avslått og varselet for sent', besvart({ varselITide: false })],
     ['ikke hindret', besvart({ hindret: false })],
   ])('gir valgene svaret ble sendt med: %s', (_, valg) => {
     const { svar, valg: fylt } = rundtur(valg);
     expect(fylt).toEqual({ ...valg, erstatter: svar.id });
+  });
+
+  it('viser ikke en innsigelse mot varselet som et nytt valg', () => {
+    const valg = besvart({ varselITide: false, menerOmVarselet: 'mangler' });
+    const { svar, valg: fylt } = rundtur(valg);
+    expect(fylt).toEqual({
+      ...valg,
+      erstatter: svar.id,
+      varselITide: null,
+      menerOmVarselet: undefined,
+    });
   });
 
   it('kravet spesifisert for sent gir dagene byggherren måtte forstå per frist (D-5 i BF-20)', () => {
@@ -207,7 +215,7 @@ describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', ()
     valg.frister[f1!.id]!.maatteForstaa = '15';
     valg.frister[f2!.id]!.maatteForstaa = '5';
     const { svar, valg: fylt } = rundtur(valg);
-    expect(fylt).toEqual({ ...valg, erstatter: svar.id });
+    expect(fylt).toEqual({ ...valg, erstatter: svar.id, spesifisertITide: null });
   });
 
   it('dagene 0 er avslått, ikke delvis', () => {
@@ -232,7 +240,7 @@ describe('seksjonene i brevets rekkefølge (arbeidsvalg 2 i #2507, LV-U89)', () 
     (p: string) =>
       brevet.includes(p) ? brevet.indexOf(p) : null;
 
-  it('følger brevet når spesifiseringen uten lag står foran hindringen', () => {
+  it('følger brevet når spesifiseringen uten vilkår står foran hindringen', () => {
     expect(
       iBrevetsRekkefoelge(punktene, med('33.4', '33.6.2', 'spesifisering', 'hindring'))
     ).toEqual(['33.4', '33.6.2', 'spesifisering', 'hindring']);

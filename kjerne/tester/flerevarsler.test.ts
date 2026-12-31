@@ -3,17 +3,18 @@
  * VS-U87 punkt 23, 27 og 28 og beslutningsdelen, og formen er arbeidsvalg 1 og 2 26.11 i #2408.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { handlingsnoekler } from '../kommandoer/avvisning.ts';
+import { tilbudte } from '../kommandoer/handlinger.ts';
+import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { brevtraaden, varsleneISporet } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
+import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tekst, tilbud, type Data } from './brevsak.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerøret';
-const OGSAA_VARSEL_3412 =
-  'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\u00a034.1.2.';
 const varselteksten = (arbeid: string) =>
   `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt\u00a034.4.`;
 /** Innledningen i svaret på varselet, med arbeidet. */
@@ -24,14 +25,6 @@ const IKKE_VARSLET =
   'Varsel før oppstart punkt\u00a034.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
 
 const sendVarsler = (...varsler: Data[]) => ({ type: 'send_varsel', varsler });
-const registrer = (...varsler: Data[]) => ({
-  type: 'varsel',
-  ...SOM_BREV,
-  varsler,
-  sendt: '2026-09-28',
-  dokumentasjon: [randomUUID()],
-});
-
 /** Påberopelsen (svikt, så punkt 34.1.2 krever varsel) i brev 1. */
 function paaberopt() {
   const s = sak();
@@ -62,7 +55,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       ['34.4', FJERNVARME],
     ]);
     expect(laast(rad).slice(1)).toEqual([
-      `2 Varsler\n\n${varselteksten(GRAVING)} ${OGSAA_VARSEL_3412}`,
+      `2 Varsler\n\n${varselteksten(GRAVING)}`,
       varselteksten(FJERNVARME),
     ]);
     expect(s.u().spor.vederlag.kravpostvarsler.map((v) => v.dokument)).toEqual([
@@ -80,12 +73,12 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
     );
     const [graving] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
     expect(s.avvist('TE', regningsarbeid())).not.toBeNull();
-    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel: graving } }));
+    s.send('TE', regningsarbeid({ varsler: [{ hjemmel: '34.4', varsel: graving }] }));
     const [post] = s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as Data[];
-    expect(post.varsel).toEqual({ art: 'gitt', varsel: graving });
+    expect(post.varsler).toEqual([expect.objectContaining({ id: graving, hjemmel: '34.4' })]);
     // VS-U87 punkt 27: arbeidet skiller varslene i samme brev.
     expect(laast(s.journal.at(-1)!).join(' ')).toContain(
-      `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder arbeidet «${GRAVING}».`
+      `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder «${GRAVING}».`
     );
   });
 
@@ -95,7 +88,12 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       'TE',
       sendVarsler(
         { hjemmel: '34.1.2' },
-        { hjemmel: '34.1.3', klar_over_utgiftene: '2026-09-28' },
+        {
+          hjemmel: '34.1.3',
+          gjelder: GRAVING,
+          utgifter: 'produktivitet',
+          klar_over_utgiftene: '2026-09-28',
+        },
         { hjemmel: '34.3.3', arbeid: GRAVING }
       )
     );
@@ -134,7 +132,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
     const s = paaberopt();
     const rad = s.send('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING }));
     expect(laast(rad).slice(1)).toEqual([
-      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)} ${OGSAA_VARSEL_3412}`,
+      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)}`,
     ]);
   });
 });
@@ -157,24 +155,13 @@ describe('arbeidet varselet gjelder (VS-U87 punkt 27, arbeidsvalg 1 26.11 i #240
     ).toContain('$.varsler[0].arbeid: mangler');
   });
 
-  it('F-5: ved registrering er arbeidet valgfritt, og datoen gjelder alle varslene (D-4)', () => {
-    const s = paaberopt();
-    const rad = s.send(
-      'TE',
-      registrer({ hjemmel: '34.4' }, { hjemmel: '34.3.3', arbeid: GRAVING })
-    );
-    expect((rad.data.utsagn as Data[]).map((u) => u.arbeid ?? null)).toEqual([null, GRAVING]);
-    expect(rad.data.opplysninger).toMatchObject([{ hva: 'sendt', dato: '2026-09-28' }]);
-  });
-
   it.each(['34.1.2', '34.1.3'])(
-    'varselet etter punkt %s har ingen beskrivelse av arbeidet, sendt eller registrert',
+    'varselet etter punkt %s har ingen beskrivelse av arbeidet',
     (hjemmel) => {
       const s = paaberopt();
-      for (const k of [sendVarsler, registrer])
-        expect(s.avvisning('TE', k({ hjemmel, arbeid: GRAVING }))?.melding).toContain(
-          `$.varsler[0].arbeid: varselet etter punkt ${hjemmel} har ingen beskrivelse av arbeidet`
-        );
+      expect(s.avvisning('TE', sendVarsler({ hjemmel, arbeid: GRAVING }))?.melding).toContain(
+        `$.varsler[0].arbeid: varselet etter punkt ${hjemmel} har ingen beskrivelse av arbeidet`
+      );
     }
   );
 
@@ -188,34 +175,112 @@ describe('arbeidet varselet gjelder (VS-U87 punkt 27, arbeidsvalg 1 26.11 i #240
   });
 });
 
-describe('varslene i brevet og sporene (beslutningsdelen i VS-U87, D-1–D-4 i BF-37)', () => {
-  it('et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen, men et registrert brev har begge (D-1, D-4)', () => {
+describe('varslene i brevet og sporene (VS-U127, VS-U146 punkt 8 og M5)', () => {
+  const vederlag = {
+    spor: 'vederlag',
+    hjemmel: '34.1.2',
+    setning:
+      'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt\u00a034.1.2.',
+  } as const;
+  const frist = {
+    spor: 'frist',
+    hjemmel: '33.4',
+    setning: 'Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.',
+  } as const;
+
+  it.each([
+    { a: vederlag, b: frist },
+    { a: frist, b: vederlag },
+  ])(
+    'ett brev med varsler i begge spor, først $a.hjemmel, får ett svar per varsel (#3638)',
+    ({ a, b }) => {
+      const s = paaberopt();
+      const foer = s.journal.length;
+      const rad = s.send('TE', sendVarsler({ hjemmel: a.hjemmel }, { hjemmel: b.hjemmel }));
+      expect(s.journal.slice(foer)).toEqual([rad]);
+      expect(rad).toMatchObject({
+        event_type: 'dokument_registrert',
+        sak_id: s.journal[0].sak_id,
+        aktor_rolle: 'TE',
+        data: { brevnummer: 2 },
+      });
+      const utsagn = rad.data.utsagn as Data[];
+      expect(utsagn).toEqual(
+        [a, b].map(({ hjemmel }) => ({ art: 'varsel', hjemmel, id: expect.any(String) }))
+      );
+      expect(utsagn[0].id).not.toBe(utsagn[1].id);
+      // BL-18: én felles overskrift, med hvert avsnitt knyttet til sitt utsagn.
+      expect(
+        tekst(rad)
+          .slice(1)
+          .map(({ gjelder, laast }) => [gjelder, laast])
+      ).toEqual([
+        [utsagn[0].id, `2 Varsler\n\n${a.setning}`],
+        [utsagn[1].id, b.setning],
+      ]);
+      const u = s.u();
+      expect(u.forstaatt).toBe(true);
+      expect(brevtraaden(u).get(rad.event_id)).toMatchObject([
+        { spor: 'vederlag', art: 'varsel' },
+        { spor: 'frist', art: 'varsel' },
+      ]);
+      for (const [i, { spor, hjemmel }] of [a, b].entries()) {
+        const id = utsagn[i].id as string;
+        expect(varseletFoerBrevet(u, hjemmel)).toBe(id);
+        expect(varsleneISporet(u, spor)).toEqual([
+          { id, hjemmel, dokument: rad.event_id, sendt: '2026-10-03' },
+        ]);
+        expect(tilbudte(s.u(), 'BH')).toContainEqual(
+          expect.objectContaining({ type: 'svare', spor, gjelder: id })
+        );
+        const svaret = s.send('BH', {
+          type: 'brev',
+          svar: [svar(spor, id, { varslet_i_tide: false }, {}, null)],
+        });
+        expect(s.u().spor[spor].svarPaaVarsler).toMatchObject([
+          { gjelder: id, dokument: svaret.event_id },
+        ]);
+      }
+    }
+  );
+
+  it('en kunnskapsdato etter brevdatoen stopper også fristvarselet (VS-U127, VS-U146)', () => {
     const s = paaberopt();
-    expect(
-      s.avvisning('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '33.4' }))?.melding
-    ).toContain('varslene i et brev fra løsningen står i ett spor');
-    const rad = s.send('TE', registrer({ hjemmel: '34.1.2' }, { hjemmel: '33.4' }));
-    const u = s.u();
-    expect([
-      u.spor.vederlag.varsler['34.1.2']?.dokument,
-      u.spor.frist.varsler['33.4']?.dokument,
-    ]).toEqual([rad.event_id, rad.event_id]);
+    const foer = structuredClone(s.journal);
+    const brev = sendVarsler(
+      { hjemmel: '33.4' },
+      {
+        hjemmel: '34.1.3',
+        gjelder: GRAVING,
+        utgifter: 'produktivitet',
+        klar_over_utgiftene: '2026-10-02',
+      }
+    );
+    const rad = s.visRad('TE', brev);
+    expect(rad).not.toBeNull();
+    const vist = forhaandsvistBrev(rad!);
+    brev.varsler[1].klar_over_utgiftene = '2026-10-04';
+    const utfall = vurder({ ...brev, ...vist }, s.kontekst('TE'), s.journal, KJERNE, new Map());
+    expect(utfall).toMatchObject({ godtatt: false, avvisning: { regel: 'DATO_ETTER_BREVET' } });
+    expect(utfall).not.toHaveProperty('hendelser');
+    expect(s.journal).toEqual(foer);
   });
 
-  it('et brev sendt utenfor løsningen med varselet etter punkt 32.2 og varsler i vederlaget og fristforlengelsen legges til én gang med alle varslene (svaret A 26.11 i #1823)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const rad = s.send(
-      'TE',
-      registrer({ hjemmel: '32.2' }, { hjemmel: '34.1.2' }, { hjemmel: '33.4' })
-    );
-    const u = s.u();
-    expect([
-      u.spor.forhold.varsler['32.2']?.dokument,
-      u.spor.vederlag.varsler['34.1.2']?.dokument,
-      u.spor.frist.varsler['33.4']?.dokument,
-    ]).toEqual([rad.event_id, rad.event_id, rad.event_id]);
-    expect(u.forstaatt).toBe(true);
+  it('ett ugyldig varsel avviser hele brevet uten hendelser (VS-U127)', () => {
+    const s = paaberopt();
+    const foer = structuredClone(s.journal);
+    const brev = sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '33.4' });
+    const rad = s.visRad('TE', brev);
+    expect(rad).not.toBeNull();
+    const vist = forhaandsvistBrev(rad!);
+    brev.varsler[1].arbeid = GRAVING;
+    const utfall = vurder({ ...brev, ...vist }, s.kontekst('TE'), s.journal, KJERNE, new Map());
+    expect(utfall).toMatchObject({
+      godtatt: false,
+      avvisning: { regel: 'UGYLDIG_FORM', melding: expect.stringContaining('$.varsler[1].arbeid') },
+    });
+    expect(utfall).not.toHaveProperty('hendelser');
+    expect(s.journal).toEqual(foer);
   });
 
   it('et lagret brev med ett varsel og punktet for varselet er ikke forstått, for kjernen skriver det uten punkt (MM-U2, U-6)', () => {
@@ -243,15 +308,32 @@ describe('varslene i brevet og sporene (beslutningsdelen i VS-U87, D-1–D-4 i B
     ).toBeNull();
   });
 
-  it('et varsel som ikke kan sendes alene, kan heller ikke sendes i brevet: etter vederlagskravet avvises varselet etter punkt 34.1.2 også sammen med et annet (D-2, OV-U89 punkt 3)', () => {
+  it('etter vederlagskravet godtas varselet etter punkt 34.1.2 også sammen med et annet (VS-U164)', () => {
     const s = paaberopt();
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     const sammen = sendVarsler({ hjemmel: '34.4', arbeid: GRAVING }, { hjemmel: '34.1.2' });
-    expect(s.avvist('TE', sammen)).toBe('VEDERLAGSKRAV_SENDT');
+    expect(s.avvist('TE', sammen)).toBeNull();
     expect(
       s.avvist('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING })),
       'kontrollsak'
     ).toBeNull();
+  });
+
+  it('hvert varsel i brevet er en egen handling (D-2, VS-U164)', () => {
+    const s = paaberopt();
+    const brev = {
+      type: 'send_varsel' as const,
+      varsler: [{ hjemmel: '34.1.2' as const }, { hjemmel: '34.4' as const, arbeid: GRAVING }],
+    };
+    expect(handlingsnoekler(brev, s.u())).toEqual([
+      { type: 'sende_varsel', spor: 'vederlag' },
+      { type: 'sende_varsel', spor: 'vederlag', hjemmel: '34.4' },
+    ]);
+    expect(s.avvist('TE', brev)).toBeNull();
+    expect(
+      s.avvisning('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '34.4', arbeid: ' ' }))
+        ?.melding
+    ).toContain('$.varsler[1].arbeid: mangler');
   });
 
   it('et brev uten varsler sendes ikke (D-2)', () => {
@@ -294,11 +376,14 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     expect(tekst.filter((t) => t.includes(IKKE_VARSLET))).toHaveLength(2);
   });
 
-  it('VS-U110: med en innsigelse mot det ene varselet kan brevet sendes, og «i tide» for det andre står ikke i brevet', () => {
+  it('et eget svar uten innsigelse avvises også i et brev med et annet svar (VS-U146 punkt 16)', () => {
     const s = paaberopt();
     const rad = s.send(
       'TE',
-      sendVarsler({ hjemmel: '34.1.3' }, { hjemmel: '34.4', arbeid: GRAVING })
+      sendVarsler(
+        { hjemmel: '34.1.3', gjelder: GRAVING, utgifter: 'produktivitet' },
+        { hjemmel: '34.4', arbeid: GRAVING }
+      )
     );
     const [saerskilt, graving] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
     const brevet = {
@@ -308,16 +393,19 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
         svar('vederlag', graving!, { varslet_i_tide: false }, {}, null),
       ],
     };
-    expect(s.avvist('BH', brevet)).toBeNull();
-    const tekst = laast(s.send('BH', brevet)).join('\n');
-    expect(tekst).toContain(IKKE_VARSLET);
-    expect(tekst).not.toContain('Særskilt varsel');
-    expect(tekst).not.toContain('gjør ikke gjeldende');
+    expect(s.avvist('BH', brevet)).toBe('INGEN_INNSIGELSE');
+    expect(s.avvist('BH', { ...brevet, svar: [brevet.svar[1]] })).toBeNull();
   });
 
   it('VS-U110, kontrollsak: et brev der hvert svar på et varsel bare sier «i tide», avvises', () => {
     const s = paaberopt();
-    const rad = s.send('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '34.1.3' }));
+    const rad = s.send(
+      'TE',
+      sendVarsler(
+        { hjemmel: '34.1.2' },
+        { hjemmel: '34.1.3', gjelder: GRAVING, utgifter: 'produktivitet' }
+      )
+    );
     const [hoved, saerskilt] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
     expect(
       s.avvist('BH', {
@@ -371,23 +459,24 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     expect(etter[0]!.id).toBe(foerGraving!.id);
   });
 
-  it('to svar på samme varsel i ett brev avvises, og et svar bare på varselet i et krav ved siden av et annet svar i sporet også', () => {
-    const { s, graving, fjernvarme } = toVarsler();
-    const paa = (gjelder: string, bare?: true) => ({
-      ...svar('vederlag', gjelder, { varslet_i_tide: false }, {}, null),
-      ...(bare ? { bare_varselet: bare } : {}),
+  it('to svar på samme varsel i ett brev avvises', () => {
+    const { s, graving } = toVarsler();
+    const paa = () => svar('vederlag', graving, { varslet_i_tide: false }, {}, null);
+    expect(s.avvisning('BH', { type: 'brev', svar: [paa(), paa()] })).toEqual({
+      regel: 'UGYLDIG_FORM',
+      melding: '$.svar: to svar i samme spor gjelder det samme',
     });
-    for (const [svarene, melding] of [
-      [[paa(graving), paa(graving)], '$.svar: to svar i samme spor gjelder det samme'],
-      [
-        [paa(graving, true), paa(fjernvarme)],
-        '$.svar: et svar bare på varselet i et krav står ikke ved et annet svar i sporet',
-      ],
-    ] as const)
-      expect(s.avvisning('BH', { type: 'brev', svar: svarene })).toEqual({
-        regel: 'UGYLDIG_FORM',
-        melding,
-      });
+  });
+
+  it('bare_varselet er et ukjent felt også ved to frie varsler i samme spor (FM-43)', () => {
+    const { s, graving, fjernvarme } = toVarsler();
+    const a = svar('vederlag', graving, { varslet_i_tide: false }, {}, null);
+    const b = svar('vederlag', fjernvarme, { varslet_i_tide: false }, {}, null);
+    expect(s.avvisning('BH', { type: 'brev', svar: [a, b] })).toBeNull();
+    expect(s.avvisning('BH', { type: 'brev', svar: [{ ...a, bare_varselet: true }, b] })).toEqual({
+      regel: 'UGYLDIG_FORM',
+      melding: '$.svar[0].bare_varselet: ukjent felt',
+    });
   });
 
   it('et svar på kravet og et svar på et varsel i samme spor i ett brev avvises, og kontrollsaken med to varsler godtas', () => {
@@ -400,7 +489,7 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
       ],
     };
     expect(s.avvist('BH', paaVarslene)).toBeNull();
-    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel: graving } }));
+    s.send('TE', regningsarbeid({ varsler: [{ hjemmel: '34.4', varsel: graving }] }));
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     expect(
       s.avvisning('BH', {

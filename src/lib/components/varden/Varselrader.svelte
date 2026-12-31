@@ -1,45 +1,41 @@
 <!--
-  Varslene i ett brev som rader (`varselrader.ts`), felles for varselskjemaet i vederlaget (BF-37,
-  prototypen `varsler-i-ett-brev.html#varsler`) og korrespondansen lagt til (U-5 i BF-49, #3137).
+  Varslene i ett brev som rader (`varselrader.ts`), i varselskjemaet i vederlaget (BF-37,
+  prototypen `varsler-i-ett-brev.html#varsler`).
   Varslene står som leselinjer, og én rad er åpen om gangen (`system.md`, «Én leselinje til du
-  åpner»): varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3 i BF-37) og
-  datoen etter punkt 34.1.3 (U-1 i BF-48). Kjernen tilbyr bestemmelsene og avviser det den ikke
+  åpner»): varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3 i BF-37), og
+  utgiftene (VS-U146 punkt 8) og datoen etter punkt 34.1.3 (U-1 i BF-48). Kjernen tilbyr bestemmelsene og avviser det den ikke
   godtar.
 -->
-<script lang="ts" generics="H extends Varselhjemmel | null">
-  import type { Snippet } from 'svelte';
+<script lang="ts" generics="H extends Varselhjemmel">
   import { Plus } from 'lucide-svelte';
   import type { Varselhjemmel } from '#kjerne/typer.ts';
   import Datofelt from './Datofelt.svelte';
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Valg from './Valg.svelte';
+  import { aarsaksspoersmaalet } from './fristkrav';
   import { fokuser, type Mangel } from './mangler';
   import {
     harArbeid,
     hjemlerForRaden,
     nyVarselrad,
     underlinjen,
+    UTGIFTENE,
     type Varselrad,
     type Varselradene,
   } from './varselrader';
-  import { dagensDato, hjemmelsmerke, KUNNSKAPSDATO, VARSELNAVN, VEDERLAGSVARSEL } from './tekster';
+  import { FRISTKRAV, hjemmelsmerke, KUNNSKAPSDATO, VARSELNAVN, VEDERLAGSVARSEL } from './tekster';
 
   let {
     id,
     valg = $bindable(),
     aapen = $bindable(null),
     tilbudt,
+    spoerOmAarsak,
     rekkefoelge,
-    registreres,
     sendes,
-    datoenStaarFast = false,
-    sisteKunnskapsdato = false,
-    fastDato,
     klarOverHjelp,
     feil,
-    ikkeValgt,
-    overskrift = 'h4',
   }: {
     /** ID-en for et felt, som `manglerIRadene` bygger med samme prefiks. */
     id: (felt: string) => string;
@@ -48,39 +44,22 @@
     aapen?: string | null;
     /** Bestemmelsene kjernen tilbyr nå. */
     tilbudt: readonly H[];
+    spoerOmAarsak?: boolean;
     /** Rekkefølgen bestemmelsene står i. */
     rekkefoelge: readonly H[];
-    /** Varslene er sendt utenfor løsningen og legges til (U-5 i BF-37, U-5 i BF-49). */
-    registreres: boolean;
-    /** Datoen brevet sendes eller ble sendt, så datoen etter § 34.1.3 ikke kan være senere. */
-    sendes: string | null;
-    /** U-10 og D-7 i BF-48: datoen etter § 34.1.3 står fast i et varsel fra løsningen. */
-    datoenStaarFast?: boolean;
-    /** U-11 i BF-48: parten har oppgitt datoen før, og den står ved feltet. */
-    sisteKunnskapsdato?: boolean;
-    /** Datoen parten sist oppga, og veien til å endre den. */
-    fastDato?: Snippet;
+    /** Datoen brevet sendes, så datoen etter § 34.1.3 ikke kan være senere. */
+    sendes: string;
     klarOverHjelp: string;
     feil: (felt: string) => string | null;
-    /**
-     * Navnet på en ny rad uten bestemmelse. Med det har en ny rad ingen bestemmelse før parten
-     * velger den (#3137); uten det får den den første kjernen tilbyr.
-     */
-    ikkeValgt?: string;
-    /** Nivået på overskriften i raden, under overskriften i skjemaet. */
-    overskrift?: 'h3' | 'h4';
   } = $props();
 
-  const iDag = dagensDato();
-  const navnet = (r: Varselrad<H>) =>
-    r.hjemmel === null ? (ikkeValgt ?? '') : VARSELNAVN[r.hjemmel as Varselhjemmel];
-  const hjemlene = (r: Varselrad<H>) =>
-    hjemlerForRaden(valg, r, tilbudt, rekkefoelge).filter((h): h is NonNullable<H> => h !== null);
+  const navnet = (r: Varselrad<H>) => VARSELNAVN[r.hjemmel];
+  const hjemlene = (r: Varselrad<H>) => hjemlerForRaden(valg, r, tilbudt, rekkefoelge);
   const nummeret = (r: Varselrad<H>) => valg.rader.indexOf(r) + 1;
   const ledige = $derived(hjemlerForRaden(valg, null, tilbudt, rekkefoelge));
 
   async function leggTil() {
-    const r = nyVarselrad(valg, ikkeValgt === undefined ? ledige[0]! : (null as H));
+    const r = nyVarselrad(valg, ledige[0]!);
     valg.rader.push(r);
     await endre(r.noekkel);
   }
@@ -114,13 +93,13 @@
 
 {#snippet raden(r: Varselrad<H>)}
   {@const n = r.noekkel}
-  {@const linje = underlinjen(r, registreres)}
+  {@const linje = underlinjen(r)}
   <div class="linje">
     <span class="nr" aria-hidden="true">{nummeret(r)}</span>
-    <svelte:element this={overskrift} class="navn">
+    <h4 class="navn">
       <span class="visually-hidden">{nummeret(r)}.</span>{navnet(r)}
-      {#if r.hjemmel !== null}<span class="merke">{hjemmelsmerke(r.hjemmel)}</span>{/if}
-    </svelte:element>
+      <span class="merke">{hjemmelsmerke(r.hjemmel)}</span>
+    </h4>
     {#if aapen !== n}
       <span class="handlinger">
         <Knapp
@@ -134,7 +113,13 @@
       </span>
       {#if linje}<p
           class="under"
-          class:mangler={!!(feil(`arbeid-${n}`) || feil(`hjemmel-${n}`) || feil(`klar-over-${n}`))}
+          class:mangler={!!(
+            feil(`arbeid-${n}`) ||
+            feil(`hjemmel-${n}`) ||
+            feil(`klar-over-${n}`) ||
+            feil(`gjelder-${n}`) ||
+            feil(`utgifter-${n}`)
+          )}
         >
           {linje}
         </p>{/if}
@@ -144,20 +129,21 @@
     <div class="aapen">
       <Valg
         navn={id(`hjemmel-${n}`)}
-        spoersmaal={registreres ? VEDERLAGSVARSEL.hvaVarslet : VEDERLAGSVARSEL.hvaVarsler}
+        spoersmaal={VEDERLAGSVARSEL.hvaVarsler}
         stablet
         lett
         valg={hjemlene(r).map((h) => ({
           verdi: h,
-          tekst: `${VARSELNAVN[h as Varselhjemmel]} (${hjemmelsmerke(h as Varselhjemmel)})`,
+          tekst: `${VARSELNAVN[h]} (${hjemmelsmerke(h)})`,
         }))}
         bind:verdi={
           () => r.hjemmel,
           (x) => {
             if (x === null) return;
             r.hjemmel = x;
+            if (x !== '33.4') delete r.sammeAarsak;
             if (!harArbeid(x)) r.arbeid = '';
-            if (x !== '34.1.3') r.klarOver = '';
+            if (x !== '34.1.3') Object.assign(r, { klarOver: '', gjelder: '', utgifter: null });
           }
         }
         feil={feil(`hjemmel-${n}`)}
@@ -166,28 +152,40 @@
         <Linjefelt
           id={id(`arbeid-${n}`)}
           etikett={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].etikett}
-          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'hjelpRegistrert' : 'hjelp']}
+          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].hjelp}
           bredde="tekst"
-          paakrevd={!registreres}
-          valgfri={registreres}
+          paakrevd
           bind:verdi={r.arbeid}
           feil={feil(`arbeid-${n}`)}
         />
       {:else if r.hjemmel === '34.1.3'}
-        {#if datoenStaarFast}
-          {@render fastDato?.()}
-        {:else}
-          <Datofelt
-            id={id(`klar-over-${n}`)}
-            etikett={KUNNSKAPSDATO.etikett}
-            hjelp={klarOverHjelp}
-            maks={sendes ?? iDag}
-            valgfri
-            bind:verdi={r.klarOver}
-            feil={feil(`klar-over-${n}`)}
-          />
-          {#if sisteKunnskapsdato}{@render fastDato?.()}{/if}
-        {/if}
+        <Valg
+          navn={id(`utgifter-${n}`)}
+          spoersmaal={VEDERLAGSVARSEL.utgifter.spoersmaal}
+          stablet
+          lett
+          valg={UTGIFTENE.map((verdi) => ({ verdi, tekst: VEDERLAGSVARSEL.utgifter[verdi] }))}
+          bind:verdi={r.utgifter}
+          feil={feil(`utgifter-${n}`)}
+        />
+        <Linjefelt
+          id={id(`gjelder-${n}`)}
+          etikett={VEDERLAGSVARSEL.utgifter.etikett}
+          hjelp={VEDERLAGSVARSEL.utgifter.hjelp}
+          bredde="tekst"
+          paakrevd
+          bind:verdi={r.gjelder}
+          feil={feil(`gjelder-${n}`)}
+        />
+        <Datofelt
+          id={id(`klar-over-${n}`)}
+          etikett={KUNNSKAPSDATO.etikett}
+          hjelp={klarOverHjelp}
+          maks={sendes}
+          valgfri
+          bind:verdi={r.klarOver}
+          feil={feil(`klar-over-${n}`)}
+        />
       {/if}
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(r)}>{VEDERLAGSVARSEL.ferdig}</Knapp>
@@ -207,6 +205,18 @@
     {#each valg.rader as r (r.noekkel)}
       <li class="rad" id={id(`rad-${r.noekkel}`)} class:aapen-post={aapen === r.noekkel}>
         {@render raden(r)}
+        {#if r.hjemmel === '33.4' && spoerOmAarsak}
+          <div class="aapen">
+            <Valg
+              {...aarsaksspoersmaalet}
+              navn={id('samme-aarsak')}
+              bind:verdi={() => r.sammeAarsak ?? null, (svar) => (r.sammeAarsak = svar)}
+            />
+            {#if r.sammeAarsak === false}
+              <p>{FRISTKRAV.nySak}</p>
+            {/if}
+          </div>
+        {/if}
       </li>
     {/each}
   </ol>

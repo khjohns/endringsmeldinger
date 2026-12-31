@@ -15,41 +15,51 @@
  * (#320), og en vakttest holder det likt med det som eksporteres her.
  */
 
-import { artfelt, DATO, ID, KALENDERDAG, liste, objekt, TEKST, type Skjema } from './skjema.ts';
 import {
+  artfelt,
+  DATO,
+  ID,
+  KALENDERDAG,
+  liste,
+  FOERST_GITT,
+  MOT_VARSLENE,
+  objekt,
+  TEKST,
+  type Skjema,
+} from './skjema.ts';
+import {
+  NYTT_SVAR_PAA_FORHOLDET,
   FORHOLDSINNHOLD,
-  STANDPUNKT_I_FORHOLDET,
+  VARSELENDRINGENE,
   VARSLER_I_PAABEROPELSEN,
-  TILLATTE_STANDPUNKTER_I_FORHOLDET,
 } from '../spor/forhold/format.ts';
 import {
   fristinnhold,
-  RELASJON_I_FRISTKRAVET,
+  FORESPORSLER,
   STANDPUNKT_I_FRISTEN,
   TILLATTE_STANDPUNKTER_I_FRISTEN,
-  UTREGNINGSSKJEMA_I_FRISTEN,
 } from '../spor/frist/format.ts';
 import {
   STANDPUNKT_I_VEDERLAGET,
   TILLATTE_STANDPUNKTER_I_VEDERLAGET,
-  UTREGNINGSSKJEMA_I_VEDERLAGET,
   vederlagsinnhold,
 } from '../spor/vederlag/format.ts';
 import {
+  VARSELSPOR,
+  PUNKTARTER,
   RELASJONSARTER,
   SAKSTYPENE,
   SPOR,
   type Hjemmel,
-  type Opplysningsslag,
   type Spor,
+  type Kravspor,
   type Standpunktsart,
   type Utsagnsart,
   DOKUMENTTYPER,
   KORRESPONDANSETYPER,
   SENDEMAATER,
-  IKKE_FYLT_UT,
-  erKravspor,
 } from '../typer.ts';
+import { MENER_OM_VARSELET } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
 export const FORMAT = 5;
@@ -73,6 +83,7 @@ export const LESERFORMAT = 5;
 export const HENDELSESTYPER = [
   'sak_opprettet',
   'dokument_registrert',
+  'dokument_lagt_til',
   'henvisning_fra_sak',
 ] as const;
 
@@ -84,15 +95,13 @@ export const HJEMMEL: Record<Spor, Hjemmel> = {
 };
 
 /**
- * Standpunktene et svar i sporet kan ha, i rekkefølgen brevet setter dem.
- * Rekkefølgen avgjør hva som er prinsipalt og subsidiært (vedtaket 05.10 om
- * avslag sammen med § 32.2). Arten i sporet uten `?` må finnes.
+ * Standpunktene i kravsporene, i rekkefølgen brevet setter dem.
  */
-export const TILLATTE_STANDPUNKTER: Record<Spor, { art: Standpunktsart; paakrevd: boolean }[]> = {
-  forhold: TILLATTE_STANDPUNKTER_I_FORHOLDET,
-  vederlag: TILLATTE_STANDPUNKTER_I_VEDERLAGET,
-  frist: TILLATTE_STANDPUNKTER_I_FRISTEN,
-};
+export const TILLATTE_STANDPUNKTER: Record<Kravspor, { art: Standpunktsart; paakrevd: boolean }[]> =
+  {
+    vederlag: TILLATTE_STANDPUNKTER_I_VEDERLAGET,
+    frist: TILLATTE_STANDPUNKTER_I_FRISTEN,
+  };
 
 /**
  * Innholdet i en kravversjon per spor, uten `id`, `spor` og `erstatter`.
@@ -114,7 +123,7 @@ export const KRAVINNHOLD: Record<
 const RELASJONER_I_KRAVET: Record<Spor, Record<string, Skjema>> = {
   forhold: VARSLER_I_PAABEROPELSEN,
   vederlag: {},
-  frist: RELASJON_I_FRISTKRAVET,
+  frist: {},
 };
 
 const sporfelt = (spor: Spor) => ({ id: ID, spor: { const: spor } });
@@ -135,98 +144,79 @@ export const KRAV: Record<Spor, Skjema> = Object.fromEntries(
   ])
 ) as Record<Spor, Skjema>;
 
-export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
+export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
   rettidighet: objekt(
     {
       ...artfelt('rettidighet'),
       gjelder: ID,
-      hjemmel: { enum: ['32.2', '33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+      hjemmel: { enum: ['33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+      foresporsler: FORESPORSLER,
       i_tide: { type: 'boolean' },
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
       begrenset_beloep: { type: 'number', minimum: 0 },
+      mener: { enum: [...MENER_OM_VARSELET] },
+      mot_varslene: MOT_VARSLENE,
+      foerst_gitt: FOERST_GITT,
+      utpekt: { const: true },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),
-  ...STANDPUNKT_I_FORHOLDET,
   ...STANDPUNKT_I_VEDERLAGET,
   ...STANDPUNKT_I_FRISTEN,
 };
 
-/** Serverens utregning etter B-13. Forholdet har ingen. */
-export const UTREGNINGSSKJEMA: Record<Spor, Skjema | null> = {
-  forhold: null,
-  vederlag: UTREGNINGSSKJEMA_I_VEDERLAGET,
-  frist: UTREGNINGSSKJEMA_I_FRISTEN,
-};
-
-export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
+export const FRISTSVAR = objekt(
   {
-    regelversjon: { type: 'integer' },
-    // Tom når ingen standpunkter har et lag, som i svaret på varselet etter § 34.4 (KA-U64, VS-U79).
-    virkninger: {
-      type: 'array',
-      items: objekt({ standpunkt: ID, lag: { type: 'integer', minimum: 1 } }, [
-        'standpunkt',
-        'lag',
-      ]),
-    },
-    upaavirket: liste(ID),
+    ...sporfelt('frist'),
+    gjelder: ID,
+    erstatter: ID,
+    paaberopelse: ID,
+    akseptfrist: KALENDERDAG,
+    godkjenner_hele_kravet: { type: 'boolean' },
+    maa_godtas_paa_nytt: { const: true },
+    standpunkter: { type: 'array', minItems: 1 },
+    regelversjon: { type: 'integer', minimum: 1 },
     uten_virkning: liste(ID),
-    linje: TEKST,
-    sammenfall: { type: 'boolean' },
-    varslingsplikt: { type: 'boolean' },
-    // MM-U69: står ikke når svaret ikke ble lest med noen innsigelse, som i et svar lagret før feltet.
-    innsigelser_lest_med: {
-      type: 'array',
-      minItems: 1,
-      // VS-U119: varselet for hele kravet i et svar lagt til.
-      items: objekt(
-        {
-          gjelder: ID,
-          hjemmel: {
-            enum: ['32.2', '33.4', '33.6.1', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'],
-          },
-        },
-        ['gjelder', 'hjemmel']
-      ),
-    },
   },
-  ['regelversjon', 'virkninger', 'linje', 'sammenfall']
+  ['id', 'spor', 'gjelder', 'standpunkter', 'regelversjon', 'paaberopelse']
 );
 
-export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
-  SPOR.map((s) => {
-    const utregning = UTREGNINGSSKJEMA[s];
-    return [
-      s,
-      objekt(
-        {
-          ...sporfelt(s),
-          gjelder: ID,
-          erstatter: ID,
-          // HF-U23 punkt 1 og 2: akseptfristen, bare i et svar på vederlag eller frist.
-          ...(erKravspor(s) ? { paaberopelse: ID, akseptfrist: KALENDERDAG } : {}),
-          // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-          ...(erKravspor(s) ? { bare_varselet: { const: true } } : {}),
-          standpunkter: { type: 'array', minItems: 1 },
-          ...(utregning ? { utregning } : {}),
-          beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
-        },
-        ['id', 'spor', 'gjelder', 'standpunkter', 'beslutningsgrunnlag'].concat(
-          utregning ? ['utregning'] : [],
-          s === 'forhold' ? [] : ['paaberopelse']
-        )
-      ),
-    ];
-  })
-) as Record<Spor, Skjema>;
+/** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */
+const vederlagssvar = {
+  ...sporfelt('vederlag'),
+  gjelder: ID,
+  erstatter: ID,
+  paaberopelse: ID,
+  standpunkter: { type: 'array', minItems: 1 },
+  regelversjon: { type: 'integer', minimum: 1 },
+} as const;
+const paakrevdIVederlagssvaret = [
+  'id',
+  'spor',
+  'gjelder',
+  'paaberopelse',
+  'standpunkter',
+  'regelversjon',
+];
+export const SVAR_PAA_VEDERLAGSVARSEL = objekt(vederlagssvar, paakrevdIVederlagssvaret);
 
-/** Slagene opplysning om et dokument (HF-U1, GR-U13). */
-export const OPPLYSNINGSSLAG = [
-  'sendt',
-  'mottatt',
-  'endringsordre',
-] as const satisfies readonly Opplysningsslag[];
+/** VS-U165: svaret på kravet lagrer også plikten og godkjenningen. */
+export const NYTT_SVAR_I_VEDERLAGET = objekt(
+  {
+    ...vederlagssvar,
+    akseptfrist: KALENDERDAG,
+    svarplikt_3412: { type: 'boolean' },
+    godkjenner_hele_kravet: { type: 'boolean' },
+    maa_godtas_paa_nytt: { const: true },
+  },
+  [...paakrevdIVederlagssvaret, 'svarplikt_3412', 'godkjenner_hele_kravet']
+);
+
+export const SVAR = {
+  forhold: NYTT_SVAR_PAA_FORHOLDET,
+  vederlag: NYTT_SVAR_I_VEDERLAGET,
+  frist: FRISTSVAR,
+};
 
 /** Feltene i en post om vederlaget, i utsagnet og i kommandoen (EO-U43, GFK-U37, GFK-U38, punkt 24). */
 export const VEDERLAG_I_POSTEN = {
@@ -302,41 +292,118 @@ export const KONSEKVENSER = objekt(
   ['sha', 'kvalitet', 'annet']
 );
 
+const FALLER_BORT = { type: 'array', minItems: 1, items: ID };
+
+/** `Forholdsutfall`. */
+const FORHOLDSUTFALL = {
+  anyOf: [
+    objekt({ forholdet: { const: 'tapt' }, faller_bort: FALLER_BORT }, ['forholdet']),
+    objekt({ saken: { const: 'avsluttet' }, faller_bort: FALLER_BORT }, ['saken']),
+  ],
+};
+
+const OPPGJOER_I_UTFALLET = {
+  anyOf: [
+    objekt({ beloep: { type: 'number' } }, ['beloep']),
+    objekt({ dager: { type: 'integer', minimum: 0 } }, []),
+    objekt(
+      {
+        form: { enum: ['enhetspriser', 'regningsarbeid', 'avslaatt', 'tapt', 'ikke_sagt'] },
+        justert: { const: true },
+        begrenset_av: liste({ enum: ['34.1.3', '34.3.3'] }),
+        staar_igjen: TEKST,
+      },
+      ['form']
+    ),
+  ],
+};
+const BREVUTFALL = {
+  anyOf: [
+    ...FORHOLDSUTFALL.anyOf,
+    objekt({ kravet: { const: 'trukket' } }, ['kravet']),
+    objekt(
+      {
+        betinget: { const: true },
+        poster: liste(
+          objekt(
+            {
+              gjelder: ID,
+              krevd: OPPGJOER_I_UTFALLET,
+              godtatt: {
+                anyOf: [
+                  ...OPPGJOER_I_UTFALLET.anyOf,
+                  objekt({ venter_paa: { const: 'tilbud' } }, ['venter_paa']),
+                ],
+              },
+              innsigelser: liste(
+                objekt({ hjemmel: TEKST, gjelder: ID, mot_varslene: liste(ID) }, ['hjemmel'])
+              ),
+            },
+            ['gjelder', 'krevd', 'godtatt']
+          )
+        ),
+      },
+      ['poster']
+    ),
+  ],
+};
+
 export const UTSAGN: Record<Utsagnsart, Skjema> = {
-  // VS-U34: varselet etter § 32.2 sendt utenfor løsningen registreres som de andre.
-  // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4, sendt eller registrert.
+  // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4.
   // VS-U86 punkt 12: datoen TE ble klar over at utgiftene ville påløpe, bare etter § 34.1.3.
   // VS-U87 punkt 27: arbeidet bare etter § 34.3.3 og § 34.4.
   varsel: objekt(
     {
       ...artfelt('varsel'),
-      hjemmel: { enum: ['32.2', '33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+      hjemmel: { enum: ['33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
       klar_over_utgiftene: KALENDERDAG,
       arbeid: { type: 'string', minLength: 1 },
+      gjelder: { type: 'string', minLength: 1 },
+      utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
     },
     ['id', 'art', 'hjemmel'],
     [
       { properties: { hjemmel: { const: '34.1.3' }, arbeid: { enum: [] } } },
-      { properties: { hjemmel: { enum: ['34.3.3', '34.4'] }, klar_over_utgiftene: { enum: [] } } },
-      { properties: { arbeid: { enum: [] }, klar_over_utgiftene: { enum: [] } } },
+      {
+        properties: {
+          hjemmel: { enum: ['34.3.3', '34.4'] },
+          klar_over_utgiftene: { enum: [] },
+          gjelder: { enum: [] },
+          utgifter: { enum: [] },
+        },
+      },
+      {
+        properties: {
+          arbeid: { enum: [] },
+          klar_over_utgiftene: { enum: [] },
+          gjelder: { enum: [] },
+          utgifter: { enum: [] },
+        },
+      },
     ]
   ),
-  trekk: objekt({ ...artfelt('trekk'), gjelder: ID }, ['id', 'art', 'gjelder']),
-  aksept: objekt({ ...artfelt('aksept'), gjelder: ID, regelversjon: { type: 'integer' } }, [
+  trekk: objekt({ ...artfelt('trekk'), gjelder: ID, utfall: BREVUTFALL }, ['id', 'art', 'gjelder']),
+  aksept: objekt(
+    {
+      ...artfelt('aksept'),
+      gjelder: ID,
+      regelversjon: { type: 'integer' },
+      utfall: BREVUTFALL,
+    },
+    ['id', 'art', 'gjelder', 'regelversjon']
+  ),
+  foresporsel: objekt(
+    {
+      ...artfelt('foresporsel'),
+      hjemmel: { const: '33.6.2' },
+      gjelder: { type: 'string', pattern: '\\S' },
+    },
+    ['id', 'art', 'hjemmel', 'gjelder']
+  ),
+  foresporselssvar: objekt({ ...artfelt('foresporselssvar'), svarer_paa: FORESPORSLER }, [
     'id',
     'art',
-    'gjelder',
-    'regelversjon',
-  ]),
-  foresporsel: objekt({ ...artfelt('foresporsel'), hjemmel: { const: '33.6.2' } }, [
-    'id',
-    'art',
-    'hjemmel',
-  ]),
-  foresporselssvar: objekt({ ...artfelt('foresporselssvar'), gjelder: ID }, [
-    'id',
-    'art',
-    'gjelder',
+    'svarer_paa',
   ]),
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): datoen står i samme felt som
   // i kravet, og korrigeringen har nøyaktig én av dem.
@@ -353,13 +420,14 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       { required: ['klar_over_forholdet'], properties: { paalegg_mottatt: { enum: [] } } },
     ]
   ),
+  ...VARSELENDRINGENE,
   // VS-U86 punkt 14 (VS-U82): datoen står i samme felt som i varselet.
   kunnskapsdato: objekt(
     { ...artfelt('kunnskapsdato'), gjelder: ID, klar_over_utgiftene: KALENDERDAG },
     ['id', 'art', 'gjelder', 'klar_over_utgiftene']
   ),
   innlegg: objekt({ ...artfelt('innlegg'), gjelder: ID }, ['id', 'art', 'gjelder']),
-  // GR-U34 punkt 6: en registrert korrespondanse, eller dokumenttypen, datoen og identifikasjonen.
+  // Eldre brev (GR-U47, MM-U60 punkt 1 og 2) viser til et dokument i saken eller oppgir type, dato og identifikasjon.
   henvisning_til_svar: objekt(
     {
       ...artfelt('henvisning_til_svar'),
@@ -385,14 +453,6 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       },
     ]
   ),
-  // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): den nye datoen for varselet
-  // eller kravet `gjelder`.
-  retting: objekt({ ...artfelt('retting'), gjelder: ID, dato: KALENDERDAG }, [
-    'id',
-    'art',
-    'gjelder',
-    'dato',
-  ]),
   // EO-U49 punkt 5 og 20: ingen, én eller flere KOE-saker, og én beskrivelse.
   endringsordre: objekt(
     {
@@ -462,36 +522,8 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
   ),
 };
 
-export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as Standpunktsart[];
+export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as (keyof typeof STANDPUNKT)[];
 export const UTSAGNSARTER = Object.keys(UTSAGN) as Utsagnsart[];
-
-/**
- * Opplysningene om et dokument, etter `hva`. `sendt` og `mottatt` uten `gjelder`
- * gjelder dokumentet, som da er registrert korrespondanse. Med `gjelder` gjelder de
- * et varsel i dokumentet, for eksempel et varsel sendt før kravet det står i
- * (HF-U1, MM-U1). `endringsordre` gjelder registrert korrespondanse med et svar på
- * forholdet: den som registrerer, oppgir om brevet var en endringsordre etter
- * § 31.3 (GR-U13), i brevet selv. En senere avklaring med `gjelder` (MM-U12 (opphevet av MM-U50)) er ikke
- * med i første versjon: skjemaet godtar feltet, men leseren avviser den (OV-U13).
- * Merkingen av et registrert brev og avklaringen av den er opphevet (KA-U45), så en rad med
- * dem er ikke forstått (MM-U2, HF-U1, B-10).
- */
-export const OPPLYSNING: Record<(typeof OPPLYSNINGSSLAG)[number], Skjema> = {
-  sendt: objekt({ id: ID, hva: { const: 'sendt' }, dato: DATO, gjelder: ID }, [
-    'id',
-    'hva',
-    'dato',
-  ]),
-  mottatt: objekt({ id: ID, hva: { const: 'mottatt' }, dato: DATO, gjelder: ID }, [
-    'id',
-    'hva',
-    'dato',
-  ]),
-  endringsordre: objekt(
-    { id: ID, hva: { const: 'endringsordre' }, oppfylt: { type: 'boolean' }, gjelder: ID },
-    ['id', 'hva', 'oppfylt']
-  ),
-};
 
 const AVSNITTSDEL: Skjema = {
   anyOf: [
@@ -801,25 +833,12 @@ export const BLANKETTRAMME: Skjema = alleFelt({
   bunntekst: { type: 'array', items: TEKST },
 });
 
-/**
- * `data` i `dokument_registrert`. Elementene kontrolleres hver for seg etter `spor` eller `art`.
- * `spor` hører til et brev registrert som dokumentasjon (OV-U4, OV-U16), som har beskrivelsen
- * og ikke noe annet enn dem, datoen det ble sendt og brevet som vedlegg (`leser.ts`). Annen
- * registrert korrespondanse kan også ha beskrivelsen (OV-U79).
- * `retter` er registreringen en retting viser til (OV-U17, OV-U18), og `ikke_i_saken` sier at
- * brevet ikke hører til saken (OV-U18); navnene er arbeidsvalget 22.10 i #1045. `avsender` er
- * parten som sendte et brev registrert som dokumentasjon, når det er motparten (OV-U79, OV-U80).
- * `ikke_fylt_ut` er skjemaet for kravet eller svaret parten avbrøt før brevet ble lagt til som
- * dokumentasjon (D-12 i BF-49, svaret 27.11 i #807). `samme_korrespondanse` er registreringen
- * motparten har lagt til, som parten oppgir er samme korrespondanse (OV-U130, OV-U131); navnet er
- * arbeidsvalget 6 A i #2506.
- */
+/** `data` i `dokument_registrert`, som er et brev sendt fra løsningen. Elementene kontrolleres hver for seg etter `spor` eller `art`. */
 export const DOKUMENT: Skjema = objekt(
   {
     krav: { type: 'array', minItems: 1 },
     svar: { type: 'array', minItems: 1 },
     utsagn: { type: 'array', minItems: 1 },
-    opplysninger: { type: 'array', minItems: 1 },
     dokumentasjon: liste(VEDLEGG),
     brevtekst: BREVTEKST,
     brevtittel: TEKST,
@@ -831,18 +850,44 @@ export const DOKUMENT: Skjema = objekt(
     brevnummer: { type: 'integer', minimum: 1 },
     merking: TEKST,
     deres_ref: liste(TEKST),
-    korrespondansetype: { enum: [...KORRESPONDANSETYPER] },
-    sendemaate: { enum: [...SENDEMAATER] },
-    beskrivelse: TEKST,
-    spor: liste({ enum: [...SPOR] }),
-    retter: ID,
-    ikke_i_saken: { const: true },
-    samme_korrespondanse: ID,
-    avsender: { enum: ['TE', 'BH'] },
-    ikke_fylt_ut: { enum: [...IKKE_FYLT_UT] },
   },
   []
 );
+
+/** Feltene i et punkt i et dokument (`Dokumentpunkt`). Kommandoen har de samme uten `varsel_id`. */
+export const PUNKTFELT = {
+  id: ID,
+  avsender: { enum: ['TE', 'BH'] },
+  art: { enum: [...PUNKTARTER] },
+  spor: { enum: [...SPOR] },
+  hjemmel: { enum: Object.keys(VARSELSPOR) },
+  gjelder: TEKST,
+  utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
+  svarer_paa: objekt({ hendelse: ID, element: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
+  varsel_id: ID,
+};
+const DOKUMENTPUNKT: Skjema = objekt(PUNKTFELT, ['id', 'avsender', 'art']);
+
+/** `data` i `dokument_lagt_til`: dokumentet med det partene har sagt i det, og filen (OV-U150, OV-U153). */
+export const LAGT_TIL: Skjema = objekt(
+  {
+    innhold: liste(DOKUMENTPUNKT),
+    dokumentasjon: liste(VEDLEGG),
+    sendt: KALENDERDAG,
+    beskrivelse: TEKST,
+    korrespondansetype: { enum: [...KORRESPONDANSETYPER] },
+    sendemaate: { enum: [...SENDEMAATER] },
+    samme_korrespondanse: ID,
+    retter: ID,
+  },
+  ['innhold', 'dokumentasjon', 'sendt', 'beskrivelse', 'korrespondansetype']
+);
+
+/** `data` i `dokument_lagt_til` når dokumentet ikke hører til saken (OV-U18). */
+export const IKKE_I_SAKEN: Skjema = objekt({ retter: ID, ikke_i_saken: { const: true } }, [
+  'retter',
+  'ikke_i_saken',
+]);
 
 /** `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). */
 export const SAK_OPPRETTET: Skjema = objekt(

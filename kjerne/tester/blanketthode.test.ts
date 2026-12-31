@@ -4,7 +4,6 @@
  * `docs/design/prototyper/brevblankett.html`, med MM-U58 og LV-U88 for kontrollen.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { visteDeler } from '../format/blanketten.ts';
 import { blankettrammeI, brevtekstI, lesJournal } from '../format/leser.ts';
@@ -14,7 +13,6 @@ import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import type { Brevhode, Journalrad, Krav, Svar } from '../typer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
   FRISTKRAV,
@@ -31,6 +29,7 @@ import {
   tilbud,
   utenFelt,
   laast,
+  somSvar,
 } from './brevsak.ts';
 
 const HODE: Brevhode = {
@@ -60,23 +59,8 @@ type Sak = ReturnType<typeof sak>;
 const medHodet = (): Sak => sak(undefined, undefined, undefined, HODE);
 const VEDERLAGSKRAV = { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) };
 /** Fristkravet når varselet står i et brev foran det. */
-const FRISTKRAV_ETTER_VARSELET = utenFelt(FRISTKRAV, 'varsel');
+const FRISTKRAV_ETTER_VARSELET = FRISTKRAV;
 const FRISTVARSEL = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
-
-const REGNINGSARBEIDET = {
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: {
-    kravposter: [
-      {
-        betegnelse: 'P1',
-        beskrivelse: 'Riving',
-        oppgjoersform: 'regningsarbeid',
-        varsel: { art: 'kravet' },
-      },
-    ],
-  },
-};
 
 const rammen = (r: Journalrad) => blankettrammeI(r)!;
 const tittelen = (r: Journalrad) => r.data.brevtittel;
@@ -172,7 +156,12 @@ describe('hodet og avslutningen (BL-14–BL-16)', () => {
   it('svaret på et varsel i vederlaget har ikke «Beløp eks. mva.» (BL-23)', () => {
     const s = medHodet();
     s.send('TE', PAABEROPELSE);
-    const varselet = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] });
+    const varselet = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [
+        { hjemmel: '34.1.3', gjelder: 'Forstyrrelser på annet arbeid', utgifter: 'produktivitet' },
+      ],
+    });
     const r = s.send('BH', {
       type: 'brev',
       svar: [
@@ -258,11 +247,16 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       type: 'brev',
       svar: [svar('frist', varselet, { varslet_i_tide: false }, {}, null)],
     });
-    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    const f = s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
     expect(viserTil(f)).toEqual([
       'Gjelder: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
     ]);
-    const krav = s.send('TE', FRISTKRAV_ETTER_VARSELET);
+    const krav = s.send('TE', somSvar(s, FRISTKRAV_ETTER_VARSELET));
     expect(viserTil(krav)).toEqual([
       expect.stringMatching(/^Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-04 av /),
     ]);
@@ -272,52 +266,31 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
     const s = medHodet();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTVARSEL);
-    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    const gjelder = (f.data.utsagn as Data[])[0]!.id;
+    const f = s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    const element = (f.data.utsagn as Data[])[0]!.id;
     const r = s.send('TE', {
       type: 'foresporselssvar',
-      gjelder,
+      svarer_paa: [{ hendelse: f.event_id, element, dato: '2026-10-04' }],
       utdypning: 'Gymsalen er fortsatt i bruk.',
     });
     expect(viserTil(r)).toEqual([
       'Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-03 av 4. oktober 2026',
     ]);
-    expect(kildene(r)).toEqual([[{ dokument: f.event_id, element: gjelder }]]);
+    expect(kildene(r)).toEqual([[{ dokument: f.event_id, element }]]);
   });
 
-  it('et brev uten dokumentkode omtales med parten, typen og datoen (BL-20)', () => {
-    const s = medHodet();
-    s.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          hovedkategori: 'endring',
-          underkategori: 'irregulaer_endring',
-        },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const r = s.send('BH', svarPaa(s, 'forhold'));
-    expect(viserTil(r)).toEqual([
-      'Svarer på: Påberopelse i totalentreprenørens brev av 30. september 2026',
-    ]);
-    expect(r.data.deres_ref).toBeUndefined();
-  });
-
-  it('svaret bare på varselet i kravet svarer på varselet, ikke på kravet (VS-U96 punkt 39)', () => {
+  it('svaret på det selvstendige fristvarselet viser til varselet (VS-U146 punkt 16)', () => {
     const s = medHodet();
     s.send('TE', PAABEROPELSE);
-    s.send('TE', FRISTKRAV_ETTER_VARSELET);
+    const varsel = (s.send('TE', FRISTVARSEL).data.utsagn as Data[])[0]!.id as string;
     const r = s.send('BH', {
       type: 'brev',
-      svar: [
-        {
-          ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
-          bare_varselet: true,
-        },
-      ],
+      svar: [svar('frist', varsel, { varslet_i_tide: false }, {}, null)],
     });
     expect(viserTil(r)).toEqual([
       'Svarer på: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
@@ -329,7 +302,12 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
     const post = {
       '34.4': { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
-      '34.3.3': { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+      '34.3.3': {
+        beskrivelse: 'Spunt',
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+        enhetspris: '100 kr per enhet',
+      },
     } as const;
     type Bestemmelsen = keyof typeof post;
     const kravet = (hjemmel: Bestemmelsen, h: Data = {}) => ({
@@ -349,7 +327,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
               {
                 gjelder: posten(s),
                 aksepterer: true,
-                ...(iTide && hjemmel === '34.4' ? {} : { varslet_i_tide: iTide }),
+                varslet_i_tide: iTide,
                 ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
               },
             ],
@@ -382,7 +360,19 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
         const s = medHodet();
         s.send('TE', PAABEROPELSE);
         s.send('TE', kravet(hjemmel));
-        s.send('TE', kravet(hjemmel, { id: posten(s), beskrivelse: 'Nytt omfang' }));
+        s.send(
+          'TE',
+          kravet(hjemmel, {
+            id: posten(s),
+            beskrivelse: 'Nytt omfang',
+            varsler: [
+              {
+                hjemmel,
+                varsel: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id,
+              },
+            ],
+          })
+        );
         const r = s.send('BH', svaret(s, hjemmel, false));
         expect(viserTil(r)).toEqual([linjen, kravetIBrev3]);
         expect(r.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
@@ -396,7 +386,19 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
         const s = medHodet();
         s.send('TE', PAABEROPELSE);
         s.send('TE', kravet(hjemmel));
-        s.send('TE', kravet(hjemmel, { id: posten(s), beskrivelse: 'Nytt omfang' }));
+        s.send(
+          'TE',
+          kravet(hjemmel, {
+            id: posten(s),
+            beskrivelse: 'Nytt omfang',
+            varsler: [
+              {
+                hjemmel,
+                varsel: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id,
+              },
+            ],
+          })
+        );
         const r = s.send('BH', svaret(s, hjemmel, true));
         expect(viserTil(r)).toEqual([kravetIBrev3]);
         expect(r.data.deres_ref).toEqual(['K201-KOE-017-03']);
@@ -414,32 +416,24 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
           'Svarer på: Krav om vederlagsjustering i K201-KOE-017-02 av 3. oktober 2026',
         ]);
         expect(r.data.deres_ref).toEqual(['K201-KOE-017-02']);
-        expect(teksten(r)).not.toMatch(/Innsigelsen gjelder|varselet i /);
+        expect(teksten(r)).not.toMatch(/Innsigelsen gjelder|varselet i brev/);
       }
     );
   });
 
-  it('svaret bare på varselet for kravposten viser til brevet varselet ble gitt i (VS-U113)', () => {
+  it('svaret på et selvstendig varsel om regningsarbeid viser til brevet varselet ble gitt i (VS-U146 punkt 16)', () => {
     const s = medHodet();
     s.send('TE', PAABEROPELSE);
-    s.send('TE', REGNINGSARBEIDET);
-    s.send('TE', REGNINGSARBEIDET);
-    const posten = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
-    const r = s.send('BH', {
-      type: 'brev',
-      svar: [
-        {
-          ...svar(
-            'vederlag',
-            s.krav('vederlag'),
-            { kravposter: [{ gjelder: posten, varslet_i_tide: false }] },
-            {},
-            null
-          ),
-          bare_varselet: true,
-        },
-      ],
+    const rad = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
     });
+    const varsel = (rad.data.utsagn as Data[])[0]!.id as string;
+    const kommando = {
+      type: 'brev',
+      svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
+    };
+    const r = s.send('BH', kommando);
     expect(viserTil(r)).toEqual([
       'Svarer på: Varsel om regningsarbeid i K201-KOE-017-02 av 3. oktober 2026',
     ]);
@@ -473,7 +467,10 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
     s.send('TE', PAABEROPELSE);
     const varslene = s.send('TE', {
       type: 'send_varsel',
-      varsler: [{ hjemmel: '34.1.3' }, { hjemmel: '34.4', arbeid: 'Riving' }],
+      varsler: [
+        { hjemmel: '34.1.3', gjelder: 'Forstyrrelser på annet arbeid', utgifter: 'produktivitet' },
+        { hjemmel: '34.4', arbeid: 'Riving' },
+      ],
     }).data.utsagn as Data[];
     const r = s.send('BH', {
       type: 'brev',
@@ -561,7 +558,7 @@ describe('tittelen på blanketten (`brevblankett.html`)', () => {
     const { brevtittel } = lagBrevetsTitler(
       { krav, svar: [] as Svar[], utsagn: [] },
       KOE_17,
-      { rettes: () => 'krav', trukket: () => 'frist' },
+      { trukket: () => 'frist' },
       null,
       () => krav[0]!
     );

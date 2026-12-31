@@ -55,36 +55,32 @@ const traaden = async () => within(await screen.findByRole('list', { name: /^Bre
  * Teksten i raden for brevet med nummeret `n` i tråden, med mellomrommene samlet. Brevet åpnes
  * først, fordi bare det åpne brevet viser datoopplysningen (system.md, «Brevtråden, versjon 2»).
  */
-/**
- * Handlingen `navn` i verktøylinja over brevet med nummeret `n`, som åpnes først. Raden har ikke
- * handlingen (oppdragsgiver 18.12 i #3087).
- */
-async function datolenken(n: number, navn: string) {
-  const brevet = await innlegget(n);
-  expect(brevet.li.queryByRole('button', { name: navn })).toBeNull();
-  return screen.getByRole('button', { name: navn });
-}
-
 const innlegget = async (n: number) => {
   const raden = async () =>
     [...(await traaden()).getAllByRole('listitem')].find(
       (x) => x.querySelector(':scope > .rad .nr')?.textContent === `brev ${n}`
     )!;
-  const les = (await raden()).querySelector<HTMLElement>('[data-les]');
-  if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
-  const li = await raden();
-  return { li: within(li), tekst: li.textContent!.replace(/\s+/g, ' ') };
+  let rad = await raden();
+  const les = rad.querySelector<HTMLElement>('[data-les]');
+  if (les && !les.closest('[aria-current="true"]')) {
+    await fireEvent.click(les);
+    rad = await raden();
+  }
+  const li = within(rad);
+  return {
+    li,
+    tekst: tekst(rad),
+    // Handlingen står i verktøylinja over brevet, ikke i raden (#3087).
+    datolenken(navn: string) {
+      expect(li.queryByRole('button', { name: navn })).toBeNull();
+      return screen.getByRole('button', { name: navn });
+    },
+  };
 };
 const tilVederlaget = async () =>
   fireEvent.click(await screen.findByRole('button', { name: /^Vederlagsjustering/ }));
 /** Teksten med vanlige mellomrom, så forventningen ikke avhenger av de harde i brevteksten. */
 const tekst = (e: Element) => (e.textContent ?? '').replace(/\s+/g, ' ');
-const lesBrevet = (navn: RegExp) =>
-  [
-    ...within(screen.getByRole('article', { name: navn }))
-      .getByTestId('laast-tekst')
-      .querySelectorAll('p'),
-  ].map(tekst);
 const skriv = (etikett: string | RegExp, verdi: string) =>
   fireEvent.input(screen.getByLabelText(etikett), { target: { value: verdi } });
 
@@ -130,24 +126,25 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(skjema.getByText('Den nye datoen står i saken etter at brevet er sendt.')).toBeTruthy();
 
     await skriv(FELTET, '2026-09-28');
-    await fireEvent.input(screen.getByRole('textbox', { name: 'Forklaring, Valgfri' }), {
+    await fireEvent.input(skjema.getByRole('textbox', { name: 'Forklaring, Valgfri' }), {
       target: { value: FORKLARING },
     });
-    await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
-    await screen.findByRole('article', { name: TITTEL });
+    await fireEvent.click(skjema.getByRole('button', { name: 'Se brevet før sending' }));
+    const utkast = await screen.findByRole('article', { name: TITTEL });
     // U-5, G-6: brevet ordrett før sending, med varselet det gjelder, og forklaringen under
     // den faste teksten (D-5, MM-U53).
-    const vist = lesBrevet(TITTEL);
+    const vist = [...within(utkast).getByTestId('laast-tekst').querySelectorAll('p')].map(tekst);
     expect(vist[0]).toBe(
-      'Totalentreprenøren oppgir nå å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Opplysningen gjelder varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026.'
+      'Totalentreprenøren oppgir nå å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Opplysningen gjelder varselet om særskilt vederlagsjustering etter NS 8407 punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026.'
     );
     expect(vist).toContain(FORKLARING);
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
-    expect(within(kontrollen).getByText('Viser til')).toBeTruthy();
+    const sending = within(kontrollen);
+    expect(sending.getByText('Viser til')).toBeTruthy();
     expect(kontrollen.textContent).toMatch(/Svaret i brev 4 endres ikke\./);
 
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Send brevet til byggherren' }));
+    await fireEvent.click(sending.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(sending.getByRole('button', { name: 'Send brevet til byggherren' }));
     const foer = versjonVed(punkt.id);
     await vi.waitFor(() => expect(nyeRader(demosak(), foer)).toHaveLength(1));
     const [rad] = nyeRader(demosak(), foer);
@@ -167,7 +164,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(brevet.tekst).toContain(
       'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren.'
     );
-    expect(await datolenken(5, 'Endre når utgiftene ble kjent')).toBeTruthy();
+    expect(brevet.datolenken('Endre når utgiftene ble kjent')).toBeTruthy();
     // #3108: varselet har ingen linje om datoen når den ikke er endret.
     const varselNaa = await innlegget(3);
     expect(screen.queryByRole('button', { name: /utgiftene ble kjent/ })).toBeNull();
@@ -202,7 +199,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
   it('en uendret dato, en dato etter dagens dato og et tomt felt stoppes i skjemaet med det som hindrer, og brevet vises ikke (U-6, D-6)', async () => {
     aapne('datoen-er-oppgitt');
     await tilVederlaget();
-    await fireEvent.click(await datolenken(5, 'Endre når utgiftene ble kjent'));
+    await fireEvent.click((await innlegget(5)).datolenken('Endre når utgiftene ble kjent'));
     const se = () => fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const felt = () => screen.getByLabelText(FELTET);
     await se();
@@ -244,10 +241,12 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(varselet.li.queryByRole('button', { name: /har ikke oppgitt/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /utgiftene ble kjent/ })).toBeNull();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    const kortet = within(screen.getByText('Varselet etter punkt 34.1.3').closest('section')!);
+    // Datoen står ved spørsmålet i kravposten (OV-U152, VS-U146 punkt 17).
+    const lenken = screen.queryByRole('button', { name: /^Svar på P2/ });
+    if (lenken) await fireEvent.click(lenken);
     expect(
-      kortet.getByText('Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.')
-    ).toBeTruthy();
+      screen.getByRole('group', { name: /om særskilt vederlagsjustering/ })
+    ).toHaveAccessibleDescription(/Klar over utgiftene Ikke oppgitt/);
   });
 });
 
@@ -263,6 +262,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(
       screen.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' })
     );
+    await skriv('Beskrivelse av posten', 'Nedsatt produktivitet');
     await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
     await fireEvent.input(screen.getByRole('textbox', { name: 'Beløpet du krever' }), {
       target: { value: '40000' },
@@ -272,7 +272,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
   it('feltet står ved varselet når kravet gir det, er valgfritt, og datoen står i tidslinja og i brevet etter varselet (U-1, U-2, U-3, VS-U86 punkt 12)', async () => {
     await kravMedPosten();
     const felt = screen.getByLabelText(FELTET);
-    expect(felt.closest('li')!.id).toMatch(/varsel-34\.1\.3$/);
+    expect(felt.closest('li')!.id).toMatch(/varselrad-.*-34\.1\.3$/);
     expect(screen.getByText(FELTET).closest('label')!.textContent).toMatch(/Valgfri/);
     await skriv(FELTET, '2026-09-28');
     expect(
@@ -283,7 +283,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
     expect(tekst(brevet)).toContain(
-      'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid (punkt 34.1.3 annet og tredje ledd). Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
+      'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P1 (punkt 34.1.3 annet og tredje ledd). Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
     );
   });
 
@@ -327,58 +327,6 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
   });
 });
 
-describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () => {
-  it('TE legger til e-posten med datoen, og datoen står ved varselet som den siste opplysningen (VS-U86 punkt 12, U-1, U-4, U-6, U-7)', async () => {
-    const BF = finn('BF-48C');
-    const punkt = kontrollpunkt(BF, 'te-skal-legge-til-varselet');
-    const { k, bane } = await kjoerBrukerforloep(BF, { til: punkt.id, paastand });
-    const demosak = aapne(punkt.id, finnForloep('BF-48C')!);
-    bane.journal = async () => demosak().journal();
-    await tilVederlaget();
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'E-post' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
-    await skriv('Datoen det ble sendt', '2026-09-30');
-    // Kontrollsummen i demoruta regnes i nettleseren; jsdom har ikke en som tar fila.
-    vi.spyOn(crypto.subtle, 'digest').mockResolvedValue(new ArrayBuffer(32));
-    const fil = new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' });
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [fil] },
-    });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
-    // #3137: varslene i korrespondansen står som rader.
-    await fireEvent.click(screen.getByRole('button', { name: 'Legg til et varsel' }));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
-    );
-    await skriv('Kort beskrivelse av korrespondansen', 'E-post med særskilt varsel');
-    // U-6, VS-U83: en dato etter datoen e-posten ble sendt, stoppes ved feltet.
-    await skriv(FELTET, '2026-10-01');
-    await fireEvent.click(screen.getByRole('button', { name: 'Legg til' }));
-    expect(screen.getByLabelText(FELTET)).toHaveAccessibleDescription(
-      /Datoen 1\. oktober 2026 er etter datoen korrespondansen ble sendt, 30\. september 2026\./
-    );
-    const foer = versjonVed(punkt.id, 'BF-48C');
-    expect(nyeRader(demosak(), foer)).toHaveLength(0);
-
-    await skriv(FELTET, '2026-09-28');
-    await fireEvent.click(screen.getByRole('button', { name: 'Legg til' }));
-    await vi.waitFor(() => expect(nyeRader(demosak(), foer)).toHaveLength(1));
-    const [rad] = nyeRader(demosak(), foer);
-    expect(rad.aktor_rolle).toBe('TE');
-    k.registrer(BF.steg![2], [rad]);
-    await kontrollerEtter(somForloep(BF), 3, k, paastand);
-
-    // U-4, U-7: handlingen for det egne brevet står i verktøylinja over varselet. Datoen står
-    // ikke i raden, fordi den ikke er endret (#3108). Over raden står forslaget til kravet (U-10 i BF-37).
-    const raden = (await traaden()).getAllByRole('listitem').find((li) => !li.matches('.tom'))!;
-    expect(tekst(raden)).not.toContain('Klar over utgiftene');
-    const les = raden.querySelector<HTMLElement>('[data-les]');
-    if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
-    expect(screen.getByRole('button', { name: 'Endre når utgiftene ble kjent' })).toBeTruthy();
-  });
-});
-
 describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
   it('TE oppgir datoen etter at avslaget er godtatt, og skjemaet, brevkontrollen og kvitteringen sier at saken står lukket (VS-U84, GR-U27)', async () => {
     const BF = finn('BF-48E');
@@ -387,7 +335,7 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     const demosak = aapne(punkt.id, finnForloep('BF-48E')!);
     bane.journal = async () => demosak().journal();
     await tilVederlaget();
-    await fireEvent.click(await datolenken(2, 'Oppgi når utgiftene ble kjent'));
+    await fireEvent.click((await innlegget(2)).datolenken('Oppgi når utgiftene ble kjent'));
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByText('Saken står lukket. Brevet endrer ikke utfallet.')).toBeTruthy();
     await skriv(FELTET, '2026-09-28');
@@ -438,7 +386,7 @@ describe('det egne brevet etter at påberopelsen er trukket (BF-48E med trekket,
     } as typeof BF);
     const demosak = aapne('paaberopelsen-er-trukket', sj);
     await tilVederlaget();
-    await fireEvent.click(await datolenken(2, 'Oppgi når utgiftene ble kjent'));
+    await fireEvent.click((await innlegget(2)).datolenken('Oppgi når utgiftene ble kjent'));
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByText('Saken står lukket. Brevet endrer ikke utfallet.')).toBeTruthy();
     await skriv(FELTET, '2026-09-28');

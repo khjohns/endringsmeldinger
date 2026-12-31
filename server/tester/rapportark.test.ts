@@ -5,6 +5,25 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { justert, vederlagskrav } from '../../kjerne/tester/brevsak.ts';
+import {
+  betongMedToInnsigelser,
+  godta,
+  svarMedForhold,
+  tilbudsforloep,
+  TILBUDSTILFELLER,
+  uavklartOppgjoer,
+  svikt,
+  FAST,
+  FULLT,
+  SAERSKILT,
+  REGNING,
+  paaberopt,
+  DELVIS,
+  svarVederlag,
+  forhold,
+  type Sak,
+} from '../../kjerne/tester/omleggingsforloep.ts';
 import { minnebane } from '../../kjerne/tester/bane.ts';
 import { sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
 import { kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
@@ -207,32 +226,72 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
+  it('en enighet sier hvilke kravposter som venter på tilbud, og hvor mange som er uten beløp (OV-U115 punkt 5a og 25)', async () => {
+    const r = await rapportFor([
+      ...kravet('KOE-17', [
+        { belop: 100_000 },
+        { oppgjoersform: 'regningsarbeid' },
+        { oppgjoersform: 'enhetspriser' },
+        { oppgjoersform: 'regningsarbeid' },
+      ]),
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [
+          { navn: 's0', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true },
+          {
+            navn: 's1',
+            spor: 'vederlag',
+            kravposter: [
+              { post: 'P1', vurdering: 'godkjent' },
+              { post: 'P2', metode_akseptert: false, krever_tilbud: true, varslet_i_tide: true },
+              { post: 'P3', metode_akseptert: false, krever_tilbud: true },
+              { post: 'P4', metode_akseptert: true, varslet_i_tide: true },
+            ],
+          },
+        ],
+      },
+      { handling: 'aksept', sak: 'KOE-17', spor: 'vederlag', svar: 's1' },
+    ]);
+    const lest = lesArkene(rapportfila(r, 'P'));
+    expect(medOverskrift(lest.Krav!)[0]).toMatchObject({
+      'Krevd (kr eks. mva.)': 100_000,
+      'Ukjent i kravet': '3 poster uten beløp: regningsarbeid og enhetspriser',
+      'Ukjent i svaret': '1 post uten beløp; P2 og P3 venter på tilbud',
+      'Registrert enighet (kr eks. mva.)': 100_000,
+      'Ukjent i enigheten': '1 post uten beløp; P2 og P3 venter på tilbud',
+    });
+    const summen = (navn: string) => lest.Summer!.find((x) => x[0] === navn)?.[2];
+    expect(summen('Vederlag krevd utenfor EO')).toBe(100_000);
+    expect(summen('Kravposter uten beløp')).toBe(3);
+  });
+
+  it('en post som svarer på særskilte kravposter, har beskrivelsen av hver av dem (OV-U152)', () => {
+    const [eo, ...andre] = rapport.endringsordrene;
+    const kravpost = (betegnelse: string, beskrivelse: string) => ({
+      sak_id: rapport.koene[0]!.sak_id,
+      spor: 'vederlag' as const,
+      saerskilt: 'produktivitet' as const,
+      betegnelse,
+      beskrivelse,
+    });
+    const post = {
+      ...eo!.poster[0]!,
+      omtale: null,
+      svarer_paa: [kravpost('P1', 'Ventetid'), kravpost('P2', 'Omrokkering')],
+    };
+    const { Poster } = lesArkene(
+      rapportfila({ ...rapport, endringsordrene: [{ ...eo!, poster: [post] }, ...andre] }, 'P')
+    );
+    expect(medOverskrift(Poster!)[0]!.Beskrivelse).toMatch(
+      /^KOE-\d+ P1: Ventetid; KOE-\d+ P2: Omrokkering$/
+    );
+  });
+
   it('dagene har én rad per frist og ingen sumrad (punkt 6, MM-U45 punkt 7)', () => {
     expect(kravetI('KOE-40', 'Fristforlengelse')).toMatchObject({ 'Krevd (dager)': 10 });
     expect(ark.Summer!.flatMap((r) => r[1] ?? [])).not.toContain('dager');
     expect(kravene().every((r) => r.Sak)).toBe(true);
-  });
-
-  it('dagene byggherren ikke har oppgitt, står som ukjente og ikke som 0 eller avslått (VS-U88 punkt 11)', async () => {
-    const r = await rapportFor([
-      kravet('KOE-17', [])[0]!,
-      {
-        handling: 'brev',
-        sak: 'KOE-17',
-        svar: [{ navn: 's', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true }],
-      },
-      ...bevissaken('F-3222-2').map((h) => ({ ...h, sak: 'KOE-17' })),
-    ]);
-    const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find((x) => x.Frist)!;
-    expect(rad).toMatchObject({
-      'Byggherrens svar': 'Ukjent',
-      'Godkjent (dager)': null,
-      'Ukjent i svaret': 'Antall dager er ikke oppgitt',
-      'Subsidiært svar': 'Godkjent',
-      'Subsidiært godkjent (dager)': 6,
-      'Registrert enighet (dager)': null,
-      'Ukjent i enigheten': 'Ukjent',
-    });
   });
 
   /**
@@ -451,9 +510,23 @@ describe('Excel-fila for rapporten (#3099)', () => {
       false,
       'Gjør gjeldende at varselet kom for sent. Subsidiært: enig i påberopelsen',
     ],
-  ])(
+    [
+      'irregulaer_endring',
+      'godkjent',
+      false,
+      'Gjør gjeldende at varselet mangler. Subsidiært: enig i påberopelsen',
+      'mangler',
+    ],
+    [
+      'irregulaer_endring',
+      'avslaatt',
+      false,
+      'Gjør gjeldende at varselet mangler og uansett kom for sent. Subsidiært: avslår kravet på endringsordre',
+      'for_sent_og_mangler',
+    ],
+  ] as [string, string, boolean | undefined, string, string?][])(
     'svaret på påberopelsen av %s med resultatet %s har ordene i brevet (GR-U32, LV-U84, U-5)',
-    async (underkategori, resultat, iTide, ventet) => {
+    async (underkategori, resultat, iTide, ventet, mener) => {
       const r = await rapportFor([
         { ...kravet('KOE-17', [])[0]!, underkategori },
         {
@@ -465,6 +538,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
               spor: 'forhold',
               resultat,
               ...(iTide === undefined ? {} : { varslet_i_tide: iTide }),
+              ...(mener === undefined ? {} : { mener_om_varselet: mener }),
             },
           ],
         },
@@ -519,6 +593,97 @@ describe('Excel-fila for rapporten (#3099)', () => {
       ['KOE-17', 'Påberopelsen trukket'],
       ['KOE-18', 'Avslaget godtatt av totalentreprenøren'],
     ]);
+  });
+
+  it.each([{ dager: 7 }, { dager: 14 }, { dager: 14, begrenset: 8 }])(
+    'viser betingede dager %j uten å påstå avslag når forholdet er ubesvart (#3496)',
+    async ({ dager, begrenset }) => {
+      const r = await rapportFor([
+        ...kravet('KOE-17', [{ belop: 500_000 }], 14),
+        {
+          handling: 'brev',
+          sak: 'KOE-17',
+          svar: [
+            {
+              navn: 'S1',
+              spor: 'frist',
+              varsel_i_tide: true,
+              spesifisering_i_tide: begrenset === undefined,
+              maatte_forstaa: begrenset,
+              hindring: true,
+              dager,
+            },
+          ],
+        },
+      ]);
+      const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find(
+        (x) => x.Krav === 'Fristforlengelse'
+      );
+      expect(rad).toMatchObject({
+        'Byggherrens svar':
+          'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.' +
+          (begrenset ? '\nSvaret oppgir 8 og 14 dager under ulike vilkår.' : ''),
+        'Godkjent (dager)': null,
+        'Subsidiært godkjent (dager)': dager,
+      });
+    }
+  );
+
+  it.each(['avslag', '32.2'])(
+    'viser prinsipalt avslag og ett vilkår for de 14 dagene ved %s (GR-U34 punkt 11, VS-U169)',
+    async (grunn) => {
+      const r = await rapportFor([
+        ...kravet('KOE-17', [{ belop: 500_000 }], 14),
+        {
+          handling: 'brev',
+          sak: 'KOE-17',
+          svar: [
+            {
+              navn: 'S1',
+              spor: 'forhold',
+              resultat: grunn === 'avslag' ? 'avslaatt' : 'godkjent',
+              varslet_i_tide: grunn !== '32.2',
+            },
+            {
+              navn: 'S2',
+              spor: 'frist',
+              varsel_i_tide: true,
+              spesifisering_i_tide: true,
+              hindring: true,
+              dager: 14,
+            },
+          ],
+        },
+      ]);
+      const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find(
+        (x) => x.Krav === 'Fristforlengelse'
+      )!;
+      expect(rad['Byggherrens svar']).toContain('Avslått');
+      expect(rad['Godkjent (dager)']).toBe(0);
+      expect(rad['Subsidiært godkjent (dager)']).toBe(14);
+      const tekst = [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ');
+      expect(tekst).not.toMatch(/ubesvart|ikke svart/i);
+      expect(tekst.match(/forholdet gir grunnlag for kravet/g)).toHaveLength(1);
+    }
+  );
+
+  it('kravene som falt bort da innsigelsen etter punkt 32.2 ble godtatt, står som falt bort (VS-U146 punkt 12)', async () => {
+    const steg: Handling[] = [
+      ...kravet('KOE-17', [{ belop: 180_000 }], 10),
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [{ navn: 'S1', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: false }],
+      },
+    ];
+    const kolonnen = async (handlinger: Handling[]) =>
+      medOverskrift(lesArkene(rapportfila(await rapportFor(handlinger), 'P')).Krav!).map(
+        (x) => x['Med i summene']
+      );
+    expect(await kolonnen(steg), 'før aksepten').toEqual(['Ja', 'Ja']);
+    expect(
+      await kolonnen([...steg, { handling: 'aksept', sak: 'KOE-17', spor: 'forhold', navn: 'A1' }])
+    ).toEqual(['Nei, falt bort', 'Nei, falt bort']);
   });
 
   it('en sak kjernen ikke forstår, står med koden og tittelen og uten tall (U-10, MM-U43)', () => {
@@ -582,5 +747,358 @@ describe('formatet for Excel', () => {
 
   it('kolonnene etter Z har to bokstaver', () => {
     expect([0, 25, 26, 51, 52].map(kolonnen)).toEqual(['A', 'Z', 'AA', 'AZ', 'BA']);
+  });
+});
+
+describe('regnearket når et dokument har et svar, et varsel eller et krav (OV-U150 punkt 4)', () => {
+  const lest = async (dokumentene: Handling[]) => {
+    const ark = lesArkene(
+      rapportfila(await rapportFor([...kravet('KOE-17', [{ belop: 90_000 }]), ...dokumentene]), '')
+    );
+    const krav = medOverskrift(ark.Krav!);
+    return {
+      forhold: medOverskrift(ark.Saker!)[0]!['Byggherrens svar på påberopelsen'],
+      vederlag: krav.find((r) => r.Krav === 'Vederlag')!,
+      frist: krav.find((r) => r.Krav === 'Fristforlengelse')!,
+      summer: ark.Summer,
+    };
+  };
+
+  it('cellene sier det, og summene er de samme; uten dokumentene er svaret ikke registrert og fristen ikke krevd', async () => {
+    const uten = await lest([]);
+    expect(uten.forhold).toBe('Svar ikke registrert');
+    expect(uten.vederlag['Byggherrens svar']).toBe('Svar ikke registrert');
+    expect(uten.frist['Med i summene']).toBe('Ikke krevd');
+    const med = await lest([
+      {
+        handling: 'registrert_brev',
+        sak: 'KOE-17',
+        part: 'BH',
+        navn: 'D-1',
+        sendt: '2026-09-19',
+        beskrivelse: 'Svaret på e-post',
+        sporene: ['forhold', 'vederlag'],
+        ikke_fylt_ut: 'svar',
+      },
+      {
+        handling: 'registrert_brev',
+        sak: 'KOE-17',
+        part: 'TE',
+        navn: 'D-2',
+        sendt: '2026-09-19',
+        beskrivelse: 'Kravet på e-post',
+        sporene: ['frist'],
+        ikke_fylt_ut: 'krav',
+      },
+    ]);
+    expect(med.forhold).toBe('Svar i et dokument');
+    expect(med.vederlag['Byggherrens svar']).toBe('Svar i et dokument');
+    expect(med.vederlag['Kravet sendt']).toEqual(uten.vederlag['Kravet sendt']);
+    expect(med.vederlag['Med i summene']).toBe('Ja');
+    expect(med.frist['Med i summene']).toBe('Nei, varsel eller krav i et dokument');
+    expect(med.summer).toEqual(uten.summer);
+  });
+});
+
+describe('vederlagssvaret i Krav (#3098, #3099 og #3631)', () => {
+  const godkjent = 'Godkjent (kr eks. mva.)';
+  const subsidiaert = 'Subsidiært godkjent (kr eks. mva.)';
+  const raden = (s: Sak) => {
+    const r = rapportsvaret(
+      [
+        {
+          sakId: s.journal[0]!.sak_id,
+          opprettet: '2026-10-01T08:00:00Z',
+          sakskode: sakskodeFra('KOE-17'),
+          journal: s.journal,
+        },
+      ],
+      TIDSPUNKT,
+      KJERNE
+    );
+    return medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find((x) => x.Krav === 'Vederlag')!;
+  };
+  const svartekst = (rad: Record<string, LestCelle>) =>
+    [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ').replaceAll('\u00a0', ' ');
+
+  it.each([
+    [false, true, '1 post uten beløp'],
+    [false, false, '1 post uten beløp'],
+    [true, false, 'Enhetspriser for P1'],
+  ] as const)(
+    'Excel følger første ledd, enhetspriser %s, godtatt justering %s (VS-U158, VS-U160 V33)',
+    (aksepterer, godtar_justering, ukjent) => {
+      const s = paaberopt();
+      forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+      s.send('TE', vederlagskrav([justert('Betong')]));
+      svarVederlag(s, {
+        P1: {
+          aksepterer,
+          godtar_justering,
+          varslet_i_tide: false,
+          saerskilt_varslet_i_tide: false,
+          ...(!aksepterer && { oensket_oppgjoersform: 'regningsarbeid', hvis_kravets_form: true }),
+        },
+      });
+      expect(s.u().forstaatt).toBe(true);
+      const rad = raden(s);
+      expect(rad['Byggherrens svar']).toContain(
+        aksepterer
+          ? 'P1 Kontraktens enhetspriser'
+          : 'P1 Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)'
+      );
+      expect(rad['Ukjent i svaret']).toBe(ukjent);
+    }
+  );
+
+  describe.each(['regningsarbeid', 'enhetspriser'])('Excel med %s (VS-U164)', (oppgjoersform) => {
+    it.each([
+      [true, true],
+      [false, true],
+      [false, false],
+      [true, false],
+    ])('godtatt oppgjørsform %s, rest %s', (aksepterer, rest) => {
+      const s = svikt();
+      forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([{ beskrivelse: 'Grunnarbeid', oppgjoersform }]));
+      svarVederlag(
+        s,
+        { P1: { aksepterer, varslet_i_tide: true, ...(rest && { staar_igjen: 'Graving' }) } },
+        { hovedkrav_varslet_i_tide: false }
+      );
+      expect(s.u().forstaatt).toBe(true);
+      const rad = raden(s);
+      expect(rad['Byggherrens svar']).toContain(
+        rest ? 'Følgende står igjen: Graving' : 'Kravet i P1 er tapt'
+      );
+      expect(rad['Subsidiært svar']).not.toContain('Graving');
+      expect(rad['Subsidiært svar']).toContain('34.1.2 ikke fører frem');
+      if (!aksepterer) expect(rad['Subsidiært svar']).toContain('Oppgjørsformen for P1 er avslått');
+    });
+  });
+
+  it.each([false, true])(
+    'Excel viser P1 og svaret på oppgjørsformen for P2, godtatt %s (#3631)',
+    (aksepterer) => {
+      const s = svikt();
+      forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([{ ...FAST, beloep: 100000 }, REGNING]));
+      svarVederlag(
+        s,
+        { P1: FULLT, P2: { aksepterer, varslet_i_tide: true } },
+        { hovedkrav_varslet_i_tide: true }
+      );
+      const rad = raden(s);
+      expect(rad[godkjent]).toBe(100000);
+      expect(rad['Byggherrens svar']).toBe(
+        aksepterer ? 'Godkjent' : 'Delvis godkjent\nOppgjørsformen for P2 er avslått'
+      );
+      expect(rad['Ukjent i svaret']).toBe(aksepterer ? '1 post uten beløp' : null);
+    }
+  );
+
+  it('Excel bevarer avslag, venting og poster uten beløp ved ubesvart forhold (#3631)', () => {
+    const s = svikt();
+    s.send(
+      'TE',
+      vederlagskrav([
+        FAST,
+        REGNING,
+        { ...REGNING, beskrivelse: 'Peling' },
+        { ...REGNING, beskrivelse: 'Pumping' },
+        { ...REGNING, beskrivelse: 'Spunt' },
+      ])
+    );
+    svarVederlag(
+      s,
+      {
+        P1: FULLT,
+        P2: { aksepterer: false, varslet_i_tide: true },
+        P3: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true },
+        P4: { aksepterer: true, varslet_i_tide: true },
+        P5: { aksepterer: false, varslet_i_tide: true },
+      },
+      { hovedkrav_varslet_i_tide: true }
+    );
+    const rad = raden(s);
+    expect(rad[godkjent]).toBeNull();
+    expect(rad[subsidiaert]).toBe(125000);
+    expect(rad['Byggherrens svar']).not.toContain('P2');
+    expect(rad['Subsidiært svar']).toBe('Delvis godkjent\nOppgjørsformene for P2 og P5 er avslått');
+    expect(rad['Ukjent i det subsidiære svaret']).toBe('1 post uten beløp; P3 venter på tilbud');
+  });
+
+  it('Excel navngir avslaget én gang når en annen post har flere vilkår (#3631)', () => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([FAST, REGNING]));
+    svarVederlag(
+      s,
+      {
+        P1: FULLT,
+        P2: { aksepterer: false, varslet_i_tide: true, hvis_for_sent: 'gjelder_ikke' },
+      },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const rad = raden(s);
+    expect(rad['Byggherrens svar']).toContain('Oppgjørsformen for P2 er avslått');
+    expect(svartekst(rad).match(/P2/g)).toHaveLength(1);
+    expect(rad[subsidiaert]).toBe(125000);
+  });
+
+  it('Excel bevarer det betingede svaret etter godtatt avslag (GR-U34 punkt 12, MM-U45 punkt 8, BF-53 U-6)', () => {
+    const { s } = svarMedForhold('avslaatt', true);
+    godta(s);
+    godta(s, 'forhold');
+    const rad = raden(s);
+    expect(rad['Krevd (kr eks. mva.)']).toBe(125000);
+    expect(rad['Med i summene']).toBe('Nei, avslaget på forholdet er godtatt');
+    expect(rad['Registrert enighet (kr eks. mva.)']).toBe(100000);
+    expect(rad['Om enigheten']).toBe('Uten virkning');
+    expect(rad[subsidiaert]).toBe(100000);
+    expect(rad[godkjent]).toBe(0);
+    expect(rad['Byggherrens svar']).toBe(
+      'Avslått\nSvaret gjelder bare dersom forholdet gir grunnlag for kravet.'
+    );
+  });
+
+  it.each([false, true])(
+    'Excel viser vilkårene for justerte enhetspriser, med resttekst %s (VS-U164, VS-U165)',
+    (medRest) => {
+      const { s, hoved, resten } = betongMedToInnsigelser(medRest);
+      expect(s.u().forstaatt).toBe(true);
+      const rad = raden(s);
+      expect(rad['Byggherrens svar']).toBe(hoved);
+      expect(rad['Subsidiært svar']).toBe(resten.join('\n'));
+    }
+  );
+
+  it.each(['godkjent', 'ubesvart', 'avslaatt', 'for_sent'])(
+    'beløpet når forholdet er %s (GR-U34, GR-U43)',
+    (resultat) => {
+      const rad = raden(svarMedForhold(resultat, true).s);
+      expect(rad[godkjent]).toBe(
+        resultat === 'godkjent' ? 100000 : resultat === 'ubesvart' ? null : 0
+      );
+      expect(rad[subsidiaert]).toBe(resultat === 'godkjent' ? null : 100000);
+      expect(svartekst(rad).match(/forholdet gir grunnlag for kravet/g) ?? []).toHaveLength(
+        resultat === 'godkjent' ? 0 : 1
+      );
+      if (resultat === 'ubesvart') expect(rad['Byggherrens svar']).not.toMatch(/godkjent|avslått/i);
+    }
+  );
+
+  it.each([undefined, 0, 30000])(
+    'tap eller oppgitt beløp %s ved innsigelse etter punkt 34.1.2 (VS-U164)',
+    (tall) => {
+      const s = svikt();
+      forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([FAST]));
+      svarVederlag(
+        s,
+        { P1: { ...DELVIS, ...(tall === undefined ? {} : { hvis_for_sent: tall }) } },
+        { hovedkrav_varslet_i_tide: false }
+      );
+      const rad = raden(s);
+      expect(rad[godkjent]).toBe(tall ?? 0);
+      expect(rad[subsidiaert]).toBe(100000);
+      expect(String(rad['Byggherrens svar']).replaceAll('\u00a0', ' ')).toContain(
+        tall === undefined ? 'Kravet i P1 er tapt' : tall === 0 ? 'P1 0 kr' : 'P1 30 000 kr'
+      );
+      expect(rad['Byggherrens svar']).toContain('34.1.2 fører frem');
+      expect(rad['Subsidiært svar']).toContain('34.1.2 ikke fører frem');
+      expect(svartekst(rad).includes('tapt')).toBe(tall === undefined);
+    }
+  );
+
+  it.each([true, false])(
+    '30 000, 60 000 og 100 000 med begge vilkårene, avklart forhold er %s (VS-U165)',
+    (avklart) => {
+      const s = svikt();
+      if (avklart) forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([SAERSKILT]));
+      svarVederlag(
+        s,
+        {
+          P1: {
+            ...DELVIS,
+            hvis_for_sent: 30000,
+            saerskilt_varslet_i_tide: false,
+            begrenset_beloep: 60000,
+          },
+        },
+        { hovedkrav_varslet_i_tide: false }
+      );
+      const rad = raden(s);
+      expect(rad[godkjent]).toBe(avklart ? 30000 : null);
+      expect(rad[subsidiaert]).toBe(100000);
+      const tekst = svartekst(rad);
+      expect(tekst).toMatch(
+        /30 000 kr hvis innsigelsene etter punkt 34\.1\.2 og 34\.1\.3 fører frem/
+      );
+      expect(tekst).toMatch(
+        /60 000 kr hvis innsigelsen etter punkt 34\.1\.2 ikke fører frem, men innsigelsen etter punkt 34\.1\.3 gjør det/
+      );
+      expect(tekst).toContain('100 000 kr hvis');
+      expect(tekst.includes('forholdet gir grunnlag for kravet')).toBe(!avklart);
+    }
+  );
+
+  it('uavklart oppgjør gir tomme beløpsfelt og ingen godkjenning (VS-U158, MM-U45)', () => {
+    const rad = raden(uavklartOppgjoer().s);
+    expect(rad[godkjent]).toBeNull();
+    expect(rad[subsidiaert]).toBeNull();
+    expect(svartekst(rad)).not.toMatch(/godkjent/i);
+    expect(rad['Subsidiært svar']).toContain('34.3.3');
+    expect(rad['Ukjent i det subsidiære svaret']).toContain('P1');
+    expect(svartekst(rad)).toContain('Oppgjørsformen for P1 er uavklart');
+  });
+
+  it.each(TILBUDSTILFELLER)('$navn i svaret og de ukjente beløpene (OV-U154)', (tilfelle) => {
+    const rad = raden(tilbudsforloep(tilfelle).s);
+    expect(rad[godkjent]).toBe(100000);
+    expect(rad['Ukjent i svaret']).toEqual(tilfelle.venter ? 'P1 venter på tilbud' : null);
+    expect(svartekst(rad).includes('Arbeidet med taket')).toBe(
+      tilfelle.navn === 'taket står igjen'
+    );
+    if (tilfelle.navn === 'innsigelsen gjelder ikke P1') {
+      expect(svartekst(rad).match(/P2 100 000 kr hvis/g)).toHaveLength(2);
+      expect(rad['Byggherrens svar']).toContain('34.1.2 fører frem');
+      expect(rad['Subsidiært svar']).toContain('34.1.2 ikke fører frem');
+    }
+    if (!tilfelle.venter) {
+      expect(rad['Byggherrens svar']).toContain('Kravet i P1 er tapt');
+      expect(rad['Subsidiært svar']).toContain('tilbud');
+      expect(svartekst(rad)).not.toContain('Oppgjørsformen for P1 er avslått');
+    }
+  });
+  it('ubesvart forhold skjuler ikke tapet når innsigelsen fører frem (#3631)', () => {
+    const rad = raden(svarMedForhold('ubesvart', false).s);
+    expect(rad[godkjent]).toBeNull();
+    expect(rad[subsidiaert]).toBe(100000);
+    expect(rad['Byggherrens svar']).toContain('forholdet gir grunnlag for kravet');
+    expect(rad['Subsidiært svar']).toContain(
+      'Kravet i P1 er tapt hvis innsigelsen etter punkt 34.1.2 fører frem'
+    );
+    expect(rad['Subsidiært svar']).toContain('34.1.2 ikke fører frem');
+  });
+
+  it('avslag på forholdet gir ikke et tall for en post uten beløp (MM-U45 punkt 2)', () => {
+    const s = paaberopt();
+    forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+    s.send('TE', vederlagskrav([REGNING]));
+    svarVederlag(s, { P1: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true } });
+    const rad = raden(s);
+    expect(rad['Byggherrens svar']).toContain('Avslått');
+    expect(rad['Ukjent i det subsidiære svaret']).toBe('P1 venter på tilbud');
+    expect(rad[subsidiaert]).toBeNull();
+    expect(rad[godkjent]).toBeNull();
+  });
+
+  it('bare tilbud gir tomt tallfelt og navngir posten som venter (MM-U45, OV-U115)', () => {
+    const rad = raden(tilbudsforloep(TILBUDSTILFELLER[3]!, false).s);
+    expect(rad[godkjent]).toBeNull();
+    expect(rad['Ukjent i svaret']).toBe('P1 venter på tilbud');
+    expect(rad['Byggherrens svar']).not.toBe('Avslått');
   });
 });

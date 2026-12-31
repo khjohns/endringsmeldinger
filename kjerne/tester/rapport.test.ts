@@ -3,12 +3,9 @@
  * telleregelen og forløp i den samme formen, så hver rad leses av en journal kjernen har skrevet.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
 import { minnebane } from './bane.ts';
-import { SOM_BREV } from './brevet.ts';
-import { PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, MAALMODELL, type Forloep, type Kjoering } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
@@ -48,9 +45,6 @@ async function rapportFor(
   for (const [kode, bane] of k.saker) tekst = tekst.replaceAll(bane.sakId, kode);
   return JSON.parse(tekst) as Rapporten;
 }
-
-/** Et brev sendt utenfor løsningen og lagt til. */
-const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
 
 const bevissaken = (id: string) => MAALMODELL.forlop.find((f) => f.id === id)!.steg;
 const koen = (r: Rapporten, kode: string) => r.koene.find((x) => x.sak_id === kode)!;
@@ -116,6 +110,8 @@ const forholdet = (resultat: string, iTide?: boolean) => ({
   ...(iTide === undefined ? {} : { varslet_i_tide: iTide }),
 });
 
+const INGENTING_I_DOKUMENT = { varsel: false, krav: false, svar: false };
+
 describe('raden for en KOE', () => {
   it('kravet uten svar har datoen det ble sendt og dagene til datoen for rapporten (S-4 A, U-9)', async () => {
     const r = await rapportFor([
@@ -130,6 +126,7 @@ describe('raden for en KOE', () => {
       svar: null,
       enigheter: [],
       uten_svar: { sendt: [{ dato: '2026-09-20', oppgitt_av: null }], dager: 30 },
+      i_dokument: INGENTING_I_DOKUMENT,
     });
     expect(rad.forhold.uten_svar?.dager).toBe(30);
     expect(rad.frist).toEqual({
@@ -138,6 +135,7 @@ describe('raden for en KOE', () => {
       svar: null,
       enigheter: [],
       uten_svar: null,
+      i_dokument: INGENTING_I_DOKUMENT,
     });
   });
 
@@ -173,7 +171,7 @@ describe('raden for en KOE', () => {
     const rad = koen(r, 'KOE-17');
     expect(rad.forhold.svar).toEqual({ resultat: 'godkjent', subsidiaert: false });
     expect(rad.vederlag.svar).toEqual({
-      prinsipalt: { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 },
+      prinsipalt: { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0, tapt: ['P1'] },
       subsidiaert: { resultat: 'delvis_godkjent', beloep: 120_000, antall_uten_fast_beloep: 0 },
     });
     expect(rad.frist.svar?.frister).toEqual([
@@ -229,8 +227,23 @@ describe('raden for en KOE', () => {
         'KOE-17'
       ).forhold.svar;
     expect(await svar(true), 'kontrollsak').toEqual({ resultat: 'godkjent', subsidiaert: false });
-    expect(await svar(false)).toEqual({ resultat: 'godkjent', subsidiaert: true });
+    expect(await svar(false)).toEqual({
+      resultat: 'godkjent',
+      subsidiaert: true,
+      mener_om_varselet: 'for_sent',
+    });
   });
+
+  it.each(['for_sent', 'mangler', 'for_sent_og_mangler'])(
+    'raden har det byggherren mener om varselet etter punkt 32.2: %s (VS-U146 punkt 14)',
+    async (mener) => {
+      const r = await rapportFor([
+        paaberopelsen('KOE-17'),
+        svaret('KOE-17', [{ ...forholdet('godkjent', false), mener_om_varselet: mener }]),
+      ]);
+      expect(koen(r, 'KOE-17').forhold.svar).toMatchObject({ mener_om_varselet: mener });
+    }
+  );
 
   it('en ny kravversjon har ikke svaret på den forrige, og enigheten om det står (J-1 A, D-8)', async () => {
     const steg = [
@@ -298,66 +311,89 @@ describe('raden for en KOE', () => {
     expect(rad.enigheter).toMatchObject([{ beloep: null, uten_fast_beloep: ['P1'] }]);
   });
 
-  it('et svar lagt til som ikke sier noe om varselet, er subsidiært når det leses med innsigelsen fra svaret før (VS-U119, U-7)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const svarPaaForholdet = (sendt: string, vurderinger: Record<string, unknown>) =>
-      s.send('BH', {
-        type: 'brev',
-        ...lagtTil(sendt),
-        svar: [svar('forhold', s.u().spor.forhold.gjeldendeKrav!.id, vurderinger, {}, null)],
+  it.each([
+    ['godkjent', { metode_akseptert: true }, { resultat: 'godkjent', antall_uten_fast_beloep: 1 }],
+    [
+      'avslått, og byggherren krever tilbud',
+      { metode_akseptert: false, krever_tilbud: true },
+      { antall_uten_fast_beloep: 0, venter_paa_tilbud: ['P2'] },
+    ],
+    [
+      'avslått uten en annen form',
+      { metode_akseptert: false },
+      { antall_uten_fast_beloep: 0, avslaatt_oppgjoersform: ['P2'] },
+    ],
+  ])(
+    'svaret skiller kravposten uten beløp når oppgjørsformen er %s (OV-U115 punkt 5a)',
+    async (_navn, p2, forventet) => {
+      const steg = [
+        paaberopelsen('KOE-17'),
+        vederlagskravet('KOE-17', [{ belop: 100_000 }, { oppgjoersform: 'regningsarbeid' }]),
+        svaret('KOE-17', [
+          forholdet('godkjent', true),
+          {
+            spor: 'vederlag',
+            kravposter: [
+              { post: 'P1', vurdering: 'godkjent' },
+              { post: 'P2', varslet_i_tide: true, ...p2 },
+            ],
+          },
+        ]),
+      ];
+      const { svar } = koen(await rapportFor(steg), 'KOE-17').vederlag;
+      expect(svar).toEqual({
+        prinsipalt: { resultat: 'delvis_godkjent', beloep: 100_000, ...forventet },
+        subsidiaert: null,
       });
-    svarPaaForholdet('2026-10-02', { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
-    s.send('TE', PAABEROPELSE);
-    svarPaaForholdet('2026-10-04', { resultat: 'godkjent' });
-    const r = rapporten([{ sakId: 's', lest: s.u().journal, u: s.u() }], DATO);
-    expect(r.koene[0].forhold.svar).toEqual({ resultat: 'godkjent', subsidiaert: true });
+    }
+  );
+});
+
+describe('kravene når innsigelsen etter punkt 32.2 er godtatt (VS-U146 punkt 12, K-19 i målbildet)', () => {
+  const kravene = [
+    paaberopelsen('KOE-17'),
+    { handling: 'varsel', sak: 'KOE-17', spor: 'frist' },
+    vederlagskravet('KOE-17', [{ belop: 180_000 }]),
+    fristkravet('KOE-17', 10),
+    svaret('KOE-17', [forholdet('godkjent', false)]),
+  ] as Handling[];
+  const godta: Handling = { handling: 'aksept', sak: 'KOE-17', spor: 'forhold', navn: 'A1' };
+  const stillingene = (r: Rapporten) => {
+    const { vederlag, frist } = koen(r, 'KOE-17');
+    return [vederlag.stilling, frist.stilling];
+  };
+
+  it('kravene er falt bort og telles ikke, også når varselet etter punkt 33.4 står', async () => {
+    expect(stillingene(await rapportFor(kravene)), 'før aksepten').toEqual(['krevd', 'krevd']);
+    const r = await rapportFor([...kravene, godta]);
+    expect(stillingene(r)).toEqual(['falt_bort', 'falt_bort']);
+    expect(koen(r, 'KOE-17').vederlag).toMatchObject({
+      krav: { beloep: 180_000 },
+      uten_svar: null,
+    });
+    expect(r.hele_prosjektet.krevd).toMatchObject({ sum: 0, krav: 0, varslet: 0 });
+    expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, varslet: 0 });
   });
 
-  it('har partene oppgitt hver sin dato for samme brev, står begge, med parten (OV-U123 punkt 11, U-9)', () => {
-    const s = sak();
-    const krav = s.send('TE', {
-      type: 'krav',
-      spor: 'forhold',
-      innhold: {
-        hovedkategori: 'endring',
-        underkategori: 'irregulaer_endring',
-        paalegg_mottatt: '2026-09-15',
-      },
-      ...lagtTil('2026-09-28'),
-    });
-    s.send('BH', {
-      type: 'registrert_brev',
-      ...lagtTil('2026-09-30'),
-      avsender: 'TE',
-      spor: ['forhold'],
-      beskrivelse: 'Samme brev',
-      samme_korrespondanse: krav.event_id,
-    });
-    const r = rapporten([{ sakId: 's', lest: s.u().journal, u: s.u() }], DATO);
-    expect(r.koene[0].forhold.uten_svar).toEqual({
-      sendt: [
-        { dato: '2026-09-28', oppgitt_av: 'TE' },
-        { dato: '2026-09-30', oppgitt_av: 'BH' },
-      ],
-      dager: 22,
-    });
+  it('et nytt krav etterpå er krevd, og kravet i det andre sporet er fortsatt falt bort', async () => {
+    const nytt = { ...vederlagskravet('KOE-17', [{ belop: 90_000 }]), navn: 'KOE-17-v2' };
+    const r = await rapportFor([...kravene, godta, nytt as Handling]);
+    expect(stillingene(r)).toEqual(['krevd', 'falt_bort']);
+    expect(r.hele_prosjektet.krevd).toMatchObject({ sum: 90_000, krav: 1 });
   });
 
-  it('dagene er ukjente i det prinsipale laget og i enigheten når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11, #3222)', async () => {
+  it('uten et krav er sporet fortsatt varslet eller ikke krevd', async () => {
+    const r = await rapportFor([...kravene.slice(0, 2), kravene.at(-1)!, godta]);
+    expect(stillingene(r)).toEqual(['ikke_krevd', 'varslet']);
+  });
+
+  it('trekkes påberopelsen etterpå, sier raden det', async () => {
     const r = await rapportFor([
-      paaberopelsen('KOE-17'),
-      svaret('KOE-17', [forholdet('godkjent', true)]),
-      ...bevissaken('F-3222-2').map((h) => ({ ...h, sak: 'KOE-17' })),
+      ...kravene,
+      godta,
+      { handling: 'trekk', sak: 'KOE-17', spor: 'forhold' },
     ]);
-    const { svar, enigheter } = koen(r, 'KOE-17').frist;
-    expect(svar?.frister).toMatchObject([
-      {
-        prinsipalt: { resultat: null, dager: null },
-        subsidiaert: { resultat: 'godkjent', dager: 6 },
-      },
-    ]);
-    expect(enigheter).toMatchObject([{ frister: [{ dager: null }] }]);
+    expect(stillingene(r)).toEqual(['paaberopelsen_trukket', 'paaberopelsen_trukket']);
   });
 });
 

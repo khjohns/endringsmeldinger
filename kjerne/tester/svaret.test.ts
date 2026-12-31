@@ -7,29 +7,23 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
+import { svarenePaaKravpostene } from '../spor/vederlag/format.ts';
 import { bortfalletISporet } from '../utledning/bortfallet.ts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { LINJEN_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { Uforstaatt } from '../format/skjema.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { lesJournal } from '../format/leser.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { P1, medP1, medP1IkkeAkseptert } from './klient.ts';
-import type { Part, Standpunktsvirkning } from '../typer.ts';
+import type { Part } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
-import {
-  enighetensVirkning,
-  kraveneErAvgjort,
-  standpunktetErSubsidiaert,
-  venterPaaSvar,
-} from '../utledning/predikater.ts';
+import { enighetensVirkning, kraveneErAvgjort, venterPaaSvar } from '../utledning/predikater.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import {
   AVGJORT,
   BEGRUNNELSE,
@@ -49,28 +43,29 @@ import {
   tekst,
   tilbud,
   utenFelt,
+  vederlagssvar,
 } from './brevsak.ts';
 
-/**
- * Ruten for P1 i svaret på vederlaget: kravlinjen med det krevde (OV-U137), og standpunktene under
- * (BL-1, BL-22). LV-U108: det godkjente beløpet står ett sted, med vilkåret det gjelder under.
- */
-const ruteneForP1 = (...rutene: string[]) =>
-  [`P1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}`, ...rutene].join('\n\n');
-/** LV-U31 og LV-U32: byggherren godkjenner oppgjør som fast sum med `beloep`. */
-const fastSumFor = (beloep: string, vilkaar = '') =>
-  ruteneForP1(
-    'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
-    `Godkjent beløp ${vilkaar}${kr(beloep)}`
-  );
+/** #3631 og LV-U97. Oversikten viser også én post. */
+const ruteneForP1 = (godkjent: string, overskrift: string, ...rutene: string[]) =>
+  [
+    `Nr.\tKravpost\tKrevd\t${overskrift}\nP1\tNy fundamentering\t${kr('125 000')}\t${godkjent}`,
+    `P1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}`,
+    ...rutene,
+  ].join('\n\n');
+const FAST_SUM =
+  'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.';
+const fastSumFor = (beloep: string, overskrift = 'Godkjent') =>
+  ruteneForP1(kr(beloep), overskrift, FAST_SUM, `Godkjent beløp ${kr(beloep)}`);
+const UTEN_TAP = 'Hvis innsigelsen ikke fører frem';
+const VILKAAR =
+  'Del 3 gjelder bare dersom innsigelsen etter punkt\u00a034.1.2 (del 2) ikke fører frem.';
 /** GR-U34 og GR-U45: forbeholdet om forholdet som ikke er besvart, først i brevet. */
 const FORHOLDET_UBESVART =
   '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
 /** Innsigelsen mot varselet etter § 34.1.2, og forutsetningen den gir delen med beløpet (LV-U107). */
 const VARSELET_34_1_2_FOR_SENT =
   '2 Innsigelser mot hele kravet\n\nVarselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.';
-const HVIS_VARSELET_ER_I_TIDE =
-  'Del 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem.';
 
 /** Vilkårene og delene i svaret på fristen (LV-U107, LV-U108). */
 const HINDRET_I_BLANKETTEN =
@@ -79,8 +74,9 @@ const IKKE_HINDRET =
   'Årsakssammenheng punkt\u00a033.1 Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet. Byggherren avslår derfor kravet om fristforlengelse.';
 const DAGER_FOR_SENT =
   'Kravet om antall dager punkt\u00a033.6.1 Byggherren gjør gjeldende at kravet om antall dager kom for sent. Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.';
+// VS-U146 punkt 9: kravet i brev 3 er selv varselet.
 const VARSELET_FOR_SENT =
-  '2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 28. september 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.';
+  '2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.';
 const INNSIGELSEN_33_4 =
   'innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem';
 const FORBEHOLD_BH = 'Byggherrens forbehold';
@@ -122,10 +118,10 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   it('§ 34.1.2 «nei»: byggherren gjør gjeldende at varselet kom for sent, og beløpet gjelder bare hvis innsigelsen ikke fører frem (VS-U3, B-13, LV-U107, LV-U108)', () => {
     // LV-U98 punkt 1: følgen står i setningen. V2 i brevform C: varselet står i kravet, så brevet
     // nevnes ikke. LV-U107: delen med beløpet sier hvilken innsigelse som ikke må føre frem, og
-    // vilkåret står ved beløpet. LV-U108: det står ikke noe beløp der følgen er at kravet er tapt.
+    // vilkåret står foran beløpet. LV-U108: det står ikke noe beløp der følgen er at kravet er tapt.
     expect(vederlagssvar(false)).toEqual([
       VARSELET_34_1_2_FOR_SENT,
-      `3 Vederlagsjustering\n\n${HVIS_VARSELET_ER_I_TIDE}\n\n${fastSumFor('100 000', 'hvis varselet etter punkt\u00a034.1.2 kom i tide ')}`,
+      `3 Vederlagsjustering\n\n${VILKAAR}\n\n${fastSumFor('100 000', UTEN_TAP)}`,
       `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
@@ -150,8 +146,10 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     // OV-U138: oppgjørsformen byggherren mener, står der det godkjente beløpet ellers står.
     expect(laast(rad).slice(2)).toEqual([
       VARSELET_34_1_2_FOR_SENT,
-      `3 Vederlagsjustering\n\n${HVIS_VARSELET_ER_I_TIDE}\n\n${ruteneForP1(
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4). Regningsarbeid'
+      `3 Vederlagsjustering\n\n${VILKAAR}\n\n${ruteneForP1(
+        'Regningsarbeid',
+        UTEN_TAP,
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4).\n\nGodkjent Regningsarbeid'
       )}`,
       `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
@@ -237,13 +235,17 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       // OV-U137 og OV-U138: «Krevd» gjengir kravet, og oppgjørsformen byggherren mener, står der
       // det godkjente beløpet ellers står.
       `2 Vederlagsjustering\n\n${ruteneForP1(
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P1 (punkt\u00a034.3.1). Enhetspriser'
+        'Kontraktens enhetspriser',
+        'Godkjent',
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P1 (punkt\u00a034.3.1).\n\nGodkjent Kontraktens enhetspriser'
       )}`,
       '3 Forbehold\n\nByggherrens forbehold',
     ]);
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
+    const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
     expect(b.sammenfall).toBe(false);
-    expect(b.linje).toBe('Byggherrens standpunkt: tilbudet ikke akseptert (punkt\u00a034.2.2).');
+    expect(svarenePaaKravpostene(s.u().spor.vederlag.gjeldendeSvar!).map((p) => p.godtatt)).toEqual(
+      [{ form: 'enhetspriser' }]
+    );
   });
 
   it('§ 33.6.1 «nei»: dagene byggherren måtte forstå at TE hadde krav på, står prinsipalt, og de vurderte dagene subsidiært (VS-U4)', () => {
@@ -266,13 +268,12 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       FORHOLDET_UBESVART,
       `2 Vilkår for fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`,
       DAGER_FOR_SENT,
-      `3 Fristforlengelse\n\n${fristen('Godkjent fristforlengelse 5 dager', 'Godkjent fristforlengelse hvis kravet om antall dager kom i tide 15 dager')}`,
+      `3 Fristforlengelse\n\n${fristen('Godkjent fristforlengelse 5 dager', 'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem 15 dager')}`,
       `4 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt godkjent med 5 dager for frist Sluttfristen (punkt\u00a033.6.1), subsidiært godkjent med 15 dager for frist Sluttfristen.'
-    );
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      { godkjent_dager: 5, subsidiaert_godkjent_dager: 15 },
+    ]);
   });
 
   it('linjen skriver «1 dag» for én dag, prinsipalt og subsidiært, som brevteksten (#1870)', () => {
@@ -288,16 +289,14 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt godkjent med 1 dag for frist Sluttfristen (punkt\u00a033.6.1), subsidiært godkjent med 1 dag for frist Sluttfristen.'
-    );
+    expect(laast(rad).join(' ')).toContain('Godkjent fristforlengelse 1 dag');
+    expect(laast(rad).join(' ')).not.toContain('1 dager');
   });
 
   it('med to frister nevner linjen fristen dagene byggherren måtte forstå gjelder, og ikke en frist med 0 dager som brevteksten nevner (#1931, VS-U4)', () => {
     const s = sakMedKrav();
     s.send('TE', {
-      ...utenFelt(FRISTKRAV, 'varsel'),
+      ...FRISTKRAV,
       innhold: {
         frister: [
           {
@@ -335,61 +334,15 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     });
     expect(laast(rad).join('\n\n')).toContain(
       [
-        'Frist\tKrevd\tGodkjent*\tHvis kravet om antall dager kom i tide',
+        'Frist\tKrevd\tGodkjent*\tHvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem',
         'Sluttfristen\t20 dager\t0 dager\t15 dager',
         'Delfristen\t10 dager\t5 dager\t10 dager',
       ].join('\n')
     );
-    const b2 = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    // Leddene for dagene nevner fristen (#1943).
-    expect(b2.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt godkjent med 5 dager for frist Delfristen (punkt\u00a033.6.1), subsidiært godkjent med 15 dager for frist Sluttfristen, godkjent med 10 dager for frist Delfristen.'
-    );
-  });
-
-  it('et fristsvar med dagene byggherren måtte forstå, uten kjent krav eller for en frist kravet ikke har, kan ikke leses i linjen (MM-U2, #1931)', () => {
-    const svar = {
-      spor: 'frist',
-      standpunkter: [
-        { id: 's', art: 'spesifisering', iTide: false, maatteForstaa: [{ frist: 'a', dager: 5 }] },
-      ],
-      utregning: {},
-    } as unknown as Parameters<typeof LINJEN_I_FRISTEN.grunner>[0];
-    expect(() => LINJEN_I_FRISTEN.grunner(svar, null, undefined)).toThrow(Uforstaatt);
-    const s = sakMedKrav();
-    const kravet = s.u().spor.frist.gjeldendeKrav!;
-    expect(() => LINJEN_I_FRISTEN.grunner(svar, null, kravet)).toThrow(Uforstaatt);
-    const a = innholdIFristen(kravet).frister[0]!.id;
-    const kontroll = {
-      ...svar,
-      standpunkter: [{ ...svar.standpunkter[0]!, maatteForstaa: [{ frist: a, dager: 5 }] }],
-    } as typeof svar;
-    expect(LINJEN_I_FRISTEN.grunner(kontroll, null, kravet).spesifisering).toBe(
-      'godkjent med 5 dager for frist Sluttfristen (punkt 33.6.1)'
-    );
-  });
-
-  it('leddene for dagene nevner fristen også når kravet har én frist, og kan ikke leses uten kravet (#1943, MM-U2)', () => {
-    const s = sakMedKrav();
-    const kravet = s.u().spor.frist.gjeldendeKrav!;
-    const a = innholdIFristen(kravet).frister[0]!.id;
-    const svar = {
-      spor: 'frist',
-      standpunkter: [
-        { id: 'd1', art: 'dager', gjelder: a, resultat: 'avslaatt', vurdert: 0 },
-        { id: 'd2', art: 'dager', gjelder: a, resultat: 'delvis_godkjent', vurdert: 7 },
-      ],
-      utregning: {},
-    } as unknown as Parameters<typeof LINJEN_I_FRISTEN.ledd>[0];
-    const v = [
-      { standpunkt: 'd1', art: 'dager', virkning: 0 },
-      { standpunkt: 'd2', art: 'dager', virkning: 1 },
-    ] satisfies Standpunktsvirkning[];
-    expect(LINJEN_I_FRISTEN.ledd(svar, v, kravet).map((l) => l.tekst)).toEqual([
-      'avslått for frist Sluttfristen',
-      'godkjent med 7 dager for frist Sluttfristen',
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      { gjelder: a, godkjent_dager: 0, subsidiaert_godkjent_dager: 15 },
+      { gjelder: b, godkjent_dager: 5, subsidiaert_godkjent_dager: 10 },
     ]);
-    expect(() => LINJEN_I_FRISTEN.ledd(svar, v, undefined)).toThrow(Uforstaatt);
   });
 
   it('§ 34.1.2 «nei» med hele beløpet godkjent subsidiært godtas uten begrunnelse (KA-U46 punkt 1)', () => {
@@ -478,15 +431,19 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a033.4 kom for sent, subsidiært avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt\u00a033.1), videre subsidiært godkjent med 5 dager for frist Sluttfristen (punkt\u00a033.6.1), videre subsidiært godkjent med 10 dager for frist Sluttfristen.'
-    );
+    expect(laast(rad)).toContain(VARSELET_FOR_SENT);
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      {
+        alternativer: [
+          { ved: 'tap', dager: 0 },
+          { ved: 'manglende_hindring', dager: 0 },
+          { ved: 'begrensning', dager: 5 },
+          { ved: 'ellers', dager: 10 },
+        ],
+      },
+    ]);
   });
 
-  // OV-U32: appen fryser laget hvert standpunkt står i som et nummer, og brevet setter én
-  // etikett per lag etter den fryste verdien. Brevet og beslutningsgrunnlaget sier det samme
-  // (#1047, B4-1b).
   it('§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3, i brevet og i beslutningsgrunnlaget (OV-U32)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', {
@@ -500,23 +457,31 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect((b.virkninger as Data[]).map((v) => v.lag)).toEqual([1, 2, 3, 3]);
-    expect(b.uten_virkning).toBeUndefined();
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a033.4 kom for sent, subsidiært avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt\u00a033.1), videre subsidiært ingen innsigelse om at kravet ble spesifisert for sent (punkt\u00a033.6.1), godkjent med 10 dager for frist Sluttfristen.'
-    );
+    const sendt = s.u().spor.frist.gjeldendeSvar!;
+    const dagene = sendt.standpunkter.find((p) => p.art === 'dager')!;
+    expect(sendt.utregning.frister).toMatchObject([
+      {
+        gjelder: dagene.gjelder,
+        innsigelser: [
+          { art: 'rettidighet', hjemmel: '33.4' },
+          { art: 'hindring', oppfylt: false },
+        ],
+        alternativer: [
+          { ved: 'tap', dager: 0 },
+          { ved: 'manglende_hindring', dager: 0 },
+          { ved: 'ellers', dager: 10 },
+        ],
+      },
+    ]);
     expect(laast(rad)).toEqual([
       FORHOLDET_UBESVART,
       VARSELET_FOR_SENT,
       `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
       `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
-        'Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
+        'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften 10 dager'
       )}`,
       `5 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
-    const dagene = s.u().spor.frist.gjeldendeSvar!.standpunkter.find((p) => p.art === 'dager')!;
-    expect(standpunktetErSubsidiaert(s.u(), 'frist', dagene.id), 'OV-U32').toBe(true);
   });
 
   it('KA-U84: bekreftet hindring får vilkåret fra varselet uten å åpne et eget lag for dagene', () => {
@@ -532,13 +497,18 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect((b.virkninger as Data[]).map((v) => v.lag)).toEqual([1, 2, 2, 2]);
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      {
+        alternativer: expect.arrayContaining([expect.objectContaining({ ved: 'tap' })]),
+      },
+    ]);
     expect(laast(rad)[2]).toBe(
       `3 Fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${HINDRET_I_BLANKETTEN}`
     );
     expect(laast(rad)).toContain(
-      fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide 10 dager')
+      fristen(
+        'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.4 ikke fører frem 10 dager'
+      )
     );
   });
 
@@ -559,21 +529,18 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    // A2: fristen er subsidiær fordi forholdet er prekludert i samme brev, og forutsetningen nevner
-    // innsigelsen i svaret på forholdet (LV-U107). LV-U81: forbeholdet sist.
-    const forholdet =
-      'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem';
+    // VS-U169 og LV-U122. Vilkåret fra forholdet gjelder alle tre delene.
     const [sammendraget, ...delene] = laast(rad);
     expect(sammendraget).toContain(
-      '4 Fristforlengelse\tSluttfristen 20 dager\t10 dager hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften'
+      '4 Fristforlengelse\tSluttfristen 20 dager\tPå vilkårene i del 1: 10 dager hvis innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften'
     );
     expect(delene).toEqual([
       '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.',
       'Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse\n\nDel 2, 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 i del 1 ikke fører frem.',
       VARSELET_FOR_SENT,
-      `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${forholdet} og ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
-      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${forholdet}, ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
-        'Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
+      `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
+      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
+        'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften 10 dager'
       )}`,
       '5 Forbehold\n\nForbehold for svaret på kravet om fristforlengelse:',
     ]);
@@ -601,11 +568,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       type: 'brev',
       svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
     });
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect(
-      b.uten_virkning,
-      'forutsetning: appen regner tre standpunkter som uten virkning'
-    ).toHaveLength(3);
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      {
+        alternativer: expect.arrayContaining([expect.objectContaining({ ved: 'ellers' })]),
+      },
+    ]);
     expect(laast(rad)).toEqual([
       FORHOLDET_UBESVART,
       `2 Fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`,
@@ -614,7 +581,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     ]);
   });
 
-  it('LV-U97, LV-U108: beløpet i et delvis godkjent vederlag står én gang, i ruten for kravposten sammen med det krevde', () => {
+  it('LV-U97, LV-U108: oversikten og beløpslinjen viser det delvis godkjente vederlaget (#3631)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', {
       type: 'brev',
@@ -735,29 +702,6 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     );
   });
 
-  it('et krav lagt til med kravskjemaet blir gjeldende krav, og byggherren svarer på det fra løsningen (OV-U80, OV-U98)', () => {
-    const s = sak();
-    const id = randomUUID();
-    s.rad('TE', {
-      krav: [
-        { id, spor: 'forhold', hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.forhold.gjeldendeKrav?.id, 'kravet er gjeldende krav (OV-U80)').toBe(id);
-    const godkjent = {
-      type: 'brev',
-      svar: [svar('forhold', id, { resultat: 'godkjent', grunnlag_varslet_i_tide: true })],
-    };
-    expect(
-      s.avvist('BH', godkjent),
-      'samme virkning som et krav fra løsningen (OV-U80)'
-    ).toBeNull();
-  });
-
   it('et krav fra appen uten beskrivelse gir ingen godkjenning som endringsordre (GR-U14)', () => {
     const s = sak();
     // Et krav fra en annen skriver uten brevtekst, som en eldre TS-versjon.
@@ -791,10 +735,8 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
   const forhold = (s: ReturnType<typeof sak>, resultat: string, iTide: boolean) =>
     svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: iTide });
-  // LV-U107: delen sier hvilken innsigelse som ikke må føre frem (`forutsetningen`), og ett vilkår
-  // står også ved beløpet. Med flere vilkår sier bare forutsetningen det (BL-3).
-  const delvis = (forutsetningen: string, vilkaar?: string) =>
-    ['2 Vederlagsjustering', forutsetningen, fastSumFor('100 000', vilkaar)]
+  const delvis = (forutsetningen = '') =>
+    ['2 Vederlagsjustering', forutsetningen, fastSumFor('100 000', 'Godkjent på vilkår')]
       .filter(Boolean)
       .join('\n\n');
   /** Raden for delen med vederlaget i sammendraget, der svaret har vilkårene sine (BL-11). */
@@ -823,7 +765,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         // LV-U98 punkt 3: avslaget sier at det også gjelder kravet om vederlagsjustering. Varselet i
         // tide står ikke (VS-U108).
         `1 Forholdet\n\nByggherrens svar ${avslaget} og derfor også kravet om vederlagsjustering.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom avslaget i del 1 ikke fører frem.`,
-        delvis('', `hvis ${endringen} `),
+        delvis(),
       ],
     ],
     [
@@ -838,7 +780,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         prekludert,
         // LV-U98 punkt 3 gjelder avslaget, så godkjenningen nevner ikke vederlagskravet.
         `Svaret på forholdet gjelder bare dersom ${innsigelsen32} ikke fører frem.\n\nByggherrens svar Byggherren er enig i at ${endringen}.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom ${innsigelsen32} i del 1 ikke fører frem.`,
-        delvis('', `hvis ${kommetITide} `),
+        delvis(),
       ],
     ],
     [
@@ -852,7 +794,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         ),
         prekludert,
         `Svaret på forholdet gjelder bare dersom ${innsigelsen32} ikke fører frem.\n\nByggherrens svar ${avslaget} og derfor også kravet om vederlagsjustering.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom ${innsigelsen32} og avslaget i del 1 ikke fører frem.`,
-        delvis(''),
+        delvis(),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
@@ -868,7 +810,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       true,
       [
         '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 4 av 5. oktober 2026 avslo byggherren kravet på endringsordre. Byggherren mener derfor at det ikke er grunnlag for kravet.',
-        delvis(`Del 2 gjelder bare dersom ${endringen} (del 1).`, `hvis ${endringen} `),
+        delvis('Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'),
       ],
     ],
     [
@@ -877,10 +819,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       false,
       [
         `1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at ${endringen}.`,
-        delvis(
-          `Del 2 gjelder bare dersom ${innsigelsen32} (del 1) ikke fører frem.`,
-          `hvis ${kommetITide} `
-        ),
+        delvis('Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'),
       ],
     ],
     [
@@ -889,9 +828,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       false,
       [
         '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 avslo byggherren kravet på endringsordre. Byggherren mener derfor at det ikke er grunnlag for kravet.',
-        delvis(
-          `Del 2 gjelder bare dersom ${innsigelsen32} (del 1) ikke fører frem og ${endringen} (del 1).`
-        ),
+        delvis('Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
@@ -915,7 +852,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     expect(punktene).toEqual([
       '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at pålegget innebærer en endring.',
       `2 Fristforlengelse\n\nDel 2 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem.\n\n${HINDRET_I_BLANKETTEN}`,
-      fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide 20 dager'),
+      fristen('Godkjent fristforlengelse 20 dager'),
       `3 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
   });
@@ -1041,7 +978,14 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
   it('kontrollsak: forholdet godkjent gir ingen prinsipal grunn fra forholdet', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent', true)] });
-    const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
+    const svaret = vederlagssvar(s, {
+      P1: { vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true },
+    });
+    const rad = s.send('BH', { type: 'brev', svar: [svaret] });
+    // VS-U164, KA-U4
+    expect(s.u().spor.vederlag.gjeldendeSvar!.standpunkter).not.toContainEqual(
+      expect.objectContaining({ art: 'rettidighet', hjemmel: '34.1.2' })
+    );
     expect(laast(rad)).toEqual([
       '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 ga byggherren endringsordre for forholdet.',
       `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
@@ -1174,7 +1118,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
       ],
     });
     expect(laast(rad)[0]).toBe(FORHOLDET_UBESVART);
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
+    const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
     expect(b.sammenfall, 'forbeholdet er ikke et vilkår etter HF-U7').toBe(true);
     expect(enighetensVirkning(s.u(), 'vederlag'), 'grunnlaget er ikke avklart (GR-U7)').toBe(
       'betinget'
@@ -1213,7 +1157,7 @@ describe('oppgjør som fast sum (LV-U31, LV-U32)', () => {
     });
     return {
       tekst: laast(rad).slice(2, 6),
-      b: (rad.data.svar as Data[])[1].beslutningsgrunnlag as Data,
+      b: s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag,
     };
   };
 
@@ -1251,11 +1195,11 @@ describe('aksepten (LV-U4 punkt 6)', () => {
       regelversjon: KJERNE.regler.versjon,
     });
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
   });
 
-  it('aksepten av svaret på forholdet viser til påberopelsen av forholdet, ikke «grunnlaget» (LV-U41, #2029)', () => {
+  it('aksepten av svaret på forholdet viser til påberopelsen av forholdet, ikke «grunnlaget», og sier hvilke krav som faller bort (LV-U41, #2029, VS-U146 punkt 12 og 20)', () => {
     const s = sakMedKrav();
     s.send('BH', {
       type: 'brev',
@@ -1273,7 +1217,7 @@ describe('aksepten (LV-U4 punkt 6)', () => {
       regelversjon: KJERNE.regler.versjon,
     });
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-04 av 5. oktober 2026. Kravet om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026 og kravet om fristforlengelse i brev K201-KOE-017-03 av 4. oktober 2026 faller bort. Saken er avsluttet.',
     ]);
   });
 
@@ -1332,7 +1276,7 @@ describe('aksepten (LV-U4 punkt 6)', () => {
       regelversjon: KJERNE.regler.versjon,
     });
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
   });
 });
@@ -1360,81 +1304,32 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     };
   };
 
-  /** Svarene som et brev lagt til, sendt `sendt`, uten tekst fra løsningen (OV-U80). */
-  const lagtTilSomBrev = (svarene: Data[], sendt: string) => ({
-    type: 'brev',
-    svar: svarene.map((x) => utenFelt(utenFelt(x, 'utdypning'), 'utdypninger')),
-    sendt,
-    ...SOM_BREV,
-    dokumentasjon: [randomUUID()],
-  });
-
-  it('OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken', () => {
-    const lest = (senere: boolean) => {
+  it('OV-U32: vederlagssvaret leser svaret på forholdet i samme brev, også når det erstatter et tidligere', () => {
+    const lest = (medTidligere: boolean) => {
       const s = sakMedKrav();
-      if (senere)
-        s.send('BH', {
-          type: 'brev',
-          svar: [
-            svar('forhold', s.krav('forhold'), {
-              resultat: 'avslaatt',
-              grunnlag_varslet_i_tide: true,
-            }),
-          ],
+      const avslaget = () =>
+        svar('forhold', s.krav('forhold'), {
+          resultat: 'avslaatt',
+          grunnlag_varslet_i_tide: true,
         });
-      const rad = s.send('BH', lagTilSomBrev(s, '2026-10-04'));
-      const [forhold, vederlag] = (rad.data.svar as Data[]).map((x) => x.id as string);
-      const u = s.u();
-      return { u, forhold, vederlag };
-    };
-    const lagTilSomBrev = (s: ReturnType<typeof sak>, sendt: string) =>
-      lagtTilSomBrev(
-        [
-          svar('forhold', s.krav('forhold'), {
-            resultat: 'avslaatt',
-            grunnlag_varslet_i_tide: true,
-          }),
+      if (medTidligere) {
+        s.send('BH', { type: 'brev', svar: [avslaget()] });
+        s.send('TE', PAABEROPELSE);
+      }
+      const rad = s.send('BH', {
+        type: 'brev',
+        svar: [
+          avslaget(),
           svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
         ],
-        sendt
-      );
-    const utenfor = lest(true);
-    expect(utenfor.u.spor.forhold.svarUtenforRekken.map((x) => x.id)).toEqual([utenfor.forhold]);
-    expect(utenfor.u.svar[utenfor.vederlag].forholdssvaret).toBe(utenfor.forhold);
-    const kontroll = lest(false);
-    expect(
-      kontroll.u.svar[kontroll.vederlag].forholdssvaret,
-      'kontrollsak: uten det senere svaret'
-    ).toBe(kontroll.forhold);
-  });
-
-  it('OV-U104, OV-U102: et krav utenfor rekken sendt samme dag som det egne varselet etter § 33.4, står i sendtSammeDag med det', () => {
-    const merket = (kravet: string) => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      const varsel = randomUUID();
-      s.rad('TE', {
-        utsagn: [{ id: varsel, art: 'varsel', hjemmel: '33.4' }],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-20' }],
-        ...SOM_BREV,
       });
-      // Samme frist som i kravet fra løsningen (KA-U79), så bare datoen skiller dem.
-      const { frister } = (s.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
-      const krav = randomUUID();
-      s.rad('TE', {
-        krav: [{ id: krav, spor: 'frist', frister }],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: kravet }],
-        ...SOM_BREV,
-      });
-      const u = s.u();
-      expect(u.forstaatt).toBe(true);
-      expect(u.spor.frist.kravUtenforRekken.map((k) => k.id)).toEqual([krav]);
-      return { u, krav, varsel };
+      const [forhold, vederlag] = (rad.data.svar as Data[]).map((x) => x.id as string);
+      return [s.u().svar[vederlag!]!.forholdssvaret, forhold];
     };
-    const samme = merket('2026-09-20');
-    expect(samme.u.sendtSammeDag).toContainEqual({ element: samme.krav, med: samme.varsel });
-    const foer = merket('2026-09-19');
-    expect(foer.u.sendtSammeDag, 'kontrollsak: sendt dagen før varselet').toEqual([]);
+    for (const medTidligere of [true, false]) {
+      const [leste, forhold] = lest(medTidligere);
+      expect(leste, `tidligere svar: ${medTidligere}`).toBe(forhold);
+    }
   });
 
   it('protest, bestridelse og senere begrunnelse er ukjente kommandoer for begge parter, og ingen hendelse skrives: de sendes som innlegg (MM-U48, KA-U46)', () => {
@@ -1484,8 +1379,7 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     for (const spor of ['vederlag', 'frist'] as const) {
       expect(s.avvisning('TE', { type: 'ingen_krav', spor })).toEqual({
         regel: 'IKKE_I_FOERSTE_VERSJON',
-        melding:
-          '«Ingen krav» er ikke med i første versjon. Brevet kan registreres som dokumentasjon.',
+        melding: '«Ingen krav» er ikke med i første versjon. Brevet kan legges til som dokument.',
       });
       expect(s.avvist('BH', { type: 'ingen_krav', spor })).toBe('FEIL_PART');
     }
@@ -1569,16 +1463,7 @@ describe('merking og avklaring (KA-U45)', () => {
           id: randomUUID(),
           spor: 'forhold',
           gjelder: s.krav('forhold'),
-          standpunkter: [
-            {
-              id: randomUUID(),
-              art: 'rettidighet',
-              gjelder: s.krav('forhold'),
-              hjemmel: '32.2',
-              i_tide: true,
-            },
-            { id: randomUUID(), art: 'forhold', resultat: 'godkjent' },
-          ],
+          godkjenner: { resultat: 'godkjent' },
         },
       ],
       opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-03' }, ...opplysninger],
@@ -1641,17 +1526,10 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
     svar: svar('vederlag', s.krav('vederlag'), heltVederlag[0], heltVederlag[1]),
   });
-  /** Fristkravet uten varselet sendt utenfor appen, så TE kan oppgi varseldatoen senere (OV-U5). */
-  const fristkravUtenVarsel = {
-    type: 'krav',
-    spor: 'frist',
-    innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-    utdypning: 'Pelingen tar fire uker lenger.',
-  };
   const varseldato = () => ({
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel: '33.4' }],
+    innhold: [varselpunktet({ hjemmel: '33.4' })],
     sendt: '2026-09-28',
     dokumentasjon: [randomUUID()],
   });
@@ -1683,25 +1561,26 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(visning(u, GJELDENDE_REGLER).status).toBeNull();
   });
 
-  it('når kravene er avgjort, godtas trekk av vederlagskravet, ny kravversjon, byggherrens revisjon og det særskilte varselet fra appen, og datoen for det kan registreres (MM-U34 punkt 9, 11 og 12, OV-U5, OV-U8 (opphevet av OV-U89))', () => {
+  it('når kravene er avgjort, godtas trekk av vederlagskravet, ny kravversjon, byggherrens revisjon og det særskilte varselet (MM-U34 punkt 9, 11 og 12)', () => {
     const s = utenFrist();
     expect(kraveneErAvgjort(s.u()), 'forutsetning: kravene er avgjort').toBe(true);
     expect(s.avvist('TE', { type: 'trekk', spor: 'vederlag' })).toBeNull();
     expect(s.avvist('TE', vederlagskrav)).toBeNull();
     expect(s.avvist('BH', revisjonAvVederlaget(s))).toBeNull();
-    expect(s.avvist('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] })).toBeNull();
-    // Kontrollsak: godkjenningen av forholdet er en endringsordre, så trekket av forholdet
-    // avvises av sperren i KA-U13, ikke fordi kravene er avgjort (EO-U12).
-    expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     expect(
       s.avvist('TE', {
-        type: 'varsel',
-        ...SOM_BREV,
-        varsler: [{ hjemmel: '34.1.3' }],
-        sendt: '2026-09-28',
-        dokumentasjon: [randomUUID()],
+        type: 'send_varsel',
+        varsler: [
+          {
+            hjemmel: '34.1.3',
+            gjelder: 'Nedsatt produktivitet ved fundamentering',
+            utgifter: 'produktivitet',
+          },
+        ],
       })
     ).toBeNull();
+    // VS-U146 punkt 19: påberopelsen kan trekkes også når byggherren har godkjent forholdet.
+    expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBeNull();
   });
 
   it('når kravene er avgjort, kan TE sende en ny kravversjon og byggherren revidere svaret, og saken er forstått (MM-U34 punkt 9, 11 og 12)', () => {
@@ -1722,23 +1601,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(s.avvist('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] })).toBeNull();
     expect(s.avvist('TE', varseldato())).toBeNull();
     expect(s.avvist('TE', FRISTKRAV)).toBeNull();
-  });
-
-  it('TEs opplysning om varseldato godtas i et spor som var avgjort (OV-U3, OV-U5)', () => {
-    const s = utenFrist();
-    s.send('TE', fristkravUtenVarsel);
-    s.send('BH', {
-      type: 'brev',
-      svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
-    });
-    const u = s.u();
-    expect(kraveneErAvgjort(u), 'forutsetning: kravene er avgjort').toBe(true);
-    expect(s.avvist('TE', varseldato())).toBeNull();
-    s.send('TE', varseldato());
-    const etter = s.u();
-    expect(etter.spor.frist.varsler['33.4'], 'varselet har virkning (OV-U5)').toBeDefined();
-    expect(etter.utenVirkning).toEqual([]);
-    expect(kraveneErAvgjort(etter), 'varselet endrer ikke at kravene er avgjort').toBe(true);
   });
 
   it('det første kravet i sporet gjør at kravene ikke lenger er avgjort, og det som var avgjort, kan fortsatt endres (MM-U34 punkt 12, OV-U3)', () => {
@@ -1780,10 +1642,11 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(bortfalletISporet(u, 'frist')?.art).toBe('trekk');
   });
 
-  it('med et brev lagt til som dokumentasjon sier visningen også at saken har dokumentasjon som ikke er sendt herfra (OV-U10, OV-U86)', () => {
+  it('et dokument endrer ikke statusen (OV-U150 punkt 1 og 4)', () => {
     const s = utenFrist();
     s.send('TE', {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-09-30',
       ...SOM_BREV,
       beskrivelse: 'Referat fra byggemøte',
@@ -1793,7 +1656,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(u.forstaatt, 'forutsetning: saken er forstått').toBe(true);
     expect(visning(u, GJELDENDE_REGLER).status).toEqual({
       kode: 'alle_krav_avgjort',
-      tekst: `${AVGJORT}. Saken har dokumentasjon som er registrert, men ikke sendt herfra.`,
+      tekst: AVGJORT,
     });
   });
 
@@ -1821,7 +1684,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     });
     const u = s.u();
     expect(u.forstaatt).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor).toEqual(foer.spor);
   });
 
@@ -1859,7 +1721,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     });
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor).toEqual(foer.spor);
   });
 });

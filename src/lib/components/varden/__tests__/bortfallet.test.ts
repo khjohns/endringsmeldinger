@@ -6,22 +6,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import {
-  FRISTKRAV,
   PAABEROPELSE,
   sak,
   sakMedKrav,
   svar,
   tilbud,
-  utenFelt,
   VEDERLAG_DELVIS,
 } from '#kjerne/tester/brevsak.ts';
-import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
-import { lagtTil } from '#kjerne/tester/innsigelsessak.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
-import { innsigelsenIForholdet } from '#kjerne/spor/forhold/format.ts';
-import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
-import { innsigelsenIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { brevtraaden } from '#kjerne/utledning/visning.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { betegnelse, brevtraaden, sakslinjen } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { kravdagene } from '#lib/components/varden/fristoversikt.ts';
 import {
@@ -30,24 +24,20 @@ import {
   oppfoelgingene,
   standpunktene,
 } from '#lib/components/varden/lesing.ts';
+import { krevd } from '#lib/components/varden/saksliste.ts';
+import TilknyttedeKrav from '#lib/components/varden/TilknyttedeKrav.svelte';
 import Trekkmerknad from '#lib/components/varden/Trekkmerknad.svelte';
-import { lageneISvaret } from '#lib/components/varden/svarlagene.ts';
+import { varselbrevVedSvaret } from '#lib/components/varden/svarvilkaar.ts';
 import { kravbeloepene } from '#lib/components/varden/vederlagsoversikt.ts';
 import { varsellinjeneISaken } from '#lib/components/varden/varsellinjene.ts';
 
 const I_EN_NY_SAK = 'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';
 
-const INNSIGELSEN = {
-  forhold: innsigelsenIForholdet,
-  vederlag: innsigelsenIVederlaget,
-  frist: innsigelsenIFristen,
-};
-
-/** Byggherren avslår forholdet og svarer på vederlagskravet. */
-function besvart() {
+/** Byggherren svarer på forholdet med en innsigelse mot varselet, og på vederlagskravet. */
+function besvart(resultat = 'avslaatt') {
   const s = sakMedKrav();
   const paaberopelse = s.u().spor.forhold.gjeldendeKrav!;
-  const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
+  const v = { resultat, grunnlag_varslet_i_tide: false };
   s.send('BH', {
     type: 'brev',
     svar: [
@@ -105,15 +95,41 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     'svaret på et krav som er falt bort, viser de samme standpunktene, $navn',
     ({ sendes }) => {
       const { s, svarene } = besvart();
-      const lest = () =>
-        svarene.flatMap((x) => [
-          ...standpunktene(x, s.u()).map((y) => ('standpunkt' in y ? y.standpunkt.id : y.grunn)),
-          ...lageneISvaret(s.u(), x, brevene(s.u()), 0, null, INNSIGELSEN[x.spor]).flatMap((l) => [
-            l.etikett,
-            ...l.standpunkter.map((y) => y.brev?.nummer ?? null),
-            ...l.innsigelsene.map((y) => y.innsigelse.art),
-          ]),
+      const lest = () => {
+        const u = s.u();
+        const v = u.svar[svarene.find((x) => x.spor === 'vederlag')!.id]!.svar;
+        const linjer = standpunktene(v, u);
+        for (const linje of linjer) expect(linje).not.toHaveProperty('lag');
+        expect(
+          linjer.map((l) => [
+            'grunn' in l ? l.grunn : l.standpunkt.art,
+            l.vilkaar?.map((i) => (i.art === 'grunn' ? i.grunn : i)),
+          ])
+        ).toEqual([
+          ['prekludert', undefined],
+          ['avslaatt', ['prekludert']],
+          ['oppgjoersform', ['avslaatt']],
+          ['beloep', ['avslaatt']],
         ]);
+        expect(v.utregning.poster).toMatchObject([
+          { ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }] },
+        ]);
+        return svarene.flatMap((x) => [
+          ...standpunktene(x, s.u()).map((y) => ('standpunkt' in y ? y.standpunkt.id : y.grunn)),
+          ...standpunktene(x, u).map((l) => {
+            expect(l).not.toHaveProperty('lag');
+            return [
+              'grunn' in l
+                ? l.brev.nummer
+                : l.standpunkt.art === 'rettidighet'
+                  ? varselbrevVedSvaret(u, x, l.standpunkt, brevene(u))?.nummer
+                  : null,
+              l.vilkaar?.map((i) => (i.art === 'grunn' ? [i.grunn, i.brev.nummer] : i)),
+              'standpunkt' in l ? l.standpunkt : l.grunn,
+            ];
+          }),
+        ]);
+      };
       const foer = lest();
       for (const kommando of sendes(s)) {
         s.send('TE', kommando);
@@ -192,24 +208,6 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     expect(screen.getByRole('note').textContent).toContain(`brev ${alle.at(-1)!.nummer}`);
   });
 
-  it('merknaden viser til trekket av påberopelsen når kravet falt bort med en aksept lagt til', () => {
-    const { s } = besvart();
-    const dagen = dagenTil(s);
-    // Fristkravet er sendt etter aksepten, så saken er åpen til påberopelsen trekkes.
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    const aksepten = s.send('TE', lagtTil(godta(s), dagen)).event_id;
-    s.send('TE', { type: 'trekk', spor: 'forhold' });
-    const alle = brevene(s.u());
-    const nummer = (id: string) => alle.find((b) => b.id === id)!.nummer;
-    render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
-    expect(nummer(aksepten), 'forutsetning').not.toBe(alle.at(-1)!.nummer);
-    expect(screen.getByRole('note')).toHaveTextContent(
-      new RegExp(
-        `^Påberopelsen er trukket i brev ${alle.at(-1)!.nummer}, og saken er avsluttet\\. ${I_EN_NY_SAK}$`
-      )
-    );
-  });
-
   it('etter et godtatt avslag sier merknaden at saken er avsluttet, og at kravet er falt bort (VS-U146 punkt 20)', () => {
     const { s } = besvart();
     const merknaden = (spor: 'forhold' | 'vederlag') => {
@@ -224,6 +222,51 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     expect(merknaden('vederlag')).toBe(`${godtatt}, så kravet er falt bort.`);
   });
 
+  describe('etter en godtatt innsigelse etter punkt 32.2 (VS-U146 punkt 12)', () => {
+    const merknaden = (
+      s: ReturnType<typeof sakMedKrav>,
+      spor: 'forhold' | 'vederlag' | 'frist'
+    ) => {
+      cleanup();
+      render(Trekkmerknad, { u: s.u(), spor, brev: brevene(s.u()) });
+      return screen.queryByRole('note')?.textContent?.replaceAll('\u00a0', ' ') ?? null;
+    };
+    function godtattInnsigelse() {
+      const { s } = besvart('godkjent');
+      expect(merknaden(s, 'vederlag'), 'før aksepten').toBeNull();
+      s.send('TE', godta(s));
+      return {
+        s,
+        godtatt: `Innsigelsen etter punkt 32.2 er godtatt i brev ${brevene(s.u()).at(-1)!.nummer}`,
+      };
+    }
+
+    it('sier merknaden på hver side at kravene er falt bort', () => {
+      const { s, godtatt } = godtattInnsigelse();
+      expect(merknaden(s, 'forhold')).toBe(
+        `${godtatt}, så kravene om vederlagsjustering og fristforlengelse er falt bort.`
+      );
+      expect(merknaden(s, 'vederlag')).toBe(`${godtatt}, så kravet er falt bort.`);
+      expect(merknaden(s, 'frist')).toBe(`${godtatt}, så kravet er falt bort.`);
+    });
+
+    it('gjelder merknaden bare kravet som ikke er sendt på nytt', () => {
+      const { s, godtatt } = godtattInnsigelse();
+      s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(250000) });
+      expect(merknaden(s, 'vederlag')).toBeNull();
+      expect(merknaden(s, 'forhold')).toBe(
+        `${godtatt}, så kravet om fristforlengelse er falt bort.`
+      );
+    });
+
+    it('viser siden for kravet til trekket når påberopelsen trekkes etterpå', () => {
+      const { s } = godtattInnsigelse();
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+      expect(merknaden(s, 'vederlag')).toBe(merknaden(s, 'forhold'));
+      expect(merknaden(s, 'vederlag')).toMatch(/^Påberopelsen er trukket/);
+    });
+  });
+
   it('etter trekket av påberopelsen sier merknaden at saken er avsluttet, og at kravet er trukket med den (VS-U146 punkt 20)', () => {
     const s = sakMedKrav();
     s.send('TE', { type: 'trekk', spor: 'forhold' });
@@ -236,5 +279,26 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     unmount();
     render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
     expect(screen.getByRole('note').textContent).toBe(`${trukket}, og dermed også kravet.`);
+  });
+});
+
+describe('kravene når innsigelsen etter punkt 32.2 er godtatt (VS-U146 punkt 12, K-19 i målbildet)', () => {
+  afterEach(cleanup);
+
+  it('står som «Falt bort» ved forholdet og i sakslisten, også det som er besvart', () => {
+    const { s } = besvart('godkjent');
+    s.send('TE', godta(s));
+    const u = s.u();
+    const betegnelser = {
+      forhold: betegnelse(u, 'forhold'),
+      vederlag: betegnelse(u, 'vederlag'),
+      frist: betegnelse(u, 'frist'),
+    };
+    const { container } = render(TilknyttedeKrav, { u, betegnelser, brev: brevene(u) });
+    const merkene = [...container.querySelectorAll('.merke')].map((m) => m.textContent);
+    expect(merkene).toEqual(['Falt bort', 'Falt bort']);
+    const linja = sakslinjen(u) as Parameters<typeof krevd>[0];
+    expect(krevd(linja, 'vederlag', false)).toMatchObject({ merknad: 'falt bort', dempet: true });
+    expect(krevd(linja, 'frist', false)).toMatchObject({ merknad: 'falt bort', dempet: true });
   });
 });

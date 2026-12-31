@@ -149,7 +149,7 @@ describe('Siden for forholdet', () => {
     expect(brevene(u).at(-1)?.art).toBe('registrert');
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
     expect(tittel.nextElementSibling?.textContent).toMatch(
-      /la til korrespondanse \d+\. \p{L}+ 2026\./u
+      /la til et dokument \d+\. \p{L}+ 2026\./u
     );
   });
 
@@ -226,7 +226,7 @@ describe('Siden for forholdet', () => {
     );
   });
 
-  it('kortet «Påberopelsen og svaret» viser lagene slik brevet ga dem, prinsipalt varselet og subsidiært avslaget, og verken kortet eller raden har begrunnelsen (OV-U32, MM-U13, #3107)', async () => {
+  it('kortet «Påberopelsen og svaret» viser innsigelsen mot varselet og vilkåret for avslaget, og verken kortet eller raden har begrunnelsen (OV-U32, MM-U13, #3107)', async () => {
     const forSent: Handling = {
       ...AVSLAG,
       svar: [{ ...(AVSLAG as unknown as { svar: object[] }).svar[0], varslet_i_tide: false }],
@@ -235,9 +235,9 @@ describe('Siden for forholdet', () => {
     const kortet = screen.getByRole('region', { name: 'Påberopelsen og svaret' });
     expect(kortet).toHaveTextContent('Påberopelsen i brev 1 og svaret i brev 2');
     expect(
-      [...kortet.querySelectorAll('section')].map((lag) => [
-        lag.querySelector('h3')?.textContent?.replace(/\s+/g, ' ').trim(),
-        ...[...lag.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
+      [...kortet.querySelectorAll('section')].map((del) => [
+        del.querySelector('h3')?.textContent?.replace(/\s+/g, ' ').trim(),
+        ...[...del.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
       ])
     ).toEqual([
       [
@@ -298,7 +298,7 @@ describe('Siden for forholdet', () => {
     }
   );
 
-  it('svaret i ett lag står uten etiketter for lagene, med brevets ord for avslaget ved irregulær endring (OV-U32, GR-U32)', async () => {
+  it('svaret uten vilkår står uten etiketter, med brevets ord for avslaget ved irregulær endring (OV-U32, GR-U32)', async () => {
     await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
     expect(screen.queryByRole('list', { name: 'Standpunktene i svaret' })).toBeNull();
     expect(
@@ -468,7 +468,7 @@ describe('Siden for forholdet', () => {
     );
   });
 
-  it('byggherrens svar på kravet står med beløpet og brevet, og vilkåret når forholdet er avslått, uten etiketten for laget (OV-U33, vedtaket 05.10, D1 A 24.11 i #2248)', async () => {
+  it('byggherrens svar på kravet står med beløpet og brevet, og vilkåret når forholdet er avslått, uten nummerering (OV-U33, vedtaket 05.10, D1 A 24.11 i #2248)', async () => {
     await vis([
       PAABEROPELSE,
       VEDERLAG,
@@ -559,7 +559,6 @@ describe('Brevtråden er felles for sidene, og sporet styrer brevene (#1898 punk
       render(Brevtraad, {
         brev: brevITraaden(brevene(u), spor),
         spor,
-        dokumentasjon: [],
         onles: () => {},
       });
       expect(screen.getByRole('list', { name: tittel })).toBeTruthy();
@@ -601,13 +600,12 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       brevtittel: null,
     } as Brevet;
     render(Brevtraad, {
-      brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
+      brev: [{ ...r, beskrivelse: null, vedlegg: [], punkter: [] }],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Dokumentasjon · korrespondanse fra byggherren'
+      'Dokumentasjon · dokument fra byggherren'
     );
     expect(document.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Lagt til 3. nov. 2026 · av byggherren'
@@ -628,9 +626,8 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       korrespondansetype: 'e_post',
     } as Brevet;
     render(Brevtraad, {
-      brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
+      brev: [{ ...r, beskrivelse: null, vedlegg: [], punkter: [] }],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -668,10 +665,10 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       svarPaaVarselet: {},
       korrespondansetype: null,
       sendemaate: null,
-      kategori: null,
-      ikkeFyltUt: null,
+      punkter: [],
       retter: null,
       rettetAv: null,
+      ikkeISaken: null,
       ogsaaLagtTil: [],
       sammeOppgittAv: [],
       vistI: null,
@@ -711,7 +708,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       ],
       spor: 'forhold',
       innhold,
-      dokumentasjon: [],
       onles: () => {},
       vist: k.id,
     });
@@ -727,7 +723,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r2, { ...brev('i3', 3, 'innlegg', ['vederlag']), viserTil: 'r1' }],
       spor: 'vederlag',
-      dokumentasjon: [],
       onles: () => {},
     });
     // Relasjonen står i datolinja, ikke på egen linje (system.md, «Brevtråden, versjon 3»).
@@ -737,6 +732,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   });
 
   const ogsaa = {
+    punkter: [],
     registrert: '2026-10-01T10:00:00Z',
     sendemaate: null,
     vedlegg: [],
@@ -755,7 +751,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -776,7 +771,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -799,7 +793,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -823,7 +816,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       render(Brevtraad, {
         brev: [b],
         spor: 'forhold',
-        dokumentasjon: [],
         onles: () => {},
       });
     vis(med('pdf_e_post'));
@@ -858,7 +850,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
       vedleggslevering: new Map([['b', { levert: null, stanset: true }]]),
     });
@@ -878,7 +869,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
       vist: 'r1',
     });
@@ -923,7 +913,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   });
 });
 
-describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => {
+describe('«Tilknyttede krav» med vilkårene i svaret (D1 A 24.11 i #2248)', () => {
   async function forholdet(forloep: string, punkt: string) {
     const demosak = lagDemosak(finnForloep(forloep)!, punkt, 'TE');
     const kjernesak = lagKjernesak({
@@ -944,27 +934,24 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
         .textContent!.replace(/\s+/g, ' ');
   }
 
-  it('fristen står med det første laget for alle fristene og de andre lagene per frist med vilkåret i kortform, som på siden for fristen (BF-45 U-4, #2240)', async () => {
+  it('hver frist står med dagene og vilkårene, som på siden for fristen (BF-45 U-4, #2240)', async () => {
     const kravet = await forholdet('BF-45', 'te-har-mottatt-svaret');
     const tekst = kravet('Fristforlengelse');
-    // Byggherren avslår prinsipalt for alle fristene etter innsigelsen om varselet etter punkt 33.4,
-    // og godkjenner subsidiært og videre subsidiært dager per frist (startjournalen i BF-45).
-    expect(tekst).toContain('Byggherren brev 4 For alle fristene 0 dager');
-    expect(tekst).toContain(
-      'Frist 2 Overtakelse Hvis varselet kom i tide 8 dager' +
-        'Hvis også kravet ble spesifisert i tide 14 dager'
+    expect(tekst).toContain('Byggherren brev 4');
+    expect(tekst.match(/Hvis innsigelsen etter punkt 33\.4 fører frem 0 dager/g)).toHaveLength(3);
+    expect(tekst).toMatch(
+      /Frist 2 Overtakelse\s*Hvis innsigelsen etter punkt 33\.4 fører frem 0 dager\s*Hvis kravet begrenses etter punkt 33\.6\.1 8 dager\s*Hvis ingen av innsigelsene fører frem 14 dager/
     );
     expect(tekst).not.toMatch(/subsidiært/);
   });
 
-  it('vederlaget står med det første laget på linja med byggherren og de andre lagene med vilkåret i kortform, med punktet for varselet (BF-44 U-2)', async () => {
+  it('vederlaget viser summen med vilkåret fra svarbrevet (OV-U155, #3631)', async () => {
     const kravet = await forholdet('BF-44', 'te-har-mottatt-svaret');
     const tekst = kravet('Vederlagsjustering');
-    expect(tekst).toContain(
-      'Byggherren brev 4 0 kr ' +
-        'Hvis varselet etter punkt 34.1.2 kom i tide 110 000 kr' +
-        'Hvis også varselet etter punkt 34.1.3 kom i tide 130 000 kr'
+    expect(tekst).toMatch(
+      /Byggherren brev 4\s*Hvis varselet etter punkt 34\.1\.2 kom i tide 110 000 kr/
     );
+    expect(tekst).not.toMatch(/(?:^|\s)0 kr|130 000 kr/);
     expect(tekst).not.toMatch(/subsidiært/);
   });
 });

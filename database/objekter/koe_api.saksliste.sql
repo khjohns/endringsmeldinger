@@ -12,7 +12,10 @@ BEGIN
          h.aktor_team_id, h.refererer_til_event_id, h.format, h.data
     FROM koe.sak_metadata s
     JOIN koe.hendelse h ON h.sak_id = s.sak_id AND h.prosjekt_id = s.prosjekt_id
-    LEFT JOIN koe.sak_kode k ON k.sak_id = s.sak_id AND k.prosjekt_id = s.prosjekt_id
+    -- Etter 500 hendelser valgte SQL Server å lese alle kodene i prosjektet
+    -- på nytt for hver rad. Slå opp den ene koden på saks-ID (#3638).
+    LEFT JOIN koe.sak_kode k WITH (FORCESEEK (sak_kode_pk (sak_id)))
+      ON k.sak_id = s.sak_id AND k.prosjekt_id = s.prosjekt_id
    WHERE s.prosjekt_id = @prosjekt
    ORDER BY s.sak_id, h.versjon;
 END

@@ -30,7 +30,7 @@ describe('Varden med brukerforløpet BF-01', () => {
 
     // S1-A: et ubesvart varslingsspørsmål regnes som at innsigelsen ikke er gjort gjeldende.
     expect(forutsetningene()).toEqual([AVSLAGET]);
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     // S2-A: grunnene fra grunnlaget først, så innsigelsen mot vederlagskravet.
     expect(forutsetningene()).toEqual([
       AVSLAGET,
@@ -69,7 +69,7 @@ describe('Varden med brukerforløpet BF-01', () => {
         .queryAllByRole('listitem')
         .map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
     expect(beloepet(), 'forutsetning: uten oppgjørsform spør skjemaet om beløpet').not.toBeNull();
     await fireEvent.click(screen.getByRole('radio', { name: 'Ingenting' }));
     await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
@@ -101,15 +101,15 @@ describe('Varden med brukerforløpet BF-01', () => {
     };
     // Nummeret i saken, ikke versjonen i journalen (oppdragsgiver 05.11 i #1631).
     const AVSLAGET = ['avslaget av forholdet i brev 2 ikke fører frem'];
-    const VARSEL = 'Ble det varslet uten ugrunnet opphold?';
+    const VARSEL = 'Har du en innsigelse mot varselet?';
     const METODE = 'Oppgjørsform';
 
     expect(forutsetningene(VARSEL)).toEqual(AVSLAGET);
     expect(forutsetningene(METODE)).toEqual(AVSLAGET);
-    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
     expect(forutsetningene(VARSEL)).toEqual(AVSLAGET);
     expect(forutsetningene(METODE)).toEqual(AVSLAGET);
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     expect(forutsetningene(VARSEL)).toEqual(AVSLAGET);
     expect(forutsetningene(METODE)).toEqual([
       ...AVSLAGET,

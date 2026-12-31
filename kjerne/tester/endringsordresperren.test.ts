@@ -6,14 +6,12 @@
  * nøkkeltallene (MM-U38). Forlengelsene fra endringsordren (EO-U41) kommer med postene i del 2.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { avsluttetAvTe, venterPaaSvar } from '../utledning/predikater.ts';
 import { kravetStaar } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import { medKravpostIder } from './klient.ts';
 import {
   type Data,
@@ -146,39 +144,6 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
     expect(s.u().inngaarIEndringsordre).not.toBeNull();
   });
 
-  it('EO-U49 punkt 12: en aksept lagt til etter endringsordren står uten virkning, og saken er forstått (MM-U43 punkt 9)', () => {
-    const s = besvartSak();
-    const svaret = s.u().spor.vederlag.gjeldendeSvar!.id;
-    const aksept = () => ({
-      utsagn: [
-        { id: randomUUID(), art: 'aksept', gjelder: svaret, regelversjon: KJERNE.regler.versjon },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-21' }],
-      ...SOM_BREV,
-    });
-    inngaarIEndringsordre(s);
-    s.rad('TE', aksept());
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.vederlag.enighet).toBeNull();
-    expect(u.utenVirkning.map((x) => x.grunn)).toEqual([
-      'aksept etter at saken inngår i en endringsordre byggherren har sendt (EO-U49 punkt 12)',
-    ]);
-  });
-
-  it('kontrollsak: den samme aksepten lagt til uten endringsordren gir enighet', () => {
-    const s = besvartSak();
-    const svaret = s.u().spor.vederlag.gjeldendeSvar!.id;
-    s.rad('TE', {
-      utsagn: [
-        { id: randomUUID(), art: 'aksept', gjelder: svaret, regelversjon: KJERNE.regler.versjon },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-21' }],
-      ...SOM_BREV,
-    });
-    expect(s.u().spor.vederlag.enighet).not.toBeNull();
-  });
-
   it('EO-U49 punkt 7: en andre henvisning til en endringsordre gjør saken ikke forstått (MM-U2)', () => {
     const s = besvartSak();
     inngaarIEndringsordre(s);
@@ -195,7 +160,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [utregnet(s, 'forhold', GODKJENT)] });
     const u = s.u();
-    expect(u.endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
+    expect(u.endringsordre, 'forutsetning: godkjenningen er en endringsordre').not.toBeNull();
     expect(u.inngaarIEndringsordre).toBeNull();
     expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toBeNull();
   });

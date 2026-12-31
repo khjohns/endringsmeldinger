@@ -9,27 +9,18 @@
  * er endret etter enigheten (MM-U3 (opphevet av MM-U50)).
  */
 
+import { utregningIFristen } from '../spor/frist/format.ts';
+import type { Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
+import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
 import {
-  dagenSendt,
-  datoFor,
-  datoForDokumentet,
-  dokumenterI,
-  kalenderdag,
-  registrertDato,
-  sakstittelen,
-} from '../format/leser.ts';
-import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
-import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
-import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
-import {
-  type TidligereInnsigelse,
-  tidligereInnsigelser,
-  uavklarteInnsigelser,
-} from './innsigelser.ts';
-import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
-import { datoEtterRettingene } from './rettingen.ts';
+  kravposterI,
+  svarenePaaKravpostene,
+  venterPaaTilbud,
+  stedetForVarselet,
+  vederlagsvarsleneI,
+} from '../spor/vederlag/format.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
 import {
@@ -38,8 +29,6 @@ import {
   type ForholdetISakslisten,
 } from '../spor/forhold/visning.ts';
 import {
-  forskyvningIBrevet,
-  varseleneIEldreKrav,
   vederlagetISakslisten,
   VISNING_I_VEDERLAGET,
   type VederlagetISakslisten,
@@ -48,47 +37,58 @@ import {
   fristenISakslisten,
   VISNING_I_FRISTEN,
   type FristenISakslisten,
+  foresporsleneIVisningen,
+  type Leveringskvittering,
 } from '../spor/frist/visning.ts';
-import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
-import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
-import { utled } from '../sakstyper/register.ts';
+import { forserbareDager } from '../spor/frist/utledning.ts';
 import {
   alleKravene,
-  alleKraveneMedEldre,
   beggeDelene,
   bortfalletISporet,
   falletVedEgetTrekk,
   kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
   harInnhold,
-  kraveneI,
-  svareneI,
   paaberopelsenErTrukket,
   varseletMedId,
   varsleneI,
 } from './bortfallet.ts';
-import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
-import { enighetenVises, nesteIRekken, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
+import { datoenDetBleSendt } from './dagene.ts';
+import {
+  enighetenVises,
+  nesteIRekken,
+  sakenFoerBrevet,
+  slikDenVises,
+  visesSomBortfalt,
+} from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
 export { enighetenOm } from './aksepten.ts';
+export { FEILET_VED_VARSELET } from '../frosset/ordlyd.ts';
 
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
   enighetensVirkning,
   harVarsel,
-  paaberopelseFor,
   kraveneErAvgjort,
   avsluttetAvTe,
   svarIkkeGodtatt,
   venterPaaSvar,
-  vurdertVedRegistreringen,
 } from './predikater.ts';
-import { kilden, rettedeBrev, type Kilde } from './registreringen.ts';
-import type { Enighet, RegistrertBrev, Utledning } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
+import { gjeldendeDokumenter } from './dokumentene.ts';
+import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
+import { varseloppslag } from '../format/varselendringer.ts';
+import {
+  egetVarselEtter3412,
+  varselIdEtter3412,
+  varsleneForFristkravet,
+  varsleneForVederlagskravet,
+} from './varslene.ts';
+import { varselendringene } from '../spor/forhold/utledning.ts';
 import {
   SPOR,
   VARSELSPOR,
   type Dokument,
+  type Dokumentpunkt,
   type Krav,
   type Kravpostvarselhjemmel,
   type Kravspor,
@@ -97,24 +97,31 @@ import {
   type Spor,
   type Svar,
   type Varselhjemmel,
-  erKravpostvarselhjemmel,
   erKravspor,
 } from '../typer.ts';
 
 // Inngangen for visningen (`kjernegrense.test.ts`).
 export {
   alleKravene,
-  alleKraveneMedEldre,
   avsluttetAvTe,
   beggeDelene,
   bortfalletISporet,
   falletVedEgetTrekk,
-  kraveneI,
   nesteIRekken,
+  sakenFoerBrevet,
   slikDenVises,
   varseletMedId,
 };
 export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './varselsdatoene.ts';
+export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
+export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
+export { foresporslerVedSvaret } from '../spor/frist/visning.ts';
+export { enighetenErBetinget, svaretPaaForholdet } from './gjeldende.ts';
+export { oversiktenISvaret, tilstandenIVederlaget } from '../spor/vederlag/visning.ts';
+export { forserbareDager };
+export { betingelsenVedVisning, forholdetVedVisning } from './slikdenvises.ts';
+export { datoVedFristkrav } from '../spor/frist/visning.ts';
+export { varsleneForVederlagskravet };
 
 export type Statuskode =
   | 'kan_ikke_utledes'
@@ -131,30 +138,33 @@ const STATUSTEKST: Record<Statuskode, string> = {
     'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket',
 };
 
+/** Om hendelsen er sendt fra løsningen eller er et dokument en part har lagt til (OV-U150). */
+export type Kilde = 'sendt_herfra' | 'dokument';
+
+export type { Leveringskvittering };
 export interface Visning {
   /** MM-U22: saken har ingen samlet status utenom de fire tilfellene, og da er den `null`. */
   status: { kode: Statuskode; tekst: string } | null;
   spor: Record<
     Spor,
     {
+      foresporsler?: ReturnType<typeof foresporsleneIVisningen>;
       etiketter: string[];
       betegnelse: Betegnelse | null;
-      /** OV-U62: begge partenes brev registrert som dokumentasjon, vist ved kravet. */
-      registrerteBrev: BrevVedKravet[];
+      /** OV-U62: dokumentene fra begge parter, vist ved kravet. */
+      dokumenter: DokumentVedKravet[];
       /** HF-U29 punkt 8: det gjeldende svaret senker det byggherren har godkjent, eller `null`. */
       senkning: Senkning | null;
       /** OV-U110: enighetene om svar som ikke er det gjeldende, vist ved hvert av dem. */
       enigheterOmEldreSvar: EnighetOmEldreSvar[];
     }
   >;
-  /** OV-U4, OV-U16: brevene registrert som dokumentasjon, også når saken ikke er forstått. */
-  registrerteBrev: RegistrertBrev[];
-  /** Etikettene for hver opplysning, etter ID. */
-  opplysninger: Record<string, string[]>;
+  /** OV-U4, OV-U16: dokumentene som ikke er rettet, også når saken ikke er forstått. */
+  dokumentene: DokumentISaken[];
   /**
-   * OV-U44: `kilde` er `null` for en hendelse kjernen ikke har tolket (MM-U2). Hendelsen
+   * `kilde` er `null` for en hendelse kjernen ikke har tolket (MM-U2). Hendelsen
    * som oppretter saken, er sendt herfra (svar 1A 30.10 i #1045). `rettet` er
-   * registreringen rettet etter OV-U17 eller OV-U18 (arbeidsvalget 30.10 i #1045, svar 2A).
+   * dokumentet rettet etter OV-U17 eller OV-U18 (arbeidsvalget 30.10 i #1045, svar 2A).
    */
   journal: {
     hendelse: string;
@@ -164,29 +174,23 @@ export interface Visning {
     rettet: boolean;
   }[];
   /**
-   * OV-U44: hva vurderingen bygger på, som hendelsene med hver kilde som ikke er rettet.
-   * Rettingen etter OV-U18 står ikke der, som en rettet registrering (svar 2B 30.10 i
-   * #1045). Vurderingen bygger på dem som er sendt herfra
-   * og partenes opplysninger, ikke på dokumentasjonen. Ordlyden står i visningen, og den
-   * sier alltid at oversikten ikke er fullstendig (arbeidsvalget 26.10 i #1045, punkt 2).
+   * Hendelsene med hver kilde som ikke er rettet. Rettingen etter OV-U18 står ikke der, som et rettet
+   * dokument (svar 2B 30.10 i #1045). Vurderingen bygger bare på det som er sendt herfra. Ordlyden står i
+   * visningen (arbeidsvalget 26.10 i #1045, punkt 2).
    */
   vurderingsgrunnlag: Record<Kilde, string[]>;
   merknader: string[];
 }
 
-/**
- * En kravpost, den særskilte posten eller en frist der byggherren har godkjent mindre enn i svaret
- * som er erstattet, i det første laget (prinsipalt) eller i det siste (subsidiært): hver post og
- * frist for seg (HF-U31), og prinsipalt og subsidiært hver for seg (HF-U32).
- */
-export interface Senket {
+/** HF-U31, HF-U32 og OV-U155: senkningen gjelder leddets vilkår eller vilkåret for dagene. */
+export type Senket = {
   gjelder: string;
-  /** Laget i sporet, fra 1 (prinsipalt). Lagene regnes uten forholdet (OV-U32). */
-  lag: number;
-  /** `null` når svaret ikke tar stilling til et beløp i laget (KA-U72, OV-U73). */
   foer: number | null;
   naa: number | null;
-}
+} & (
+  | { ved: Fristrad['alternativer'][number]['ved'] }
+  | Pick<Vederlagsledd, 'foererFram' | 'foererIkkeFram'>
+);
 
 /**
  * HF-U29 punkt 8: det nye svaret senker beløp eller dager byggherren har godkjent. Visningen viser
@@ -222,8 +226,8 @@ export interface EnighetOmEldreSvar {
   gjeldendeSvar: 'stemmer' | 'avviker' | null;
 }
 
-/** OV-U62: et registrert brev ved kravet, med avsenderen og avsenderens beskrivelse. */
-export type BrevVedKravet = Pick<RegistrertBrev, 'dokument' | 'avsender' | 'beskrivelse'>;
+/** OV-U62: et dokument ved kravet, med det hver part har sagt, og beskrivelsen. */
+export type DokumentVedKravet = Pick<DokumentISaken, 'id' | 'innhold' | 'beskrivelse'>;
 
 /**
  * MM-U30: betegnelsene for et spor, i rekkefølgen de velges. Hvert spor har høyst én:
@@ -232,6 +236,7 @@ export type BrevVedKravet = Pick<RegistrertBrev, 'dokument' | 'avsender' | 'besk
  */
 export const BETEGNELSER = [
   'trukket',
+  'falt_bort',
   'spesifisert_krav_etterspurt',
   'venter_paa_svar',
   'paalegg_frafalt',
@@ -249,17 +254,21 @@ const sendt = (u: Utledning, spor: Spor): boolean => harInnhold(slikDenVises(u).
 export const ingenVarselEllerKrav = (u: Utledning, spor: Spor): boolean =>
   erKravspor(spor) && !sendt(u, spor);
 
+/** Kravet falt bort med innsigelsen etter punkt 32.2, og saken er åpen (VS-U146 punkt 12 og 20). */
+export const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
+  erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
+
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).
   trukket: (u, spor) => erTrukket(u, spor) && sendt(u, spor),
+  // K-19 i målbildet for kjernen. Enigheten eller svaret om kravet sier ikke lenger noe.
+  falt_bort: faltBortIAapenSak,
   // Mens saken ikke er avsluttet og ikke inngår i en endringsordre (MM-U31).
-  spesifisert_krav_etterspurt: (u, spor) =>
-    !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),
+  spesifisert_krav_etterspurt: (u, spor) => visningI(spor).kravetErEtterspurt(u),
   venter_paa_svar: venterPaaSvar,
   paalegg_frafalt: (u, spor) => visningI(spor).paaleggFrafalt(u),
   // KA-U92: avslaget på forholdet kan være godtatt etter en ny versjon av påberopelsen.
-  enige: (u, spor) =>
-    slikDenVises(u).spor[spor].enighet !== null || (spor === 'forhold' && u.forholdAvvist),
+  enige: (u, spor) => enighetenVises(u, spor) !== null || (spor === 'forhold' && u.forholdAvvist),
   // MM-U30, OV-U99 punkt 6: byggherren har et gjeldende svar, også i en avsluttet sak (MM-U31; svar
   // S2 15.11 i #2017).
   byggherren_har_svart: (u, spor) => slikDenVises(u).spor[spor].gjeldendeSvar !== null,
@@ -286,56 +295,56 @@ export function avsluttetAvTeFoer(
   return foer !== null && avsluttetAvTe(foer);
 }
 
-/** Saken slik den var da brevet ble laget (MM-U50), eller `null` når dokumentet ikke er i saken. */
-export function sakenFoerBrevet(
-  u: Utledning,
-  dokumentId: string,
-  regler: Regelsett = GJELDENDE_REGLER
-): Utledning | null {
-  const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
-  return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
-}
-
 /** Byggherrens svar i vederlaget i brevet `dokument`, også når det er falt bort. */
 export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
   beggeDelene(u, 'vederlag')
-    .flatMap((s) => [...svareneI(s), ...s.svarPaaVarsler])
+    .flatMap((s) => [...s.svar, ...s.svarPaaVarsler])
     .find((s) => s.dokument === dokument);
 
 /**
- * Byggherrens tidligere innsigelser ved varslene et svar sendt `sendt` tar stilling til (`tidligereInnsigelser`),
- * på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. `null` er et svar fra løsningen.
+ * Byggherrens tidligere innsigelser ved varslene et svar tar stilling til, på kravet eller varselet
+ * `svaretGjelder`, eller det gjeldende kravet.
  */
-export const innsigelseneVedVarslene = (
-  u: Utledning,
-  spor: Spor,
-  sendt: string | null = null,
-  svaretGjelder?: string
-): TidligereInnsigelse[] => tidligereInnsigelser(sakenPaaDagen(u, sendt), spor, svaretGjelder);
+export {
+  tidligereInnsigelser as innsigelseneVedVarslene,
+  utenforInnsigelsen,
+} from './innsigelser.ts';
 
 /**
- * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
- * (VS-U137 punkt 12), med innsigelsen, lest av saken slik den var da brevet ble laget
- * (MM-U50).
+ * Standpunktene som gjelder andre varsler eller datoer enn da svaret ble sendt (VS-U146 punkt 11–12).
+ * Ett standpunkt gjelder alle varslene etter samme bestemmelse på posten.
  */
-export function innsigelsenGjelderIkke(
-  u: Utledning,
-  dokument: string,
-  regler: Regelsett = GJELDENDE_REGLER
-): ReadonlyMap<string, TidligereInnsigelse> {
-  const svar = vederlagssvaretIBrevet(u, dokument);
-  const iTide = (svar?.standpunkter ?? []).flatMap((x) =>
-    x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []
-  );
-  const foer = iTide.length ? sakenFoerBrevet(u, dokument, regler) : null;
-  if (!svar || !foer) return new Map();
-  const brevet = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!;
-  const sendt = datoForDokumentet(brevet.opplysninger, 'sendt')?.dato ?? null;
-  return new Map(
-    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), 'vederlag', svar.gjelder)
-      .filter((x) => iTide.includes(x.gjelder))
-      .map((x) => [x.gjelder, x])
-  );
+export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: string) {
+  const svar = u.spor[spor].svar.find((s) => s.dokument === dokument);
+  if (!svar) return [];
+  if (spor === 'forhold')
+    return u.svar[svar.id]?.varselendringer.length
+      ? [{ hjemmel: '32.2' as const, post: null }]
+      : [];
+  const krav = u.spor[spor].gjeldendeKrav;
+  if (!krav) return [];
+  const poster = spor === 'vederlag' ? kravposterI(krav) : [];
+  const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
+  return svar.standpunkter.flatMap((x) => {
+    if (x.art !== 'rettidighet' || !x.iTide) return [];
+    const hjemmel = x.hjemmel;
+    if (spor === 'frist' && hjemmel !== '33.4') return [];
+    const post = hjemmel === '34.1.2' || hjemmel === '33.4' ? null : x.gjelder;
+    const foer = vedSvaret
+      .filter((v) => v.hjemmel === hjemmel && v.post === post && v.varsel !== post)
+      .map((v) => ({ id: v.varselId ?? v.varsel, henvisning: { dato: v.sendt } }));
+    const naa =
+      hjemmel === '33.4'
+        ? varsleneForFristkravet(u, krav)
+        : hjemmel === '34.1.2'
+          ? varsleneForVederlagskravet(u, krav).map((v) => ({
+              id: varselIdEtter3412(v),
+              henvisning: { dato: v.dato },
+            }))
+          : (poster.find((p) => p.id === post)?.varsler?.filter((v) => v.hjemmel === hjemmel) ??
+            []);
+    return varselendringene(foer, naa).length ? [{ hjemmel, post }] : [];
+  });
 }
 
 /**
@@ -368,20 +377,20 @@ export interface VarselISporet {
   id: string;
   hjemmel: Varselhjemmel;
   dokument: string;
-  /** Dagen varselet ble sendt (`datoenDetBleSendt`), eller `null` når den oppgitte ikke kan leses. */
-  sendt: string | null;
-  /** TE har oppgitt datoen for et varsel sendt utenfor løsningen (OV-U5, OV-U80). */
-  oppgitt: boolean;
+  /** Dagen varselet ble sendt (`datoenDetBleSendt`). */
+  sendt: string;
 }
 
 /**
- * U-3 i BF-51 (OV-U3, OV-U5): varslene i sporet, sendt herfra eller lagt til med datoen, i
+ * U-3 i BF-51 (OV-U3): varslene i sporet, i
  * rekkefølgen brevene står i journalen. Varslene etter § 34.3.3 og § 34.4 er med i vederlaget.
  */
 export function varsleneISporet(u: Utledning, spor: Kravspor): VarselISporet[] {
   const s = slikDenVises(u).spor[spor];
   // OV-U144 punkt 4: et krav som står, kan vise til et varsel som falt bort etter at det ble sendt.
-  const henviste = kraveneI(s).flatMap(kravposterI).map(varseletPostenViserTil);
+  const henviste = s.krav
+    .flatMap((k) => vederlagsvarsleneI({ krav: [k], utsagn: [] }))
+    .map((v) => v.id);
   const varsler = [
     ...varsleneI(s),
     ...u.bortfalt[spor].kravpostvarsler.filter(
@@ -395,111 +404,97 @@ export function varsleneISporet(u: Utledning, spor: Kravspor): VarselISporet[] {
         id: v.id,
         hjemmel: v.hjemmel,
         dokument: v.dokument,
-        sendt: dagenSendt(v, d),
-        oppgitt: datoFor(v, 'sendt', d.opplysninger) !== undefined,
+        sendt: registrertDato(d),
       }))
   );
 }
 
-/**
- * Hvordan varselet er gitt: sendt fra løsningen, lagt til som korrespondanse sendt utenfor
- * (OV-U80), eller gitt med kravet (OV-U5, VS-U48).
- */
-export type VarseletErGitt = 'sendt' | 'lagt_til' | 'kravet';
+/** Hvordan varselet er gitt: i et eget brev, med kravet (VS-U48), eller i et dokument kravet viser til (VS-U146 punkt 10). */
+export type VarseletErGitt = 'sendt' | 'kravet' | 'dokument';
 
 /** Et varsel om vederlagsjustering i saken, med brevet og datoen (G-1 i BF-52, G-10 i BF-51). */
 export interface VarseletIVederlaget {
-  /** Varselet, eller kravversjonen som er varselet. */
+  /** Varselet, eller kravversjonen som er varselet etter § 34.1.2. */
   id: string;
   hjemmel: '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
   /** Brevet varselet står i. */
   dokument: string;
   gitt: VarseletErGitt;
-  /** Dagen som gjelder etter TEs rettinger (MM-U59 punkt 19). */
-  sendt: string | null;
+  /** Dagen brevet ble sendt. */
+  sendt: string;
   /** VS-U87 punkt 27: arbeidet, slik TE skrev det i varselet eller i kravposten. */
   arbeid?: string;
   /** Kravposten kravet er varselet for (VS-U87 punkt 22). */
   kravpost?: string;
 }
 
-/**
- * Varslene om vederlagsjustering i saken, i rekkefølgen de ble sendt:
- * - varslene i sporet (`varsleneISporet`), med arbeidet i varselet eller i kravposten som viser
- *   til det (VS-U87 punkt 23 og 27);
- * - kravet som er varselet etter § 34.1.2 og § 34.1.3 (`varseletFoerBrevet`, OV-U5, OV-U24), etter
- *   § 34.1.2 bare der varsel kreves (OV-U15), og varselet etter § 34.1.3, § 34.3.3 eller § 34.4
- *   som er det første etter § 34.1.2 (VS-U98, #2628) også under § 34.1.2;
- * - kravversjonen som er varselet for en kravpost etter § 34.3.3 eller § 34.4, med datoene som
- *   gjelder nå (`kravpostvarsleneIKravet`, VS-U48, VS-U87 punkt 22 og 23, A2 i #2509);
- * - kravet utenfor rekken som er varselet for en kravpost i rekken (`varseleneIEldreKrav`,
- *   OV-U120, MM-U63), og et krav utenfor rekken som er varselet for en post rekken ikke har.
- */
+/** BF-52 U-3: hvert gitt varsel én gang, med den sist oppgitte datoen (VS-U146 punkt 8–11). */
 export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
   const u = slikDenVises(saken);
-  const s = u.spor.vederlag;
-  const krav = new Map(kraveneI(s).map((k) => [k.id, k]));
-  const iKravet = (k: Krav) => ({
-    id: k.id,
-    dokument: k.dokument,
-    gitt: 'kravet' as const,
-    sendt: datoenSomGjelder(u, k),
-  });
-  const posten = (k: Krav, post: string) => kravposterI(k).find((p) => p.id === post);
+  const krav = alleKravene(saken, 'vederlag');
+  const brevene = [...dokumenterI(u.journal)];
+  const oppslag = varseloppslag(brevene);
+  const poster = krav.flatMap((k) =>
+    kravposterI(k).map((p) => ({ post: p, varsler: oppslag.historikkForPost(p, k.dokument) }))
+  );
   const egne = varsleneISporet(saken, 'vederlag').flatMap((v): VarseletIVederlaget[] => {
     if (!iVederlaget(v.hjemmel)) return [];
+    const varselet = varseletMedId(saken, 'vederlag', v.id);
     const arbeid =
-      varseletMedId(saken, 'vederlag', v.id)?.arbeid ||
-      [...krav.values()].flatMap(kravposterI).find((p) => varseletPostenViserTil(p) === v.id)
-        ?.beskrivelse;
+      varselet?.arbeid ||
+      varselet?.gjelder ||
+      poster.find((p) => p.varsler.some((x) => x.id === v.id))?.post.beskrivelse;
     return [
       {
         id: v.id,
         hjemmel: v.hjemmel,
         dokument: v.dokument,
-        gitt: v.oppgitt ? 'lagt_til' : 'sendt',
-        sendt: datoEtterRettingene(u.rettinger, v.id, v.sendt),
+        gitt: 'sendt',
+        sendt: v.sendt,
         ...(arbeid ? { arbeid } : {}),
       },
     ];
   });
-  const sporetsVarsler = (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
-    if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(sakenNaa(u))) return [];
-    const foerst = varseletFoerBrevet(sakenNaa(u), hjemmel) ?? '';
-    const k = krav.get(foerst);
-    if (k) return [{ ...iKravet(k), hjemmel }];
-    // VS-U98: varselet etter § 34.1.3, § 34.3.3 eller § 34.4 som er det første etter § 34.1.2.
-    const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);
-    return v ? [{ id: v.id, hjemmel, dokument: v.dokument, gitt: v.gitt, sendt: v.sendt }] : [];
-  });
-  const naa = sakenNaa(u);
-  const kravetForPosten = (k: Krav) =>
-    Object.entries(kravpostvarsleneIKravet(naa, k)).flatMap(([post, v]): VarseletIVederlaget[] => {
-      const p = posten(k, post);
-      const hjemmel = p && varselhjemmel(p);
-      return v.art === 'kravet' && p && hjemmel
-        ? [{ ...iKravet(k), hjemmel, arbeid: p.beskrivelse, kravpost: post }]
-        : [];
+  const sett = new Set(egne.map((v) => v.id));
+  const kravbrev = new Map(krav.map((k) => [k.dokument, k]));
+  // Siste krav i hver rekke har med henvisningene fram til neste trekk eller bortfall.
+  const etter3412 = krav.flatMap((k, i) =>
+    nesteIRekken(saken, krav, i) ? [] : varsleneForVederlagskravet(saken, k)
+  );
+  const varsler = [...egne];
+  for (const v of etter3412) {
+    const iKrav = kravbrev.get(v.dokument);
+    if (iKrav && varselEtter3412KrevesIkke(u) && !egetVarselEtter3412(iKrav)) continue;
+    const id = iKrav ? v.id : varselIdEtter3412(v);
+    if (sett.has(id)) continue;
+    sett.add(id);
+    varsler.push({
+      id,
+      hjemmel: '34.1.2',
+      dokument: v.dokument,
+      gitt: v.kilde === 'dokument' ? 'dokument' : iKrav ? 'kravet' : 'sendt',
+      sendt: v.dato,
     });
-  const eldre = varseleneIEldreKrav(naa).flatMap((v): VarseletIVederlaget[] => {
-    const k = s.kravUtenforRekken.find((x) => x.dokument === v.dokument);
-    const p = k && posten(k, v.gjelder);
-    return k && p
-      ? [{ ...iKravet(k), hjemmel: v.hjemmel, arbeid: p.beskrivelse, kravpost: v.gjelder }]
-      : [];
-  });
-  // OV-U120, MM-U63: er et eldre krav varselet for posten etter TEs rettinger, er ikke kravet i
-  // rekken det også (`kravpostvarsleneIKravet`).
-  const iRekken = s.krav.flatMap(kravetForPosten);
-  const iRekkenFinnes = new Set(s.krav.flatMap(kravposterI).map((p) => p.id));
-  const utenforRekken = s.kravUtenforRekken.flatMap((k) =>
-    kravetForPosten(k).filter((v) => !iRekkenFinnes.has(v.kravpost!))
-  );
-  const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
-  const iJournalen = (v: VarseletIVederlaget) => plass.get(v.dokument)!;
-  return [...egne, ...sporetsVarsler, ...iRekken, ...eldre, ...utenforRekken].sort(
-    (a, b) => (a.sendt ?? '').localeCompare(b.sendt ?? '') || iJournalen(a) - iJournalen(b)
-  );
+  }
+  for (const { post, varsler: henvisninger } of poster) {
+    for (const v of henvisninger) {
+      if (sett.has(v.id)) continue;
+      sett.add(v.id);
+      const dokument = stedetForVarselet(v);
+      varsler.push({
+        id: v.id,
+        hjemmel: v.hjemmel,
+        dokument,
+        gitt: 'dokument' in v.henvisning ? 'dokument' : kravbrev.has(dokument) ? 'kravet' : 'sendt',
+        sendt: v.henvisning.dato,
+        arbeid: v.gjelder ?? post.beskrivelse,
+        kravpost: post.id,
+      });
+    }
+  }
+  const plass = new Map(brevene.map((d, i) => [d.id, i]));
+  const iJournalen = (v: VarseletIVederlaget) => plass.get(v.dokument) ?? -1;
+  return varsler.sort((a, b) => a.sendt.localeCompare(b.sendt) || iJournalen(a) - iJournalen(b));
 }
 
 const iVederlaget = (h: Varselhjemmel): h is VarseletIVederlaget['hjemmel'] =>
@@ -517,13 +512,7 @@ export function akseptfristen(u: Utledning, spor: Kravspor): { brev: string; dat
     : null;
 }
 
-/**
- * FO-U1: TE kan anse byggherrens avslag som pålegg om forsering når byggherren prinsipalt har
- * avslått dager (`prinsipaltAvslaatteDager`), og TE ikke har godtatt svaret (`svarIkkeGodtatt`)
- * eller avslaget eller preklusjonen av forholdet (`forholdetErAvvistVedEnighet`).
- */
-export const forseringKanVelges = (u: Utledning): boolean =>
-  svarIkkeGodtatt(u, 'frist') && !forholdetErAvvistVedEnighet(u) && prinsipaltAvslaatteDager(u);
+export const forseringKanVelges = (u: Utledning): boolean => forserbareDager(u).length > 0;
 
 /** MM-U30: sporets betegnelse, eller `null` når ingen av dem foreligger. */
 export function betegnelse(u: Utledning, spor: Spor): Betegnelse | null {
@@ -557,26 +546,6 @@ const STATUS_FOR: Record<Saksbetegnelse, Statuskode> = {
   kravene_avgjort: 'alle_krav_avgjort',
 };
 
-/**
- * Brevet vurdert med dagens regler gir et standpunkt en annen virkning (MM-U9), med lagene forholdet
- * opptok foran sporet da det ble sendt (`forskyvningIBrevet`) og innsigelsene svaret ble lest med
- * (MM-U69): de er ikke en regel.
- */
-function regelenErEndret(u: Utledning, spor: Spor, regler: Regelsett): boolean {
-  const g = slikDenVises(u).spor[spor].gjeldendeSvar;
-  if (!g) return false;
-  return ulikeVirkninger(
-    u.svar[g.id].virkninger,
-    virkninger(
-      g,
-      paaberopelseFor(g, u),
-      regler,
-      forskyvningIBrevet(g, u),
-      g.beslutningsgrunnlag.innsigelser_lest_med
-    )
-  );
-}
-
 function dokumentet(u: Utledning, id: string): Dokument | undefined {
   for (const d of dokumenterI(u.journal)) if (d.id === id) return d;
   return undefined;
@@ -584,8 +553,7 @@ function dokumentet(u: Utledning, id: string): Dokument | undefined {
 
 /**
  * HF-U23 punkt 7 og designdelen: TE har godtatt svaret etter akseptfristen. Etiketten står ved
- * den registrerte enigheten, og løsningen avgjør ikke virkningen (punkt 5 og 8). En aksept
- * lagt til i løsningen er gitt dagen den ble sendt (OV-U98).
+ * den registrerte enigheten, og løsningen avgjør ikke virkningen (punkt 5 og 8).
  */
 function akseptertEtterFristen(u: Utledning, enighet: Enighet | null): boolean {
   if (enighet?.grunnlag.kilde !== 'aksept') return false;
@@ -632,17 +600,14 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
   if (svaretsEtiketter) ut.push(...svaretsEtiketter(u, virkning));
   else {
     if (virkning === 'betinget') ut.push('enige_betinget');
-    if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
+    if (faltBortIAapenSak(u, spor)) ut.push('falt_bort');
+    else if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
   if (akseptertEtterFristen(u, s.enighet)) ut.push('aksept_etter_akseptfristen');
-  if (regelenErEndret(u, spor, regler))
+  // VS-U167. Dagens regler lar alle innsigelsene i fristsvaret virke.
+  if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length)
     ut.push(s.enighet ? 'regel_endret_etter_enighet' : 'regel_endret_etter_brevet');
-  if (s.gjeldendeSvar && vurdertVedRegistreringen(u, s.gjeldendeSvar.id))
-    ut.push('appens_vurdering_ved_registreringen');
-  // OV-U5: svaret står, og visningen sier at det gjaldt et annet varsel enn det registrerte.
-  if (s.gjeldendeSvar && u.svar[s.gjeldendeSvar.id].gjaldtEtAnnetVarsel.length)
-    ut.push('svaret_gjaldt_et_annet_varsel');
   const varsel = visningI(spor).varseletikett(u, regler);
   if (varsel) ut.push(varsel);
   return ut;
@@ -668,10 +633,10 @@ export interface Sporsvisning {
 /** Det som er sporets eget i senkningen etter HF-U29 punkt 8. */
 export interface Sporssenkning {
   /**
-   * Det byggherren godkjente for hver post eller frist i svaret, per lag fra det første. `null` der
-   * svaret ikke tar stilling til et beløp i laget (KA-U72).
+   * Det byggherren godkjente for hver post eller frist i svaret, i brevets rekkefølge. `null` der
+   * svaret ikke tar stilling til et beløp i leddet (KA-U72).
    */
-  godkjentILagene(svar: Svar): ReadonlyMap<string, readonly (number | null)[]>;
+  godkjenteTall(svar: Svar): ReadonlyMap<string, readonly (number | null)[]>;
   /**
    * Kravpostene der `tidligere` godtar justeringen etter § 34.3.2 prinsipalt, og `ny` ikke gjør
    * det, eller bare subsidiært (HF-U32, HF-U33).
@@ -683,9 +648,9 @@ export interface Sporssenkning {
 
 /**
  * HF-U29 punkt 8 for det gjeldende svaret i sporet, med HF-U30–HF-U33:
- * hver post og frist sammenliknes med svaret det nye svaret erstatter på samme kravversjon, lag
- * for lag når svarene har like mange lag, og ellers det første og det siste laget i hvert. Et lag
- * uten et fast beløp regnes som 0 i sammenlikningen. `null` når ingenting er senket.
+ * Sammenlikn leddene i hver kravpost og alternativene i fristen med forrige svar på samme
+ * kravversjon. Ved ulikt antall sammenliknes første og siste. Manglende beløp regnes
+ * som 0. Resultatet er `null` når ingenting er senket.
  */
 export function senkningen(u: Utledning, spor: Spor): Senkning | null {
   const sporet = visningI(spor).senkning;
@@ -694,19 +659,29 @@ export function senkningen(u: Utledning, spor: Spor): Senkning | null {
   const tidligere = slikDenVises(u).spor[spor].svar.find((x) => x.id === ny.erstatter);
   const krav = slikDenVises(u).spor[spor].krav.find((k) => k.id === ny.gjelder);
   if (!tidligere || !krav || tidligere.gjelder !== ny.gjelder) return null;
-  const [foer, naa] = [sporet.godkjentILagene(tidligere), sporet.godkjentILagene(ny)];
+  const [foer, naa] = [sporet.godkjenteTall(tidligere), sporet.godkjenteTall(ny)];
   const senket: Senket[] = [];
-  for (const [gjelder, lagene] of foer) {
+  const poster =
+    spor === 'vederlag' ? new Map(svarenePaaKravpostene(ny).map((p) => [p.gjelder, p.ledd])) : null;
+  const frister = spor === 'frist' ? utregningIFristen(ny.utregning).frister : [];
+  for (const [gjelder, gamle] of foer) {
     const nye = naa.get(gjelder) ?? [];
     const sammenliknet: [number, number | null, number | null][] =
-      lagene.length === nye.length
-        ? lagene.map((a, i) => [i + 1, a, nye[i] ?? null])
-        : [[1, lagene[0] ?? null, nye[0] ?? null]];
-    // Med ulikt antall lag sammenliknes det siste laget i hvert, med laget i det nye svaret.
-    if (lagene.length !== nye.length && Math.max(lagene.length, nye.length) > 1)
-      sammenliknet.push([Math.max(nye.length, 1), lagene.at(-1) ?? null, nye.at(-1) ?? null]);
-    for (const [lag, foer, naa] of sammenliknet)
-      if ((naa ?? 0) < (foer ?? 0)) senket.push({ gjelder, lag, foer, naa });
+      gamle.length === nye.length
+        ? gamle.map((a, i) => [i, a, nye[i] ?? null])
+        : [[0, gamle[0] ?? null, nye[0] ?? null]];
+    if (gamle.length !== nye.length && Math.max(gamle.length, nye.length) > 1)
+      sammenliknet.push([Math.max(nye.length - 1, 0), gamle.at(-1) ?? null, nye.at(-1) ?? null]);
+    for (const [plass, foer, naa] of sammenliknet)
+      if ((naa ?? 0) < (foer ?? 0)) {
+        if (poster) {
+          const { foererFram, foererIkkeFram } = poster.get(gjelder)![plass]!;
+          senket.push({ gjelder, foererFram, foererIkkeFram, foer, naa });
+        } else {
+          const { ved } = frister.find((f) => f.gjelder === gjelder)!.alternativer[plass]!;
+          senket.push({ gjelder, ved, foer, naa });
+        }
+      }
   }
   const justeringIkkeGodtatt = sporet.justeringIkkeGodtatt?.(ny, tidligere) ?? [];
   if (!senket.length && !justeringIkkeGodtatt.length) return null;
@@ -731,129 +706,106 @@ const VISNING: Record<Spor, Sporsvisning> = {
 /** Visningen i sporet (`iSporet`). */
 const visningI = (spor: Spor): Sporsvisning => iSporet(VISNING, spor);
 
-/** OV-U86. */
-export const BREV_UTENFOR_APPEN =
-  'Saken har dokumentasjon som er registrert, men ikke sendt herfra.';
-
 /**
- * OV-U10, OV-U19, OV-U21: saken har et registrert brev appen ikke vurderer innholdet i, etter
- * utledningen. Merknaden, statusteksten og sakslisten leser det.
+ * OV-U62, OV-U4: når kravet venter på svar, dokumentene der en part har sagt noe om sporet eller hele
+ * saken, uansett når det ble sagt.
  */
-export const harIkkeVurdertBrev = (u: Utledning): boolean => u.ikkeVurderteBrev.length > 0;
-
-/**
- * OV-U62, OV-U4: når kravet venter på svar, begge partenes registrerte brev for sporet eller
- * hele saken som ikke er rettet (OV-U18), uansett når de ble sendt.
- */
-function brevVedKravet(u: Utledning, spor: Spor): BrevVedKravet[] {
+function dokumenteneVedKravet(u: Utledning, spor: Spor): DokumentVedKravet[] {
   if (!venterPaaSvar(u, spor)) return [];
-  return u.registrerteBrev
-    .filter((b) => b.rettetAv === null && (b.spor.length === 0 || b.spor.includes(spor)))
-    .map(({ dokument, avsender, beskrivelse }) => ({ dokument, avsender, beskrivelse }));
+  return gjeldendeDokumenter(u)
+    .filter((d) => d.innhold.some((p) => p.spor === undefined || p.spor === spor))
+    .map(({ id, innhold, beskrivelse }) => ({ id, innhold, beskrivelse }));
 }
 
-/** OV-U44: kilden til hver journalpost, og om registreringen er rettet. */
-function kilder(u: Utledning, ikkeTolket: Set<string>) {
-  const rettet = rettedeBrev(u.registrerteBrev);
+/** Sporet punktet gjelder. Det som gjelder hele saken, hører til forholdet. */
+export const sporetTilPunktet = (p: Dokumentpunkt): Spor =>
+  p.spor ?? (p.hjemmel ? VARSELSPOR[p.hjemmel] : 'forhold');
+
+/** Det dokumentene har om sporet: et varsel eller et krav fra totalentreprenøren, og et svar fra byggherren. */
+export interface IDokument {
+  varsel: boolean;
+  krav: boolean;
+  svar: boolean;
+}
+
+const INGENTING_I_DOKUMENT: IDokument = { varsel: false, krav: false, svar: false };
+
+/**
+ * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav.
+ */
+export function iDokument(u: Utledning, spor: Spor): IDokument {
+  const { krav, gjeldendeKrav } = u.spor[spor];
+  const eldre = new Set(krav.filter((k) => k.id !== gjeldendeKrav?.id).map((k) => k.dokument));
+  const punktene = gjeldendeDokumenter(u)
+    .flatMap((d) => d.innhold)
+    .filter((p) => sporetTilPunktet(p) === spor);
+  const har = (avsender: Part, art: Dokumentpunkt['art']) =>
+    punktene.some(
+      (p) =>
+        p.avsender === avsender &&
+        p.art === art &&
+        !(art === 'svar' && p.svarer_paa && eldre.has(p.svarer_paa.hendelse))
+    );
+  return { varsel: har('TE', 'varsel'), krav: har('TE', 'krav'), svar: har('BH', 'svar') };
+}
+
+export const harVarselEllerKrav = ({ varsel, krav }: IDokument): boolean => varsel || krav;
+
+/** Kilden til hver journalpost, og om dokumentet er rettet. */
+function kilder(u: Utledning): Visning['journal'] {
+  const ikkeTolket = new Set(u.begrensninger.map((b) => b.hendelse));
+  const rettet = new Set(u.dokumentene.flatMap((d) => (d.rettetAv === null ? [] : [d.id])));
   return u.journal.map((h) => {
     const tolket = h.art !== 'ukjent' && !ikkeTolket.has(h.id);
+    const erDokument = h.art === 'lagt_til' || h.art === 'ikke_i_saken';
     return {
       hendelse: h.id,
       type: h.type,
       tolket,
-      kilde: !tolket
-        ? null
-        : h.art === 'dokument'
-          ? kilden(h.dokument, u.forstaatt)
-          : ('sendt_herfra' as const),
+      kilde: !tolket ? null : erDokument ? 'dokument' : 'sendt_herfra',
       rettet: rettet.has(h.id),
     };
   });
 }
 
-/**
- * Merknadene for saken. OV-U19: så lenge et registrert brev appen ikke vurderer, står og ikke
- * er rettet bort, har saken merknaden etter OV-U10; når kravene er avgjort, står setningen i
- * statusen i stedet. OV-U104: et brev lagt til er sammenliknet med et brev sendt samme dag.
- * OV-U109, OV-U111: totalentreprenøren hadde sendt et krav om dager før forespørselen etter
- * § 33.6.2.
- */
-function merknader(u: Utledning, kode: Statuskode | null): string[] {
-  // MM-U2: mens saken stopper, må et varsel med frist sendes utenfor appen og registreres senere.
-  const ut = u.forstaatt
-    ? u.utenVirkning.length
-      ? ['registrert_brev_uten_virkning']
-      : []
-    : ['varsel_med_frist_utenfor_appen'];
-  if (kode !== 'alle_krav_avgjort' && harIkkeVurdertBrev(u)) ut.push('brev_utenfor_appen');
-  if (u.sendtSammeDag.length) ut.push('sendt_samme_dag');
-  if (u.forstaatt && u.spor.frist.foresporsler.some((f) => f.kravFoer !== null))
-    ut.push('krav_foer_foresporselen');
-  return ut;
-}
-
-function statustekst(u: Utledning, kode: Statuskode): string {
-  return kode === 'alle_krav_avgjort' && harIkkeVurdertBrev(u)
-    ? `${STATUSTEKST[kode]}. ${BREV_UTENFOR_APPEN}`
-    : STATUSTEKST[kode];
-}
-
-export function visning(u: Utledning, regler: Regelsett): Visning {
+export function visning(
+  u: Utledning,
+  regler: Regelsett,
+  kvitteringer: readonly Leveringskvittering[] = []
+): Visning {
   const sak = saksbetegnelse(u);
   const kode = sak && STATUS_FOR[sak];
-  const ikkeTolket = new Set(u.begrensninger.map((b) => b.hendelse));
-  const opplysninger: Record<string, string[]> = {};
-  for (const { opplysning: o } of u.opplysninger) {
-    const e = [
-      o.hva === 'endringsordre'
-        ? `${o.oppfylt ? 'endringsordre' : 'ikke_endringsordre'}_ifolge_${o.oppgittAv}`
-        : `${o.hva}_ifolge_${o.oppgittAv}`,
-    ];
-    if (
-      o.hva === 'sendt' &&
-      !u.opplysninger.some(
-        (x) =>
-          x.opplysning.dokument === o.dokument &&
-          x.opplysning.hva === 'mottatt' &&
-          x.opplysning.gjelder === o.gjelder
-      )
-    )
-      e.push('mottaksdato_mangler');
-    opplysninger[o.id] = e;
-  }
-  const journal = kilder(u, ikkeTolket);
-  const vurderingsgrunnlag: Visning['vurderingsgrunnlag'] = {
-    sendt_herfra: [],
-    partens_opplysning: [],
-    dokumentasjon: [],
-  };
-  const dokumenter = new Map(
-    u.journal.flatMap((h) => (h.art === 'dokument' ? [[h.id, h.dokument] as const] : []))
-  );
-  for (const j of journal) {
-    const d = dokumenter.get(j.hendelse);
-    if (!j.kilde || j.rettet || d?.ikkeISaken) continue;
-    vurderingsgrunnlag[j.kilde].push(j.hendelse);
-  }
+  const journal = kilder(u);
+  const ikkeISaken = new Set(u.journal.flatMap((h) => (h.art === 'ikke_i_saken' ? [h.id] : [])));
+  const medKilden = (kilde: Kilde) =>
+    journal.flatMap((j) =>
+      j.kilde === kilde && !j.rettet && !ikkeISaken.has(j.hendelse) ? [j.hendelse] : []
+    );
   return {
-    status: kode && { kode, tekst: statustekst(u, kode) },
+    status: kode && { kode, tekst: STATUSTEKST[kode] },
     spor: Object.fromEntries(
       SPOR.map((s) => [
         s,
         {
           etiketter: u.forstaatt ? etiketter(u, s, regler) : [],
           betegnelse: betegnelse(u, s),
-          registrerteBrev: u.forstaatt ? brevVedKravet(u, s) : [],
+          ...(s === 'frist'
+            ? { foresporsler: u.forstaatt ? foresporsleneIVisningen(u, kvitteringer) : [] }
+            : {}),
+          dokumenter: u.forstaatt ? dokumenteneVedKravet(u, s) : [],
           senkning: u.forstaatt ? senkningen(u, s) : null,
           enigheterOmEldreSvar: u.forstaatt ? enigheterOmEldreSvar(u, s) : [],
         },
       ])
     ) as Visning['spor'],
-    opplysninger,
+    dokumentene: gjeldendeDokumenter(u),
     journal,
-    vurderingsgrunnlag,
-    registrerteBrev: u.registrerteBrev,
-    merknader: merknader(u, kode),
+    vurderingsgrunnlag: {
+      sendt_herfra: medKilden('sendt_herfra'),
+      dokument: medKilden('dokument'),
+    },
+    // MM-U2: mens saken stopper, må et varsel med frist sendes utenfor løsningen.
+    merknader: u.forstaatt ? [] : ['varsel_med_frist_utenfor_appen'],
   };
 }
 
@@ -898,20 +850,16 @@ export interface BrevetISporet {
  * (MM-U2), når TE har avsluttet saken, og når kravet er falt bort. En virksom enighet ved aksept gjør
  * svaret og aksepten enige, og kravet har da ingen tilstand (#2582). En betinget enighet gir den
  * aktive tonen, og en enighet uten virkning ingen tilstand. Et nytt krav etter enigheten gjør
- * brevene med den til eldre brev (KA-U52). Delene står ved registreringen tråden viser (OV-U132).
+ * brevene med den til eldre brev (KA-U52).
  * Kravet venter på svar når sporets betegnelse sier det, så datolinja og betegnelsen sier det
  * samme (MM-U30, #3084).
  */
 export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const ut = new Map<string, BrevetISporet[]>();
-  const vistI = new Map(
-    u.sammeKorrespondanse.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const))
-  );
-  const vist = (id: string): string => vistI.get(id) ?? id;
   // Varslene, aksepten, kravene og svarene leses i den rekkefølgen, så `art` blir det siste.
   const delen = (dokument: string, spor: Spor, art?: BrevetISporet['art']): BrevetISporet => {
-    const deler = ut.get(vist(dokument)) ?? [];
-    ut.set(vist(dokument), deler);
+    const deler = ut.get(dokument) ?? [];
+    ut.set(dokument, deler);
     let d = deler.find((x) => x.spor === spor);
     if (!d) {
       d = {
@@ -936,9 +884,9 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const sporene = [u.bortfalt, u.spor].flatMap((x) => SPOR.map((n) => [n, x[n]] as const));
   for (const [spor, s] of sporene) {
     const falt = s === u.bortfalt[spor];
-    const kravdokument = new Map(s.krav.map((k) => [k.id, vist(k.dokument)]));
+    const kravdokument = new Map(alleKravene(u, spor).map((k) => [k.id, k.dokument]));
     const varsler = varsleneI(s);
-    const varseldokument = new Map(varsler.map((v) => [v.id, vist(v.dokument)]));
+    const varseldokument = new Map(varsler.map((v) => [v.id, v.dokument]));
     for (const v of varsler) {
       const d = delen(v.dokument, spor, 'varsel');
       if (aapen && !falt && s.krav.length === 0) d.tilstand = 'gjeldende_varsel';
@@ -946,32 +894,30 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     for (const e of [s.enighet, ...s.enigheterOmEldreSvar]) {
       if (e?.grunnlag.kilde !== 'aksept') continue;
       const svaret = u.svar[e.grunnlag.svar]?.svar.dokument;
-      const aksepten = vist(e.holder);
-      delen(aksepten, spor, 'aksept').godtar = svaret === undefined ? null : vist(svaret);
-      if (svaret !== undefined && vist(svaret) !== aksepten)
-        delen(svaret, spor).godtattI = aksepten;
+      const aksepten = e.holder;
+      delen(aksepten, spor, 'aksept').godtar = svaret ?? null;
+      if (svaret !== undefined && svaret !== aksepten) delen(svaret, spor).godtattI = aksepten;
     }
     s.krav.forEach((k, i) => {
       const d = delen(k.dokument, spor, 'krav');
       const neste = nesteIRekken(u, s.krav, i);
-      if (neste && vist(neste.dokument) !== vist(k.dokument)) d.oppdatertI = vist(neste.dokument);
-      const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id && !x.bareVarselet);
+      if (neste && neste.dokument !== k.dokument) d.oppdatertI = neste.dokument;
+      const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id);
       if (svaret) {
-        d.besvartI = vist(svaret.dokument);
+        d.besvartI = svaret.dokument;
         d.sammenfall = svaret.beslutningsgrunnlag.sammenfall;
       }
     });
-    for (const x of [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler]) {
+    const svarene = [...s.svar, ...s.svarPaaVarsler];
+    for (const x of svarene) {
       const d = delen(x.dokument, spor, 'svar');
       d.svarPaa = kravdokument.get(x.gjelder) ?? varseldokument.get(x.gjelder) ?? null;
-      d.sammenfall = !x.bareVarselet && x.beslutningsgrunnlag.sammenfall;
-      const erstattet = s.svar.find((y) => y.erstatter === x.id);
-      if (erstattet && vist(erstattet.dokument) !== vist(x.dokument))
-        d.oppdatertI = vist(erstattet.dokument);
+      d.sammenfall = x.beslutningsgrunnlag.sammenfall;
+      const erstattet = svarene.find((y) => y.erstatter === x.id);
+      if (erstattet && erstattet.dokument !== x.dokument) d.oppdatertI = erstattet.dokument;
     }
     if (!aapen || falt) continue;
     const virkning = enighetensVirkning(u, spor);
-    if (virkning === 'uten_virkning') continue;
     const enige = virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null;
     if (s.gjeldendeKrav && enige !== 'aksept')
       delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';
@@ -1010,11 +956,18 @@ export function enighetene(u: Utledning, spor: Spor): EnighetIRapporten[] {
   const { enighet, enigheterOmEldreSvar: eldre } = s;
   const svaretOgKravet = (e: Enighet) => {
     const { svar } = u.svar[e.grunnlag.svar];
-    return { svar, kravet: kraveneI(s).find((k) => k.id === svar.gjelder)! };
+    return { svar, kravet: s.krav.find((k) => k.id === svar.gjelder)! };
   };
+  const gjeldende = enighet ? svaretOgKravet(enighet) : null;
+  const poster =
+    gjeldende && spor === 'vederlag'
+      ? kravposterI(gjeldende.kravet)
+          .filter((p) => !venterPaaTilbud(gjeldende.svar, p.id))
+          .map((p) => p.id)
+      : undefined;
   return [
-    ...(enighet
-      ? [{ enighet, virkning: enighetenVises(u, spor), ...svaretOgKravet(enighet) }]
+    ...(enighet && gjeldende && (poster === undefined || poster.length)
+      ? [{ enighet, virkning: enighetenVises(u, spor, poster), ...gjeldende }]
       : []),
     ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),
   ];
@@ -1027,6 +980,7 @@ export interface Foreligger {
   venter_paa_svar: boolean;
   /** Byggherrens gjeldende svar står, og TE kan fortsatt godta det (`svarIkkeGodtatt`, MM-U29 (opphevet av MM-U40)). */
   svar_ikke_godtatt: boolean;
+  i_dokument: IDokument;
 }
 
 /**
@@ -1068,7 +1022,7 @@ export interface Sakslinje {
   /** Tidsstempelet på den siste hendelsen i journalen, ikke brevets dato. */
   siste_hendelse: string;
   /**
-   * Sakens siste brev, med avsenderen og brevets dato (ÅÅÅÅ-MM-DD), se `brevetsDato`. `null`
+   * Sakens siste brev, med avsenderen og brevets dato (ÅÅÅÅ-MM-DD). `null`
    * når saken ikke har noe brev, og når kjernen ikke forstår saken (MM-U2): da kan ikke
    * lista vite om det ukjente er et brev.
    */
@@ -1080,8 +1034,6 @@ export interface Sakslinje {
   saksbetegnelse: Saksbetegnelse | null;
   /** TE har avsluttet saken (`avsluttetAvTe`, MM-U38). */
   avsluttet_av_te: boolean;
-  /** Saken har registrert korrespondanse, som tillegget til «kravene avgjort» i OV-U10. */
-  brev_utenfor_appen: boolean;
   forhold: Forholdslinje;
   vederlag: Vederlagslinje;
   frist: Fristlinje;
@@ -1100,13 +1052,19 @@ const INGENTING: Foreligger = {
   betegnelse: null,
   venter_paa_svar: false,
   svar_ikke_godtatt: false,
+  i_dokument: INGENTING_I_DOKUMENT,
 };
 
 function foreligger(u: Utledning, spor: Spor): Foreligger {
   return {
-    betegnelse: betegnelse(u, spor),
+    // MM-U78: Kravet faller bort med forholdet, også når saken er avsluttet.
+    betegnelse:
+      erKravspor(spor) && bortfalletISporet(u, spor)?.spor === 'forhold'
+        ? 'falt_bort'
+        : betegnelse(u, spor),
     venter_paa_svar: venterPaaSvar(u, spor),
     svar_ikke_godtatt: svarIkkeGodtatt(u, spor),
+    i_dokument: iDokument(u, spor),
   };
 }
 
@@ -1116,35 +1074,10 @@ const staaende = (u: Utledning, spor: Kravspor): Staaende => ({
   har_varsel: harVarsel(slikDenVises(u), spor),
 });
 
-/**
- * Brevets dato: for et registrert brev datoen parten oppga at det ble sendt, ellers mottatt
- * (OV-U80), og ellers dagen det ble registrert i løsningen (VS-U8). Oppdragsgiver 03.11 i
- * #1450. En oppgitt dato som ikke kan leses, gir registreringsdagen.
- */
-function brevetsDato(d: Dokument): string {
-  const oppgitt =
-    datoForDokumentet(d.opplysninger, 'sendt') ?? datoForDokumentet(d.opplysninger, 'mottatt');
-  const dag = oppgitt ? kalenderdag(oppgitt.dato) : null;
-  return dag ?? registrertDato(d);
-}
-
-/**
- * Brevet i saken med den seneste datoen, og ved samme dag det siste i journalen. En retting
- * registrerer brevet på nytt, så det er den siste registreringen i kjeden som gjelder, ikke den
- * den retter (OV-U17). En retting som sier at brevet ikke hører til saken, har ingen
- * registrering etter seg, så da er brevet ikke med (OV-U18). En sak med en ugyldig retting er
- * ikke forstått og kommer ikke hit.
- */
+/** Det siste brevet i saken, med dagen det ble sendt. */
 function sisteBrev(u: Utledning): Sakslinje['siste_brev'] {
-  const dokumenter = u.journal.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
-  const rettet = new Set(dokumenter.map((d) => d.retter).filter((id) => id !== null));
-  const brev = dokumenter.filter((d) => !rettet.has(d.id) && !d.ikkeISaken);
-  let siste: Sakslinje['siste_brev'] = null;
-  for (const d of brev) {
-    const dato = brevetsDato(d);
-    if (!siste || dato >= siste.dato) siste = { avsender: d.avsender, dato };
-  }
-  return siste;
+  const brev = [...dokumenterI(u.journal)].at(-1);
+  return brev ? { avsender: brev.avsender, dato: registrertDato(brev) } : null;
 }
 
 /**
@@ -1157,7 +1090,6 @@ export function sakslinjen(u: Utledning): Omit<Sakslinje, LagretISakslinjen> {
     forstaatt: u.forstaatt,
     saksbetegnelse: saksbetegnelse(u),
     avsluttet_av_te: avsluttetAvTe(u),
-    brev_utenfor_appen: harIkkeVurdertBrev(u),
   };
   if (!u.forstaatt) {
     const ingenKrav = {

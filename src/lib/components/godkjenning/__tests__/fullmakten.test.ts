@@ -5,7 +5,6 @@ import { fullmaktsvisning } from '../fullmakten.ts';
 
 const verdi = (v: Partial<Verdi>): Verdi => ({
   beloep: 0,
-  lag: 'prinsipalt',
   frister: [],
   deler: [],
   ...v,
@@ -44,6 +43,24 @@ describe('fullmakten godkjenneren må ha', () => {
       expect(JSON.stringify(v)).not.toMatch(/\b0\s*kr/);
     }
   );
+
+  it('svaret på et senere varsel har ukjent verdi selv om fristkravet er verdsatt (VS-U163, GFK-U41)', () => {
+    const v = fullmaktsvisning(
+      verdi({
+        beloep: null,
+        deler: [
+          { spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'bare_varselet' },
+          { spor: 'frist', kilde: 'kravet', beloep: 60000, ukjent: null },
+        ],
+        frister: [{ fristId: 1, dager: 14, hverdager: 12, sats: 5000, verdi: 60000 }],
+      }),
+      svar('godkjent')
+    );
+    expect(v.forklaringer).toContain(
+      'Verdien av svaret på varselet om fristforlengelse kan ikke beregnes.'
+    );
+    expect(v.fullmakt).toEqual({ art: 'ubegrenset' });
+  });
 
   it('et avslag uten subsidiært svar krever fullmakt til avslaget', () => {
     const v = fullmaktsvisning(verdi({}), svar('avslaatt'));
@@ -98,7 +115,7 @@ describe('fullmakten godkjenneren må ha', () => {
 
   it('det subsidiære beløpet i et avslag har forklaringen fra skissen', () => {
     const v = fullmaktsvisning(
-      verdi({ beloep: 140000, lag: 'subsidiaert', deler: [vederlag({ beloep: 140000 })] }),
+      verdi({ beloep: 140000, deler: [vederlag({ beloep: 140000, subsidiaert: true })] }),
       svar('avslaatt')
     );
     expect(v.forklaringer[0]).toContain('hvis avslaget ikke fører frem');

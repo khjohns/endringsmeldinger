@@ -1,13 +1,12 @@
 /**
  * Beløpene i hovedlinjene står med mono, som i prototypen (`vederlagssvar.html`, `.num`;
- * #1465, A4). Teksten ellers er uendret. Vilkåret står foran laget i klarspråk, uten lagnavnet fra
- * brevet (#2182, svar B 19.11).
+ * #1465, A4). Teksten ellers er uendret. Vilkåret står foran standpunktene i klarspråk (#2182, svar B 19.11).
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
 import Hovedlinjer from '#lib/components/varden/Hovedlinjer.svelte';
-import type { Innsigelsen } from '#lib/components/varden/svarlagene.ts';
+import type { Innsigelsen } from '#lib/components/varden/svarvilkaar.ts';
 
 afterEach(cleanup);
 
@@ -15,10 +14,7 @@ describe('Hovedlinjer', () => {
   it('hvert beløp i en linje står i et eget mono-element, og linjeteksten er den samme (#1465)', () => {
     const tekst = 'Vederlagsjustering: du godkjenner 60 000 kr av 1 250 000,50 kr';
     const { container } = render(Hovedlinjer, {
-      linjer: [
-        { tekst, lag: null },
-        { tekst: 'Du godkjenner fast sum totalentreprenøren tilbyr', lag: null },
-      ],
+      linjer: [{ tekst }, { tekst: 'Du godkjenner fast sum totalentreprenøren tilbyr' }],
       alternativer: false,
     });
     const linjer = container.querySelectorAll('li');
@@ -30,20 +26,18 @@ describe('Hovedlinjer', () => {
     expect(linjer[1].querySelector('.num')).toBeNull();
   });
 
-  it('vilkåret står én gang foran standpunktene i samme lag, det første laget står uten vilkår, og et lag etter to lag sier «heller ikke» (#2182, svar B 19.11, LV-U4 punkt 4)', () => {
+  it('vilkåret står én gang foran standpunktene med samme vilkår, første standpunkt står uten vilkår, og det neste vilkåret sier «heller ikke» (#2182, svar B 19.11, LV-U4 punkt 4)', () => {
     const varselet: Innsigelsen[] = [{ art: 'varsel', hjemmel: '34.1.2' }];
     const spesifiseringen: Innsigelsen[] = [{ art: 'varsel', hjemmel: '34.1.3' }];
     const { container } = render(Hovedlinjer, {
       linjer: [
         {
           tekst: 'Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent',
-          lag: 'Prinsipalt',
         },
-        { tekst: 'Du godkjenner oppgjørsformen', lag: 'Subsidiært', vilkaar: varselet },
-        { tekst: 'Du godkjenner 110 000 kr', lag: 'Subsidiært', vilkaar: varselet },
+        { tekst: 'Du godkjenner oppgjørsformen', vilkaar: varselet },
+        { tekst: 'Du godkjenner 110 000 kr', vilkaar: varselet },
         {
           tekst: 'Du godkjenner 130 000 kr',
-          lag: 'Videre subsidiært',
           vilkaar: spesifiseringen,
           heller: true,
         },

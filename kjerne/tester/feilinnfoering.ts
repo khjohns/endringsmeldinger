@@ -115,8 +115,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        '    const varselet = s.bareVarselet ? undefined : varsler.find((v) => v.id === s.gjelder);',
-        '    (s as { gjelder: string }).gjelder = spor[s.spor].krav.filter((k) => bakover(s.id, k.id)).at(-1)?.id ?? s.gjelder;\n    const varselet = s.bareVarselet ? undefined : varsler.find((v) => v.id === s.gjelder);',
+        '    const krav = alleKrav.get(s.gjelder);',
+        '    (s as { gjelder: string }).gjelder = spor[s.spor].krav.filter((k) => bakover(s.id, k.id)).at(-1)?.id ?? s.gjelder;\n    const krav = alleKrav.get(s.gjelder);',
       ],
     ],
     // F-MM-E3 er ikke mål: et svar flyttet til et annet krav stopper også på postene (OV-U23).
@@ -140,18 +140,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        "import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';",
-        "import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';\nimport { virkninger as regn } from '../frosset/standpunkt.ts';",
-      ],
-      [
-        '  const svar = svarberegninger(alleSvar);',
-        '  const svar = Object.fromEntries(Object.entries(svarberegninger(alleSvar)).map(([id, b]) => [id, { ...b, virkninger: regn(alleSvar.get(id)!, spor.forhold.krav.find((k) => k.id === alleSvar.get(id)!.gjelder) ?? spor.forhold.krav.at(-1), regler, 0, []) }]));',
+        'return kontrollerI(s.spor).utledSvar(s, krav, foer);',
+        'return kontrollerI(s.spor).utledSvar({ ...s, beslutningsgrunnlag: { ...b, regelversjon: regler.versjon, uten_virkning: [] } }, krav, foer);',
       ],
     ],
     mal: [
       'F-MM-C3b',
       'F-MM-AC',
-      'lar brevet beholde virkningen og viser regelendringen bare som merknad',
+      'beholder virkningen brevet hadde, og viser forskjellen som en merknad',
     ],
   },
   {
@@ -161,19 +157,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [['if (k.regelversjon !== regler.versjon)', 'if (k.regelversjon === undefined)']],
     mal: ['F-MM-C3d-kontroll'],
-  },
-  {
-    id: 'F6',
-    feilklasse:
-      'visningen sier ikke at standpunktet om varselet gjaldt et annet varsel enn det registrerte (OV-U5)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      [
-        '      !erVarselhjemmel(p.hjemmel) ||\n      erKravpostvarselhjemmel(p.hjemmel)\n    )\n      return false;',
-        "      p.hjemmel !== '34.1.2' ||\n      erKravpostvarselhjemmel(p.hjemmel)\n    )\n      return false;",
-      ],
-    ],
-    mal: ['F-MM-D', 'F-MM-D-godtatt', 'visningen sier at svaret gjaldt et annet varsel'],
   },
   {
     id: 'F7',
@@ -189,14 +172,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F8',
     feilklasse: 'et godkjent forhold er ikke enighet ved sammenfall (GR-U10, #312)',
-    fil: `${K}/spor/forhold/frysing.ts`,
+    fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        "godkjennerHeleKravet: (svar) => standpunktet(svar, 'forhold')?.resultat === 'godkjent',",
-        'godkjennerHeleKravet: () => false,',
+        'sammenfall: godkjennerForholdet(valg.godkjenner.resultat, !!valg.innsigelser),',
+        'sammenfall: false,',
       ],
     ],
-    mal: ['F-MM-G10', 'F-MM-A5b'],
+    mal: [
+      'godkjenning uten innsigelse gir sammenfall ved pålegg',
+      'godkjenning uten innsigelse gir sammenfall ved endringsordre',
+    ],
   },
   {
     id: 'F9',
@@ -214,7 +200,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ["ut.push({ id: nyId(), art: 'hindring', oppfylt: v.vilkar_oppfylt });", 'void 0;'],
     ],
-    mal: ['avslår prinsipalt, med dagene som subsidiært standpunkt'],
+    mal: ['innsigelsen om manglende fremdriftshindring står sammen med de subsidiære dagene'],
   },
   // F11–F26 er grensene #308 la til.
   {
@@ -249,7 +235,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F12b',
     feilklasse:
       'en ny kravversjon i et spor med registrert enighet gjør saken ikke forstått, som før MM-U34 punkt 9 (MM-U18 (opphevet av MM-U43))',
-    fil: `${K}/utledning/registreringen.ts`,
+    fil: `${K}/utledning/striden.ts`,
     endringer: [
       [
         '  if (l) return `en kravversjon etter at ${l}`;\n',
@@ -273,28 +259,24 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F14',
-    feilklasse: 'et svar uten beslutningsgrunnlag leses med et tomt brev',
+    feilklasse: 'leseren fyller inn en manglende regelversjon i et svar (MM-U2, MM-U79)',
     fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        '  kontroller(verdi, skjemaer[n], sti);',
-        "  kontroller(verdi, { ...skjemaer[n], required: ((skjemaer[n].required ?? []) as string[]).filter((f) => f !== 'beslutningsgrunnlag') }, sti);",
-      ],
-      [
-        '    e.beslutningsgrunnlag,',
-        "    e.beslutningsgrunnlag ?? { regelversjon: 0, virkninger: standpunkter.map((s) => ({ standpunkt: s.id, lag: 1 })), linje: '-', sammenfall: false, ...(spor === 'forhold' ? { varslingsplikt: false } : {}) },",
+        "  const e = muligVarselsvar ? v : element(v, SVAR, 'spor', sti);",
+        "  const e = muligVarselsvar ? v : element(erObjekt(v) ? { regelversjon: 1, ...v } : v, SVAR, 'spor', sti);",
       ],
     ],
-    mal: ['et svar uten beslutningsgrunnlag'],
+    mal: ['et svar uten regelversjon'],
   },
   {
     id: 'F15',
-    feilklasse: 'en regel leser det lagrede utfallet i et svar (MM-U11, MM-U50, #329)',
+    feilklasse: 'en regel leser utfallet av utregningen i et svar (MM-U50, #329)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
       [
-        '            : `Byggherren har ikke svart på ${kravet(h.spor)}.`\n        );\n',
-        "            : `Byggherren har ikke svart på ${kravet(h.spor)}.`\n        );\n      if (s.gjeldendeSvar.utregning.resultat === 'avslaatt') return null;\n",
+        '      if (enighetenOm(s, svaret))',
+        "      if (svaret.utregning.resultat === 'avslaatt') return null;\n      if (enighetenOm(s, svaret))",
       ],
     ],
     mal: ['reglene leser bare det LESBART tillater (#308, #329) kommandoer/forutsetninger.ts'],
@@ -339,14 +321,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['avviser constructor i innholdet'],
   },
   {
-    id: 'F20',
-    feilklasse:
-      'visningen sier ikke at svaret gjaldt et annet varsel enn det som er registrert nå (OV-U5)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['p.gjelder !== varsel &&', 'p.gjelder === varsel &&']],
-    mal: ['F-MM-D-itide', 'visningen sier at svaret gjaldt et annet varsel'],
-  },
-  {
     id: 'F21',
     feilklasse: 'et krav på 0 dager godtas (KA-U8)',
     fil: `${K}/spor/frist/format.ts`,
@@ -361,68 +335,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F22',
     feilklasse: 'brevet fryses uten kategorien svaret gjelder (MM-U9, § 32.2, GR-U12)',
-    fil: `${K}/frosset/frysing.ts`,
+    fil: `${K}/kommandoer/skriving.ts`,
     endringer: [
       [
-        'return beslutningsgrunnlag(innhold, paaberopelse, regler,',
-        'return beslutningsgrunnlag(innhold, undefined, regler,',
+        'gjelderVarslingsplikten(paaberopelse(s), kjerne.regler)',
+        'gjelderVarslingsplikten(undefined, kjerne.regler)',
       ],
     ],
-    mal: ['registrert korrespondanse fryses med kategorien', 'F-MM-C', 'F-MM-G18'],
-  },
-  {
-    id: 'F23',
-    feilklasse:
-      'TE trekker forholdet når partene er enige ved sammenfall med varslingsplikt (KA-U13)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      [
-        'if (trekkAvPaaberopelsenErSperret(u))',
-        'if (trekkAvPaaberopelsenErSperret(u) && u.frafalt)',
-      ],
-    ],
-    mal: ['F-MM-G10'],
-  },
-  {
-    id: 'F24',
-    feilklasse: 'forbudet mot trekk gjelder også kategorier § 32.2 ikke gjelder for (KA-U13)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      ['blirEndringsordre(svaret.beslutningsgrunnlag)', '(svaret.beslutningsgrunnlag.sammenfall)'],
-    ],
-    mal: ['F-MM-G13', 'F-MM-G14', 'F-MM-G19'],
-  },
-  {
-    id: 'F25',
-    feilklasse: 'om godkjenningen er en endringsordre, leses av dagens regelsett (MM-U9, KA-U13)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        '    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar, dokumenter),',
-        "    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar, dokumenter),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
-      ],
-    ],
-    mal: ['F-MM-G15'],
-  },
-  {
-    id: 'F26',
-    feilklasse: 'trekk av forholdet sperres av ethvert svar, også avslag og frafall (KA-U13)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      [
-        'blirEndringsordre(svaret.beslutningsgrunnlag)',
-        '(svaret.beslutningsgrunnlag.varslingsplikt === true)',
-      ],
-    ],
-    mal: ['F-MM-G16', 'F-MM-G17'],
-  },
-  {
-    id: 'F26b',
-    feilklasse:
-      'en ny påberopelsesversjon tar bort sperren mot trekk etter en godkjenning som er en endringsordre (EO-U12)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['endringsordre: alleSvar.some(', 'endringsordre: (gSvar ? [gSvar] : []).some(']],
-    mal: ['etter en ny påberopelsesversjon kan TE fortsatt ikke trekke forholdet'],
+    mal: ['en godkjenning som ikke sier noe om varslingen, fryser at § 32.2 gjaldt (GR-U12)'],
   },
   // F27–F47 er formatet (#273): feilklassene i 7.2 i designnotatet, GR-U12, registeret (#320) og samspillsreviewet.
   {
@@ -438,44 +358,35 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en revisjon som peker framover i journalen'],
   },
   {
-    id: 'F28',
-    feilklasse:
-      'om en godkjenning lagt til er en endringsordre, leses av et utsagn om varslingen i brevet (GR-U12, OV-U6)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      [
-        'blirEndringsordre(s.beslutningsgrunnlag)',
-        "(s.beslutningsgrunnlag.sammenfall && s.standpunkter.some((p) => p.art === 'rettidighet' && p.hjemmel === '32.2'))",
-      ],
-    ],
-    mal: ['byggherrens endringsordre med opplysningen om § 31.3 er forstått'],
-  },
-  {
     id: 'F29',
-    feilklasse: 'skriveren utelater `gjelder` i svaret (7.2)',
+    feilklasse: 'skriveren utelater `gjelder` i svaret (HF-U1, 7.2)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['    gjelder: s.gjelder,\n    ...(s.bare_varselet', '    ...(s.bare_varselet']],
-    mal: ['F-MM-A', 'hvert dokument er én rad med skriveformatet'],
+    endringer: [['    gjelder: s.gjelder,\n', '']],
+    mal: ['hvert svar viser til sitt krav og brevet lagrer standpunktet etter 34.1.2'],
   },
   {
     id: 'F30',
     feilklasse: 'skriveren utelater `gjelder` i et standpunkt om rettidighet (7.2)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [["() => varseletForNyttSvar(p, '33.4'),", '() => undefined as unknown as string,']],
+    endringer: [
+      ['gjelder: foersteFristvarsel(alle)!.id', 'gjelder: undefined as unknown as string'],
+    ],
     mal: ['F-MM-D', 'F-MM-A'],
   },
   {
     id: 'F31',
     feilklasse: 'skriveren utelater `gjelder` i aksepten (7.2)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [["art: 'aksept', gjelder: k.svar, ", "art: 'aksept', "]],
+    endringer: [
+      ['            gjelder: k.svar,\n            regelversjon', '            regelversjon'],
+    ],
     mal: ['F-MM-A', 'F-MM-A5a'],
   },
   {
     id: 'F32',
     feilklasse: 'skriveren utelater `gjelder` i trekket (7.2)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [["art: 'trekk', gjelder: u.spor[k.spor].gjeldendeKrav!.id }", "art: 'trekk' }"]],
+    endringer: [['            gjelder: u.spor[k.spor].gjeldendeKrav!.id,\n', '']],
     mal: ['F-MM-B2', 'F-MM-B3'],
   },
   {
@@ -505,8 +416,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/format.ts`,
     endringer: [
       [
-        "trekk: objekt({ ...artfelt('trekk'), gjelder: ID }, ['id', 'art', 'gjelder']),",
-        "trekk: objekt({ ...artfelt('trekk'), gjelder: ID, begrunnelse: TEKST }, ['id', 'art', 'gjelder']),",
+        "'), gjelder: ID }, ['id', 'art', 'gjelder']),",
+        "'), gjelder: ID, begrunnelse: TEKST }, ['id', 'art', 'gjelder']),",
       ],
     ],
     mal: ['har feltene skjemaene har'],
@@ -522,19 +433,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['en rad uten format'],
-  },
-  {
-    id: 'F43',
-    feilklasse:
-      'opplysningen om at § 31.3 ikke er oppfylt, gir unntaket i OV-U6 likevel (OV-U6, GR-U13)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      [
-        "o.hva === 'endringsordre' && o.brev === s.dokument && o.oppfylt",
-        "o.hva === 'endringsordre' && o.brev === s.dokument",
-      ],
-    ],
-    mal: ['F-MM-G21'],
   },
   {
     id: 'F40',
@@ -605,36 +503,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['finner de utdaterte sakene og bygger dem på nytt uten å endre noe annet enn bufferen'],
   },
   {
-    id: 'F52',
-    feilklasse:
-      'visningen merker et svar sendt fra appen, ikke det registrerte, som appens vurdering ved registreringen (MM-U17, MM-U50, #336)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        'if (s.gjeldendeSvar && vurdertVedRegistreringen(u, s.gjeldendeSvar.id))',
-        'if (s.gjeldendeSvar && !vurdertVedRegistreringen(u, s.gjeldendeSvar.id))',
-      ],
-    ],
-    mal: ['F-MM-R1-kontroll'],
-  },
-  {
-    id: 'F53',
-    feilklasse:
-      'byggherrens registrerte endringsordre fryses med reglene da den ble sendt, ikke ved registreringen (MM-U17 (opphevet av MM-U50), OV-U6)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        "import { avvisning, sakenForKommandoen } from './avvisning.ts';",
-        "import { avvisning, sakenForKommandoen } from './avvisning.ts';\nimport { GJELDENDE_REGLER } from '../regler/regelsett.ts';",
-      ],
-      [
-        'innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),\n    kjerne,\n',
-        'innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),\n    { ...kjerne, regler: GJELDENDE_REGLER },\n',
-      ],
-    ],
-    mal: ['F-MM-G45-regel'],
-  },
-  {
     id: 'F54',
     feilklasse: 'oversikten viser en utdatert sak uten merket «Oppdateres» (MM-U15, #316)',
     fil: `${K}/utledning/buffer.ts`,
@@ -695,27 +563,22 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F60',
     feilklasse: 'svarutkastet får andre standpunkter enn brevet (#351)',
     fil: `${K}/frosset/frysing.ts`,
-    endringer: [
-      [
-        'standpunkter: forholdsstandpunkter(vurderinger, krav.id,',
-        'standpunkter: forholdsstandpunkter({ resultat: vurderinger.resultat }, krav.id,',
-      ],
-    ],
-    mal: ['svarutkastet blir en endringsordre som brevet det gir'],
+    endringer: [['vurderinger.grunnlag_varslet_i_tide === false', 'false']],
+    mal: ['kontrollsak: begge utfallene sammenliknes med et brev som godtas'],
   },
   // Byggedel 1 av #309: #344, #373, #342, MM-U18 (opphevet av MM-U43) (#326), KA-U16/KA-U20, KA-U22, § 5,
   // VS-U11 og «ingen krav».
   {
     id: 'F61',
     feilklasse: 'en importert verdi leses i en annen funksjon enn den den er avgrenset til (#344)',
-    fil: `${K}/spor/forhold/utledning.ts`,
+    fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        '/**\n * KA-U13 og KA-U14',
-        'export const proeve = (s: Svar, v: Parameters<typeof forholdetErAvklart>[1]) =>\n  forholdetErAvklart(s, v);\n\n/**\n * KA-U13 og KA-U14',
+        'const tomtSpor = (): Sporutledning => ({',
+        'export const proeve = () => forholdssvaretsVirkning;\n\nconst tomtSpor = (): Sporutledning => ({',
       ],
     ],
-    mal: ['reglene leser bare det LESBART tillater (#308, #329) spor/forhold/utledning.ts'],
+    mal: ['reglene leser bare det LESBART tillater (#308, #329) utledning/utled.ts'],
   },
   {
     id: 'F62',
@@ -759,22 +622,17 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [['      (s.paaberopelse !== null &&', '      (s.paaberopelse === undefined &&']],
     mal: [
-      'et lagret svar med et vederlagskrav som påberopelsesversjon er ikke forstått',
-      'et lagret svar med en påberopelsesversjon som ikke finnes er ikke forstått',
+      'et lagret fristsvar med et vederlagskrav som påberopelsesversjon er ikke forstått',
+      'et lagret fristsvar med en ukjent ID som påberopelsesversjon er ikke forstått',
     ],
   },
   {
     id: 'F67',
     feilklasse:
-      'en kravversjon etter at avslaget på forholdet er godtatt, gjør saken ikke forstått, som før OV-U144 (#3324)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        '  if (l) return `en kravversjon etter at ${l}`;\n',
-        "  if (l) return `en kravversjon etter at ${l}`;\n  if (u.forholdAvvist) return 'en kravversjon etter at avslaget er godtatt';\n",
-      ],
-    ],
-    mal: ['F-MM-U326h'],
+      'et krav eller svar fra en annen skriver kan åpne en avsluttet sak (VS-U146 punkt 20)',
+    fil: `${K}/utledning/striden.ts`,
+    endringer: [['    : avsluttetAvTe(u)', '    : false']],
+    mal: ['F-MM-U326h', 'F-MM-U326a'],
   },
   {
     id: 'F68',
@@ -793,27 +651,8 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren kontrollerer ikke at sammenfallet stemmer med standpunktene (MM-U43 punkt 8, #326)',
     fil: `${K}/utledning/kontroller.ts`,
-    endringer: [
-      [
-        '    if (!sammenfallStemmer(s, alleKrav.get(s.gjelder)))',
-        '    if (!sammenfallStemmer(s, alleKrav.get(s.gjelder)) && !s)',
-      ],
-    ],
+    endringer: [['if (!sammenfallStemmer(s))', 'if (!sammenfallStemmer(s) && !s)']],
     mal: ['et avslag lagret med sammenfall er ikke forstått'],
-  },
-  {
-    id: 'F70',
-    feilklasse:
-      'et registrert brev som strider mot en enighet eller et trekk, gjør saken ikke forstått (MM-U43 punkt 9, OV-U4)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['      if (!registrert) konflikter.push(', '      if (true) konflikter.push(']],
-    mal: ['F-MM-U326l'],
-    // Et svar lagt til, sendt før kravet, strider (OV-U98); med mutasjonen blir saken uforstått, og
-    // det neste steget avvises.
-    forutsetninger: [
-      { test: 'F-MM-R1-kontroll', melding: 'avvist: SAK_IKKE_FORSTAATT' },
-      { test: 'F-MM-G42x', melding: 'avvist: SAK_IKKE_FORSTAATT' },
-    ],
   },
   {
     id: 'F90',
@@ -826,7 +665,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F92',
     feilklasse: 'en kravversjon etter trekket gjør saken ikke forstått, som før OV-U144 (#3324)',
-    fil: `${K}/utledning/registreringen.ts`,
+    fil: `${K}/utledning/striden.ts`,
     endringer: [
       [
         '  if (l) return `en kravversjon etter at ${l}`;\n',
@@ -839,17 +678,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F99',
     feilklasse:
       'påberopelsen etter § 33.4 viser til kravversjonen svaret gjelder, ikke det første fristkravet (VS-U20, OV-U5, KK-07)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        '  const [foerste] = s.krav.filter((k) => varsler(k) && foer(k.id));',
-        '  const [foerste] = s.krav.filter((k) => varsler(k) && foer(k.id)).slice(-1);',
-      ],
-    ],
-    mal: [
-      'uten registrert varsel gjelder den det første fristkravet',
-      'brevet sier at varselet er det første fristkravet',
-    ],
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [['gjelder: foersteFristvarsel(alle)!.id', 'gjelder: krav.id']],
+    mal: ['uten et eget varsel gjelder den det første fristkravet'],
   },
   {
     id: 'F105',
@@ -887,15 +718,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['brevet er varselet, uten beløp og uten en oppgitt dato'],
-  },
-  {
-    id: 'F110',
-    feilklasse: 'leseren godtar brevtekst fra appen i et registrert brev (MM-U17, MM-U50)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      ['  if (erRegistrert(dokument.opplysninger))\n    throw', '  if (false)\n    throw'],
-    ],
-    mal: ['brevtekst i et registrert brev'],
   },
   {
     id: 'F111',
@@ -954,7 +776,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'aksepten av et subsidiært svar sier ikke at TE er uenig i forholdet (LV-U4 punkt 6, GR-U7)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['!erKravspor(svar.spor) || !saken.subsidiaer[svar.spor].length', 'true']],
+    endringer: [
+      ['!saken.subsidiaer[svar.spor].length ||', 'saken.subsidiaer[svar.spor].length >= 0 ||'],
+    ],
     mal: ['sier aksepten at TE ikke er enig'],
   },
   {
@@ -1033,24 +857,34 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F133',
     feilklasse: 'innsigelsen som gis opp, nevner ikke varselet etter § 33.4 (LV-U5)',
-    fil: `${K}/frosset/blankettdeler.ts`,
-    endringer: [['ORD.girOpp(foer, om, post)', `ORD.girOpp(foer, ['varselet'], post)`]],
-    mal: ['svaret på hele kravet viser til innsigelsen fra varselet og kan gi den opp'],
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'BLANKETTENS_ORDLYD.girOpp(kilden(g), om(g), undefined, g[0]!.ment)',
+        "BLANKETTENS_ORDLYD.girOpp(kilden(g), ['varselet'], undefined, g[0]!.ment)",
+      ],
+    ],
+    mal: ['en innsigelse byggherren gir opp, står uten forutsetning med brevet den sto i'],
   },
   {
     id: 'F135',
     feilklasse:
       'et svar på et krav som er falt bort, lagt til i ettertid, er ikke en strid (MM-U43 punkt 6, OV-U144)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['  if (u.bortfall[s.gjelder]) return', '  if (false) return']],
-    mal: ['F-MM-U20f', 'F-MM-U20g', 'F-MM-U20h'],
+    fil: `${K}/utledning/striden.ts`,
+    endringer: [['return u.bortfall[s.gjelder] ?', 'return false ?']],
+    mal: ['et svar på et krav etter at det er falt bort (OV-U144)'],
   },
   {
     id: 'F136',
     feilklasse:
       'en aksept av et svar på et krav som er falt bort, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6, OV-U144)',
     fil: `${K}/utledning/aksepten.ts`,
-    endringer: [['  if (svaret && u.bortfall[svaret.gjelder])', '  if (svaret && false)']],
+    endringer: [
+      [
+        "return 'en aksept av et svar på et krav etter at det er falt bort (OV-U144)';",
+        'return null;',
+      ],
+    ],
     mal: ['F-MM-U20b'],
   },
   {
@@ -1061,7 +895,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['  if (svaret && u.bortfall[svaret.gjelder])', '  if (svaret && u.bortfall[svaret.id])'],
     ],
-    mal: ['F-MM-U20b'],
+    mal: ['en aksept av et svar på et krav som er falt bort (MM-U43, OV-U144)'],
   },
   {
     id: 'F139',
@@ -1090,22 +924,26 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F141',
-    feilklasse: 'varselet fra appen har ikke forutsetningene for et varsel (SK-12, VS-U15)',
+    feilklasse:
+      'varselet etter punkt 33.4 prøves som et fristkrav før påberopelsen er sendt (VS-U15, VS-U163 punkt 1)',
     fil: `${K}/kommandoer/avvisning.ts`,
     endringer: [
-      [
-        '        return { type, spor: VARSELSPOR[hjemmel] };',
-        "        return { type: 'krav', spor: 'frist' };",
-      ],
+      ["{ type: 'sende_varsel', spor: VARSELSPOR[hjemmel] }", "{ type: 'krav', spor: 'frist' }"],
     ],
-    mal: ['F-VS-U15a'],
+    mal: ['varselet avvises med en melding som sier «påberopelsen», ikke «grunnlaget»'],
   },
   {
     id: 'F145',
-    feilklasse: 'et varsel fra appen godtas etter at fristkravet er sendt (VS-U16)',
+    feilklasse:
+      'et nytt varsel etter punkt 33.4 avvises etter at fristkravet er sendt (VS-U163 punkt 1)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [["      if (h.type === 'sende_varsel' && s.krav.length)", '      if (false)']],
-    mal: ['F-VS-U15c'],
+    endringer: [
+      [
+        "      return paaberopelsenMangler(u, 'varsle');",
+        "      if (h.spor === 'frist' && s.krav.length) return avvis('ALLEREDE_VARSLET', 'Fristkravet er sendt.');\n      return paaberopelsenMangler(u, 'varsle');",
+      ],
+    ],
+    mal: ['et nytt varsel etter punkt 33.4 godtas uten å endre det sendte fristkravet'],
   },
   {
     id: 'F148',
@@ -1154,17 +992,16 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F488',
-    feilklasse:
-      'den tilbudte handlingen får sporet fra nøkkelen, ikke fra elementet den gjelder (#1703)',
+    feilklasse: 'en ny korrigering mangler sporet til den siste datoopplysningen (MM-U59, #1703)',
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [["  for (const o of u.datoopplysninger) sporet.set(o.id, 'forhold');\n", '']],
-    mal: ['hver handling unntatt registreringen av et brev hører til et spor'],
+    mal: ['en ny korrigering hører til forholdet og gjelder den siste datoopplysningen'],
   },
   {
     id: 'F489',
     feilklasse: 'varselet i sporet får ikke hjemmelen i den tilbudte handlingen (OV-U5, #1703)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['        ? VARSEL_I_SPORET[h.spor]\n', '        ? null\n']],
+    endringer: [['? VARSEL_I_SPORET[h.spor]', '? null']],
     mal: ['et varsel får hjemmelen og sporet etter OV-U5'],
   },
   {
@@ -1178,67 +1015,71 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F178',
-    feilklasse: 'byggherrens vurdering etter § 34.1.2 lagres ikke som standpunkt (#341, KA-U4)',
+    feilklasse: 'byggherrens vurdering etter § 34.1.2 lagres ikke som standpunkt (KA-U4, VS-U164)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        "if (typeof v.hovedkrav_varslet_i_tide === 'boolean')",
-        "if (typeof v.hovedkrav_varslet_i_tide === 'string')",
-      ],
-    ],
+    endringer: [["if (typeof hovedkravet === 'boolean')", "if (typeof hovedkravet === 'string')"]],
     mal: [
-      'F-MM-V-34-1-2-nei',
-      'F-MM-V-34-1-2-ja',
-      'sammendraget har kravet og svaret med vilkårene',
+      'brevet lagrer standpunktet etter 34.1.2 med i_tide lik true',
+      'brevet lagrer standpunktet etter 34.1.2 med i_tide lik false',
     ],
   },
   {
     id: 'F179',
-    feilklasse: 'påberopelsen etter § 34.1.2 får ingen virkning for svikt (VS-U3)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    feilklasse: 'innsigelsen etter punkt 34.1.2 får ingen virkning ved svikt (VS-U164, VS-U165)',
+    fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        'return regler.gjelderVarslingspliktenForVederlag(kategori(paaberopelse).hovedkategori);',
-        'return false;',
+        'hovedkrav: svar.varslet_i_tide === false,',
+        "hovedkrav: svar.hovedkategori !== 'svikt' && svar.varslet_i_tide === false,",
       ],
     ],
-    mal: ['F-MM-V-34-1-2-nei', 'sammendraget har kravet og svaret med vilkårene'],
+    mal: [
+      'F-MM-V-34-1-2-nei',
+      'innsigelsen står i en egen del, og delene etter har forutsetningen med delnumrene',
+    ],
   },
   {
     id: 'F180',
     feilklasse:
-      'aksept av et svar med preklusjon etter § 34.1.2 gir det subsidiære beløpet (VS-U3)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
+      'aksept ved tap etter § 34.1.2 gir det subsidiære beløpet for en fast sum (VS-U164, VS-U169)',
+    fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        'prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1, staar)',
-        'prinsipaltIVederlaget(svar, v, 1, staar)',
+        '? { beloep: 0 }\n        : (foerste.oppgjoer',
+        '? { beloep: ledd.at(-1)!.beloep! }\n        : (foerste.oppgjoer',
       ],
     ],
     mal: ['en aksept av svaret med § 34.1.2 og § 34.1.3 påberopt gir 0'],
   },
   {
     id: 'F181',
-    feilklasse: 'vurderingen etter § 34.1.2 godtas for en endring, der bestemmelsen ikke gjelder',
-    fil: `${K}/regler/vederlag.ts`,
-    endringer: [['v.hovedkrav_varslet_i_tide != null &&', 'false &&']],
+    feilklasse: 'innsigelsen etter punkt 34.1.2 avvises ved endring (VS-U164, VS-U167)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        'kontrollerVarseletForVederlag(v);',
+        "kontrollerVarseletForVederlag(v);\n  if (hovedkategori === 'endring' && v.hovedkrav_varslet_i_tide === false) throw new UgyldigVurdering({ hovedkrav_varslet_i_tide: 'gjelder ikke ved endring' });",
+      ],
+    ],
     mal: ['F-MM-V-34-1-2-endring'],
   },
   {
     id: 'F182',
-    feilklasse: 'beløpsstandpunktet leses som det prinsipale beløpet, ikke det vurderte (B-13)',
-    fil: `${K}/spor/vederlag/format.ts`,
+    feilklasse:
+      'beløpsstandpunktet får det prinsipale beløpet ved tap etter § 34.1.2 i stedet for det vurderte (B-13, VS-U164, MM-U79)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'const total = utregning.subsidiaert_godkjent_beloep ?? utregning.godkjent_beloep;',
-        'const total = utregning.godkjent_beloep;',
+        '{ beloep: post.godkjent }',
+        "{ beloep: hovedkravet === false && post.svar.hvis_for_sent !== 'gjelder_ikke' ? post.svar.hvis_for_sent ?? 0 : post.godkjent }",
       ],
     ],
     mal: ['F-MM-V-34-1-2-nei', 'sammendraget har kravet og svaret med vilkårene'],
   },
   {
     id: 'F183',
-    feilklasse: 'det subsidiære beløpet ved preklusjon etter § 34.1.2 lagres ikke (VS-U3, B-13)',
+    feilklasse:
+      'utregningen mangler det subsidiære beløpet ved innsigelse etter punkt 34.1.2 (VS-U3, B-13, MM-U79)',
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
@@ -1246,14 +1087,17 @@ const MUTASJONER: Mutasjon[] = [
         'if (false) {\n    ut.subsidiaert_resultat = r.subsidiaer_resultat;\n    ut.subsidiaert_godkjent_beloep',
       ],
     ],
-    mal: ['F-MM-V-34-1-2-nei', 'sammendraget har kravet og svaret med vilkårene'],
+    mal: [
+      'det ferdige svaret har vilkårene for beløpet som brevet fryser når det sendes',
+      'prinsipalt 0 kr, subsidiært 110 000 kr og videre subsidiært 130 000 kr',
+    ],
   },
   {
     id: 'F185',
     feilklasse:
-      'påberopelsen etter § 34.1.2 knyttes til kravversjonen svaret gjelder, ikke det første vederlagskravet (arbeidsvalget i #479)',
+      'standpunktet etter § 34.1.2 viser til kravversjonen svaret gjelder i stedet for det første varselet kravet bygger på (VS-U164)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [["gjelder: varseletForNyttSvar(p, '34.1.2'),", 'gjelder: krav.id,']],
+    endringer: [['gjelder: foerst.id,', 'gjelder: krav.id,']],
     mal: ['F-MM-V-34-1-2-ny-kravversjon'],
   },
   {
@@ -1263,23 +1107,27 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        '  if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel)) {\n    const n',
-        "  if (p.hjemmel === '33.4') {\n    const n",
+        'if (p.gjelder !== varselet) avvik(varselet);',
+        'if (p.gjelder !== varselet && !spor.vederlag.krav.some((k) => k.id === p.gjelder && k.erstatter !== null)) avvik(varselet);',
       ],
     ],
     mal: ['påberopelsen etter § 34.1.2 viser til kravversjonen svaret gjelder'],
   },
   {
     id: 'F187',
-    feilklasse: 'godkjenningen av oppgjør som fast sum står uten lag (OV-U33, LV-U31)',
+    feilklasse:
+      'godkjenningen av fast sum mangler blant standpunktene for kravposten (KA-U57 (d), MM-U79)',
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        '      if (saerskilt) return posten ? iSaerskilt : ellers;',
-        "      if (s.art === 'oppgjoersform' && s.aksepterer && !s.saerskilt) return 'uten_virkning';\n      if (saerskilt) return posten ? iSaerskilt : ellers;",
+        'return { standpunkter, utregning };',
+        "return { standpunkter: standpunkter.filter((s) => !(s.art === 'oppgjoersform' && s.hjemmel === '34.2.2' && s.aksepterer)), utregning };",
       ],
     ],
-    mal: ['F-MM-V-34-2-2-ja', 'justeringen ellers er upåvirket'],
+    mal: [
+      'godkjenningen av fast sum står på hver post etter utregningen med én kravpost',
+      'godkjenningen av fast sum står på hver post etter utregningen med ordinær og særskilt kravpost',
+    ],
   },
   {
     id: 'F188',
@@ -1287,8 +1135,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        '...(p.aksepterer === false && mangler(p.oensket_oppgjoersform) && p.krever_tilbud !== true',
-        '...(false && mangler(p.oensket_oppgjoersform) && p.krever_tilbud !== true',
+        '!regel && p.aksepterer === false && p.oensket_oppgjoersform == null',
+        'false && !regel && p.aksepterer === false && p.oensket_oppgjoersform == null',
       ],
     ],
     mal: ['F-MM-V-34-2-2-nei'],
@@ -1299,20 +1147,23 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "  if (typeof svar.aksepterer !== 'boolean') return [];",
-        "  if (typeof svar.aksepterer !== 'string') return [];",
+        "if (!post.oppgjoersform || typeof svar.aksepterer !== 'boolean') return [];",
+        "if (!post.oppgjoersform || typeof svar.aksepterer !== 'string') return [];",
       ],
     ],
-    mal: ['F-MM-V-34-2-2-nei', 'F-MM-V-34-2-2-ja'],
+    mal: [
+      'svaret på tilbudet lagrer nei som standpunkt for kravposten',
+      'svaret på tilbudet lagrer ja som standpunkt for kravposten',
+    ],
   },
   {
     id: 'F190',
     feilklasse: 'spesifisering i tide får virkning etter § 33.6.1',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        "const virkning = s.iTide && !etterInnsigelseOmTap ? 'uten_virkning' : iLaget();",
-        'const virkning = iLaget();',
+        "    (punkt.art === 'hindring' && avvist) ||",
+        "    punkt.art === 'spesifisering' ||\n    (punkt.art === 'hindring' && avvist) ||",
       ],
     ],
     mal: ['F-MM-F-33-6-1-ja'],
@@ -1320,9 +1171,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F191',
     feilklasse:
-      'de vurderte dagene står prinsipalt ved siden av påberopelsen etter § 33.6.1 (VS-U4)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [['if (!s.iTide) lag++;', 'void 0;']],
+      'de vurderte dagene står foran dagene byggherren måtte forstå etter § 33.6.1 (VS-U4, VS-U165)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [
+      [
+        "alternativer.push({ ved: 'ellers', dager: d.vurdert });",
+        "alternativer.splice(begrenset === null ? alternativer.length : alternativer.length - 1, 0, { ved: 'ellers', dager: d.vurdert });",
+      ],
+    ],
     mal: ['F-MM-F-33-6-1-nei'],
   },
   {
@@ -1332,8 +1188,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'dagerILaget(svar.standpunkter, v, d, 1, staar)',
-        "dagerILaget(svar.standpunkter.filter((x) => x.art !== 'spesifisering'), v, d, 1, staar)",
+        '({ gjelder, godkjent_dager: dager }) => ({ gjelder, dager })',
+        "({ gjelder, godkjent_dager: dager, alternativer }) => ({ gjelder, dager: alternativer[0]!.ved === 'begrensning' ? alternativer.at(-1)!.dager : dager })",
       ],
     ],
     mal: ['F-MM-F-33-6-1-nei'],
@@ -1342,13 +1198,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F193',
     feilklasse:
       'serverens utregning gir de vurderte dagene prinsipalt ved påberopelse etter § 33.6.1 (B-13, VS-U4)',
-    fil: `${K}/spor/frist/format.ts`,
-    endringer: [
-      [
-        "if (s?.art === 'spesifisering') return s.maatteForstaa?.find((m) => m.frist === d.gjelder)?.dager;",
-        "if (s?.art === 'spesifisering') return d.vurdert;",
-      ],
-    ],
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [["ved: 'begrensning', dager: begrenset", "ved: 'begrensning', dager: d.vurdert"]],
     mal: ['serverens utregning gir dagene byggherren måtte forstå at TE hadde krav på, prinsipalt'],
   },
   {
@@ -1368,7 +1219,10 @@ const MUTASJONER: Mutasjon[] = [
         "if (typeof v.spesifisert_krav_ok === 'string')",
       ],
     ],
-    mal: ['F-MM-F-33-6-1-nei', 'F-MM-F-33-6-1-ja'],
+    mal: [
+      'svaret på fristkravet bevarer byggherrens standpunkt om at spesifiseringen kom for sent',
+      'svaret på fristkravet bevarer byggherrens standpunkt om at spesifiseringen kom i tide',
+    ],
   },
   {
     id: 'F197',
@@ -1385,12 +1239,17 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F198',
-    feilklasse: 'en lagret avslått metode uten byggherrens metode forstås',
+    feilklasse:
+      'leseren fyller inn regningsarbeid når oppgjørsformen mangler i et lagret svar på tilbudet (KA-U72, MM-U2)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        "(e.aksepterer && 'oensket_oppgjoersform' in e) ||\n        (!e.aksepterer && !kreverTilbud && !('oensket_oppgjoersform' in e))",
-        'false',
+        "['id', 'art', 'gjelder', 'kravets_form', 'godkjenner']",
+        "['id', 'art', 'gjelder', 'kravets_form']",
+      ],
+      [
+        'const godkjenner = e.godkjenner as Extract<',
+        "const godkjenner = (e.godkjenner ?? 'regningsarbeid') as Extract<",
       ],
     ],
     mal: ['tilbudet er ikke akseptert, men oppgjørsformen mangler'],
@@ -1398,16 +1257,25 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F199',
     feilklasse: 'en lagret spesifisering i tide med prinsipale dager forstås (VS-U4)',
-    fil: `${K}/spor/frist/format.ts`,
-    endringer: [["if (e.i_tide === 'maatte_forstaa' in e)", 'if (e.i_tide === undefined)']],
+    fil: `${K}/regler/svarkontroll.ts`,
+    endringer: [
+      [
+        'if (d != null)\n      throw new UgyldigVurdering({\n        dager_maatte_forstaa:',
+        'if (false)\n      throw new UgyldigVurdering({\n        dager_maatte_forstaa:',
+      ],
+    ],
     mal: ['spesifiseringen er i tide, men har prinsipale dager'],
   },
   {
     id: 'F200',
-    feilklasse:
-      'et tilbud byggherren ikke aksepterer, gir sammenfall når utregningen sier «godkjent» (arbeidsvalget i #479, MM-U43 punkt 8)',
+    feilklasse: 'et tilbud byggherren ikke aksepterer, gir sammenfall (KA-U72, VS-U146 punkt 12)',
     fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['if (tilbudetIkkeAkseptert(svar)) return false;', 'void 0;']],
+    endringer: [
+      [
+        '!svaretGjelderEtVarsel(svar) &&',
+        "svar.standpunkter.some((s) => s.art === 'oppgjoersform' && s.hjemmel === '34.2.2' && !s.aksepterer) ||\n    !svaretGjelderEtVarsel(svar) &&",
+      ],
+    ],
     mal: ['sammenfall med et tilbud byggherren ikke aksepterer'],
   },
   {
@@ -1415,8 +1283,17 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en påberopelse etter § 33.6.1 gir sammenfall (arbeidsvalget i #479, MM-U43 punkt 8)',
     fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['v.some((p) => p.standpunkt === spesifisering.id && laget(p.virkning))', 'false']],
-    mal: ['sammenfall med en påberopelse etter § 33.6.1', 'F-MM-F-33-6-1-alle-dagene'],
+    endringer: [
+      [
+        '!svar.standpunkter.some((p) => virksomInnsigelse(p, svar))',
+        "!svar.standpunkter.some((p) => p.art !== 'spesifisering' && virksomInnsigelse(p, svar))",
+      ],
+    ],
+    mal: [
+      'sammenfall med en påberopelse etter § 33.6.1',
+      'F-MM-F-33-6-1-alle-dagene',
+      'innsigelse hindrer sammenfall selv ved 20 av 20 dager',
+    ],
   },
   {
     id: 'F203',
@@ -1434,8 +1311,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        'if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)',
-        'if (p.gjelder !== tidligste && !egetGjelder && !historisk && p.gjelder !== s.gjelder)',
+        'if (p.gjelder !== foerste) avvik(foerste);',
+        'if (p.gjelder !== foerste && p.gjelder !== s.gjelder) avvik(foerste);',
       ],
     ],
     mal: ['en påberopelse som viser til kravversjonen svaret gjelder, gjør saken ikke forstått'],
@@ -1447,19 +1324,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        '      regler.gjelderVarslingspliktenForVederlag(svar.hovedkategori) &&\n      svar.varslet_i_tide === false',
-        '      gjelderVarslingspliktenForVederlag(svar.hovedkategori) &&\n      svar.varslet_i_tide === false',
+        'const p = beregnPreklusjon(svar);',
+        'const p = beregnPreklusjon({ ...svar, varslet_i_tide: gjelderVarslingspliktenForVederlag(svar.hovedkategori) ? svar.varslet_i_tide : true });',
       ],
     ],
     mal: ['et regelsett der § 34.1.2 gjelder en endring'],
-  },
-  {
-    id: 'F213',
-    feilklasse:
-      'linjen sier «subsidiært» også fra tredje ledd, ikke «videre subsidiært» (HF-U2, #492)',
-    fil: `${K}/frosset/ordlyd.ts`,
-    endringer: [["lag === 2 ? 'subsidiært' : 'videre subsidiært'", "'subsidiært'"]],
-    mal: ['linjen ordner byggherrens standpunkter'],
   },
   {
     id: 'F215',
@@ -1475,186 +1344,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/forhold.ts`,
     endringer: [["  'svar_paa_varsel',\n];", "  'svar_paa_varsel',\n  'gebyrer_og_avgifter',\n];"]],
     mal: ['frafall avvises i gebyrer_og_avgifter'],
-  },
-  {
-    id: 'F650',
-    feilklasse:
-      'et svar datert før byggherrens gjeldende svar på kravversjonen erstatter det (OV-U103)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [
-      [
-        'foerDagen(dag, datoenDetBleSendt(u, gjeldende), () => samme(gjeldende.id))',
-        'foerDagen(dag, datoenDetBleSendt(u, gjeldende), () => samme(gjeldende.id)) && false',
-      ],
-    ],
-    mal: [
-      'et første svar sendt før det gjeldende står utenfor rekken, og det gjeldende svaret står',
-      'kommandoen godtar et svar sendt før det gjeldende med revisjonsskjemaet, uten erstatter',
-    ],
-  },
-  {
-    id: 'F651',
-    feilklasse:
-      'visningen sier ikke at et brev lagt til er sammenliknet med et brev sendt samme dag (OV-U104)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [["  if (u.sendtSammeDag.length) ut.push('sendt_samme_dag');\n", '']],
-    mal: [
-      'kontrollsak: en revisjon sendt samme dag som svaret erstatter det',
-      'et krav sendt samme dag som det siste blir gjeldende',
-    ],
-  },
-  {
-    id: 'F652',
-    feilklasse: 'utledningen fører ikke en sammenlikning av to brev sendt samme dag (OV-U104)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [['  if (a !== null && a === b) samme?.();\n', '']],
-    mal: [
-      'kontrollsak: en revisjon sendt samme dag som svaret erstatter det',
-      'et krav sendt samme dag som det siste blir gjeldende',
-    ],
-  },
-  {
-    id: 'F656',
-    feilklasse:
-      'et varsel etter § 32.2 sendt etter et krav utenfor rekken godtas (VS-U38, OV-U102)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      [
-        "kravSomVarsler('32.2', u.spor.forhold, () => true)",
-        "kravSomVarsler('32.2', { krav: u.spor.forhold.krav, kravUtenforRekken: [] }, () => true)",
-      ],
-    ],
-    mal: ['et varsel sendt etter et eldre krav avvises'],
-  },
-  {
-    id: 'F657',
-    feilklasse: 'et krav utenfor rekken lagres som erstatning for det siste (OV-U102)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['sendtFoerSisteKrav(u, k.spor, sendt) ? null : ', '']],
-    mal: ['et krav sendt før det siste godtas, utenfor rekken, og erstatter ikke det siste'],
-  },
-  {
-    id: 'F658',
-    feilklasse:
-      'et fristkrav lagt til, sendt før forespørselen etter § 33.6.2, svarer på den (OV-U109, HF-U1)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['return foerDagen(sendt, f.sendt) ? undefined : f;', 'return f;']],
-    mal: [
-      'OV-U109: et fristkrav lagt til, sendt før forespørselen, godtas uten å svare på den, og forespørselen er ikke ubesvart',
-    ],
-  },
-  {
-    id: 'F659',
-    feilklasse:
-      'forespørselen etter § 33.6.2 står ubesvart etter et fristkrav sendt før den (OV-U109, VS-U2)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['          x.kravFoer = krav.id;', '          void krav;']],
-    mal: [
-      'OV-U109: et fristkrav lagt til, sendt før forespørselen, godtas uten å svare på den, og forespørselen er ikke ubesvart',
-      'OV-U109, MM-U50 punkt 1: et krav sendt før forespørselen, lagt til etter svaret på kravet som besvarte den, gir ingen virkning etter § 33.6.2 i et svar skrevet etterpå',
-    ],
-  },
-  {
-    id: 'F660',
-    feilklasse:
-      'et svar skrevet etter et krav sendt før forespørselen, får virkningen etter § 33.6.2 (OV-U109, OV-U111)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['svar.filter((s) => s.kravFoer === null)', 'svar.filter(() => true)']],
-    mal: [
-      'OV-U109, MM-U50 punkt 1: et krav sendt før forespørselen, lagt til etter svaret på kravet som besvarte den, gir ingen virkning etter § 33.6.2 i et svar skrevet etterpå',
-      'OV-U111: etter et krav sendt før forespørselen sperrer løsningen ikke påberopelsen etter punkt 33.6.1',
-    ],
-  },
-  {
-    id: 'F661',
-    feilklasse:
-      'et fristkrav fra løsningen etter et krav sendt før forespørselen, gjør saken ikke forstått (OV-U109)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      [
-        '(f.kravFoer === null || (f.kravFoer !== k.id && !bakover(k.id, f.kravFoer)))',
-        '(f.kravFoer === null || f.kravFoer !== k.id)',
-      ],
-    ],
-    mal: [
-      'OV-U109: et fristkrav lagt til, sendt før forespørselen, godtas uten å svare på den, og forespørselen er ikke ubesvart',
-    ],
-  },
-  {
-    id: 'F662',
-    feilklasse:
-      'et svar lagt til, sendt før byggherrens gjeldende svar, får ingen virkning i stedet for å stå utenfor rekken (OV-U103)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        "grunn: 'et svar sendt før byggherrens gjeldende svar på kravversjonen (OV-U103)',\n        utenforRekken: true,",
-        "grunn: 'et svar sendt før byggherrens gjeldende svar på kravversjonen (OV-U103)',",
-      ],
-    ],
-    mal: [
-      'et første svar sendt før det gjeldende står utenfor rekken, og det gjeldende svaret står',
-      'kommandoen godtar et svar sendt før det gjeldende med svarskjemaet, og lagrer det uten erstatter',
-    ],
-  },
-  {
-    id: 'F663',
-    feilklasse:
-      'et svar lagt til med svarskjemaet, sendt før byggherrens gjeldende svar, avvises som alt svart (OV-U103)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [
-      [
-        'if (s.gjeldendeSvar && !sendtFoerGjeldendeSvar(u, h.spor, s.gjeldendeSvar.gjelder, sendt))',
-        'if (s.gjeldendeSvar)',
-      ],
-    ],
-    mal: [
-      'kommandoen godtar et svar sendt før det gjeldende med svarskjemaet, og lagrer det uten erstatter',
-    ],
-  },
-  {
-    id: 'F664',
-    feilklasse:
-      'et svar lagt til med revisjonsskjemaet, sendt før byggherrens gjeldende svar, erstatter det (OV-U103)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['foer ? undefined : k.erstatter', 'k.erstatter']],
-    mal: [
-      'kommandoen godtar et svar sendt før det gjeldende med revisjonsskjemaet, uten erstatter',
-    ],
-  },
-  {
-    id: 'F666',
-    feilklasse:
-      'et krav utenfor rekken sendt samme dag som det egne varselet, merkes ikke (OV-U104, OV-U102)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        'foerDagen(dag(k.id), datoenDetBleSendt(u, v), () => samme(k.id, v.id));',
-        'foerDagen(dag(k.id), datoenDetBleSendt(u, v));',
-      ],
-    ],
-    mal: [
-      'OV-U104, OV-U102: et krav utenfor rekken sendt samme dag som det egne varselet etter § 33.4, står i sendtSammeDag med det',
-    ],
-  },
-  {
-    id: 'F667',
-    feilklasse:
-      'et fristkrav sendt samme dag som forespørselen etter § 33.6.2, merkes ikke (OV-U104, OV-U109)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['samme(k.id, f.foresporsel)', 'void f']],
-    mal: [
-      'kontrollsak OV-U109, OV-U104: et fristkrav sendt samme dag som forespørselen svarer på den, og rekkefølgen er ukjent',
-    ],
-  },
-  {
-    id: 'F670',
-    feilklasse:
-      'et vederlagssvar lagt til leser et senere svar på forholdet når svaret i brevet står utenfor rekken (OV-U32, OV-U103)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['const iBrevet = [...forhold, ...utenforRekken];', 'const iBrevet = forhold;']],
-    mal: [
-      'OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken',
-    ],
   },
   {
     id: 'F225',
@@ -1700,16 +1389,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['GT-25: aksepten av et svar som'],
   },
   {
-    id: 'F236',
-    feilklasse:
-      'en endringsordre byggherren har registrert, er en endringsordre i saken og sperrer TEs trekk av forholdet (OV-U6, #594)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      ['    !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)\n', '    true\n'],
-    ],
-    mal: ['F-MM-G43', 'F-MM-G18', 'F-MM-G45'],
-  },
-  {
     id: 'F241',
     feilklasse:
       'en revisjon som tar tilbake aksepten av fast sum, avvises, som før MM-U34 punkt 15 (HF-U14 opphevet)',
@@ -1723,19 +1402,11 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en revisjon som tar tilbake aksepten av fast sum, godtas'],
   },
   {
-    id: 'F246',
-    feilklasse:
-      'et trekk eller et annet utsagn i et registrert brev enn et varsel eller en aksept får virkning (OV-U98, #574)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['  if (!erRegistrert(d.opplysninger)) return new Set();', '  return new Set();']],
-    mal: ['OV-U19, OV-U4: et registrert trekk', 'punkt 4 i #1167: alt i et registrert brev'],
-  },
-  {
     id: 'F248',
     feilklasse: 'en påberopelse fra appen uten datoen godtas (VS-U26, #664)',
     fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
-      ['  if (dato === undefined)\n    return [`', '  if (dato === undefined)\n    return []; [`'],
+      ['  if (felt === undefined)\n    return [', '  if (felt === undefined)\n    return []; [\n'],
     ],
     mal: [
       'et krav fra appen i endring/irregulaer_endring',
@@ -1752,15 +1423,13 @@ const MUTASJONER: Mutasjon[] = [
         "...ikkeI(['endringsordre']),",
       ],
     ],
-    mal: ['avviser datoen for pålegget mottatt i svikt', 'datoen i feil kategori er det ikke'],
+    mal: ['avviser datoen for pålegget mottatt i svikt'],
   },
   {
     id: 'F250',
     feilklasse: 'en dato etter brevets dato godtas (arbeidsvalg 1 i #664)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      ['    const dag = dagenEtter(oppgitt.dato, brevetsDato);\n', '    const dag = null;\n'],
-    ],
+    endringer: [[' dagenEtter(oppgitt.dato, brevetsDato);\n', ' null;\n']],
     mal: ['en dato etter brevets dato avvises'],
   },
   {
@@ -1793,8 +1462,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
       [
-        '  const dato = datofeltet && datoer[datofeltet];',
-        "  const dato = datofeltet === 'paalegg_mottatt' ? null : datofeltet && datoer[datofeltet];",
+        '  const oppgitt = datoenIPaaberopelsen(innhold);\n  const f =',
+        "  const alle = datoenIPaaberopelsen(innhold);\n  const oppgitt = alle?.felt === 'paalegg_mottatt' ? undefined : alle;\n  const f =",
       ],
     ],
     mal: [
@@ -1808,8 +1477,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
       [
-        '  const dato = datofeltet && datoer[datofeltet];',
-        "  const dato = datofeltet === 'klar_over_forholdet' ? null : datofeltet && datoer[datofeltet];",
+        '  const oppgitt = datoenIPaaberopelsen(innhold);\n  const f =',
+        "  const alle = datoenIPaaberopelsen(innhold);\n  const oppgitt = alle?.felt === 'klar_over_forholdet' ? undefined : alle;\n  const f =",
       ],
     ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2', 'annet forhold etter § 33.1 c'],
@@ -1831,57 +1500,18 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et godkjent beløp som ikke er et tall, avvises som en ugyldig vurdering'],
   },
   {
-    id: 'F257',
-    feilklasse:
-      'en lagret dato med klokkeslett sammenliknes som tekst, ikke som kalenderdag (SK-12, #474, #766)',
-    // I `kalenderdag` selv ville mutasjonen også gjøre registreringsdatoen til et tidspunkt,
-    // og datokontrollen kaster da i hver kommando (#870).
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '  const registrert = kalenderdag(varseletSendt.dato);',
-        '  const registrert = varseletSendt.dato;',
-      ],
-    ],
-    mal: ['en lagret varseldato med klokkeslett sammenliknes som dagen i norsk tid'],
-  },
-  // K-1 økt A (#770): MM-U27, OV-U13, #766 punkt 1 og #522.
-  {
-    id: 'F263',
-    feilklasse: 'SK-12 sammenlikner den lagrede varseldatoen som tekst (#766)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        'return datoEtterRettingene(u.rettinger, varsel.id, registrert) === kalenderdag(k.varsel.sendt)',
-        'return varseletSendt.dato === k.varsel.sendt',
-      ],
-    ],
-    mal: ['en lagret varseldato med klokkeslett sammenliknes som dagen i norsk tid'],
-  },
-  {
     id: 'F265',
     feilklasse: 'påberopelsen etter § 32.2 leses av feltet for § 34.1.2 (HF-U4, #522)',
-    fil: `${K}/spor/forhold/frysing.ts`,
+    fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        "if (typeof v.grunnlag_varslet_i_tide === 'boolean')",
-        "if (typeof v.hovedkrav_varslet_i_tide === 'boolean')",
+        'if (v.grunnlag_varslet_i_tide !== false) return { godkjenner };',
+        'if (v.hovedkrav_varslet_i_tide !== false) return { godkjenner };',
       ],
-      ['i_tide: v.grunnlag_varslet_i_tide,', 'i_tide: v.hovedkrav_varslet_i_tide,'],
     ],
     mal: ['påberoper «for sent» etter § 32.2 etter «i tide», godtas og leses som påberopelse'],
     // Svaret på forholdet har ikke feltet for § 34.1.2, så mutasjonen fjerner påberopelsen etter
     // § 32.2. Brukerforløpene og regelendringen bygger på den: uten den er forholdet avklart.
-  },
-  {
-    id: 'F267',
-    feilklasse:
-      'opplysningen om § 31.3 godtas ved et registrert brev som ikke er byggherrens endringsordre (OV-U13, OV-U6, #669)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      ['    if (!brev.svar.some((s) => erRegistrertEndringsordre(s, brev)))', '    if (false)'],
-    ],
-    mal: ['opplysningen om § 31.3 ved'],
   },
   {
     id: 'F271',
@@ -1904,23 +1534,18 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['T([01]\\d|2[0-3]):[0-5]\\d', 'T\\d{2}:\\d{2}']],
     mal: ['kalenderdagen for 2026-10-02T24:00:00+02:00 er null'],
   },
-  {
-    id: 'F274',
-    feilklasse: 'SK-12 sier at en lagret varseldato som ikke kan leses, er en annen dato (#766)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (registrert === null)', '  if (false)']],
-    mal: ['en lagret varseldato uten tidssone kan ikke leses'],
-  },
   // K-1 B1 (#770): T5 om grenene i `strid` og referansekontrollen (#669), #776 p1 og #522.
   {
     id: 'F276',
     feilklasse:
       'en revisjon av et svar med registrert enighet gjør saken ikke forstått, som før MM-U34 punkt 11 (MM-U18 (opphevet av MM-U43))',
-    fil: `${K}/utledning/registreringen.ts`,
+    fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        "  if (utenVirkning(s.erstatter)) return 'svaret viser til et element uten virkning';\n",
-        "  if (s.erstatter !== null && u.spor[s.spor].enighet) return 'en revisjon i et spor med enighet';\n  if (utenVirkning(s.erstatter)) return 'svaret viser til et element uten virkning';\n",
+        '    journal[i] = { ...h, dokument };',
+        `    journal[i] = { ...h, dokument };
+    if (dokument.svar.some((s) => s.erstatter !== null && foer.spor[s.spor].enighet))
+      return ikkeForstaatt(journal, regler, [{ hendelse: h.id, grunn: 'en revisjon i et spor med enighet' }]);`,
       ],
     ],
     mal: [
@@ -1967,51 +1592,27 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en aksept av et svar på et krav som er falt bort (MM-U43, OV-U144)'],
   },
   {
-    id: 'F279',
-    feilklasse:
-      'et utsagn kan vise til et element uten virkning uten krav til art (MM-U47 punkt 2, MM-U43 punkt 6, #669)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        '  kontrollerHenvisningene(henvisninger, elementer, besvart, stod, ugyldig);',
-        '  kontrollerHenvisningene(henvisninger.filter((x) => !uten.has(x.gjelder)), elementer, besvart, stod, ugyldig);',
-      ],
-    ],
-    mal: ['et innlegg som viser til svaret uten virkning i stedet for brevet'],
-  },
-  {
-    id: 'F280',
-    feilklasse: 'en revisjon av et svar uten virkning gir ingen strid (MM-U43 punkt 6, #669)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['  if (utenVirkning(s.erstatter))', '  if (false)']],
-    mal: ['en revisjon av et svar uten virkning (MM-U43 punkt 6)'],
-  },
-  {
     id: 'F282',
     feilklasse: 'påberopelsen etter § 34.1.2 leses av feltet for § 32.2 (HF-U4, #522)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        "if (typeof v.hovedkrav_varslet_i_tide === 'boolean')",
-        "if (typeof v.grunnlag_varslet_i_tide === 'boolean')",
-      ],
-      ['i_tide: v.hovedkrav_varslet_i_tide,', 'i_tide: v.grunnlag_varslet_i_tide,'],
+    endringer: [['    v.hovedkrav_varslet_i_tide ??', '    v.grunnlag_varslet_i_tide ??']],
+    mal: [
+      'varselet etter punkt 34.1.2 kom i tide og varselet etter punkt 34.1.3 kom for sent',
+      'varselet etter punkt 34.1.2 kom for sent og varselet etter punkt 34.1.3 kom for sent',
     ],
-    mal: ['påberoper «for sent» etter § 34.1.2 etter «i tide», godtas og leses som påberopelse'],
   },
   {
     id: 'F283',
     feilklasse:
-      'et svar som utelater vurderingen etter § 34.1.2, påberoper at varselet kom for sent (HF-U4, KA-U4, #522)',
+      'et svar som utelater vurderingen etter § 34.1.2, påberoper at varselet kom for sent (VS-U164, KA-U4, #522)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "if (typeof v.hovedkrav_varslet_i_tide === 'boolean')",
-        'if (v.hovedkrav_varslet_i_tide !== true)',
+        "(varselEtter3412KrevesIkke(p) && frafalt.some((x) => x.hjemmel === '34.1.2') ? true : null);",
+        "(varselEtter3412KrevesIkke(p) && frafalt.some((x) => x.hjemmel === '34.1.2'));",
       ],
-      ['i_tide: v.hovedkrav_varslet_i_tide,', 'i_tide: v.hovedkrav_varslet_i_tide === true,'],
     ],
-    mal: ['kontrollsak: forholdet godkjent gir ingen prinsipal grunn fra forholdet'],
+    mal: ['standpunktene har ingen innsigelse etter 34.1.2 når regelen ikke gjelder'],
   },
   {
     id: 'F287',
@@ -2033,18 +1634,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/skriving.ts`,
     endringer: [['bundne.push(funnet);', 'bundne.push({ ...funnet, vedlegg_id: id });']],
     mal: ['et vedlegg serveren ikke fant i saken, avvises, og ID-en lagres med små bokstaver'],
-  },
-  {
-    id: 'F289',
-    feilklasse: 'et registrert varsel godtas uten brevet som vedlegg (OV-U4)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        "['type', 'varsler', 'sendt', 'korrespondansetype', 'dokumentasjon']",
-        "['type', 'varsler', 'sendt', 'korrespondansetype']",
-      ],
-    ],
-    mal: ['avviser et registrert varsel uten vedlegg'],
   },
   {
     id: 'F290',
@@ -2086,43 +1675,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['avviser endringsordrens dato eller nummer i en annen underkategori'],
   },
-  // Runde 13, S-2a.3a: varselet i fristkravet med vedlegg (OV-U5, #828) og datoen (#968).
-  {
-    id: 'F296',
-    feilklasse: 'fristkravet registrerer varselet uten brevet med det (OV-U5, #828)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['  if (!varsel.dokumentasjon?.length)', '  if (false)']],
-    mal: ['et fristkrav som registrerer varselet uten brevet med det, avvises'],
-  },
-  {
-    id: 'F297',
-    feilklasse: 'brevet med varselet bindes ikke til fristkravet (OV-U5, #828)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['      if (bundne.length) data.dokumentasjon = bundne;', '']],
-    mal: ['fristkravet har datoen for varselet og brevet med det'],
-  },
-  {
-    id: 'F298',
-    feilklasse: 'datoen i registreringen av varselet kontrolleres ikke mot brevets dato (#968)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        "  if (k.type === 'varsel')\n    return k.varsler.map(({ hjemmel }) => ({\n      dato: k.sendt,\n      gjelder: varseletSendt(hjemmel),\n      av: 'Totalentreprenøren',\n    }));\n",
-        '',
-      ],
-    ],
-    mal: ['en dato for varselet etter § 33.4 etter brevets dato avvises'],
-  },
-  {
-    id: 'F300',
-    feilklasse: 'vedleggene i varselet i fristkravet slås ikke opp (OV-U5, LV-U14)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [[', ...(k.varsel?.dokumentasjon ?? [])]', ']']],
-    mal: [
-      'fristkravet har datoen for varselet og brevet med det',
-      'samme vedlegg to ganger i varselet',
-    ],
-  },
   {
     id: 'F306',
     feilklasse: 'et spor uten krav hindrer at kravene er avgjort (OV-U3, #493)',
@@ -2138,19 +1690,6 @@ const MUTASJONER: Mutasjon[] = [
       ['    KRAVSPOR.some((n) => staar(n) || kravetErTrukketForSeg(u, n)) &&', '    true &&'],
     ],
     mal: ['uten et sendt vederlags- eller fristkrav er kravene ikke avgjort'],
-  },
-  {
-    id: 'F310',
-    feilklasse:
-      'visningen sier ikke at saken har dokumentasjon som ikke er sendt herfra (OV-U10, OV-U86, #493)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        "kode === 'alle_krav_avgjort' && harIkkeVurdertBrev(u)",
-        "kode === 'alle_krav_avgjort' && false",
-      ],
-    ],
-    mal: ['med et brev lagt til som dokumentasjon sier visningen også'],
   },
   {
     id: 'F311',
@@ -2186,7 +1725,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravene står, venter på svar og kan godtas etter at avslaget på forholdet er godtatt (OV-U144 punkt 2, SK-01, #1050, #1067)',
     fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [["? [{ ...felles, art: 'aksept', spor: 'forhold' }]", '? []']],
+    endringer: [
+      [
+        "return art ? [{ ...felles, art, spor: 'forhold' }] : [];",
+        "return art && art !== 'aksept' ? [{ ...felles, art, spor: 'forhold' }] : [];",
+      ],
+    ],
     mal: [
       'SK-01: når TE godtar avslaget av forholdet, venter ubesvarte krav',
       'SK-01: når TE godtar avslaget av forholdet i forløp A',
@@ -2196,7 +1740,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F341',
     feilklasse: 'en ubesvart forespørsel etter § 33.6.2 gir ikke betegnelsen (MM-U30, #1043)',
     fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['slikDenVises(u).spor.frist.foresporsler.some(erUbesvart)', 'false']],
+    endringer: [['u.spor.frist.foresporsler.some((f) => venterPaaDagene(u, f))', 'false']],
     mal: ['en ubesvart forespørsel etter § 33.6.2 går foran varselet'],
   },
   {
@@ -2212,14 +1756,19 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F343',
     feilklasse:
       'en ubesvart forespørsel etter § 33.6.2 gir betegnelsen også når sporet er lukket (MM-U31, #1137)',
-    fil: `${K}/utledning/visning.ts`,
+    fil: `${K}/spor/frist/visning.ts`,
     endringer: [
       [
-        '    !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
-        '    !paaberopelsenErTrukket(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
+        'u.spor.frist.foresporsler.some((f) => venterPaaDagene(u, f))',
+        "beggeDelene(u, 'frist').some((s) => s.foresporsler.some((f) => venterPaaDagene(u, f)))",
       ],
+      ['  !avsluttetAvTe(u) &&\n', ''],
+      ['  !u.bortfall[f.foresporsel] &&\n', ''],
     ],
-    mal: ['en ubesvart forespørsel etter § 33.6.2 gir ingen betegnelse etter at avslaget'],
+    mal: [
+      'en ubesvart forespørsel etter § 33.6.2 gir ingen betegnelse etter at avslaget',
+      'en ubesvart forespørsel etter § 33.6.2 gir ingen betegnelse etter at forholdet er trukket',
+    ],
   },
   {
     id: 'F344',
@@ -2228,8 +1777,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        "for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])",
-        'for (const f of [] as typeof u.spor.frist.foresporsler)',
+        'for (const f of u.spor.frist.foresporsler) falt',
+        'for (const f of [] as typeof u.spor.frist.foresporsler) falt',
       ],
     ],
     mal: ['forespørselen etter punkt 33.6.2 faller bort med påberopelsen'],
@@ -2241,8 +1790,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        'omfatter(a, e) && !senere(a, e)',
-        'omfatter(a, e) && !u.spor.vederlag.krav.some((k) => k.id === e.id) && !senere(a, e)',
+        'if (omfatter(a, e)) falt.set(e.id, a);',
+        "if (omfatter(a, e) && !(a.art === 'aksept' && e.spor === 'vederlag')) falt.set(e.id, a);",
       ],
     ],
     mal: ['SK-01: når TE godtar avslaget av forholdet i forløp A'],
@@ -2259,8 +1808,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F315',
     feilklasse:
       'tallet i svaret er ikke subsidiært når svaret på forholdet avviser ansvaret (MM-U9, OV-U32, #1050)',
-    fil: `${K}/utledning/predikater.ts`,
-    endringer: [['    s.subsidiaer.length > 0 ||\n    (s.gjeldendeSvar', '    (s.gjeldendeSvar']],
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [
+      [
+        'subsidiaert: !!betingelse || (samlet.beloep',
+        "subsidiaert: betingelse === 'ubesvart' || (samlet.beloep",
+      ],
+    ],
     mal: ['SK-01: når TE godtar avslaget av forholdet i forløp A'],
   },
   {
@@ -2273,10 +1827,15 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F317',
-    feilklasse: 'forespørselen etter § 33.6.2 godtas etter et fristkrav (VS-U19)',
+    feilklasse: 'et fristkrav sperrer for en forespørsel (VS-U163 punkt 4)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['      if (fristkravErFremmet(u))', '      if (false)']],
-    mal: ['VS-U19: forespørselen avvises når TE har krevd dager'],
+    endringer: [
+      [
+        'sende: () => null,',
+        "sende: (u) => u.spor.frist.gjeldendeKrav ? avvis('FORESPORSEL_BESVART', 'Dagene er allerede etterspurt eller krevd.') : null,",
+      ],
+    ],
+    mal: ['verken et fristkrav i et dokument eller et krav fra løsningen stopper forespørselen'],
   },
   {
     id: 'F318',
@@ -2289,20 +1848,25 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F319',
     feilklasse:
-      'fristkravet som viser til forespørselen, leses ikke som svar på den (HF-U1, LV-U18 setning 3)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['      if (f) Object.assign(f, { svar: krav.id, medKrav: true });', '']],
-    mal: ['kravet som svarer på forespørselen, sier det'],
+      'fristkravet som svarer på forespørselen, regnes som en begrunnelse (VS-U163 punkt 4)',
+    fil: `${K}/utledning/foresporsler.ts`,
+    endringer: [
+      [
+        'if (!f.svar) Object.assign(f, { svar: k.id, svardato: dato, medKrav: true });',
+        'if (!f.svar) Object.assign(f, { svar: k.id, svardato: dato });',
+      ],
+    ],
+    mal: ['VS-U163 og LV-U49: valgt forespørsel står i kravet og i Deres ref.'],
   },
   {
     id: 'F321',
     feilklasse:
-      'svaret på kravet etter begrunnelsen kan ikke påberope § 33.6.2 uten en egen innsigelse først (VS-U88 punkt 8, #2442)',
-    fil: `${K}/spor/frist/utledning.ts`,
+      'svaret på det første kravet etter begrunnelsen mister henvisningen til den og kan ikke påberope punkt 33.6.2 (VS-U88 punkt 8, VS-U146 punkt 12)',
+    fil: `${K}/utledning/foresporsler.ts`,
     endringer: [
       [
-        '  foresporselsrelasjon(u.spor.frist.foresporsler);',
-        "  ((f) => (f?.art === 'begrunnelse' ? null : f))(foresporselsrelasjon(u.spor.frist.foresporsler));",
+        'const felles = new Set(besvart.map((f) => f.svar)).size === 1;',
+        'const felles = besvart.some((f) => f.medKrav) && new Set(besvart.map((f) => f.svar)).size === 1;',
       ],
     ],
     mal: ['VS-U88 punkt 8: svaret på det første kravet etter begrunnelsen'],
@@ -2311,60 +1875,36 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F323',
     feilklasse: 'to begrunnelser godtas mot samme forespørsel (KA-U1)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['      if (f.svar !== null)', '      if (false)']],
+    endringer: [['return f.svar === null', 'return true']],
     mal: ['KA-U1, VS-U27: én begrunnelse per forespørsel'],
-  },
-  {
-    id: 'F324',
-    feilklasse:
-      'et fristkrav lagt til med kravskjemaet sperrer ikke forespørselen (VS-U88 punkt 3)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      [
-        "if (d.krav.some((k) => k.spor === 'frist')) return true;",
-        "if (d.krav.some((k) => k.spor === 'frist' && d.opplysninger.length === 0)) return true;",
-      ],
-    ],
-    mal: ['VS-U88 punkt 3: et fristkrav lagt til med kravskjemaet stopper forespørselen'],
-  },
-  {
-    id: 'F357',
-    feilklasse:
-      'et fristkrav lagt til med kravskjemaet gjør ikke en senere forespørsel ugyldig i utledningen (VS-U88 punkt 3)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      [
-        "if (k.spor === 'frist') fristkrav.push(k);",
-        "if (k.spor === 'frist' && d.opplysninger.length === 0) fristkrav.push(k);",
-      ],
-    ],
-    mal: [
-      'VS-U88 punkt 3: en forespørsel etter et fristkrav lagt til med kravskjemaet gjør saken uforstått',
-    ],
   },
   {
     id: 'F358',
     feilklasse: 'motparten kan rette en registrering (OV-U17)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (brev.lagtTilAv !== part)', '  if (false)']],
+    endringer: [
+      [
+        "  if (d.lagtTilAv !== part)\n    return avvis(\n      'FEIL_PART',\n      `Dokumentet er lagt til av ${PARTEN[d.lagtTilAv]}, og",
+        "  if (false)\n    return avvis(\n      'FEIL_PART',\n      `Dokumentet er lagt til av ${PARTEN[d.lagtTilAv]}, og",
+      ],
+    ],
     mal: ['OV-U17: bare samme side retter'],
   },
   {
     id: 'F359',
     feilklasse: 'en rettet registrering kan rettes igjen (#1045)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (brev.rettetAv !== null)', '  if (false)']],
+    endringer: [
+      ['  if (d.rettetAv !== null)\n    return avvis(\n', '  if (false)\n    return avvis(\n'],
+    ],
     mal: ['en rettet registrering rettes ikke igjen'],
   },
   {
     id: 'F360',
     feilklasse: 'en retting fra motparten forstås (OV-U17)',
-    fil: `${K}/utledning/registreringen.ts`,
+    fil: `${K}/utledning/dokumentene.ts`,
     endringer: [
-      [
-        '      if (!rettet || rettet.lagtTilAv !== d.lagtTilAv || rettet.rettetAv !== null) {',
-        '      if (!rettet || rettet.rettetAv !== null) {',
-      ],
+      ['rettet?.lagtTilAv !== lagtTilAv || rettet.rettetAv', '!rettet || rettet.rettetAv'],
     ],
     mal: ['en retting som er fra motparten'],
   },
@@ -2374,8 +1914,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '.filter((b) => b.rettetAv === null && (b.spor',
-        ".filter((b) => b.avsender === 'BH' && b.rettetAv === null && (b.spor",
+        '    .filter((d) => d.innhold.some((p) => p.spor === undefined || p.spor === spor))',
+        "    .filter((d) => d.innhold.some((p) => p.avsender === 'BH' && (p.spor === undefined || p.spor === spor)))",
       ],
     ],
     mal: ['OV-U62: ved hvert krav som venter, vises begge partenes brev'],
@@ -2384,7 +1924,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F362',
     feilklasse: 'et rettet brev vises fortsatt ved kravet (OV-U18, OV-U62)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['.filter((b) => b.rettetAv === null && (b.spor', '.filter((b) => (b.spor']],
+    endringer: [['return gjeldendeDokumenter(u)', 'return u.dokumentene']],
     mal: [
       'OV-U18: brevet i feil sak rettes bort',
       'OV-U62: ved hvert krav som venter, vises begge partenes brev',
@@ -2392,195 +1932,22 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F363',
-    feilklasse: 'en registrering rettet bort gir fortsatt merknaden for saken (OV-U19)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        '    .filter((d) => erGjeldendeRegistrering(d, rettet))\n    .filter((d) => kilden(',
-        '    .filter((d) => erRegistreringISaken(d))\n    .filter((d) => kilden(',
-      ],
-    ],
-    mal: ['OV-U18: brevet i feil sak rettes bort'],
-  },
-  {
-    id: 'F364',
-    feilklasse: 'merknaden for saken står også når kravene er avgjort (OV-U19, OV-U10)',
+    feilklasse:
+      'et dokument rettet bort gir den gamle merknaden for saken (OV-U150 punkt 4, tidligere OV-U19)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        "  if (kode !== 'alle_krav_avgjort' && harIkkeVurdertBrev(u))",
-        '  if (harIkkeVurdertBrev(u))',
+        'merknader: u.forstaatt ? [] :',
+        "merknader: u.forstaatt ? (u.dokumentene.some((d) => d.rettetAv !== null) ? ['brev_utenfor_appen'] : []) :",
       ],
     ],
-    mal: ['OV-U19: når kravene er avgjort'],
-  },
-  {
-    id: 'F365',
-    feilklasse:
-      'et varsel registrert med virkning gir merknaden og statusen for saken (OV-U19, HF-U13)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      ['return forstaatt && elementer > 0 && dokumentasjonIBrevet(d).size === 0', 'return false'],
-    ],
-    mal: [
-      'OV-U44: hver journalpost har én kilde',
-      'OV-U19: et varsel registrert med virkning teller ikke',
-      'OV-U19: byggherrens endringsordre (OV-U6) registrert med virkning teller ikke',
-    ],
-  },
-  {
-    id: 'F367',
-    feilklasse: 'et svar registrert med virkning er dokumentasjon (OV-U19, OV-U80, OV-U98)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        '  return new Set([...d.utsagn',
-        '  return new Set([...d.svar.map((s) => s.id), ...d.utsagn',
-      ],
-    ],
-    mal: [
-      'OV-U19: et annet svar (OV-U80, OV-U98) registrert med virkning teller ikke',
-      'F-MM-G45',
-      'F-MM-G18',
-      'F-MM-G43',
-    ],
-  },
-  {
-    id: 'F368',
-    feilklasse:
-      'et registrert utsagn som verken er et varsel eller en aksept, er ikke dokumentasjon (OV-U19, OV-U4, OV-U98, punkt 4 i #1167)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        '...d.utsagn.filter((x) => !REGISTRERT_MED_VIRKNING.has(x.art))',
-        '...d.utsagn.filter(() => false)',
-      ],
-    ],
-    mal: ['OV-U19, OV-U4: et registrert trekk', 'punkt 4 i #1167: alt i et registrert brev'],
-  },
-  {
-    id: 'F642',
-    feilklasse: 'et krav lagt til med kravskjemaet er dokumentasjon (OV-U80, OV-U98)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        '  return new Set([...d.utsagn',
-        '  return new Set([...d.krav.map((k) => k.id), ...d.utsagn',
-      ],
-    ],
-    mal: [
-      'et krav lagt til med kravskjemaet blir gjeldende krav, og byggherren svarer på det fra løsningen',
-      'F-MM-U326f',
-    ],
-    forutsetninger: [{ test: 'F-3231-7', melding: 'avvist: KRAVPOSTENE' }],
-  },
-  {
-    id: 'F643',
-    feilklasse:
-      'et krav sendt før totalentreprenørens siste krav leses ikke inn utenfor rekken (OV-U102)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        '(utenforRekken.has(k.id) ? spor[k.spor].kravUtenforRekken : spor[k.spor].krav)',
-        'spor[k.spor].krav',
-      ],
-    ],
-    mal: [
-      'kravet blir ikke gjeldende, og saken er forstått',
-      'et svar sendt etterpå påberoper det eldre kravet',
-    ],
-  },
-  {
-    id: 'F644',
-    feilklasse: 'et krav sendt før totalentreprenørens siste krav får ingen virkning (OV-U102)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['      else if (x.utenforRekken) utenforRekken.add(x.element);\n', '']],
-    mal: [
-      'kravet blir ikke gjeldende, og saken er forstått',
-      'et krav sendt før det siste godtas, utenfor rekken',
-    ],
-  },
-  {
-    id: 'F645',
-    feilklasse:
-      'den første kravversjonen er varselet også når et krav utenfor rekken ble sendt før (OV-U102)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [['  const kravet = foerstSendt(krav, sendt);', '  const [kravet] = krav;']],
-    mal: [
-      'det eldre kravet gjelder når det ble sendt før det egne varselet',
-      'et svar sendt etterpå påberoper det eldre kravet',
-    ],
-  },
-  {
-    id: 'F646',
-    feilklasse:
-      'et krav utenfor rekken lagt til etter svaret endrer varselet påberopelsen i svaret gjelder (OV-U102, MM-U50)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        '    ...s.kravUtenforRekken.filter((k) => varsler(k) && foer(k.id)),',
-        '    ...s.kravUtenforRekken.filter(varsler),',
-      ],
-    ],
-    mal: [
-      'en påberopelse i et svar lagt til før det eldre kravet, står med varselet den viste til',
-    ],
-  },
-  {
-    id: 'F647',
-    feilklasse: 'et svar på et krav utenfor rekken prøves ikke mot sendedatoen (OV-U98, OV-U102)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      ['    const krav = [...kjede, ...kravUtenforRekken].find(', '    const krav = kjede.find('],
-    ],
-    mal: ['en endringsordre lagt til som svar på et krav sendt før det siste, får ingen virkning'],
-  },
-  {
-    id: 'F648',
-    feilklasse: 'et krav lagt til godtas med tekst fra løsningen (OV-U80)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        "    ['sendt', 'korrespondansetype', 'sendemaate', 'beskrivelse', 'retter'].some(\n      (felt) => felt in kommando\n    )",
-        '    false',
-      ],
-    ],
-    mal: ['et krav lagt til med en utdypning, eller med typen uten datoen, avvises som feil form'],
-  },
-  {
-    id: 'F369',
-    feilklasse:
-      'et varsel eller en endringsordre teller ikke mens saken ikke er forstått (OV-U21, MM-U2)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        'return forstaatt && elementer > 0 && dokumentasjonIBrevet(d).size === 0',
-        'return elementer > 0 && dokumentasjonIBrevet(d).size === 0',
-      ],
-    ],
-    mal: [
-      'OV-U21, MM-U2: mens saken ikke er forstått',
-      'OV-U44, MM-U2: en hendelse kjernen ikke forstår',
-    ],
-  },
-  {
-    id: 'F370',
-    feilklasse:
-      'et varsel eller en endringsordre uten virkning teller som brev appen ikke vurderer (OV-U19, MM-U19 (opphevet av MM-U43))',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        'u.ikkeVurderteBrev.length > 0;',
-        'u.ikkeVurderteBrev.length > 0 || u.utenVirkning.length > 0;',
-      ],
-    ],
-    mal: ['OV-U19, MM-U19 (opphevet av MM-U43): en endringsordre uten virkning'],
+    mal: ['dokumentet i feil sak går ut av lista uten å gi den gamle merknaden for saken'],
   },
   {
     id: 'F425',
     feilklasse: 'vurderingsgrunnlaget tar med en rettet registrering (OV-U44, OV-U17)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['if (!j.kilde || j.rettet || d?.ikkeISaken)', 'if (!j.kilde || d?.ikkeISaken)']],
+    endringer: [['j.kilde === kilde && !j.rettet &&', 'j.kilde === kilde &&']],
     mal: ['OV-U44: hver journalpost har én kilde'],
   },
   {
@@ -2588,14 +1955,16 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'vurderingsgrunnlaget tar med rettingen om at brevet ikke hører til saken (OV-U18, svar 2B)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['if (!j.kilde || j.rettet || d?.ikkeISaken)', 'if (!j.kilde || j.rettet)']],
+    endringer: [[' && !ikkeISaken.has(j.hendelse)', '']],
     mal: ['OV-U44, OV-U18: rettingen som sier at brevet ikke hører til saken'],
   },
   {
     id: 'F429',
     feilklasse: 'hendelsen som oppretter saken, får ingen kilde (svar 1A)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [["          : ('sendt_herfra' as const),", '          : null,']],
+    endringer: [
+      ["'dokument' : 'sendt_herfra'", "'dokument' : h.art === 'sak' ? null : 'sendt_herfra'"],
+    ],
     mal: ['OV-U44: hver journalpost har én kilde'],
   },
   {
@@ -2614,12 +1983,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F366',
     feilklasse: 'avvisningen etter en retting om feil sak ber om å rette rettingen (OV-U18)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '      [...dokumenterI(u.journal)].some((d) => d.id === brev.rettetAv && d.ikkeISaken)',
-        '      false',
-      ],
-    ],
+    endringer: [['u.dokumentene.some((x) => x.id === d.rettetAv)', 'true']],
     mal: ['OV-U18: etter en retting om feil sak viser avvisningen'],
   },
   {
@@ -2628,8 +1992,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/frist.ts`,
     endringer: [
       [
-        'foresporsel_svar_ok: krav.er_svar_paa_foresporsel || krav.har_begrunnelse_etter_b === true,',
-        'foresporsel_svar_ok: krav.er_svar_paa_foresporsel,',
+        '      krav.er_svar_paa_foresporsel ||\n      krav.har_begrunnelse_etter_b === true,',
+        '      krav.er_svar_paa_foresporsel,',
       ],
     ],
     mal: [
@@ -2639,24 +2003,27 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F327',
-    feilklasse: 'beslutningslinjen viser bare den første preklusjonen i fristsvaret',
-    fil: `${K}/frosset/linje.ts`,
+    feilklasse: 'brevet viser bare den første innsigelsen som vilkår for dagene i fristsvaret',
+    fil: `${K}/frosset/blankett.ts`,
     endringer: [
       [
-        '!s.iTide && s.id !== egetLedd && !forKravposten.has(s.id)',
-        "!s.iTide && s.id !== egetLedd && !forKravposten.has(s.id) && s.hjemmel !== '33.6.2'",
+        'const vilkaarene = [...fraForholdet, ...innsigelser];',
+        'const vilkaarene = [...fraForholdet, ...innsigelser.slice(0, 1)];',
       ],
     ],
     mal: ['KA-U84: innsigelsen etter § 33.6.2 følger etter'],
   },
   {
     id: 'F328',
-    feilklasse: 'en ny forespørsel godtas etter TEs begrunnelse (VS-U30)',
+    feilklasse: 'en begrunnelse sperrer for en ny forespørsel (VS-U163 punkt 4)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
-      ['      if (foresporsler.some((f) => f.svar !== null && !f.medKrav))', '      if (false)'],
+      [
+        'sende: () => null,',
+        "sende: (u) => u.spor.frist.foresporsler.some((f) => f.svar !== null && !f.medKrav) ? avvis('FORESPORSEL_BESVART', 'Dagene er allerede etterspurt eller krevd.') : null,",
+      ],
     ],
-    mal: ['VS-U30: etter TEs begrunnelse avvises en ny forespørsel'],
+    mal: ['VS-U163: etter TEs begrunnelse kan byggherren be om dagene på nytt'],
   },
   {
     id: 'F330',
@@ -2715,17 +2082,27 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F345',
-    feilklasse: 'en ny forespørsel godtas når saken alt har en fra appen (VS-U31)',
+    feilklasse: 'en forespørsel fra løsningen sperrer for en ny forespørsel (VS-U163 punkt 4)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['      if (foresporsler.length)', '      if (false)']],
-    mal: ['VS-U31: en ny forespørsel fra appen avvises'],
+    endringer: [
+      [
+        'sende: () => null,',
+        "sende: (u) => u.spor.frist.foresporsler.some((f) => f.kilde === 'sendt_herfra') ? avvis('FORESPORSEL_BESVART', 'Dagene er allerede etterspurt eller krevd.') : null,",
+      ],
+    ],
+    mal: ['VS-U163: byggherren kan sende en ny forespørsel, også før TE har svart'],
   },
   {
     id: 'F346',
-    feilklasse: 'utledningen godtar en andre forespørsel i saken (VS-U31)',
+    feilklasse: 'utledningen avviser den andre forespørselen i saken (VS-U163 punkt 4)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['    else if (f !== foresporsler[0])', '    else if (false)']],
-    mal: ['VS-U31: en lest rad med en andre forespørsel'],
+    endringer: [
+      [
+        'saken: (s, _, stod, ugyldig) => {',
+        "saken: (s, _, stod, ugyldig) => {\n    for (const f of s.besvart.slice(1)) ugyldig(f.foresporsel, 'Ny forespørsel.');",
+      ],
+    ],
+    mal: ['VS-U163: to forespørsler leses hver for seg'],
   },
   {
     id: 'F349',
@@ -2789,225 +2166,229 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['registreringen godtas når saken ikke er forstått'],
   },
   {
-    id: 'F354',
-    feilklasse:
-      'leseren godtar sporene i registrert korrespondanse med utsagn, som ikke er dokumentasjon (OV-U4, OV-U16, OV-U79, #1045)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [['  else if (data.spor)', '  else if (false)']],
-    mal: ['leseren forstår ikke et brev registrert som dokumentasjon med et utsagn'],
-  },
-  {
     id: 'F355',
     feilklasse:
       'et brev registrert som dokumentasjon kan ha en dato etter registreringsdagen (#1045)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['    const dag = dagenEtter(k.sendt, brevetsDato);', '    const dag = null;']],
+    endringer: [
+      [
+        'const dag = oppgitt && dagenEtter(oppgitt.dato, brevetsDato);',
+        "const dag = k.type === 'registrert_brev' ? null : oppgitt && dagenEtter(oppgitt.dato, brevetsDato);",
+      ],
+    ],
     mal: ['avviser en dato etter dagen brevet registreres'],
-  },
-  {
-    id: 'F356',
-    feilklasse:
-      'sporene et brev registrert som dokumentasjon hører til, lagres ikke (OV-U16, #1045)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['        ...(k.spor ? { spor: k.spor } : {}),\n', '']],
-    mal: ['lagres med beskrivelsen, sporene, datoen og vedlegget'],
   },
   {
     id: 'F371',
     feilklasse:
-      'det første kjente varselet etter § 34.1.3 er det første vederlagskravet, også uten posten (OV-U24)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [["hjemmel !== '34.1.3' || harProduktivitetspost(k)", 'true']],
+      'det første vederlagskravet vises som varsel etter § 34.1.3 også når posten først kom i en senere versjon (OV-U24, VS-U146 punkt 9)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        'const dokument = stedetForVarselet(v);',
+        "const dokument = v.hjemmel === '34.1.3' && kravbrev.has(stedetForVarselet(v)) ? krav[0]!.dokument : stedetForVarselet(v);",
+      ],
+    ],
     mal: [
-      'uten registrert varsel er det første kjente varselet den første kravversjonen med posten',
+      'kravet er varselet etter punkt 34.1.2, og den nye versjonen med posten etter annet ledd er det særskilte varselet',
     ],
   },
   {
     id: 'F372',
-    feilklasse:
-      'sporet har ett registrert varsel, så det særskilte varselet sperrer varselet etter § 34.1.2 (SK-12)',
+    feilklasse: 'et særskilt varsel sperrer varselet etter punkt 34.1.2 (VS-U146 punkt 8, VS-U164)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [['if (s.varsler[hjemmel])', 'if (Object.keys(s.varsler).length)']],
-    mal: ['saken har ett registrert varsel per hjemmel'],
+    endringer: [
+      [
+        "      return paaberopelsenMangler(u, 'varsle');",
+        "      if (h.spor === 'vederlag' && !('hjemmel' in h) && s.varsler['34.1.3']) return avvis('ALLEREDE_VARSLET', 'Det er allerede varslet i sporet.');\n      return paaberopelsenMangler(u, 'varsle');",
+      ],
+    ],
+    mal: ['et eget varsel kan sendes etter varselet etter punkt 34.1.3 før kravet (VS-U99)'],
   },
   {
     id: 'F373',
     feilklasse:
-      'det særskilte varselet etter § 34.1.3 avvises etter et vederlagskrav uten posten (OV-U90)',
+      'et særskilt varsel etter punkt 34.1.3 avvises etter vederlagskravet (VS-U146 punkt 8 og 9)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      ["if ('hjemmel' in h) return null;", "if ('hjemmel' in h && !s.krav.length) return null;"],
+      [
+        "      return paaberopelsenMangler(u, 'varsle');",
+        "      if ('hjemmel' in h && h.hjemmel === '34.1.3' && s.krav.length) return avvis('ALLEREDE_VARSLET', 'Vederlagskravet er sendt.');\n      return paaberopelsenMangler(u, 'varsle');",
+      ],
     ],
-    mal: ['det særskilte varselet kan sendes etter vederlagskravet'],
+    mal: ['varsler etter punkt 34.1.2 og 34.1.3 kan gis også etter vederlagskravet'],
   },
   {
     id: 'F374',
     feilklasse:
-      'vederlagskravet krever kravposter, også med posten etter § 34.1.3 (OV-U89 punkt 6)',
-    fil: `${K}/spor/vederlag/format.ts`,
+      'vederlagskravet må ha en vanlig kravpost selv om det har en særskilt kravpost (OV-U23, OV-U152)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      ["      { required: ['saerskilt'] },\n      { required: ['trekker_saerskilt'] },\n", ''],
+      [
+        'const strid = kravposteneStrider(k.innhold, tidligere, false, u.bortfalt.vederlag.krav);',
+        "if ((k.innhold.kravposter as Kravpost[]).every((p) => p.saerskilt)) return avvis('KRAVPOSTENE', 'Kravet mangler en vanlig kravpost.');\n  const strid = kravposteneStrider(k.innhold, tidligere, false, u.bortfalt.vederlag.krav);",
+      ],
     ],
     mal: ['vederlagskravet kan ha bare posten'],
   },
   {
     id: 'F375',
-    feilklasse: 'kravet uten kravposter og uten postene utenfor godtas (OV-U89 punkt 6)',
+    feilklasse: 'vederlagskravet godtas uten kravposter (OV-U23, OV-U152)',
     fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [
-      [
-        "    anyOf: [\n      { required: ['kravposter'] },\n      { required: ['saerskilt'] },\n      { required: ['trekker_saerskilt'] },\n    ],\n",
-        '    anyOf: [],\n',
-      ],
-    ],
+    endringer: [["required: ['kravposter'],", 'required: [],']],
     mal: ['vederlagskravet kan ha bare posten'],
   },
   {
     id: 'F376',
-    feilklasse: 'en grunn etter den andre åpner ikke et nytt lag, så dagene står i lag 2 (OV-U32)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [['      if (!s.oppfylt) lag++;', '      if (!s.oppfylt) lag = 2;']],
+    feilklasse:
+      'etter innsigelsen etter § 33.4 står dagene uten vilkåret om hindring (OV-U32, VS-U146 punkt 15)',
+    fil: `${K}/spor/frist/format.ts`,
+    endringer: [
+      [
+        '    if (utenVirkning.includes(p.id)) continue;',
+        "    if (utenVirkning.includes(p.id) || (punkt.art === 'dager' && p.art === 'hindring' && foran.length)) continue;",
+      ],
+    ],
     mal: ['§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3'],
   },
   {
     id: 'F377',
-    feilklasse: 'et standpunkt i lag 3 regnes ikke som subsidiært (OV-U32)',
-    fil: `${K}/utledning/predikater.ts`,
-    endringer: [["typeof v.virkning === 'number' && v.virkning > 1", 'v.virkning === 2']],
+    feilklasse:
+      'dagene i lag 3 regnes som prinsipale når byggherren både påberoper for sent varsel og avviser hindringen (OV-U32, VS-U169)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [
+      [
+        "alternativer.push({ ved: 'ellers', dager: d.vurdert });",
+        "if (alternativer.length === 2) alternativer.unshift({ ved: 'ellers', dager: d.vurdert });\n      else alternativer.push({ ved: 'ellers', dager: d.vurdert });",
+      ],
+    ],
     mal: ['§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3'],
   },
   {
     id: 'F379',
-    feilklasse: 'formatet tar ikke upåvirket som egen virkning (OV-U32, HF-U2)',
+    feilklasse: 'formatet godtar upåvirket som egen virkning i vederlagssvaret (OV-U155, MM-U79)',
     fil: `${K}/format/format.ts`,
-    endringer: [['    upaavirket: liste(ID),\n', '']],
-    mal: ['formatet lagrer laget som et heltall fra 1'],
+    endringer: [
+      [
+        'export const NYTT_SVAR_I_VEDERLAGET = objekt(\n  {',
+        'export const NYTT_SVAR_I_VEDERLAGET = objekt(\n  {\n    upaavirket: liste(ID),',
+      ],
+    ],
+    mal: ['et sendt vederlagssvar avviser feltet upaavirket'],
   },
   {
     id: 'F380',
-    feilklasse: 'formatet tar lag 0 (OV-U32)',
+    feilklasse: 'formatet godtar lagnummer i fristsvaret (OV-U155, MM-U79)',
     fil: `${K}/format/format.ts`,
     endringer: [
       [
-        "standpunkt: ID, lag: { type: 'integer', minimum: 1 }",
-        "standpunkt: ID, lag: { type: 'integer' }",
+        'export const FRISTSVAR = objekt(\n  {',
+        "export const FRISTSVAR = objekt(\n  {\n    virkninger: { type: 'array' },",
       ],
     ],
-    mal: ['formatet lagrer laget som et heltall fra 1'],
+    mal: ['et fristsvar med lagnummer'],
   },
   {
     id: 'F382',
-    feilklasse: 'linjen etiketterer uten forskyvningen fra forholdet (OV-U32, OV-U33, #1199)',
-    fil: `${K}/frosset/frysing.ts`,
+    feilklasse: 'brevet utelater vilkåret fra forholdet for beløpene og dagene (OV-U155, VS-U169)',
+    fil: `${K}/frosset/blankett.ts`,
     endringer: [
       [
-        'linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, foer.uavklart),',
-        'linje: beslutningslinje(svar, v, paaberopelse, 0, kravet, staar, foer.uavklart),',
+        '  if (omForholdet) b.forholdet.push(...forutsetningeneFraForholdet(omForholdet, forholdsdelen, j));',
+        '',
       ],
+      ['forutsetningenEtterSvaret(s, forholdsdelen, betingede, b)', '[]'],
     ],
     mal: [
-      'avslått forhold gir beløpet etiketten for andre lag i linjen',
-      'prinsipalt § 32.2 og subsidiært avslag gir beløpet etiketten for tredje lag',
-      'lagene i fristsporet flyttes ned hver for seg',
-      'en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter',
+      'et tidligere avslag og en innsigelse mot hele kravet står foran tallene',
+      'svaret på fristen sier avslaget etter det tidligere svaret',
+      'vilkåret fra forholdet står én gang for begge fristene',
+      'følgen ved avslaget og forutsetningen én gang',
     ],
   },
   {
     id: 'F383',
-    feilklasse: 'linjen ser bort fra gjeldende svar på påberopelsen før brevet (OV-U32, #1199)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['lagFraForholdet(f, f.beslutningsgrunnlag)', '0']],
-    mal: [
-      'en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter',
-      'registrert korrespondanse fryses med forskyvningen fra gjeldende svar på påberopelsen',
+    feilklasse:
+      'utledningen ser bort fra gjeldende svar på påberopelsen før brevet (MM-U50, #1199)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [
+      ['iBrevet?.id ?? forholdssvarFoer(s.paaberopelse, s.id)?.id ?? null', 'iBrevet?.id ?? null'],
     ],
+    mal: ['en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter'],
   },
   {
     id: 'F384',
-    feilklasse: 'et frafall av pålegget flytter lagene som et avslag (GR-U7, OV-U33)',
+    feilklasse: 'et frafall av pålegget gir samme vilkår som et avslag (GR-U7, OV-U33)',
     fil: `${K}/spor/forhold/frysing.ts`,
     endringer: [
       [
-        "if (standpunktet(svar, 'forhold')?.resultat === 'avslaatt') ut.push('avslaatt');",
-        "if (standpunktet(svar, 'forhold')?.resultat !== 'godkjent') ut.push('avslaatt');",
+        "if (avslaarForholdet(svar)) ut.push('avslaatt');",
+        "if (svar.spor === 'forhold' && svar.godkjenner.resultat !== 'godkjent') ut.push('avslaatt');",
       ],
     ],
     mal: ['et frafall av pålegget flytter ikke lagene'],
   },
   {
-    id: 'F386',
-    feilklasse: 'visningen regner upåvirket som en annen virkning enn første lag (OV-U33, #1047)',
-    fil: `${K}/frosset/standpunkt.ts`,
-    endringer: [["p.virkning === 'upaavirket' ? 1 : p.virkning", 'p.virkning']],
-    mal: ['upåvirket er samme virkning som første lag'],
-  },
-  {
     id: 'F387',
-    feilklasse: 'en upåvirket spesifisering hindrer sammenfall (OV-U32, #479)',
+    feilklasse:
+      'et standpunkt om at kravet ble spesifisert i tide, hindrer sammenfall (VS-U146 punkt 12)',
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'p.standpunkt === spesifisering.id && laget(p.virkning)',
-        "p.standpunkt === spesifisering.id && p.virkning !== 'uten_virkning'",
+        '!svar.standpunkter.some((p) => virksomInnsigelse(p, svar))',
+        "!svar.standpunkter.some((p) => (p.art === 'spesifisering' && p.iTide) || virksomInnsigelse(p, svar))",
       ],
     ],
-    mal: ['en upåvirket spesifisering hindrer ikke sammenfall'],
-  },
-  {
-    id: 'F388',
-    feilklasse: 'leseren godtar upåvirket i svaret på forholdet (OV-U32)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [['    (!erKravspor(spor) ||', '    (false ||']],
-    mal: ['upåvirket i svaret på forholdet er ikke forstått'],
+    mal: ['F-MM-A', 'innsigelse hindrer sammenfall selv ved 20 av 20 dager'],
   },
   {
     id: 'F389',
-    feilklasse: 'leseren godtar upåvirket uten en påberopelse i sporet (OV-U33)',
+    feilklasse:
+      'leseren tillegger standpunktene en upåvirket virkning ved gjenlesing (OV-U155, MM-U79)',
     fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        '(!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))',
-        '(!erKravspor(spor) || false)',
+        '      regelversjon: e.regelversjon as number,',
+        '      regelversjon: e.regelversjon as number,\n      ...(vederlag && { upaavirket: standpunkter.map((p) => p.id) }),',
       ],
     ],
-    mal: ['upåvirket uten en påberopelse i sporet er ikke forstått'],
-  },
-  {
-    id: 'F501',
-    feilklasse:
-      'et standpunkt uten lag står under etiketten for et senere lag (spørsmål 8 i spørsmålsfila for #1663, OV-U32)',
-    fil: `${K}/frosset/tekst.ts`,
-    endringer: [
-      ['.map((l) => ({ l, k: plass(l) ?? foerste }))', '.map((l) => ({ l, k: plass(l) ?? 99 }))'],
-    ],
-    mal: [
-      'en kravpost som verken beregningsregelen byggherren ikke godtar eller innsigelsene for den rammer, er upåvirket',
-    ],
+    mal: ['gjenlesing av to innsigelser lager ikke upaavirket'],
   },
   {
     id: 'F391',
-    feilklasse: 'en begrensning etter § 34.1.3 i første lag avviser hele vederlagskravet (VS-U5)',
-    fil: `${K}/frosset/standpunkt.ts`,
+    feilklasse:
+      'en begrensning etter § 34.1.3 i første ledd avviser hele vederlagskravet (VS-U5, OV-U155)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
-      ["  hjemmel === '34.1.2' || (hjemmel !== '33.6.1' && !hjemmel.startsWith('34'));", '  true;'],
+      [
+        'for (const { gjelder, godtatt } of oppgjoeretIKravpostene(utregning, kreverTilbud)) {',
+        "for (const { gjelder, godtatt, ledd } of oppgjoeretIKravpostene(utregning, kreverTilbud)) {\n    if (ledd[0]!.foererFram.includes('34.1.3')) return { beloep: 0 };",
+      ],
     ],
     mal: ['en aksept av svaret gir prinsipalt beløp etter begrensningen, ikke 0'],
   },
   {
     id: 'F392',
-    feilklasse: 'justeringen ellers er upåvirket også når forholdet er avslått (OV-U33)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['rammer && !hele && forskyvning === 0', 'rammer && !hele']],
-    mal: ['med avslått forhold er justeringen ellers i sporets første lag og ikke upåvirket'],
+    feilklasse:
+      'et avslag på forholdet er ikke et felles vilkår for vederlagsjusteringen (OV-U33, OV-U155)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [
+      [
+        'spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde) : [];',
+        "spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde).filter((g) => n !== 'vederlag' || g !== 'avslaatt') : [];",
+      ],
+    ],
+    mal: ['avslått forhold er et felles vilkår for justeringen'],
   },
   {
     id: 'F393',
-    feilklasse: 'preklusjonen etter § 34.1.2 rammer ikke posten etter § 34.1.3 annet ledd (OV-U27)',
+    feilklasse:
+      'tap etter § 34.1.2 rammer aldri en kravpost for nedsatt produktivitet (VS-U164, VS-U165)',
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        'beloepILaget({ godkjent, ...begrenset }, foerste, i + 1)',
-        'beloepILaget({ godkjent, ...begrenset }, erProduktivitet(post) ? 1 : foerste, i + 1)',
+        'if (p.hovedkrav) {',
+        "if (p.hovedkrav && !(erKravpost(post) && post.saerskilt === 'produktivitet')) {",
       ],
     ],
     mal: ['preklusjonen etter § 34.1.2 gjelder hele kravet, også posten'],
@@ -3023,41 +2404,57 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F397',
     feilklasse:
-      'leseren godtar poster som ikke summerer til det subsidiære beløpet (OV-U31, MM-U2)',
-    fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [['if (samlet !== beloep(total))', 'if (samlet < 0n)']],
-    mal: ['poster som ikke summerer til det subsidiære beløpet, er ikke forstått'],
+      'ved gjenlesing er det subsidiære beløpet summen av de første leddene i stedet for de siste (OV-U31, MM-U79)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        'return { standpunkter, utregning };',
+        'if (r.subsidiaert_godkjent_beloep !== undefined) utregning.subsidiaert_godkjent_beloep = r.godkjent_beloep;\n  return { standpunkter, utregning };',
+      ],
+    ],
+    mal: [
+      'beløpet for hver post og beløpet etter begrensningen står på standpunktene, og utregningen har totalene',
+    ],
   },
   {
     id: 'F399',
-    feilklasse: 'en begrensning etter § 34.1.3 i et lag gir sammenfall (VS-U5, #479)',
+    feilklasse:
+      'en begrensning etter § 34.1.3 gir sammenfall når beløpet likevel er godkjent fullt (VS-U146 punkt 12, HF-U7)',
     fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['if (begrensningen(svar, v)) return false;', '']],
-    mal: ['en begrensning i et lag gir ikke sammenfall'],
+    endringer: [
+      [
+        '!svar.standpunkter.some(erInnsigelseIVederlaget)',
+        "!svar.standpunkter.some((s) => !(s.art === 'rettidighet' && s.hjemmel === '34.1.3') && erInnsigelseIVederlaget(s))",
+      ],
+    ],
+    mal: ['en begrensning i et ledd gir ikke sammenfall'],
   },
   {
     id: 'F400',
-    feilklasse: 'linjen gjentar etiketten for hvert standpunkt i samme lag (OV-U32)',
-    fil: `${K}/frosset/linje.ts`,
+    feilklasse: 'tabellen gjentar det felles vilkåret ved hvert beløp (LV-U107)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'if (!ordnet || lag === null || merket.has(lag)) return l.tekst;',
-        'if (!ordnet || lag === null) return l.tekst;',
+        'celle(kronerledd(x.beloep))',
+        'celle(medInnsigelse ? BLANKETT.utenTap : betinget ? BLANKETT.medForbehold : "", kronerledd(x.beloep))',
       ],
     ],
     mal: [
       'begge påberopt: § 34.1.2 prinsipalt',
-      'med avslått forhold er justeringen ellers i sporets første lag',
+      'når byggherren avslår forholdet i samme brev, viser sammendraget vilkåret og tabellen beløpene på vilkår',
     ],
   },
   {
     id: 'F401',
-    feilklasse: 'linjen setter etikett når svaret har ett lag og ingen påberopelse (OV-U33)',
-    fil: `${K}/frosset/linje.ts`,
+    feilklasse: 'tabellen merker ubetingede beløp som godkjent på vilkår (LV-U107)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
-      ['const ordnet = ledd.some((l) => (plass(l) ?? 0) > 1);', 'const ordnet = ledd.length > 1;'],
+      [': { overskrift: BLANKETT.godkjent },', ': { overskrift: BLANKETT.medForbehold },'],
     ],
-    mal: ['uten påberopelse har svaret ett lag, og linjen har ingen etikett for postene'],
+    mal: [
+      'tilbudet ikke akseptert og posten etter § 34.1.3 annet ledd i tide: den særskilte posten står uten vilkår',
+      'et krav med bare posten besvares uten justeringen ellers',
+    ],
   },
   {
     id: 'F402',
@@ -3100,27 +2497,25 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F412',
     feilklasse:
-      'en påberopelse etter § 34.1.3 uten virkning begrenser posten i postlisten (presiseringen 24.10 i #1047, VS-U5)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
+      'en innsigelse etter § 34.1.3 står i postlisten også for en post den ikke rammer (VS-U165, OV-U155)',
+    fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        '  const begrenset = begrensningen(svar, v);\n  const poster = svar.standpunkter',
-        "  const begrenset = svar.standpunkter.find(\n    (x): x is Extract<Standpunkt, { art: 'rettidighet' }> =>\n      x.art === 'rettidighet' && x.begrenset !== undefined\n  );\n  const poster = svar.standpunkter",
+        "(s.hjemmel === '34.1.2' ? foerste.foererFram.includes('34.1.2') : s.gjelder === gjelder)",
+        "(s.hjemmel === '34.1.2' ? foerste.foererFram.includes('34.1.2') : s.hjemmel === '34.1.3' || s.gjelder === gjelder)",
       ],
     ],
-    mal: ['en påberopelse uten virkning står som byggherrens utsagn uten lag'],
+    mal: ['innsigelsen begrenser bare posten den gjelder'],
   },
   {
     id: 'F413',
-    feilklasse: 'postlisten mister lagene svaret på forholdet opptar foran sporet (OV-U32)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    feilklasse:
+      'standpunktene til kravposten mister den andre av to forutsetninger fra svaret på forholdet (OV-U32, OV-U155)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      [
-        '    const lag = virkning === undefined ? null : laget(virkning);\n    return lag === null ? null : lag + forskyvning;',
-        '    const lag = virkning === undefined ? null : laget(virkning);\n    return lag;',
-      ],
+      ['      ...grunner,\n      ...foran', '      ...grunner.slice(0, 1),\n      ...foran'],
     ],
-    mal: ['lagene fra svaret på forholdet står foran postene'],
+    mal: ['preklusjon etter § 32.2 og avslag står foran sporet i brevets rekkefølge'],
   },
   {
     id: 'F415',
@@ -3172,7 +2567,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F418',
     feilklasse: 'formkontrollen av vederlagskravet godtar brøkdeler av øre (OV-U58)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  if (!feil.length) feil.push(...oerefeil(innhold as Innhold));\n', '']],
+    endringer: [['  feil.push(...oerefeil(innhold as Innhold));\n', '']],
     mal: ['et krevd beløp med brøkdeler av øre avvises'],
   },
   {
@@ -3204,22 +2599,26 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F422',
     feilklasse:
-      'innsigelsen etter § 34.1.3 står som forutsetning for hele vederlagssvaret i utkastet (OV-U22, OV-U33, #1400)',
+      'innsigelsen etter § 34.1.3 blir en forutsetning for hele vederlagssvaret i utkastet (OV-U22, OV-U152)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "    return i.innsigelse === '34.1.2' || iDenSaerskiltePosten(t) ? f : null;",
-        '    return f;',
+        '      ...grunner,',
+        "      ...grunner,\n      ...(x.art !== 'rettidighet' && !foran.some((i) => i.vilkaar === '34.1.3') && standpunkter.some((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3' && !s.iTide)\n        ? [{ innsigelse: '34.1.3' as const }] : []),",
       ],
     ],
-    mal: ['§ 34.1.3 er ikke forutsetning for justeringen i en kravpost'],
+    mal: [
+      '§ 34.1.3 er ikke forutsetning for justeringen i en kravpost',
+      '§ 34.1.3 rammer bare posten etter annet ledd',
+    ],
   },
   {
     id: 'F423',
-    feilklasse:
-      'lagene i utkastet flyttes ikke ned med lagene fra svaret på forholdet (OV-U32, OV-U33, #1400)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
-    endringer: [["typeof vi === 'number' ? vi + grunner.length : vi", 'vi']],
+    feilklasse: 'vilkårene fra svaret på forholdet mangler i utkastet (OV-U32, OV-U33, #1400)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [
+      ['spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde) : [];', 'spor[n].subsidiaer = [];'],
+    ],
     mal: [
       'beløpet står subsidiært, bare med avslaget foran',
       'dagene står subsidiært med avslaget foran',
@@ -3232,52 +2631,26 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'grunnene fra svaret på forholdet står ikke som forutsetninger i utkastet (S2-A i #1400)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    grunner.map((grunn) => ({ grunn })),', '    [],']],
+    endringer: [['      ...grunner,\n', '']],
     mal: [
       'beløpet står subsidiært, bare med avslaget foran',
       'preklusjon etter § 32.2 og avslag står foran sporet',
     ],
   },
   {
-    id: 'F431',
-    feilklasse:
-      'varselet etter § 32.2 kan ikke registreres med samme dag som påberopelsen (VS-U38)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [['  if (dag > paaberopelsen)', '  if (dag >= paaberopelsen)']],
-    mal: ['datoen kan ikke være senere enn påberopelsen'],
-  },
-  {
-    id: 'F432',
-    feilklasse:
-      'varselet etter § 32.2 registreres der varslingsplikten ikke gjelder kategorien (VS-U39)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      ['if (!gjelderVarslingsplikten(u.spor.forhold.gjeldendeKrav, regler))', 'if (false)'],
-    ],
-    mal: ['registreres bare der varslingsplikten'],
-  },
-  {
     id: 'F434',
     feilklasse: 'vedleggene ved påberopelsen slås ikke opp (VS-U38, LV-U14)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['[...(k.dokumentasjon ?? []), ...', '[...']],
+    endringer: [
+      [
+        "('dokumentasjon' in k && k.dokumentasjon) || []",
+        "(k.type !== 'krav' && 'dokumentasjon' in k && k.dokumentasjon) || []",
+      ],
+    ],
     mal: [
       'påberopelsen lagrer vedlegget med ID, filnavn og sum',
       'vederlagskravet lagrer vedleggene ved kravet',
     ],
-  },
-  {
-    id: 'F436',
-    feilklasse:
-      'et registrert svar etter frafallet regnes ikke som det siste svaret mens en ny versjon venter (GR-U23, OV-U80, OV-U98)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      [
-        'const { sisteSvar } = spor.forhold;',
-        'const sisteSvar = spor.forhold.svar\n    .filter((s) => !erRegistrert(dokumenter.get(s.dokument)!.opplysninger))\n    .at(-1) ?? null;',
-      ],
-    ],
-    mal: ['en registrert endringsordre som godkjenner versjon 2 og en ny versjon 3'],
   },
   {
     id: 'F437',
@@ -3305,8 +2678,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/brevet.ts`,
     endringer: [
       [
-        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        (x.art === 'varsel' && iBlankettform) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg' ||\n        x.art === 'endringsordre'\n    )",
-        'false',
+        "    !d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        (x.art === 'varsel' && iBlankettform) ||\n        x.art === 'korrigering' ||\n        x.art === 'innlegg' ||\n        x.art === 'endringsordre'\n    )\n",
+        '    false\n',
       ],
     ],
     mal: [
@@ -3328,70 +2701,21 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et brev fra løsningen omtales med merkingen og datoen'],
   },
   {
-    id: 'F443',
-    feilklasse: 'registrert korrespondanse omtales med feil type (LV-U42)',
-    fil: `${K}/frosset/ordlyd.ts`,
-    endringer: [["e_post: { ubestemt: 'e-post',", "e_post: { ubestemt: 'brev',"]],
-    mal: ['registrert korrespondanse omtales med parten, typen og datoen'],
-  },
-  {
-    id: 'F694',
-    feilklasse:
-      'et notat eller annet dokument omtales som et notat, også når det er et annet dokument (LV-U42, arbeidsvalget 1 A 16.11 i #807)',
-    fil: `${K}/frosset/ordlyd.ts`,
-    endringer: [["notat: { ubestemt: 'dokument',", "notat: { ubestemt: 'notat',"]],
-    mal: ['registrert korrespondanse omtales med parten, typen og datoen'],
-  },
-  {
     id: 'F697',
     feilklasse:
       'korrespondanse lagt til godtas uten beskrivelsen (OV-U79, arbeidsvalget 2 A i #807)',
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
-      ["    ...('beskrivelse' in k ? [] : ['$.beskrivelse: beskrivelsen mangler']),\n", ''],
+      ["...(k.beskrivelse.trim() ? [] : ['$.beskrivelse: dokumentet har ingen beskrivelse']),", ''],
     ],
-    mal: ['OV-U79: korrespondanse lagt til må ha beskrivelsen, og et brev sendemåten'],
+    mal: ['avviser formen med en beskrivelse uten tegn'],
   },
   {
     id: 'F698',
     feilklasse: 'et brev lagt til godtas uten sendemåten (OV-U79, arbeidsvalget 2 A i #807)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        "    ...(k.korrespondansetype === 'brev' && !('sendemaate' in k)",
-        "    ...(false && !('sendemaate' in k)",
-      ],
-    ],
+    endringer: [["    ...(k.korrespondansetype === 'brev' && ", '    ...(false && ']],
     mal: ['OV-U79: korrespondanse lagt til må ha beskrivelsen, og et brev sendemåten'],
-  },
-  {
-    id: 'F695',
-    feilklasse:
-      'et svar lagt til fryses med lagene i byggherrens nyeste svar på forholdet, ikke svaret som gjaldt da det ble sendt (OV-U98, #2057)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [
-      ['        paaberopelse.id,\n        dag,', '        paaberopelse.id,\n        null,'],
-    ],
-    mal: [
-      'et svar sendt før avslaget på forholdet er ikke subsidiært',
-      'en rad uten kommando fryses på samme måte',
-    ],
-  },
-  {
-    id: 'F699',
-    feilklasse:
-      'visningen leser lagene i et svar lagt til fra det nyeste svaret på forholdet, ikke det frysingen brukte (OV-U32, OV-U98, #2057)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['            lagtTil(s) ? dagen(s) : null,', '            null,']],
-    mal: ['en rad uten kommando fryses på samme måte'],
-  },
-  {
-    id: 'F700',
-    feilklasse:
-      'et svar lagt til samme dag som svaret på forholdet lagene regnes fra, merkes ikke (OV-U104, OV-U32, #2057)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['!foerDagen(dag, sendt(s), () => samme(s.id))', '!foerDagen(dag, sendt(s))']],
-    mal: ['en rad uten kommando fryses på samme måte'],
   },
   {
     id: 'F702',
@@ -3412,63 +2736,9 @@ const MUTASJONER: Mutasjon[] = [
         'p.oensket_oppgjoersform === undefined',
       ],
     ],
-    mal: ['byggherren som mener den andre beregningsregelen, må oppgi den'],
-  },
-  {
-    id: 'F704',
-    feilklasse:
-      'fristkravet registrerer et brev med varselet som alt står i saken, på nytt (#2082, OV-U80, OV-U84)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      ['  if (brevet)\n    return varselet', '  if (brevet && varselet)\n    return varselet'],
-    ],
-    mal: ['et fristkrav med et brev som alt står i saken med varselet etter punkt 32.2'],
-  },
-  {
-    id: 'F706',
-    feilklasse:
-      'fristkravet legger ved brevet med varselet etter punkt 33.4 som alt står i saken, på nytt (#2082, VS-U55)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['  saksperre: varseldokumentetISaken,\n', '']],
-    mal: ['et fristkrav med brevet der varselet etter punkt 33.4 alt er registrert'],
-  },
-  {
-    id: 'F711',
-    feilklasse:
-      'samme fil lastet opp på nytt med en ny ID regnes som et annet brev enn det registrerte (#2100, OV-U80)',
-    fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [
-      [
-        'return oppslag.get(noekkel)?.innhold_sha256 ?? `id:${noekkel}`;',
-        'return `id:${noekkel}`;',
-      ],
-    ],
-    mal: ['samme fil lastet opp på nytt som brevet med varselet'],
-  },
-  {
-    id: 'F712',
-    feilklasse:
-      'et fristkrav sendt fra løsningen legger ved brevet med varselet etter punkt 33.4 som står i saken (#2100, VS-U73)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      ['vedKravetsBrev ? brevene.find((h) => h.id === varselet.dokument) : undefined', 'undefined'],
-    ],
     mal: [
-      'et fristkrav sendt fra løsningen med brevet der varselet etter punkt 33.4 alt er registrert',
+      'byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme',
     ],
-  },
-  {
-    id: 'F713',
-    feilklasse:
-      'utledningen av en journal kalleren har lagt rader til i, gjenbrukes, så neste rad skrives mot saken før (#2076, VS-U53)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        '    jx === journal && jx.length === antall ? foer : les(jx);',
-        '    jx === journal ? foer : les(jx);',
-      ],
-    ],
-    mal: ['serveren får radene én og én'],
   },
   {
     id: 'F714',
@@ -3476,7 +2746,10 @@ const MUTASJONER: Mutasjon[] = [
       'justeringen regnes som påkrevd også når byggherren ikke godtar de justerte enhetsprisene (#2025)',
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
-      ['&& p.aksepterer === true && mangler(p.godtar_justering)', '&& mangler(p.godtar_justering)'],
+      [
+        '(justerteEnhetspriser(post) && p.aksepterer === true) || p.hvis_kravets_form',
+        'justerteEnhetspriser(post) || p.hvis_kravets_form',
+      ],
     ],
     mal: ['med kravet om tilbud etter § 34.2.1 er oppgjørsformen byggherren mener, ikke påkrevd'],
   },
@@ -3494,7 +2767,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F716',
     feilklasse: 'et besvart spørsmål i fristen står som ubesvart i svarutkastet (#2025)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['paakrevde.filter((felt) => mangler(v[felt]))', 'paakrevde']],
+    endringer: [['.filter((felt) => mangler(v[felt]))', '']],
     mal: ['fristen: med hvert spørsmål besvart er ingenting ubesvart'],
   },
   {
@@ -3502,68 +2775,13 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dagene byggherren måtte forstå står ikke som ubesvart i svarutkastet når spesifiseringen kom for sent (#2025, D-5)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['    if (spesifiseringenForSent)\n', '    if (false)\n']],
+    endringer: [
+      [
+        "if (spesifiseringenForSent && vilkaar.some((p) => p.art === 'spesifisering'))",
+        'if (false)',
+      ],
+    ],
     mal: ['dagene byggherren måtte forstå påkrevd for hver frist'],
-  },
-  {
-    id: 'F718',
-    feilklasse:
-      'et fristkrav lagt til som korrespondanse avvises med brevet som ble sendt, når brevet står i saken som varselet etter punkt 33.4 (#2100, VS-U73, OV-U80)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['varselet && k.sendt === undefined && ', 'varselet && ']],
-    mal: ['et fristkrav lagt til som korrespondanse har brevet som ble sendt'],
-  },
-  {
-    id: 'F719',
-    feilklasse:
-      'et vederlagskrav lagt til som korrespondanse avvises med brevet som ble sendt, når brevet står i saken som et varsel for en kravpost (#2100, VS-U73, OV-U80)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  if (k.sendt !== undefined) return null;\n', '']],
-    mal: ['et vederlagskrav lagt til som korrespondanse har brevet som ble sendt'],
-  },
-  {
-    id: 'F720',
-    feilklasse:
-      'et fristkrav sendt fra løsningen godtas med ett av vedleggene ved varselet etter punkt 33.4 i saken (#2142, VS-U75)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['.some((x) => vedleggene.has(x))', '.every((x) => vedleggene.has(x))']],
-    mal: ['avvises også med ett av vedleggene ved varselet etter punkt 33.4'],
-  },
-  {
-    id: 'F721',
-    feilklasse:
-      'vedleggene ved et vederlagskrav prøves mot varslene for en kravpost på ID-en, ikke på innholdet (#2100, VS-U73)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'innholdetIVedleggene(k.dokumentasjon ?? [], sak.oppslag)',
-        'innholdetIVedleggene(k.dokumentasjon ?? [], new Map())',
-      ],
-    ],
-    mal: ['samme fil lastet opp på nytt som vedlegget ved et varsel for en kravpost'],
-  },
-
-  {
-    id: 'F705',
-    feilklasse:
-      'et brev som har ett av vedleggene til et registrert brev, regnes som det registrerte brevet (#2082)',
-    fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [['  return innholdet.size === vedlagte.size && ', '  return ']],
-    mal: ['et nytt brev med ett av vedleggene godtas', 'et brev med et vedlegg til er et annet'],
-  },
-  {
-    id: 'F444',
-    feilklasse: 'leseren godtar registrert korrespondanse uten typen (LV-U42, MM-U2)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        'if (erRegistrert(dokument.opplysninger) !== (data.korrespondansetype !== undefined))',
-        'if (!erRegistrert(dokument.opplysninger) && data.korrespondansetype !== undefined)',
-      ],
-    ],
-    mal: [
-      'registrert korrespondanse uten typen, og typen i et brev fra løsningen, er ikke forstått',
-    ],
   },
   {
     id: 'F445',
@@ -3614,79 +2832,52 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F449',
     feilklasse: 'påberopelsen etter § 32.2 gjelder versjonen svaret gjelder (VS-U86 punkt 6)',
-    fil: `${K}/spor/forhold/kommando.ts`,
+    fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        'const varselet = varseletForForholdssvaret(p, krav);',
-        'const varselet: string | undefined = krav.id;',
+        'standpunktenePaaForholdet(valg, id, varsel ?? gjelder, varslingsplikt)',
+        'standpunktenePaaForholdet(valg, id, gjelder, varslingsplikt)',
       ],
     ],
-    mal: ['kommandoen gir innsigelsen varselet påberopelsen viser til, ikke det første i saken'],
-  },
-  {
-    id: 'F450',
-    feilklasse:
-      'en lagret påberopelse etter § 32.2 som viser til en senere versjon, forstås (VS-U86 punkt 6)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [
-      [
-        '  if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel)) {\n    const n',
-        "  if (p.hjemmel !== '32.2' && erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel)) {\n    const n",
-      ],
-    ],
-    mal: ['en lagret påberopelse etter § 32.2 som viser til versjon 2, gjør saken ikke forstått'],
+    mal: ['innsigelsen gjelder varselet valgt i neste versjon, nytt varsel = false'],
   },
   {
     id: 'F451',
-    feilklasse: 'brevet nevner ikke brevet med det første grunnlagskravet (VS-U86 designdelen)',
+    feilklasse:
+      'innsigelsen etter punkt 32.2 nevner påberopelsen, ikke dokumentet med varselet den bygger på (VS-U146 punkt 10)',
     fil: `${K}/spor/forhold/tekst.ts`,
-    endringer: [['b.brevetMed(varselet.gjelder)', 'b.brevetMed(krav.id)']],
-    mal: ['svaret på versjon 2 påberoper varselet i den første versjonen'],
-  },
-  {
-    id: 'F452',
-    feilklasse:
-      'svaret på forholdet gjelder det egne varselet etter § 32.2 også når påberopelsen ble sendt før (VS-U86 punkt 6 og 10)',
-    fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        '  const krav = kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(',
-        "  const krav =\n    registrert && hjemmel === '32.2' ? [] : kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(",
+        'varsler.length ? varsler.map((v) => varselstedet(v, b)) : [b.brevetMed(p.gjelder)]',
+        '[b.brevetMed(p.gjelder)]',
       ],
     ],
-    mal: ['en eldre påberopelse lagt til, sendt før det egne varselet'],
-  },
-  {
-    id: 'F453',
-    feilklasse:
-      'svaret på forholdet og revisjonen av det sperres når totalentreprenøren har lagt til et varsel etter § 32.2 (VS-U86 punkt 10)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      [
-        "  svaret: () => null,\n  kravet: 'påberopelsen av forholdet',",
-        "  svaret: (p: SakenPaaDagen) =>\n    p.saken.spor.forhold.varsler['32.2'] ? avvis('KRAV_TRUKKET', '') : null,\n  kravet: 'påberopelsen av forholdet',",
-      ],
-    ],
-    mal: [
-      'byggherrens svar på forholdet gjelder det egne varselet etter § 32.2 med en tidligere dato',
-      'revisjonen etter at varselet er lagt til, gjelder det',
-    ],
+    mal: ['innsigelsen er godtatt: byttet tas imot, og endrer ikke utfallet'],
   },
   {
     id: 'F454',
     feilklasse:
-      'kravet sendt mens forespørselen etter § 33.6.2 er ubesvart, viser ikke til den (HF-U1, #1567)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['...(foresporsel ? { gjelder: foresporsel.foresporsel } : {}),', '']],
-    mal: ['kravet sendt mens forespørselen er ubesvart, viser til den'],
+      'fristkravet utelater henvisningen til forespørselen det svarer på (VS-U163, LV-U49)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [
+      [
+        'kravinnhold: (innhold, u, kontekst, brevet) => ({',
+        'kravinnhold: ({ svarer_paa, ...innhold }, u, kontekst, brevet) => ({',
+      ],
+    ],
+    mal: ['valgt forespørsel står i kravet og i Deres ref.'],
   },
   {
     id: 'F455',
-    feilklasse:
-      'et lest fristkrav uten henvisning til den ubesvarte forespørselen godtas (HF-U1, #1567)',
+    feilklasse: 'leseren krever at fristkravet svarer på en ubesvart forespørsel (VS-U163 punkt 4)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['      k.gjelder === undefined &&', '      false &&']],
-    mal: ['fristkrav uten henvisning til den ubesvarte forespørselen'],
+    endringer: [
+      [
+        'for (const h of innholdIFristen(k).svarer_paa) {',
+        "if (!innholdIFristen(k).svarer_paa.length && s.besvart.some((f) => !f.svar && stod(k.id, f.foresporsel))) ugyldig(k.id, 'Mangler svar på forespørselen.');\n        for (const h of innholdIFristen(k).svarer_paa) {",
+      ],
+    ],
+    mal: ['VS-U163: en rad uten henvisning er et krav'],
   },
 
   // #1308: TEs korrigering av datoen etter punkt 10 og 11 i samlevedtaket for retting av sendt
@@ -3719,12 +2910,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F458',
     feilklasse: 'en ny grunnlagsversjon kan endre datoen (MM-U59 punkt 10)',
     fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      [
-        'if (k.innhold[felt] === siste.dato) return sendtFoerEgenDato',
-        'if (k.innhold[felt] !== null) return sendtFoerEgenDato',
-      ],
-    ],
+    endringer: [['felt] === siste.dato) return ', 'felt] !== null) return ']],
     mal: ['en ny grunnlagsversjon kan ikke endre datoen', 'F-MM-KORR3'],
   },
   {
@@ -3756,7 +2942,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret leses som om det gjaldt TEs senere opplysning (MM-U59 designdelen og punkt 11)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['versjonen(o.id) < versjonen(b.svar.id)', 'versjonen(o.id) > 0']],
+    endringer: [
+      [
+        'datoopplysninger.filter((o) => versjonen(o.id) < versjonen(b.svar.id))',
+        'datoopplysninger',
+      ],
+    ],
     mal: ['den nye opplysningen gjelder straks', 'F-MM-KORR1', 'F-MM-KORR2'],
   },
   {
@@ -3774,8 +2965,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        "typeof dato !== 'string' || sisteOm(felt)?.dato === dato) continue;",
-        "typeof dato !== 'string') continue;",
+        'if (!oppgitt || (siste?.felt === oppgitt.felt && siste.dato === oppgitt.dato)) continue;',
+        'if (!oppgitt) continue;',
       ],
     ],
     mal: ['en ny grunnlagsversjon kan ikke endre datoen'],
@@ -3802,16 +2993,16 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F467',
     feilklasse:
-      'lagene i et sendt svar følger det siste svaret på forholdet, ikke brevet (OV-U32, OV-U33, #1449)',
+      'vilkårene i et sendt svar følger det siste svaret på forholdet, ikke brevet (OV-U32, OV-U33, #1449)',
     fil: `${K}/utledning/utfylling.ts`,
     endringer: [
       [
-        '    b.forholdssvaret = kilde?.id ?? null;',
-        '    b.forholdssvaret = forhold.at(-1)?.id ?? null;',
+        'b.forholdssvaret = iBrevet?.id ?? forholdssvarFoer(s.paaberopelse, s.id)?.id ?? null;',
+        'b.forholdssvaret = forhold.at(-1)?.id ?? null;',
       ],
     ],
     mal: [
-      'forholdet godkjent og revidert til avslått etter brevet: posten har fortsatt ingen lag',
+      'forholdet godkjent og revidert til avslått etter brevet: posten står fortsatt uten vilkår',
       'forholdet avslått og revidert til godkjent etter brevet: posten står fortsatt subsidiært',
     ],
   },
@@ -3819,15 +3010,29 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F468',
     feilklasse: 'svaret på forholdet i samme brev står ikke foran sporet (OV-U32, OV-U33, #1449)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['      iBrevet.find((g) => g.dokument === s.dokument) ??\n', '']],
-    mal: ['forholdet avslått i samme brev: svaret i brevet står foran, og posten subsidiært'],
+    endringer: [
+      ['b.forholdssvaret = iBrevet?.id ?? forholdssvarFoer', 'b.forholdssvaret = forholdssvarFoer'],
+    ],
+    mal: [
+      'forholdet avslått i samme brev: svaret i brevet står foran, og posten subsidiært',
+      'innsigelsen etter punkt 32.2 og avslaget gjelder hele svaret uten å endre postens ledd',
+    ],
   },
   {
     id: 'F469',
-    feilklasse: 'grunnene fra forholdet foran sporet får feil lag (OV-U32, LV-U4 punkt 4, #1449)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [['grunn: (i) => plass(i + 1)', 'grunn: (i) => plass(i)']],
-    mal: ['avslag og påberopt preklusjon etter § 32.2 opptar første og andre lag, posten tredje'],
+    feilklasse:
+      'avslaget står foran innsigelsen etter punkt 32.2 i grunnene fra forholdet (OV-U32, LV-U4 punkt 4, #1449)',
+    fil: `${K}/spor/forhold/frysing.ts`,
+    endringer: [
+      [
+        "if (avslaarForholdet(svar)) ut.push('avslaatt');",
+        "if (avslaarForholdet(svar)) ut.unshift('avslaatt');",
+      ],
+    ],
+    mal: [
+      'innsigelsen etter punkt 32.2 og avslaget gjelder hele svaret uten å endre postens ledd',
+      'preklusjon etter § 32.2 og avslag står foran sporet i brevets rekkefølge',
+    ],
   },
 
   // #1615: en ny versjon av påberopelsen (LV-U56) og endringsordren som står (GR-U40 punkt 7).
@@ -3850,8 +3055,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
       [
-        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, -1)',
-        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, 0)',
+        'nyVersjon ? saken.datoopplysninger.slice(0, -1) : []',
+        'nyVersjon ? saken.datoopplysninger.slice(0, 0) : []',
       ],
     ],
     mal: [
@@ -3866,8 +3071,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
       [
-        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, -1)',
-        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, -1).reverse()',
+        'nyVersjon ? saken.datoopplysninger.slice(0, -1) : []',
+        'nyVersjon ? saken.datoopplysninger.slice(0, -1).reverse() : []',
       ],
     ],
     mal: ['nevner hver tidligere dato, den opprinnelige først'],
@@ -3891,20 +3096,15 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en ny kravversjon viser til den den erstatter'],
   },
   {
-    id: 'F621',
-    feilklasse:
-      'et vedlegg ved vederlagskravet kan også være dokumentet med varselet for en kravpost (VS-U51, #1823)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['vedKravet.size &&\n', 'false &&\n']],
-    mal: ['et vedlegg ved vederlagskravet som også er dokumentet med varselet for en kravpost'],
-  },
-  {
     id: 'F622',
     feilklasse:
       'en ny kravversjon kan utelate den særskilte vederlagsjusteringen uten å trekke den (KA-U83)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    fil: `${K}/spor/poster/utledning.ts`,
     endringer: [
-      ['    () => trekk.length > 0 || saerskilt.produktivitet !== undefined,', '    () => true,'],
+      [
+        '(id) => sett.has(id) || trukket.has(id),',
+        "(id) => sett.has(id) || trukket.has(id) || (forrige.get(id) as Post & { saerskilt?: string })?.saerskilt === 'produktivitet',",
+      ],
     ],
     mal: [
       'en ny versjon som verken tar med eller trekker posten, avvises',
@@ -3916,9 +3116,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F623',
     feilklasse:
       'en ny kravversjon kan trekke den særskilte vederlagsjusteringen som ikke står i forrige versjon, eller trekke den to ganger (KA-U83)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    fil: `${K}/spor/poster/utledning.ts`,
     endringer: [
-      ['const trekket = trekketStrider(trekk, iForrige, () => posten);', 'const trekket = null;'],
+      ['if (trekket) return trekket;', "if (trekket && post !== 'kravpost') return trekket;"],
     ],
     mal: ['et trekk gjelder posten i forrige versjon'],
   },
@@ -3926,8 +3126,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F624',
     feilklasse:
       'en ny kravversjon kan både ta med og trekke den særskilte vederlagsjusteringen (KA-U83)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['  if (trekk.length && saerskilt.produktivitet) return', '  if (false) return']],
+    fil: `${K}/spor/poster/utledning.ts`,
+    endringer: [
+      [
+        'if (id !== undefined && trukket.has(id))',
+        "if (id !== undefined && trukket.has(id) && (p as { saerskilt?: string }).saerskilt !== 'produktivitet')",
+      ],
+    ],
     mal: ['et trekk gjelder posten i forrige versjon'],
   },
   {
@@ -3937,8 +3142,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "if (!saerskilte.includes('produktivitet')) return kravpostene;",
-        'if (true) return kravpostene;',
+        'const kravpostene = trekker.map((id) => {',
+        'const kravpostene = trekker.filter((id) => !forrige || !kravposterI(forrige).some((p) => p.id === id && p.saerskilt)).map((id) => {',
       ],
     ],
     mal: ['brevet sier at totalentreprenøren trekker kravet'],
@@ -3946,12 +3151,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F626',
     feilklasse:
-      'trekket av den særskilte vederlagsjusteringen som eneste post sier ikke at vederlagskravet trekkes i stedet (KA-U83)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+      'den eneste særskilte kravposten kan trekkes i en tom kravversjon (KA-U22, KA-U83, OV-U152)',
+    fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        '  if (trekk.length && !kravposterI(ny).length && !Object.keys(saerskilt).length)',
-        '  if (false)',
+        'kravposter: liste(kravpost(lagret)),',
+        'kravposter: { ...liste(kravpost(lagret)), minItems: 0 },',
       ],
     ],
     mal: ['er posten den eneste i kravet'],
@@ -3959,40 +3164,22 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F627',
     feilklasse:
-      'kommandoen prøver ikke den særskilte vederlagsjusteringen mot forrige versjon før kravet skrives (KA-U83)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    saerskiltStrider({ innhold: k.innhold }, tidligere);', '    null;']],
-    mal: ['en ny versjon som verken tar med eller trekker posten, avvises'],
-  },
-  {
-    id: 'F628',
-    feilklasse:
-      'et vedlegg ved kravet som alt ligger ved et varsel for en kravpost, tar varselet bort fra kravposten (VS-U55, #1823)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  if (!varselet) return null;', '  if (!varselet || true) return null;']],
-    mal: ['et vedlegg ved kravet som alt ligger ved et varsel for en kravpost i saken, avvises'],
-  },
-  {
-    id: 'F629',
-    feilklasse:
-      'et dokument fra kravskjemaet som deler et vedlegg med et varsel i saken, tar varselet bort fra en annen kravpost (VS-U55, #1993)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'kommandoen prøver ikke den særskilte kravposten mot forrige versjon før kravet skrives (KA-U56, KA-U83, OV-U152)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '    dokumentet.dokumentasjon.some((id) => iVarslene.has(vedleggsnoekkel(id))) ||',
-        '    false ||',
+        '        tidligere.map(kravposterI),',
+        '        tidligere.map((k) => kravposterI(k).filter((p) => lagret || !p.saerskilt)),',
       ],
     ],
-    mal: [
-      'et dokument fra kravskjemaet med et vedlegg som alt ligger ved et varsel i saken, avvises',
-    ],
+    mal: ['en ny versjon som verken tar med eller trekker posten, avvises'],
   },
   {
     id: 'F632',
     feilklasse:
       'en rad i fristen som avslår prinsipalt, men godkjenner dager, er forstått (#1905 punkt 1)',
     fil: `${K}/spor/frist/format.ts`,
-    endringer: [["if (r.resultat === 'avslaatt' && r.godkjent_dager !== 0)", 'if (false)']],
+    endringer: [["...artfelt('dager'),", "...artfelt('dager'), resultat: { const: 'avslaatt' },"]],
     mal: ['en rad som avslår fristen prinsipalt, men godkjenner dager, er ikke forstått'],
   },
   {
@@ -4001,34 +3188,27 @@ const MUTASJONER: Mutasjon[] = [
       'en rad i fristen som avslår subsidiært, men godkjenner dager, er forstått (#1905 punkt 1)',
     fil: `${K}/spor/frist/format.ts`,
     endringer: [
-      [
-        "if (r.subsidiaert_resultat === 'avslaatt' && r.subsidiaert_godkjent_dager !== 0)",
-        'if (false)',
-      ],
+      ["...artfelt('dager'),", "...artfelt('dager'), subsidiaert_resultat: { const: 'avslaatt' },"],
     ],
     mal: ['en rad som avslår fristen subsidiært, men godkjenner dager, er ikke forstått'],
   },
   {
     id: 'F631',
-    feilklasse: 'upåvirkede dager i fristen er forstått (OV-U100)',
-    fil: `${K}/spor/frist/format.ts`,
-    endringer: [
-      [
-        "if (virkninger.find((v) => v.standpunkt === d.id)?.virkning === 'upaavirket')",
-        'if (false)',
-      ],
-    ],
-    mal: ['upåvirkede dager i fristen er ikke forstått'],
+    feilklasse:
+      'leseren godtar et unntak for en frist fra en innsigelse som ikke står i svaret (VS-U163, VS-U165)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [['kontrollerUnntak(paaberopt, d.gjelderIkke);', '']],
+    mal: ['33.4 i svaret på kravet. Feil i gjelder_ikke gir en uforstått journal'],
   },
   {
     id: 'F640',
     feilklasse:
-      'en ubesvart innsigelse mot varselet etter § 34.3.3 regnes som ikke gjort gjeldende for laget til justeringen (VS-U56, #1925)',
+      'en ubesvart innsigelse mot varselet etter § 34.3.3 regnes som ikke gjort gjeldende som vilkår for justeringen (VS-U56, #1925)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'varslet_i_tide: fylt.varslet_i_tide ?? false,',
-        'varslet_i_tide: fylt.varslet_i_tide ?? true,',
+        'varslet_i_tide: svar.varslet_i_tide ?? (justert ? false : undefined),',
+        'varslet_i_tide: svar.varslet_i_tide ?? (justert ? true : undefined),',
       ],
     ],
     mal: ['i en kravpost etter justerte enhetspriser står oppgjørsformen'],
@@ -4071,27 +3251,16 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F551',
     feilklasse:
       'en kravpost som tas med igjen, sammenlignes med forrige versjon, der den mangler (KA-U75)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    fil: `${K}/spor/poster/utledning.ts`,
     endringer: [
       [
-        '    tidligere.filter((k) => postenMed(k, id, hjemmel)),',
-        '    tidligere.slice(-1).filter((k) => postenMed(k, id, hjemmel)),',
+        '(forrige.get(id) ?? foer.get(id))',
+        "(forrige.get(id) ?? (post === 'kravpost' ? undefined : foer.get(id)))",
       ],
     ],
-    mal: ['kan ikke vise til et varsel når kravet var varselet før trekket'],
-  },
-  {
-    id: 'F552',
-    feilklasse:
-      'det egne varselet går foran kravet som er det første varselet, også når kravet er tidligere (VS-U66)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        'const [sendt = null] = [...varsler, ...krav]',
-        'const [sendt = null] = [...varsler, ...(varsler.length ? [] : krav)]',
-      ],
+    mal: [
+      'en kravpost som trekkes og tas med igjen, kan vise til varselet den viste til før trekket',
     ],
-    mal: ['et eget varsel registrert etter det første fristkravet, skjuler ikke kravet'],
   },
   {
     id: 'F554',
@@ -4118,30 +3287,17 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et avsnitt med punkt for et element som ikke er et krav'],
   },
   {
-    id: 'F559',
-    feilklasse:
-      'påberopelsen og punktet om varselet gjelder det egne varselet også når det første kravet er sendt før (VS-U70, VS-U66)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        'return varselet === null || kravetSendt < varselet ? kravet.id : eget.id;',
-        'return varselet === null ? kravet.id : eget.id;',
-      ],
-    ],
-    mal: ['et eget varsel datert etter det første kravet: det første kravet'],
-  },
-  {
     id: 'F560',
     feilklasse:
-      'leseren godtar bare det egne varselet i påberopelsen, ikke det første kravet som ble sendt før det (VS-U70)',
+      'leseren godtar at innsigelsen gjelder det egne varselet etter § 34.1.2, også når et annet varsel ble sendt før det (VS-U70, VS-U98)',
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        'if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)',
-        'if (p.gjelder !== (eget ?? tidligste) && !historisk)',
+        'if (p.gjelder !== varselet) avvik(varselet);',
+        'if (p.gjelder !== varselet && !varsler.some((v) => v.hjemmel === p.hjemmel && v.id === p.gjelder && bakover(s.id, v.id))) avvik(varselet);',
       ],
     ],
-    mal: ['byggherrens påberopelse etter § 34.1.2 gjelder det første kravet'],
+    mal: ['lesingen avviser en ny påberopelse som viser til et eget varsel sendt senere'],
   },
   {
     id: 'F557',
@@ -4154,13 +3310,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F555',
     feilklasse:
-      'vederlagskravet nevner varselet etter § 34.1.2 der varslingsplikten ikke gjelder forholdet (VS-U3, OV-U15, #1824)',
+      'ved endring nevner kravet varselet etter punkt 34.1.2 uten at totalentreprenøren har valgt det (OV-U15, VS-U164)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
-      [
-        "    '34.1.2': hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler),",
-        "    '34.1.2': true,",
-      ],
+      ['const trengs = svarplikt3412(saken.paaberopelse, b.regler);', 'const trengs = true;'],
     ],
     mal: ['ved en endring nevner kravet ikke varselet etter punkt 34.1.2'],
   },
@@ -4200,12 +3353,13 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F479',
-    feilklasse: 'kravposten er varselet etter punkt 34.4 også i en senere versjon (VS-U48)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'brevet gjentar varselet etter punkt 34.4 som nytt når en kravpost viser til varselet i et tidligere krav (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '(hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, hjemmel, tidligere))\n    )',
-        'false\n    )',
+        'const naa = erKravetSelv(v, k.dokument);\n      varsler.push({',
+        "const naa = erKravetSelv(v, k.dokument) || (v.hjemmel === '34.4' && tidligere(k, b.t.j).some((x) => erKravetSelv(v, x.dokument)));\n      varsler.push({",
       ],
     ],
     mal: ['er varselet i den første versjonen den står i'],
@@ -4213,26 +3367,37 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F481',
     feilklasse:
-      'svaret godkjenner et beløp for en kravpost etter en beregningsregel (OV-U115 punkt 5, #1663)',
+      'svaret godtar en beløpsvurdering for en kravpost etter en beregningsregel (OV-U115 punkt 5, VS-U146 punkt 15)',
     fil: `${K}/regler/vederlag.ts`,
-    endringer: [
-      ['    if (regelen(p)) {\n      const grunn =', '    if (false) {\n      const grunn ='],
+    endringer: [['kontrollerBeloepet(navn, p);', 'if (!regelen(p)) kontrollerBeloepet(navn, p);']],
+    mal: [
+      'byggherren som godtar beregningsregelen, tar ikke stilling til et beløp',
+      'et beløp for en kravpost etter en beregningsregel avvises',
     ],
-    mal: ['byggherren som godtar beregningsregelen, tar ikke stilling til et beløp'],
   },
   {
     id: 'F483',
     feilklasse:
-      'et varsel etter punkt 34.4 krever valget for kravpostene med justerte enhetspriser (VS-U87 punkt 23)',
-    fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [["=== 'regningsarbeid' ? '34.4' :", "=== 'regningsarbeid' ? '34.3.3' :"]],
-    mal: ['valget «kravet er varselet» gir brevet som sier det'],
+      'et varsel etter punkt 34.4 krever valget for kravpostene med justerte enhetspriser (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'if (maaVelges.has(hjemmel))',
+        "if (maaVelges.has(hjemmel) || (hjemmel === '34.3.3' && maaVelges.has('34.4')))",
+      ],
+    ],
+    mal: ['har saken et varsel etter samme bestemmelse som ingen kravpost viser til'],
   },
   {
     id: 'F485',
     feilklasse: 'saken kan bare ha ett varsel etter punkt 34.3.3 og 34.4 (VS-U48, VS-U52)',
     fil: `${K}/utledning/kontroller.ts`,
-    endringer: [['    if (erKravpostvarselhjemmel(hjemmel)) continue;\n', '']],
+    endringer: [
+      [
+        "if (VARSELSPOR[hjemmel] !== 'forhold') continue;",
+        "if (VARSELSPOR[hjemmel] !== 'forhold' && !erKravpostvarselhjemmel(hjemmel)) continue;",
+      ],
+    ],
     mal: ['saken kan ha flere varsler etter punkt 34.3.3 og 34.4'],
   },
   {
@@ -4242,8 +3407,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "        varselet.art === 'kravet'\n          ? [",
-        "        varselet.art !== 'eldre'\n          ? [",
+        'const naa = erKravetSelv(v, k.dokument);\n      varsler.push',
+        "const naa = v.hjemmel === '34.4' || erKravetSelv(v, k.dokument);\n      varsler.push",
       ],
     ],
     mal: ['avvises kravet der posten mangler valget, og med valget viser kravet til varselet'],
@@ -4251,12 +3416,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F490',
     feilklasse:
-      'en påberopelse etter § 34.1.3 mot rigg og drift godtas og forsvinner (OV-U89 punkt 9)',
-    fil: `${K}/regler/vederlag.ts`,
+      'en påberopelse etter § 34.1.3 i det gamle feltet for rigg og drift godtas og forsvinner (VS-U146 V6, MM-U2)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
-      ['else if (p.varslet_i_tide !== null && p.varslet_i_tide !== undefined)', 'else if (false)'],
+      [
+        'const VEDERLAGSVURDERINGER = new Set<string>([',
+        "const VEDERLAGSVURDERINGER = new Set<string>([\n  'rigg_varslet_i_tide',",
+      ],
     ],
-    mal: ['en påberopelse etter § 34.1.3 mot rigg og drift avvises'],
+    mal: ['avviser det gamle feltet rigg_varslet_i_tide'],
   },
   {
     id: 'F491',
@@ -4317,20 +3485,25 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F508',
     feilklasse:
-      'linjen sier ikke hvilken kravpost standpunktet gjelder når kravet har flere (KA-U57 (c) og (d))',
+      'standpunktet om en annen oppgjørsform sier ikke hvilken kravpost det gjelder (KA-U57 (c) og (d))',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['    kravposter.length > 1 ? kravposter.find', '    false ? kravposter.find']],
+    endringer: [
+      [
+        'BLANKETT.aksepterIkkeTilbudet(navn, x.oensket!)',
+        "BLANKETT.aksepterIkkeTilbudet('', x.oensket!)",
+      ],
+    ],
     mal: ['svaret på to kravposter med fast sum navngir kravposten'],
   },
   {
     id: 'F509',
     feilklasse:
-      'lagene skjemaet får fra kjernen, sier ikke hvilken kravpost de gjelder (KA-U57 (c) og (d))',
+      'standpunktene i utkastet sier ikke hvilken kravpost de gjelder (KA-U57 (c) og (d), OV-U155)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "      ...((s.art === 'beloep' || s.art === 'oppgjoersform' || s.art === 'justering') &&\n      s.gjelder !== undefined",
-        '      ...(false &&\n      s.gjelder !== undefined',
+        "    ...('gjelder' in x && !(x.art === 'rettidighet' && x.hjemmel === '34.1.2')\n      ? { gjelder: x.gjelder }\n      : {}),",
+        '',
       ],
     ],
     mal: [
@@ -4341,11 +3514,20 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F492',
     feilklasse:
       'et svar på vederlaget med beløp for andre poster enn dem kravet har, er forstått (OV-U23)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [['    else kontrollerI(s.spor).svaret(s, krav, ugyldig);', '    else void krav;']],
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '  svaret: kontrollerPostene,',
+        `  svaret(s, krav, ugyldig) {
+    const poster = new Set(kravposterI(krav).map((p) => p.id));
+    const standpunkter = s.standpunkter.filter((p) => !('gjelder' in p) || poster.has(p.gjelder));
+    kontrollerPostene({ ...s, standpunkter }, krav, ugyldig);
+  },`,
+      ],
+    ],
     mal: [
-      'beløpet viser til en kravpost som ikke står i kravet',
-      'beløpet for kravposten er ført som posten etter § 34.1.3 annet ledd',
+      'vederlagssvaret har et ekstra beløp for en vanlig kravpost',
+      'vederlagssvaret har et ekstra beløp for en særskilt kravpost',
     ],
   },
   {
@@ -4362,12 +3544,13 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F494',
-    feilklasse: 'et tilbud som ikke er akseptert, gir et eget lag for beløpet i svaret (KA-U72)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
+    feilklasse:
+      'et tilbud som ikke er akseptert, gir et eget ledd for oppgjøret etter tilbudet (KA-U72, OV-U155)',
+    fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        '      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;',
-        "      if (s.art === 'beloep' && s.godkjent === undefined) return foerste + 1;\n      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;",
+        'const subsidiaert = annen && post.hvis_kravets_form === true;',
+        'const subsidiaert = annen && (!r || post.hvis_kravets_form === true);',
       ],
     ],
     mal: ['F-MM-V-34-2-2-nei', 'tilbudet ikke akseptert og § 34.1.3 påberopt'],
@@ -4379,11 +3562,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        'const godkjent =\n      ikkeAkseptert(post) || regelen(post)\n        ? null',
-        'const godkjent =\n      ikkeAkseptert(post) || regelen(post)\n        ? NULL_OERE',
+        'utfall.push(...form.utfall);',
+        'utfall.push(...(ikkeAkseptert(post) && !regelen(post) ? [NULL_OERE] : form.utfall));',
       ],
     ],
-    mal: ['svaret lagres med standpunktet til beløpet uten beløp og ett lag uten beløp'],
+    mal: ['svaret lagres med standpunktet til beløpet uten beløp og ett ledd uten beløp'],
   },
   {
     id: 'F496',
@@ -4391,8 +3574,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        '    if (iFoersteLag === null) uten.push(postenIStandpunktet(s));',
-        '    if (iFoersteLag === null) beloepet += 0n;',
+        'if (!girIkkeOppgjoer(godtatt)) uten.push(gjelder);',
+        'if (!girIkkeOppgjoer(godtatt)) beloepet += 0n;',
       ],
     ],
     mal: ['svaret på to kravposter med fast sum navngir kravposten'],
@@ -4400,31 +3583,32 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F497',
     feilklasse:
-      'leseren godtar en utregning der det prinsipale beløpet ikke er summen av det første laget (OV-U31)',
-    fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [['if (summen(0) !== beloep(', 'if (false && summen(0) !== beloep(']],
-    mal: ['totalen er ikke summen av det første laget'],
+      'ved gjenlesing er det prinsipale beløpet summen av de siste leddene i stedet for de første (OV-U31, MM-U79)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        'return { standpunkter, utregning };',
+        'utregning.godkjent_beloep = r.subsidiaert_godkjent_beloep ?? r.godkjent_beloep;\n  return { standpunkter, utregning };',
+      ],
+    ],
+    mal: [
+      'beløpet for hver post og beløpet etter begrensningen står på standpunktene, og utregningen har totalene',
+    ],
   },
   {
     id: 'F498',
     feilklasse:
-      'leseren godtar et lag uten beløp for en kravpost der tilbudet er akseptert (KA-U72)',
+      'leseren godtar at beløpet mangler på standpunktet til en kravpost der tilbudet er akseptert (KA-U72, MM-U79)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        "if (r.lag.some((l, n) => !('beloep' in l) !== (lestMed && n === prekludert)))",
-        'if (false)',
+        '(s.godkjent === undefined) !== utenBeloep.has(s.gjelder)',
+        's.godkjent !== undefined && utenBeloep.has(s.gjelder)',
       ],
     ],
-    mal: ['et lag mangler beløpet når tilbudet er akseptert'],
-  },
-  {
-    id: 'F499',
-    feilklasse:
-      'leddene i samme lag står ikke under én etikett når standpunktene ikke står i lagenes rekkefølge (OV-U32)',
-    fil: `${K}/frosset/tekst.ts`,
-    endringer: [['.sort((a, b) => a.k - b.k)', '.sort(() => 0)']],
-    mal: ['leddene i samme lag står samlet'],
+    mal: [
+      'en rad med standpunktet til beløpet uten beløp for en kravpost der tilbudet er akseptert, avvises',
+    ],
   },
   {
     id: 'F510',
@@ -4443,9 +3627,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar standpunktet til beløpet med beløp når tilbudet ikke er akseptert, og uten beløp når det er akseptert (KA-U72)',
     fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [
-      ['(s.godkjent === undefined) !== utenBeloep.has(postenIStandpunktet(s)))', 'false)'],
-    ],
+    endringer: [['(s.godkjent === undefined) !== utenBeloep.has(s.gjelder)', 'false']],
     mal: [
       'en rad med standpunktet til beløpet uten beløp for en kravpost der tilbudet er akseptert, avvises',
       'en rad med et beløp for en kravpost der tilbudet ikke er akseptert, avvises',
@@ -4461,107 +3643,30 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F515',
     feilklasse:
-      'leseren godtar et beløp i et lag før det siste for en kravpost der tilbudet ikke er akseptert (KA-U72, MM-U2)',
-    fil: `${K}/spor/vederlag/format.ts`,
+      'ved gjenlesing har en tapt kravpost med et tilbud som ikke er akseptert, et beløp før siste ledd (KA-U72, VS-U164, MM-U79)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        "n < prekludert ? beloep(l.beloep) !== 0n : 'beloep' in l",
-        "n < prekludert ? false : 'beloep' in l",
+        'const r = utregningIVederlaget(utregning);\n  const standpunkter',
+        "const r = utregningIVederlaget(utregning);\n  for (const p of r.poster) {\n    const foerste = p.ledd[0]!;\n    if (foerste.oppgjoer?.form === 'tapt' && p.ledd.length > 1 && svar.standpunkter.some((s) => s.art === 'oppgjoersform' && s.gjelder === p.gjelder && s.hjemmel === '34.2.2' && !s.aksepterer))\n      p.ledd[0] = { foererFram: foerste.foererFram, foererIkkeFram: foerste.foererIkkeFram, beloep: kravposterI(krav).find((x) => x.id === p.gjelder)!.beloep! };\n  }\n  const standpunkter",
       ],
     ],
-    mal: ['et lag før det siste har et beløp, men tilbudet er ikke akseptert'],
+    mal: [
+      'med preklusjon etter § 34.1.2 er kravposten tapt i første ledd og uten fast beløp i andre ledd',
+    ],
   },
   {
     id: 'F516',
     feilklasse:
-      'leseren godtar 0 kr i et lag uten preklusjon etter § 34.1.2 for en kravpost der tilbudet ikke er akseptert (KA-U72, OV-U27)',
+      'leseren godtar 0 kr uten innsigelse etter § 34.1.2 når tilbudet ikke er akseptert (KA-U72, MM-U79)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        "n < prekludert ? beloep(l.beloep) !== 0n : 'beloep' in l",
-        "n < 1 ? beloep(l.beloep) !== 0n && 'beloep' in l : 'beloep' in l",
+        '(s.godkjent === undefined) !== utenBeloep.has(s.gjelder)',
+        "!(s.godkjent === 0 && !s.rekkefolge?.includes('34.1.2')) && (s.godkjent === undefined) !== utenBeloep.has(s.gjelder)",
       ],
     ],
-    mal: ['et lag uten preklusjon har 0 kr, men tilbudet er ikke akseptert'],
-  },
-  {
-    id: 'F517',
-    feilklasse:
-      'et varsel om forholdet avvises når det er oppgitt sendt samme dag som datoen i grunnlagskravet (VS-U58)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '  if (dag === null || dag >= grunnlag.dag) return null;',
-        '  if (dag === null || dag > grunnlag.dag) return null;',
-      ],
-    ],
-    mal: [
-      'varselet etter § 32.2 oppgitt sendt før datoen pålegget ble mottatt, avvises, samme dag godtas',
-    ],
-  },
-  {
-    id: 'F518',
-    feilklasse:
-      'kontrollen mot datoen i grunnlagskravet gjelder bare varselet etter § 32.2, ikke § 33.4, § 34.1.2 og § 34.1.3 (VS-U58)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        "const VARSLER_OM_FORHOLDET = ['32.2', '33.4', '34.1.2', '34.1.3'] as const;",
-        "const VARSLER_OM_FORHOLDET = ['32.2'] as const;",
-      ],
-    ],
-    mal: ['oppgitt sendt før datoen TE ble klar over forholdet, avvises'],
-  },
-  {
-    id: 'F519',
-    feilklasse:
-      'et fristkrav med varselet etter § 33.4 sendt før datoen i grunnlagskravet godtas (VS-U58)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '    (kontrolleresMotPaaberopelsen(hjemmel, u)\n      ? varseletFoerGrunnlagsdatoen(hjemmel, sendt, u)\n      : null)',
-        '    null',
-      ],
-    ],
-    mal: ['et fristkrav med varselet etter § 33.4 sendt før datoen i grunnlagskravet'],
-  },
-  {
-    id: 'F520',
-    feilklasse:
-      'varselet kontrolleres mot den første datoen i grunnlagskravet, ikke den korrigerte (VS-U58, MM-U59 punkt 10)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '  const siste = felt === null ? null : sisteDatoopplysning(u, felt);\n  const dag = siste === null',
-        '  const siste = felt === null ? null : (u.datoopplysninger.find((o) => o.felt === felt) ?? null);\n  const dag = siste === null',
-      ],
-    ],
-    mal: ['kontrollerer varselet mot den korrigerte datoen'],
-  },
-  {
-    id: 'F521',
-    feilklasse:
-      'en korrigering kan flytte datoen i grunnlagskravet til etter et varsel om forholdet (VS-U59)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '      return kontrollerKorrigering(k, u) ?? korrigeringEtterVarslene(k, u, regler);',
-        '      return kontrollerKorrigering(k, u);',
-      ],
-    ],
-    mal: [
-      'en korrigering til en dato etter et registrert varsel avvises',
-      'en korrigering til en dato etter et varsel sendt fra løsningen avvises',
-    ],
-  },
-  {
-    id: 'F522',
-    feilklasse: 'en korrigering til samme dag som et varsel om forholdet avvises (VS-U59)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      ['    if (sendt !== null && sendt < ny)', '    if (sendt !== null && sendt <= ny)'],
-    ],
-    mal: ['en korrigering til en dato etter et registrert varsel avvises, til samme dag godtas'],
+    mal: ['en rad med et beløp for en kravpost der tilbudet ikke er akseptert, avvises'],
   },
   {
     id: 'F523',
@@ -4578,84 +3683,78 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et ukjent felt i vurderingene i svaret på forholdet og fristen avvises'],
   },
   {
-    id: 'F525',
-    feilklasse:
-      'en korrigering til en dato etter kravet som er det første varselet, godtas (VS-U60)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['    ? kravSomVarsler(hjemmel, s, () => true)\n', '    ? []\n']],
-    mal: [
-      'uten eget varsel avvises en korrigering til en dato etter påberopelsen',
-      'uten eget varsel avvises en korrigering til en dato etter det første fristkravet',
-      'uten eget varsel avvises en korrigering til en dato etter den første kravversjonen i vederlaget',
-    ],
-  },
-  {
-    id: 'F526',
-    feilklasse:
-      'påberopelsen regnes som varsel etter § 32.2 også der varslingsplikten ikke gjelder (VS-U60, VS-U86 punkt 6)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '  const krav = hjemmelenGjelder(hjemmel, u.spor.forhold.gjeldendeKrav, regler)\n',
-        '  const krav = true\n',
-      ],
-    ],
-    mal: ['i svikt er påberopelsen ikke et varsel etter § 32.2'],
-  },
-  {
     id: 'F527',
     feilklasse:
-      'en beregningsregel byggherren ikke godtar, gjør ikke de andre kravpostene upåvirket (arbeidsvalg 1 punkt 2 i #1663, OV-U33)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [["          (s.art === 'oppgjoersform' && !s.aksepterer))", '          false)']],
+      'en beregningsregel byggherren ikke godtar, blir et vilkår for andre kravposter (OV-U33, OV-U155)',
+    fil: `${K}/spor/vederlag/format.ts`,
+    endringer: [
+      [
+        'const tidligere = egne.get(gjelder) ?? [];',
+        "for (const s of svar.standpunkter)\n      if (s.art === 'oppgjoersform' && !s.aksepterer && s.hjemmel !== '34.2.2' && s.gjelder !== gjelder)\n        foran.push({ vilkaar: 'annen', standpunkt: s });\n    const tidligere = egne.get(gjelder) ?? [];",
+      ],
+    ],
     mal: ['en kravpost som verken beregningsregelen byggherren ikke godtar'],
   },
   {
     id: 'F528',
     feilklasse:
-      'innsigelsen etter § 34.3.3 står som grunn for hele svaret i linjen, ikke ved kravposten (KA-U64, VS-U56)',
-    fil: `${K}/frosset/linje.ts`,
+      'innsigelsen etter punkt 34.3.3 står som felles for alle kravpostene i brevet (KA-U64, VS-U56)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '!s.iTide && s.id !== egetLedd && !forKravposten.has(s.id)',
-        '!s.iTide && s.id !== egetLedd',
+        'const fellesRuter: Blankettradrute[] = [];',
+        "const fellesRuter: Blankettradrute[] = [];\n  for (const x of s.standpunkter) {\n    if (x.art !== 'rettidighet' || x.hjemmel !== '34.3.3' || x.iTide) continue;\n    fellesVarsler.add(x.id);\n    fellesRuter.push(...varselruten(x, null, false, sammenhengen), felt(ledd(BLANKETT.innsigelsenGjelderAlle)));\n  }",
       ],
     ],
-    mal: ['linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten'],
+    mal: [
+      'innsigelsen etter punkt 34.3.3 gir et eget vilkår for justeringen, og avviser ikke hele kravet',
+    ],
   },
   {
     id: 'F529',
     feilklasse:
-      'et tilbud byggherren ikke aksepterer, gjør ikke de andre kravpostene upåvirket (arbeidsvalget 10.11 i #1760, OV-U33)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['    tilbudet.size > 0 ||\n', '']],
-    mal: ['et tilbud byggherren ikke aksepterer, rammer bare sin egen kravpost'],
+      'et tilbud byggherren ikke aksepterer, blir et vilkår for andre kravposter (OV-U33, KA-U72)',
+    fil: `${K}/spor/vederlag/format.ts`,
+    endringer: [
+      [
+        'const tidligere = egne.get(gjelder) ?? [];',
+        "for (const s of svar.standpunkter)\n      if (s.art === 'oppgjoersform' && !s.aksepterer && s.hjemmel === '34.2.2' && s.gjelder !== gjelder)\n        foran.push({ vilkaar: 'annen', standpunkt: s });\n    const tidligere = egne.get(gjelder) ?? [];",
+      ],
+    ],
+    mal: ['et tilbud byggherren ikke aksepterer, gjelder bare sin egen kravpost'],
   },
   {
     id: 'F530',
     feilklasse:
-      'standpunktene for kravposten med tilbudet som ikke er akseptert, er upåvirket i stedet for i det første laget (#1760, KA-U72)',
+      'tilbudet som ikke er akseptert, står med krevd beløp i første ledd når svaret har flere kravposter (KA-U72, OV-U155)',
     fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
       [
-        '      if (post !== undefined && tilbudet.has(post)) return saerskilt ? iSaerskilt : foerste;\n',
-        '',
+        'return poster.map(({ post, ledd }) => ({',
+        'return poster.map(({ post, ledd, krevd }) => ({',
+      ],
+      [
+        '(l): Vederlagsledd => (l.beloep === undefined ? l : { ...l, beloep: tilTall(l.beloep) })',
+        "(l, i): Vederlagsledd => {\n        if (i === 0 && poster.length > 1 && 'gjelder' in post && !post.beregningsregel && post.aksepterer === false)\n          return { foererFram: l.foererFram, foererIkkeFram: l.foererIkkeFram, beloep: tilTall(krevd) };\n        return l.beloep === undefined ? l : { ...l, beloep: tilTall(l.beloep) };\n      }",
       ],
     ],
-    mal: ['et tilbud byggherren ikke aksepterer, rammer bare sin egen kravpost'],
+    mal: [
+      'tilbudet ikke akseptert og posten etter § 34.1.3 annet ledd i tide',
+      'med to kravposter står beløpet for den kravposten der tilbudet er akseptert',
+    ],
   },
   {
     id: 'F531',
     feilklasse:
-      'leseren regner ikke et tilbud byggherren ikke aksepterer, som en påberopelse ved siden av en upåvirket kravpost (#1760, OV-U33)',
+      'leseren overser at tilbudet for én post ikke er akseptert når byggherren godtar en annen (KA-U72, OV-U33)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        "(s.art === 'oppgjoersform' && !s.aksepterer ? [s.id] : [])",
-        "(s.art === 'oppgjoersform' && !s.aksepterer && s.hjemmel !== '34.2.2' ? [s.id] : [])",
+        "(!s.aksepterer || s.hjemmel !== '34.2.2') ? [s.gjelder] : []",
+        "((!s.aksepterer && !ut.some((p) => p.art === 'oppgjoersform' && p.gjelder !== s.gjelder && p.aksepterer)) || s.hjemmel !== '34.2.2') ? [s.gjelder] : []",
       ],
     ],
-    mal: ['et tilbud byggherren ikke aksepterer, rammer bare sin egen kravpost'],
+    mal: ['et tilbud byggherren ikke aksepterer, gjelder bare sin egen kravpost'],
   },
   {
     id: 'F532',
@@ -4663,16 +3762,17 @@ const MUTASJONER: Mutasjon[] = [
       'en handling mot et krav, svar eller varsel får et annet spor enn elementet (#1713)',
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [['      sporet.set(e.id, spor);', "      sporet.set(e.id, 'vederlag');"]],
-    mal: ['et element som viser til svaret utenfor rekken, får sporet til svaret'],
+    mal: ['svaret er et svar i fristen på varselet, ikke på et krav (punkt 32, VS-U79)'],
   },
   {
     id: 'F533',
-    feilklasse: 'varselet kravposten viser til, leses ikke (VS-U50, VS-U54)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'kravposten bruker kravet selv i stedet for varselet den viser til (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    const gitt = varseletPostenViserTil(p);\n    const iEldre',
-        '    const gitt = undefined;\n    const iEldre',
+        'const valgene = [...(p.varsler ?? [])];',
+        'const valgene: Kravpostvarselvalg[] = (p.varsler ?? []).map((v) => ({ hjemmel: v.hjemmel, kravet: true }));',
       ],
     ],
     mal: [
@@ -4682,52 +3782,28 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F534',
-    feilklasse: 'kravposten kan vise til et varsel etter en annen bestemmelse (VS-U50)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['v.id === gitt && v.hjemmel === hjemmel', 'v.id === gitt']],
-    mal: ['kravposten kan bare vise til et varsel etter samme bestemmelse i saken'],
-  },
-  {
-    id: 'F535',
     feilklasse:
-      'kravet sier ikke at TE opplyser varselet i et dokument som er vedlagt (VS-U51, U-14 i BF-14)',
-    fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['vedlagt: dokumentet.length > 0 && ', 'vedlagt: false && ']],
-    mal: ['dokumentet står som et eget registrert varsel før kravet'],
-  },
-  {
-    id: 'F536',
-    feilklasse: 'dokumentet fra kravskjemaet legges ikke ved kravet (VS-U51)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['[...vedleggI(k), ...vedKravet]', '[...vedleggI(k)]']],
-    mal: ['dokumentet står som et eget registrert varsel før kravet'],
-  },
-  {
-    id: 'F538',
-    feilklasse:
-      'varselet fra kravskjemaet gis før kjernen har prøvd kravet, så et avvist krav etterlater varselet (VS-U53)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      ['      if (sendes) {\n        const proeve', '      if (!sendes) {\n        const proeve'],
-    ],
-    mal: ['avvises kravet, gis ingen rad, heller ikke varselet'],
-  },
-  {
-    id: 'F539',
-    feilklasse:
-      'dokumentet fra kravskjemaet for én kravpost krever valget for en annen post i samme krav (VS-U51, VS-U87 punkt 23)',
+      'kravposten kan ikke vise til et varsel etter en annen bestemmelse (VS-U146 punkt 9 og 10)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  { foer: { u }, dag }: Sakssperre', '  { u, dag }: Sakssperre']],
-    mal: ['dokumentet for én kravpost er ikke varselet for en annen post'],
+    endringer: [
+      [
+        "const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;",
+        "if (x?.art === 'varsel' && x.hjemmel !== hjemmel) return IKKE_ET_VARSEL;\n  const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;",
+      ],
+    ],
+    mal: [
+      'kravposten kan vise til et varsel etter en annen bestemmelse, men ikke et ukjent varsel',
+    ],
   },
   {
     id: 'F541',
-    feilklasse: 'en kravpost i en ny versjon kan ikke gjenta varselet den viste til (KA-U56)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'en kravpost i en ny versjon kan ikke gjenta varselet den viste til (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'forrige && forrige.varsel === undefined',
-        'forrige && varseletPostenViserTil(forrige) !== varseletPostenViserTil(p)',
+        "if (brukt) {\n    if ('dokument' in valg)",
+        "if (brukt) {\n    if (!('dokument' in valg)) return IKKE_ET_VARSEL;\n    if ('dokument' in valg)",
       ],
     ],
     mal: [
@@ -4736,69 +3812,67 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F542',
-    feilklasse:
-      'samme dokument for flere kravposter blir ett varsel per bestemmelse, ikke ett per kravpost (VS-U87 punkt 23 og 27, G-3 i BF-37)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '    varsler.push({ hjemmel });',
-        '    if (!varsler.some((x) => x.hjemmel === hjemmel)) varsler.push({ hjemmel });',
-      ],
-    ],
-    mal: ['samme dokument for tre kravposter er ett registrert brev'],
-  },
-  {
-    id: 'F543',
-    feilklasse: 'samme dokument med ulik dato for to kravposter godtas (VS-U53)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['if (noekler.some((n) => (kart.get(n) ?? like) !== like))', 'if (false)']],
-    mal: ['samme dokument med ulik dato eller med andre vedlegg'],
-  },
-  {
     id: 'F544',
     feilklasse:
-      'utregningen gir en kravpost etter en beregningsregel ett lag mer enn virkningene (OV-U32, #1774)',
-    fil: `${K}/regler/vederlag.ts`,
-    endringer: [['return (lag?.beloepet ?? 0) +', 'return (lag ? lag.beloepet + 1 : 0) +']],
-    mal: ['antallet lag i utregningen er det høyeste laget i virkningene'],
+      'ved gjenlesing får en kravpost etter en beregningsregel ett ledd mer enn vilkårene i brevet gir (OV-U155, MM-U79)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        'const r = utregningIVederlaget(utregning);\n  const standpunkter',
+        'const r = utregningIVederlaget(utregning);\n  for (const p of r.poster) if (kravposterI(krav).some((x) => x.id === p.gjelder && etterBeregningsregel(x))) p.ledd = [...p.ledd, p.ledd.at(-1)!];\n  const standpunkter',
+      ],
+    ],
+    mal: ['leddene følger vilkårene i brevet, og enigheten og tabellen har beløpene i utregningen'],
   },
   {
     id: 'F545',
     feilklasse:
-      'virkningene gir beløpet for en kravpost etter en beregningsregel et lag utregningen ikke har (OV-U32, #1774)',
+      'ved gjenlesing får standpunktet til en kravpost etter en beregningsregel et vilkår utregningen ikke har (OV-U155, MM-U79)',
     fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['      lag.beloepet\n', '      lag.beloepet + 1\n']],
-    mal: ['antallet lag i utregningen er det høyeste laget i virkningene'],
+    endringer: [
+      [
+        'rekkefolge: p.rekkefolge ?? [], resultat:',
+        "rekkefolge: p.godkjent === undefined && kravposterI(krav).some((x) => x.id === p.gjelder && etterBeregningsregel(x)) ? [...(p.rekkefolge ?? []), 'annen'] : p.rekkefolge ?? [], resultat:",
+      ],
+    ],
+    mal: ['leddene følger vilkårene i brevet, og enigheten og tabellen har beløpene i utregningen'],
   },
   {
     id: 'F546',
     feilklasse:
-      'leseren godtar en utregning med flere lag enn beslutningsgrunnlaget (OV-U32, MM-U2, #1774)',
-    fil: `${K}/spor/poster/format.ts`,
-    endringer: [['if (rader.length > 0 && antall !== iGrunnlaget)', 'if (false)']],
-    mal: ['utregningen har to lag, men beslutningsgrunnlaget ett'],
+      'leseren godtar lagrede postlag i tillegg til standpunktene i vederlagssvaret (OV-U155, MM-U79, #1774)',
+    fil: `${K}/format/format.ts`,
+    endringer: [
+      [
+        '    ...vederlagssvar,\n    akseptfrist: KALENDERDAG,',
+        "    ...vederlagssvar,\n    utregning: { type: 'object' },\n    akseptfrist: KALENDERDAG,",
+      ],
+    ],
+    mal: ['en lagret utregning med postlag avvises'],
   },
   {
     id: 'F547',
     feilklasse:
-      'formatet forstår rigg og drift i et lagret vederlagskrav før posten er bygget (MM-U2, #1775)',
+      'leseren godtar det gamle feltet for rigg og drift utenfor kravpostene (VS-U146 V6, MM-U2)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        "saerskilt: objekt({ produktivitet: PRODUKTIVITETSPOST }, ['produktivitet']),",
-        "saerskilt: objekt({ produktivitet: PRODUKTIVITETSPOST, rigg_og_drift: objekt({ beloep: POSITIVT_BELOEP }, ['beloep']) }, []),",
+        'kravposter: liste(kravpost(lagret)),',
+        "kravposter: liste(kravpost(lagret)),\n      ...(lagret ? { saerskilt: objekt({ rigg_og_drift: objekt({ beloep: POSITIVT_BELOEP }, ['beloep']), produktivitet: objekt({ oppgjoersform: { const: 'tilbud' }, beloep: POSITIVT_BELOEP }, ['oppgjoersform', 'beloep']) }, ['rigg_og_drift']) } : {}),",
       ],
     ],
-    mal: ['en lagret rad med rigg og drift i vederlagskravet er ikke forstått'],
+    mal: ['en lagret rad med det gamle feltet saerskilt er ikke forstått'],
   },
   {
     id: 'F548',
     feilklasse:
-      'kravet med rigg og drift avvises uten at meldingen sier at posten ikke er bygget ennå (#1775)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['const rigg = harRiggOgDrift(innhold);', 'const rigg = false;']],
-    mal: ['avvises med posten i meldingen'],
+      'avvisningen av det gamle feltet $.innhold.saerskilt sier ikke hvilket felt som er ukjent (OV-U89 punkt 17, MM-U43)',
+    fil: `${K}/format/skjema.ts`,
+    endringer: [['feil.push(`${sti}.${navn}: ukjent felt`);', 'feil.push(`${sti}: ukjent felt`);']],
+    mal: [
+      'godtar kravpostene og avviser det gamle feltet saerskilt (alene)',
+      'godtar kravpostene og avviser det gamle feltet saerskilt (med nedsatt produktivitet)',
+    ],
   },
   {
     id: 'F561',
@@ -4851,14 +3925,19 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på forholdet ved svikt i et tidligere brev omtales som et avslag (LV-U41, MM-U50)',
     fil: `${K}/spor/forhold/tekst.ts`,
-    endringer: [['    : harRisikoen(j.krav(g.gjelder))', '    : false']],
+    endringer: [
+      [
+        "BLANKETT.svarteTidligere(kilden, handling, handling === 'frafall' && !!innsigelse)",
+        "BLANKETT.svarteTidligere(kilden, handling === 'har_ikke_risikoen' ? 'avslag' : handling, handling === 'frafall' && !!innsigelse)",
+      ],
+    ],
     mal: ['står med ordene det hadde: byggherren har ikke risikoen'],
   },
   {
     id: 'F571',
     feilklasse: 'saken er ikke avsluttet når påberopelsen er trukket (OV-U144 punkt 2, #1779)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['paaberopelsenErTrukket(u) || (u.forholdAvvist', '(u.forholdAvvist']],
+    endringer: [['paaberopelsenErTrukket(u) || ', '']],
     mal: ['er saken avsluttet og ingen krav står'],
   },
   {
@@ -4889,10 +3968,7 @@ const MUTASJONER: Mutasjon[] = [
       'rettidigheten etter § 33.6.2 foran § 33.4 i svaret på fristen forstås (VS-U24, #1783)',
     fil: `${K}/spor/frist/format.ts`,
     endringer: [
-      [
-        "  if (hjemler.length > 1 && (hjemler[0] !== '33.4' || hjemler[1] !== '33.6.2'))",
-        '  if (false)',
-      ],
+      ["(hjemler.length > 1 && (hjemler[0] !== '33.4' || hjemler[1] !== '33.6.2'))", 'false'],
     ],
     mal: ['VS-U24: rettidigheten etter § 33.6.2 foran rettidigheten etter § 33.4'],
   },
@@ -4919,24 +3995,21 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F579',
     feilklasse:
-      'utledningen leser ikke forespørselen etter § 33.6.2 gjennom kroken i fristen (#1783)',
+      'utledningen hopper over kontrollen av forespørselen fristkravet viser til (KA-U1, #1783)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        '  saken: (s, bakover, stod, ugyldig) => {\n',
-        '  saken: (s, bakover, stod, ugyldig) => {\n    if (s) return;\n',
+        'saken: (s, _, stod, ugyldig) => {',
+        'saken: (s, _, stod, ugyldig) => {\n    if (s) return;',
       ],
     ],
-    mal: [
-      'VS-U31: en lest rad med en andre forespørsel',
-      'fristkrav uten henvisning til den ubesvarte forespørselen',
-    ],
+    mal: ['KA-U1: et fristkrav kan ikke svare på nytt etter begrunnelsen'],
   },
   {
     id: 'F580',
     feilklasse: 'kroken i fristen godtar hver begrunnelse på forespørselen etter § 33.6.2 (#1783)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['    svare: (f) => {\n', '    svare: (f) => {\n      if (f) return null;\n']],
+    endringer: [['svare: sperreForNyttSvar,', 'svare: () => null,']],
     mal: ['KA-U1, VS-U27: én begrunnelse per forespørsel'],
   },
   {
@@ -4992,8 +4065,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F586',
     feilklasse:
       'leseren godtar et fristsvar med dagene for en annen frist enn i kravet (MM-U2, KA-U74)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['    if (iSvaret.join() !== iKravet.join())', '    if (false)']],
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [
+      [
+        'dagene.length !== frister.length || dagene.some((d, i) => d.gjelder !== frister[i]!.id)',
+        'dagene.length !== frister.length',
+      ],
+    ],
     mal: ['et lest fristsvar med dagene for en annen frist enn i kravet'],
   },
   {
@@ -5011,16 +4089,18 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F589',
-    feilklasse:
-      'leseren godtar en rad med andre dager i et lag enn standpunktet i laget gir (OV-U32)',
-    fil: `${K}/spor/frist/format.ts`,
+    feilklasse: 'leseren godtar en lagret utregning med andre dager enn standpunktet gir (FM-50)',
+    fil: `${K}/format/format.ts`,
     endringer: [
       [
-        '      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1, lestMed))',
-        '      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1, lestMed) && false)',
+        "...sporfelt('frist'),\n    gjelder: ID,\n    erstatter: ID,\n    paaberopelse: ID,",
+        "...sporfelt('frist'),\n    utregning: { type: 'object' },\n    gjelder: ID,\n    erstatter: ID,\n    paaberopelse: ID,",
       ],
     ],
-    mal: ['en rad med andre dager i et lag enn standpunktet i laget gir fristen'],
+    mal: [
+      'en revisjon kan ikke lagre andre dager i et lag enn standpunktet gir',
+      'avviser en ekstra kopi av dagene i utregning',
+    ],
   },
   {
     id: 'F590',
@@ -5040,16 +4120,15 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et subsidiært svar uten enighet forlenger fristen (GFK-U26, GFK-U27)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
-      ['  const tilForholdet = s.subsidiaer.length > 0;', '  const tilForholdet = false;'],
+      [
+        "const tilForholdet = betingelsenFraForholdet(u, 'frist') !== undefined;",
+        'const tilForholdet = false;',
+      ],
     ],
-    mal: ['subsidiært: et svar uten enighet'],
-  },
-  {
-    id: 'F592',
-    feilklasse: 'en enighet uten virkning forlenger fristen (GR-U7, KA-U6)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['  if (forholdetErAvvistVedEnighet(u)) return { tattMed, ikkeTattMed };', '']],
-    mal: ['den påberopte preklusjonen er godtatt, og fristkravet står'],
+    mal: [
+      'subsidiært: et svar uten enighet',
+      'ubesvart forhold: en delvis godkjenning uten enighet forlenger ikke fristen',
+    ],
   },
   {
     id: 'F596',
@@ -5062,13 +4141,11 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F593',
-    feilklasse: 'forlengelsen er dagene i det siste laget, ikke i det første (GFK-U26, KA-U78)',
+    feilklasse:
+      'forlengelsen er dagene i det siste alternativet i stedet for det første (GFK-U26, KA-U78)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
-      [
-        '    const foerste = r.lag[0]?.dager ?? 0;',
-        '    const foerste = r.lag.at(-1)?.dager ?? 0;',
-      ],
+      ['const foerste = r.godkjent_dager;', 'const foerste = r.alternativer.at(-1)!.dager;'],
     ],
     mal: ['første lag er null dager når varselet etter § 33.4 kom for sent'],
   },
@@ -5083,53 +4160,76 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F598',
     feilklasse:
-      'linjen for spesifiseringen i fristen nevner ikke fristen dagene byggherren måtte forstå gjelder (#1931, VS-U4)',
+      'svaret utelater navnet på fristen dagene byggherren måtte forstå gjelder (VS-U4, LV-U108)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
-        '          medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
-        '          medDager.map((m) => dager(m.dager))',
+        'navn: betegnelsen(f),\n      krevd: f.dager,',
+        "navn: r.alternativer.some((a) => a.ved === 'begrensning') ? '' : betegnelsen(f),\n      krevd: f.dager,",
       ],
     ],
-    mal: ['med to frister nevner linjen fristen', 'linjen skriver «1 dag» for én dag'],
+    mal: [
+      'med to frister nevner linjen fristen',
+      'tabellen har begge tallene, og begrunnelsene står under den med fristens navn',
+    ],
   },
   {
     id: 'F599',
-    feilklasse: 'linjen for spesifiseringen i fristen tar med en frist med 0 dager (#1931)',
+    feilklasse:
+      'tabellen erstatter 0 dager byggherren måtte forstå med de vurderte dagene (VS-U4, LV-U108)',
     fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [
-      ['(n ? [{ frist, dager: n }] : [])', '(n !== undefined ? [{ frist, dager: n }] : [])'],
+    endringer: [['dagene(f.maatteForstaa ?? f.godkjent)', 'dagene(f.maatteForstaa || f.godkjent)']],
+    mal: [
+      'med to frister nevner linjen fristen',
+      'tabellen har begge tallene, og begrunnelsene står under den med fristens navn',
     ],
-    mal: ['med to frister nevner linjen fristen'],
   },
   {
     id: 'F600',
-    feilklasse: 'leddet for dagene i linjen for fristen nevner ikke fristen (#1943)',
-    fil: `${K}/spor/frist/ordlyd.ts`,
+    feilklasse:
+      'tabellen mangler navnet på fristen når byggherren godkjenner dager (LV-U108, #1943)',
+    fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
-      ['`godkjent med ${dager(antall)} for frist ${navn}`', '`godkjent med ${dager(antall)}`'],
+      [
+        '{ tekst: ledd(f.navn) },\n        { tekst: [dagene(f.krevd)] }',
+        "{ tekst: ledd((f.maatteForstaa ?? f.godkjent) > 0 ? '' : f.navn) },\n        { tekst: [dagene(f.krevd)] }",
+      ],
     ],
-    mal: ['med to frister nevner linjen fristen', 'leddene for dagene nevner fristen'],
+    mal: [
+      'med to frister nevner linjen fristen',
+      'tabellen har begge tallene, og begrunnelsene står under den med fristens navn',
+    ],
   },
   {
     id: 'F601',
-    feilklasse: 'leddet for avslaget av dagene i linjen for fristen nevner ikke fristen (#1943)',
-    fil: `${K}/spor/frist/ordlyd.ts`,
-    endringer: [['`avslått for frist ${navn}`', "'avslått'"]],
-    mal: ['leddene for dagene nevner fristen'],
+    feilklasse: 'tabellen mangler navnet på fristen når byggherren avslår dagene (LV-U108, #1943)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        '{ tekst: ledd(f.navn) },\n        { tekst: [dagene(f.krevd)] }',
+        "{ tekst: ledd((f.maatteForstaa ?? f.godkjent) === 0 ? '' : f.navn) },\n        { tekst: [dagene(f.krevd)] }",
+      ],
+    ],
+    mal: [
+      'med to frister nevner linjen fristen',
+      'tabellen har begge tallene, og begrunnelsene står under den med fristens navn',
+    ],
   },
   {
     id: 'F602',
     feilklasse:
-      'lagene i et fristsvar har spesifiseringen når kravet svarer på forespørselen (KA-U78 siste setning)',
+      'spesifiseringen mangler i svarutkastet når kravet svarer på forespørselen (VS-U154)',
     fil: `${K}/regler/frist.ts`,
     endringer: [
       [
-        "[varsel(synlig.spesifisert_krav_ok), 'spesifisert_krav_ok', 'punkt 33.6.1'],",
-        "[true, 'spesifisert_krav_ok', 'punkt 33.6.1'],",
+        "[synlig.spesifisert_krav_ok, 'spesifisert_krav_ok'",
+        "[synlig.spesifisert_krav_ok && !krav.er_svar_paa_foresporsel, 'spesifisert_krav_ok'",
       ],
     ],
-    mal: ['når kravet svarer på forespørselen, står spørsmålet om forespørselen ubesvart'],
+    mal: [
+      'når kravet svarer på forespørselen, står både forespørselen og spesifiseringen ubesvart',
+      'når kravet svarer på forespørselen, skal byggherren også vurdere spesifiseringen',
+    ],
   },
   {
     id: 'F603',
@@ -5161,17 +4261,29 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F606',
     feilklasse:
       'dagene byggherren måtte forstå regnes bare som ikke oppgitt når feltet er null, ikke når det mangler (#1971)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['mangler(f.dager_maatte_forstaa)', 'f.dager_maatte_forstaa === null']],
-    mal: ['spesifisert for sent uten dagene byggherren måtte forstå, uten feltet'],
+    fil: `${K}/regler/svarkontroll.ts`,
+    endringer: [
+      [
+        'v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa)',
+        'v.spesifisert_krav_ok === false && v.dager_maatte_forstaa === null',
+      ],
+    ],
+    mal: [
+      'når spesifiseringen kom for sent, er dagene byggherren måtte forstå påkrevd for hver frist',
+    ],
   },
   {
     id: 'F607',
     feilklasse:
-      'dagene byggherren måtte forstå regnes bare som ikke oppgitt når feltet mangler, ikke når det er null (#1971)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [['mangler(f.dager_maatte_forstaa)', 'f.dager_maatte_forstaa === undefined']],
-    mal: ['spesifisert for sent uten dagene byggherren måtte forstå, med null'],
+      'skjemaet regner dagene byggherren måtte forstå som besvart når tallet er null (VS-U88 punkt 1, #1971)',
+    fil: `${K}/regler/svarkontroll.ts`,
+    endringer: [
+      [
+        'v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa)',
+        'v.spesifisert_krav_ok === false && v.dager_maatte_forstaa === undefined',
+      ],
+    ],
+    mal: ['null gir et ubesvart spørsmål om dagene byggherren måtte forstå'],
   },
   {
     id: 'F594',
@@ -5212,7 +4324,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F610',
     feilklasse: 'bare dagene godkjent prinsipalt gir en akseptfrist (HF-U23 punkt 1, #502)',
     fil: `${K}/spor/frist/format.ts`,
-    endringer: [['lagene.some((d) => d !== null && d > 0)', '(lagene[0] ?? 0) > 0']],
+    endringer: [['tall.some((d) => d > 0)', 'tall[0]! > 0']],
     mal: ['bare subsidiært, kan ha en akseptfrist (punkt 1)'],
   },
   {
@@ -5249,8 +4361,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        'return etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))',
-        'return false && etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))',
+        ' etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))',
+        ' false && etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))',
       ],
     ],
     mal: ['godtar TE svaret etter akseptfristen, sier brevet det'],
@@ -5262,8 +4374,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '        ? lagene.map((a, i) => [i + 1, a, nye[i] ?? null])',
-        '        ? lagene.slice(1).map((a, i) => [i + 2, a, nye[i + 1] ?? null])',
+        '? gamle.map((a, i) => [i, a, nye[i] ?? null])',
+        '? gamle.slice(1).map((a, i) => [i + 1, a, nye[i + 1] ?? null])',
       ],
     ],
     mal: ['færre dager for fristen viser punkt 33.7 annet ledd'],
@@ -5275,11 +4387,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '        ? lagene.map((a, i) => [i + 1, a, nye[i] ?? null])',
-        '        ? lagene.slice(0, 1).map((a, i) => [i + 1, a, nye[i] ?? null])',
+        '? gamle.map((a, i) => [i, a, nye[i] ?? null])',
+        '? gamle.slice(0, 1).map((a, i) => [i, a, nye[i] ?? null])',
       ],
     ],
-    mal: ['hvert lag, også det subsidiære (HF-U32)'],
+    mal: ['ved samme tapsgrunn sammenliknes også dagene hvis innsigelsen faller (HF-U32)'],
   },
   {
     id: 'F617',
@@ -5293,7 +4405,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F618',
     feilklasse: 'en justering som bare står subsidiært, regnes som godtatt (HF-U32, HF-U33)',
     fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [['(naa.get(gjelder) ?? Infinity) > lag', '!naa.has(gjelder)']],
+    endringer: [['!vilkaar || vilkaar.length > foer.length', '!vilkaar']],
     mal: ['godtar byggherren justeringen av enhetsprisene bare subsidiært i et nytt svar'],
   },
   {
@@ -5313,47 +4425,8 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'force majeure får en dato varslingsplikten løper fra (VS-U26, VS-U86 punkt 1, #1955)',
     fil: `${K}/spor/forhold/format.ts`,
-    endringer: [
-      [
-        "  andre_forhold: 'klar_over_forholdet',\n} as const",
-        "  andre_forhold: 'klar_over_forholdet',\n  force_majeure: 'klar_over_forholdet',\n} as const",
-      ],
-    ],
+    endringer: [[',\n} as const', ",\n  force_majeure: 'klar_over_forholdet',\n} as const"]],
     mal: ['men ikke ved force majeure'],
-  },
-  {
-    id: 'F635',
-    feilklasse:
-      'akseptfristen i et registrert svar prøves mot dagen det legges til, ikke dagen det ble sendt (HF-U23 punkt 1, OV-U98)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['erRegistrering(k) ? k.sendt : brevetsDato', 'brevetsDato']],
-    mal: ['akseptfristen i et registrert svar regnes fra dagen svaret ble sendt'],
-  },
-  {
-    id: 'F636',
-    feilklasse:
-      'en registrert aksept merkes etter akseptfristen etter dagen den ble lagt til, ikke dagen den ble sendt (HF-U23 punkt 7, OV-U98)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        'datoenDetBleSendt(u, { id: enighet.holder, dokument: aksept.id })',
-        'dokumenterI(u.journal).find((d) => d.id === aksept.id)!.registrert.slice(0, 10)',
-      ],
-    ],
-    mal: ['utenfor løsningen og lagt til senere, merkes etter dagen den ble sendt'],
-  },
-  {
-    id: 'F637',
-    feilklasse:
-      'en registrert aksept av et svar som alt er godtatt, prøves ikke etter GR-U8 når svaret ikke lenger er gjeldende (MM-U43 punkt 9, OV-U98)',
-    fil: `${K}/utledning/aksepten.ts`,
-    endringer: [
-      [
-        "d.utsagn.some((a) => a.art === 'aksept' && a.gjelder === gjelder && !utenVirkning(a.id))",
-        'false',
-      ],
-    ],
-    mal: ['alt har godtatt, avvises også når svaret senere er revidert'],
   },
   {
     id: 'F672',
@@ -5363,7 +4436,6 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['.flatMap((s) => enighetOm(s) ?? []);', '.flatMap(() => []);']],
     mal: [
       'enigheten om det forrige står ved det',
-      'gir enighet om det eldre svaret (OV-U103)',
       'enigheten bevares etter en ny kravversjon',
       'enigheten ved sammenfall i svaret byggherren har erstattet',
     ],
@@ -5385,17 +4457,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F674',
-    feilklasse:
-      'en aksept av et svar utenfor rekken prøves ikke mot det nyere svaret (OV-U103, OV-U98)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['const utenfor = utenforRekken.includes(s);', 'const utenfor = false;']],
-    mal: [
-      'en aksept av svaret utenfor rekken, sendt etter det gjeldende svaret, får ingen virkning',
-      'kommandoen godtar en aksept av svaret utenfor rekken',
-    ],
-  },
-  {
     id: 'F675',
     feilklasse:
       'en aksept av et frafall i et svar som ikke lenger er gjeldende, får virkning (GR-U9, #2022 punkt 3)',
@@ -5406,45 +4467,7 @@ const MUTASJONER: Mutasjon[] = [
         "if (svaret?.spor === 'forhold' && frafaller(svaret) && svaret === u.spor.forhold.gjeldendeSvar)",
       ],
     ],
-    mal: [
-      'en aksept av et frafall i et svar som senere er revidert, får ingen virkning',
-      'kommandoen avviser en aksept av et frafall i et svar som senere er revidert',
-    ],
-  },
-  {
-    id: 'F676',
-    feilklasse:
-      'en aksept som legges til, prøves mot det gjeldende svaret i forutsetningene (OV-U98, OV-U103)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [['      if (sendt !== null) return null;\n', '']],
-    mal: ['godtas selv om sporet har enighet om revisjonen'],
-  },
-  {
-    id: 'F677',
-    feilklasse: 'et svar som legges til, må gjelde den gjeldende kravversjonen (OV-U98, #2011)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['sendt === null ? sporet.gjeldendeKrav :', 'true ? sporet.gjeldendeKrav :']],
-    mal: ['kommandoen godtar et svar på den forrige versjonen, sendt før den ble erstattet'],
-  },
-  {
-    id: 'F678',
-    feilklasse:
-      'et svar som legges til, regnes mot den gjeldende påberopelsen, ikke den på sendedatoen (#342, #2011)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        'erKravspor(s.spor) ? paaberopelsenPaaDagen(p) : null',
-        'erKravspor(s.spor) ? u.spor.forhold.gjeldendeKrav : null',
-      ],
-    ],
-    mal: ['regnes mot påberopelsen slik den var da svaret ble sendt'],
-  },
-  {
-    id: 'F679',
-    feilklasse: 'et svar på en eldre kravversjon som alt har et svar, prøves ikke etter OV-U103',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['!sendtFoerGjeldendeSvar(u, s.spor, krav.id, sendt)', 'false']],
-    mal: ['som alt har et svar, godtas bare når det ble sendt før det svaret'],
+    mal: ['en aksept av et svar som senere er revidert, og som var paalegg_frafalt'],
   },
   {
     id: 'F680',
@@ -5461,42 +4484,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [['g !== null && g.gjelder === eldre.gjelder', 'g !== null']],
     mal: ['enigheten bevares etter en ny kravversjon'],
-  },
-  {
-    id: 'F682',
-    feilklasse:
-      'et svar i rekken regnes som gjeldende etter et svar utenfor rekken sendt etter det (OV-U98, OV-U103)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['    ...utenforRekken.filter(sendtEtter),\n', '']],
-    mal: ['en aksept av det første svaret, sendt etter svaret utenfor rekken, får ingen virkning'],
-  },
-  {
-    id: 'F683',
-    feilklasse:
-      'en revisjon lagt til kan gjelde en annen kravversjon enn svaret den erstatter (OV-U98, #2011)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['&& k.svar.gjelder !== forrige.gjelder)', '&& false)']],
-    mal: ['en revisjon lagt til avvises når den gjelder en annen kravversjon'],
-  },
-  {
-    id: 'F684',
-    feilklasse: 'et svar utenfor rekken får ikke sporet sitt i visningen (OV-U103)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['      ...s.svarUtenforRekken,\n', '']],
-    mal: ['et element som viser til svaret utenfor rekken, får sporet'],
-  },
-  {
-    id: 'F685',
-    feilklasse:
-      'en aksept lagt til av et avslag på forholdet som byggherren senere har erstattet, lar kravene falle bort (OV-U112, OV-U146 punkt 1)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [
-      [
-        '      const { sisteSvar } = u.spor.forhold;\n      return sisteSvar?.id === x.gjelder && avslaarForholdet(sisteSvar)',
-        "      const sisteSvar = u.svar[x.gjelder]?.svar;\n      return sisteSvar?.spor === 'forhold' && avslaarForholdet(sisteSvar)",
-      ],
-    ],
-    mal: ['SL-12'],
   },
   {
     id: 'F686',
@@ -5534,25 +4521,10 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['også med et varsel i sporet'],
   },
   {
-    id: 'F690',
-    feilklasse:
-      'varselet i fristkravet skrives ikke som et eget registrert brev før kravet (VS-U34, C1 i #2056)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        "  if (!k.varsel || skriving.sakenFoer().u.spor.frist.varsler['33.4']) return null;",
-        '  if (k.varsel || !k.varsel) return null;',
-      ],
-    ],
-    mal: ['fristkravet har datoen for varselet og brevet med det (OV-U5)'],
-  },
-  {
     id: 'F691',
     feilklasse: 'annen korrespondanse enn et brev godtas med sendemåten (OV-U79)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      ["  'sendemaate' in k && k.korrespondansetype !== 'brev'", "  'sendemaate' in k && false"],
-    ],
+    endringer: [["k.korrespondansetype !== 'brev'", 'false']],
     mal: ['OV-U79: møtereferat og notat er typer'],
   },
   {
@@ -5569,25 +4541,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['sendemåten lagres med et registrert brev'],
   },
   {
-    id: 'F693',
-    feilklasse:
-      'et fristkrav godtas med typen, sendemåten eller beskrivelsen av et varsel som alt er registrert, og opplysningene forsvinner (VS-U34)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (oppgitt.length)', '  if (oppgitt.length && false)']],
-    mal: ['er varselet registrert med brevet, kreves bare samme dato i kravet'],
-  },
-  {
-    id: 'F710',
-    feilklasse:
-      'et svar lagt til fryses bare med svarene på forholdet i rekken, ikke med svaret utenfor rekken som var gjeldende da det ble sendt (OV-U103, #2090)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['const sto = [...rekken, ...utenforRekken]', 'const sto = [...rekken]']],
-    mal: [
-      'et avslag utenfor rekken og en godkjenning i rekken',
-      'en godkjenning utenfor rekken med preklusjon påberopt prinsipalt',
-    ],
-  },
-  {
     id: 'F730',
     feilklasse:
       'svaret på vederlaget og fristen gir et felt for begrunnelsen av forholdet fra et tidligere svar (#2145, LV-U41, MM-U50)',
@@ -5596,22 +4549,11 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['har ikke noe felt for begrunnelsen av forholdet fra et tidligere brev'],
   },
   {
-    id: 'F732',
-    feilklasse:
-      'frafallet kan velges sammen med at varselet etter punkt 32.2 kom for sent (vedtaket 05.10 for #235, #2120)',
-    fil: `${K}/regler/forhold.ts`,
-    endringer: [['!(f.varslingsplikt && forSent)', '!(f.varslingsplikt && false)']],
-    mal: [
-      'en irregulær endring kan frafalles når varselet ikke er påberopt for sent',
-      'kontrollen av svaret avviser frafallet når varselet er påberopt for sent',
-    ],
-  },
-  {
     id: 'F733',
     feilklasse:
       'forseringen tilbys ikke når byggherren prinsipalt avslår gjennom forholdet (FO-U1, #2120)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['  if (subsidiaer.length) return true;\n', '']],
+    endringer: [['avvist ? 0 : godkjent', 'godkjent']],
     mal: ['et avslag av forholdet gir valget også når byggherren godkjenner alle dagene'],
   },
   {
@@ -5620,8 +4562,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        'r.godkjent_dager === undefined || r.godkjent_dager < (krevd.get(r.gjelder) ?? 0)',
-        'r.godkjent_dager === undefined || r.godkjent_dager <= (krevd.get(r.gjelder) ?? 0)',
+        'return dager > 0 ? [{ gjelder, dager }] : [];',
+        'return dager >= 0 ? [{ gjelder, dager }] : [];',
       ],
     ],
     mal: ['et avslag av forholdet gir valget også når byggherren godkjenner alle dagene'],
@@ -5638,48 +4580,14 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F736',
     feilklasse:
       'forseringen kan velges etter at totalentreprenøren har godtatt avslaget (FO-U1, #2120)',
-    fil: `${K}/utledning/visning.ts`,
+    fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        "  svarIkkeGodtatt(u, 'frist') && !forholdetErAvvistVedEnighet(u) &&",
-        '  !forholdetErAvvistVedEnighet(u) &&',
+        'return avslaatteDager(u, !!u.spor.frist.enighet?.aksept);',
+        'return avslaatteDager(u, false);',
       ],
     ],
     mal: ['ikke etter at totalentreprenøren har godtatt svaret'],
-  },
-  {
-    id: 'F737',
-    feilklasse:
-      'brevet som er lagt til som krav, tas imot som varsel etter samme bestemmelse (VS-U74, #2133)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        '        ? kravetErVarselet(k, lestSak, vedlegg)',
-        '        ? (kravetErVarselet(k, lestSak, vedlegg) && null)',
-      ],
-    ],
-    mal: ['brevet som er lagt til som krav, avvises som varsel etter punkt'],
-  },
-  {
-    id: 'F738',
-    feilklasse:
-      'et krav sendt fra løsningen med brevet som vedlegg sperrer brevet som varsel (VS-U74, #2133)',
-    fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [
-      [
-        "h.dokument.avsender === 'TE' && gjeldende.has(h.id)",
-        "h.dokument.avsender === 'TE' && true",
-      ],
-    ],
-    mal: ['et krav sendt fra løsningen med brevet som vedlegg sperrer ikke brevet som varsel'],
-  },
-  {
-    id: 'F739',
-    feilklasse:
-      'sperren for brevet med kravet gjelder også varselet etter punkt 32.2 (VS-U74, svaret 2a)',
-    fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [["const KRAVET_ER_VARSEL = ['33.4',", "const KRAVET_ER_VARSEL = ['32.2', '33.4',"]],
-    mal: ['punkt 32.2 er uendret'],
   },
   {
     id: 'F740',
@@ -5691,15 +4599,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F741',
     feilklasse:
-      'dagene byggherren måtte forstå stilles når kravet svarer på forespørselen (§ 33.6.2 fjerde ledd, #2156)',
+      'skjemaet spør ikke om dagene byggherren måtte forstå når kravet svarer på forespørselen (VS-U154)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        "    stilte.includes('spesifisert_krav_ok') && utkast.vurderinger.spesifisert_krav_ok === false;",
-        '    utkast.vurderinger.spesifisert_krav_ok === false;',
+        "stilte.includes('spesifisert_krav_ok') && utkast.vurderinger.spesifisert_krav_ok === false;",
+        '!innholdIFristen(krav).svarer_paa.length && utkast.vurderinger.spesifisert_krav_ok === false;',
       ],
     ],
-    mal: ['når kravet svarer på forespørselen, er spesifiseringen ikke et spørsmål'],
+    mal: ['når kravet svarer på forespørselen, skal byggherren også vurdere spesifiseringen'],
   },
   {
     id: 'F742',
@@ -5716,8 +4624,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        '      feil.godkjent_dager || feil.spesifisert_krav_ok',
-        '      true || feil.godkjent_dager || feil.spesifisert_krav_ok',
+        'if (feil.godkjent_dager && !mangler(f.dager)) return;',
+        'if (!mangler(begrensning) || (feil.godkjent_dager && !mangler(f.dager))) return;',
       ],
     ],
     mal: ['er et svar kjernen ikke godtar når de er flere enn dagene byggherren godkjenner'],
@@ -5735,7 +4643,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F745',
     feilklasse: 'et ubesvart spørsmål står også som ugyldig i svarutkastet (#2156)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
+    fil: `${K}/kommandoer/svarutkast.ts`,
     endringer: [['    return !unntatt.some(samme) && ', '    return true && ']],
     mal: [
       'er et svar kjernen ikke godtar, og et ubesvart spørsmål står ikke der',
@@ -5745,7 +4653,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F746',
     feilklasse: 'et svar om hele fristkravet står som ugyldig én gang for hver frist (#2156)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
+    fil: `${K}/kommandoer/svarutkast.ts`,
     endringer: [['!unntatt.some(samme) && liste.findIndex(samme) === i', '!unntatt.some(samme)']],
     mal: ['står et svar om hele kravet kjernen ikke godtar, én gang'],
   },
@@ -5754,7 +4662,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'beløpet for posten etter § 34.1.3 annet ledd kjernen ikke godtar, står ikke som ugyldig (KA-U42, #2156)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['feil[`produktivitet.${felt}`] ||', 'false ||']],
+    endringer: [
+      [
+        'KRAVPOSTFELT.filter((felt) => iPosten[`${post.id}.${felt}`])',
+        "KRAVPOSTFELT.filter((felt) => !(post.saerskilt === 'produktivitet' && felt === 'godkjent_beloep') && iPosten[`${post.id}.${felt}`])",
+      ],
+    ],
     mal: ['for posten etter § 34.1.3 annet ledd er et beløp ved en delvis godkjenning'],
   },
   {
@@ -5777,25 +4690,32 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F758',
     feilklasse:
-      'et svar på varselet etter § 34.1.2 der varslingsplikten ikke gjelder, står ikke som ugyldig i svarutkastet (#2171)',
+      'utkastet avviser innsigelsen etter § 34.1.2 når varslingsplikten ikke gjelder kategorien (VS-U167)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      ['    ...avvisteFelt(() => kontrollerVarseletForVederlag(v, hovedkategori, regler)),\n', ''],
+      [
+        '...(feil.varslet_i_tide || feil.hovedkrav_varslet_i_tide',
+        '...(feil.varslet_i_tide || feil.hovedkrav_varslet_i_tide || (v.hovedkrav_varslet_i_tide === false && !regler.gjelderVarslingspliktenForVederlag(svaret.hovedkategori))',
+      ],
     ],
-    mal: ['et svar på varselet etter § 34.1.2 når varslingsplikten ikke gjelder kategorien'],
+    mal: ['innsigelse etter § 34.1.2 kan gjøres også når varslingsplikten ikke gjelder kategorien'],
   },
   {
     id: 'F759',
-    feilklasse:
-      'et svar om posten etter § 34.1.3 annet ledd når kravet ikke har den, står ikke som ugyldig i svarutkastet (#2171)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    ...avvisteFelt(() => kontrollerProduktivitetsposten(v, krav)),\n', '']],
-    mal: ['et svar om posten etter § 34.1.3 annet ledd når kravet ikke har den'],
+    feilklasse: 'svaret om en særskilt kravpost som ikke finnes, godtas (OV-U152, KA-U59)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [
+      [
+        '    if (!post)\n      throw new UgyldigVurdering({\n        kravposter: `kravet har ikke kravposten «${String(p.gjelder)}»`,\n      });',
+        '    if (!post) continue;',
+      ],
+    ],
+    mal: ['svar på en særskilt kravpost som ikke finnes, avvises'],
   },
   {
     id: 'F760',
     feilklasse:
-      'lagene i vederlaget kaster for et standpunkt til oppgjørsformen kjernen avviser, i stedet for å regnes uten det (#2171)',
+      'vederlagsutkastet kaster når det inneholder et avvist standpunkt til oppgjørsformen (#2171)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
@@ -5804,7 +4724,7 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: [
-      'en oppgjørsform byggherren mener når tilbudet aksepteres, er et svar kjernen ikke godtar',
+      'utkastet ser bort fra det subsidiære svaret på oppgjørsformen når tilbudet er akseptert',
       'kravet om tilbud når byggherren godtar beregningsregelen',
     ],
   },
@@ -5824,12 +4744,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F748',
     feilklasse:
-      'lagene i vederlaget kaster for en kravpost uten oppgjørsformen byggherren mener (#2140)',
+      'oppgjørsformen står som besvart i utkastet før byggherren har valgt en annen oppgjørsform etter å ha avslått tilbudet (#2140)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "      : ubesvartIKravposten(svar, post).includes('oensket_oppgjoersform')",
-        '      : false',
+        "typeof svar?.aksepterer === 'boolean' &&\n      !ubesvartIKravposten(svar, kravposten(krav, gjelder)!).includes('oensket_oppgjoersform')",
+        "typeof svar?.aksepterer === 'boolean'",
       ],
     ],
     mal: ['gir lagene oppgjørsformen byggherren mener som ubesvart'],
@@ -5837,92 +4757,60 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F751',
     feilklasse:
-      'utfyllingen i lagene i vederlaget mener beregningsregelen totalentreprenøren krever (#2140)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'utkastet krever en annen oppgjørsform når byggherren avslår beregningsregelen (OV-U115 punkt 5, VS-U146 punkt 15)',
+    fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        '                : denAndreRegelen(post.oppgjoersform),',
-        '                : post.oppgjoersform,',
+        "    ...(post.oppgjoersform === 'tilbud' &&\n    p.aksepterer === false &&\n    mangler(p.oensket_oppgjoersform)",
+        '    ...(p.aksepterer === false &&\n    mangler(p.oensket_oppgjoersform)',
       ],
     ],
-    mal: ['når beregningsregelen ikke godtas, gir lagene oppgjørsformen byggherren mener'],
-  },
-  {
-    id: 'F749',
-    feilklasse:
-      'omtalen av registrert korrespondanse bruker dagen den ble registrert (LV-U45, #2140)',
-    fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [
-      [
-        'registrert ? (rettetSendt ?? datoen.dato) : d.registrert',
-        'registrert ? d.registrert : d.registrert',
-      ],
-    ],
-    mal: ['dokumentet står som et eget registrert varsel før kravet'],
-  },
-  {
-    id: 'F750',
-    feilklasse: 'datoen for dokumentet leses bare som «sendt» når slaget ikke er oppgitt (#2140)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [['(hva === undefined || o.hva === hva)', "(o.hva === (hva ?? 'sendt'))"]],
-    mal: ['korrespondanse som bare er mottatt, er også registrert'],
+    mal: ['et avslag på beregningsregelen kan stå uten annen oppgjørsform'],
   },
   {
     id: 'F752',
     feilklasse:
-      'en virksom innsigelse etter 32.2 åpner ikke laget i forholdsutkastet (#2181, OV-U32)',
+      'en virksom innsigelse etter 32.2 mangler som vilkår i forholdsutkastet (#2181, OV-U32)',
     fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [['forutsetninger: forutsetninger[i]!,', 'forutsetninger: [],']],
+    endringer: [["forutsetninger: s.art === 'forhold' ? innsigelse : [],", 'forutsetninger: [],']],
     mal: ['har varslingsplikt og en virksom innsigelse etter 32.2'],
-  },
-  {
-    id: 'F753',
-    feilklasse: 'en innsigelse uten virkning åpner laget i forholdsutkastet (#2181, GR-U11)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
-    endringer: [
-      [
-        'const f = lj !== null && lj < l ? rammer(s, t) : null;',
-        'const f = (lj ?? 0) < l ? rammer(s, t) : null;',
-      ],
-    ],
-    mal: ['uten virksom innsigelse gir varslingsplikt'],
   },
   {
     id: 'F754',
     feilklasse: 'en bekreftet hindring i fristsvaret står uten vilkår etter § 33.4 (KA-U84)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        "        s.oppfylt && !etterInnsigelseOmTap && forskyvning === 0 ? 'uten_virkning' : iLaget();",
-        "        s.oppfylt && forskyvning === 0 ? 'uten_virkning' : iLaget();",
+        "foran.some((v) => v.punkt.art === 'rettidighet')",
+        "foran.some((v) => v.punkt.art === 'rettidighet' && (punkt.art !== 'hindring' || v.punkt.hjemmel !== '33.4'))",
       ],
     ],
     mal: ['KA-U84: bekreftet hindring får vilkåret', 'KA-U84: hindringen i utkastet får vilkåret'],
   },
   {
     id: 'F755',
-    feilklasse: 'innsigelsen etter § 33.6.2 får samme lag som innsigelsen etter § 33.4 (KA-U85)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    feilklasse:
+      'innsigelsen etter § 33.6.2 står uten vilkåret fra innsigelsen etter § 33.4 (KA-U85)',
+    fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
-        "      const virkning = virker || etterInnsigelseOmTap ? iLaget() : 'uten_virkning';",
-        "      const virkning = virker ? 1 : etterInnsigelseOmTap ? iLaget() : 'uten_virkning';",
+        'if (d.ubetinget || i > siste ||',
+        "if (d.punkt === '33.6.2' || d.ubetinget || i > siste ||",
       ],
-      ['      if (virker) lag++;', '      if (virker) lag = 2;'],
     ],
     mal: ['KA-U84: innsigelsen etter § 33.6.2 følger etter'],
   },
   {
     id: 'F756',
     feilklasse: 'en bekreftet hindring står uten vilkår etter innsigelsen etter § 33.6.2 (KA-U86)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+    fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        "if (virker && (s.hjemmel === '33.4' || s.hjemmel === '33.6.2')) etterInnsigelseOmTap = true;",
-        "if (virker && s.hjemmel === '33.4') etterInnsigelseOmTap = true;",
+        "foran.some((v) => v.punkt.art === 'rettidighet')",
+        "foran.some((v) => v.punkt.art === 'rettidighet' && (punkt.art !== 'hindring' || v.punkt.hjemmel !== '33.6.2'))",
       ],
     ],
-    mal: ['KA-U86: etter innsigelsen etter § 33.6.2 alene', 'VG-A-01: beslutningslinja sier'],
+    mal: ['KA-U86: etter innsigelsen etter § 33.6.2 alene'],
   },
   {
     id: 'F762',
@@ -5963,7 +4851,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en sak kjernen ikke forstår, gjør ikke datoen i fristtabellen ukjent (MM-U2, #2277)',
     fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['  ikkeForstaatt.some((s) => s !== utenom)', '  false']],
+    endringer: [['gjeldende: ikkeForstaatt.some((s) => s !== utenom)', 'gjeldende: false']],
     mal: [
       'MM-U2: en sak kjernen ikke forstår, gjør datoen ukjent for hver frist',
       'MM-U2: en annen sak kjernen ikke forstår, gjør datoen ukjent',
@@ -5981,7 +4869,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'saken siden viser, gjør gjeldende frist ukjent når kjernen ikke forstår den (MM-U2, #2277)',
     fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['  ikkeForstaatt.some((s) => s !== utenom)', '  ikkeForstaatt.length > 0']],
+    endringer: [
+      ['gjeldende: ikkeForstaatt.some((s) => s !== utenom)', 'gjeldende: ikkeForstaatt.length > 0'],
+    ],
     mal: [
       'MM-U2: en annen sak kjernen ikke forstår, gjør datoen ukjent, men ikke saken siden viser',
     ],
@@ -6022,7 +4912,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '    for (const svar of d.svar) {',
-        '    for (const svar of d.svar.filter((x) => x.id === saken.svarPaaPaaberopelsen)) {',
+        '    for (const svar of d.svar.filter((x) => x.id === t.saken.svarPaaPaaberopelsen)) {',
       ],
     ],
     mal: ['LV-U77: preklusjonen etter § 32.2 i svaret på en tidligere påberopelsesversjon'],
@@ -6030,129 +4920,65 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F774',
     feilklasse:
-      '«i tide» etter § 34.4 godtas uten en innsigelse å gi opp (VS-U63, VS-U77 punkt 31, #2278)',
+      '«i tide» etter § 34.4 godtas uten en innsigelse å gi opp i et svar på varselet alene (VS-U77 punkt 31, VS-U146 punkt 16)',
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       ['p.varslet_i_tide === true && !innsigelsenStaar)', 'p.varslet_i_tide === true && false)'],
     ],
     mal: [
-      'VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende',
-      'VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4',
-      '«i tide» etter § 34.4 uten en innsigelse å gi opp er et svar kjernen ikke godtar',
+      'byggherren kan gjøre gjeldende at varselet kom for sent, men ikke si at det kom i tide uten en innsigelse å gi opp',
     ],
   },
   {
     id: 'F775',
     feilklasse:
-      'innsigelsen mot varselet etter § 34.4 for én kravpost gjør «i tide» for en annen til en oppgivelse (VS-U77 punkt 34, #2278)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'innsigelsen etter punkt 34.4 for én kravpost gjelder også en annen som byggherren har svart «i tide» for (VS-U146 punkt 12, IM-45)',
+    fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'kontrollerOppgivelsenEtter344(post.betegnelse, svar, post, iTide.has(post.id));',
-        'kontrollerOppgivelsenEtter344(post.betegnelse, svar, post, iTide.size > 0);',
+        '          : x.gjelder === (v.post ?? v.varsel) ||',
+        "          : x.hjemmel === '34.4' || x.gjelder === (v.post ?? v.varsel) ||",
       ],
     ],
-    mal: ['VS-U63: «i tide» etter punkt 34.4 avvises når byggherren ikke har gjort gjeldende'],
+    mal: ['IM-45 (lesning 3): innsigelsen sto i et svar bare på varselet etter § 34.4'],
   },
   {
     id: 'F777',
     feilklasse:
-      'et svar som ikke sier noe om varselet etter § 34.4, gir opp innsigelsen (VS-U77 punkt 9 og 12, #2278)',
+      'innsigelsen leses bare av det siste svaret, så skjemaet ikke viser brevet den først sto i (VS-U137 punkt 14, VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['of svarene) {', 'of svarene.slice(-1)) {']],
     mal: [
-      'VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen',
+      '§ 32.2: en innsigelse byggherren har gjentatt, vises med brevet og dagen den først ble gjort gjeldende',
     ],
   },
   {
     id: 'F778',
-    feilklasse:
-      'utkastlaget sier ikke at «i tide» etter § 34.4 uten en innsigelse er et svar kjernen ikke godtar (VS-U63, #2171, #2278)',
+    feilklasse: 'utkastet avviser «i tide» etter § 34.4 i svaret på kravet (VS-U146 punkt 12)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'kontrollerOppgivelsenEtter344(post.id, svar, post, iTide.has(post.id))',
-        'kontrollerOppgivelsenEtter344(post.id, svar, post, true)',
+        '            ...avvisteFelt(() => kontrollerVarseletForKravposten(post.id, svar, post)),',
+        "            ...avvisteFelt(() => kontrollerVarseletForKravposten(post.id, svar, post)),\n            ...(post.oppgjoersform === 'regningsarbeid' && svar.varslet_i_tide === true\n              ? { [`${post.id}.varslet_i_tide`]: 'ingen innsigelse å gi opp' } : {}),",
       ],
     ],
-    mal: ['«i tide» etter § 34.4 uten en innsigelse å gi opp er et svar kjernen ikke godtar'],
-  },
-  {
-    id: 'F781',
-    feilklasse:
-      'forhåndsvisningen av et svar lagt til leser det gjeldende svaret på forholdet, ikke det som gjaldt den dagen (OV-U33, #2090)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
-    endringer: [
-      ['const g = svaretPaaForholdetPaaDagen(p);', 'const g = p.saken.spor.forhold.gjeldendeSvar;'],
-    ],
-    mal: [
-      'forhåndsvisningen av et svar lagt til leser lagene fra svaret på forholdet som gjaldt den dagen',
-    ],
+    mal: ['«i tide» etter § 34.4 godtas både før og etter en innsigelse'],
   },
   {
     id: 'F783',
     feilklasse:
-      'regelsettet godtar «i tide» om spesifiseringen når kravet svarer på forespørselen (KA-U78 siste setning, #1905)',
+      'regelsettet avviser «i tide» om spesifiseringen når kravet svarer på forespørselen (VS-U154)',
     fil: `${K}/regler/frist.ts`,
     endringer: [
       [
-        'krav.er_svar_paa_foresporsel && !mangler(v.spesifisert_krav_ok)',
-        'krav.er_svar_paa_foresporsel && v.spesifisert_krav_ok === false',
-      ],
-    ],
-    mal: ['fristen: når kravet svarer på forespørselen, er spesifiseringen ikke et spørsmål'],
-  },
-  {
-    id: 'F791',
-    feilklasse:
-      'frysingen av svaret leser ikke innsigelsene fra svarene før (VS-U77 punkt 9 og 12, OV-U115 punkt 25, #2316)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        '    foer,\n    kjerne,\n    lagtTil\n',
-        '    INGEN_INNSIGELSER,\n    kjerne,\n    lagtTil\n',
+        'const dager = v.godkjent_dager;',
+        "if (krav.er_svar_paa_foresporsel && v.spesifisert_krav_ok === true) feil.spesifisert_krav_ok = 'Gjelder ikke ved svar på forespørselen.';\n  const dager = v.godkjent_dager;",
       ],
     ],
     mal: [
-      // Svaret etter § 34.3.3 har sammenfall false av utregningen uansett; lagene viser feilen.
-      'fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)',
-      'et svar lagt til som ikke sier noe om varselet etter punkt 34.4 der innsigelsen står',
+      'byggherren kan svare at spesifiseringen kom i tide når fristkravet svarer på forespørselen',
+      'fristskjemaet godtar «i tide» om spesifiseringen når kravet svarer på forespørselen',
     ],
-  },
-  {
-    id: 'F792',
-    feilklasse:
-      'utledningen avviser et svar uten sammenfall som ikke sier noe om varselet (MM-U43 punkt 8, #2316)',
-    fil: `${K}/frosset/standpunkt.ts`,
-    endringer: [['return lestMed + taus > 0;', 'return lestMed + taus < 0;']],
-    // Etter § 34.4 godkjenner det tause svaret hele kravet uten sammenfall (VS-U81 gir ikke lag).
-    mal: ['et svar lagt til som ikke sier noe om varselet etter punkt 34.4 der innsigelsen står'],
-  },
-  {
-    id: 'F793',
-    feilklasse:
-      'frysingen av et svar lagt til leser ikke en innsigelse sendt samme dag (VS-U77 punkt 9, OV-U104, #2316)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      ['sendt === null || !foerDagen(sendt, dag)', 'sendt === null || foerDagen(dag, sendt)'],
-    ],
-    mal: [
-      'et svar lagt til samme dag som innsigelsen, som ikke sier noe om varselet',
-      '#2762 D: en revisjon lagt til, sendt samme dag som svaret med innsigelsen etter punkt 34.4',
-    ],
-  },
-  {
-    id: 'F794',
-    feilklasse:
-      'svarutkastet på forholdet stiller varselet etter punkt 32.2 også der varslingsplikten ikke gjelder (GR-U12, #2279)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      [
-        "const stilles = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;",
-        'const stilles = (felt: Forholdsfelt) => true;',
-      ],
-    ],
-    mal: ['stiller varselet etter punkt 32.2 bare der varslingsplikten gjelder'],
   },
   {
     id: 'F795',
@@ -6188,7 +5014,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren gir parten som la til brevet som avsender, ikke den oppgitte (OV-U79, OV-U80, #2069)',
     fil: `${K}/format/leser.ts`,
-    endringer: [['    avsender: data.avsender ?? lagtTilAv,', '    avsender: lagtTilAv,']],
+    endringer: [
+      [
+        '    innhold: data.innhold,\n',
+        '    innhold: data.innhold.map((p) => ({ ...p, avsender: h.aktor_rolle })),\n',
+      ],
+    ],
     mal: [
       'aktøren er totalentreprenøren, avsenderen byggherren',
       'brevet omtales med den oppgitte avsenderen',
@@ -6198,62 +5029,44 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F811',
     feilklasse: 'avsenderen av et brev motparten la til, kan rette registreringen (OV-U17, #2069)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (brev.lagtTilAv !== part)', '  if (brev.avsender !== part)']],
+    endringer: [['.lagtTilAv !== part)', '.avsender !== part)']],
     mal: ['bare parten som la til brevet, kan rette registreringen'],
-  },
-  {
-    id: 'F812',
-    feilklasse:
-      'leseren godtar en oppgitt avsender som er parten som la til brevet, en andre form (MM-U2, #2069)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [['  if (data.avsender === lagtTilAv)', '  if (false)']],
-    mal: ['en rad der avsenderen er parten som la til brevet'],
-  },
-  {
-    id: 'F813',
-    feilklasse: 'kommandoen skriver avsenderen også når den er egen side, en andre form (#2069)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        '        ...(k.avsender && k.avsender !== kontekst.part ? { avsender: k.avsender } : {}),',
-        '        ...(k.avsender ? { avsender: k.avsender } : {}),',
-      ],
-    ],
-    mal: ['en avsender lik egen side skrives ikke'],
-  },
-  {
-    id: 'F814',
-    feilklasse:
-      'et brev byggherren har lagt til med totalentreprenøren som avsender, hindrer fristkravet med samme brev (#2069, V1)',
-    fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [["(d) => d.lagtTilAv === 'TE'", "(d) => d.avsender === 'TE'"]],
-    mal: ['totalentreprenørens brev som byggherren har lagt til som dokumentasjon'],
   },
   {
     id: 'F815',
     feilklasse:
       'innsigelsen mot varselet etter § 34.3.3 for én kravpost står som forutsetning for en annen kravpost i utkastet (OV-U117, #2280)',
-    fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [['? i.gjelder === post', '? true']],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '...grunner,\n      ...foran',
+        "...grunner,\n      ...standpunkter.flatMap((s) => x.art === 'justering' && s.art === 'rettidighet' && s.hjemmel === '34.3.3' && !s.iTide && s.gjelder !== x.gjelder ? [viserTil({ vilkaar: '34.3.3', standpunkt: s })] : []),\n      ...foran",
+      ],
+    ],
     mal: ['ikke i en annen (OV-U117, VS-U56)'],
   },
   {
     id: 'F2177b',
     feilklasse:
-      'byggherren kan svare på varselet alene også etter svaret på en kravversjon med en kravpost som gjelder det (VS-U96 punkt 33, #2177, #2456)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['v.post !== null && v.varsel === gjelder', 'false']],
+      'byggherren får svare på et varsel for seg selv om en kravpost bygger på det (VS-U146 punkt 16)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      ['kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id))', 'false'],
+    ],
     mal: [
-      'svaret kan gis etter kravversjonen med en kravpost som gjelder varselet, til byggherren har svart på den',
+      'svaret på varselet avvises straks kravet bygger på det',
+      'avviser svar på begge varslene kravposten bygger på og tar imot svar på et tredje',
     ],
   },
   {
     id: 'F2177c',
     feilklasse:
-      'justeringen i svaret på varselet etter § 34.3.3 står ikke subsidiært til innsigelsen (VS-U4, VS-U77 punkt 30, #2177)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [["varselet.hjemmel === '34.3.3' && !varselet.iTide", 'false']],
-    mal: ['begge med varselet som gjelder (VS-U79)'],
+      'en godtatt justering i svaret på varselet etter § 34.3.3 står uten vilkår når byggherren har en innsigelse (LV-U107)',
+    fil: `${K}/spor/vederlag/format.ts`,
+    endringer: [["i.vilkaar === 'avslag' || i.vilkaar === '34.3.3'", "i.vilkaar === 'avslag'"]],
+    mal: [
+      'etter punkt 34.3.3 gjelder justeringen byggherren godtar, bare hvis innsigelsen ikke fører frem',
+    ],
   },
   {
     id: 'F2177d',
@@ -6268,8 +5081,15 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på justeringen har ikke forutsetningen om at innsigelsen mot varselet ikke fører frem (LV-U107, VS-U4, #2177)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['if (hvis && lag !== null)', 'if (false)']],
-    mal: ['etter punkt 34.3.3 gjelder justeringen bare dersom innsigelsen ikke fører frem'],
+    endringer: [
+      [
+        "if (x.art === 'justering') return BLANKETT.forutsetter.justeringen(vilkaarene);",
+        "if (x.art === 'justering') return null;",
+      ],
+    ],
+    mal: [
+      'etter punkt 34.3.3 gjelder justeringen byggherren godtar, bare hvis innsigelsen ikke fører frem',
+    ],
   },
   {
     id: 'F2177l',
@@ -6297,15 +5117,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2177n',
     feilklasse:
-      'et nytt svar lagt til samme dag kan ikke gi opp innsigelsen i svaret det erstatter (VS-U77 punkt 31 og 33, OV-U104, #2177)',
+      'et nytt svar på varselet kan ikke gi opp innsigelsen i svaret det erstatter (VS-U77 punkt 31 og 33, #2177)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "  const tidligere = innsigelseneFoer(p, 'vederlag', varselet.id);",
-        '  const tidligere: ReturnType<typeof innsigelseneFoer> = [];',
+        "const harHatt = harHattInnsigelseMotVarselet(p, 'vederlag', varselet.id, varselet.hjemmel);",
+        'const harHatt = false;',
       ],
     ],
-    mal: ['et nytt svar lagt til samme dag som svaret det erstatter'],
+    mal: [
+      'et nytt svar på varselet erstatter det forrige og kan gi opp innsigelsen (punkt 31 og 33)',
+    ],
   },
   {
     id: 'F2177h',
@@ -6318,113 +5140,25 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: [
-      'etter punkt 34.3.3 gjelder justeringen bare dersom innsigelsen ikke fører frem',
+      'etter punkt 34.3.3 har innsigelsen bare betydning hvis avslaget på justeringen ikke fører frem',
       'etter punkt 34.4 sier brevet at totalentreprenøren ikke varslet før arbeidet ble igangsatt',
     ],
   },
   {
-    id: 'F816',
-    feilklasse:
-      'leseren godtar datoen for et varsel i samme brev som et krav fra løsningen (VS-U34, C1 i #2056, #2070)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        "    if (o.hva !== 'endringsordre' && o.gjelder !== undefined && !registrert)",
-        "    if (o.hva !== 'endringsordre' && o.gjelder !== undefined && false)",
-      ],
-    ],
-    mal: ['i et brev fra løsningen gjør datoen for varselet i samme brev saken ikke forstått'],
-  },
-  {
-    id: 'F2126a',
-    feilklasse:
-      'dokumentene fra kravskjemaet i vederlaget skilles på ID-en, så samme fil lastet opp på nytt for en annen kravpost blir et annet brev (VS-U52, OV-U80, #2126)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '[...innholdetIVedleggene(d.dokumentasjon, oppslag)].sort()',
-        '[...new Set(d.dokumentasjon.map((id) => `id:${id.toLowerCase()}`))].sort()',
-      ],
-    ],
-    mal: ['samme fil lastet opp på nytt for to kravposter er ett brev'],
-  },
-  {
-    id: 'F2144a',
-    feilklasse:
-      'dokumentet fra kravskjemaet prøves mot varslene for en kravpost i saken på ID-en, så samme fil lastet opp på nytt registreres to ganger (VS-U55, OV-U80, #2144)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '    varseldokumentene(saken).some(({ dokument }) => sammeDokument(dokument, innholdet))',
-        '    false',
-      ],
-    ],
-    mal: ['avvises som dokument fra kravskjemaet, og en annen fil godtas'],
-  },
-  {
-    id: 'F2144b',
-    feilklasse:
-      'et vedlegg ved kravet som ligger ved varselet fra samme kravskjema, omtales som et varsel i saken, ikke med kravposten (VS-U51, VS-U75, #2144)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  if (iSaken.has(varselet.id))', '  if (iSaken.size >= 0)']],
-    mal: ['avvises med kravposten'],
-  },
-  {
-    id: 'F2126b',
-    feilklasse:
-      'to ulike dokumenter fra kravskjemaet som har samme fil lastet opp hver for seg, avvises som ett dokument med ulik dato (VS-U53, #2100, #2126)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '    const ider = varselet.dokumentasjon.map(vedleggsnoekkel);',
-        '    const ider = JSON.parse(noekkel) as string[];',
-      ],
-    ],
-    mal: ['to ulike dokumenter fra kravskjemaet med samme fil lastet opp hver for seg'],
-  },
-  {
-    id: 'F2333a',
-    feilklasse:
-      'lagene i et svar som ikke sier noe om varselet for kravposten, leses uten innsigelsen etter § 34.3.3 fra svaret før (VS-U81, #2333)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['          : forSentFoer.has(posten),', '          : false,']],
-    mal: ['fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)'],
-  },
-  {
-    id: 'F2333b',
-    feilklasse:
-      'utregningen av et svar som ikke sier noe om varselet for kravposten, regnes uten innsigelsen etter § 34.3.3 fra svaret før (VS-U81, #2333)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [
-      [
-        '      (svar.varslet_i_tide == null ? staar : svar.varslet_i_tide === false),',
-        '      svar.varslet_i_tide === false,',
-      ],
-    ],
-    mal: ['fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)'],
-  },
-  {
-    id: 'F2333c',
-    feilklasse:
-      'et nytt svar på varselet som ikke sier noe om varselet, leses uten innsigelsen fra svaret før (VS-U80, VS-U81, #2333)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [
-      [
-        "        : justeringen?.art === 'justering' && forSentFoer.has(justeringen.gjelder),",
-        '        : false,',
-      ],
-    ],
-    mal: ['fryser justeringen subsidiært når innsigelsen står'],
-  },
-  {
     id: 'F2333d',
     feilklasse:
-      'et svar fra løsningen som ikke sier noe om varselet for kravposten der innsigelsen står, godtas (VS-U80, #2333)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'et svar fra løsningen som tier om varselet for en kravpost, godtas også når innsigelsen står (VS-U146 punkt 12, #2333)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
     endringer: [
-      ['kontrollerInnsigelsenSomStaar(post.betegnelse, svar, forSent.has(noekkel));', ''],
+      [
+        '    kontrollerVarseletForKravposten(post.betegnelse, svar, post);',
+        '    if (svar.varslet_i_tide != null) kontrollerVarseletForKravposten(post.betegnelse, svar, post);',
+      ],
     ],
-    mal: ['der innsigelsen står, avvises (VS-U80, VS-U77 punkt 9)'],
+    mal: [
+      'et svar fra løsningen som ikke sier noe om varselet etter punkt 34.3.3, avvises med og uten en innsigelse fra før',
+      'et svar fra løsningen som ikke sier noe om varselet etter punkt 34.4, avvises med og uten en innsigelse fra før',
+    ],
   },
   {
     id: 'F2333e',
@@ -6432,28 +5166,9 @@ const MUTASJONER: Mutasjon[] = [
       'et nytt svar på varselet fra løsningen som ikke sier noe om varselet der innsigelsen står, godtas (VS-U80, #2333)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      [
-        "    ...(p.dag === null\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))",
-        "    ...(false\n      ? avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar))",
-      ],
+      ["    ...avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar)),\n", ''],
     ],
     mal: ['fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises'],
-  },
-  {
-    id: 'F2333f',
-    feilklasse:
-      'visningen regner virkningene av et svar lest med innsigelsen fra svaret før uten den, og sier at regelen er endret (VS-U81, MM-U9, #2333)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [['      g.beslutningsgrunnlag.innsigelser_lest_med', '      []']],
-    mal: ['visningen sier ikke at regelen er endret for et svar lagt til'],
-  },
-  {
-    id: 'F2333g',
-    feilklasse:
-      'linjen i et svar som ikke sier noe om varselet for kravposten, mangler innsigelsen fra svaret før som står prinsipalt (VS-U81, #2333)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['    if (!b.saerskilt && forSentFoer(b.gjelder))', '    if (false)']],
-    mal: ['fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)'],
   },
   {
     id: 'F2337e',
@@ -6475,53 +5190,20 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2337g',
     feilklasse:
-      'beløpet etter begrensningen etter § 34.1.3 står ikke ved innsigelsen (LV-U78, LV-U108, #2337)',
+      'kravposten mangler beløpet som står igjen hvis innsigelsen etter § 34.1.3 fører frem (LV-U108, LV-U122, #2337)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['...(begrenset === null ? {} : { verdi: [kronerledd(begrenset)] }),', '']],
+    endringer: [
+      [
+        '    ...(hoved.oppgjoer\n',
+        '    ...(saerskilt && !saerskilt.iTide && !hoved.oppgjoer ? [] : hoved.oppgjoer\n',
+      ],
+    ],
     mal: ['den særskilte justeringen har én begrunnelse for varselet og én for beløpet'],
-  },
-  // #2011 punkt 2: et krav eller en påberopelse sendt før den siste (OV-U118–OV-U122).
-  {
-    id: 'F2011a',
-    feilklasse:
-      'kommandoen prøver et vederlagskrav lagt til mot hele rekken, ikke mot kravversjonene sendt før det (OV-U118)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        "{ tidligere, andre } = kravversjoneneKravetProevesMot(u, 'vederlag', sendt);",
-        "{ tidligere, andre } = kravversjoneneKravetProevesMot(u, 'vederlag', null);",
-      ],
-    ],
-    mal: ['et brev uten Montering, sendt før kravet som tok den med, tas imot'],
-  },
-  {
-    id: 'F2011b',
-    feilklasse:
-      'utledningen prøver et krav lagt til mot hele rekken, så et eldre krav med færre kravposter får ingen virkning (OV-U118)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['    erRegistrert(d.opplysninger) ? dagenSendt(k, d) : null,', '    null,']],
-    mal: [
-      'et brev uten Montering, sendt før kravet som tok den med, tas imot',
-      'Riving er P1, og Stillas får en ny betegnelse i sporet',
-    ],
-  },
-  {
-    id: 'F2011c',
-    feilklasse:
-      'et krav sendt før det siste prøves også mot kravversjonene sendt etter det (OV-U118)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [
-      [
-        '    if (sendt !== null && !foerDagen(dag, sendt, () => samme(k.id))) foer.push({ k, sendt });',
-        '    if (sendt !== null) foer.push({ k, sendt });',
-      ],
-    ],
-    mal: ['et brev sendt før Montering ble tatt med, prøves ikke mot den'],
   },
   {
     id: 'F2011d',
     feilklasse:
-      'en kravpost som bare står i et krav utenfor rekken, kjennes ikke igjen i en senere kravversjon (OV-U119)',
+      'en kravpost fra et trukket krav kjennes ikke igjen når den tas med i et nytt krav (VS-U137 punkt 22)',
     fil: `${K}/spor/poster/utledning.ts`,
     endringer: [
       [
@@ -6529,179 +5211,10 @@ const MUTASJONER: Mutasjon[] = [
         '  const foer = new Map([...tidligere].flat().map((p) => [p.id, p]));',
       ],
     ],
-    mal: ['en senere kravversjon kan utelate Stillas uten trekk, eller ta den med som P3'],
-  },
-  {
-    id: 'F2011e',
-    feilklasse:
-      'skrivingen gir ikke en kravpost fra et krav utenfor rekken betegnelsen den har i sporet (OV-U119)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        "  const tidligere = alleKraveneMedEldre(u, 'vederlag');\n  const betegnelsen",
-        '  const tidligere = u.spor.vederlag.krav;\n  const betegnelsen',
-      ],
-    ],
-    mal: ['en senere kravversjon kan utelate Stillas uten trekk, eller ta den med som P3'],
-  },
-  {
-    id: 'F2011f',
-    feilklasse: 'kommandoen prøver et fristkrav lagt til mot hele rekken (OV-U118)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        "kravversjoneneKravetProevesMot(saken, 'frist', dag);",
-        "kravversjoneneKravetProevesMot(saken, 'frist', null);",
-      ],
-    ],
-    mal: ['et brev uten den andre fristen, sendt før kravet som tok den med, tas imot'],
-  },
-  {
-    id: 'F2011g',
-    feilklasse:
-      'en frist i et krav lagt til kjennes bare igjen fra kravversjonene sendt før det (OV-U118)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      [
-        '  for (const p of [...andre, ...tidligere].flatMap(fristerI)) {',
-        '  for (const p of tidligere.flatMap(fristerI)) {',
-      ],
-    ],
-    mal: ['et brev uten den andre fristen, sendt før kravet som tok den med, tas imot'],
-  },
-  {
-    id: 'F2011h',
-    feilklasse:
-      'en påberopelse sendt før den siste kan ikke oppgi en annen dato for pålegget (OV-U122)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [["  if (sendtFoerSisteKrav(u, 'forhold', sendt)) {", '  if (false) {']],
-    mal: ['med en annen dato for pålegget tas den imot'],
-  },
-  {
-    id: 'F2011i',
-    feilklasse:
-      'en påberopelse sendt før TEs siste opplysning om datoen tas imot uten korrigering (OV-U122)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      [
-        '    return opplysningen !== null && foerDagen(sendt, opplysningen)',
-        '    return opplysningen !== null && false',
-      ],
-    ],
-    mal: ['er den siste opplysningen senere enn dagen brevet ble sendt, tas det ikke imot'],
-  },
-  {
-    id: 'F2011j',
-    feilklasse:
-      'en påberopelse sendt før den siste, med en annen gruppe, avvises som en oppdatert påberopelse (OV-U121)',
-    fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [
-      ["  const eldre = sendtFoerSisteKrav(u, 'forhold', sendt);", '  const eldre = false;'],
-    ],
-    mal: ['en påberopelse med en annen gruppe tas ikke imot'],
-  },
-  {
-    id: 'F2011k',
-    feilklasse:
-      'et krav sendt før det siste prøves ikke mot en kravversjon sendt samme dag (OV-U104, OV-U118)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [
-      [
-        '    if (sendt !== null && !foerDagen(dag, sendt, () => samme(k.id))) foer.push({ k, sendt });',
-        '    if (sendt !== null && foerDagen(sendt, dag, () => samme(k.id))) foer.push({ k, sendt });',
-      ],
-    ],
-    mal: ['et brev sendt samme dag som kravversjonen som tok med Montering, prøves mot den'],
-  },
-  {
-    id: 'F2011l',
-    feilklasse:
-      'et brev sendt før en frist ble registrert, prøves mot den registrerte formen (OV-U118, KA-U79)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      [
-        '    const kjent = rad === undefined ? undefined : sistITidligere.get(rad);',
-        '    const kjent = rad === undefined ? undefined : sist.get(rad);',
-      ],
-    ],
-    mal: ['et brev sendt før fristen ble registrert, kan angi den med navnet'],
-  },
-  {
-    id: 'F2011m',
-    feilklasse:
-      'brevet for en kravversjon fra løsningen leser bare rekken, så kravet sier at det er varselet for en kravpost et eldre krav er varselet for (OV-U120, VS-U49)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    eldreKravFoer(sakenNaa(u), dag)\n  );', '    []\n  );']],
     mal: [
-      'har brevet P1 med regningsarbeid, sier den neste versjonen at varselet ble gitt i brevet',
+      'kravposten i det trukne kravet kan tas med igjen med samme betegnelse (VS-U137 punkt 22)',
+      'IV-42: «i tide» etter § 34.3.3 følger P2 når den tas med igjen',
     ],
-  },
-  {
-    id: 'F2011p',
-    feilklasse:
-      'kommandoen lar en kravpost vise til et annet varsel enn det eldre kravet som er varselet for den (OV-U118, OV-U120)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '    varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),\n    eldreKravFoer(p, dag)\n',
-        '    varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),\n    []\n',
-      ],
-    ],
-    mal: ['er brevet varselet for P1, kan den neste versjonen ikke vise til et annet varsel'],
-  },
-  {
-    id: 'F2011q',
-    feilklasse:
-      'en lagret kravversjon som viser til et annet varsel enn det eldre kravet før den, leses som forstått (OV-U120, MM-U2)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'kravpostvarseletStrider(k, iRekken, foer(k), eldre(k));',
-        'kravpostvarseletStrider(k, iRekken, foer(k), []);',
-      ],
-    ],
-    mal: ['en lagret versjon som viser til et annet varsel for P1 enn brevet før den'],
-  },
-  {
-    id: 'F2011r',
-    feilklasse:
-      'det eldre kravet er varselet for en kravpost som viser til et varsel der (OV-U120 vilkår 3)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'else if (!alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
-        'else if (alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
-      ],
-    ],
-    mal: ['viser P1 i brevet til et varsel, er brevet ikke varselet'],
-  },
-  {
-    id: 'F2011s',
-    feilklasse:
-      'vilkår 3 i OV-U120 prøves ikke mot kravversjonene i rekken etter den som ellers er varselet',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'kravpostvarslene(k, tidligere, eldre, [...l.krav, ...l.utenfor])',
-        'kravpostvarslene(k, tidligere, eldre)',
-      ],
-    ],
-    mal: [
-      'er et eldre krav ikke varselet når en senere kravversjon viser til et varsel etter samme bestemmelse',
-    ],
-  },
-  {
-    id: 'F2011t',
-    feilklasse:
-      'vilkår 3 i OV-U120 prøves ikke mot de andre kravene utenfor rekken (OV-U120 vilkår 3)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'else if (!alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
-        'else if (![iEldre, ...tidligere].some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
-      ],
-    ],
-    mal: ['viser P1 i et annet eldre krav til et varsel, er det første eldre kravet ikke varselet'],
   },
   // #2012: kunnskapsdatoen etter § 34.1.3 annet ledd (VS-U82–VS-U86, MM-U59 punkt 12, BF-48).
   {
@@ -6710,140 +5223,83 @@ const MUTASJONER: Mutasjon[] = [
       'en kunnskapsdato senere enn datoen brevet sendes, godtas (VS-U83, VS-U86 punkt 12a, #2012)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
-      ['  const dag = dagenEtter(kunnskapsdatoIKommandoen(k), sendt);', '  const dag = null;'],
-    ],
-    mal: ['datoen kan ikke være senere enn datoen brevet sendes'],
-  },
-  {
-    id: 'F2012b',
-    feilklasse:
-      'kunnskapsdatoen i korrespondansen kontrolleres mot dagen den legges til, ikke datoen den ble sendt (VS-U83, #2012)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
       [
-        '  const sendt = lagtTil ? kalenderdag(k.sendt) : brevetsDato;',
-        '  const sendt = brevetsDato;',
+        'const dag = dagenEtter(kunnskapsdatoIKommandoen(k), brevetsDato);',
+        'const dag = null as string | null;',
       ],
     ],
     mal: ['datoen kan ikke være senere enn datoen brevet sendes'],
-  },
-  {
-    id: 'F2012c',
-    feilklasse:
-      'datoen i et varsel lagt til etter at datoen er oppgitt, blir totalentreprenørens siste opplysning (VS-U85, #2012)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['blirSiste: egen || ut.length === 0', 'blirSiste: true']],
-    mal: [
-      'et varsel lagt til etter at datoen er oppgitt',
-      'datoen i kravet står når et varsel lagt til senere',
-    ],
   },
   {
     id: 'F2012d',
     feilklasse: 'det egne brevet godtas med uendret dato (D-6 i BF-48, #2012)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      [
-        '  return sisteKunnskapsdato(u)?.dato === k.klar_over_utgiftene',
-        '  return sisteKunnskapsdato(u)?.dato === null',
-      ],
+      ['return sisteKunnskapsdato(u, k.gjelder)?.dato === k.klar_over_utgiftene', 'return false'],
     ],
     mal: ['det egne brevet avvises når datoen er uendret'],
   },
   {
     id: 'F2012e',
     feilklasse:
-      'det egne brevet godtas med henvisning til noe annet enn det første varselet etter § 34.1.3 (VS-U85, VS-U86 punkt 14, #2012)',
+      'det egne brevet godtas med henvisning til noe annet enn et varsel etter § 34.1.3 (VS-U146 punkt 17, #2012)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  return varselet === gjelder', '  return varselet !== undefined']],
-    mal: [
-      'det egne brevet avvises når datoen er uendret',
-      'datoen i kravet står når et varsel lagt til senere',
-    ],
+    endringer: [['return varslene.includes(gjelder)', 'return varslene.length > 0']],
+    mal: ['det egne brevet avvises når datoen er uendret'],
   },
   {
     id: 'F2012f',
     feilklasse:
-      'vederlagskravet oppgir datoen når et varsel etter § 34.1.3 er gitt før (VS-U86 punkt 9 og 12, D-2 i BF-48, #2012)',
+      'vederlagskravet får ikke oppgi kunnskapsdatoen for et tidligere varsel der datoen mangler (VS-U146 punkt 17)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  return varselet === undefined || foerDagen(', '  return true || foerDagen(']],
-    mal: ['vederlagskravet oppgir ikke datoen når et varsel etter § 34.1.3 er gitt før'],
+    endringer: [
+      [
+        'if (dato !== undefined && foer !== undefined && dato !== foer)',
+        `if (dato !== undefined && foer === undefined && 'varsel' in valg)
+        return avvis('DATOEN_KAN_IKKE_ENDRES', 'Kravet kan ikke oppgi datoen for et tidligere varsel.');
+      if (dato !== undefined && foer !== undefined && dato !== foer)`,
+      ],
+    ],
+    mal: ['vederlagskravet kan oppgi kunnskapsdatoen for et tidligere varsel'],
   },
   {
     id: 'F2012g',
     feilklasse:
-      'et særskilt varsel sendt fra løsningen etter at kravet har oppgitt datoen, oppgir en ny dato (VS-U85, OV-U135, #2012)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
+      'en kunnskapsdato i kravet sperrer en egen dato i et nytt særskilt varsel (VS-U146 punkt 17)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        "        h.type === 'sende_varsel' &&\n        hjemmel === '34.1.3' &&",
-        "        h.type === 'varsle' &&\n        hjemmel === '34.1.3' &&",
+        "    case 'send_varsel':\n    case 'trekk':",
+        "    case 'send_varsel':\n      return u.kunnskapsdatoer.length && kunnskapsdatoIKommandoen(k)\n        ? avvis('ALLEREDE_OPPGITT', 'Datoen er allerede oppgitt.')\n        : null;\n    case 'trekk':",
       ],
     ],
-    mal: ['et særskilt varsel fra løsningen etter at kravet har oppgitt datoen, avvises'],
-  },
-  {
-    id: 'F2012h',
-    feilklasse:
-      'opplysningen som gjaldt ved svaret, tar med en opplysning gitt etter svaret (U-8 i BF-48, VS-U86 punkt 15, #2012)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['versjonen(o.id) < svaret', 'versjonen(o.id) > 0']],
-    mal: ['et varsel lagt til etter svaret, sendt samme dag som svaret'],
+    mal: ['et nytt særskilt varsel etter at kravet har oppgitt datoen, godtas'],
   },
   {
     id: 'F2012i',
     feilklasse:
       'svaret som gjør gjeldende at varselet etter § 34.1.3 kom for sent, nevner ikke kunnskapsdatoen (designdelen i VS-U86, #2012)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['...(kunnskapsdato ? [felt(', '...(kunnskapsdato && false ? [felt(']],
+    endringer: [['        ...kunnskapsdatoer,\n', '']],
     mal: ['en annen dato senere, også en senere dato'],
-  },
-  {
-    id: 'F2012j',
-    feilklasse:
-      'et brev om kunnskapsdatoen lagt til som korrespondanse leses som det egne utsagnet (P-1 i BF-48, #2012)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [["dokument.utsagn.some((u) => u.art === 'kunnskapsdato')", 'false']],
-    mal: ['et brev om datoen lagt til som korrespondanse'],
   },
   {
     id: 'F2012k',
     feilklasse:
-      'en lagret senere kravversjon med kunnskapsdatoen er forstått (D-2 i BF-48, MM-U2, #2012)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+      'leseren godtar en senere kravversjon med kunnskapsdato på den gamle særskilte posten utenfor kravpostene (MM-U2, VS-U146 punkt 17)',
+    fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        '    if (kunnskapsdatoIKravet(k) !== undefined && k !== foerste(k))',
-        '    if (kunnskapsdatoIKravet(k) !== undefined && false)',
+        'kravposter: liste(kravpost(lagret)),',
+        "kravposter: liste(kravpost(lagret)),\n      ...(lagret ? { saerskilt: objekt({ produktivitet: objekt({ oppgjoersform: { const: 'tilbud' }, beloep: POSITIVT_BELOEP, klar_over_utgiftene: { type: 'string' } }, ['oppgjoersform', 'beloep', 'klar_over_utgiftene']) }, ['produktivitet']) } : {}),",
       ],
     ],
     mal: ['en lagret senere kravversjon med datoen'],
   },
   {
-    id: 'F2012l',
-    feilklasse:
-      'et vederlagskrav lagt til, sendt før varselet saken har, kan ikke ha kunnskapsdatoen (VS-U86 punkt 9 og 12, #2012)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'foerDagen(sendt, datoenForVarselet(u, varselet))',
-        'foerDagen(null, datoenForVarselet(u, varselet))',
-      ],
-    ],
-    mal: ['et vederlagskrav lagt til, sendt før varselet saken har'],
-  },
-  {
-    id: 'F2012m',
-    feilklasse:
-      'et svar lagt til står med en kunnskapsdato oppgitt etter dagen svaret ble sendt (U-8 i BF-48, #2012)',
-    fil: `${K}/utledning/dagene.ts`,
-    endringer: [['!foerDagen(sendt, dagen(o))', '!foerDagen(null, dagen(o))']],
-    mal: ['et svar lagt til står med opplysningen som gjaldt dagen det ble sendt'],
-  },
-  {
     id: 'F2410a',
     feilklasse:
-      'et spor med et varsel lagt til regnes som et spor uten varsel eller krav (OV-U125, OV-U5, #2410)',
+      'et spor med et varsel, men uten krav, regnes som et spor uten varsel eller krav (OV-U125, OV-U5, #2410)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
@@ -6851,7 +5307,9 @@ const MUTASJONER: Mutasjon[] = [
         '  erKravspor(spor) && u.spor[spor].krav.length === 0;',
       ],
     ],
-    mal: ['et varsel sendt herfra, et varsel lagt til med datoen og et krav gir sporet et utsagn'],
+    mal: [
+      'et varsel og et krav gir sporet et utsagn, så betegnelsen faller bort (OV-U125, OV-U5, OV-U80)',
+    ],
   },
   {
     id: 'F2410b',
@@ -6873,19 +5331,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'en sak lukket ved et godtatt avslag eller et trukket forhold gir ingen betegnelse i et tomt spor',
     ],
-  },
-  {
-    id: 'F2410d',
-    feilklasse:
-      'et varsel sendt herfra vises som et varsel med oppgitt dato, og omvendt (U-3 i BF-51, OV-U5, #2410)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        "oppgitt: datoFor(v, 'sendt', d.opplysninger) !== undefined,",
-        "oppgitt: datoFor(v, 'sendt', d.opplysninger) === undefined,",
-      ],
-    ],
-    mal: ['skjemaet for det første kravet leser at kravet er det første'],
   },
   {
     id: 'F2410e',
@@ -6916,33 +5361,38 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2409a',
     feilklasse:
-      'svaret på varselet etter punkt 34.1.2 tas imot etter at byggherren har svart på vederlagskravet (VS-U96 punkt 33, #2409, #2456)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [["      varselet.hjemmel === '34.1.2' ||", '      false ||']],
-    mal: ['kan gis etter vederlagskravet, til byggherren har svart på det (VS-U96 punkt 33)'],
+      'svaret på varselet etter punkt 34.1.2 tas imot for seg når vederlagskravet bygger på det, også etter kravssvaret (VS-U146 punkt 16, VS-U164)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      ['? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)', '? false'],
+    ],
+    mal: [
+      'svaret på varselet etter punkt 34.1.2 må gis i kravssvaret',
+      'det nye svaret på varselet etter punkt 34.1.2 avvises når kravet bygger på det',
+    ],
   },
   {
     id: 'F2409b',
     feilklasse:
-      'svaret på varselet etter punkt 34.1.2 tas imot der saken gjelder en endring (VS-U87 punkt 32, OV-U89 punkt 13, #2409)',
+      'byggherren kan ikke gjøre innsigelse mot et eget varsel etter punkt 34.1.2 ved en endring (VS-U167)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "  if (varselet.hjemmel === '34.1.2' && varselEtter3412KrevesIkke(p))",
-        '  if (false && varselEtter3412KrevesIkke(p))',
+        "  return hindrerSvarForSeg(u, 'vederlag', varselet, hva);",
+        "  if (varselet.hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u))\n    return avvis('INGEN_VARSEL', 'Varselet kreves ikke.');\n  return hindrerSvarForSeg(u, 'vederlag', varselet, hva);",
       ],
     ],
-    mal: ['bare når punktet krever varsel (OV-U89 punkt 13, #2464)'],
+    mal: ['der saken gjelder en endring, kan byggherren gjøre innsigelse etter punkt 34.1.2'],
   },
   {
     id: 'F2409c',
     feilklasse:
       'det nye svaret på varselet etter punkt 34.1.2 eller 34.1.3 sier ikke at det gir opp innsigelsen i det forrige (VS-U87 punkt 33, #2409)',
-    fil: `${K}/frosset/blankettdeler.ts`,
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'return standpunktsledd(...(foer ? ORD.girOpp(foer, om, post) : ORD.gjoerIkkeGjeldende(om)));',
-        'return standpunktsledd(...ORD.gjoerIkkeGjeldende(om));',
+        "  const hoved = x.hjemmel === '34.1.2';",
+        "  if (!krav && x.iTide && (x.hjemmel === '34.1.2' || x.hjemmel === '34.1.3'))\n    return { foer: null, datoer: [], frafall: [] };\n  const hoved = x.hjemmel === '34.1.2';",
       ],
     ],
     mal: ['et nytt svar gir opp innsigelsen uttrykkelig (punkt 32 og 33)'],
@@ -6952,7 +5402,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav tas imot uten valget av varsel når saken har et varsel ingen kravpost viser til (VS-U87 punkt 23, #2408)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  if (!ubrukte.length) return null;', '  return null;']],
+    endringer: [['if (maaVelges.has(hjemmel))', 'if (false)']],
     mal: ['avvises kravet der posten mangler valget'],
   },
   {
@@ -6962,36 +5412,21 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    [...sporet.krav, ...sporet.kravUtenforRekken]',
-        '    [...sporet.krav, ...sporet.kravUtenforRekken, { innhold: k.innhold } as Krav]',
+        'if (maaVelges.has(hjemmel))',
+        'if (maaVelges.has(hjemmel) && !postene.some((rad) => rad.some((v) => v.hjemmel === hjemmel)))',
       ],
     ],
     mal: ['hver post velger (VS-U87 punkt 23, F-7 i BF-37'],
   },
   {
-    id: 'F2408c',
-    feilklasse:
-      'et krav lagt til må velge et varsel sendt etter kravet (VS-U87 punkt 23, OV-U98, #2408)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'varslerSendtTilOgMed(u, sporet.kravpostvarsler, sendt)',
-        'varslerSendtTilOgMed(u, sporet.kravpostvarsler, null)',
-      ],
-    ],
-    mal: [
-      'er brevet varselet for P1, kan den neste versjonen ikke vise til et annet varsel for P1',
-    ],
-  },
-  {
     id: 'F2408d',
     feilklasse:
-      'et rettet valg av varsel gjelder ikke i brevet for den nye kravversjonen (VS-U87 punkt 23, #2408)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+      'brevet viser varselet fra forrige versjon når totalentreprenøren har rettet valget (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '(hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, hjemmel, tidligere))',
-        'hattFoer(p, hjemmel, tidligere)',
+        'for (const v of p.varsler ?? []) {\n      const opprinnelig',
+        'for (const v of tidligere(k, b.t.j).slice(-1).flatMap(kravposterI).find((q) => q.id === p.id)?.varsler ?? p.varsler ?? []) {\n      const opprinnelig',
       ],
     ],
     mal: ['et feil valg rettes til et annet varsel'],
@@ -7012,64 +5447,52 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et varsel etter punkt 34.3.3 eller 34.4 sendes fra løsningen uten arbeidet (VS-U87 punkt 27, #1823)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        "    if (kravpost && k.type === 'send_varsel' && !v.arbeid?.trim())",
-        "    if (false && kravpost && k.type === 'send_varsel' && !v.arbeid?.trim())",
-      ],
-    ],
+    endringer: [['    if (kravpost && ', '    if (false && kravpost && ']],
     mal: ['fra løsningen sendes ikke uten arbeidet'],
   },
   {
     id: 'F1823b',
-    feilklasse:
-      'et brev fra løsningen har varsler i både vederlaget og fristforlengelsen (beslutningsdelen i VS-U87, #1823)',
+    feilklasse: 'brevet avvises når varslene gjelder begge spor (VS-U127, #3638)',
     fil: `${K}/kommandoer/kommando.ts`,
     endringer: [
       [
-        "  if (k.type === 'send_varsel' && spor.size > 1)",
-        "  if (k.type === 'send_varsel' && spor.size > 2)",
+        '  k.varsler.forEach((v, i) => {',
+        "  if (new Set(k.varsler.map((v) => VARSELSPOR[v.hjemmel])).size > 1) return ['Flere spor'];\n  k.varsler.forEach((v, i) => {",
       ],
     ],
-    mal: ['et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen'],
+    mal: [
+      'ett brev med varsler i begge spor, først 34.1.2',
+      'ett brev med varsler i begge spor, først 33.4',
+      'en kunnskapsdato etter brevdatoen stopper også fristvarselet',
+      'ett ugyldig varsel avviser hele brevet uten hendelser',
+    ],
   },
   {
     id: 'F1823c',
     feilklasse:
       'delen med flere varsler i ett brev har navnet på bare det første varselet (BL-18, U-6 i BF-37, #1823)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+    fil: `${K}/frosset/blankettdeler.ts`,
     endringer: [
       [
-        'varslene.length > 1 ? BLANKETT.varslene : BLANKETT.varselnavn[hjemmel]',
-        'BLANKETT.varselnavn[hjemmel]',
+        "utsagn.some((u) => u.art === 'varsel' && u.id !== id) ? ORD.varslene : enkeltvarsel",
+        'enkeltvarsel',
       ],
     ],
     mal: ['F-1: to varsler etter punkt 34.4 for to arbeider er ett brev'],
   },
   {
     id: 'F1823d',
-    feilklasse:
-      'bare det første varselet i brevet prøves mot forutsetningene, så et varsel som ikke kan sendes alene, kan sendes sammen med et annet (D-2 i BF-37, #1823)',
+    feilklasse: 'bare det første varselet i brevet får en handlingsnøkkel (D-2 i BF-37, #1823)',
     fil: `${K}/kommandoer/avvisning.ts`,
-    endringer: [
-      [
-        '      return k.varsler.map(({ hjemmel }): Handlingsnoekkel => {',
-        '      return k.varsler.slice(0, 1).map(({ hjemmel }): Handlingsnoekkel => {',
-      ],
-    ],
-    mal: ['et varsel som ikke kan sendes alene, kan heller ikke sendes i brevet'],
+    endringer: [['      return k.varsler.map(', '      return k.varsler.slice(0, 1).map(']],
+    mal: ['hvert varsel i brevet er en egen handling'],
   },
   {
     id: 'F1823e',
     feilklasse:
       'svaret på ett av to varsler etter samme bestemmelse i samme brev sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 27, #1823)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [
-      [
-        '${VARSELET_OG_HJEMMELEN[hjemmel].varselet}${medBeskrivelsen(hjemmel, arbeid)} i `,\n    brevet,',
-        '${VARSELET_OG_HJEMMELEN[hjemmel].varselet} i `,\n    brevet,',
-      ],
-    ],
+    endringer: [['${medBeskrivelsen(hjemmel, arbeid)} i `', ' i `']],
     mal: ['svaret på ett av to varsler i samme brev nevner arbeidet'],
   },
   {
@@ -7077,34 +5500,13 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravposten som viser til ett av to varsler i samme brev, sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 23 og 27, #1823)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['...(arbeid === undefined ? [] : [[BLANKETT.varseletGjelder(arbeid)]]),', '']],
+    endringer: [
+      [
+        '...(v.gjelder === undefined\n        ? []',
+        "...(v.gjelder === undefined || v.hjemmel === '34.4'\n        ? []",
+      ],
+    ],
     mal: ['en kravpost viser til ett av varslene i brevet'],
-  },
-  {
-    id: 'F1823g',
-    feilklasse:
-      'et brev sendt utenfor løsningen med varselet etter punkt 32.2 og andre varsler avvises, i stedet for å legges til én gang med alle varslene (svaret A 26.11 i #1823)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        '  const spor = new Set(k.varsler.map(sporetFor));',
-        "  if (k.varsler.length > 1 && k.varsler.some((v) => v.hjemmel === '32.2')) feil.push('$.varsler');\n  const spor = new Set(k.varsler.map(sporetFor));",
-      ],
-    ],
-    mal: ['legges til én gang med alle varslene (svaret A 26.11 i #1823)'],
-  },
-  {
-    id: 'F2425a',
-    feilklasse:
-      'et vederlagskrav lagt til, sendt samme dag som det registrerte varselet etter punkt 34.1.3, regnes som det første varselet (VS-U86 punkt 9, #2425)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '  return varselet === undefined || foerDagen(sendt, datoenForVarselet(u, varselet));',
-        '  return varselet === undefined || !foerDagen(datoenForVarselet(u, varselet), sendt);',
-      ],
-    ],
-    mal: ['kravet sendt før det registrerte varselet er det første varselet'],
   },
   {
     id: 'F2426a',
@@ -7114,7 +5516,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
-        'forholdAvvist: godtatt !== null && !forholdetErAvklart(godtatt, godtatt.beslutningsgrunnlag),',
+        'forholdAvvist: godtatt !== null && (avslaarForholdet(godtatt) || preklusjonPaaberopt(godtatt)),',
       ],
     ],
     mal: ['HF-U35 punkt 10: med forholdet godkjent subsidiært lukkes saken ikke'],
@@ -7133,35 +5535,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['HF-U37: med forholdet avslått subsidiært er aksepten også en aksept av avslaget'],
   },
   {
-    id: 'F2426c',
-    feilklasse:
-      'enigheten om vederlag og frist får virkning etter at TE har godtatt en påberopt preklusjon (GR-U34 punkt 12, #2426)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['  u.forholdAvvist || u.preklusjonGodtatt;', '  u.forholdAvvist;']],
-    mal: ['GR-U34 punkt 12: med forholdet godkjent subsidiært får enigheten'],
-  },
-  {
-    id: 'F2426d',
-    feilklasse:
-      'TE kan velge forsering etter å ha godtatt preklusjonen av forholdet (FO-U1, #2426)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        "  svarIkkeGodtatt(u, 'frist') && !forholdetErAvvistVedEnighet(u) &&",
-        "  svarIkkeGodtatt(u, 'frist') &&",
-      ],
-    ],
-    mal: ['FO-U1: etter at TE har godtatt preklusjonen av forholdet'],
-  },
-  {
     id: 'F2442a',
     feilklasse:
-      'standpunktet om at begrunnelsen ikke er et svar etter § 33.6.2, får et lag som preklusjonen (VS-U95)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+      'standpunktet om at begrunnelsen ikke er et svar etter § 33.6.2, blir en innsigelse mot dagene (VS-U95)',
+    fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        "      const virkning = etterInnsigelseOmTap ? iLaget() : 'uten_virkning';\n      ut.push({ standpunkt: s.id, art: s.art, virkning });\n    } else if (s.art === 'oppgjoersform'",
-        "      ut.push({ standpunkt: s.id, art: s.art, virkning: iLaget() });\n      lag++;\n      etterInnsigelseOmTap = true;\n    } else if (s.art === 'oppgjoersform'",
+        '  const i = innsigelsenIFristen(p)?.innsigelse;',
+        "  if (p.art === 'ikke_svar') return true;\n  const i = innsigelsenIFristen(p)?.innsigelse;",
       ],
     ],
     mal: ['VS-U95, VS-U88 punkt 8 og 9: standpunktet står i svaret på det første kravet'],
@@ -7184,7 +5565,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'standpunktet om at begrunnelsen ikke er et svar, kan vise til noe annet enn begrunnelsen (VS-U95)',
     fil: `${K}/utledning/kontroller.ts`,
-    endringer: [["    p.art === 'ikke_svar' &&\n", "    p.art === 'ikke_svar' && false &&\n"]],
+    endringer: [
+      [
+        "        relasjon?.gjelder !== p.gjelder ||\n        relasjon.art !== 'begrunnelse'",
+        "        relasjon?.art !== 'begrunnelse'",
+      ],
+    ],
     mal: ['VS-U95: en lest rad der standpunktet viser til noe annet enn begrunnelsen'],
   },
   {
@@ -7203,25 +5589,30 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2442e',
     feilklasse:
-      'standpunktet om at begrunnelsen ikke er et svar, godtas i svaret på en senere kravversjon (VS-U95)',
-    fil: `${K}/regler/frist.ts`,
+      'standpunktet om at begrunnelsen ikke er et svar, avvises på en senere kravversjon (VS-U146 punkt 12)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
-      ['    else if (ikkeSvar && !krav.er_foerste_krav)', '    else if (ikkeSvar && false)'],
+      [
+        'const feil = feilIValget(u, s.vurderinger.foresporsler, true);',
+        "if (krav.erstatter && s.vurderinger.begrunnelse_ikke_svar === true) return avvis('UGYLDIG_VURDERING', 'Standpunktet gjelder bare første krav.');\n    const feil = feilIValget(u, s.vurderinger.foresporsler, true);",
+      ],
     ],
-    mal: ['VS-U95, VS-U88 punkt 9: standpunktet står bare i svaret på det første kravet'],
+    mal: ['VS-U146 punkt 12: standpunktet kan gis på nytt på en senere kravversjon'],
   },
   {
     id: 'F2442f',
     feilklasse:
-      'en lest rad med standpunktet om at begrunnelsen ikke er et svar, i svaret på en senere kravversjon, leses (VS-U95)',
+      'leseren avviser standpunktet om at begrunnelsen ikke er et svar, i svaret på en senere kravversjon (VS-U146 punkt 12 endrer VS-U95)',
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        '      !bakover(s.id, p.gjelder) ||\n      [...spor.frist.krav, ...spor.frist.kravUtenforRekken].find((k) => k.id === s.gjelder)\n        ?.erstatter !== null)',
-        '      !bakover(s.id, p.gjelder))',
+        '        !medBortfalt(s.id, s.gjelder)\n',
+        '        !medBortfalt(s.id, s.gjelder) ||\n        spor.frist.krav.find((k) => k.id === s.gjelder)?.erstatter !== null\n',
       ],
     ],
-    mal: ['VS-U95: en lest rad med standpunktet i svaret på en senere kravversjon'],
+    mal: [
+      'VS-U146 punkt 12: standpunktet kan gis på nytt på en senere kravversjon uten å avkorte dagene',
+    ],
   },
   {
     id: 'F1377a',
@@ -7293,18 +5684,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['innlegget må ha en tittel og en tekst'],
   },
   {
-    id: 'F1377g',
-    feilklasse: 'en lagret rad med et registrert innlegg gjøres forstått (D-6 i BF-03, MM-U2)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        "  if (innlegg && erRegistrert(dokument.opplysninger))\n    throw new Uforstaatt('et registrert brev har et innlegg');\n",
-        '',
-      ],
-    ],
-    mal: ['en lagret rad med et registrert innlegg gjør saken ikke forstått'],
-  },
-  {
     id: 'F1377h',
     feilklasse: 'et innlegg fra løsningen uten tittel leses (MM-U47, designdelen, MM-U2)',
     fil: `${K}/format/leser.ts`,
@@ -7315,7 +5694,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1377i',
     feilklasse: 'innlegget kan vise til en rettet registrering (OV-U17, OV-U18, MM-U47 punkt 2)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['!d.ikkeISaken && !rettet.has(d.id)', '!d.ikkeISaken']],
+    endringer: [
+      [
+        '[...dokumenterI(u.journal), ...gjeldendeDokumenter(u)]',
+        '[...dokumenterI(u.journal), ...u.dokumentene]',
+      ],
+    ],
     mal: ['innlegget kan ikke vise til en rettet registrering'],
   },
   {
@@ -7328,80 +5712,70 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2464a',
     feilklasse:
-      'svaret på varselet etter punkt 34.1.2 tilbys og tas imot, og visningen sier ikke at varselet ikke kreves, der saken gjelder en endring (OV-U89 punkt 13, OV-U15, #2464)',
+      'ved endring viser løsningen ikke at varsel etter punkt 34.1.2 er frivillig, og regner kravet som varsel (OV-U15, VS-U164, VS-U167, #2464)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        "      .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))",
-        '      .filter(() => false)',
-      ],
-    ],
+    endringer: [['.filter((k) => !svarplikt3412(k, regler))', '.filter(() => false)']],
     mal: [
-      'bare når punktet krever varsel (OV-U89 punkt 13, #2464)',
       'der TE krever endring, sier visningen at varselet ikke kreves',
+      'etter punkt 34.1.2 er bare et eget varsel når saken gjelder en endring',
+      'i en endring der varsel etter punkt 34.1.2 ikke kreves, er kravet ikke et slikt varsel',
     ],
   },
   {
     id: 'F2456a',
     feilklasse:
-      'svaret på varselet som står alene avvises når kravversjonen med det varselet gjelder er sendt, ikke når byggherren har svart på den (VS-U96 punkt 33, #2456)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'byggherren kan svare på varselet for seg til kravet er besvart, selv om kravet alt bygger på varselet (VS-U146 punkt 16)',
+    fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        "  return svarenePaaKravFoer(p, 'vederlag').flatMap(({ s }) => {\n    const k = kravene.get(s.gjelder);\n    return k?.spor === 'vederlag' ? [{ krav: k, svar: s.id }] : [];\n  });",
-        "  return [...kravene.values()].flatMap((krav) => (krav.spor === 'vederlag' ? [{ krav, svar: '' }] : []));",
-      ],
-      [
-        'u.varsleneVedSvaret[svar].some((v) => v.post !== null && v.varsel === gjelder)',
-        'kravposterI(krav).some((q) => varseletForKravposten(p, krav, q.id) === gjelder)',
+        'if (krav && byggerPaaVarselet(u, krav, varsel))',
+        'if (krav && u.spor[spor].gjeldendeSvar && byggerPaaVarselet(u, krav, varsel))',
       ],
     ],
     mal: [
-      'til byggherren har svart på det (VS-U96 punkt 33)',
-      'til byggherren har svart på den (VS-U96 punkt 33)',
-      'kan sendes til byggherren har svart på vederlagskravet (VS-U96 punkt 33)',
+      'svaret på varselet etter punkt 34.1.2 må gis i kravssvaret',
+      'svaret på varselet avvises straks kravet bygger på det',
     ],
-  },
-  {
-    id: 'F2456b',
-    feilklasse:
-      'et svar på varselet lagt til, sendt før byggherren svarte på kravversjonen, prøves mot svarene sendt senere (VS-U96 punkt 33, OV-U98, #2456)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      ['.filter(({ dag }) => sendt === null || !foerDagen(sendt, dag))', '.filter(() => true)'],
-    ],
-    mal: ['til byggherren har svart på den (VS-U96 punkt 33)'],
   },
   {
     id: 'F2456c',
     feilklasse:
-      'kravposten uten valg i den siste versjonen regnes ikke med valget i den forrige (VS-U96 punkt 23, #2456, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['...versjonene.slice(0, til).reverse()', '...versjonene.slice(til - 1, til)']],
-    mal: ['er kravet som rettet valget, varselet også når neste versjon ikke sier noe om varselet'],
+      'kravposten kan utelate varselvalget i en senere versjon når den hadde valgt varsel før (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'if (maaVelges.has(hjemmel))',
+        'if (maaVelges.has(hjemmel) && !u.spor.vederlag.krav.some((k) => kravposterI(k).some((q) => q.id === (p as Kravpost).id && varselhjemmel(q) === hjemmel)))',
+      ],
+    ],
+    mal: [
+      'kravposten kan vise til et varsel etter en annen bestemmelse, men ikke et ukjent varsel',
+    ],
   },
   {
     id: 'F2456d',
     feilklasse:
-      'byggherren får ikke tilbud om å svare på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32, #2456)',
+      'byggherren får ikke tilbud om å svare på varselet etter punkt 33.4 som står alene (VS-U163 punkt 2)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [["    u.spor.frist.varsler['33.4'],", '']],
-    mal: ['byggherren får tilbud om å svare på varselet, ikke om å erstatte'],
+    endringer: [
+      [
+        '    ...varsleneI(u.spor.frist),',
+        "    ...varsleneI(u.spor.frist).filter((v) => v.hjemmel !== '33.4'),",
+      ],
+    ],
+    mal: [
+      'svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 og 33) byggherren får tilbud om å svare på varselet',
+    ],
   },
   {
     id: 'F2456e',
     feilklasse:
-      'svaret på varselet etter punkt 33.4 tas imot etter at byggherren har svart på kravet om fristforlengelse (VS-U96 punkt 33, #2456)',
+      'svaret bare på varselet i fristkravet tas imot selv om kravet bygger på det (VS-U163 punkt 2, VS-U146 punkt 16)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        "  return svarenePaaKravFoer(p, 'frist').length\n    ? avvis(",
-        '  return false\n    ? avvis(',
-      ],
-    ],
+    endringer: [['return kravetByggerPaaVarselet(hva);', 'return null;']],
     mal: [
-      'svaret kan gis etter kravet om fristforlengelse, til byggherren har svart på det (punkt 33)',
-      'det nye svaret på varselet kan sendes til byggherren har svart på kravet (punkt 33)',
+      'etter svaret på kravet tilbys ikke svaret bare på varselet, og det avvises',
+      'svaret på varselet som kravet bygger på må gis i kravsvaret',
     ],
   },
   {
@@ -7423,112 +5797,121 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2456h',
     feilklasse:
-      'byggherren får ikke tilbud om å svare bare på varselet når kravet selv er varselet (VS-U96 punkt 38, #2456)',
+      'byggherren får tilbud om å svare separat på varselet i gjeldende fristkrav (VS-U163 punkt 2)',
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [
       [
-        "    if (k) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: k.id });",
-        '    void k;',
+        'import { trukneKravSomVarsler, varslerEtter336 }',
+        'import { egetFristvarsel, trukneKravSomVarsler, varslerEtter336 }',
+      ],
+      [
+        '  return kandidater(u)\n    .filter((h) => forutsetninger(h, part, u) === null)',
+        "  const krav = u.spor.frist.gjeldendeKrav;\n  const tilbud = kandidater(u).filter((h) => forutsetninger(h, part, u) === null);\n  if (part === 'BH' && krav && egetFristvarsel(krav)) tilbud.push({ type: 'svare', gjelder: krav.id });\n  return tilbud",
       ],
     ],
-    mal: ['byggherren får tilbud om å svare bare på varselet i kravet'],
+    mal: ['byggherren får tilbud om å svare på kravet når det selv er varselet'],
   },
   {
     id: 'F2456i',
     feilklasse:
-      'utledningen leser svaret bare på varselet som et svar på kravet, etter formen og ikke feltet (VS-U96 punkt 39, DM-06, #2456)',
+      'utledningen leser svaret bare på varselet i et trukket krav som et svar på kravet fordi de har samme ID (VS-U146 punkt 16, VS-U163 punkt 2, VS-U164)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        ") => s.bareVarselet || elementer[s.gjelder]?.art === 'varsel';",
-        ") => elementer[s.gjelder]?.art === 'varsel';",
+        "const varsel = gjelderBareVarselet(s, elementer[s.gjelder]?.art === 'varsel');",
+        "const varsel = elementer[s.gjelder]?.art === 'varsel';",
       ],
     ],
     mal: [
-      'svaret gjelder bare varselet, standpunktet viser til kravet',
-      'byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet',
+      'varselet i selve kravet kan besvares etter trekk, også med et tidligere brev',
+      'svarer på varselet etter punkt 34.1.2 i et trukket krav',
     ],
   },
   {
     id: 'F2456j',
     feilklasse:
-      'kravet regnes som varselet etter punkt 33.4 også når totalentreprenøren har varslet før kravet (VS-U96 punkt 7 og 38, #2456)',
+      'kravet regnes alltid som varsel etter punkt 33.4 selv om det viser til et tidligere varsel (VS-U163 punkt 2)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [["v !== undefined && v !== sporet.varsler['33.4']?.id", 'v !== undefined']],
+    endringer: [
+      [
+        "krav && dokument && byggerPaaVarselet(u, krav, { id: gjelder, hjemmel: '33.4' })",
+        "krav && dokument && (gjelder === krav.id || byggerPaaVarselet(u, krav, { id: gjelder, hjemmel: '33.4' }))",
+      ],
+    ],
     mal: ['med et varsel etter punkt 33.4 før kravet er kravet ikke varselet'],
   },
   {
     id: 'F2456k',
     feilklasse:
-      'en kravpost som viser til et varsel i saken, regnes som en post kravet er varselet for (VS-U96 punkt 23 og 38, #2456)',
+      'en kravpost som viser til et varsel i saken, får kravet selv som varsel (VS-U146 punkt 9, #2456)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "hjemmel && (varselet === undefined || !varseletMedId(u, 'vederlag', varselet))",
-        'hjemmel && varselet !== null',
+        'const v: Kravpostvarsel | Avvisning = lest({ ...valg, ...utgiftene }, valg.hjemmel);',
+        'const v: Kravpostvarsel | Avvisning = lest({ kravet: true, ...utgiftene }, valg.hjemmel);',
       ],
     ],
-    mal: ['en kravpost uten varselplikt eller som viser til et varsel i saken, er ikke med'],
+    mal: ['med valget viser kravet til varselet'],
   },
   {
     id: 'F2456l',
-    feilklasse:
-      'svaret bare på varselet sier ikke at byggherren ikke har tatt stilling til kravet (VS-U96 punkt 39, #2456)',
+    feilklasse: 'brevet omtaler et eget svar på varselet som et svar på kravet (VS-U146 punkt 16)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [["'. Byggherren har ikke tatt stilling til kravet.'", "'.'"]],
-    mal: ['byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet'],
+    endringer: [
+      ['`Byggherren svarer på ${hjemmel ===', '`Byggherren svarer på kravet i ${hjemmel ==='],
+    ],
+    mal: [
+      'byggherren kan si at varselet etter punkt 34.1.3 kom for sent, og et nytt svar gir opp innsigelsen uttrykkelig',
+    ],
   },
   {
     id: 'F2456n',
     feilklasse:
-      'svaret bare på varselet for en kravpost tas imot etter at byggherren har svart på kravversjonen med posten (VS-U96 punkt 33 og 38, #2456)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      ['  return poster.filter((p) => !besvart.has(`${p.id} ${p.hjemmel}`));', '  return poster;'],
-    ],
-    mal: ['svaret på kravet etter svaret bare på varselet stenger svaret bare på varselet'],
-  },
-  {
-    id: 'F2456o',
-    feilklasse:
-      'linja i svaret bare på varselet leser innsigelsen som står, for hele svaret og ikke for kravposten (VS-U96 punkt 36 og 38, #2456)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+      'svaret bare på varselet for en kravpost tas imot etter at byggherren har svart på kravet som bygger på det (VS-U146 punkt 16)',
+    fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        "x.art === 'rettidighet' && x.hjemmel === '34.3.3' && x.gjelder === s.gjelder",
-        "x.art === 'rettidighet' && x.hjemmel === '34.3.3'",
+        'if (krav && byggerPaaVarselet(u, krav, varsel))',
+        "if (krav && !(spor === 'vederlag' && u.spor.vederlag.gjeldendeSvar) && byggerPaaVarselet(u, krav, varsel))",
       ],
     ],
-    mal: ['linja leser innsigelsen som står, for justeringen til hver kravpost'],
+    mal: ['svaret på varselet avvises straks kravet bygger på det'],
   },
   {
     id: 'F2456p',
     feilklasse:
-      'svaret bare på varselet etter en ny kravversjon er et nytt første svar, ikke en revisjon av det forrige (VS-U96 punkt 33 og 38, #2456)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['    bare ? x.bareVarselet : x.gjelder === gjelder', '    x.gjelder === gjelder']],
-    mal: ['etter en ny kravversjon er det nye svaret bare på varselet en revisjon av det forrige'],
+      'etter en ny kravversjon godtas en egen revisjon av svaret på varselet kravet bygger på (VS-U163 punkt 2)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        'if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet(hva);',
+        "if (krav && byggerPaaVarselet(u, krav, varsel) && !(spor === 'frist' && krav.erstatter && hva === 'Revisjonen')) return kravetByggerPaaVarselet(hva);",
+      ],
+    ],
+    mal: ['etter en ny kravversjon avvises fortsatt et eget svar på varselet kravet bygger på'],
   },
   {
     id: 'F2451a',
     feilklasse:
       'to svar på samme varsel i ett brev tas imot, så brevet har to første svar på varselet (#2451)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        '  else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)',
-        '  else if (false)',
-      ],
-    ],
+    endringer: [['new Set(maal).size !== svar.length', 'new Set(maal).size < svar.length - 1']],
     mal: ['to svar på samme varsel i ett brev avvises'],
   },
   {
     id: 'F2451b',
-    feilklasse:
-      'et svar bare på varselet i et krav står ved siden av et annet svar i samme spor i ett brev (#2451)',
+    feilklasse: 'et svarutkast med det utgåtte feltet bare_varselet godtas (FM-43)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['  if (iSammeSpor.some((s) => s.bare_varselet))', '  if (false)']],
-    mal: ['et svar bare på varselet i et krav ved siden av et annet svar i sporet også'],
+    endringer: [
+      [
+        "    gjelder: ID,\n    regelversjon: { type: 'integer' },",
+        "    gjelder: ID,\n    bare_varselet: { const: true },\n    regelversjon: { type: 'integer' },",
+      ],
+    ],
+    mal: [
+      'bare_varselet er et ukjent felt også ved to frie varsler i samme spor',
+      'avviser bare_varselet i brev, revisjon og journal',
+    ],
   },
   {
     id: 'F2451c',
@@ -7536,10 +5919,7 @@ const MUTASJONER: Mutasjon[] = [
       'et svar på kravet og et svar på et varsel i samme spor i ett brev tas imot (#2451)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
-      [
-        '(s) => k.svar.some((x) => x !== s && x.spor === s.spor) && !svaretsVarsel(p, s)',
-        '(s) => false',
-      ],
+      ['k.svar.some((x) => x !== s && x.spor === s.spor) && !svaretsVarsel(u, s)', 'false'],
     ],
     mal: ['et svar på kravet og et svar på et varsel i samme spor i ett brev avvises'],
   },
@@ -7559,216 +5939,28 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F807a',
-    feilklasse:
-      'korrespondanse lagt til med et nummer er forstått og teller med i nummeret til neste brev (G-15 i BF-49, #807)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        '  if (data.brevnummer !== undefined && erRegistrert(dokument.opplysninger))',
-        '  if (false)',
-      ],
-    ],
-    mal: ['korrespondanse lagt til med et nummer er ikke forstått'],
-  },
-  {
-    id: 'F807b',
-    feilklasse:
-      'forhåndsvisningen av et svar lagt til leser det gjeldende kravet, ikke kravversjonen svaret gjelder (OV-U98, D-7 i BF-49, #807)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
-    endringer: [
-      [
-        'dag === null ? sporet.gjeldendeKrav : sporet.krav.find((k) => k.id === utkast.gjelder);',
-        'sporet.gjeldendeKrav;',
-      ],
-    ],
-    mal: ['et svar sendt 23.09 på den første versjonen har lagene for kravpostene i den'],
-  },
-  {
-    id: 'F807c',
-    feilklasse:
-      'skjemaet som ikke er fylt ut, tas imot i et brev motparten sendte (D-12 i BF-49, svaret 27.11 i #807)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        'if (k.ikke_fylt_ut !== undefined && k.avsender !== undefined && k.avsender !== part)',
-        'if (false)',
-      ],
-    ],
-    mal: ['«ikke_fylt_ut» avvises i brevet motparten sendte'],
-  },
-  {
-    id: 'F807d',
-    feilklasse:
-      'en rad med skjemaet som ikke er fylt ut i et brev motparten sendte, er forstått (D-12 i BF-49, MM-U2)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      ['  if (data.ikke_fylt_ut !== undefined && data.avsender !== undefined)', '  if (false)'],
-    ],
-    mal: ['en rad der skjemaet står i et brev motparten sendte'],
-  },
-  {
-    id: 'F807e',
-    feilklasse:
-      'et varsel lagt til retter en registrering fra den andre siden (D-13 i BF-49, OV-U17)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      ["if ((erRegistrering(k) || k.type === 'varsel') && k.retter !== undefined)", 'if (false)'],
-    ],
-    mal: [
-      'bare samme side retter registreringen (OV-U17)',
-      'en registrering som er rettet, rettes ikke igjen',
-    ],
-  },
-  {
-    id: 'F807f',
-    feilklasse:
-      'en rad fra løsningen med en henvisning til en registrering er forstått (D-13 i BF-49, OV-U17, MM-U2)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      ['  if (data.retter !== undefined && !erRegistrert(dokument.opplysninger))', '  if (false)'],
-    ],
-    mal: ['en rad fra løsningen med en henvisning til en registrering, gjør saken ikke forstått'],
-  },
-  {
-    id: 'F807g',
-    feilklasse:
-      'korrespondanse motparten sendte, får tilbud om kategoriene, ikke bare dokumentasjon (D-1 i BF-49)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['    avsender === part', '    true']],
-    mal: ['korrespondanse motparten sendte, legges bare til som dokumentasjon'],
-  },
-  {
-    id: 'F807h',
-    feilklasse:
-      'varselet etter punkt 32.2 sendt etter påberopelsen tilbys, men avvises (VS-U38, INV-MM-1, G-1 i BF-49)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      ["(h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null)", 'true'],
-    ],
-    mal: ['varselet etter punkt 32.2 sendt etter påberopelsen tilbys ikke'],
-  },
-  {
-    id: 'F807i',
-    feilklasse: 'aksepten lagt til tilbys uten et svar som gjaldt på dagen (D-9 i BF-49, OV-U98)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [["(h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt))", 'true']],
-    mal: ['aksepten tilbys bare når et svar i sporet var byggherrens gjeldende svar på dagen'],
-  },
-  {
     id: 'F2456q',
     feilklasse:
-      'svarutkastet på kravet om fristforlengelse regner det ubesvarte spørsmålet om varselet som uten innsigelse, også når innsigelsen står (VS-U96 punkt 34, #2456)',
+      'en tidligere innsigelse etter punkt 33.4 gir vilkår for dagene uten et nytt valg (VS-U146 punkt 12)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['utfylt[felt] = !staar.includes(felt);', 'utfylt[felt] = true;']],
-    mal: ['svarutkastet gjentar innsigelsen som utgangspunkt'],
-  },
-  {
-    id: 'F807j',
-    feilklasse:
-      'endringsordren lagt til godtas som svar på forholdet når svaret ikke blir en endringsordre (OV-U6, D-11 i BF-49)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler, foer, p.dag !== null))',
-        '  if (krav && false)',
+        'import { standpunkterISvaret }',
+        "import { innsigelseneFoer } from '../../utledning/innsigelser.ts';\nimport { standpunkterISvaret }",
       ],
-    ],
-    mal: ['et avslag med endringsordren avvises med UGYLDIG_VURDERING'],
-  },
-  {
-    id: 'F807k',
-    feilklasse:
-      'endringsordren som svar på et krav som står som dokumentasjon, avvises uten beskjeden etter OV-U124',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (u.registrerteBrev.some((b) => b.dokument === s.gjelder))', '  if (false)']],
-    mal: ['endringsordren som svar på et krav som står som dokumentasjon'],
-  },
-  {
-    id: 'F807l',
-    feilklasse: 'endringsordren lagt til lagres uten opplysningen om § 31.3 (OV-U6, D-11 i BF-49)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
       [
-        "      ...(k.endringsordre ? [{ id: nyId(), hva: 'endringsordre', oppfylt: true }] : []),",
-        '      ...[],',
+        '  const lagret = STANDPUNKTER_I_FRISTEN',
+        "  if (ubesvart.has('frist_varsel_ok') && innsigelseneFoer(p, 'frist', krav.id).some((i) => i.hjemmel === '33.4')) v.frist_varsel_ok = false;\n  const lagret = STANDPUNKTER_I_FRISTEN",
       ],
     ],
-    mal: ['lagres med opplysningen om § 31.3', 'nytt svar etter et svar byggherren har lagt til'],
-  },
-  {
-    id: 'F807m',
-    feilklasse: 'endringsordren godtas i et brev uten svar på forholdet (D-11 i BF-49)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [["  if (![svar].flat().some((s) => s.spor === 'forhold'))", '  if (false)']],
-    mal: ['avvises som form'],
-  },
-  {
-    id: 'F807n',
-    feilklasse:
-      'en registrering rettet av et varsel lagt til, avvises med meldingen for rettingen etter OV-U18 (D-13 i BF-49)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['(d) => d.id === brev.rettetAv && d.ikkeISaken', '(d) => d.id === brev.rettetAv']],
-    mal: ['en registrering rettet av et varsel lagt til, avvises med meldingen'],
-  },
-  {
-    id: 'F807o',
-    feilklasse:
-      'et krav fra løsningen med en henvisning til en registrering godtas, og henvisningen forsvinner (OV-U80, D-13 i BF-49)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        "['sendt', 'korrespondansetype', 'sendemaate', 'beskrivelse', 'retter'].some(",
-        "['sendt', 'korrespondansetype', 'sendemaate', 'beskrivelse'].some(",
-      ],
-    ],
-    mal: ['et krav fra løsningen med en henvisning til en registrering avvises som form'],
-  },
-  {
-    id: 'F807p',
-    feilklasse:
-      'aksepten lagt til tilbys for et svar partene er enige om (D-9 i BF-49, GR-U8, INV-MM-1)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      [
-        'svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null',
-        'svaretKunneGodtas(u, s, dag)',
-      ],
-    ],
-    mal: ['aksepten tilbys ikke for et svar partene er enige om'],
-  },
-  {
-    id: 'F807q',
-    feilklasse:
-      'svaret lagt til tilbys for en dag da ingen kravversjon i sporet var gjeldende (D-7 i BF-49, OV-U98, INV-MM-1)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      [
-        "(h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(paaDagen, h.spor!)",
-        'true',
-      ],
-    ],
-    mal: ['svaret tilbys ikke for en dag da ingen kravversjon'],
-  },
-  {
-    id: 'F807r',
-    feilklasse:
-      'forhåndsvisningen av et svar lagt til på en eldre kravversjon leser om begrunnelsen kan avvises som svar, fra det gjeldende kravet (VS-U95, D-7 i BF-49)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['begrunnelsenKanAvvisesSomSvar(u, krav)', 'begrunnelsenKanAvvisesSomSvar(u)']],
-    mal: ['også etter en ny kravversjon'],
+    mal: ['innsigelsen mot et fritt varsel påvirker dagene først når byggherren gjentar den'],
   },
   {
     id: 'F2438a',
     feilklasse:
-      'en oppfylt hindring står uten lag også når forholdet er avslått eller prekludert (LV-U85 punkt 11, #2438)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [
-      [
-        "        s.oppfylt && !etterInnsigelseOmTap && forskyvning === 0 ? 'uten_virkning' : iLaget();",
-        "        s.oppfylt && !etterInnsigelseOmTap ? 'uten_virkning' : iLaget();",
-      ],
-    ],
+      'en oppfylt hindring mister forutsetningen fra avslaget eller preklusjonen av forholdet (LV-U85 punkt 11, #2438)',
+    fil: `${K}/spor/frist/format.ts`,
+    endringer: [["    (punkt.art === 'hindring' && avvist) ||\n", '']],
     mal: [
       'LV-U85 punkt 11: med forholdet avslått står en oppfylt hindring',
       'LV-U85 punkt 11: med forholdet prekludert står hindringen i samme del som dagene',
@@ -7777,23 +5969,22 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2438b',
-    feilklasse:
-      'leseren regner en oppfylt hindring i et lag som en påberopelse, så et upåvirket standpunkt ved siden av godtas (LV-U85 punkt 11, OV-U33, #2438)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        '    ((PAABEROPELSER.has(p.art) && !oppfyltHindring.has(p.standpunkt)) ||',
-        '    (PAABEROPELSER.has(p.art) ||',
-      ],
-    ],
-    mal: ['upåvirket uten en påberopelse i sporet er ikke forstått'],
+    feilklasse: 'en oppfylt hindring regnes som en innsigelse mot dagene (LV-U85 punkt 11, #2438)',
+    fil: `${K}/spor/frist/format.ts`,
+    endringer: [["(s.art === 'hindring' && !s.oppfylt)", "s.art === 'hindring'"]],
+    mal: ['varselet i tide og hindret er uten virkning og ingen forutsetning for dagene'],
   },
   {
     id: 'F2438c',
     feilklasse:
-      'visningen regner virkningene på nytt uten forholdet foran sporet og sier at regelen er endret (MM-U9, LV-U85 punkt 11, #2438)',
+      'visningen sier at regelen er endret når dagene i fristsvaret er betinget av forholdet (MM-U9, LV-U85 punkt 11, VS-U169)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['      forskyvningIBrevet(g, u),', '      0,']],
+    endringer: [
+      [
+        'if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length)',
+        "if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length || (spor === 'frist' && s.gjeldendeSvar && s.subsidiaer.length))",
+      ],
+    ],
     mal: ['LV-U85 punkt 11: med forholdet avslått står hindringen i samme del som dagene'],
   },
   {
@@ -7803,352 +5994,29 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'dagerILaget(svar.standpunkter, v, d, 1, staar)',
-        'dagerILaget(svar.standpunkter, v, d, 2, staar)',
+        '({ gjelder, godkjent_dager: dager }) => ({ gjelder, dager })',
+        '({ gjelder, godkjent_dager: dager, alternativer }) => ({ gjelder, dager: alternativer[1]?.dager ?? dager })',
       ],
     ],
     mal: ['med forholdet avslått og spesifiseringen for sent gir aksepten dagene'],
   },
   {
-    id: 'F1309a',
-    feilklasse:
-      'rettidigheten i et svar kontrolleres mot datoen som gjelder nå, ikke datoen som gjaldt da svaret ble sendt (MM-U59 punkt 8, BF-50)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      ['(r) => bakover(svar.id, r.id) && !foerDagen(sendt(svar), r.sendt)', '() => true'],
-    ],
-    mal: ['et svar sendt før rettingen står med varselet det gjaldt'],
-  },
-  {
-    id: 'F1309b',
-    feilklasse:
-      'datoen som gjelder, er den i den første rettingen, ikke den siste (MM-U59 punkt 8 og 18, MM-U63)',
-    fil: `${K}/utledning/rettingen.ts`,
-    endringer: [['foer(r)).at(-1)', 'foer(r)).at(0)']],
-    mal: ['D-4: datoen som gjelder, er den i den siste rettingen'],
-  },
-  {
-    id: 'F1309c',
-    feilklasse:
-      'det første varselet leses av datoen først oppgitt, ikke datoen som gjelder etter rettingen (MM-U59 punkt 8 og 18, VS-U86)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        "import { datoenPaaDagen } from './dagene.ts';",
-        "import { datoenDetBleSendt, datoenPaaDagen } from './dagene.ts';",
-      ],
-      ['(v) => datoenPaaDagen(p, v)', '(v) => datoenDetBleSendt(p.saken, v)'],
-    ],
-    mal: [
-      'det første varselet skifter når varselet rettes',
-      'rettingen av et kravpostvarsel endrer hvilket varsel som kommer først i nye svar',
-    ],
-  },
-  {
-    id: 'F1309d',
-    feilklasse: 'en retting til datoen som gjelder, godtas (MM-U63, D-7 i BF-50)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['  if (ny === gjelder)\n', '  if (false)\n']],
-    mal: ['en retting til datoen som gjelder, avvises'],
-  },
-  {
-    id: 'F1309e',
-    feilklasse:
-      'rettingen godtas for et varsel eller krav sendt fra løsningen (MM-U59 punkt 15 og 18, D-2 i BF-50)',
-    fil: `${K}/kommandoer/rettingen.ts`,
-    endringer: [['  return detSomRettes(u, gjelder)\n', '  return true\n']],
-    mal: ['et varsel sendt fra løsningen rettes ikke'],
-  },
-  {
-    id: 'F1309f',
-    feilklasse: 'en rettet kravdato før datoen i påberopelsen godtas (D-7 i BF-50, VS-U122)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '  const foer = foerDatoenIPaaberopelsen(ny, u);',
-        '  const foer = null as ReturnType<typeof foerDatoenIPaaberopelsen>;',
-      ],
-    ],
-    mal: ['en kravdato før datoen i påberopelsen avvises'],
-  },
-  {
-    id: 'F1309g',
-    feilklasse:
-      'leseren godtar en retting som viser til et varsel sendt fra løsningen (MM-U59 punkt 8 og 18, D-2 i BF-50)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [
-      [
-        '      !erRegistrert(d.opplysninger)\n    )\n      ugyldig(\n        x.id,',
-        '      false\n    )\n      ugyldig(\n        x.id,',
-      ],
-    ],
-    mal: ['en retting som viser til et varsel sendt fra løsningen, gjør saken ikke forstått'],
-  },
-  {
-    id: 'F1309h',
-    feilklasse:
-      'en retting til en tidligere dato venter på byggherrens aksept i stedet for å gjelde straks (MM-U63)',
-    fil: `${K}/utledning/rettingen.ts`,
-    endringer: [
-      [
-        'sisteRettingFor(rettinger, gjelder, foer)?.dato ?? oppgitt',
-        "sisteRettingFor(rettinger, gjelder, (r) => (foer?.(r) ?? true) && r.dato > (oppgitt ?? ''))?.dato ?? oppgitt",
-      ],
-    ],
-    mal: ['variant B: en tidligere dato gjelder også straks'],
-  },
-  {
-    id: 'F1309i',
-    feilklasse:
-      'brevet med rettingen nevner den første rettingen som datoen som gjaldt, ikke den siste (D-4 og D-9 i BF-50)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      ['u.rettinger.map((r) => [r.gjelder', 'u.rettinger.toReversed().map((r) => [r.gjelder'],
-    ],
-    mal: ['D-4: etter to rettinger nevner brevet datoen i den siste, med rettingen den kom fra'],
-  },
-  {
-    id: 'F1309j',
-    feilklasse:
-      'et krav fra løsningen sier ikke datoen som gjelder for et rettet varsel og viser ikke til rettingen (LV-U83, endret av MM-U63)',
-    fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['const rettet = saken.rettetDato[varsel];', 'const rettet = undefined;']],
-    mal: [
-      'kravet oppgir datoen som gjelder og viser til rettingen, og omtaler korrespondansen med den rettede datoen (LV-U92)',
-    ],
-  },
-  {
-    id: 'F1309k',
-    feilklasse: 'rettingen av datoen et krav ble sendt får tittelen for et varsel (U-3 i BF-50)',
-    fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['RETTINGSTITTEL[oppslag.rettes(x.gjelder)]', 'RETTINGSTITTEL.varsel']],
-    mal: ['variant C: tittelen på rettingen av et krav sier sendedatoen for kravet'],
-  },
-  {
-    id: 'F1309l',
-    feilklasse:
-      'TE får ikke tilbud om å rette datoen for et varsel eller et krav lagt til (G-7 i BF-50, INV-MM-1)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      [
-        "ut.push({ type: 'rette_datoen', gjelder: e.id });",
-        "void { type: 'rette_datoen', gjelder: e.id };",
-      ],
-    ],
-    mal: ['TE får tilbud om å rette datoen for varselet og kravet lagt til'],
-  },
-  {
-    id: 'F1309m',
-    feilklasse:
-      'leseren godtar en retting som står sammen med andre utsagn, krav eller svar i brevet (U-3 i BF-50)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [
-      [
-        "    dokument.utsagn.some((u) => u.art === 'retting') &&\n    (dokument.utsagn.length > 1",
-        '    false &&\n    (dokument.utsagn.length > 1',
-      ],
-    ],
-    mal: ['leseren: en retting som ikke står alene i brevet, gjør saken ikke forstått'],
-  },
-  {
-    id: 'F1309n',
-    feilklasse:
-      'varseldatoen etter punkt 32.2 kan rettes til en dag etter påberopelsen (VS-U38, D-7 i BF-50)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [["(d.hjemmel === '32.2' ? varseletEtter322(ny, u, regler) : null)", 'null']],
-    mal: ['varseldatoen rettes ikke til en dag etter påberopelsen, og samme dag godtas'],
-  },
-  {
-    id: 'F1309o',
-    feilklasse:
-      'en påberopelse lagt til kan rettes til en dag før varselet etter punkt 32.2 (VS-U38, D-7 i BF-50)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['if (varslet !== null && ny < varslet)', 'if (false)']],
-    mal: ['påberopelsen rettes ikke til en dag før varselet, og samme dag godtas'],
-  },
-  {
-    id: 'F1309p',
-    feilklasse:
-      'et svar lagt til, oppgitt sendt før rettingen, leser rettingen når det skrives (MM-U59 punkt 8, OV-U98)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        'standpunkter(s, krav, paaDagen, kontekst.nyId)',
-        'standpunkter(s, krav, sakenNaa(u), kontekst.nyId)',
-      ],
-    ],
-    mal: ['et svar lagt til, oppgitt sendt før rettingen, står med varselet som gjaldt den dagen'],
-  },
-  {
-    id: 'F1309q',
-    feilklasse:
-      'leseren lar et svar lagt til, oppgitt sendt før rettingen, stå med datoen etter rettingen (MM-U59 punkt 8, OV-U98)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['!foerDagen(sendt(svar), r.sendt)', 'true']],
-    mal: [
-      'et svar lagt til, oppgitt sendt før rettingen, står med kravet som var det første varselet den dagen',
-    ],
-  },
-  {
-    id: 'F1309r',
-    feilklasse:
-      'et fristkrav må oppgi datoen først oppgitt for et rettet varsel, ikke datoen som gjelder (LV-U83, OV-U123 punkt 12)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        'datoEtterRettingene(u.rettinger, varsel.id, registrert) === kalenderdag(',
-        'registrert === kalenderdag(',
-      ],
-    ],
-    mal: ['fristkravet oppgir datoen som gjelder for varselet, ikke datoen først oppgitt'],
-  },
-  {
-    id: 'F1309s',
-    feilklasse:
-      'brevet med rettingen sier ikke hvilket arbeid varselet gjelder (VS-U87 punkt 27, U-3 i BF-50)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, arbeid)',
-        'ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, undefined)',
-      ],
-    ],
-    mal: [
-      'brevet nevner arbeidet når brevet med varselet har flere varsler etter samme bestemmelse',
-    ],
-  },
-  {
     id: 'F2507a',
     feilklasse:
-      'standpunktet om at begrunnelsen ikke er et svar etter § 33.6.2, står uten lag også etter en innsigelse etter § 33.4 (KA-U84, VS-U95)',
-    fil: `${K}/frosset/byggeklosser.ts`,
+      'standpunktet om at begrunnelsen ikke er et svar etter § 33.6.2, mister forutsetningen fra innsigelsen etter § 33.4 (KA-U84, VS-U95)',
+    fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        "      const virkning = etterInnsigelseOmTap ? iLaget() : 'uten_virkning';\n      ut.push({ standpunkt: s.id, art: s.art, virkning });\n    } else if (s.art === 'oppgjoersform'",
-        "      const virkning = 'uten_virkning';\n      ut.push({ standpunkt: s.id, art: s.art, virkning });\n    } else if (s.art === 'oppgjoersform'",
+        "foran.some((v) => v.punkt.art === 'rettidighet')",
+        "punkt.art !== 'ikke_svar' && foran.some((v) => v.punkt.art === 'rettidighet')",
       ],
     ],
     mal: ['etter innsigelsen etter § 33.4 står standpunktet om at begrunnelsen ikke er et svar'],
   },
   {
-    id: 'F2509a',
-    feilklasse:
-      'hvilket eldre krav som er varselet for en kravpost, leser den oppgitte datoen, ikke datoen som gjelder etter rettingen (MM-U63, OV-U120)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'datoEtterRettingene(rettinger, k.id, dagenSendt(k, dokumenter[plass.get(k.dokument)!])),',
-        'dagenSendt(k, dokumenter[plass.get(k.dokument)!]),',
-      ],
-    ],
-    mal: [
-      'er K3 varselet for P1 i visningen, med datoen som gjelder',
-      'står K2 fortsatt utenfor rekken, saken er forstått, og K2 er ikke varselet',
-    ],
-  },
-  {
-    id: 'F2509c',
-    feilklasse:
-      'visningen viser dagen det eldre kravet ble oppgitt sendt, ikke datoen som gjelder (A4 i #2509)',
-    fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [
-      [
-        'sendt: datoenSomGjelder({ journal: u.journal, rettinger: [...p.rettinger] }, krav)',
-        'sendt: datoenSomGjelder({ journal: u.journal, rettinger: [] }, krav)',
-      ],
-    ],
-    mal: ['rettes det eldre kravet selv, vises den nye datoen'],
-  },
-  {
-    id: 'F2509d',
-    feilklasse:
-      'kommandoen leser datoen TE først oppga for et eldre krav, ikke datoen som gjaldt den dagen kravet ble sendt (A1 i #2509, OV-U123 punkt 17)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'const rettinger = p.rettinger.filter(kjent);',
-        'const rettinger = p.rettinger.filter(() => false);',
-      ],
-    ],
-    mal: ['rettes K2 samme dag som K4 sendes, til den dagen, er K2 ikke sendt før K4'],
-  },
-  {
-    id: 'F2509e',
-    feilklasse:
-      'kommandoen regner med en retting sendt etter dagen kravet ble sendt (A1 i #2509, OV-U98)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'const rettinger = p.rettinger.filter(kjent);',
-        'const rettinger = p.saken.rettinger.filter(kjent);',
-      ],
-    ],
-    mal: ['kontrollsak fra #2517: en retting sendt etter dagen K4 ble sendt, regnes ikke med'],
-  },
-  {
-    id: 'F2509f',
-    feilklasse:
-      'leseren prøver varselvalget mot datoen TE først oppga for et eldre krav, ikke datoen som gjaldt den dagen kravet ble sendt (A1 i #2509)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['foerDagen(gjaldtVedSvaret(e, k), sendt(k))', 'foerDagen(sendt(e), sendt(k))']],
-    mal: ['rettes K2 samme dag som K4 sendes, til den dagen, er K2 ikke sendt før K4'],
-  },
-  {
-    id: 'F2509h',
-    feilklasse:
-      'et svar lagt til leser en retting sendt etter dagen svaret ble sendt (VS-U137 punkt 13, OV-U98)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['rettinger: foer(rettingene),', 'rettinger: rettingene,']],
-    mal: ['IM-56: rettes datoen samme dag'],
-  },
-  {
-    id: 'F2509j',
-    feilklasse:
-      'innsigelsene svaret ble lest med, fryses ikke med svaret, så merknaden om endrede regler leser det uten dem og ikke som kjernen kjente saken da brevet ble sendt (MM-U69, VS-U81)',
-    fil: `${K}/frosset/frysing.ts`,
-    endringer: [['    innsigelser_lest_med: staar,', '    innsigelser_lest_med: [],']],
-    mal: [
-      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene og i en sak der innsigelsen står',
-    ],
-  },
-  {
-    id: 'F2509k',
-    feilklasse:
-      'brevet med et krav fra løsningen regner et eldre krav rettet til samme dag som sendt før kravet (OV-U104, A1 i #2509)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      ['    eldreKravFoer(sakenNaa(u), dag)\n  );', '    eldreKravFoer(sakenNaa(u), null)\n  );'],
-    ],
-    mal: ['er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken'],
-  },
-  {
-    id: 'F2509l',
-    feilklasse:
-      'kommandoen regner et eldre krav rettet til samme dag som sendt før et krav fra løsningen (OV-U104, A1 i #2509)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    eldreKravFoer(p, dag)\n', '    eldreKravFoer(p, p.dag)\n']],
-    mal: ['med et varselvalg for P1 godtas kravet samme dag'],
-  },
-  {
-    id: 'F2509m',
-    feilklasse:
-      'vilkår 4 i OV-U120 og den tidligere kravversjonen leser rekkefølgen i rekken, ikke datoen som gjelder etter en retting (MM-U63, VS-U115)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        '.sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)',
-        '.sort((a, b) => a.j - b.j)',
-      ],
-    ],
-    mal: [
-      'rettes K1 til en dag etter K3, er K3 ikke varselet',
-      'K2 rettet til 25.9, før E1 og K1, er varselet for P1 alle stedene',
-    ],
-  },
-  {
     id: 'F2523a',
     feilklasse: 'lukkingen ved et sendt brev leses av hele journalen (MM-U50, GR-U27)',
-    fil: `${K}/utledning/visning.ts`,
+    fil: `${K}/utledning/slikdenvises.ts`,
     endringer: [
       [
         'plass === -1 ? null : utled(u.journal.slice(0, plass), regler)',
@@ -8158,146 +6026,128 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['leser journalen før dokumentet ved'],
   },
   {
-    id: 'F2515a',
-    fil: `${K}/utledning/utled.ts`,
-    feilklasse: 'svartråden viser dagens dato for varselet eller kravet (MM-U63, U-7 i BF-50)',
-    mal: ['punkt 8: et svar sendt før rettingen står med varselet det gjaldt'],
-    endringer: [['const dato = vedSvaret?.dato ?? sendt(utsagn);', 'const dato = siste.dato;']],
-  },
-  {
-    id: 'F2515b',
-    fil: `${K}/utledning/utled.ts`,
-    feilklasse: 'svartråden viser til brevet som rettet datoen etter svaret (MM-U63, U-7 i BF-50)',
-    mal: ['et svar lagt til, oppgitt sendt før rettingen, står med varselet som gjaldt den dagen'],
-    endringer: [['dokument: vedSvaret?.dokument ?? utsagn.dokument,', 'dokument: siste.dokument,']],
-  },
-  {
     id: 'F2515c',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    feilklasse: 'varselet for en kravpost er versjonen som viderefører posten (VS-U87 punkt 22)',
-    mal: ['er første versjon varselet for posten i den neste'],
+    feilklasse: 'varselet for en kravpost er versjonen som viderefører posten (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "if (v) return v.art === 'gitt' ? v.varsel : x.id;",
-        "if (v) return v.art === 'gitt' ? v.varsel : k.id;",
+        'const v: Kravpostvarsel | Avvisning = lest({ ...valg, ...utgiftene }, valg.hjemmel);',
+        "const v: Kravpostvarsel | Avvisning = lest('varsel' in valg && brukte.some((x) => x.id === valg.varsel && 'hendelse' in x.henvisning && x.henvisning.element === undefined) ? { kravet: true } : { ...valg, ...utgiftene }, valg.hjemmel);",
       ],
     ],
+    mal: ['er første versjon varselet for posten i den neste'],
   },
   {
     id: 'F2529a',
-    feilklasse: 'et av de tre varslene faller ut som kandidat etter punkt 34.1.2 (VS-U98)',
-    fil: `${K}/regler/vederlag.ts`,
+    feilklasse:
+      'et varsel etter punkt 34.4 regnes automatisk som varsel etter punkt 34.1.2 (VS-U146 punkt 9, VS-U164)',
+    fil: 'src/lib/kjernesak/vederlagskrav.ts',
     endringer: [
       [
-        "  hjemmel === '34.1.3' || hjemmel === '34.3.3' || hjemmel === '34.4';",
-        "  hjemmel === '34.1.3' || hjemmel === '34.3.3';",
+        'const varsel = foersteVarselFoerBrevet(u, hjemmel);',
+        "const varsel = foersteVarselFoerBrevet(u, hjemmel) ?? (hjemmel === '34.1.2' ? u.spor.vederlag.kravpostvarsler.find((v) => v.hjemmel === '34.4')?.id : undefined);",
       ],
     ],
-    mal: ['et sendt varsel etter punkt 34.4 er kandidat'],
-  },
-  {
-    id: 'F2529b',
-    feilklasse: 'kravet vinner over varselet med samme dato (VS-U98)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [['kravetSendt < varselet ? kravet.id', 'kravetSendt <= varselet ? kravet.id']],
-    mal: ['et varsel etter punkt 34.3.3 lagt til samme dag som kravet, går foran kravet'],
+    mal: [
+      'et varsel etter punkt 34.4 er varselet etter punkt 34.1.2 bare når det er gitt etter det',
+    ],
   },
   {
     id: 'F2529c',
-    feilklasse: 'varselet som står sist i journalen vinner ved lik dato (VS-U98, #2529)',
+    feilklasse: 'varselet som står sist i journalen vinner ved lik dato (VS-U163 punkt 2, VS-U164)',
     fil: `${K}/utledning/varslene.ts`,
-    endringer: [['ut.push(v);', 'ut.unshift(v);']],
-    mal: ['det første varselet i journalen vinner ved lik dato mellom de tre varslene'],
+    endringer: [['sendt(k) < sendt(foerst)', 'sendt(k) <= sendt(foerst)']],
+    mal: ['av to varsler etter punkt 34.1.2 sendt samme dag gjelder svaret det første i journalen'],
   },
   {
     id: 'F2529d',
-    feilklasse:
-      'det første registrerte varselet vinner også når et senere registrert varsel har tidligere dato (VS-U98)',
+    feilklasse: 'et eget varsel etter punkt 34.1.2 går foran et tidligere dokumentvarsel (VS-U164)',
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        'const eget = foerstSendt(\n    varsler.filter((v) => foerSvaret(v.id)),\n    sendt\n  );',
-        'const eget = varsler.find((v) => foerSvaret(v.id));',
+        'if (foerst === undefined || sendt(k) < sendt(foerst)) foerst = k;',
+        'if (foerst === undefined) foerst = k;',
       ],
     ],
-    mal: ['varselet med tidligst dato vinner også når det legges til sist'],
+    mal: [
+      'datoen og brevet følger dokumentvarselet som ble sendt før det egne varselet',
+      'svaret gjelder det tidligere dokumentvarselet og avvises med det egne varselet',
+    ],
   },
   {
     id: 'F2529e',
     feilklasse: 'lesingen tillater at et nytt svar peker til kravet i stedet for varselet (VS-U98)',
     fil: `${K}/utledning/kontroller.ts`,
-    endringer: [['      eldreSvar &&', '      true &&']],
+    endringer: [
+      [
+        'if (p.gjelder !== varselet) avvik(varselet);',
+        'if (p.gjelder !== varselet && p.gjelder !== s.gjelder) avvik(varselet);',
+      ],
+    ],
     mal: ['lesingen avviser en ny påberopelse som feilaktig viser til kravet'],
   },
   {
     id: 'F2529f',
-    feilklasse: 'lesingen avviser det historiske svaret som pekte til kravet (MM-U50, VS-U98)',
+    feilklasse:
+      'leseren regner et tidligere varsel etter punkt 34.3.3 som varsel etter punkt 34.1.2 og avviser det historiske svaret som pekte til kravet (MM-U50, VS-U146 punkt 8)',
     fil: `${K}/utledning/kontroller.ts`,
-    endringer: [['      eldreSvar &&', '      false &&']],
+    endringer: [
+      [
+        'const varselet = foerstSendt(alle, (v) => v.dato)?.id;',
+        "const varselet = varsler.find((v) => v.hjemmel === '34.3.3' && bakover(s.id, v.id))?.id ?? foerstSendt(alle, (v) => v.dato)?.id;",
+      ],
+    ],
     mal: ['et historisk svar som viser til kravet, står med virkningene det hadde'],
   },
   {
     id: 'F2529g',
-    feilklasse: 'et av de tre varslene er kandidat også ved endring (VS-U98)',
+    feilklasse:
+      'et varsel etter punkt 34.4 regnes automatisk som varsel etter punkt 34.1.2 også ved endring (VS-U146 punkt 8, VS-U164)',
     fil: `${K}/utledning/varslene.ts`,
-    endringer: [['  if (varselEtter3412KrevesIkke(p)) return [];', '  if (false) return [];']],
+    endringer: [
+      [
+        "if (!etterKravet && x.art === 'varsel' && x.hjemmel === '34.1.2')",
+        "if (!etterKravet && x.art === 'varsel' && (x.hjemmel === '34.1.2' || x.hjemmel === '34.4'))",
+      ],
+    ],
     mal: ['ved endring teller ikke varselet etter punkt 34.4 etter punkt 34.1.2'],
-  },
-  {
-    id: 'F2529h',
-    feilklasse:
-      'et eldre krav legges til uten å merke lik dato med et eksisterende kravpostvarsel (VS-U98, OV-U102)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        'return [...Object.values(s.varsler), ...s.kravpostvarsler].filter(',
-        'return Object.values(s.varsler).filter(',
-      ],
-    ],
-    mal: ['et eldre krav med samme dato som varselet etter punkt 34.3.3 merkes'],
-  },
-  {
-    id: 'F2529i',
-    feilklasse:
-      'et kravpostvarsel legges til uten å merke lik dato med et eksisterende eldre krav (VS-U98, OV-U102)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        "  VARSELSPOR,\n  erKravspor,\n} from '../typer.ts';",
-        "  VARSELSPOR,\n  erKravspor,\n  erKravpostvarselhjemmel,\n} from '../typer.ts';",
-      ],
-      [
-        '      if (sammenliknesMedVarselet(v.hjemmel, k, u))',
-        '      if (!erKravpostvarselhjemmel(v.hjemmel) && sammenliknesMedVarselet(v.hjemmel, k, u))',
-      ],
-    ],
-    mal: ['et varsel etter punkt 34.4 lagt til med samme dato som et eldre krav merkes'],
   },
   {
     id: 'F2529j',
     feilklasse:
-      'brevet med det særskilte varselet sier ikke at det også varsler etter punkt 34.1.2 (VS-U102)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [["ogsaa3412 ? ` ${BLANKETT.ogsaaEtter3412}` : ''", "''"]],
-    mal: ['et sendt varsel etter punkt 34.1.3 er kandidat, og brevet sier det'],
-  },
-  {
-    id: 'F2529k',
-    feilklasse: 'brevet sier at varselet også gjelder etter punkt 34.1.2 ved endring (VS-U102)',
+      'brevet med et særskilt varsel utelater det egne varselet etter punkt 34.1.2 i samme brev (VS-U146 punkt 8)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "saken.varselOgsaaEtter3412 === u.id && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);",
-        'saken.varselOgsaaEtter3412 === u.id;',
+        "  const navn =\n    hjemmel === '34.1.3' && u.utgifter",
+        "  if (hjemmel === '34.1.2' && b.t.nytt.utsagn.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.3')) return [];\n  const navn =\n    hjemmel === '34.1.3' && u.utgifter",
+      ],
+    ],
+    mal: ['varsler etter ulike bestemmelser i vederlaget står i samme brev'],
+  },
+  {
+    id: 'F2529k',
+    feilklasse:
+      'ved endring sier brevet at det særskilte varselet også gjelder etter punkt 34.1.2 (VS-U146 punkt 8, VS-U164)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        "            u.gjelder ? BLANKETT.varseletGjelderUtgiftene(u.gjelder) : '',",
+        "            hjemmel === '34.1.3' && !svarplikt3412(b.t.saken.paaberopelse, b.regler) ? ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.' : '',\n            u.gjelder ? BLANKETT.varseletGjelderUtgiftene(u.gjelder) : '',",
       ],
     ],
     mal: ['ved endring teller ikke varselet etter punkt 34.1.3 etter punkt 34.1.2'],
   },
   {
     id: 'F2529l',
-    feilklasse: 'svaret på kravet utelater hvilket varsel som gjelder etter punkt 34.1.2 (VS-U98)',
+    feilklasse: 'svaret på kravet utelater hvilket varsel som gjelder etter punkt 34.1.2 (VS-U164)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['annet && erVederlagsvarselhjemmel(annet.hjemmel)\n', 'annet && false\n']],
+    endringer: [
+      [
+        '  const varslene = varsleneForStandpunktet(p, sammenhengen);',
+        "  const varslene = p.hjemmel === '34.1.2' ? [] : varsleneForStandpunktet(p, sammenhengen);",
+      ],
+    ],
     mal: ['svaret på kravet om at varselet kom for sent, viser til varselet'],
   },
   {
@@ -8305,58 +6155,78 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et nytt svar kan peke til et eget varsel som kom senere (VS-U98)',
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
-      ["(p.hjemmel !== '34.1.2' || eldreSvar) && p.gjelder === eget", 'p.gjelder === eget'],
+      [
+        'if (p.gjelder !== varselet) avvik(varselet);',
+        "if (p.gjelder !== varselet && p.gjelder !== varsler.findLast((v) => v.hjemmel === '34.1.2' && bakover(s.id, v.id))?.id) avvik(varselet);",
+      ],
     ],
     mal: ['lesingen avviser en ny påberopelse som viser til et eget varsel sendt senere'],
   },
   {
     id: 'F2529n',
-    feilklasse: 'et svar på et senere varsel kan ta stilling etter punkt 34.1.2 (VS-U100)',
+    feilklasse:
+      'svaret på et senere varsel etter punkt 34.1.3 kan også ta stilling etter punkt 34.1.2 (VS-U146 punkt 16, VS-U164)',
     fil: `${K}/regler/vederlag.ts`,
-    endringer: [['  if (!gjelderOgsaa3412)', '  if (!gjelderOgsaa3412 && false)']],
+    endringer: [
+      [
+        "const felter = ['varslet_i_tide', 'godtar_justering', 'mener_om_varselet'];",
+        "const felter = ['varslet_i_tide', 'godtar_justering', 'mener_om_varselet']; if (hjemmel === '34.1.3') felter.push('hovedkrav_varslet_i_tide');",
+      ],
+    ],
     mal: ['standpunktet avvises ved svikt når varselet ikke kan besvares etter punkt 34.1.2'],
   },
   {
     id: 'F2529o',
     feilklasse:
-      'svaret på et eget varsel lagrer bare standpunktet til varselets egen hjemmel (VS-U100)',
+      'svaret på et eget varsel etter punkt 34.1.3 lagrer også et standpunkt etter punkt 34.1.2 (VS-U146 punkt 8 og 16)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'const ut = standpunktTilHovedvarselet(v, varselet.id, nyId);',
-        'const ut = standpunktTilHovedvarselet({}, varselet.id, nyId);',
+        "  if (typeof godtar === 'boolean')\n    ut.push({",
+        "  if (varselet.hjemmel === '34.1.3' && typeof iTide === 'boolean')\n    ut.unshift({ ...ut[0], id: nyId(), hjemmel: '34.1.2' });\n  if (typeof godtar === 'boolean')\n    ut.push({",
       ],
     ],
-    mal: ['svaret på det første varselet etter punkt 34.1.3 lagrer begge standpunktene'],
+    mal: [
+      'byggherren kan si at varselet etter punkt 34.1.3 kom for sent, og et nytt svar gir opp innsigelsen uttrykkelig',
+    ],
   },
   {
     id: 'F2529p',
-    feilklasse: 'svaret bare på kravpostvarselet utelater standpunktet til hele kravet (VS-U100)',
+    feilklasse:
+      'svaret på et krav med kravpostvarsel utelater standpunktet etter punkt 34.1.2 til hele kravet (VS-U146 punkt 16, VS-U164)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '...standpunktTilHovedvarselet(v, krav.id, nyId),',
-        '...standpunktTilHovedvarselet({}, krav.id, nyId),',
+        "if (typeof hovedkravet === 'boolean')",
+        "if (typeof hovedkravet === 'boolean' && !kravposterI(krav).some((p) => p.varsler?.length))",
       ],
     ],
-    mal: ['svaret bare på kravpostvarselet kan påberope punkt 34.1.2 mot hele kravet'],
+    mal: ['varselet etter punkt 34.1.2 kom for sent og varselet etter punkt 34.1.3 kom for sent'],
   },
   {
     id: 'F2529q',
-    feilklasse: 'innsigelsen etter punkt 34.1.2 får ingen virkning i svaret på varselet (VS-U100)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [["virkning: heltForSent ? 1 : 'uten_virkning'", "virkning: 'uten_virkning'"]],
-    mal: ['svaret på det første varselet etter punkt 34.3.3 lagrer begge standpunktene'],
+    feilklasse:
+      'innsigelsen i svaret på varselet etter punkt 34.1.2 får ingen virkning ved svaret på kravet (VS-U146 punkt 12 og 16, VS-U164)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'const standpunktetTil = (s: Svar, v: Varselet) => {',
+        "const standpunktetTil = (s: Svar, v: Varselet) => {\n  if (v.hjemmel === '34.1.2' && svaretGjelderEtVarsel(s)) return undefined;",
+      ],
+    ],
+    mal: [
+      'etter punkt 34.1.2 viser svaret på kravet til innsigelsen i svaret på varselet og gjentar den',
+    ],
   },
   {
     id: 'F2529s',
     feilklasse:
-      'standpunktet etter punkt 34.1.2 kan gis i et varselsvar etter svaret på kravet (VS-U100, VS-U96 punkt 33)',
-    fil: `${K}/utledning/innsigelser.ts`,
+      'standpunktet etter punkt 34.1.2 kan gis i et svar på et varsel etter punkt 34.4 etter svaret på kravet (VS-U146 punkt 8 og 16)',
+    fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        "  !svarenePaaKravFoer(p, 'vederlag').length;",
-        "  svarenePaaKravFoer(p, 'vederlag').length > 0;",
+        "const felter = ['varslet_i_tide', 'godtar_justering', 'mener_om_varselet'];",
+        "const felter = ['varslet_i_tide', 'godtar_justering', 'mener_om_varselet']; if (hjemmel === '34.4') felter.push('hovedkrav_varslet_i_tide');",
       ],
     ],
     mal: ['etter svaret på hele kravet avvises punkt 34.1.2 i et svar på kravpostvarselet'],
@@ -8364,46 +6234,39 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2529t',
     feilklasse:
-      'lesingen godtar et svar på varselet etter punkt 34.4 med bare standpunktet etter punkt 34.1.2 (VS-U100)',
+      'lesingen godtar et svar på varselet etter punkt 34.4 med bare standpunktet etter punkt 34.1.2 (VS-U146 punkt 8 og 16)',
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
+      [
+        'p.gjelder !== s.gjelder || p.hjemmel !== varselet.hjemmel',
+        "p.gjelder !== s.gjelder || (p.hjemmel !== varselet.hjemmel && !(varselet.hjemmel === '34.4' && p.hjemmel === '34.1.2'))",
+      ],
       [
         "varselet.hjemmel === '34.1.3' ||\n      varselet.hjemmel === '34.4') &&",
         "varselet.hjemmel === '34.1.3') &&",
       ],
     ],
-    mal: ['et lagret svar på punkt 34.4 må ha standpunktet til selve varselet'],
+    mal: [
+      'et lagret svar på punkt 34.4 med standpunktet til en annen bestemmelse er ikke forstått',
+    ],
   },
   {
     id: 'F2529u',
-    feilklasse: 'innsigelsen etter punkt 34.1.2 gjentas i linjen i varselsvaret (VS-U100)',
+    feilklasse: 'innsigelsen etter punkt 34.1.2 gjentas i svaret på varselet (VS-U146 punkt 16)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "    if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];\n",
-        '',
-      ],
-    ],
-    mal: ['linjen i varselsvaret nevner standpunktet etter punkt 34.1.2 én gang'],
-  },
-  {
-    id: 'F2529v',
-    feilklasse:
-      'et varselsvar leser det første kravet selv om det sto etter svaret i journalen (VS-U98)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        'const [foerste] = s.krav.filter((k) => varsler(k) && foer(k.id));',
-        'const [foerste] = s.krav.filter(varsler);',
+        '[...tekst, ...datoer, ...(kravet ?',
+        '[...tekst, ...(!sammenhengen.krav && !p.iTide ? tekst : []), ...datoer, ...(kravet ?',
       ],
     ],
     mal: [
-      'et tidligere datert første krav lagt til etter varselsvaret lar svaret stå med samme virkning',
+      'byggherren kan si at varselet etter punkt 34.1.2 kom for sent, og et nytt svar gir opp innsigelsen',
     ],
   },
   {
     id: 'F2529w',
-    feilklasse: 'skjemaet viser ikke brevet med varselet som også gjelder punkt 34.1.2 (VS-U98)',
+    feilklasse: 'skjemaet viser ikke brevet med et eget varsel etter punkt 34.1.2 (VS-U164)',
     fil: 'src/lib/kjernesak/vederlagskrav.ts',
     endringer: [
       [
@@ -8411,64 +6274,52 @@ const MUTASJONER: Mutasjon[] = [
         'u.spor.vederlag.krav.find((k) => k.id === varsel)?.dokument',
       ],
     ],
-    mal: ['et tidligere varsel etter punkt 34.1.3 vises med brevet som varslet etter punkt 34.1.2'],
+    mal: [
+      'et varsel etter punkt 34.1.2 er varselet etter punkt 34.1.2 bare når det er gitt etter det',
+    ],
   },
   {
     id: 'F2529x',
-    feilklasse: 'flervarselskjemaet etterspør ikke standpunktet til selve varselet (VS-U100)',
+    feilklasse:
+      'flervarselskjemaet spør bare om innsigelsen mot det første varselet (VS-U146 punkt 8, BF-37)',
     fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
     endringer: [
+      ['        <Varselspoersmaal', '        {#if v.nr === 1}\n        <Varselspoersmaal'],
       [
-        "tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.varselvalget(v.hjemmel).mangler : null,",
-        'tekst: null,',
+        '          children={etterVarselet}\n        />',
+        '          children={etterVarselet}\n        />\n        {/if}',
       ],
     ],
-    mal: [
-      'bare standpunkt etter punkt 34.1.2 i svaret på punkt 34.4 gir beskjed om at varselet må besvares',
-    ],
-  },
-  {
-    id: 'F2529y',
-    feilklasse: 'standpunktet etter punkt 34.1.2 skjuler innsigelsen etter punkt 34.3.3 i linjen',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        "x.art === 'rettidighet' && x.hjemmel === '34.3.3' && x.gjelder === s.gjelder",
-        "x.art === 'rettidighet' && x.gjelder === s.gjelder",
-      ],
-    ],
-    mal: [
-      'standpunktet etter punkt 34.1.2 i et svar lagt til skjuler ikke den stående innsigelsen etter punkt 34.3.3 i linjen',
-    ],
+    mal: ['de like spørsmålene står hver i sin region med navnet på varselet'],
   },
   {
     id: 'F2529z',
-    feilklasse: 'et nytt svar fra løsningen er taust om den stående innsigelsen etter punkt 34.1.2',
+    feilklasse:
+      'et nytt svar på varselet etter punkt 34.3.3 kan tie om innsigelsen som står mot det samme varselet (VS-U146 punkt 8 og 16)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      ["tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === '34.1.2')", 'false'],
+      [
+        "kontrollerInnsigelsenSomStaar('varselet', v, staar)",
+        "kontrollerInnsigelsenSomStaar('varselet', v, false)",
+      ],
     ],
     mal: [
-      'et nytt svar fra løsningen på punkt 34.3.3 må gjenta eller gi opp den stående innsigelsen etter punkt 34.1.2',
-    ],
-  },
-  {
-    id: 'F2529aa',
-    feilklasse: 'et taust svar lagt til fryses uten den stående innsigelsen etter punkt 34.1.2',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [["[{ gjelder, hjemmel: '34.1.2' }]", "[{ gjelder, hjemmel: '34.1.3' }]"]],
-    mal: [
-      'et nytt svar lagt til som er taust om den stående innsigelsen etter punkt 34.1.2, fryser justeringen subsidiært',
+      'et nytt svar på varselet etter punkt 34.3.3 fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises',
     ],
   },
   {
     id: 'F2529ab',
     feilklasse:
-      'et nytt svar fra løsningen bare på varselet i kravet er taust om den stående innsigelsen etter punkt 34.1.2',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [["staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2')", 'false']],
+      'svaret på kravet kan tie om innsigelsen etter punkt 34.1.2 som står fra svaret på varselet (VS-U146 punkt 12 og 16, VS-U164)',
+    fil: `${K}/regler/vederlag.ts`,
+    endringer: [
+      [
+        "  if (ubesvart(null, 'varslet_i_tide')) feil.varslet_i_tide = 'mangler (punkt 34.1.2)';\n",
+        '',
+      ],
+    ],
     mal: [
-      'når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2',
+      'etter punkt 34.1.2 avvises et svar fra løsningen på kravet som ikke sier noe om varselet',
     ],
   },
   {
@@ -8560,48 +6411,19 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['resultat 1: et eldre krav er oppdatert'],
   },
   {
-    id: 'F2572a',
-    feilklasse: 'et senere brev omtaler korrespondansen med datoen før rettingen (LV-U92)',
-    fil: `${K}/frosset/brevdeler.ts`,
+    id: 'F2297a',
+    feilklasse:
+      'sammendraget nevner ikke hvilken kravpost det godkjente beløpet gjelder (KA-U57 (c), OV-U26)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;',
-        'const sendt = registrert ? datoen.dato : d.registrert;',
+        "svarene.length > 1 ? `${postnavnet(x.p)}: ` : ''),\n        ...(x.beloep === null",
+        "svarene.length > 1 && x.beloep === null ? `${postnavnet(x.p)}: ` : ''),\n        ...(x.beloep === null",
       ],
     ],
-    mal: ['omtaler korrespondansen med den rettede datoen (LV-U92)'],
-  },
-  {
-    id: 'F2572b',
-    feilklasse:
-      'rettingsbrevet omtaler korrespondansen uten datoen den ble lagt til (U-3 i BF-50, LV-U92)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['if (j.erRegistrert(dokument))', 'if (false)']],
     mal: [
-      'variant A: brevet nevner datoen som var oppgitt, varselet med henvisningen og den nye datoen',
+      'sammendraget har kravet og svaret med vilkårene, og oppgjøret for tilbudet som ikke er akseptert',
     ],
-  },
-  {
-    id: 'F2572c',
-    feilklasse:
-      'korrespondansen omtales med datoen ett av varslene i den er rettet til, også for de andre (LV-U92)',
-    fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['if (datoer.size === 1 && dato !== undefined)', 'if (dato !== undefined)']],
-    mal: ['er bare ett av varslene i korrespondansen rettet'],
-  },
-  {
-    id: 'F2572d',
-    feilklasse: 'brevet med rettingen kaller en påberopelse lagt til et krav (docs/sprak.md)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["paaberopelse ? 'paaberopelse' : e.art", 'e.art']],
-    mal: ['brevet med rettingen av en påberopelse lagt til kaller den påberopelsen'],
-  },
-  {
-    id: 'F2297a',
-    feilklasse: 'leddet for godkjent beløp i linjen nevner ikke posten (KA-U57 (c), OV-U26)',
-    fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [['`godkjent med ${beloep}${forKravpost(post)}`', '`godkjent med ${beloep}`']],
-    mal: ['bare § 34.1.3 påberopt: justeringen ellers er upåvirket'],
   },
   {
     id: 'F2297b',
@@ -8610,8 +6432,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'BLANKETT.trekkerSaerskilt(b.brevetMed(forrige.id))',
-        'BLANKETT.trekkerSaerskilt(b.brevetMed(forrige.id)).slice(0, 1)',
+        "BLANKETT.trekker(kravpostnavnet(p).replace(/\\s+/g, ' '), b.brevetMed(forrige.id))",
+        "BLANKETT.trekker(kravpostnavnet(p).replace(/\\s+/g, ' '), b.brevetMed(forrige.id)).slice(0, p.saerskilt ? 1 : undefined)",
       ],
     ],
     mal: ['brevet sier at totalentreprenøren trekker kravet'],
@@ -8650,43 +6472,25 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et sendt brev i format 2 uten brevhodet gjør saken ikke forstått'],
   },
   {
-    id: 'F2599a',
-    feilklasse:
-      'et nytt særskilt varsel fra løsningen godtas når kravet har gitt det særskilte varselet (OV-U135)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [['kravSomVarsler(hjemmel, s, () => true).length', '0']],
-    mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
-  },
-  {
-    id: 'F2599b',
-    feilklasse:
-      'et særskilt varsel sendt utenfor løsningen kan ikke legges til når kravet har gitt varselet (OV-U135)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [
-      [
-        "        h.type === 'sende_varsel' &&\n        hjemmel === '34.1.3' &&",
-        "        hjemmel === '34.1.3' &&",
-      ],
-    ],
-    mal: ['har kravet gitt det særskilte varselet, avvises et nytt fra løsningen'],
-  },
-  {
     id: 'F2599c',
     feilklasse:
       'kravet står som varselet for en kravpost også når posten viser til et varsel eller sto i en tidligere versjon (G-1 i BF-52)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [["v.art === 'kravet' && p && hjemmel", 'p && hjemmel']],
-    mal: [
-      'et varsel sendt herfra og et lagt til står med brevet',
-      'en ny kravversjon som retter valget til at kravet er varselet for posten',
+    endringer: [
+      [
+        '({ post: p, varsler: oppslag.historikkForPost(p, k.dokument) })',
+        '({ post: p, kravbrev: k.dokument, varsler: oppslag.historikkForPost(p, k.dokument) })',
+      ],
+      [
+        'for (const { post, varsler: henvisninger } of poster) {',
+        'for (const { post, kravbrev: dokument, varsler: henvisninger } of poster) {',
+      ],
+      [
+        '      if (sett.has(v.id)) continue;\n      sett.add(v.id);\n      const dokument = stedetForVarselet(v);',
+        '      sett.add(v.id);',
+      ],
     ],
-  },
-  {
-    id: 'F2599d',
-    feilklasse: 'et varsel lagt til som korrespondanse står som sendt herfra (G-1 i BF-52, OV-U80)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [["v.oppgitt ? 'lagt_til'", "v.oppgitt ? 'sendt'"]],
-    mal: ['et varsel sendt herfra og et lagt til står med brevet'],
+    mal: ['en ny kravversjon som retter valget til at kravet er varselet for posten'],
   },
   {
     id: 'F2599e',
@@ -8694,47 +6498,37 @@ const MUTASJONER: Mutasjon[] = [
       'kravet står som varsel etter § 34.1.2 også der varsel ikke kreves (OV-U15, G-1 i BF-52)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
-      ["if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(sakenNaa(u))) return [];", ''],
+      [
+        '    if (iKrav && varselEtter3412KrevesIkke(u) && !egetVarselEtter3412(iKrav)) continue;\n',
+        '',
+      ],
     ],
     mal: ['i en endring der varsel etter punkt 34.1.2 ikke kreves, er kravet ikke et slikt varsel'],
   },
   {
-    id: 'F2599f',
-    feilklasse:
-      'kravversjonen i rekken står som varselet for en post der et eldre krav er varselet etter rettingen (OV-U120, MM-U63, G-1 i BF-52)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['    l.utenfor.filter((x) => x.id !== k.id),\n', '    [],\n']],
-    mal: ['rettes K3 til en dag før K1, er K3 varselet for P1, og K1 står ikke også som varselet'],
-  },
-  {
     id: 'F2506a',
     feilklasse: 'en henvisning til egen registrering godtas som samme korrespondanse (OV-U130)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['if (d.lagtTilAv === part)', 'if (false)']],
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [['if (motpartens.lagtTilAv === part)', 'if (false)']],
     mal: ['en henvisning til egen registrering avvises og viser til rettingen'],
   },
   {
     id: 'F2506b',
     feilklasse: 'registreringer med ulik avsender godtas som samme korrespondanse (OV-U131)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['if (d.avsender !== avsender)', 'if (false)']],
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [['if (!fellesAvsender(ny, motpartens))', 'if (false)']],
     mal: ['registreringer med ulik avsender avvises'],
-  },
-  {
-    id: 'F2506c',
-    feilklasse:
-      'motpartens registrering regnes blant korrespondansen løsningen ikke vurderer, når avsenderens har virkning (OV-U132)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['medAvsenderensVirkning.has(d.id) &&', 'false &&']],
-    mal: ['når avsenderens registrering har virkning, regnes motpartens ikke lenger'],
   },
   {
     id: 'F2506d',
     feilklasse:
       'henvisningen følger ikke rettingen av registreringen den viser til (OV-U17, OV-U99 punkt 2)',
-    fil: `${K}/utledning/registreringen.ts`,
+    fil: `${K}/utledning/dokumentene.ts`,
     endringer: [
-      ['lagtTil.get(siste(d.sammeKorrespondanse))', 'lagtTil.get(d.sammeKorrespondanse)'],
+      [
+        'const motpartens = siste(d.sammeKorrespondanse);',
+        'const motpartens = medId.get(d.sammeKorrespondanse);',
+      ],
     ],
     mal: ['avsenderen retter sin registrering med valget'],
   },
@@ -8742,135 +6536,48 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2506e',
     feilklasse:
       'en henvisning i journalen til en registrering med en annen avsender gjør ikke saken ikke forstått (OV-U131, MM-U2)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['if (motpartens.avsender !== d.avsender)', 'if (false)']],
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [["  if (!fellesAvsender(ny, motpartens)) return 'ULIK_AVSENDER';\n", '']],
     mal: ['en henvisning som ikke viser til motpartens registrering med samme avsender'],
   },
   {
     id: 'F2506f',
     feilklasse:
       'tråden viser korrespondansen ved den siste registreringen, ikke ved avsenderens (U-10 i BF-49, OV-U132)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['.filter((d) => d.lagtTilAv === d.avsender).at(-1)', '.at(-1)']],
-    mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
-  },
-  {
-    id: 'F2506g',
-    feilklasse:
-      'leseren forstår en henvisning til samme korrespondanse i et brev fra løsningen (OV-U131)',
-    fil: `${K}/format/leser.ts`,
+    fil: `${K}/utledning/dokumentene.ts`,
     endringer: [
-      ['data.samme_korrespondanse !== undefined && !erRegistrert', 'false && !erRegistrert'],
+      ['(hele.filter((d) => harSagtNoe(d, d.lagtTilAv)).at(-1) ?? hele[0])', 'hele.at(-1)!'],
     ],
-    mal: ['i et brev fra løsningen er den ikke forstått'],
+    mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
   {
     id: 'F2506h',
     feilklasse: 'en ugyldig henvisning i journalen gir likevel en gruppe i tråden (MM-U2, OV-U130)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['rettetAv.has(d.id) || ugyldige.has(d.id)', 'rettetAv.has(d.id)']],
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [[' || ugyldige.has(d.id)', '']],
     mal: ['en henvisning som ikke viser til motpartens registrering med samme avsender'],
-  },
-  {
-    id: 'F2506i',
-    feilklasse:
-      'avsenderens registrering uten virkning tar motpartens ut av korrespondansen løsningen ikke vurderer (OV-U132)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [["=== 'partens_opplysning' && !uten.has(d.id)", "=== 'partens_opplysning'"]],
-    mal: ['kopi av endringsordren uten virkning regnes blant korrespondansen'],
   },
   {
     id: 'F2506j',
     feilklasse: 'tråden sier at begge sider oppga at det er samme korrespondanse (OV-U134)',
-    fil: `${K}/utledning/registreringen.ts`,
+    fil: `${K}/utledning/dokumentene.ts`,
     endringer: [['(d.sammeKorrespondanse === null ? [] : [d.lagtTilAv])', '[d.lagtTilAv]']],
     mal: ['byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse'],
   },
   {
-    id: 'F2537b',
-    feilklasse:
-      'etiketten om et annet varsel settes også når det første varselet var registrert før svaret, så et historisk svar gir etiketten (OV-U5, MM-U50, #2537)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['versjonen(varsel) > versjonen(s.id) &&', 'versjonen(varsel) >= 0 &&']],
-    mal: [
-      'et historisk svar som viser til kravet, får ingen etikett for et varsel registrert før svaret',
-    ],
-  },
-  {
-    id: 'F2537c',
-    feilklasse:
-      'etiketten om et annet varsel settes også for et varsel sendt fra løsningen etter svaret (punkt 21 i MM-U60, #2537)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      [
-        '    foerDagen(\n      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),',
-        '    !foerDagen(\n      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),',
-      ],
-    ],
-    mal: ['et varsel etter punkt 34.3.3 sendt fra løsningen etter svaret samme dag som kravet'],
-  },
-  {
     id: 'F2628a',
     feilklasse:
-      'tidslinja for vederlaget viser ikke varselet etter punkt 34.3.3 som er det første varselet etter punkt 34.1.2 (VS-U98, #2628)',
+      'tidslinja utelater kravet som varsel etter punkt 34.1.2 fordi et varsel etter punkt 34.3.3 ble sendt før det (VS-U146 punkt 8, VS-U163, VS-U164)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        'const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);',
-        'const v = egne.find((x) => x.id === foerst && false);',
-      ],
-    ],
-    mal: ['et varsel etter punkt 34.3.3 lagt til med dato 2026-10-03 etter kravet fra 3. oktober'],
-  },
-  {
-    id: 'F2537a',
-    feilklasse:
-      'etiketten om et annet varsel leser varselet med hjemmelen, ikke det første varselet saken kjenner etter punkt 34.1.2 (OV-U5, VS-U98, #2537)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      [
-        'foerst.set(p.hjemmel, varseletFoerBrevet(sakenNaa(u), p.hjemmel));',
-        'foerst.set(p.hjemmel, u.spor[VARSELSPOR[p.hjemmel]].varsler[p.hjemmel]?.id);',
+        'if (iKrav && varselEtter3412KrevesIkke(u)',
+        "if (iKrav && egne.some((x) => x.hjemmel === '34.3.3' && x.sendt <= v.dato)) continue;\n    if (iKrav && varselEtter3412KrevesIkke(u)",
       ],
     ],
     mal: [
-      'et uttrykkelig varsel lagt til etter svaret med senere dato enn varselet etter punkt 34.4 gir ingen etikett',
-      'lagt til etter svaret med eldre dato enn kravet gir etiketten',
+      'kravet er varselet etter punkt 34.1.2 når det ikke viser til et eldre varsel, også etter et varsel etter punkt 34.3.3',
     ],
-  },
-  {
-    id: 'F2609a',
-    feilklasse:
-      'varselet etter punkt 33.4 i fristkravet kan ikke vise til korrespondansen motparten har lagt til (OV-U131, #2609)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [
-      [
-        '  dokumentasjon: liste(ID),\n  samme_korrespondanse: ID,\n};',
-        '  dokumentasjon: liste(ID),\n};',
-      ],
-    ],
-    mal: ['varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering'],
-  },
-  {
-    id: 'F2609b',
-    feilklasse:
-      'fristkravet godtar henvisningen når varselet etter punkt 33.4 alt står i saken, og den går tapt (OV-U131, VS-U34)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [["'beskrivelse', 'samme_korrespondanse'] as const", "'beskrivelse'] as const"]],
-    mal: ['står varselet etter punkt 33.4 alt i saken, avvises henvisningen i kravet'],
-  },
-  {
-    id: 'F2609c',
-    feilklasse:
-      'kravpostene kan oppgi samme dokument som varsel med ulik henvisning til samme korrespondanse (VS-U53, OV-U131)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '      beskrivelse,\n      varselet.samme_korrespondanse,\n    ]);',
-        '      beskrivelse,\n    ]);',
-      ],
-    ],
-    mal: ['kravpostene oppgir samme dokument likt, også henvisningen'],
   },
   {
     id: 'F2596a',
@@ -8930,7 +6637,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '      if (svaret !== undefined && vist(svaret) !== aksepten)\n        delen(svaret, spor).godtattI = aksepten;',
+        '      if (svaret !== undefined && svaret !== aksepten) delen(svaret, spor).godtattI = aksepten;\n',
         '',
       ],
     ],
@@ -8938,19 +6645,6 @@ const MUTASJONER: Mutasjon[] = [
       'BF-01 ved te-har-godtatt-svaret: en virksom enighet etter aksept',
       'et nytt krav etter aksepten gjør svaret og aksepten til eldre brev',
     ],
-  },
-  {
-    id: 'F2582d',
-    feilklasse:
-      'brevtråden knytter delen til en registrering tråden ikke viser, ved samme korrespondanse (OV-U132, #2582)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        '  const vist = (id: string): string => vistI.get(id) ?? id;',
-        '  const vist = (id: string): string => id;',
-      ],
-    ],
-    mal: ['en aksept lagt til som begge sider har registrert, står i raden tråden viser'],
   },
   {
     id: 'F1635a',
@@ -8989,34 +6683,30 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1306a',
-    feilklasse:
-      'svaret på vederlaget mens forholdet er ubesvart avvises uten henvisning til et svar utenfor løsningen (GR-U43)',
+    feilklasse: 'et svar mens forholdet er ubesvart avvises uten henvisning (GR-U43, GR-U47)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (svaret === undefined) return null;',
-        "  if (svaret === undefined) return avvis('UGYLDIG_FORM', 'mangler');",
+        '      return svarbrevet(k, u, regler, svarstandpunkter, utdypningKreves);',
+        "      if (harForbeholdOmForholdet(u, k.svar)) return avvis('UGYLDIG_FORM', 'mangler');\n      return svarbrevet(k, u, regler, svarstandpunkter, utdypningKreves);",
       ],
     ],
-    mal: [
-      'svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen',
-    ],
+    mal: ['svaret med eget forbehold godtas mens forholdet er ubesvart'],
   },
   {
     id: 'F1306c',
     feilklasse:
-      'henvisningen til svaret utenfor løsningen godtas også når forholdet er besvart (GR-U34 punkt 1)',
+      'brevet får forbeholdet om forholdet også når forholdet er besvart (GR-U34 punkt 1)',
     fil: `${K}/regler/forhold.ts`,
     endringer: [['    !forholdetBesvart &&\n', '    (!forholdetBesvart || true) &&\n']],
-    mal: ['svaret avvises når forholdet er besvart i et tidligere brev'],
+    mal: ['forholdet besvart før gir bare eget forbehold'],
   },
   {
     id: 'F1306d',
-    feilklasse:
-      'korrespondanse fra totalentreprenøren godtas som byggherrens svar (GR-U34 punkt 6)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [["filter((d) => d.avsender === 'BH')", 'filter(() => true)']],
-    mal: ['korrespondanse fra totalentreprenøren kan ikke være byggherrens svar'],
+    feilklasse: 'en historisk henvisning kan gjelde en e-post fra totalentreprenøren (MM-U60)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [[" || !harSagtNoe(dokumentet, 'BH')", '']],
+    mal: ['et historisk svar kan ikke vise til totalentreprenørens e-post som byggherrens svar'],
   },
   {
     id: 'F1294a',
@@ -9024,7 +6714,7 @@ const MUTASJONER: Mutasjon[] = [
       'leseren krever beløpet etter begrensningen etter § 34.1.3 også når byggherren ikke godkjenner fast sum for den særskilte posten (OV-U106)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
-      ["  const fastSum = !utenBeloep.has('produktivitet');", '  const fastSum = true as boolean;'],
+      ['const fastSum = !utenBeloep.has(begrenset.gjelder);', 'const fastSum = true as boolean;'],
     ],
     mal: [
       'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp, subsidiært standpunktet til oppgjørsformen (OV-U106, OV-U115 spørsmål 3)',
@@ -9052,8 +6742,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [
       [
-        "      ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });\n      ut.push({ post: p, felt: 'varslet_i_tide', besvart: !mangler(p.varslet_i_tide) });",
-        "      ut.push({ post: p, felt: 'varslet_i_tide', besvart: !mangler(p.varslet_i_tide) });",
+        "if (p.saerskilt !== 'rigg_og_drift')\n        ut.push({ post: p, felt: 'aksepterer'",
+        "if (!p.saerskilt)\n        ut.push({ post: p, felt: 'aksepterer'",
       ],
     ],
     mal: [
@@ -9063,11 +6753,16 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1294d',
     feilklasse:
-      'standpunktene til den særskilte posten står i laget for begrensningen etter § 34.1.3, ikke subsidiært til den (OV-U106, OV-U115 spørsmål 3)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [['      regel.saerskilt ? foersteForSaerskilt : foerste', '      foerste']],
+      'oppgjørsformen uten fast sum står bare subsidiært til begrensningen etter § 34.1.3 (VS-U153, VS-U160, VS-U165)',
+    fil: `${K}/spor/vederlag/format.ts`,
+    endringer: [
+      [
+        "if (!fast && (x.art === 'oppgjoersform' || eget === '34.1.3')) return { x, foran };",
+        "if (!fast && x.art === 'oppgjoersform') foran.push(...tidligere.filter((i) => i.vilkaar === '34.1.3'));\n    if (!fast && (x.art === 'oppgjoersform' || eget === '34.1.3')) return { x, foran };",
+      ],
+    ],
     mal: [
-      'regningsarbeid for posten ikke godtatt og varselet for sent: standpunktet til oppgjørsformen står subsidiært til begrensningen',
+      'regningsarbeid for posten ikke godtatt og varselet for sent: oppgjørsformen gjelder med og uten begrensningen',
     ],
   },
   {
@@ -9077,8 +6772,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "BLANKETT.formen[p.kravpost?.justert ? 'justert' : p.oppgjoersform]",
-        "BLANKETT.formen[p.kravpost?.justert ? 'justert' : p.kravpost ? p.oppgjoersform : 'tilbud']",
+        "BLANKETT.formen[p.kravpost.justert ? 'justert' : p.oppgjoersform]",
+        "BLANKETT.formen[p.kravpost.saerskilt ? 'tilbud' : p.kravpost.justert ? 'justert' : p.oppgjoersform]",
       ],
     ],
     mal: [
@@ -9088,12 +6783,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1294f',
     feilklasse:
-      'lagene i et svarutkast fyller ikke ut svaret på oppgjørsformen for den særskilte posten, så kjernen kaster på et utkast som ikke er ferdig (OV-U33, OV-U106)',
+      'et uferdig utkast mangler standpunktet til oppgjørsformen for den særskilte posten (OV-U33, OV-U106)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    ...(saerskilt ? iFelteneForPosten(fyll(produktivitetsvurdering(v), saerskilt)) : {}),',
-        '',
+        '        aksepterer: svar.aksepterer ?? true,',
+        '        aksepterer: svar.aksepterer ?? (post.saerskilt ? undefined : true),',
       ],
     ],
     mal: ['et tomt utkast på en post etter en beregningsregel gir lagene'],
@@ -9101,23 +6796,37 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1294g',
     feilklasse:
-      'lagene i et svarutkast gir begrensningen etter § 34.1.3 et beløp også uten fast sum for den særskilte posten (OV-U106)',
+      'begrensningen etter § 34.1.3 får et beløp også uten fast sum for den særskilte posten (OV-U106)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [["      produktivitetspostI(krav)?.oppgjoersform === 'tilbud' &&", '']],
-    mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
+    endringer: [
+      [
+        '...(svar.saerskilt_varslet_i_tide || svar.begrenset_beloep == null',
+        '...(svar.saerskilt_varslet_i_tide',
+      ],
+      [
+        'tilTall(beloep(svar.begrenset_beloep as number)!)',
+        'tilTall(beloep((svar.begrenset_beloep ?? 0) as number)!)',
+      ],
+    ],
+    mal: [
+      'varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp',
+    ],
   },
   {
     id: 'F1294h',
     feilklasse:
-      'innsigelsen etter § 34.1.3 er ikke forutsetning for standpunktet til oppgjørsformen for den særskilte posten i lagene (OV-U106, OV-U115 spørsmål 3)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'innsigelsen etter § 34.1.3 blir en forutsetning for oppgjørsformen bare når posten er uten fast sum (VS-U146 punkt 15, VS-U165)',
+    fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        "  (t.art === 'beloep' || t.art === 'oppgjoersform') && !!t.saerskilt;",
-        "  t.art === 'beloep' && !!t.saerskilt;",
+        "    if (!fast && (x.art === 'oppgjoersform' || eget === '34.1.3')) return { x, foran };",
+        "    if (x.art === 'oppgjoersform') {\n      if (!fast) foran.push(...tidligere.filter((i) => i.vilkaar === '34.1.3'));\n      return { x, foran };\n    }\n    if (!fast && eget === '34.1.3') return { x, foran };",
       ],
     ],
-    mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
+    mal: [
+      'varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen står med begrensning for påløpte utgifter',
+      'med § 34.1.2 og § 34.1.3 for sent har posten begge innsigelsene foran',
+    ],
   },
   {
     id: 'F2731a',
@@ -9134,23 +6843,30 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2731c',
     feilklasse:
-      'svaret bare på varselet meddeler «i tide» uten påberopelse før når en annen kravpost har en innsigelse (VS-U108, VS-U110, #2733)',
+      'svaret omtaler et varsel uten tidligere innsigelse fordi et annet varsel har en (VS-U146 punkt 16)',
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
       [
-        "(!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4')",
-        "(!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4' || p.hjemmel === '34.3.3')",
+        'return !t.saken.harHattInnsigelse.includes(p.id);',
+        "return !t.j.dokumenter.some((d) => d.svar.some((x) => x.standpunkter.some((q) => q.art === 'rettidighet' && q.hjemmel === p.hjemmel && !q.iTide)));",
       ],
     ],
-    mal: ['VS-U110: med en innsigelse for én kravpost kan svaret sendes'],
+    mal: [
+      'etter punkt 34.3.3 sier brevet ikke noe om varselet når byggherren aldri har hatt en innsigelse mot det',
+    ],
   },
   {
     id: 'F2731d',
     feilklasse:
-      'svaret på forespørselen etter § 33.6.2 behandles som et varsel og utelates (VS-U108, #2731)',
+      'kravsvaret nevner svaret på forespørselen uten ny eller tidligere innsigelse (VS-U146 punkt 16, V4)',
     fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [["(!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4')", "p.hjemmel === '34.4'"]],
-    mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
+    endringer: [
+      [
+        '  if (!p.iTide) return false;',
+        "  if (!p.iTide || (p.art === 'rettidighet' && p.hjemmel === '33.6.2')) return false;",
+      ],
+    ],
+    mal: ['uten innsigelse etter 33.6.2 går brevet rett til fristforlengelsen'],
   },
   {
     id: 'F2731e',
@@ -9176,57 +6892,38 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       '«i tide» som gir opp påberopelsen før i svaret på varselet, avvises (VS-U110, #2733)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['return innsigelserAaSvarePaa(p, spor, gjelder).some(', 'return [].some(']],
-    mal: [
-      'VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før',
-      'VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder',
-    ],
+    endringer: [['return harHattInnsigelse(u, spor, st);', 'return false;']],
+    mal: ['VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før'],
   },
   {
     id: 'F2733c',
     feilklasse:
-      'svaret på et varsel som står alene, meddeler «i tide» uten påberopelse før (VS-U108, VS-U110, #2733)',
+      'svaret på et selvstendig varsel meddeler «Ingen innsigelse» uten tidligere innsigelse (VS-U146 punkt 16)',
     fil: `${K}/frosset/blankettdeler.ts`,
     endringer: [['    if (utelates(p, this.t)) return null;\n', '']],
-    mal: ['dekningsoversikten og startjournalene stemmer med forløpsfilene'],
+    mal: [
+      'etter punkt 34.3.3 sier brevet ikke noe om varselet når byggherren aldri har hatt en innsigelse mot det',
+    ],
   },
   {
     id: 'F2733e',
     feilklasse:
-      'minstekravet i VS-U110 prøves per svar på et varsel, ikke for brevet samlet (VS-U110, #2733)',
+      'et svar uten innsigelse godtas fordi et annet svar i brevet har en innsigelse (VS-U146 punkt 16)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['!svarene.some((x) =>', '!svarene.every((x) =>']],
-    mal: ['VS-U110: med en innsigelse mot det ene varselet kan brevet sendes'],
-  },
-  {
-    id: 'F2751a',
-    feilklasse: 'brevet lagrer ikke innsigelsene svaret ble lest med (MM-U69)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['    ...(lestMed.length ? { innsigelser_lest_med: lestMed } : {}),', '']],
-    mal: [
-      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene og i en sak der innsigelsen står',
+    endringer: [
+      [
+        'return svarene.some((x) => !x.standpunkter.some(',
+        'return svarene.length > 0 && svarene.every((x) => !x.standpunkter.some(',
+      ],
     ],
-  },
-  {
-    id: 'F2751b',
-    feilklasse: 'leseren ser bort fra innsigelsene svaret ble lest med (MM-U69)',
-    fil: `${K}/format/leser.ts`,
-    endringer: [['  return lest;', '  return [];']],
-    mal: [
-      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene',
-    ],
+    mal: ['et eget svar uten innsigelse avvises også i et brev med et annet svar'],
   },
   {
     id: 'F2737a',
     feilklasse:
       'følgen av en påberopelse som en innsigelse foran gjør subsidiær, står uten «uansett» (LV-U98 punkt 4, V14 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        "BLANKETT.foelgen['34.1.2'](derfor(felles.length > 0))",
-        "BLANKETT.foelgen['34.1.2'](derfor(false))",
-      ],
-    ],
+    endringer: [['derfor(felles.length > 0)', 'derfor(false)']],
     mal: ['innsigelsen står i en egen del, og delene etter har forutsetningen med delnumrene'],
   },
   {
@@ -9234,21 +6931,19 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'påberopelsen uten en innsigelse foran står med «uansett» (LV-U98 punkt 4, V14 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        "BLANKETT.foelgen['34.1.2'](derfor(felles.length > 0))",
-        "BLANKETT.foelgen['34.1.2'](derfor(true))",
-      ],
-    ],
+    endringer: [['derfor(felles.length > 0)', 'derfor(true)']],
     mal: ['etter punkt 34.1.2 står følgen etter påberopelsen'],
   },
   {
     id: 'F2737c',
     feilklasse:
-      'varselet i kravet innledningen viser til, står med brevet i stedet for «i kravet» (V2 i brevform C)',
+      'svaret viser til brevet når kravet selv er eneste varsel etter punkt 34.1.2 (LV-U107, VS-U164)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
-      ['iKravet ? null : b.brevetMed(p.gjelder)', 'false ? null : b.brevetMed(p.gjelder)'],
+      [
+        'valgte[0]!.id === krav.id && varslene.length === 1) return [varselet];',
+        "valgte[0]!.id === krav.id && varslene.length === 1) return [varselet, ' i ', b.brevetMed(krav.id)];",
+      ],
     ],
     mal: ['etter punkt 34.1.2 står følgen etter påberopelsen'],
   },
@@ -9256,7 +6951,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2736a',
     feilklasse:
       'lagene i svarutkastet sier at «i tide» uten påberopelse før står i brevet, så skjemaet viser et felt for en begrunnelse som ikke sendes (VS-U108, #2736)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
+    fil: `${K}/kommandoer/svarutkast.ts`,
     endringer: [
       [
         "      (s.art !== 'rettidighet' && s.art !== 'spesifisering') ||\n      rettidighetenStaarIBrevet(s, svar.spor, innsigelser)",
@@ -9293,7 +6988,10 @@ const MUTASJONER: Mutasjon[] = [
       'henvisningen til prisnummeret for en post faller bort fra vederlagskravet (KA-U53, svar 2 A 07.12 i #2739)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
-      ["? p.kravpost.pns && BLANKETT.pns(p.kravpost.pns.replace(/\\s+/g, ' '))", '? undefined'],
+      [
+        "    ...(p.kravpost.pns ? [BLANKETT.pns(p.kravpost.pns.replace(/\\s+/g, ' '))] : []),\n",
+        '',
+      ],
     ],
     mal: ['kravpostens henvisning til prisnummer står i raden'],
   },
@@ -9338,12 +7036,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2764a',
     feilklasse:
-      'enigheten leser dagene uten lagene i brevet, så den fryser de vurderte dagene også når det første laget avviser kravet (KA-U78, #2764)',
+      'enigheten fryser de vurderte dagene selv om det første alternativet avslår kravet (KA-U78, #2764)',
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'dagerILaget(svar.standpunkter, v, d, 1, staar)',
-        'dagerILaget(svar.standpunkter, [], d, 1, staar)',
+        '({ gjelder, godkjent_dager: dager }) => ({ gjelder, dager })',
+        '({ gjelder, godkjent_dager, subsidiaert_godkjent_dager }) => ({ gjelder, dager: subsidiaert_godkjent_dager ?? godkjent_dager })',
       ],
     ],
     mal: ['for hvert svar på fristkravet, med forholdet'],
@@ -9352,196 +7050,61 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2764b',
     feilklasse:
       'enigheten regner den særskilte posten uten begrensningen etter § 34.1.3 (VS-U5, OV-U22, #2764)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
+    fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
       [
-        '...(s.saerskilt && begrenset ? { begrenset: beloep(begrenset.begrenset) } : {}),',
-        '...{},',
+        'const foerste = ledd[0]!;\n    const tapt =',
+        "const foerste = ledd[0]!.foererFram[0] === '34.1.3' ? ledd[1]! : ledd[0]!;\n    const tapt =",
       ],
     ],
     mal: ['enigheten og tabellen har beløpene i utregningen'],
   },
   {
-    id: 'F2762a',
-    feilklasse:
-      'saken på dagen har alle rettingene, også de sendt etter dagen brevet oppgir (MM-U59 punkt 8, OV-U98, #2762)',
-    fil: `${K}/utledning/rettingen.ts`,
-    endringer: [
-      [
-        'saken.rettinger.filter((r) => !foerDagen(dag, r.sendt))',
-        'saken.rettinger.filter(() => true)',
-      ],
-    ],
-    mal: [
-      '#2762 A: innsigelsen mot V står mot svaret lagt til',
-      'det lagrede standpunktet gjelder V, varselet som gjaldt dagen svaret oppgir',
-      '#2762 C: et svar bare på varselet i K1, som var det første varselet dagen svaret oppgir, godtas',
-    ],
-  },
-  {
-    id: 'F2762c',
-    feilklasse:
-      'standpunktet etter punkt 33.4 i utkastet gjelder varselet slik saken er nå, så oppgivelsen av innsigelsen ikke står i brevet (A i #2762, VS-U96 punkt 10)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        "() => varseletForNyttSvar(p, '33.4'),",
-        "() => varseletForNyttSvar({ ...p, rettinger: p.saken.rettinger }, '33.4'),",
-      ],
-    ],
-    mal: ['#2762 A: med «i tide» står standpunktet i brevet'],
-  },
-  {
-    id: 'F2762d',
-    feilklasse:
-      'svaret bare på varselet i fristkravet prøves mot det første varselet slik saken er nå, ikke slik den var dagen svaret oppgir (B og C i #2762, VS-U96 punkt 38)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        "  const v = varseletFoerBrevet(p, '33.4');",
-        "  const v = varseletFoerBrevet({ ...p, rettinger: p.saken.rettinger }, '33.4');",
-      ],
-    ],
-    mal: [
-      '#2762 B: svaret bare på varselet i K1 avvises',
-      '#2762 C: et svar bare på varselet i K1, som var det første varselet dagen svaret oppgir, godtas',
-      '#2762 C: forutsetningene (`henvisning` med `fristvarseletIKravet`) tilbyr svaret lagt til',
-    ],
-  },
-  {
-    id: 'F2762e',
-    feilklasse:
-      'standpunktet etter punkt 34.1.3 i utkastet gjelder varselet slik saken er nå, så oppgivelsen av innsigelsen ikke står i brevet (punkt 3 i gjennomgangen i #2762, VS-U96 punkt 10)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        "gjelder: varseletForNyttSvar(p, '34.1.3'),",
-        "gjelder: varseletForNyttSvar({ ...p, rettinger: p.saken.rettinger }, '34.1.3'),",
-      ],
-    ],
-    mal: ['#2762 punkt 3: i utkastet til et svar lagt til før rettingen'],
-  },
-  {
-    id: 'F2766a',
-    feilklasse: 'kommandoen lar et krav lagt til vise til et varsel sendt etter kravet (VS-U114)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'varslerSendtTilOgMed(u, u.spor.vederlag.kravpostvarsler, sendt),',
-        'u.spor.vederlag.kravpostvarsler,',
-      ],
-    ],
-    mal: ['kravet sendt 25.9 kan ikke vise til V sendt 28.9'],
-  },
-  {
-    id: 'F2766b',
-    feilklasse:
-      'kontrollen ved lesing godtar et lagret krav som viser til et varsel sendt etter kravet (VS-U114, MM-U2)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['bakover(k.id, v.id) && sendtFoerKravet(v, k)', 'bakover(k.id, v.id)']],
-    mal: ['et lagret krav sendt 25.9 som viser til V sendt 28.9'],
-  },
-  {
     id: 'F2766c',
     feilklasse:
-      'brevet for svaret bare på varselet sier ikke at varselet for kravposten ble gitt i et annet brev enn kravversjonen (VS-U113)',
+      'svaret på K2 utelater at varselet etter punkt 34.4 for kravposten ble gitt i K1 (VS-U146 punkt 16)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['  return varslene.every((v) => v.krav === krav.id)\n', '  return true\n']],
-    mal: [
-      'E1 er varselet for P1 i K1: byggherren kan svare bare på varselet',
-      'K1 er varselet for P1: byggherren kan svare bare på varselet i K2',
-      'P1 med varselet i E1 og P2 med varselet i K1',
-    ],
-  },
-  {
-    id: 'F2766d',
-    feilklasse:
-      'datoen ved et svar som alt er sendt, leses med kravversjoner lagt til etter svaret, så vilkår 3 fjerner det eldre kravet svaret tok stilling til (A3 i #2509)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['krav: foer(spor.vederlag.krav),', 'krav: spor.vederlag.krav,']],
-    mal: [
-      'en senere kravversjon som viser til V, fjerner ikke datoen E1 hadde da svaret ble sendt',
-    ],
+    endringer: [['staarUtenforKravet ? omDet : null', 'null']],
+    mal: ['K1 er varselet for P1: byggherren svarer på det i svaret på K2'],
   },
   {
     id: 'F2766e',
     feilklasse:
-      'varselet for kravposten er det gamle varselet når en senere kravversjon retter valget til at kravet er varselet (VS-U87 punkt 23 sjette setning)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['slice(0, til).reverse()', 'slice(0, til)']],
-    mal: ['K2 som retter valget til at kravet er varselet, er varselet for P1'],
+      'varselet er fortsatt det gamle når en senere kravversjon velger at kravet selv er varselet (VS-U146 punkt 9)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'const varsler = postene[i]!.length ? { varsler: postene[i] } : {};',
+        'const forrige = u.spor.vederlag.gjeldendeKrav;\n    const foer = forrige && kravposterI(forrige).find((q) => q.id === p.id);\n    const valgte = foer?.varsler && varselhjemmel(foer) === varselhjemmel(p as Kravpost) && postene[i]!.some((v) => erKravetSelv(v, brevet.id)) ? foer.varsler : postene[i]!;\n    const varsler = valgte.length ? { varsler: valgte } : {};',
+      ],
+    ],
+    mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],
   },
   {
     id: 'F2766f',
     feilklasse:
-      'brevet for svaret bare på varselet med bare standpunktet til justeringen sier ikke hvor varselet ble gitt (VS-U113, VS-U110)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+      'byggherren kan svare bare på varselet om justering fra K1 når K2 bygger på det (VS-U146 punkt 16)',
+    fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        'return varselet && s.standpunkter.some((x) => postenSomStandpunktetGjelder(x) === postenId(p))',
-        "return varselet && s.standpunkter.some((x) => x.art === 'rettidighet' && postenSomStandpunktetGjelder(x) === postenId(p))",
+        'if (krav && byggerPaaVarselet(u, krav, varsel))',
+        "if (krav && !(varsel.hjemmel === '34.3.3' && varsel.dokument !== krav.dokument) && byggerPaaVarselet(u, krav, varsel))",
       ],
     ],
-    mal: ['svaret bare på varselet i K2 med bare standpunktet til justeringen'],
-  },
-  {
-    id: 'F2766g',
-    feilklasse:
-      'kontrollen ved lesing prøver ikke et krav utenfor rekken mot varslene det viser til (VS-U114, VS-U50, MM-U2)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      ['const strid = kravpostvarseletStrider(k, [], foer(k), []);', 'const strid = null;'],
-    ],
-    mal: ['et lagret krav utenfor rekken som viser til et senere varsel'],
+    mal: ['svaret bare på varselet om justering fra K1 avvises når K2 bygger på det'],
   },
   {
     id: 'F2766h',
     feilklasse:
-      '«Deres ref.» i svaret bare på varselet viser ikke til brevet varselet for kravposten ble gitt i (LV-U49, VS-U113)',
+      '«Deres ref.» i kravsvaret utelater brevet med varselet for kravposten (LV-U49, VS-U146 punkt 16)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      ['varseleneISvaret(s, saken).map((v) => ({ id: v.krav, varsel: v.hjemmel }))', '[]'],
-    ],
-    mal: ['K1 er varselet for P1: byggherren kan svare bare på varselet i K2'],
-  },
-  {
-    id: 'F2766i',
-    feilklasse:
-      'varslene et krav lagt til kan vise til, leser datoen som gjaldt dagen kravet oppgir, ikke datoen etter TEs rettinger (MM-U70, VS-U114)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
       [
-        'const { sendt } = lestPaaDagen(sakenNaa(u));',
-        'const { sendt } = lestPaaDagen({ ...sakenNaa(u), rettinger: [] });',
+        '.flatMap(({ brev }) =>\n    brev.merking === null ? [] : [brev.merking]',
+        '.flatMap(({ brev, elementer }) =>\n    brev.merking === null || elementer.every((h) => h.varsel) ? [] : [brev.merking]',
       ],
     ],
-    mal: ['V rettet til 24.9 i et brev sendt etter 25.9: et krav sendt 25.9 kan vise til V'],
-  },
-  {
-    id: 'F2766j',
-    feilklasse:
-      'kontrollen ved lesing regner med en retting av varselet lagt til etter kravet, så et godtatt krav blir ugyldig (VS-U116, MM-U2)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        'sisteRettingFor(rettingene, v.id, (r) => bakover(k.id, r.id))?.dato ?? sendt(v)',
-        'sisteRettingFor(rettingene, v.id)?.dato ?? sendt(v)',
-      ],
-    ],
-    mal: ['også når V senere rettes til 29.9'],
-  },
-  {
-    id: 'F2763c',
-    feilklasse:
-      'kunnskapsdatoen et nytt svar leses med, regner med en opplysning sendt etter dagen svaret oppgir (MM-U71)',
-    fil: `${K}/utledning/dagene.ts`,
-    endringer: [
-      [
-        'kunnskapsdatoenSendtTil(p.saken.kunnskapsdatoer, p.dag,',
-        'kunnskapsdatoenSendtTil(p.saken.kunnskapsdatoer, null,',
-      ],
-    ],
-    mal: ['et nytt svar som oppgis sendt 3.10, leses med 20.9'],
+    mal: ['K1 er varselet for P1: byggherren svarer på det i svaret på K2'],
   },
   {
     id: 'F2763d',
@@ -9552,144 +7115,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       '#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: avvisningen gjelder den nye',
     ],
-  },
-  {
-    id: 'F2090a',
-    feilklasse:
-      'frysingen regner et svar lagt til mot påberopelsen som gjaldt på dagen, ikke den svaret viser til, så linjen og visningen glir fra hverandre (#342, K7 i #2090)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      ['svaretPaaForholdetPaaDagen(p, paaberopelse(s))', 'svaretPaaForholdetPaaDagen(p)'],
-    ],
-    mal: ['#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen'],
-  },
-  {
-    id: 'F2090b',
-    feilklasse:
-      'merkingen samme dag sammenlikner et svar lagt til med svaret på påberopelsen som gjaldt på dagen, ikke den svaret viser til (#342, OV-U104, K7 i #2090)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [
-      [
-        's.paaberopelse === null ? null : { id: s.paaberopelse },\n        medSvaret',
-        'undefined,\n        medSvaret',
-      ],
-    ],
-    mal: ['#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen'],
-  },
-  {
-    id: 'F2764d',
-    feilklasse:
-      'et varsel etter § 34.3.3 eller § 34.4 som regnes som varsel etter § 34.1.2, kontrolleres ikke mot datoen i påberopelsen (VS-U58, VS-U98, #2764)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '(varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)))',
-        '(false && !varselEtter3412KrevesIkke(sakenNaa(u)))',
-      ],
-    ],
-    mal: [
-      'oppgitt sendt før datoen TE ble klar over forholdet, avvises, samme dag godtas',
-      'en retting av datoen for et varsel etter § 34.4 til før datoen i påberopelsen avvises',
-    ],
-  },
-  {
-    id: 'F2764e',
-    feilklasse:
-      'korrigeringen av datoen i påberopelsen regner ikke med varslene som etter VS-U98 er varsel etter § 34.1.2 (MM-U59 punkt 10, #2764)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        "const ogsaa = hjemmel === '34.1.2' ? varsleneOgsaaEtter3412(sakenNaa(u)) : [];",
-        'const ogsaa: never[] = [];',
-      ],
-    ],
-    mal: ['en korrigering til en dato etter et varsel etter § 34.4 avvises'],
-  },
-  {
-    id: 'F2764f',
-    feilklasse:
-      'kontrollen av varselet etter § 34.4 gjelder også når saken ikke krever varsel etter § 34.1.2 (VS-U98, #2764)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        '(varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)))',
-        'varslerOgsaaEtter3412(hjemmel)',
-      ],
-    ],
-    mal: ['kontrolleres ikke varselet etter § 34.4 mot datoen'],
-  },
-  {
-    id: 'F2812a',
-    feilklasse:
-      'et svar lagt til som ikke sier noe om varselet etter § 33.4, leses ikke med innsigelsen som står (VS-U119, #2812)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [
-      [
-        'if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];',
-        'if (lagtTil || svaretGjelderFristvarselet(svar)) return [];',
-      ],
-    ],
-    mal: [
-      'kontrollsak: med innsigelse før leses det samme svaret med den',
-      'svaret lagt til som ikke sier noe om varselet, lagres lest med innsigelsen mot V',
-    ],
-  },
-  {
-    id: 'F2812b',
-    feilklasse:
-      'laget for innsigelsen svaret leses med, gir de vurderte dagene i stedet for 0 (VS-U119, #2812)',
-    fil: `${K}/spor/frist/format.ts`,
-    endringer: [['  if (!iLaget.size) return 0;\n', '']],
-    mal: ['kontrollsak: med innsigelse før leses det samme svaret med den'],
-  },
-  {
-    id: 'F2812c',
-    feilklasse:
-      'et svar lagt til som ikke sier noe om varselet etter § 32.2, leses ikke med innsigelsen som står (VS-U119, #2812)',
-    fil: `${K}/spor/forhold/frysing.ts`,
-    endringer: [
-      [
-        "lagtTil && !svar.standpunkter.some((s) => s.art === 'rettidighet')",
-        "false && !svar.standpunkter.some((s) => s.art === 'rettidighet')",
-      ],
-    ],
-    mal: ['som ikke sier noe om varselet, leses med innsigelsen og avslaget står subsidiært'],
-  },
-  {
-    id: 'F2812d',
-    feilklasse: 'et svar lagt til må ta stilling til varselet etter § 34.1.3 (VS-U119, VS-U120)',
-    fil: `${K}/regler/vederlag.ts`,
-    endringer: [
-      [
-        "svar.kan_tie_om?.includes(x.post === null ? '34.1.2' : '34.1.3')",
-        "svar.kan_tie_om?.includes('34.1.2')",
-      ],
-    ],
-    mal: ['et svar lagt til kan tie om varslene det kan tie om'],
-  },
-  {
-    id: 'F2812e',
-    feilklasse:
-      'utkastet til et svar lagt til krever standpunkt til varselet etter § 33.4 (VS-U119, #2812)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['paakrevdeSpoersmaal(kravet, p.dag !== null)', 'paakrevdeSpoersmaal(kravet)']],
-    mal: ['#2762 A: utkastet som ikke sier noe om varselet, leses med innsigelsen mot V'],
-  },
-  {
-    id: 'F2812f',
-    feilklasse:
-      'et svar på forholdet lagt til og lest med innsigelsen etter § 32.2 avklarer forholdet (VS-U119, #2812)',
-    fil: `${K}/spor/forhold/frysing.ts`,
-    endringer: [["(x) => x.hjemmel === '32.2' && x.lag === 1", '() => false']],
-    mal: ['påberoper preklusjonen prinsipalt, så forholdet ikke er avklart'],
-  },
-  {
-    id: 'F2812g',
-    feilklasse:
-      'et svar på forholdet lagt til og lest med innsigelsen etter § 32.2 kan frafalle pålegget (VS-U119, GR-U41, #2812)',
-    fil: `${K}/regler/svarkontroll.ts`,
-    endringer: [['iTide === false || lestMed', 'iTide === false']],
-    mal: ['avvises bare når det leses med innsigelsen'],
   },
   {
     id: 'F2821a',
@@ -9705,177 +7130,78 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene'],
   },
   {
-    id: 'F2764h',
-    feilklasse:
-      'leseren godtar et svar regnet mot en påberopelse utenfor rekken, så frysingen og visningen kan lese ulike påberopelser (#2764 rad 8, #342, OV-U102)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        '  const alleKrav = new Map(SPOR.flatMap((n) => spor[n].krav).map((k) => [k.id, k]));',
-        '  const alleKrav = new Map(SPOR.flatMap((n) => [...spor[n].krav, ...spor[n].kravUtenforRekken]).map((k) => [k.id, k]));',
-      ],
-    ],
-    mal: ['et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått'],
-  },
-  {
-    id: 'F2825a',
-    feilklasse:
-      'et svar lagt til som ikke sier noe om det særskilte varselet, leses ikke med innsigelsen etter § 34.1.3 (VS-U120, #2825)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [
-      [
-        "!sier(hjemmel) && (hjemmel === '34.1.2' || produktivitetspostI(krav))",
-        "!sier(hjemmel) && hjemmel === '34.1.2'",
-      ],
-    ],
-    mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
-  },
-  {
-    id: 'F2825b',
-    feilklasse:
-      'begrensningen et svar lagt til leses med, får 0 kr i stedet for å stå uten beløp (VS-U120, #2825)',
-    fil: `${K}/regler/vederlag.ts`,
-    endringer: [['fastSum(post) && post.varslet_i_tide === false\n', 'fastSum(post)\n']],
-    mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
-  },
-  {
-    id: 'F2825c',
-    feilklasse:
-      'et svar lagt til som ikke sier noe om varselet, kan oppgi beløpet etter begrensningen (VS-U120, #2825)',
-    fil: `${K}/regler/vederlag.ts`,
-    endringer: [
-      [
-        '    if (p.varslet_i_tide !== false) {\n      if (begrenset !== null && begrenset !== undefined)',
-        '    if (p.varslet_i_tide !== false) {\n      if (begrenset !== null && begrenset !== undefined && !p.paaberopt_foer)',
-      ],
-    ],
-    mal: ['men oppgir beløpet etter begrensningen, avvises'],
-  },
-  {
-    id: 'F2825d',
-    feilklasse:
-      'innsigelsen etter § 34.1.3 et svar lagt til leses med, åpner ikke laget for begrensningen (VS-U120, #2825)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [
-      [
-        "  const posten = sent('34.1.3') || staar.some((x) => x.hjemmel === '34.1.3');",
-        "  const posten = sent('34.1.3');",
-      ],
-    ],
-    mal: ['med innsigelsen står begrensningen uten beløp prinsipalt'],
-    // Med mutasjonen har den særskilte posten ikke laget etter innsigelsen, og lagene i utkastet
-    // avvises (`lagetForanDenSaerskiltePosten`).
-    forutsetninger: [
-      {
-        test: 'i utkastet rammer innsigelsen ikke justeringen for kravposten',
-        melding: 'har ingen særskilt post i laget etter',
-      },
-    ],
-  },
-  {
-    id: 'F2825e',
-    feilklasse:
-      'innsigelsen etter § 34.1.3 et svar lagt til leses med, mangler i lagene i oversikten og utkastet (VS-U120, #2825)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [
-      [
-        "  if (!staar.some((x) => x.hjemmel === '34.1.3')) return lest;",
-        '  if (lest) return lest;',
-      ],
-    ],
-    mal: ['alene står innsigelsen i det første laget, foran posten'],
-  },
-  {
-    id: 'F2825f',
-    feilklasse:
-      'innsigelsen etter § 34.1.3 et svar lagt til leses med, står i det første laget også når innsigelsen etter § 34.1.2 står der (VS-U119, VS-U120, #2825)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [['  return Math.min(...lagene) - 1;', '  return 1;']],
-    mal: ['med innsigelsen etter punkt 34.1.2 står den i laget med de andre postene'],
-  },
-  {
-    id: 'F2825g',
-    feilklasse:
-      'innsigelsen etter § 34.1.3 svaret leses med, rammer kravpostene i utkastet (VS-U120, OV-U22, #2825)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
-    endringer: [['x.lag < l && (!x.rammer || x.rammer(t))', 'x.lag < l']],
-    mal: ['i utkastet rammer innsigelsen ikke justeringen for kravposten'],
-  },
-  {
     id: 'F2825h',
     feilklasse:
-      'innsigelsen etter § 34.1.3 svaret leses med, merkes som innsigelsen etter § 34.1.2 i utkastet (VS-U120, #2825)',
+      'innsigelsen etter § 34.1.3 merkes som innsigelsen etter § 34.1.2 i utkastet (OV-U22, #2825)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    forutsetning: { innsigelse: hjemmel } satisfies Forutsetning,',
-        "    forutsetning: { innsigelse: '34.1.2' } satisfies Forutsetning,",
+        "...(x.art === 'rettidighet' ? { hjemmel: x.hjemmel } : {}),",
+        "...(x.art === 'rettidighet' ? { hjemmel: '34.1.2' as const } : {}),",
       ],
     ],
-    mal: ['i utkastet gjelder beløpet for den særskilte posten hvis innsigelsen ikke fører frem'],
+    mal: ['med § 34.1.2 og § 34.1.3 for sent har posten begge innsigelsene foran'],
   },
   {
     id: 'F2840a',
     feilklasse:
-      'varselet for posten etter § 34.3.3 er påkrevd i skjemaet for svaret bare på varslene i kravet, der kjernen bare krever justeringen (VS-U57, #2840)',
-    fil: `${K}/kommandoer/lag.ts`,
+      'skjemaet for svaret på varselet etter punkt 34.3.3 krever både rettidigheten og justeringen (VS-U146 V7, #2840)',
+    fil: `${K}/kommandoer/svarskjema.ts`,
     endringer: [
       [
-        '      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))',
-        '      (x) => x.gjelder !== undefined && !iSvaret.has(x.gjelder)',
+        "grunnFor(feil, spoersmaal)?.startsWith('mangler') ?? false;",
+        "(hjemmel === '34.3.3' && spoersmaal === 'varslet_i_tide' && utkast.vurderinger.varslet_i_tide == null) ||\n    (grunnFor(feil, spoersmaal)?.startsWith('mangler') ?? false);",
       ],
     ],
-    mal: ['for posten etter punkt 34.3.3 er varselet valgfritt og justeringen påkrevd'],
+    mal: ['et tomt svar på varselet etter punkt 34.3.3 krever justeringen og ikke rettidigheten'],
   },
   {
     id: 'F2840b',
     feilklasse:
-      'kontrollen av svaret bare på varslene i kravet stopper ved den første posten, så skjemaet viser ikke det som mangler i de andre (#2840)',
+      'skjemaet utelater spørsmålet om varselet for kravposter etter den første, også når svaret mangler (VS-U146 punkt 12, #2840)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '  for (const { post, svar } of svarene) {',
-        '  for (const { post, svar } of svarene.slice(0, 1)) {',
+        '    stilt.push(spoersmaal);',
+        "    if (spoersmaal.spoersmaal === 'varslet_i_tide' && spoersmaal.gjelder !== kravposterI(krav)[0]?.id) return;\n    stilt.push(spoersmaal);",
       ],
     ],
-    mal: ['det som mangler i to poster, står for begge'],
+    mal: [
+      'for en kravpost etter en beregningsregel stilles ikke beløpet, men varselet etter § 34.4 og kravet om tilbud',
+      '«i tide» etter § 34.4 godtas både før og etter en innsigelse',
+    ],
   },
   {
     id: 'F2840c',
     feilklasse:
-      'skjemaet for svaret bare på varslene i kravet leser ikke feilene for kravposten, så ingenting mangler (#2840)',
-    fil: `${K}/kommandoer/lag.ts`,
-    endringer: [
-      [
-        '      : feil[`${betegnelsen.get(x.gjelder)}.${x.spoersmaal}`];',
-        '      : feil[x.spoersmaal];',
-      ],
-    ],
+      'skjemaet leser feilene uten nøkkelen for varselet, så det viser ikke hva som mangler (VS-U146 punkt 16, #2840)',
+    fil: `${K}/kommandoer/svarskjema.ts`,
+    endringer: [['return feilene[`varselet.${spoersmaal}`];', 'return feilene[spoersmaal];']],
     mal: [
-      'kontrollsak: svaret på posten etter punkt 34.3.3 med bare varselet mangler justeringen',
-      'det som mangler i to poster, står for begge',
+      'et tomt svar på varselet etter punkt 34.3.3 krever justeringen og ikke rettidigheten',
+      'kontrollsak: et tomt svar på varselet etter punkt 34.1.2 krever rettidigheten',
     ],
   },
   {
     id: 'F2840d',
     feilklasse:
-      'svaret bare på varslene i kravet uten noen post mangler ikke en post i skjemaet (VS-U96 punkt 38, #2840)',
-    fil: `${K}/kommandoer/lag.ts`,
-    endringer: [['    utenPost: mangler(feil.kravposter),', '    utenPost: false,']],
-    mal: ['uten noen post mangler svaret en post'],
+      'skjemaet melder ikke fra når byggherren har latt alle varslene i brevet stå ubesvart (VS-U146 punkt 16, #2840)',
+    fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
+    endringer: [['tekst: sendes.length ? null : VARSELSVARET.manglerVarsel,', 'tekst: null,']],
+    mal: ['uten standpunkt til noe varsel er det ikke noe å sende'],
   },
   {
     id: 'F2840e',
     feilklasse:
-      'skjemaet for svaret bare på varslene i kravet krever ikke justeringen for posten etter § 34.3.3 (VS-U96 punkt 30, #2840)',
-    fil: 'src/lib/components/varden/Varslenesvar.svelte',
+      'skjemaet for svaret på flere varsler krever ikke justeringen for varselet etter punkt 34.3.3 (VS-U146 V7, #2840)',
+    fil: 'src/lib/components/varden/Varselbrevsvar.svelte',
     endringer: [
       [
-        "tekst: ubesvart(lag, 'godtar_justering', p.post.id) ? SKJEMA.manglerJustering : null,",
+        "tekst: ubesvart(kontroll, 'godtar_justering') ? SKJEMA.manglerJustering : null,",
         'tekst: null,',
       ],
     ],
-    mal: ['må justeringen også besvares (VS-U96 punkt 30)'],
+    mal: ['har byggherren tatt stilling til varselet, må justeringen også besvares'],
   },
   {
     id: 'F2776a',
@@ -9927,23 +7253,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag'],
   },
   {
-    id: 'F2904a',
-    feilklasse:
-      'et svar lagt til som sier at varselet kom i tide, gir ikke opp påberopelsen (VS-U96 punkt 12, OV-U105, #2904)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        '.filter(({ dag }) => sendt === null || !foerDagen(sendt, dag))',
-        '.filter(({ dag, lagtTil }) => !lagtTil && (sendt === null || !foerDagen(sendt, dag)))',
-      ],
-    ],
-    mal: [
-      'et lagt til svar som sier at varselet kom i tide, gir opp påberopelsen',
-      'et lagt til svar som sier at varselet kom i tide, gir opp innsigelsen',
-      'et lagt til svar på kravet som sier at varselet kom i tide, gir opp innsigelsen',
-    ],
-  },
-  {
     id: 'F2901a',
     feilklasse:
       'brevkontrollen godtar andre ord rundt brevteksten enn avsenderen så (MM-U58, LV-U100, #2901)',
@@ -9965,75 +7274,20 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['avviser avvik i ledetekstene i punktene med ANNEN_BREVTEKST'],
   },
   {
-    id: 'F2764i',
-    feilklasse:
-      'et krav i fristen eller vederlaget lagt til godtas med en dato før datoen i påberopelsen (VS-U122, #2764)',
-    fil: 'kjerne/kommandoer/nyttelast.ts',
-    endringer: [
-      [
-        'const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;',
-        'const foerGrunnlaget = null as Avvisning | null;',
-      ],
-    ],
-    mal: [
-      'oppgitt sendt dagen før pålegget ble mottatt, avvises med begge datoene',
-      'utenfor rekken avvises også når kravet ikke blir det første varselet',
-    ],
-  },
-  {
-    id: 'F2764j',
-    feilklasse:
-      'tilbudet av et krav lagt til leser ikke datokontrollen i avvisningen (VS-U122, G-1 i BF-49, #2764)',
-    fil: 'kjerne/kommandoer/handlinger.ts',
-    endringer: [["        (h.type !== 'krav' || !kravFoerPaaberopelsen) &&\n", '']],
-    mal: ['tilbys ikke før datoen i påberopelsen'],
-  },
-  {
-    id: 'F2926a',
-    feilklasse:
-      'den første påberopelsen lagt til godtas med en sendedato før datoen den selv oppgir (#2926, VS-U58, VS-U117)',
-    fil: 'kjerne/spor/forhold/kommando.ts',
-    endringer: [
-      [
-        'if (siste === null) return sendtFoerEgenDato(k, felt, sendt);',
-        'if (siste === null) return null;',
-      ],
-    ],
-    mal: ['den første påberopelsen oppgitt sendt dagen før pålegget ble mottatt'],
-  },
-  {
-    id: 'F2926b',
-    feilklasse:
-      'en nyere versjon av påberopelsen lagt til godtas med en sendedato før datoen den oppgir (#2926)',
-    fil: 'kjerne/spor/forhold/kommando.ts',
-    endringer: [
-      ['siste.dato) return sendtFoerEgenDato(k, felt, sendt);', 'siste.dato) return null;'],
-    ],
-    mal: ['en nyere versjon av påberopelsen lagt til avvises før datoen'],
-  },
-  {
     id: 'F2925a',
     feilklasse:
       'en ny kravversjon viser til svaret bare på varselet under Deres ref. (LV-U88 punkt 9, VS-U96 punkt 39, #2925)',
     fil: 'kjerne/frosset/brevtekst.ts',
-    endringer: [['s.gjelder === krav && !s.bareVarselet', 's.gjelder === krav']],
+    endringer: [
+      [
+        's.gjelder === krav && !erSvarPaaVarselet(s, j)',
+        "s.gjelder === krav || (s.spor === 'frist' && j.krav(krav).spor === 'frist' && innholdIFristen(j.krav(krav)).viser_til.some((v) => v.id === s.gjelder))",
+      ],
+    ],
     mal: [
       'har byggherren bare svart på varselet, står ingen kode under Deres ref.',
       'står bare koden til svaret på kravet',
     ],
-  },
-  {
-    id: 'F2764k',
-    feilklasse:
-      'en korrigering til en dato etter et krav som ikke er et varsel, godtas (VS-U122, svaret 13.12 i #2764)',
-    fil: 'kjerne/kommandoer/nyttelast.ts',
-    endringer: [
-      [
-        "for (const spor of ['frist', 'vederlag'] as const) {\n    const { krav, kravUtenforRekken }",
-        'for (const spor of [] as const) {\n    const { krav, kravUtenforRekken }',
-      ],
-    ],
-    mal: ['en korrigering til en dato etter et krav som ikke er et varsel, avvises'],
   },
   {
     id: 'F2937a',
@@ -10203,16 +7457,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['MM-U38: kravene i en sak som inngår i en sendt endringsordre'],
   },
   {
-    id: 'F2999f',
-    feilklasse:
-      'en aksept lagt til etter endringsordren får virkning i den lukkede saken (EO-U49 punkt 12, MM-U43 punkt 9, #2999)',
-    fil: 'kjerne/utledning/registreringen.ts',
-    endringer: [
-      ['  u.inngaarIEndringsordre\n    ? ', '  u.inngaarIEndringsordre && false\n    ? '],
-    ],
-    mal: ['en aksept lagt til etter endringsordren står uten virkning'],
-  },
-  {
     id: 'F2999g',
     feilklasse:
       'en endringsordre kan omfatte en KOE-sak som alt inngår i en sendt endringsordre (EO-U49 punkt 7 og 8, #2999)',
@@ -10272,7 +7516,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        "  const hjemler = alle.some((h) => h !== '34.1.2') ? alle.filter((h) => h !== '34.1.2') : alle;",
+        "  const hjemler = andre.every((h) => h === '33.4') ? [...om3412, ...andre] : andre;",
         '  const hjemler = alle;',
       ],
     ],
@@ -10352,8 +7596,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [
       [
-        '  if (naa && versjonene.some((i) => i.saerskilt.produktivitet) && !naa.saerskilt.produktivitet)\n',
-        '  if (false)\n',
+        'if (!naa.has(g)) trukket.add(g);',
+        "if (g !== 'produktivitet' && !naa.has(g)) trukket.add(g);",
       ],
     ],
     mal: ['F-3175-K1'],
@@ -10363,9 +7607,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav i en gruppe der bestridelsen er opphevet, tas inn igjen i samme KOE (EO-U59 regel 6, BM-9)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [
-      ["  if (iGruppen('produktivitet') && innhold.saerskilt.produktivitet)\n", '  if (false)\n'],
-    ],
+    endringer: [["if (iGruppen('produktivitet') && saerskilte.length)", 'if (false)']],
     mal: ['F-3175-K1'],
   },
   {
@@ -10526,9 +7768,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en KOE som bare bestrider den særskilte vederlagsjusteringen, har kravposter om vederlagsjusteringen (EO-U54, EO-U62)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [
-      ["if (innhold.kravposter.length && !bestrider('vederlagsjustering'))", 'if (false)'],
-    ],
+    endringer: [["if (vanlige.length && !bestrider('vederlagsjustering'))", 'if (false)']],
     mal: ['F-3175-K11'],
   },
   {
@@ -10536,9 +7776,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en KOE som bare bestrider vederlagsjusteringen, har krav om særskilt vederlagsjustering (EO-U54, EO-U62)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [
-      ["if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))", 'if (false)'],
-    ],
+    endringer: [["if (saerskilte.length && !bestrider('produktivitet'))", 'if (false)']],
     mal: ['F-3175-1'],
   },
   {
@@ -10624,9 +7862,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3168a',
     feilklasse: 'en henvisning kan vise til brevet selv eller et senere brev (BL-20, #3168)',
-    fil: 'kjerne/utledning/utled.ts',
+    fil: `${K}/utledning/dokumentene.ts`,
     endringer: [
-      ['bakover(id, kilde) ? dokumenter.get(kilde) : undefined', 'dokumenter.get(kilde)'],
+      [
+        'avvikIKildene(h.dokument, (id) => foer.get(id))',
+        'avvikIKildene(h.dokument, (id) => (id === h.id ? h.dokument : foer.get(id)))',
+      ],
     ],
     mal: ['en henvisning til brevet selv er ikke en henvisning til et tidligere brev'],
   },
@@ -10641,9 +7882,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3168c',
     feilklasse: 'en part kan fastholde motpartens standpunkt (BL-19, #3168)',
     fil: 'kjerne/format/blanketten.ts',
-    endringer: [
-      ['element === undefined || kilden.avsender !== d.avsender', 'element === undefined'],
-    ],
+    endringer: [[' || kilden.avsender !== d.avsender', '']],
     mal: ['parten fastholder og endrer bare sitt eget standpunkt'],
   },
   {
@@ -10723,23 +7962,39 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3164k',
-    feilklasse: 'svaret bare på varselet svarer også på kravet i hodet (VS-U96 punkt 39)',
+    feilklasse:
+      'hodet sier at svaret også gjelder det tidligere kravet som ga varselet (BL-14, VS-U146 punkt 16)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['bareIRef: s.bareVarselet }', 'bareIRef: false }']],
-    mal: ['svaret bare på varselet for kravposten viser til brevet varselet ble gitt i'],
+    endringer: [
+      [
+        '? [{ id: varselet, varsel: p.hjemmel }]',
+        '? [{ id: varselet, varsel: p.hjemmel }, { id: varselet }]',
+      ],
+    ],
+    mal: ['i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet'],
   },
   {
     id: 'F3164l',
     feilklasse: 'hodet kaller et bestridt varsel et krav (BL-14)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['[{ id: p.gjelder, varsel: p.hjemmel }]', '[{ id: p.gjelder }]']],
-    mal: ['svaret bare på varselet i kravet svarer på varselet, ikke på kravet'],
+    endringer: [
+      [
+        "  if (varsel && varsel !== '32.2' && erVarselhjemmel(varsel)) return varselet(varsel);\n",
+        '',
+      ],
+    ],
+    mal: ['i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet'],
   },
   {
     id: 'F3164m',
     feilklasse: 'svaret på et varsel sier at beløpene er eks. mva. (BL-23)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [[' && !svaretGjelderEtVarsel(s)', '']],
+    endringer: [
+      [
+        "dokument.svar.some((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s))",
+        "dokument.svar.some((s) => s.spor === 'vederlag')",
+      ],
+    ],
     mal: ['svaret på et varsel i vederlaget har ikke «Beløp eks. mva.»'],
   },
   {
@@ -10768,7 +8023,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3161c',
     feilklasse: 'et samlet svar gjentar forutsetningen fra forholdet i hvert spor (BL-11)',
     fil: `${K}/frosset/blankett.ts`,
-    endringer: [['(felles && !innsigelser.length)', 'false']],
+    endringer: [['const fraForholdet = felles', 'const fraForholdet = false']],
     mal: ['følgen ved avslaget og forutsetningen én gang'],
   },
   {
@@ -10777,8 +8032,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/blankett.ts`,
     endringer: [
       [
-        '  const vilkaarene = [...b.forholdet, ...innsigelser];',
-        '  const vilkaarene = [...b.forholdet];',
+        'const vilkaarene = [...fraForholdet, ...innsigelser];',
+        'const vilkaarene = [...fraForholdet];',
       ],
     ],
     mal: ['et tidligere avslag og en innsigelse mot hele kravet'],
@@ -10788,7 +8043,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på forholdet sier ikke at det forutsetter at innsigelsen mot varselet ikke fører frem (LV-U107)',
     fil: `${K}/spor/forhold/tekst.ts`,
-    endringer: [['        ...(forutsetterVarselet ? [felt(', '        ...(false ? [felt(']],
+    endringer: [
+      ['        ...(forutsetterVarselet\n          ? [', '        ...(false\n          ? ['],
+    ],
     mal: ['for sent varsel etter punkt 32.2 står først'],
   },
   {
@@ -10809,7 +8066,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3168g',
     feilklasse: 'innsigelsen som gjentas, viser bare til brevet og ikke til innsigelsen (#3168)',
     fil: `${K}/frosset/blankettdeler.ts`,
-    endringer: [['kilden.length === 1 ? kilden[0]!.id : undefined', 'undefined']],
+    endringer: [['punkt?.id ?? sted.element', 'undefined']],
     mal: ['gir opp innsigelsen med det første brevet som kilde'],
   },
   {
@@ -10817,18 +8074,13 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'begrunnelsen for en innsigelse med et alternativt tall har ikke noe felt i skjemaet (BL-8)',
     fil: `${K}/frosset/tekst.ts`,
-    endringer: [['        return hjemmel && iRaden', '        return !hjemmel && iRaden']],
-    mal: ['skjemaet får ett sted per kravpost'],
-  },
-  {
-    id: 'F3161h',
-    fil: `${K}/spor/forhold/tekst.ts`,
-    feilklasse:
-      'et svar lagt til uten standpunkt til varselet oppgis som kilde til innsigelsen (VS-U119, BL-20)',
-    endringer: [["h === 'prekludert' && !standpunktet(g, 'rettidighet')", 'false']],
-    mal: [
-      'innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (BH)',
+    endringer: [
+      [
+        "iRaden.slice(i).some((x) => x.art === 'tallrad' && (egenPost || x.vilkaar))",
+        "iRaden.slice(i, i + 1).some((x) => x.art === 'tallrad' && (egenPost || x.vilkaar))",
+      ],
     ],
+    mal: ['skjemaet får ett sted per kravpost'],
   },
   {
     id: 'F3161i',
@@ -10856,10 +8108,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse: '«Krevd» i svaret er tom for en post der tilbudet ikke aksepteres (OV-U137)',
     endringer: [
-      [
-        '        krevdcellen(x.p),\n        { tekst: x.svaret',
-        '        x.beloep === null ? celle() : krevdcellen(x.p),\n        { tekst: x.svaret',
-      ],
+      ['        krevdcellen(x.p),', '        x.beloep === null ? celle() : krevdcellen(x.p),'],
     ],
     mal: ['«Krevd» gjengir kravet også for posten der tilbudet ikke aksepteres'],
   },
@@ -10891,10 +8140,13 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3162d',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+    fil: `${K}/frosset/blankett.ts`,
     feilklasse: 'innsigelsen etter punkt 34.1.2 gir ikke forutsetningen for delene etter (LV-U107)',
     endringer: [
-      ['...(hoved?.innsigelse ? [hoved.innsigelse] : [])', '...(hoved?.innsigelse ? [] : [])'],
+      [
+        '  const vilkaarene = [...fraForholdet, ...innsigelser];',
+        "  const vilkaarene = [...fraForholdet, ...innsigelser.filter((i) => i.del.punkt !== '34.1.2')];",
+      ],
     ],
     mal: ['innsigelsen står i en egen del, og delene etter har forutsetningen med delnumrene'],
   },
@@ -10937,8 +8189,8 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'henvisningen til et brev med entydig nummer krever kontraktsforkortelsen (BL-20)',
     endringer: [
       [
-        '    const { j, nytt } = this.t;\n    const d',
-        '    const { j, nytt } = this.t;\n    j.brevet(dokument);\n    const d',
+        '    const { j, nytt } = this.t;\n    ',
+        '    const { j, nytt } = this.t;\n    j.brevet(dokument);\n    ',
       ],
     ],
     mal: ['uten kontraktsforkortelse vises det til påberopelsen med brevnummeret'],
@@ -10947,7 +8199,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3162k',
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse: 'kravet sier ikke at den særskilte justeringen kommer i tillegg (OV-U115 punkt 3)',
-    endringer: [['kravposter.length && kravposter.length < poster.length', 'false']],
+    endringer: [
+      [
+        'vanlige.length && saerskilte.length',
+        'vanlige.some((p) => p.krevd !== null) && saerskilte.length',
+      ],
+    ],
     mal: ['den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp'],
   },
   {
@@ -10955,7 +8212,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse: 'sammendraget sier ikke hva justeringen av enhetsprisene forutsetter (LV-U107)',
     endringer: [['x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null', 'null']],
-    mal: ['sammendraget har standpunktene per post og det justeringen forutsetter'],
+    mal: ['sammendraget har standpunktet til hvert varsel og det justeringen forutsetter'],
   },
   {
     id: 'F3162m',
@@ -10964,8 +8221,8 @@ const MUTASJONER: Mutasjon[] = [
       'sammendraget utelater oppgjøret for postene uten godkjent beløp når en annen post har beløp (BL-11, #3162)',
     endringer: [
       [
-        '.filter((x) => x.hvisITide || x.beloep === null)',
-        '.filter((x) => x.hvisITide || (x.beloep === null && !godkjente.length))',
+        '  if (medInnsigelse) {\n    const del = b.delen',
+        '  if (svarene.some((x) => x.beloep !== null)) svarene = svarene.filter((x) => x.beloep !== null);\n  if (medInnsigelse) {\n    const del = b.delen',
       ],
     ],
     mal: [
@@ -10977,11 +8234,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3162n',
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse:
-      'sammendraget sier «Tilbud kreves» når byggherren krever et tilbud uten å nevne en oppgjørsform (KA-U69, #3162)',
+      'sammendraget utelater «Tilbud kreves» når byggherren krever et tilbud uten å nevne en oppgjørsform (KA-U69, #3162)',
     endringer: [
       [
-        'const tilbudet = kreverTilbud ? ledd(BLANKETT.kravOmTilbud) : null;',
-        'const tilbudet = kreverTilbud && !x ? ledd(BLANKETT.kravOmTilbud) : null;',
+        'x.beloep === null ? ledd(x.oppgjoer) : [kronerledd(x.beloep)]',
+        "x.beloep === null ? ledd(x.oppgjoer === svarordlyd.tilbudKrevesICellen ? '' : x.oppgjoer) : [kronerledd(x.beloep)]",
       ],
     ],
     mal: ['krever byggherren et tilbud uten å nevne en oppgjørsform'],
@@ -10992,7 +8249,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet sier ikke at innsigelsen etter § 33.6.1 er gitt opp i et nytt svar på samme krav (VS-U96 punkt 10, VS-U108, #3207)',
     endringer: [['if (utelates(p, b.t)) return [];', 'if (p.iTide) return [];']],
-    mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
+    mal: ['et nytt svar på samme krav viser til svaret innsigelsen etter punkt'],
   },
   {
     id: 'F3209a',
@@ -11001,8 +8258,8 @@ const MUTASJONER: Mutasjon[] = [
       'svaret på kravet nevner et varsel i et annet brev uten at byggherren bestrider det (BL-14, #3209)',
     endringer: [
       [
-        "if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;",
-        "if (p.art !== 'rettidighet' || s.bareVarselet) return null;",
+        "if (p.art !== 'rettidighet' || p.iTide) return null;",
+        "if (p.art !== 'rettidighet') return null;",
       ],
     ],
     mal: ['uten innsigelse mot varselet etter punkt'],
@@ -11013,8 +8270,8 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'svaret på kravet omtaler varselet i samme brev som et eget brev (BL-14, #3209)',
     endringer: [
       [
-        'varselet !== undefined && j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)',
-        'varselet !== undefined',
+        'sendt === undefined &&\n    j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)',
+        'sendt === undefined',
       ],
     ],
     mal: ['i kravet svaret gjelder, viser svaret bare til kravet'],
@@ -11026,8 +8283,8 @@ const MUTASJONER: Mutasjon[] = [
       '«Svarer på» og Deres ref. mangler brevet med varselet for kravposten som bestrides (BL-14, #3209)',
     endringer: [
       [
-        "return varselet && p.art === 'rettidighet' ?",
-        "return varselet && p.art !== 'rettidighet' ?",
+        "return varselet && p.art === 'rettidighet' && p.hjemmel !== '34.1.3'",
+        "return varselet && p.art === 'rettidighet' && p.hjemmel === '34.1.3'",
       ],
     ],
     mal: ['i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet'],
@@ -11038,51 +8295,63 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'teksten om innsigelsen nevner ikke brevet varselet ble gitt i (#3209)',
     endringer: [
       [
-        'const varselbrevet = annet === null ? null : b.brevetMed(annet);',
-        'const varselbrevet = null;',
+        '    if (erKravetSelv(v, krav.dokument))',
+        "    if (erKravetSelv(v, krav.dokument) || p.hjemmel === '34.4' || p.hjemmel === '34.3.3')",
       ],
     ],
     mal: ['i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet'],
   },
   {
     id: 'F3210a',
-    fil: `${K}/utledning/varslene.ts`,
+    fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse:
-      'brevet sier at varselet også er et varsel etter § 34.1.2, når det alt er gitt (VS-U98, #3210)',
-    endringer: [[" || varseletFoerBrevet(p, '34.1.2'))", ')']],
+      'brevet regner et nytt varsel som et varsel etter punkt 34.1.2 når varsel allerede er gitt (VS-U146 punkt 8, VS-U164, #3210)',
+    endringer: [
+      [
+        '              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)',
+        "              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter) + (b.t.nytt.utsagn.some((x) => x.art === 'varsel' && x.hjemmel === '34.1.2') ? '' : ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.')",
+      ],
+    ],
     mal: ['står ikke når varselet er gitt i'],
   },
   {
     id: 'F3210b',
-    fil: `${K}/utledning/varslene.ts`,
+    fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse:
-      'brevet sier at varselet også er et varsel etter § 34.1.2, når det er gitt uttrykkelig i samme brev (VS-U98, #3210)',
-    endringer: [["varslene.some((v) => v.hjemmel === '34.1.2') || ", '']],
+      'brevet regner et annet varsel som et varsel etter punkt 34.1.2 når det er gitt uttrykkelig i samme brev (VS-U146 punkt 8, VS-U164, #3210)',
+    endringer: [
+      [
+        '              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)',
+        "              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter) + (b.t.nytt.utsagn.some((x) => x.art === 'varsel' && x.hjemmel === '34.1.2') ? ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.' : '')",
+      ],
+    ],
     mal: ['står ikke når varselet er gitt uttrykkelig i samme brev'],
   },
   {
     id: 'F3210c',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    feilklasse: 'setningen om § 34.1.2 står i hvert varsel i brevet (VS-U102, #3210)',
+    feilklasse:
+      'setningen om § 34.1.2 gjentas ved de andre varslene i samme brev (VS-U146 punkt 8, #3210)',
     endringer: [
-      ['saken.varselOgsaaEtter3412 === u.id &&', 'saken.varselOgsaaEtter3412 !== undefined &&'],
+      [
+        ': BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)',
+        ": (b.t.nytt.utsagn.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.2') ? BLANKETT.varslerVederlag + ' ' : '') + BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)",
+      ],
     ],
-    mal: ['står én gang med flere varsler'],
+    mal: ['varsler etter ulike bestemmelser i vederlaget står i samme brev'],
   },
   {
     id: 'F3210d',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    feilklasse: 'kravet nevner arbeidet ved varselet etter § 34.1.2 (VS-U100, #3210)',
-    endringer: [["hjemmel !== '34.1.2' && element.art === 'utsagn'", "element.art === 'utsagn'"]],
-    mal: ['kravet nevner arbeidet bare ved varselet det hører til'],
-  },
-  {
-    id: 'F3163a',
     feilklasse:
-      'et varsel fra samme handling som kravet gir avvik ved sending, fordi ID-en i kilden er ny (VS-U34, #3163)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['if (!nye.size || !laget) return', 'if (nye) return']],
-    mal: ['varselet gitt utenfor løsningen er vedlagt'],
+      'kravet nevner arbeidet ved varselet etter § 34.1.2 (VS-U146 punkt 8, VS-U164, #3210)',
+    endringer: [
+      [
+        "? [BLANKETT.varsler('34.1.2')]",
+        "? [BLANKETT.varsler('34.1.2'), BLANKETT.varseletGjelder(kravposterI(k)[0]?.varsler?.[0]?.gjelder ?? '')]",
+      ],
+    ],
+    mal: ['kravet nevner arbeidet bare ved varselet det hører til'],
   },
   {
     id: 'F3163b',
@@ -11129,27 +8398,32 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3163f',
     feilklasse: 'dagene hvis kravet om antall dager kom i tide, står uten det vilkåret (LV-U108)',
     fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [['f.maatteForstaa === null ? vilkaar : [...vilkaar, spesifiseringen]', 'vilkaar']],
+    endringer: [
+      [
+        '{ antall: godkjent, vilkaar: [...vilkaar, spesifiseringen] }',
+        '{ antall: godkjent, vilkaar }',
+      ],
+    ],
     mal: ['kom kravet om dager for sent, står begge tallene i ruten med vilkåret for det andre'],
   },
   {
     id: 'F3163g',
     feilklasse:
-      'dagene sier ikke at de forutsetter at forholdet gir rett til fristforlengelse (LV-U107)',
-    fil: `${K}/spor/frist/tekst.ts`,
+      'delen med dagene mangler i vilkåret om at forholdet gir rett til fristforlengelse (VS-U169)',
+    fil: `${K}/frosset/blankett.ts`,
     endringer: [
       [
-        'const vilkaar = [...b.forholdet, ...standpunktene.flatMap',
-        'const vilkaar = [...standpunktene.flatMap',
+        'const neste = deler.filter((d, i) => i > siste && !d.ubetinget);',
+        "const neste = deler.filter((d, i) => i > siste && !d.ubetinget && d.punkt !== 'frister');",
       ],
     ],
-    mal: ['et avslag fra forholdet alene står i overskriften på kolonnen'],
+    mal: ['vilkåret fra forholdet står én gang for begge fristene'],
   },
   {
     id: 'F3163h',
     feilklasse: 'innsigelsen mot varselet sier ikke at kravet er tapt (LV-U108, BL-6)',
     fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [['...(p.iTide ? [] : ledd(BLANKETT.kravetErTapt))', '']],
+    endringer: [['return ledd(BLANKETT.kravetErTapt);', 'return [];']],
     mal: ['et tap av kravet gir følgen og ingen dager'],
   },
   {
@@ -11168,17 +8442,24 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3163j',
     feilklasse:
-      'svaret bare på varselet i kravet sier ikke at kravet er ubesvart (VS-U96 punkt 39)',
-    fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [['s.bareVarselet ? [felt', 'false ? [felt']],
-    mal: ['svaret bare på varselet i kravet sier at byggherren ikke har tatt stilling til kravet'],
+      'svaret på et senere varsel utelater at det ikke gjelder fristkravet (VS-U163 punkt 2)',
+    fil: `${K}/spor/frist/ordlyd.ts`,
+    endringer: [
+      [
+        "på grunnlag av varselet. Svaret gjelder ikke kravet om ${KRAVET_OM_FRIST} i `,\n    kravet,\n    '.',",
+        'på grunnlag av varselet.`,',
+      ],
+    ],
+    mal: [
+      'etter punkt 33.4 med et krav som er sendt før varselet, gjelder følgen varselet, og svaret ikke kravet',
+    ],
   },
   {
     id: 'F3163k',
     feilklasse:
       'innsigelsen mot varselet byggherren gir opp, står som om den forutsetter innsigelsen mot forholdet (LV-U107)',
     fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [['...(v.ubetinget ? { ubetinget: true as const } : {}),', '']],
+    endringer: [['...(v.foran === null ? { ubetinget: true as const } : {}),', '']],
     mal: [
       'gir byggherren opp innsigelsen etter å ha avslått forholdet, står det uten forutsetning',
     ],
@@ -11191,38 +8472,20 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en revisjon viser til svaret den erstatter'],
   },
   {
-    id: 'F3222a',
-    feilklasse:
-      'et svar lagt til som ikke sier noe om antall dager, leses ikke med innsigelsen etter § 33.6.1 som står (VS-U96 punkt 9, VS-U119, #3222)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [
-      [
-        "return krav && !standpunktet(svar, 'spesifisering')",
-        "return !krav && !standpunktet(svar, 'spesifisering')",
-      ],
-    ],
-    mal: ['leses med innsigelsen: prinsipalt uten tall og subsidiært', 'F-3222-3'],
-  },
-  {
-    id: 'F3222b',
-    feilklasse:
-      'laget for innsigelsen etter § 33.6.1 svaret leses med, har 0 dager i stedet for ingen (VS-U88 punkt 11, #3222)',
-    fil: `${K}/spor/frist/format.ts`,
-    endringer: [
-      [
-        '    lag + 1 === virkninger.find((v) => v.standpunkt === d.id)?.virkning\n  )\n    return undefined;',
-        '    lag + 1 === virkninger.find((v) => v.standpunkt === d.id)?.virkning\n  )\n    return 0;',
-      ],
-    ],
-    mal: ['leses med innsigelsen: prinsipalt uten tall og subsidiært'],
-  },
-  {
     id: 'F3222c',
     feilklasse:
-      'et svar som ikke nevner varselet for en kravpost, leses med innsigelsen for en annen (VS-U137 punkt 7 og 12)',
-    fil: `${K}/frosset/byggeklosser.ts`,
-    endringer: [[': x.gjelder === t.gjelder)', ': true)']],
-    mal: ['IV-70: innsigelsen er gitt opp for P1'],
+      'et svar som ikke nevner varselet for en kravpost, leses med innsigelsen for en annen (VS-U137 punkt 7 og 12, VS-U146 punkt 12)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'x.gjelder === (v.post ?? v.varsel) ||',
+        '(v.post !== undefined || x.gjelder === v.varsel) ||',
+      ],
+    ],
+    mal: [
+      'IV-34: P1 og P2 er tatt med, og en ny kravpost er kommet til',
+      'IV-53: svaret gjentar innsigelsen for P1 og svarer nei for P3',
+    ],
   },
   {
     id: 'F3222d',
@@ -11235,47 +8498,19 @@ const MUTASJONER: Mutasjon[] = [
         "  if (!p.iTide || p.art === 'spesifisering') return false;",
       ],
     ],
-    mal: ['et avslag fra forholdet alene står i overskriften på kolonnen'],
-  },
-  {
-    id: 'F3222e',
-    feilklasse: 'et svar lagt til må oppgi dagene byggherren måtte forstå (VS-U88 punkt 11, #3222)',
-    fil: `${K}/regler/svarkontroll.ts`,
-    endringer: [
-      [
-        '!lagtTil && v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa)',
-        'v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa)',
-      ],
-    ],
-    mal: ['svaret kan si at kravet kom for sent uten å oppgi dagene'],
-  },
-  {
-    id: 'F3222f',
-    feilklasse:
-      'forseringen tilbys ikke når laget foran dagene ikke har noe tall (FO-U10 punkt 1, #3222)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['r.godkjent_dager === undefined ||', 'r.godkjent_dager !== undefined &&']],
-    mal: ['F-3222-1', 'uten aksept er dagene bare subsidiære'],
-  },
-  {
-    id: 'F3222g',
-    feilklasse:
-      'enigheten om dagene har dager for en frist uten tall (GR-U38, VS-U88 punkt 15, #3222)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [
-      ['    if (d === undefined) return null;\n', '    if (d === undefined) continue;\n'],
-    ],
-    mal: [
-      'godtar totalentreprenøren svaret, er partene enige uten et antall dager',
-      'oppgir svaret totalentreprenøren godtar, dagene for en av to fristene',
-    ],
+    mal: ['vilkåret fra forholdet står én gang for begge fristene (VS-U169)'],
   },
   {
     id: 'F3222h',
     feilklasse:
       'lagene i svarutkastet kan ikke regnes ut når dagene byggherren måtte forstå, ikke er et helt antall (#2156, #3222)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['  !mangler(d) && !(typeof d', '  mangler(d) && !(typeof d']],
+    endringer: [
+      [
+        '!maatteForstaaUbesvart({ ...f, spesifisert_krav_ok: false })',
+        'maatteForstaaUbesvart({ ...f, spesifisert_krav_ok: false })',
+      ],
+    ],
     mal: ['dagene byggherren måtte forstå er et svar kjernen ikke godtar'],
   },
   {
@@ -11370,8 +8605,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/predikater.ts`,
     endringer: [
       [
-        '  return u.spor[spor].subsidiaer.length\n',
-        '  return u.spor[spor].subsidiaer.length > 9\n',
+        'return betingelse\n    ? { prinsipalt:',
+        "return betingelse === 'ubesvart'\n    ? { prinsipalt:",
       ],
     ],
     mal: ['når byggherren avviser forholdet'],
@@ -11391,14 +8626,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/rapport.ts`,
     endringer: [['telt.postene.medBeloep.includes(x.id) ? x.beloep! : 0', 'x.beloep ?? 0']],
     mal: ['en erstattet post telles ikke'],
-  },
-  {
-    id: 'F3098e',
-    feilklasse:
-      'raden har bare én av datoene når partene har oppgitt hver sin for samme brev (OV-U123 punkt 11)',
-    fil: `${K}/utledning/rapport.ts`,
-    endringer: [['d.dokument !== krav.dokument && d.sendt !== gjelder', 'false']],
-    mal: ['har partene oppgitt hver sin dato'],
   },
   {
     id: 'F3098f',
@@ -11441,19 +8668,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['enigheten om en kravpost uten fast beløp har ukjent beløp'],
   },
   {
-    id: 'F3098k',
-    feilklasse:
-      'svaret på forholdet står prinsipalt når innsigelsen mot varselet er lest med fra et svar før (VS-U119)',
-    fil: `${K}/spor/forhold/visning.ts`,
-    endringer: [
-      [
-        'subsidiaert: preklusjonPaaberopt(g, g.beslutningsgrunnlag)',
-        "subsidiaert: g.standpunkter.some((p) => p.art === 'rettidighet')",
-      ],
-    ],
-    mal: ['et svar lagt til som ikke sier noe om varselet, er subsidiært'],
-  },
-  {
     id: 'F3098l',
     feilklasse:
       'tillegget regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)',
@@ -11468,14 +8682,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [['        : kravet!.staar;\n', '        : [];\n']],
     mal: ['RT-45', 'F-3280-1'],
-  },
-  {
-    id: 'F3098u',
-    feilklasse:
-      'raden sier 0 dager i det prinsipale laget når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11)',
-    fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['dager: f.godkjent_dager ?? null', 'dager: f.godkjent_dager ?? 0']],
-    mal: ['dagene er ukjente i det prinsipale laget og i enigheten'],
   },
   {
     id: 'F3098n',
@@ -11559,8 +8765,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'if (foer?.beloep === undefined)\n    return avvis(',
-        'if (foer?.beloep === undefined) return null;\n  if (false)\n    return avvis(',
+        "  return avvis(\n    'KRAV_MOT_FRADRAGET_MED_BELOEP',",
+        "  return null;\n  return avvis(\n    'KRAV_MOT_FRADRAGET_MED_BELOEP',",
       ],
     ],
     mal: ['F-3231-1'],
@@ -11573,107 +8779,28 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['F-3231-1'],
   },
   {
-    id: 'F3231c',
-    feilklasse: 'et krav lagt til prøves mot regelen om formen og beløpet (EO-U66)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'if (!staar.some(erFradrag) || dag !== null) return null;',
-        'if (!staar.some(erFradrag)) return null;',
-      ],
-    ],
-    mal: ['F-3231-3'],
-    forutsetninger: [
-      { test: 'F-3231-5', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
-      { test: 'F-3231-7', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
-      { test: 'F-3231-8', melding: 'avvist: KRAV_MOT_FRADRAGET_UTEN_BELOEP' },
-    ],
-  },
-  {
     id: 'F3231d',
     feilklasse: 'fast sum godtas bare når det gjeldende svaret ber om tilbud (EO-U69)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '[...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>',
-        '[u.spor.vederlag.gjeldendeSvar!].filter(Boolean).some((s) =>',
+        'u.spor.vederlag.svar.some((s) => harKrevdTilbud(s, id))',
+        '[u.spor.vederlag.gjeldendeSvar].some((s) => !!s && harKrevdTilbud(s, id))',
       ],
     ],
     mal: ['F-3231-2'],
-  },
-  {
-    id: 'F3231e',
-    feilklasse:
-      'kravet om tilbud i et svar sendt før det gjeldende svaret regnes ikke med (EO-U69)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        '[...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>',
-        'u.spor.vederlag.svar.some((s) =>',
-      ],
-    ],
-    mal: ['i et svar sendt før det gjeldende'],
   },
   {
     id: 'F3231f',
     feilklasse: 'et krav om tilbud for én kravpost åpner for fast sum i alle (EO-U69)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['t.gjelder === id &&', 'true &&']],
-    mal: ['F-3231-2'],
-  },
-  {
-    id: 'F3231g',
-    feilklasse: 'den faste summen økes uten at byggherren har bedt om tilbud (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['if (p.beloep! <= foer.beloep) return null;', 'return null;']],
-    mal: ['F-3231-3'],
-  },
-  {
-    id: 'F3231h',
-    feilklasse: 'den faste summen kan ikke settes ned (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      ['if (p.beloep! <= foer.beloep) return null;', 'if (p.beloep! === foer.beloep) return null;'],
-    ],
-    mal: ['F-3231-3'],
-  },
-  {
-    id: 'F3231i',
-    feilklasse: 'beløpet måles mot kravet som ble lagt til, og ikke mot det siste (EO-U68)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      ['sistI(kraveneEtterDatoen(u), id);', 'sistI(kraveneEtterDatoen(u).slice(0, 1), id);'],
-    ],
-    mal: ['F-3231-3'],
-  },
-  {
-    id: 'F3231j',
-    feilklasse: 'en kravpost som er trukket og tas inn igjen, regnes som ny (EO-U68, KA-U75)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      ['sistI(kraveneEtterDatoen(u), id);', 'sistI(kraveneEtterDatoen(u).slice(-1), id);'],
-    ],
-    mal: ['F-3231-3'],
-  },
-  {
-    id: 'F3231k',
-    feilklasse: 'en kravpost i et krav utenfor rekken regnes som ny (EO-U68, OV-U118)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['sistI(kraveneEtterDatoen(u), id);', 'sistI(u.spor.vederlag.krav, id);']],
-    mal: ['F-3231-5'],
-  },
-  {
-    id: 'F3231l',
-    feilklasse:
-      'en kravpost etter enhetspriser mot et fradrag med beløp kan ikke stå uendret (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'const sto = foer && etterBeregningsregel(foer) ? foer : null;',
-        'const sto = foer && false ? foer : null;',
+        'harKrevdTilbud(s, id)',
+        "s.standpunkter.some((t) => t.art === 'oppgjoersform' && t.kreverTilbud === true)",
       ],
     ],
-    mal: ['F-3231-4'],
+    mal: ['F-3231-2'],
   },
   {
     id: 'F3231m',
@@ -11688,37 +8815,11 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['F-3231-4'],
   },
   {
-    id: 'F3231n',
-    feilklasse:
-      'en kravpost etter enhetspriser endres til justerte enhetspriser mot et fradrag med beløp (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['justerteEnhetspriser(p) === justerteEnhetspriser(sto)', 'true']],
-    mal: ['F-3231-4'],
-  },
-  {
-    id: 'F3231o',
-    feilklasse:
-      'en kravpost skifter mellom enhetspriser og regningsarbeid mot et fradrag med beløp (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    p.oppgjoersform === sto.oppgjoersform &&\n', '']],
-    mal: ['F-3231-4'],
-  },
-  {
     id: 'F3231p',
     feilklasse: 'et fradrag uten beløp godtas i den særskilte vederlagsjusteringen (EO-U67)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [['if (p.fradrag && p.saerskilt)', 'if (false)']],
     mal: ['EO-U67: et fradrag uten beløp i den særskilte vederlagsjusteringen'],
-  },
-  {
-    id: 'F3231q',
-    feilklasse:
-      'kravene utenfor rekken settes foran rekken uten å se på datoen, så beløpet måles mot en eldre utgave (EO-U68)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      ['return sendtFoer([...utenfor, ...krav], sendt, null);', 'return [...utenfor, ...krav];'],
-    ],
-    mal: ['F-3231-7'],
   },
   {
     id: 'F3231r',
@@ -11727,32 +8828,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '  if (saerskilt)\n    return motFradragMedBeloep(',
-        '  if (false)\n    return motFradragMedBeloep(',
+        '    const hinder =\n      p.saerskilt || beloepetSomStaar(staar) !== null',
+        '    if (p.saerskilt) continue;\n    const hinder =\n      beloepetSomStaar(staar) !== null',
       ],
     ],
     mal: ['F-3231-6'],
-  },
-  {
-    id: 'F3231s',
-    feilklasse:
-      'et krav om særskilt vederlagsjustering som er lagt til, regnes ikke som sendt før, så det kan ikke stå uendret (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['sisteUtgaveAvSaerskilt(u),', 'undefined,']],
-    mal: ['F-3231-6'],
-  },
-  {
-    id: 'F3231t',
-    feilklasse:
-      'en kravpost på regningsarbeid som er lagt til mot et fradrag med beløp, kan ikke stå uendret (EO-U70)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'const sto = foer && etterBeregningsregel(foer) ? foer : null;',
-        "const sto = foer?.oppgjoersform === 'enhetspriser' ? foer : null;",
-      ],
-    ],
-    mal: ['F-3231-8'],
   },
   {
     id: 'F3101a',
@@ -11763,100 +8843,11 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['raden sier hvorfor en påberopelse uten krav ikke lenger står'],
   },
   {
-    id: 'F3224a',
-    feilklasse:
-      'varslene etter § 34.1.2 og § 34.1.3 oppgitt i kravet skrives, men dokumentet legges ikke ved kravet (VS-U125)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '[...vedKravet, ...dokumentet.dokumentasjon]',
-        "'post' in foerste ? [...vedKravet, ...dokumentet.dokumentasjon] : vedKravet",
-      ],
-    ],
-    mal: ['varselet etter punkt 34.1.2 registreres før kravet'],
-  },
-  {
-    id: 'F3224b',
-    feilklasse:
-      'samme dokument for punkt 34.1.2 og en kravpost blir to registreringer (VS-U96, D-11 i BF-51)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '(v) => dokumentnoekkel(v.dokument, skriving.oppslag) === noekkel',
-        "(v) =>\n      'post' in v === 'post' in foerste &&\n      dokumentnoekkel(v.dokument, skriving.oppslag) === noekkel",
-      ],
-    ],
-    mal: ['blir én registrering med varslene etter punkt 34.1.2, 34.1.3 og for kravposten'],
-  },
-  {
-    id: 'F3224c',
-    feilklasse:
-      'et varsel oppgitt i kravet faller bort når kravet har et annet varsel i et eget dokument (VS-U34)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['k.varsler?.filter((v) => !gruppen.includes(v))', 'undefined']],
-    mal: ['begge varslene i hvert sitt dokument'],
-  },
-  {
-    id: 'F3224d',
-    feilklasse:
-      'datoen for utgiftene oppgitt med varselet etter § 34.1.3 i kravet kommer ikke med på varselet (VS-U86 punkt 12)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['v.klar_over_utgiftene === undefined', "v.hjemmel === '34.1.3'"]],
-    mal: ['har datoen for utgiftene, og kravposten har den ikke'],
-  },
-  {
-    id: 'F3224e',
-    feilklasse:
-      'et brev som alt er lagt til i saken, registreres på nytt som varsel fra kravet (OV-U80, OV-U84)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['  return brevet ? brevetMed', '  return brevet && false ? brevetMed']],
-    mal: [
-      'står brevet alt i saken (registrert_brev)',
-      'registreres det ikke på nytt for en kravpost',
-    ],
-  },
-  {
-    id: 'F3224f',
-    feilklasse:
-      'kravet tar et varsel etter § 34.1.3 uten den særskilte vederlagsjusteringen (VS-U96 punkt 25)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        "v.hjemmel === '34.1.3' && !produktivitetspostI({ innhold })",
-        'false && !produktivitetspostI({ innhold })',
-      ],
-    ],
-    mal: ['punkt 34.1.3 uten den særskilte posten avvises i formen'],
-  },
-  {
-    id: 'F3224g',
-    feilklasse: 'et krav lagt til kan oppgi varsler gitt før (OV-U80)',
-    fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [["  'varsel',\n  'varsler',\n]", "  'varsel',\n]"]],
-    mal: ['et krav lagt til avvises i formen'],
-  },
-  {
-    id: 'F3224h',
-    feilklasse:
-      'fila med varselet etter § 34.1.2 fra kravskjemaet ligger ved kravet to ganger når den er lastet opp på nytt (VS-U125)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['[...varseldokumentene(sak.foer), ...nye]', '[...varseldokumentene(sak)]']],
-    mal: ['er ett vedlegg ved kravet, så den samme fila som eget vedlegg avvises'],
-  },
-  {
-    id: 'F3224i',
-    feilklasse:
-      'kravet legger ved et varsel gitt før uten å vise til det, når et annet varsel er det første etter bestemmelsen (VS-U96 punkt 25)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['varseletFoer(eget, b.t).vedlagt ? eget : undefined', 'false ? eget : undefined']],
-    mal: ['også når et annet varsel med en tidligere dato er det første etter punkt 34.1.2'],
-  },
-  {
     id: 'F3280a',
     feilklasse:
       'kravposten gjelder alle de bestridte postene i gruppen, i stedet for den totalentreprenøren oppgir (EO-U75)',
     fil: `${K}/utledning/oppgjoeret.ts`,
-    endringer: [['? utsagnene.filter((b) => b.id === id)', '? utsagnene']],
+    endringer: [['return utsagnene.filter((b) => b.id === id);', 'return utsagnene;']],
     mal: ['RT-39', 'F-3280-1'],
     forutsetninger: [{ test: 'F-3175-K2', melding: 'avvist: KRAVET_ER_LAVERE' }],
   },
@@ -11872,10 +8863,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'en kravpost sendes uten å si hvilken av de bestridte postene den gjelder (EO-U75)',
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [
-      [
-        "if (!b.utsagn.some((x) => x.id === id && gruppen(x) === 'vederlagsjustering'))",
-        'if (false)',
-      ],
+      ['if (!b.utsagn.some((x) => x.id === id && gruppen(x) === gruppenTilPosten))', 'if (false)'],
     ],
     mal: ['F-3280-1'],
   },
@@ -11899,7 +8887,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et svar om at posten skal bli 0 kr, leses som et avslag (EO-U73 ledd 2)',
     fil: `${K}/spor/vederlag/format.ts`,
     endringer: [
-      ['    forSent ||\n    !svar.standpunkter.some(', '    true ||\n    !svar.standpunkter.some('],
+      [
+        'ledd.foererFram.length > 0 ||\n      !svar.standpunkter.some(',
+        'true ||\n      !svar.standpunkter.some(',
+      ],
     ],
     mal: ['RT-08: byggherren svarer at posten skal bli 0 kr'],
   },
@@ -11935,45 +8926,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et svar som avslår prinsipalt og godkjenner', 'to poster får hver sin setning'],
   },
   {
-    id: 'F3280k',
-    feilklasse: 'et krav lagt til må bekreftes når det er lavere enn det som står (OV-U143)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [
-      [
-        'if (k.bekrefter_lavere_krav || (erRegistrering(k) && k.sendt !== undefined)) return null;',
-        'if (k.bekrefter_lavere_krav) return null;',
-      ],
-    ],
-    mal: ['OV-U143: et lavere krav lagt til'],
-  },
-  // #1600: varselet etter § 32.2 leses etter samme regel som de andre varslene (VS-U86 punkt 6–10).
-  {
-    id: 'F1600a',
-    feilklasse:
-      'en lagret påberopelse etter § 32.2 leses mot påberopelsen av forholdet, ikke det egne varselet som ble sendt før (VS-U86 punkt 6)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [
-      [
-        'varseletFoerSvaret([...varslene, ...andreVarsler], krav, foer, dagen)',
-        "varseletFoerSvaret(\n      p.hjemmel === '32.2' ? [] : [...varslene, ...andreVarsler],\n      krav,\n      foer,\n      dagen\n    )",
-      ],
-    ],
-    mal: ['en lagret påberopelse som viser til påberopelsen når det egne varselet ble sendt før'],
-  },
-  {
-    id: 'F1600b',
-    feilklasse:
-      'det egne varselet etter § 32.2 og en eldre påberopelse sendt samme dag får ikke merknaden (OV-U104, VS-U86 punkt 6)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        '(!erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k))',
-        "(hjemmel !== '32.2' && !erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k))",
-      ],
-    ],
-    mal: ['en eldre påberopelse sendt samme dag som det egne varselet får merknaden'],
-  },
-  {
     id: 'F1651a',
     feilklasse:
       'avslaget på forholdet kan ikke godtas etter en ny versjon av påberopelsen (KA-U92)',
@@ -11991,35 +8943,21 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['GT-04: frist', 'GT-29'],
   },
   {
-    id: 'F1651c',
-    feilklasse:
-      'påberopelsen før aksepten står ved siden av den nye versjonen (DT-10, OV-U144 punkt 4)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [["if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a, foerst);", '']],
-    mal: ['DT-10: sendt før den nye versjonen'],
-  },
-  {
-    id: 'F1651d',
-    feilklasse:
-      'en aksept lagt til kan gjelde et avslag byggherren alt hadde svart på nytt etter (DT-12)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['(avslaarForholdet(s) && varSiste())', 'avslaarForholdet(s)']],
-    mal: ['DT-12: sendt etter byggherrens svar'],
-  },
-  {
     id: 'F1651e',
     feilklasse:
-      'det siste svaret er det som sist ble lagt til, ikke svaret på den siste besvarte versjonen',
+      'byggherrens siste svar er svaret på den første besvarte versjonen, ikke på den siste',
     fil: `${K}/utledning/gjeldende.ts`,
     endringer: [['for (const k of [...krav].reverse()) {', 'for (const k of krav) {']],
-    mal: ['et svar på en eldre versjon som legges til senere'],
+    mal: ['GT-26: har byggherren avslått på nytt, er det det nye avslaget som kan godtas'],
   },
   {
     id: 'F1651f',
     feilklasse:
       'det byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['svar.standpunkter.some(innsigelse)', 'svar.standpunkter.length === 0']],
+    endringer: [
+      ['svar.standpunkter.some((p) => innsigelse(p, svar))', 'svar.standpunkter.length === 0'],
+    ],
     mal: [
       'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
       'GT-07: varselet kom for sent, og beløpet er godkjent subsidiært',
@@ -12030,7 +8968,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravet foreslås trukket når det bare er avslått i det første laget (GT-06, KA-U92)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['tall.every((n) => !n) && tall.at(-1) === 0', 'tall[0] === 0']],
+    endringer: [['tall.every((n) => n === 0)', 'tall[0] === 0']],
     mal: [
       'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
       'GT-07: varselet kom for sent, og beløpet er godkjent subsidiært',
@@ -12107,12 +9045,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1651p',
     feilklasse:
-      'at varselet etter punkt 34.4 kom for sent, regnes ikke som en innsigelse (KA-U92, KA-U64)',
+      'merknaden om at varselet etter punkt 34.4 kom for sent, hindrer veien til enighet som en innsigelse (KA-U92, VS-U146 V8)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide)",
-        'erInnsigelseIVederlaget(s)',
+        '  innsigelse: erInnsigelseIVederlaget,',
+        "  innsigelse: (s) => erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && s.hjemmel === '34.4' && !s.iTide),",
       ],
     ],
     mal: ['varselet etter punkt 34.4 kom for sent, så byggherren'],
@@ -12133,7 +9071,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en avslått særskilt vederlagsjustering trekkes ikke i forslaget (GT-05, OV-U115 punkt 21)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['foer !== undefined && beloep === undefined', 'false']],
+    endringer: [
+      [
+        'motForrigeVersjon(kravposter, somValg(kravposterI(gjeldende)))',
+        'motForrigeVersjon(kravposter, somValg(kravposterI(gjeldende).filter((p) => !p.saerskilt)))',
+      ],
+    ],
     mal: ['GT-05: er den avslått, trekkes den'],
   },
   {
@@ -12141,46 +9084,20 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'det er ingen vei til enighet når bare beløpet for den særskilte vederlagsjusteringen er endret (KA-U92)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['!trekkerSaerskilt && foer?.beloep === beloep', '!trekkerSaerskilt']],
+    endringer: [
+      [
+        'motForrigeVersjon(kravposter, somValg(kravposterI(gjeldende)))',
+        'motForrigeVersjon(kravposter, somValg(kravposterI(gjeldende).map((p) =>\n    p.saerskilt ? { ...p, beloep: godkjent.get(p.id) ?? p.beloep } : p\n  )))',
+      ],
+    ],
     mal: ['GT-05: er bare beløpet for den endret'],
   },
   {
     id: 'F1651t',
     feilklasse: 'forslaget tar inn igjen et trukket krav serveren avviser (KA-U92, EO-U59 regel 6)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      ["    if (kravsperren(kravet, naa, dag) !== null) return nyttSvar('sperret');\n", ''],
-    ],
+    endringer: [["if (kravsperren(kravet, u) !== null) return nyttSvar('sperret');", '']],
     mal: ['er trukket og kan ikke tas inn igjen, så byggherren'],
-  },
-  {
-    id: 'F1651u',
-    feilklasse:
-      'kravet foreslås ikke trukket når alt er avslått i et svar som leses med innsigelsen fra svaret før (GT-06, KA-U92, VS-U120)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['tall.every((n) => !n) && tall.at(-1) === 0', 'tall.every((n) => n === 0)']],
-    mal: ['GT-06: alt i svaret er avslått, så kravet trekkes'],
-  },
-  {
-    id: 'F1651v',
-    feilklasse:
-      'innsigelsen fra svaret før er ikke grunnen til at byggherren må svare på nytt (GT-07, KA-U92, VS-U120)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['svar.beslutningsgrunnlag.innsigelser_lest_med.length', 'false']],
-    mal: ['GT-07: beløpene er godkjent, så innsigelsen er grunnen'],
-  },
-  {
-    id: 'F3285a',
-    feilklasse:
-      'en eldre påberopelse kan ikke rettes til en dag før det egne varselet (MM-U63, VS-U86 punkt 6)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      [
-        "const varselet = krav.some((x) => x.id === d.element.id) ? varsler['32.2'] : undefined;",
-        "const varselet = d.element.spor === 'forhold' && krav ? varsler['32.2'] : undefined;",
-      ],
-    ],
-    mal: ['en eldre påberopelse kan rettes til en dag før varselet'],
   },
   {
     id: 'F1058a',
@@ -12197,8 +9114,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/format.ts`,
     endringer: [
       [
-        "['regelversjon', 'virkninger', 'linje', 'sammenfall']",
-        "['regelversjon', 'virkninger', 'linje', 'sammenfall', 'varslingsplikt']",
+        "['id', 'spor', 'gjelder', 'standpunkter', 'regelversjon', 'paaberopelse']",
+        "['id', 'spor', 'gjelder', 'standpunkter', 'regelversjon', 'paaberopelse', 'maa_godtas_paa_nytt']",
       ],
     ],
     mal: ['utledningen sier det samme om sakene som før'],
@@ -12208,7 +9125,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i avslaget (EO-U74, GR-U7)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [[' || (siste.e.grunnlag.vilkaar !== null && !u.forholdAvklart)', '']],
+    endringer: [[' || enighetenErBetinget(u, siste.e)', '']],
     mal: ['GR-U7: godtar totalentreprenøren avslaget på kravet'],
   },
   {
@@ -12268,56 +9185,9 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en ny endringsordre omfatter KOE-en uten å ta stilling', 'RT-42'],
   },
   {
-    id: 'F3324a',
-    feilklasse:
-      'et krav sendt samme dag som aksepten av avslaget eller trekket, står (OV-U144 punkt 4, SL-08)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [
-      [
-        '    return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));',
-        '    return !foerDagen(dag, a.sendt, () => lagtTil && samme(med[0], med[1]));',
-      ],
-    ],
-    mal: ['SL-08'],
-  },
-  {
-    id: 'F3324b',
-    feilklasse:
-      'et krav sendt etter aksepten av avslaget faller bort når aksepten legges til (OV-U144 punkt 4, SL-03)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [
-      [
-        'if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);',
-        'if (omfatter(a, e) && !besvartSenere(e.id)) bort(e.id, a);',
-      ],
-    ],
-    mal: ['SL-03'],
-  },
-  {
-    id: 'F3324c',
-    feilklasse:
-      'et krav byggherren har svart på etter aksepten, faller bort (OV-U146 punkt 1, SL-25)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [
-      [
-        'if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);',
-        'if (omfatter(a, e) && !senere(a, e)) bort(e.id, a);',
-      ],
-    ],
-    mal: ['SL-25'],
-  },
-  {
-    id: 'F3324d',
-    feilklasse:
-      'et krav lagt til, sendt før aksepten av avslaget, står når aksepten alt er registrert (OV-U143, SL-10)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [['[...tidligere, ...nye].find(', 'nye.find(']],
-    mal: ['SL-10'],
-  },
-  {
     id: 'F3324e',
     feilklasse:
-      'et krav kontrolleres mot varslene som står nå, ikke mot dem som sto da det ble sendt (OV-U144 punkt 4)',
+      'et krav kontrolleres mot varslene som står nå, ikke mot dem som sto da det ble sendt, så saken ikke er forstått når de faller bort (MM-U43 punkt 8)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
@@ -12325,26 +9195,13 @@ const MUTASJONER: Mutasjon[] = [
         'const stod: Bakover = (fra, til) => bakover(fra, til) && !falt.has(til);',
       ],
     ],
-    mal: ['kravet viser til et varsel som falt bort da aksepten ble lagt til senere'],
-  },
-  {
-    id: 'F3324f',
-    feilklasse:
-      'et varsel som er falt bort, teller som varselet saken har etter bestemmelsen (OV-U144 punkt 3, SK-12)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [
-      [
-        'varslene.slice(0, i).some((x) => !faltFoer(v.id, x.id))',
-        'varslene.slice(0, i).length > 0',
-      ],
-    ],
-    mal: ['varselet etter punkt 33.4 gis på nytt når det før aksepten er falt bort'],
+    mal: ['faller kravene bort, og saken kan ikke tas med i en endringsordre'],
   },
   {
     id: 'F3324g',
     feilklasse: 'en avsluttet sak kan tas med i en endringsordre (VS-U146 punkt 20, SL-14)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['(u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])))', 'false']],
+    endringer: [['|| u.forholdAvvist;', '|| false;']],
     mal: ['faller kravene bort, og saken kan ikke tas med i en endringsordre'],
   },
   {
@@ -12355,7 +9212,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'avvises en ny påberopelse, som ble godtatt før',
       'avvises en godkjenning av forholdet, som ble godtatt før',
-      'avvises et krav og et svar sendt etter og lagt til etterpå',
     ],
   },
   {
@@ -12367,40 +9223,19 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et trukket fristkrav vises som trukket når varselet etter punkt 33.4 står'],
   },
   {
-    id: 'F3324j',
-    feilklasse:
-      'det første av to varsler etter samme bestemmelse som er falt bort, forsvinner (OV-U144 punkt 5)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['      if (forrige) s.tidligereVarsler.push(forrige);\n', '']],
-    mal: ['hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort'],
-  },
-  {
     id: 'F3324k',
     feilklasse:
       'et nytt fristkrav må vise til forespørselen det trukne kravet svarte på (OV-U144 punkt 3)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        '(f.svar === null || !bakover(k.id, f.svar)) &&',
-        '(f.svar === null || !stod(k.id, f.svar)) &&',
+        'for (const h of innholdIFristen(k).svarer_paa) {',
+        "if (!innholdIFristen(k).svarer_paa.length && s.besvart.some((f) => f.medKrav && f.svar && stod(k.id, f.foresporsel) && !stod(k.id, f.svar))) ugyldig(k.id, 'Mangler henvisning etter trekk.');\n        for (const h of innholdIFristen(k).svarer_paa) {",
       ],
     ],
     mal: [
       'etter trekket av fristkravet som svarte på en forespørsel, er det nok å sende et nytt krav',
     ],
-  },
-  {
-    id: 'F3324p',
-    feilklasse:
-      'aksepten av et avslag gjelder også et nytt avslag som alt var sendt da den ble lagt til (OV-U146 punkt 1)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [
-      [
-        'sisteSvar?.id === x.gjelder && avslaarForholdet(sisteSvar)',
-        'sisteSvar && avslaarForholdet(sisteSvar)',
-      ],
-    ],
-    mal: ['var det nye avslaget alt sendt da aksepten av det forrige ble lagt til'],
   },
   {
     id: 'F3324q',
@@ -12418,66 +9253,48 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3324af',
     feilklasse:
-      'svarene bare på varselet i kravet før og etter et trekk leses som én kjede (OV-U144 punkt 3)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [["`${svarkjeden(s)} ${bortfaltVed(s.gjelder) ?? ''}`", 'svarkjeden(s)']],
-    mal: ['byggherren svarer bare på varselet i kravet om vederlag som er sendt på nytt'],
+      'et trukket vederlagskrav sperrer fortsatt for et eget svar på varselet (VS-U146 punkt 16)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        'const krav = u.spor[spor].gjeldendeKrav;',
+        'const krav = u.spor[spor].gjeldendeKrav ?? u.bortfalt[spor].krav.at(-1);',
+      ],
+    ],
+    mal: ['trekket åpner for svar på varselet og et nytt krav sperrer for revisjon'],
   },
   {
     id: 'F3324ag',
-    feilklasse: 'kunnskapsdatoen i et nytt krav regnes mot det trukne kravet (VS-U86 punkt 14)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'en oppgitt kunnskapsdato i et nytt krav avvises på grunn av et trukket krav (VS-U146 punkt 17, OV-U144)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'harProduktivitetspost(x) && (x === k || !faltFoer(k.id, x.id))',
-        'harProduktivitetspost(x)',
+        'if (dato !== undefined && foer !== undefined && dato !== foer)',
+        "if (dato !== undefined && u.bortfalt.vederlag.krav.some((k) => kravposterI(k).some((x) => x.saerskilt === 'produktivitet'))) return avvis('DATOEN_KAN_IKKE_ENDRES', 'Et tidligere krav er trukket.');\n      if (dato !== undefined && foer !== undefined && dato !== foer)",
       ],
     ],
     mal: ['datoen for når utgiftene ble kjent, står i det første kravet som ikke er falt bort'],
   },
   {
     id: 'F3324ah',
-    feilklasse: 'et trukket krav er subsidiært til et avslag som er falt bort (GR-U1)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      ['settSubsidiaer(sporene, spor.forhold,', 'settSubsidiaer(sporene, sporene.forhold,'],
-    ],
-    mal: [
-      'trekkes kravet etter at byggherren har godkjent den nye påberopelsen, er svaret fortsatt ikke subsidiært',
-    ],
-  },
-  {
-    id: 'F3450a',
     feilklasse:
-      'svaret er ikke subsidiært når påberopelsen det ble regnet mot, er falt bort (GR-U34 punkt 14, #3450)',
+      'et trukket krav er ikke lenger subsidiært til avslaget på påberopelsen det ble regnet mot, når påberopelsen fortsatt står (GR-U1, GR-U34 punkt 12)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      ['settSubsidiaer(sporene, spor.forhold,', 'settSubsidiaer(sporene, staar.forhold,'],
-    ],
-    mal: [
-      'mens den nye påberopelsen venter på svar: forholdet var avslått',
-      'mens den nye påberopelsen venter på svar: forholdet var avslått, og varselet kom for sent',
-      'kommer avslaget i saken etter svaret på kravet, er svaret subsidiært også etter den nye påberopelsen',
-      'aksepten sier at totalentreprenøren ikke er enig i standpunktet til forholdet, til det er godkjent',
-      'forsering kan velges fordi forholdet er avslått, til byggherren godkjenner den nye påberopelsen',
-    ],
-  },
-  {
-    id: 'F3450b',
-    feilklasse:
-      'et krav som er falt bort, følger svaret på en påberopelse sendt en senere dag (GR-U34 punkt 12, #3450)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['return foerDagen(fra, sendt(p)) || (fra', 'return (fra']],
-    mal: [
-      'et krav som falt bort med avslaget, følger ikke svaret på påberopelsen sendt før aksepten er lagt til',
-    ],
+    endringer: [['settSubsidiaer(delen, spor.forhold,', 'settSubsidiaer(delen, delen.forhold,']],
+    mal: ['et trukket krav følger ikke svaret på påberopelsen sendt senere samme dag'],
   },
   {
     id: 'F3450d',
     feilklasse:
       'et krav som er falt bort, følger svaret på en påberopelse sendt senere samme dag (GR-U34 punkt 12, OV-U104, #3450)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [[' || (fra === sendt(p) && faltFoer(p.id, krav));', ';']],
+    endringer: [
+      [
+        'settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer,',
+        'settSubsidiaer(delen, spor.forhold, grunnlagVed, () => false,',
+      ],
+    ],
     mal: ['et trukket krav følger ikke svaret på påberopelsen sendt senere samme dag'],
   },
   {
@@ -12495,7 +9312,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et nytt krav uten svar er subsidiært etter svaret på et krav som falt bort før det (OV-U144 punkt 3, #3450)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['krav && iSammeRekke(sisteSvar.gjelder, krav.id) ?', 'krav ?']],
+    endringer: [['sisteSvar && iSammeRekke(sisteSvar.gjelder, krav.id) ?', 'sisteSvar ?']],
     mal: [
       'et nytt krav trukket uten svar er ikke subsidiært etter svaret på et krav trukket før det, når den nye påberopelsen venter på svar',
     ],
@@ -12504,9 +9321,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3324x',
     feilklasse:
       'et trukket vederlagskrav kan ikke sendes på nytt, fordi skjemaet ikke spør om posten gjelder varselet i saken (OV-U144 punkt 3)',
-    fil: 'src/lib/kjernesak/vederlagskrav.ts',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      ['kraveneI(u.spor.vederlag).flatMap(', 'kraveneI(slikDenVises(u).spor.vederlag).flatMap('],
+      [
+        'maaVelges: maaVelges.has(hjemmel),',
+        'maaVelges: u.bortfalt.vederlag.krav.length === 0 && maaVelges.has(hjemmel),',
+      ],
     ],
     mal: ['skjemaet spør om posten gjelder varselet i saken, som første gang'],
   },
@@ -12522,305 +9342,117 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3324z',
     feilklasse:
       'utkastet får hver kravpost to ganger når kravet det bygger på, er trukket og sendt på nytt (OV-U144 punkt 3)',
-    fil: 'src/lib/kjernesak/eldrekrav.ts',
-    endringer: [['alleKraveneMedEldre(u, spor).find(', 'u.spor[spor].krav.find(']],
+    fil: 'src/lib/kjernesak/kravene.ts',
+    endringer: [
+      [
+        'alleKravene(u, spor).find((k) => k.id === id)',
+        'u.spor[spor].krav.find((k) => k.id === id)',
+      ],
+    ],
     mal: ['sendes det samme kravet på nytt etter et trekk, står posten én gang i utkastet'],
   },
   {
     id: 'F3324am',
     feilklasse:
-      'et svar fra løsningen godtas uten at byggherren har tatt stilling til innsigelsen for en ny kravpost (IV-34, IV-35, VS-U132 punkt 2)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
+      'et svar fra løsningen godtas uten at byggherren har tatt stilling til innsigelsen for en ny kravpost (IV-34, IV-35, VS-U146 punkt 12)',
+    fil: `${K}/regler/vederlag.ts`,
     endringer: [
-      ['kontrollerInnsigelsenForAnnenKravpost(post.betegnelse, svar, uavklart.has(noekkel));', ''],
+      [
+        "    ...(trengerVarsel(post) && mangler(p.varslet_i_tide) ? (['varslet_i_tide'] as const) : []),\n",
+        '',
+      ],
     ],
     mal: ['IV-34: P1 og P2 er tatt med', 'IV-35: bare spuntingen er sendt, som ny kravpost'],
   },
   {
-    id: 'F3324aq',
-    feilklasse:
-      'saken på en dag før et trekk leses uten det som er falt bort senere (OV-U144 punkt 4)',
-    fil: `${K}/utledning/slikdensto.ts`,
-    endringer: [['if (falt.size === alt.length) return p;', 'if (falt) return p;']],
-    mal: [
-      'står innsigelsen i svaret bare på varselet i kravet på en dag før trekket',
-      'står innsigelsen etter § 33.6.1 mot kravet på en dag før trekket',
-    ],
-  },
-  {
-    id: 'F3324ar',
-    feilklasse:
-      'påberopelsen før en aksept lagt til leses som falt bort før den nye versjonen er sendt (OV-U144 punkt 4, DT-10)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [
-      [
-        "if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a, foerst);",
-        "if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a);",
-      ],
-    ],
-    mal: [
-      'tilbys i vederlag også når forholdet alt er påberopt på nytt',
-      'tilbys i frist også når forholdet alt er påberopt på nytt',
-    ],
-  },
-  {
-    id: 'F3324au',
-    feilklasse:
-      'et svar lagt til som ikke nevner innsigelsen byggherren må ta stilling til, gir enighet uten at totalentreprenøren godtar det (VS-U137 punkt 18)',
-    fil: `${K}/frosset/frysing.ts`,
-    endringer: [['!tierOmUavklart(svar, kravet, foer.uavklart, medPaaberopelsen),', 'true,']],
-    mal: ['IM-49: en e-post som godkjenner det nye kravet'],
-  },
-  {
     id: 'F3324av',
     feilklasse:
-      'skjemaet sender ikke byggherrens nei om innsigelsen etter punkt 34.4 for en ny kravpost (VS-U132 punkt 3)',
+      'skjemaet utelater «Ingen innsigelse» etter punkt 34.4 for en ny kravpost (VS-U146 punkt 12 og 15)',
     fil: 'src/lib/components/varden/kommandoer.ts',
-    endringer: [[' && !uavklarte.has(post.id);', ';']],
-    mal: ['svaret «nei» sier i brevet at innsigelsen ikke gjelder P2'],
+    endringer: [
+      [
+        'const omVarselet = hjemmel ? p.omVarselet : null;',
+        "const omVarselet = hjemmel === '34.4' && p.omVarselet === 'ingen' ? null : hjemmel ? p.omVarselet : null;",
+      ],
+    ],
+    mal: ['med svaret «Ingen innsigelse» sier ikke brevet noe om innsigelsen for P2'],
   },
   {
     id: 'F3324aw',
     feilklasse:
       'byggherren kan ikke svare på et nytt fristkrav når det trukne kravet svarte på forespørselen (VS-U88 punkt 9, OV-U144 punkt 3)',
     fil: `${K}/utledning/kontroller.ts`,
-    endringer: [['!medBortfalt(s.id, p.gjelder)', '!bakover(s.id, p.gjelder)']],
+    endringer: [['      medBortfalt(s.id, id)\n', '      bakover(s.id, id)\n']],
     mal: ['brevet med svaret på det nye kravet viser til brevet innsigelsen først sto i'],
-  },
-  {
-    id: 'F3324ax',
-    feilklasse:
-      'et svar lagt til som ikke nevner svaret på forespørselen, leses uten innsigelsen etter punkt 33.6.2 som står (VS-U119, VS-U88 punkt 9)',
-    fil: `${K}/spor/frist/frysing.ts`,
-    endringer: [["(['33.4', '33.6.2'] as const).flatMap", "(['33.4'] as const).flatMap"]],
-    mal: ['et svar lagt til som ikke nevner svaret på forespørselen, leses med innsigelsen'],
-  },
-
-  {
-    id: 'F3294a',
-    feilklasse:
-      'en ny versjon av kravet etter et trekk er et nytt varsel byggherren ikke blir spurt om (VS-U137 punkt 2 og 5)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["'34.1.2': 'saken',", "'34.1.2': 'varselet',"]],
-    mal: ['IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes'],
-  },
-
-  {
-    id: 'F3294b',
-    feilklasse: 'byggherren blir ikke spurt når dagene sendes på nytt (VS-U137 punkt 2 og 5)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["'33.6.1': 'saken',", "'33.6.1': 'varselet',"]],
-    mal: ['IM-12 og IM-47'],
-  },
-
-  {
-    id: 'F3294c',
-    feilklasse: 'arbeidet etter § 34.4 regnes som det samme for en ny kravpost (VS-U137 punkt 2)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["'34.4': 'kravposten',", "'34.4': 'saken',"]],
-    mal: ['IM-15: arbeidet etter § 34.4'],
-  },
-
-  {
-    id: 'F3294d',
-    feilklasse: 'grunnen etter § 34.3.3 regnes som den samme for en ny kravpost (VS-U137 punkt 2)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["'34.3.3': 'kravposten',", "'34.3.3': 'saken',"]],
-    mal: ['IM-14: grunnen etter § 34.3.3'],
-  },
-
-  {
-    id: 'F3294g',
-    feilklasse: 'det byggherren har sagt om varselet, leses ikke (VS-U137 punkt 4)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        '  const omVarselet = sagtOm(sagt, v);',
-        '  const omVarselet = undefined as Uttalelsen | undefined;',
-      ],
-    ],
-    mal: ['IM-02', 'IM-03'],
-  },
-
-  {
-    id: 'F3294h',
-    feilklasse: 'innsigelsen står av seg selv der byggherren må ta stilling (VS-U137 punkt 5)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["utfall: gjelderHverKravpost(v) ? 'staar' : 'ta_stilling'", "utfall: 'staar'"]],
-    mal: ['IM-07: etter § 34.4', 'IM-41'],
-  },
-
-  {
-    id: 'F3294i',
-    feilklasse: 'byggherren blir ikke spurt når bare fristen er den samme (VS-U137 punkt 5)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        `(sammeVarsel(x, v) || sammeFrist(x, v)))
-`,
-        `sammeVarsel(x, v))
-`,
-      ],
-    ],
-    mal: ['IM-41', 'IM-15'],
-  },
-
-  {
-    id: 'F3294j',
-    feilklasse: 'byggherren blir ikke spurt når bare varselet er det samme (VS-U137 punkt 5)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        `(sammeVarsel(x, v) || sammeFrist(x, v)))
-`,
-        `sammeFrist(x, v))
-`,
-      ],
-    ],
-    mal: ['IM-07: etter § 34.4'],
   },
 
   {
     id: 'F3294k',
     feilklasse:
-      'byggherren må ta stilling til den siste innsigelsen, ikke den første (VS-U137 punkt 11)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['a.foerst.nr - b.foerst.nr', 'b.foerst.nr - a.foerst.nr']],
-    mal: ['IV-77'],
-  },
-
-  {
-    id: 'F3294l',
-    feilklasse:
-      'byggherren blir spurt om en kravpost som sto i kravet etter § 34.4 (VS-U137 punkt 7)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["  v.hjemmel === '34.4' && forSent.some((x) => sammeVarsel(x, v));", '  false;']],
-    mal: ['IM-04'],
-  },
-
-  {
-    id: 'F3294m',
-    feilklasse:
-      'innsigelsen etter § 34.3.3 er avgrenset til kravpostene svaret nevner (VS-U137 punkt 5 og 8)',
+      'brevet viser til den siste av flere innsigelser, ikke den første (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        "  v.hjemmel === '34.4' && forSent.some((x) => sammeVarsel(x, v));",
-        '  forSent.some((x) => sammeVarsel(x, v));',
+        '[...alle].sort((a, b) => a.foerst.nr - b.foerst.nr)[0];',
+        '[...alle].sort((a, b) => b.foerst.nr - a.foerst.nr)[0];',
       ],
     ],
-    mal: ['IM-05 og IM-71', 'IM-07: etter § 34.3.3 nevner svaret'],
-  },
-
-  {
-    id: 'F3294n',
-    feilklasse:
-      'et svar lagt til gir opp innsigelsen fra samme dag når rekkefølgen er ukjent (OV-U104)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['  sist.dag === dag && (sist.lagtTil || lagtTil);', '  false;']],
-    mal: ['VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4'],
-  },
-
-  {
-    id: 'F3294o',
-    feilklasse:
-      'innsigelsen mot et varsel gitt etter den får datoen til den første (VS-U137 punkt 11)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["!(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, foerst))", 'true']],
-    mal: ['IM-12 og IM-47'],
+    mal: ['IV-83: byggherren svarer også bare på varselet etter trekket'],
   },
 
   {
     id: 'F3294p',
-    feilklasse: 'innsigelsen som gjentas, får ny dato (VS-U137 punkt 11)',
+    feilklasse: 'innsigelsen som gjentas, får ny dato (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['foerst: bevares ? foerst : svaret', 'foerst: svaret']],
+    endringer: [['foerst: tidligere?.foerst ?? svaret', 'foerst: svaret']],
     mal: ['IM-06, IM-10 og IM-13'],
   },
 
   {
     id: 'F3294q',
-    feilklasse: '«i tide» om det nye varselet gir ikke opp innsigelsen (VS-U137 punkt 12)',
+    feilklasse:
+      '«i tide» om det nye varselet etter punkt 34.1.2 gir opp innsigelsen mot det forrige (VS-U146 punkt 12 og 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'if (ny.post === null) return sammeVarsel(ny, x) || sammeFrist(ny, x);',
-        'if (ny.post === null) return sammeVarsel(ny, x);',
+        "return ny.sier === 'i_tide' && ny.post === null && erInnsigelse(x) && sammeVarsel(ny, x);",
+        "return ny.sier === 'i_tide' && erInnsigelse(x) && (ny.hjemmel === '34.1.2' ? x.hjemmel === ny.hjemmel : ny.post === null && sammeVarsel(ny, x));",
       ],
     ],
-    mal: ['IM-10 og IM-49: svarer byggherren'],
+    mal: ['IM-10 og IM-49: svaret om B etter § 34.1.2 frafaller ikke innsigelsen mot A'],
   },
 
   {
     id: 'F3294r',
     feilklasse:
-      'en innsigelse mot varselet etter et nei for kravposten gjelder ikke den (VS-U137 punkt 12)',
+      'en innsigelse i et eget svar etter et nei for kravposten gjelder ikke den (VS-U146 punkt 16)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        `  ny.sier === 'for_sent' &&
-`,
-        `  ny.sier === 'i_tide' &&
-`,
+        "ny.post === null && erInnsigelse(ny) && sammeVarsel(ny, x) && x.sier === 'i_tide';",
+        "ny.post === null && !erInnsigelse(ny) && sammeVarsel(ny, x) && x.sier === 'i_tide';",
       ],
     ],
     mal: ['IV-83'],
   },
 
   {
-    id: 'F3294s',
-    feilklasse: 'svarene leses i rekkefølgen i journalen, ikke etter dagen de ble sendt (OV-U98)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        `.sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))
-    .map(`,
-        '.map(',
-      ],
-    ],
-    mal: ['VS-U63: byggherrens siste standpunkt etter punkt 34.4 er det sist sendte'],
-  },
-
-  {
-    id: 'F3294t',
-    feilklasse: 'frysingen får ikke innsigelsene byggherren må ta stilling til (VS-U137 punkt 18)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'uavklart: SPOR.flatMap((spor) => uavklarteInnsigelser(p, spor, gjelder(spor))),',
-        'uavklart: [],',
-      ],
-    ],
-    mal: ['IM-49: en e-post som godkjenner det nye kravet'],
-  },
-
-  {
     id: 'F3294u',
-    feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U137 punkt 5)',
+    feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['gjort.varsel === v.varsel || v.varsel === v.post', 'gjort !== null']],
-    mal: ['gjør en retting av datoen et annet brev til det første varselet'],
-  },
-
-  {
-    id: 'F3294v',
-    feilklasse: 'kravposten må ta stilling også når partene er enige (IV-55)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["enighet ? [] : medUtfall('ta_stilling')", "medUtfall('ta_stilling')"]],
-    mal: ['IM-72'],
+    mal: ['viser kravposten i en ny versjon til et annet varsel, viser brevet første dato'],
   },
 
   {
     id: 'F3294w',
     feilklasse:
-      'et nei for kravposten gir opp innsigelsen mot det forrige varselet (VS-U137 punkt 12)',
+      'et nei for kravposten gir opp innsigelsen mot det forrige varselet (VS-U146 punkt 12)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        `    vurdert?.utfall === 'staar' &&
-    x.hjemmel`,
-        `    vurdert &&
-    x.hjemmel`,
+        '  sammeVarsel(ny, x) && (ny.post === x.post || x.post === null);',
+        "  (sammeVarsel(ny, x) || (ny.sier === 'i_tide' && ny.post !== null && ny.hjemmel === x.hjemmel)) && (ny.post === x.post || x.post === null);",
       ],
     ],
     mal: ['IM-76: P1 viser til et annet varsel etter § 34.3.3'],
@@ -12829,12 +9461,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3294x',
     feilklasse:
-      'en innsigelse som er gitt opp for kravposten, står igjen mot det forrige varselet (VS-U137 punkt 3 og 12)',
+      'en innsigelse som er gitt opp for kravposten mot det andre varselet, er også gitt opp mot det første (VS-U146 punkt 12 og 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['  const vurdert = vurderingen(foer, ny);', '  const vurdert = null as Vurderingen | null;'],
+      [
+        'const frafalt = nye.some((ny) => erGittOpp(x, ny)) || erGittOppSamlet(x, nye);',
+        "const frafalt = nye.some((ny) => erGittOpp(x, ny) || (ny.sier === 'i_tide' && ny.post !== null && ny.post === x.post && ny.hjemmel === x.hjemmel && sagtOm(sagt, ny)?.sier === 'for_sent')) || erGittOppSamlet(x, nye);",
+      ],
     ],
-    mal: ['IM-76: byggherren svarer ja for det andre varselet'],
+    mal: ['IM-76: frafall for B etter § 34.3.3 lar innsigelsen mot A stå'],
   },
 
   {
@@ -12842,9 +9477,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'spørsmålet viser til en kravpost innsigelsen mot et annet varsel gjaldt (VS-U137 punkt 1)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      ['(sammeVarsel(x, gjort) || x.post === gjort.post)', 'x.hjemmel === gjort.hjemmel'],
-    ],
+    endringer: [['      sammeVarsel(x, gjort) &&', '      x.hjemmel === gjort.hjemmel &&']],
     mal: ['byggherren gjorde innsigelse mot to varsler i samme brev'],
   },
 
@@ -12852,47 +9485,52 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3294z',
     feilklasse: '«i tide» i svaret bare på varselet vises ikke for kravposten (VS-U96 punkt 8)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [[' ?? sagtITide(sagt, { ...v, hjemmel, post: null });', ';']],
+    endringer: [
+      [
+        'om.find((x) => x.post === v.post) ?? om.find((x) => x.post === null);',
+        'om.find((x) => x.post === v.post);',
+      ],
+    ],
     mal: ['byggherren har sagt i et svar bare på varselet at det kom i tide'],
   },
   {
     id: 'F3294aa',
     feilklasse:
-      'innsigelsen for en kravpost kan ikke gis opp i et svar bare på varselet når byggherren før har gitt opp en mot varselet (VS-U137 punkt 4)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['      if (!gjelderHverKravpost(v)) return null;', '      return null;']],
-    mal: ['byggherren ga opp innsigelsen mot varselet etter § 34.4'],
-  },
-  {
-    id: 'F3294ab',
-    feilklasse:
-      'innsigelsen mot et varsel sendt fra løsningen senere samme dag får datoen til den forrige (VS-U137 punkt 11 og 13)',
+      'et revidert svar bare på varselet lar innsigelsen for en kravpost stå etter at kravet er trukket (VS-U146 punkt 12 og 16)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        '  (sendt !== null && sendtEtter(saken, svaret.s.dokument, saken.elementer[varsel].hendelse));',
-        '  false;',
+        'const frafalt = nye.some((ny) => erGittOpp(x, ny)) || erGittOppSamlet(x, nye);',
+        'const frafalt = nye.some((ny) => erGittOpp(x, ny) && (x.post === null || ny.sist.s.erstatter === null)) || erGittOppSamlet(x, nye);',
       ],
     ],
-    mal: ['IM-47: er svaret sendt fra løsningen samme dag'],
+    mal: [
+      'byggherren ga opp innsigelsen mot varselet etter § 34.3.3',
+      'byggherren ga opp innsigelsen mot varselet etter § 34.4',
+    ],
   },
   {
     id: 'F3294ac',
     feilklasse:
-      'spørsmålet viser ikke til kravposten når innsigelsen for den også er sagt å gjelde et annet varsel (VS-U137 punkt 11)',
+      'spørsmålet viser ikke til kravposten innsigelsen gjelder når byggherren også har gjort innsigelse mot et annet varsel for den (VS-U146 punkt 13, #3462)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['(sammeVarsel(x, gjort) || x.post === gjort.post)', 'sammeVarsel(x, gjort)']],
-    mal: ['byggherren sa at innsigelsen for P1 også gjelder et annet varsel'],
+    endringer: [
+      [
+        '      sammeVarsel(x, gjort) &&',
+        '      sammeVarsel(x, gjort) && !sagt.some((y) => y.post === x.post && y.hjemmel === x.hjemmel && !sammeVarsel(y, x)) &&',
+      ],
+    ],
+    mal: ['P2 med varsel B får den første datoen for B når innsigelsen gjentas'],
   },
   {
     id: 'F3411a',
     feilklasse:
-      'kravposten beholder varselet etter bestemmelsen den hadde før, når oppgjørsformen skifter (VS-U96 punkt 2, 22 og 23, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+      'ved skifte av oppgjørsform beholder kravposten varselet etter den forrige bestemmelsen (VS-U146 punkt 9, #3411)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '.filter((x) => postenMed(x, post, hjemmel));',
-        '.filter((x) => kravposterI(x).some((y) => y.id === post));',
+        'const varsler = postene[i]!.length ? { varsler: postene[i] } : {};',
+        'const forrige = u.spor.vederlag.gjeldendeKrav;\n    const foer = forrige && kravposterI(forrige).find((q) => q.id === p.id);\n    const valgte = foer?.varsler && varselhjemmel(foer) !== varselhjemmel(p as unknown as Kravpost) ? foer.varsler : postene[i]!;\n    const varsler = valgte.length ? { varsler: valgte } : {};',
       ],
     ],
     mal: [
@@ -12901,192 +9539,85 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F3411b',
-    feilklasse:
-      'et eldre krav som legges til, tar bort valget om at kravet er varselet (VS-U96 punkt 22 og 23, OV-U120 vilkår 3, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [["    else if (p.varsel) ut[p.id] = { art: 'kravet' };\n", '']],
-    mal: ['står valget om at kravet er varselet, når et eldre krav med P1 legges til'],
-  },
-  {
-    id: 'F3411c',
-    feilklasse:
-      'kravposten i en versjon som er sendt etter en annen etter rettingen, har ikke varselet den viser til (VS-U96 punkt 23, VS-U115, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        '    varseletPostenViserTil(p) !== varseletPostenViserTil(forrige)\n  );',
-        '    (forrige.varsel !== undefined && varseletPostenViserTil(p) !== varseletPostenViserTil(forrige))\n  );',
-      ],
-    ],
-    mal: ['er den første kravversjonen etter rettingen av datoen varselet i den'],
-  },
-  {
     id: 'F3411d',
     feilklasse:
-      'valget av at det nye kravet er varselet, gjelder ikke når kravposten har skiftet oppgjørsform og tilbake (VS-U96 punkt 23, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['    varselhjemmel(forrige) !== hjemmel ||\n', '']],
+      'valget av at det nye kravet er varselet, gjelder ikke når kravposten har skiftet oppgjørsform og tilbake (VS-U146 punkt 9, #3411)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'const varsler = postene[i]!.length ? { varsler: postene[i] } : {};',
+        'const forrige = u.spor.vederlag.gjeldendeKrav;\n    const foer = forrige && kravposterI(forrige).find((q) => q.id === p.id);\n    const eldre = tidligere.slice(0, -1).flatMap(kravposterI).find((q) => q.id === p.id && varselhjemmel(q) === varselhjemmel(p as unknown as Kravpost));\n    const valgte = foer && varselhjemmel(foer) !== varselhjemmel(p as unknown as Kravpost) && postene[i]!.some((v) => erKravetSelv(v, brevet.id)) ? eldre?.varsler ?? postene[i]! : postene[i]!;\n    const varsler = valgte.length ? { varsler: valgte } : {};',
+      ],
+    ],
     mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],
-  },
-  {
-    id: 'F3411e',
-    feilklasse:
-      'et varsel etter punkt 34.3.3 hindrer at et eldre krav er varselet etter punkt 34.4 (OV-U120 vilkår 3, VS-U96 punkt 2, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'const q = postenMed(k, id, hjemmel);\n  return q !== undefined && varseletPostenViserTil(q) !== undefined;',
-        'return kravposterI(k).some((q) => q.id === id && varseletPostenViserTil(q) !== undefined);',
-      ],
-    ],
-    mal: ['er et eldre krav varselet etter punkt 34.4 når P1 har vist til et varsel'],
-  },
-  {
-    id: 'F3411g',
-    feilklasse:
-      'en retting av datoen åpner tidsrommet for svaret på varselet igjen (VS-U96 punkt 33, VS-U137 punkt 13, #3411)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'u.varsleneVedSvaret[svar].some((v) => v.post !== null && v.varsel === gjelder)',
-        'kravposterI(krav).some((q) => varseletForKravposten(p, krav, q.id) === gjelder)',
-      ],
-    ],
-    mal: ['åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen'],
-  },
-  {
-    id: 'F3411h',
-    feilklasse:
-      'brevet leser kravversjonene i en annen rekkefølge enn saken når en dato er rettet (VS-U115, #3411)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      ['    kravEtterDatoen(sakenNaa(u), u.spor.vederlag.krav),', '    u.spor.vederlag.krav,'],
-    ],
-    mal: ['leser brevet for det nye kravet den samme forrige versjonen som saken'],
   },
   {
     id: 'F3411f',
     feilklasse:
-      'valget av at det nye kravet er varselet, avvises når kravposten hadde en annen oppgjørsform uten valg i forrige versjon (VS-U96 punkt 23, #3411)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
+      'valget av at det nye kravet er varselet, avvises når forrige versjon var varselet etter en annen bestemmelse (VS-U146 punkt 9, #3411)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'const forrige = sistMed(tidligere, p.id, hjemmel);',
-        'const forrige = sistI(tidligere, p.id);',
+        'const posten = `Kravpost nr. ${i + 1}`;',
+        "const posten = `Kravpost nr. ${i + 1}`;\n    const k = u.spor.vederlag.gjeldendeKrav;\n    const foer = k && kravposterI(k).find((q) => q.id === (p as Kravpost).id);\n    if (u.spor.vederlag.krav.length > 1 && k && foer && varselhjemmel(foer) !== varselhjemmel(p) && foer.varsler?.some((v) => erKravetSelv(v, k.dokument)) && p.varsler?.some((v) => 'kravet' in v)) return IKKE_ET_VARSEL;",
       ],
     ],
     mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],
   },
   {
-    id: 'F3294ad',
-    feilklasse:
-      'brevet sier at innsigelsen ikke gjelder P1, når den bare ikke gjelder varselet P1 viser til nå (VS-U137 punkt 12)',
-    fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [[' && x.annetVarsel !== null', ' && false']],
-    mal: ['P1 viser til et annet varsel etter § 34.4, og byggherren svarer nei'],
-  },
-  {
-    id: 'F3392a',
-    feilklasse:
-      'et svar lagt til regnes bare mot en påberopelse som står nå, ikke den som sto på dagen (OV-U143)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [["const sto = alleKravene(u, 'forhold')", 'const sto = u.spor.forhold.krav']],
-    mal: [
-      'gir samme sak (OV-U143, SL-11) vederlaget',
-      'gir samme sak (OV-U143, SL-11) fristen',
-      'tilbys i vederlag også når',
-    ],
-  },
-  {
-    id: 'F3392b',
-    feilklasse:
-      'et svar lagt til leses uten avslaget på påberopelsen som senere falt bort, så det ikke er subsidiært (MM-U50)',
-    fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [
-      ["const forholdet = beggeDelene(u, 'forhold');", 'const forholdet = [u.spor.forhold];'],
-    ],
-    mal: ['gir samme sak (OV-U143, SL-11) vederlaget', 'gir samme sak (OV-U143, SL-11) fristen'],
-  },
-  {
-    id: 'F3392c',
-    feilklasse:
-      'leseren godtar et svar mot en påberopelse som var falt bort da svaret ble sendt (MM-U2)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [[' && stoPaaDagen(falt.get(paaberopelse), sendt(s))', '']],
-    mal: ['er ikke forstått når det viser til påberopelsen før den nye'],
-  },
-  {
-    id: 'F3392d',
-    feilklasse:
-      'saken sier ikke at rekkefølgen er ukjent når svaret er sendt samme dag som påberopelsen (OV-U104)',
-    fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);', 'void 0;']],
-    mal: ['samme dag som den nye påberopelsen, er rekkefølgen ukjent'],
-  },
-  {
     id: 'F3434a',
     feilklasse:
-      'leseren regner med at punkt 34.1.2 gjaldt, også når innsigelsen er frosset uten virkning (MM-U2, MM-U60 punkt 2)',
-    fil: `${K}/utledning/kontroller.ts`,
+      'leseren regner med at svarplikten etter punkt 34.1.2 gjaldt, selv når brevet sier at den ikke gjaldt (MM-U2, MM-U79)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
-      ["p.hjemmel === '34.1.2' && varslingspliktenGjaldt(s, p)", "p.hjemmel === '34.1.2'"],
+      ['const svarplikt = s.beslutningsgrunnlag.svarplikt_3412;', 'const svarplikt = true;'],
     ],
-    mal: ['der innsigelsen mot det første varselet er frosset uten virkning'],
+    mal: ['når punkt 34.1.2 krever alltid varsel'],
   },
   {
     id: 'F3426a',
     feilklasse:
-      'linjen er tom når svaret godtar beregningsregelen for en kravpost uten beløp (OV-U115 punkt 5, #3426)',
+      'sammendraget utelater godtatt regningsarbeid for en kravpost uten beløp (OV-U115 punkt 5, #3426)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['      if (sine.length > foer) return;', '      return;']],
-    mal: ['linjen sier hva byggherren har godtatt for en kravpost uten beløp: regningsarbeid'],
+    endringer: [
+      [
+        '    leddene: leddtekst,',
+        "    leddene: p.krevd === null && hoved.oppgjoer?.form === 'regningsarbeid' ? [] : leddtekst,",
+      ],
+    ],
+    mal: ['sammendraget har postene uten fast sum og begge beløpene'],
   },
   {
     id: 'F3426b',
     feilklasse:
-      'linjen sier at beregningsregelen er godtatt for en kravpost der byggherren gjør gjeldende at varselet kom for sent (#3426)',
+      'sammendraget sier uten forbehold at enhetsprisene justeres når byggherren gjør innsigelse etter punkt 34.3.3 (VS-U148, #3426)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['      if (sine.length > foer) return;\n', '']],
-    mal: ['linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten'],
-  },
-  {
-    id: 'F3375a',
-    feilklasse:
-      'et svar lagt til viser datoen fra en korrigering sendt etter svaret (OV-U98, G-10 i BF-52)',
-    fil: `${K}/utledning/varselsdatoene.ts`,
     endringer: [
       [
-        '!foerDagen(p.dag, datoenDetBleSendt(p.saken, o))',
-        '!foerDagen(null, datoenDetBleSendt(p.saken, o))',
+        '    leddene: leddtekst,',
+        "    leddene: svar.ledd.some((l) => l.foererFram.includes('34.3.3')) ? [ledd(BLANKETT.justertOppgjoer)] : leddtekst,",
       ],
     ],
-    mal: ['er for et brev lagt til den siste opplysningen sendt til og med dagen'],
+    mal: ['sammendraget sier om de justerte enhetsprisene godtas, og hva det forutsetter'],
   },
   {
     id: 'F3375b',
-    feilklasse: 'skjemaet viser datoen for et annet varsel enn det første (VS-U86, VS-U98)',
+    feilklasse:
+      'skjemaet viser datoen for kravet i stedet for datoen for det første varselet (VS-U146 punkt 8 og 9, VS-U164)',
     fil: `${K}/utledning/varselsdatoene.ts`,
     endringer: [
       [
-        'utsagnetMedDatoen(p, varsel)',
-        'utsagnetMedDatoen(p, p.saken.spor.vederlag.varsler[hjemmel]?.id ?? varsel)',
+        '  const { id, dokument, dato } = foerst;',
+        '  if (krav && !erBareKrav(foerst.id)) return utsagnetMedDatoen(u, krav);\n  const { id, dokument, dato } = foerst;',
       ],
     ],
     mal: ['har varselet som ble sendt først, og kravet'],
   },
   {
-    id: 'F3375c',
-    feilklasse: 'et svar lagt til viser brevet med en retting sendt etter svaret (MM-U59 punkt 8)',
-    fil: `${K}/utledning/varselsdatoene.ts`,
-    endringer: [['sisteRettingFor(p.rettinger, id)', 'sisteRettingFor(p.saken.rettinger, id)']],
-    mal: ['har datoen etter rettingen og brevet med den'],
-  },
-  {
     id: 'F3375d',
     feilklasse: 'kravet vises som varselet etter punkt 34.1.2 i en sak om en endring (OV-U15)',
     fil: `${K}/utledning/varselsdatoene.ts`,
-    endringer: [["hjemmel === '34.1.2' && varselEtter3412KrevesIkke(p)", 'false']],
+    endringer: [['!varselEtter3412KrevesIkke(u) || !erBareKrav(v.id)', 'true']],
     mal: ['er bare et eget varsel når saken gjelder en endring'],
   },
   {
@@ -13107,53 +9638,53 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3308c',
     feilklasse: 'et avslag mot én av to poster leses som avslag på hele kravet (EO-U75)',
     fil: `${K}/utledning/godtattavslag.ts`,
-    endringer: [['resten.some((k) =>', '[].some((k) =>']],
+    endringer: [
+      [
+        'const resten = kravene.filter((k) => !avslaatte.has(k));',
+        'const resten = avslaatt.length ? [] : kravene.filter((k) => !avslaatte.has(k));',
+      ],
+    ],
     mal: ['EO-U75: bare posten med avslått krav står som før'],
   },
   {
     id: 'F3454a',
     feilklasse:
-      'svarskjemaet viser ikke en innsigelse som ikke gjelder varselet (VS-U137 punkt 5 og 6)',
+      'svarskjemaet viser ikke en innsigelse mot et annet varsel eller en annen kravpost (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      [
-        '.filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her)',
-        '.filter((x) => x === null && !sammeVarsel(x, her)',
-      ],
+      ["      ...vises.map((x) => vist({ ...varslene[0]!, gjelder }, x, 'vises')),\n", ''],
     ],
     mal: ['§ 34.4, vises: brevet og dagen'],
   },
   {
     id: 'F3454b',
-    feilklasse:
-      'innsigelsen byggherren må ta stilling til, fylles ut som om den står (VS-U137 punkt 10)',
+    feilklasse: 'innsigelsen mot et annet varsel vises som om den står (VS-U146 punkt 12)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        '[vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)]',
-        "[vist(v, v.vurdert.innsigelsen, 'staar')]",
+        "vist({ ...varslene[0]!, gjelder }, x, 'vises')",
+        "vist({ ...varslene[0]!, gjelder }, x, 'staar')",
       ],
     ],
-    mal: ['§ 33.4, ta_stilling: brevet og dagen', '§ 33.6.1, ta_stilling: brevet og dagen'],
+    mal: ['§ 33.4, vises: brevet og dagen', '§ 33.6.1, vises: brevet og dagen'],
   },
   {
     id: 'F3454c',
     feilklasse:
-      'innsigelsen vises med dagen den sist ble gjentatt, ikke dagen den først ble gjort gjeldende (VS-U137 punkt 11)',
+      'innsigelsen vises med dagen den sist ble gjentatt, ikke dagen den først ble gjort gjeldende (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['    dag: gjort.foerst.dag,', '    dag: gjort.sist.dag,']],
+    endringer: [['dag: gjort.gitt?.dato ?? gjort.foerst.dag,', 'dag: gjort.sist.dag,']],
     mal: ['§ 32.2: en innsigelse byggherren har gjentatt'],
   },
   {
     id: 'F3454d',
     feilklasse:
-      'en innsigelse byggherren har gitt opp, vises i svarskjemaet når kravposten er trukket (VS-U137 punkt 3)',
+      'en innsigelse byggherren har gitt opp, vises i svarskjemaet når kravposten er trukket (VS-U146 punkt 12)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['      erInnsigelse(x) &&\n      !iBruk', '      !iBruk'],
       [
-        'sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y))',
-        'sagt.findIndex((y) => sammeInnsigelse(x, y))',
+        '        erInnsigelse(x) &&\n        x.hjemmel === hjemmel &&',
+        '        x.hjemmel === hjemmel &&',
       ],
     ],
     mal: [
@@ -13164,69 +9695,55 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3454e',
     feilklasse:
-      'innsigelsen som står for P1, vises også ved en kravpost med et annet varsel (VS-U137 punkt 5)',
+      'innsigelsen som står for P1, vises også ved en kravpost med et annet varsel (VS-U146 punkt 12)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['      !iBruk.some((y) => sammeInnsigelse(x, y)) &&\n', '']],
+    endringer: [['!iBruk.some((y) => sammeInnsigelse(x, y))', 'true']],
     mal: ['§ 34.3.3: den står for P1'],
   },
   {
     id: 'F3454f',
     feilklasse:
-      'utkastet til svar på fristkravet leses uten innsigelsen etter punkt 33.6.1 når spørsmålet er ubesvart (VS-U137 punkt 14)',
+      'en tidligere innsigelse etter punkt 33.6.1 gir vilkår for dagene uten et nytt valg (VS-U146 punkt 12)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        "fristspoersmaalForPunkt(hjemmel === '33.6.1' ? 'spesifisering' : hjemmel)",
-        'fristspoersmaalForPunkt(hjemmel)',
+        'import { standpunkterISvaret }',
+        "import { innsigelseneFoer } from '../../utledning/innsigelser.ts';\nimport { standpunkterISvaret }",
+      ],
+      [
+        '  const lagret = STANDPUNKTER_I_FRISTEN',
+        "  if (ubesvart.has('spesifisert_krav_ok') && innsigelseneFoer(p, 'frist', krav.id).some((i) => i.hjemmel === '33.6.1')) v.spesifisert_krav_ok = false;\n  const lagret = STANDPUNKTER_I_FRISTEN",
       ],
     ],
-    mal: ['§ 33.6.1: et utkast uten svar på spørsmålet'],
-  },
-  {
-    id: 'F3454g',
-    feilklasse:
-      'skjemaet sier at en e-post fra samme dag gir opp innsigelsen, som står når rekkefølgen er ukjent (OV-U104)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      ["utfall === 'staar' && p.dag !== null && ukjentRekkefoelge(gjort, p.dag, true)", 'false'],
-    ],
-    mal: ['§ 33.4: «i tide» gir opp innsigelsen bare når kjernen gjør det'],
+    mal: ['punkt 33.6.1 gir ikke vilkår for dagene før byggherren velger innsigelsen på nytt'],
   },
   {
     id: 'F3454h',
     feilklasse:
-      'innsigelsen som ikke gjelder kravposten, vises ikke når en annen står eller må tas stilling til (VS-U137 punkt 5)',
+      'innsigelsen mot et annet varsel vises ikke når en annen står for kravposten (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['      ...utenVarsel\n', '      ...(v.vurdert ? [] : utenVarsel)\n']],
+    endringer: [
+      [
+        '    const andre = sagt.filter(\n',
+        '    const andre = (innsigelseneMot({ varslene }).length ? [] : sagt).filter(\n',
+      ],
+    ],
     mal: [
-      '§ 34.3.3: innsigelsen som ikke gjelder kravposten, vises også når en annen står eller må tas stilling til',
+      '§ 34.3.3: innsigelsen som ikke gjelder kravposten, vises også når en annen står eller vises',
     ],
   },
   {
     id: 'F3454i',
     feilklasse:
-      'innsigelsen vises med brevet for varselet byggherren sist svarte på, ikke det den først gjaldt (VS-U137 punkt 11)',
+      'innsigelsen vises med brevet for varselet kravposten nå viser til, ikke det innsigelsen gjaldt (VS-U146 punkt 13, #3462)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['const mot = bevares ? vurdert.innsigelsen.mot : v.varsel;', 'const mot = v.varsel;'],
+      ['motBrevet: motBrevet(gjort),', 'motBrevet: motBrevet({ ...gjort, varsel: v.varsel }),'],
     ],
     mal: [
-      '§ 34.3.3: etter et ja mot et annet varsel fra før innsigelsen',
-      '§ 34.4: etter to ja for en kravpost som ikke sto i det første svaret',
+      '§ 34.3.3: A og B har hvert sitt svar og varselbrev',
+      '§ 34.4: P2 bytter til B mens P1 beholder A',
     ],
-  },
-  {
-    id: 'F3524a',
-    feilklasse:
-      'forholdet påberopes og besvares på nytt etter en aksept lagt til, når et krav sendt etter den står (VS-U146 punkt 20)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [
-      [
-        "if (h.spor === 'forhold' && u.forholdAvvist && h.type !== 'trekke')",
-        "if (h.spor === 'forhold' && u.forholdAvvist && u === null)",
-      ],
-    ],
-    mal: ['forholdet tas opp igjen i en ny sak også når kravet sendt etter aksepten står'],
   },
   {
     id: 'F3524b',
@@ -13239,14 +9756,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['avvises en ny påberopelse, som ble godtatt før', 'F-MM-G25'],
-  },
-  {
-    id: 'F3524c',
-    feilklasse:
-      'en påberopelse sendt før aksepten av avslaget står når den legges til etter aksepten (OV-U143, DT-10)',
-    fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [['if (foerst && !senere(a, e)) bort(e.id, a, foerst);', '']],
-    mal: ['DT-10: en påberopelse sendt før aksepten og lagt til etter den, er falt bort'],
   },
   {
     id: 'F818a',
@@ -13262,13 +9771,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/godkjenning.ts`,
     endringer: [[' && rad.data.svar !== undefined;', ';']],
     mal: ['byggherrens innlegg og totalentreprenørens brev gjør det ikke'],
-  },
-  {
-    id: 'F818c',
-    feilklasse: 'et svar sendt utenfor løsningen må godkjennes (GFK-U34 punkt 2)',
-    fil: `${K}/kommandoer/godkjenning.ts`,
-    endringer: [[' && rad.data.brevtekst !== undefined', '']],
-    mal: ['et svar byggherren har sendt utenfor løsningen, gjør det ikke'],
   },
   {
     id: 'F818d',
@@ -13287,121 +9789,1303 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3524d',
     feilklasse: 'innsigelsen etter punkt 32.2 i det nye formatet leses som ingen innsigelse',
     fil: `${K}/spor/forhold/format.ts`,
-    endringer: [['iTide: !innsigelsen,', 'iTide: true,']],
+    endringer: [['iTide: !innsigelse,', 'iTide: true,']],
     mal: ['«mangler» leses fra svaret, og forholdet er ikke avklart'],
-  },
-  {
-    id: 'F3524e',
-    feilklasse:
-      'innsigelsen leses når forholdet ikke er en endring, og har da ingen virkning (#3529)',
-    fil: `${K}/spor/forhold/format.ts`,
-    endringer: [
-      ['if (innsigelsen && svar.varslingsplikt !== true)', 'if (innsigelser.length > 1)'],
-    ],
-    mal: ['med innsigelsen når forholdet ikke er en endring (#3529)'],
-  },
-  {
-    id: 'F3524f',
-    feilklasse: 'frafallet av pålegget leses sammen med innsigelsen etter punkt 32.2 (#3529)',
-    fil: `${K}/spor/forhold/format.ts`,
-    endringer: [["if (innsigelsen && resultat === 'frafalt')", 'if (innsigelser.length > 1)']],
-    mal: ['med innsigelsen og et frafall av pålegget (#3529)'],
   },
   {
     id: 'F3524g',
     feilklasse: 'påberopelsen viser til et varsel med en annen dato enn det har (VS-U146)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['if (dato !== v.henvisning.dato)', 'if (dato === null)']],
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [['if (dato !== v.henvisning.dato)', 'if (false)']],
     mal: ['med en annen dato enn varselet har'],
   },
   {
     id: 'F3524h',
     feilklasse: 'varslingsplikten i et svar i det nye formatet leses av dagens regelsett (MM-U9)',
-    fil: `${K}/utledning/oversettelsen.ts`,
-    endringer: [['    gjelderVarslingsplikten: () => varslingsplikt === true,\n', '']],
-    mal: ['plikten til å varsle er den svaret sier, også når regelsettet er endret (MM-U9)'],
-  },
-  {
-    id: 'F3524i',
-    feilklasse: 'et eldre varsel lagt til gjelder ikke i svaret på påberopelsen (VS-U86 punkt 6)',
-    fil: `${K}/spor/forhold/utledning.ts`,
+    fil: `${K}/utledning/utled.ts`,
     endringer: [
+      ['import { svarplikt3412 }', 'import { gjelderVarslingsplikten, svarplikt3412 }'],
       [
-        '&& erRegistrert(d.opplysninger)) return foerste;',
-        '&& erRegistrert(d.opplysninger)) continue;',
+        'return kontrollerI(s.spor).utledSvar(s, krav, foer);',
+        "const lestSvar = kontrollerI(s.spor).utledSvar(s, krav, foer);\n          return s.spor === 'forhold' ? { ...lestSvar, beslutningsgrunnlag: { ...b, varslingsplikt: gjelderVarslingsplikten(krav, regler) } } : lestSvar;",
       ],
     ],
-    mal: ['F-1600-1'],
+    mal: ['plikten til å varsle er den svaret sier, også når regelsettet er endret (MM-U9)'],
   },
   {
     id: 'F3524k',
     feilklasse: 'innsigelsen gjelder ikke varselet påberopelsen bygger på (VS-U146 punkt 9 og 12)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['return varslene[0] ?? foerste;', 'return foerste;']],
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        'const [varsel] = varselkilder(brev, krav);',
+        "const [varsel] = varselkilder(brev, brev.flatMap((d) => d.krav).find((k) => k.spor === 'forhold'));",
+      ],
+    ],
     mal: ['den nye versjonen viser til bare den nye versjonen selv'],
-  },
-  {
-    id: 'F3524l',
-    feilklasse:
-      'innsigelsen gjelder et varsel som er falt bort med påberopelsen (OV-U144, VS-U137)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['    .filter((id) => stoPaaDagen(u.bortfall[id], p.dag))', '']],
-    mal: ['påberopelsen sendt etter en aksept lagt til er et nytt varsel etter § 32.2'],
   },
   {
     id: 'F3524m',
     feilklasse:
-      'en ny påberopelse sier at den selv er varselet når det første er gitt (VS-U146 punkt 9)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      [
-        "const foerste = varseletFoerBrevet(p, '32.2');\n  if (foerste === undefined)",
-        "const foerste = varseletFoerBrevet(p, '32.2');\n  if (foerste !== null)",
-      ],
-    ],
-    mal: ['den første påberopelsen er selv varselet, og den neste viser til den første'],
+      'en ny versjon av påberopelsen sier ikke hvilket varsel den bygger på (VS-U146 punkt 9)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [['if (!valgene && maaVelgeVarsel(u))', 'if (false)']],
+    mal: ['valget av varsel når forholdet ikke krever et (VS-U146 punkt 9)'],
   },
   {
     id: 'F3524n',
-    feilklasse: 'brevet lagrer ikke innsigelsen etter punkt 32.2 (VS-U146 punkt 12)',
-    fil: `${K}/spor/forhold/format.ts`,
-    endringer: [["om('rettidighet')?.i_tide === false", "om('rettidighet')?.i_tide === null"]],
+    feilklasse: 'avslaget lagrer ikke innsigelsen etter punkt 32.2 (VS-U146 punkt 12)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        'return { ...felles, ...svarPaaForholdet(s.vurderinger, krav, u) };',
+        "const valg = svarPaaForholdet(s.vurderinger, krav, u);\n    return { ...felles, ...(valg.godkjenner.resultat === 'avslaatt' ? { godkjenner: valg.godkjenner } : valg) };",
+      ],
+    ],
     mal: ['avslag med innsigelsen'],
   },
+  // Reglene for forholdet, dokumentene og varslene fra fase 1 av den nye kjernen.
   {
-    id: 'F3524o',
-    feilklasse: 'svaret på forholdet i et brev leses i dagens form (#3524)',
+    id: 'F3552a',
+    feilklasse: 'et dokument legges til uten fil (OV-U153)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        "['type', 'innhold', 'sendt', 'korrespondansetype', 'beskrivelse', 'dokumentasjon']",
+        "['type', 'innhold', 'sendt', 'korrespondansetype', 'beskrivelse']",
+      ],
+    ],
+    mal: ['kommandoen avviser dokumentet uten fil og godtar det samme med fil'],
+  },
+  {
+    id: 'F3552b',
+    feilklasse: 'innsigelsen etter punkt 32.2 lagres bare der punkt 32.2 krever varsel (VS-U167)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      ['s.varslingsplikt = true;', 's.varslingsplikt = true; else delete s.innsigelser;'],
+    ],
+    mal: ['innsigelsen etter punkt 32.2 (VS-U167)'],
+  },
+  {
+    id: 'F3552c',
+    feilklasse:
+      'innsigelsen sier alltid at varselet kom for sent, også når byggherren mener at det mangler (VS-U146 punkt 14)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [
+      [
+        "mener: (v.mener_om_varselet as MenerOmVarselet | undefined) ?? 'for_sent',",
+        "mener: 'for_sent',",
+      ],
+    ],
+    mal: ['innsigelsen etter punkt 32.2 (VS-U167)'],
+  },
+  {
+    id: 'F3552d',
+    feilklasse:
+      'kravene står når totalentreprenøren godtar innsigelsen etter punkt 32.2 (VS-U146 punkt 12)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [
+      [
+        "if (a.art === 'godtatt_innsigelse') return spor !== 'forhold' && erKrav;",
+        "if (a.art === 'godtatt_innsigelse') return false;",
+      ],
+    ],
+    mal: ['etter at innsigelsen er godtatt (VS-U146 punkt 12)'],
+  },
+  {
+    id: 'F3552e',
+    feilklasse: 'godkjenningen av forholdet sperrer trekket av påberopelsen (VS-U146 punkt 19)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [
+      [
+        '  trekket: () => null,\n',
+        "  trekket: (u) => (u.forholdAvklart ? avvis('SAK_AVSLUTTET', 'Forholdet er godkjent.') : null),\n",
+      ],
+    ],
+    mal: ['trekket av påberopelsen (VS-U146 punkt 19 og 20)'],
+  },
+  {
+    id: 'F3552f',
+    feilklasse: 'saken er åpen etter at avslaget på forholdet er godtatt (VS-U146 punkt 20)',
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [['paaberopelsenErTrukket(u) || u.forholdAvvist;', 'paaberopelsenErTrukket(u);']],
+    mal: ['tas imot, og ikke i en avsluttet sak'],
+  },
+  {
+    id: 'F3552g',
+    feilklasse: 'påberopelsen bygger på det gamle varselet etter et bytte (VS-U146 punkt 11)',
+    fil: `${K}/format/varselendringer.ts`,
+    endringer: [['(v.id === fra ? (til as V[]) : [v])', '[v]']],
+    mal: ['påberopelsen bygger på det nye varselet, og er ikke sendt på nytt'],
+  },
+  {
+    id: 'F3552h',
+    feilklasse: 'rettingen av datoen for et dokument får ingen virkning (VS-U146 punkt 11)',
+    fil: `${K}/format/varselendringer.ts`,
+    endringer: [['return kjent ? medDatoen(v, kjent.varsel.henvisning.dato) : v;', 'return v;']],
+    mal: ['gjelder i hele saken, og brevene som er sendt, står'],
+  },
+  {
+    id: 'F3552i',
+    feilklasse: 'rettingen godtas med datoen totalentreprenøren alt har oppgitt (VS-U146 punkt 11)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [['return varsel.henvisning.dato === k.til\n', 'return false\n']],
+    mal: ['avviser den samme datoen, og en etter påberopelsen'],
+  },
+  {
+    id: 'F3552j',
+    feilklasse:
+      'varselet kan være sendt en senere dag enn påberopelsen som bygger på det (VS-U146 punkt 17)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [['return varselEtterKravet(dato, sendt)', 'return false']],
+    mal: ['avviser et varsel sendt etter påberopelsen, og godtar et fra samme dag'],
+  },
+  {
+    id: 'F3552l',
+    feilklasse: 'påberopelsen viser til et varsel som ikke står i dokumentet (VS-U146 punkt 10)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [
+      ['if (!dokument || !punktet) return IKKE_I_DOKUMENTET;', ''],
+      ['if (dokument.rettetAv !== null)', 'if (dokument && dokument.rettetAv !== null)'],
+      [
+        "const etter322 = punktet.hjemmel === '32.2'",
+        "const etter322 = punktet?.hjemmel === '32.2'",
+      ],
+    ],
+    mal: ['dokumentet totalentreprenøren oppgir, må ha varselet (VS-U146 punkt 10)'],
+  },
+  {
+    id: 'F3552m',
+    feilklasse: 'kravene som faller bort, lagres ikke i godtakelsen og trekket (FM-77)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['...(krav.length ? { faller_bort: krav } : {}),', '']],
+    mal: ['med kravene som faller bort'],
+  },
+  {
+    id: 'F3552n',
+    feilklasse: 'punktet et dokument svarer på, kan ha en annen dato enn i saken (OV-U150 punkt 3)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      ['dokumentet.sendt === dato &&', 'true &&'],
+      ['registrertDato(brevet) === dato &&', 'true &&'],
+    ],
+    mal: ['det dokumentet svarer på, må stå i saken med datoen'],
+  },
+  {
+    id: 'F3552o',
+    feilklasse: 'et punkt i en retting viser til et punkt dokumentet ikke har (OV-U150 punkt 2)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['punkteneIRettingen(k, u) ??', '']],
+    mal: ['et punkt i en retting må være et punkt i dokumentet som rettes'],
+  },
+  {
+    id: 'F3552p',
+    feilklasse: 'godkjenningen etter en endringsordre er en ny endringsordre i brevet (GR-U46)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [['endringsordrenFoer(s, j) !== null\n', 'false\n']],
+    mal: ['et nytt svar etter endringsordren (GR-U46)'],
+  },
+  {
+    id: 'F26b',
+    feilklasse: 'en ny versjon av påberopelsen fjerner endringsordren byggherren har gitt (GR-U46)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        'endringsordre: endringsordrenI(alleSvar)?.id ?? null,',
+        'endringsordre: endringsordrenI(gSvar ? [gSvar] : [])?.id ?? null,',
+      ],
+    ],
+    mal: [
+      'står endringsordren og brevet den ble gitt i, etter et avslag og en ny versjon av påberopelsen',
+    ],
+  },
+  {
+    id: 'F431',
+    feilklasse: 'et varsel sendt samme dag som påberopelsen avvises (VS-U146 punkt 17)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [['return varselEtterKravet(dato, sendt)', 'return dato >= sendt']],
+    mal: ['avviser et varsel sendt etter påberopelsen, og godtar et fra samme dag'],
+  },
+  {
+    id: 'F559',
+    feilklasse:
+      'et eget varsel etter punkt 34.1.2 går foran et tidligere krav som selv varsler (VS-U164)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        'return varseletEtter3412(u)?.id;',
+        'return varsleneEtterHjemmelen(u.spor.vederlag, hjemmel)[0]?.id ?? varseletEtter3412(u)?.id;',
+      ],
+    ],
+    mal: ['et eget varsel etter punkt 34.1.2 sendt senere erstatter ikke kravet som varsel'],
+  },
+  {
+    id: 'F794',
+    feilklasse:
+      'svarutkastet krever svar om varselet også når varslingsplikten ikke gjelder (VS-U146 punkt 12)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [
+      [
+        "const paakrevd = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;",
+        'const paakrevd = (_felt: Forholdsfelt) => true;',
+      ],
+    ],
+    mal: ['stilles i skjemaet for'],
+  },
+  {
+    id: 'F2012h',
+    feilklasse:
+      'svaret viser til en opplysning om når utgiftene ble kjent, sendt etter det (VS-U86 punkt 15)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)))',
+        'sisteKunnskapsdatoer(kunnskapsopplysninger)',
+      ],
+    ],
+    mal: ['variant D: totalentreprenøren oppgir datoen etter byggherrens svar'],
+  },
+  {
+    id: 'F2529b',
+    feilklasse:
+      'kravet går foran varselet etter punkt 34.1.2 det viser til samme dag (VS-U163 punkt 2, VS-U164)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        'if (eget || !(ut.length || viste)) ut.push(',
+        'if (eget || !(ut.length || viste)) ut.unshift(',
+      ],
+    ],
+    mal: ['varselet kravet viser til går foran kravet selv samme dag'],
+  },
+  {
+    id: 'F1600a',
+    feilklasse:
+      'innsigelsen etter punkt 32.2 gjelder varselet som ble sendt sist, når påberopelsen bygger på flere (VS-U146 punkt 9 og 12)',
     fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        "dokument.svar.some((s) => s.spor === 'forhold' && !s.uoversatt)",
-        'dokument.svar.length < 0',
+        'const [varsel] = varselkilder(brev, krav);',
+        'const varsel = varselkilder(brev, krav).at(-1);',
       ],
     ],
-    mal: ['dagens form i et brev fra løsningen, mens korrespondanse lagt til har den (FM-02)'],
+    mal: ['den nye versjonen viser til begge, og da det som ble sendt først'],
   },
   {
-    id: 'F3524p',
+    id: 'F3450a',
     feilklasse:
-      'et svar lagt til som viser til påberopelsen, godtas når et eldre varsel er lagt til (VS-U86 punkt 6)',
-    fil: `${K}/utledning/kontroller.ts`,
-    endringer: [['krav.some((k) => k.id === tidligste && k.varsler) &&', '']],
-    mal: ['en lagret påberopelse som viser til påberopelsen når det egne varselet ble sendt før'],
+      'svaret på et krav er ikke subsidiært når påberopelsen det ble regnet mot, også er falt bort (GR-U34 punkt 14, #3450)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['settSubsidiaer(delen, spor.forhold,', 'settSubsidiaer(delen, staar.forhold,']],
+    mal: ['svaret på kravet følger svaret på påberopelsen (avslaatt) også når'],
   },
   {
-    id: 'F3524q',
+    id: 'F6',
+    feilklasse: 'visningen sier ikke at varselet er byttet etter svaret (VS-U146 punkt 11)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        "(byttet ? (['varselet_byttet'] as const) : [])",
+        "(byttet && false ? (['varselet_byttet'] as const) : [])",
+      ],
+    ],
+    mal: ['står og gjelder det gamle varselet, er merket, og kan godtas'],
+  },
+  {
+    id: 'F20',
+    feilklasse: 'visningen sier at varselet er byttet når det er det samme (VS-U146 punkt 11)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [['foer.some((v) => !datoene.has(v.id))', 'foer.some((v) => datoene.has(v.id))']],
+    mal: ['står og gjelder det gamle varselet, er merket, og kan godtas'],
+  },
+  {
+    id: 'F443',
+    feilklasse: 'et dokument omtales med feil type (LV-U42)',
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [["e_post: { ubestemt: 'e-post',", "e_post: { ubestemt: 'brev',"]],
+    mal: ['innlegget fra totalentreprenøren viser til byggherrens e-post'],
+  },
+  {
+    id: 'F694',
     feilklasse:
-      'et krav med varselet i samme skjema avvises når det viser til innsigelsen etter punkt 32.2 (VS-U34, #3524)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [[' || kjente.has(svaretMedStandpunktet(id));', ';']],
-    mal: ['innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust'],
+      'et notat eller annet dokument omtales som et notat, også når det er et annet dokument (LV-U42)',
+    fil: `${K}/frosset/ordlyd.ts`,
+    endringer: [["notat: { ubestemt: 'dokument',", "notat: { ubestemt: 'notat',"]],
+    mal: ['innlegget omtaler et notat fra byggherren som et dokument (LV-U42)'],
   },
   {
-    id: 'F3524j',
-    feilklasse: 'korrespondanse lagt til leses i det nye formatet (FM-02)',
+    id: 'F444',
+    feilklasse: 'leseren godtar et dokument uten typen (LV-U42, MM-U2)',
     fil: `${K}/format/leser.ts`,
-    endringer: [['dokument.svar.some((s) => s.uoversatt) || ', '']],
-    mal: ['det nye formatet i korrespondanse lagt til (FM-02)'],
+    endringer: [
+      [
+        'kontroller(h.data, LAGT_TIL,',
+        "kontroller({ korrespondansetype: 'brev', ...h.data }, LAGT_TIL,",
+      ],
+      [
+        'const data = h.data as {\n    innhold: Dokumentpunkt[];',
+        "const data = { korrespondansetype: 'brev', ...h.data } as unknown as {\n    innhold: Dokumentpunkt[];",
+      ],
+    ],
+    mal: ['et dokument uten typen, og typen i et brev fra løsningen, er ikke forstått'],
+  },
+  {
+    id: 'F683',
+    feilklasse:
+      'et nytt svar kan gjelde en annen kravversjon enn svaret det erstatter (VS-U146 punkt 12)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['if (k.svar.gjelder !== forrige.gjelder)', 'if (false)']],
+    mal: ['avvises når det gjelder en tidligere versjon'],
+  },
+  {
+    id: 'F749',
+    feilklasse: 'omtalen av et dokument bruker dagen det ble lagt til (LV-U45, #2140)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [
+      [
+        'omtalenAvDokumentet(sendt === undefined ? lagtTil : { ...lagtTil, sendt })',
+        'omtalenAvDokumentet({ ...lagtTil, sendt: lagtTil.registrert.slice(0, 10) })',
+      ],
+    ],
+    mal: ['innlegget fra totalentreprenøren viser til byggherrens e-post'],
+  },
+  {
+    id: 'F2011g',
+    feilklasse:
+      'en frist fra et trukket krav kjennes ikke igjen når den tas med i et nytt krav (VS-U137 punkt 22)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['[...andre, ...tidligere].flatMap(fristerI)', 'tidligere.flatMap(fristerI)']],
+    mal: ['fristen i et trukket krav er den samme når den tas med igjen'],
+  },
+  {
+    id: 'F1823g',
+    feilklasse:
+      'et dokument med varselet etter punkt 32.2 og andre varsler avvises (OV-U150 punkt 2, VS-U146 punkt 8)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        "    ...(new Set(ider).size !== ider.length ? ['$.innhold: to punkter har samme ID'] : []),",
+        "    ...(new Set(ider).size !== ider.length ? ['$.innhold: to punkter har samme ID'] : []),\n    ...(k.innhold.filter((p) => p.art === 'varsel').length > 1 &&\n    k.innhold.some((p) => p.art === 'varsel' && p.hjemmel === '32.2')\n      ? ['$.innhold: varselet etter punkt 32.2 står sammen med andre']\n      : []),",
+      ],
+    ],
+    mal: ['samme dokument kan inneholde varsel etter både 32.2 og 33.4'],
+  },
+  {
+    id: 'F807n',
+    feilklasse:
+      'et rettet dokument avvises med meldingen for et dokument som ikke hører til saken (OV-U150 punkt 2)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [['u.dokumentene.some((x) => x.id === d.rettetAv)', 'false']],
+    mal: ['en registrering rettet av et varsel lagt til, avvises med meldingen'],
+  },
+  {
+    id: 'F1309a',
+    feilklasse:
+      'svaret leses med varslene og datoene som gjelder nå, ikke dem som gjaldt da det ble sendt (VS-U146 punkt 11)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        '      brevene.slice(\n        0,\n        brevene.findIndex((d) => d.id === s.dokument)\n      )',
+        '      brevene',
+      ],
+    ],
+    mal: ['en rettet dato er merket, og innsigelsen mot varselet er den samme'],
+  },
+  {
+    id: 'F1309b',
+    feilklasse:
+      'datoen som gjelder, er den i den første rettingen, ikke den siste (VS-U146 punkt 11, MM-U63)',
+    fil: `${K}/format/varselendringer.ts`,
+    endringer: [
+      [
+        'const kjente = new Map<string, KjentVarsel<VarselMedSted>>();',
+        'const kjente = new Map<string, KjentVarsel<VarselMedSted>>();\n  const rettet = new Set<string>();',
+      ],
+      [
+        'if (kjent)\n        kjente.set(u.varsel,',
+        'if (kjent && !rettet.has(u.varsel)) {\n        rettet.add(u.varsel);\n        kjente.set(u.varsel,',
+      ],
+      ['oppgittI: d.id });', 'oppgittI: d.id });\n      }'],
+    ],
+    mal: ['måler en ny retting mot den sist oppgitte datoen'],
+  },
+  {
+    id: 'F1309c',
+    feilklasse:
+      'det første varselet leses av datoen først oppgitt, ikke datoen etter rettingen (VS-U146 punkt 11)',
+    fil: `${K}/spor/forhold/format.ts`,
+    endringer: [
+      [
+        '(a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plassen(a) - plassen(b)',
+        '(a, b) => {\n      const foerst = (v: VarselIPaaberopelsen) =>\n        krav?.varsler?.find((x) => x.id === v.id)?.henvisning.dato ?? v.henvisning.dato;\n      return foerst(a).localeCompare(foerst(b)) || plassen(a) - plassen(b);\n    }',
+      ],
+    ],
+    mal: ['avgjør hvilket varsel som kom først, når påberopelsen bygger på flere'],
+  },
+  {
+    id: 'F1309e',
+    feilklasse: 'datoen for et varsel i et brev kan rettes (VS-U146 punkt 11)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [
+      ["return 'dokument' in kjent.varsel.henvisning", 'return kjent.varsel.henvisning !== null'],
+    ],
+    mal: ['gjelder bare en dato totalentreprenøren har oppgitt for et dokument'],
+  },
+  {
+    id: 'F1309g',
+    feilklasse: 'leseren godtar en retting av datoen for et varsel i et brev (VS-U146 punkt 11)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        "!henvisning || !('dokument' in henvisning) || henvisning.dato !== x.fra",
+        '!henvisning || henvisning.dato !== x.fra',
+      ],
+    ],
+    mal: ['rettingen er av datoen for et varsel i et brev'],
+  },
+  {
+    id: 'F1309i',
+    feilklasse:
+      'rettingsbrevet viser til brevet med den første datoen, ikke den siste (VS-U146 punkt 11)',
+    fil: `${K}/format/varselendringer.ts`,
+    endringer: [
+      [
+        'varsel: medDatoen(kjent.varsel, u.til), oppgittI: d.id }',
+        'varsel: medDatoen(kjent.varsel, u.til) }',
+      ],
+    ],
+    mal: ['brevet sier den nye datoen, og hvor totalentreprenøren oppga den forrige'],
+  },
+  {
+    id: 'F1309j',
+    feilklasse: 'en ny påberopelse oppgir datoen varselet hadde før rettingen (VS-U146 punkt 11)',
+    fil: `${K}/format/varselendringer.ts`,
+    endringer: [['medDatoen(kjent.varsel, u.til)', 'kjent.varsel']],
+    mal: ['gjelder i hele saken, og brevene som er sendt, står'],
+  },
+  {
+    id: 'F1309l',
+    feilklasse: 'totalentreprenøren får ikke tilbud om å rette datoen (VS-U146 punkt 11)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [
+      [
+        "for (const id of varseloppslag(brevene(u)).kjente.keys())\n    ut.push({ type: 'rette_varseldato', gjelder: id });",
+        '',
+      ],
+    ],
+    mal: ['handlingene tilbys bare når de kan gjøres'],
+  },
+  {
+    id: 'F1309m',
+    feilklasse:
+      'leseren godtar et bytte eller en retting sammen med noe annet i brevet (VS-U146 punkt 11)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        'dokument.utsagn.some((u) => VARSELENDRING.has(u.art)) &&',
+        'dokument.utsagn.some((u) => VARSELENDRING.has(u.art) && u === null) &&',
+      ],
+    ],
+    mal: ['står to ganger i brevet, men skal være et eget brev'],
+  },
+  {
+    id: 'F1309r',
+    feilklasse:
+      'en ny påberopelse kan oppgi en annen dato enn den som gjelder for dokumentet (VS-U146 punkt 11)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [
+      [
+        "return 'dokument' in valg && valg.dato !== brukt.henvisning.dato",
+        "return 'dokument' in valg && valg.dato === ''",
+      ],
+    ],
+    mal: ['datoen i påberopelsen står når dokumentet'],
+  },
+  {
+    id: 'F2515b',
+    feilklasse:
+      'det nye svaret sier at innsigelsen før gjaldt varselet etter endringen (VS-U146 punkt 13)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [
+      [
+        'j.krav(s.gjelder),\n    svaret < 0 ? j.dokumenter : j.dokumenter.slice(0, svaret)',
+        'j.krav(s.gjelder),\n    svaret < 0 ? j.dokumenter : j.dokumenter',
+      ],
+    ],
+    mal: ['et nytt svar gjelder det nye varselet, sier hva innsigelsen gjaldt før'],
+  },
+  {
+    id: 'F2572a',
+    feilklasse: 'svaret omtaler dokumentet med datoen før rettingen (LV-U92)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [['this.brevet(d.id, h.dato)', 'this.brevet(d.id)']],
+    mal: ['en rettet dato er merket, og innsigelsen mot varselet er den samme'],
+  },
+  {
+    id: 'F2599d',
+    feilklasse: 'et dokument med et varsel står som sendt fra løsningen (OV-U44)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "const erDokument = h.art === 'lagt_til' || h.art === 'ikke_i_saken';",
+        "const erDokument = h.art === 'ikke_i_saken';",
+      ],
+    ],
+    mal: ['OV-U44: hver journalpost har én kilde'],
+  },
+  {
+    id: 'F2812f',
+    feilklasse: 'et svar med innsigelsen etter punkt 32.2 avklarer forholdet (VS-U119, #2812)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        'forholdAvklart: frafalt || !!gSvar?.beslutningsgrunnlag.sammenfall,',
+        "forholdAvklart: frafalt || (gSvar?.spor === 'forhold' && gSvar.godkjenner.resultat === 'godkjent'),",
+      ],
+    ],
+    mal: [
+      'som godkjenner en ny versjon av påberopelsen og sier at varselet kom for sent, påberoper preklusjonen prinsipalt',
+    ],
+  },
+  {
+    id: 'F3098k',
+    feilklasse:
+      'godkjenningen av forholdet står som subsidiær også når varselet kom i tide (VS-U119)',
+    fil: `${K}/spor/forhold/visning.ts`,
+    endringer: [
+      [
+        'const subsidiaert = preklusjonPaaberopt(g);',
+        "const subsidiaert = g.standpunkter.some((p) => p.art === 'rettidighet');",
+      ],
+    ],
+    mal: ['påberoper byggherren at varselet om forholdet kom for sent, er godkjenningen subsidiær'],
+  },
+  {
+    id: 'F3638a',
+    feilklasse: 'byttet kan oppgi en ny kunnskapsdato for varselet (VS-U146 punkt 17)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "kjent?.hjemmel !== '34.1.3' || kjent.klar_over_utgiftene !== v.klar_over_utgiftene",
+        'false',
+      ],
+    ],
+    mal: [
+      'gjenlesing stopper når byttet oppgir en kunnskapsdato etter brevet',
+      'et bytte kan ikke oppgi en ny kunnskapsdato selv om dagen er før brevet',
+    ],
+  },
+  {
+    id: 'F3638b',
+    feilklasse: 'sakslisten merker bare vederlaget som falt bort ved avslutning (MM-U78)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "erKravspor(spor) && bortfalletISporet(u, spor)?.spor === 'forhold'",
+        "spor === 'vederlag' && bortfalletISporet(u, spor)?.spor === 'forhold'",
+      ],
+    ],
+    mal: ['sakslisten merker begge kravene som falt bort først når saken avsluttes'],
+  },
+  {
+    id: 'F3153a',
+    feilklasse: 'første svar godtar feltet for en henvisning (GR-U47)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        "      svar: { type: 'array', items: SVARUTKAST },",
+        "      svar: { type: 'array', items: SVARUTKAST },\n      svart_utenfor_loesningen: { type: 'object' },",
+      ],
+    ],
+    mal: ['brev avviser det utgåtte feltet som ukjent'],
+  },
+  {
+    id: 'F3153b',
+    feilklasse: 'et nytt svar godtar feltet for en henvisning (GR-U47)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        '      svar: SVARUTKAST,',
+        "      svar: SVARUTKAST,\n      svart_utenfor_loesningen: { type: 'object' },",
+      ],
+    ],
+    mal: ['revisjon avviser det utgåtte feltet som ukjent'],
+  },
+  {
+    id: 'F3638v',
+    feilklasse: 'leseren godtar det utgåtte feltet bare_varselet i fristsvaret (FM-43, MM-U2)',
+    fil: `${K}/format/format.ts`,
+    endringer: [
+      [
+        'export const FRISTSVAR = objekt(\n  {',
+        'export const FRISTSVAR = objekt(\n  {\n    bare_varselet: { const: true },',
+      ],
+    ],
+    mal: [
+      'svar for seg i frist (VS-U146 punkt 16) avviser bare_varselet i brev, revisjon og journal',
+    ],
+  },
+  {
+    id: 'F3638d',
+    feilklasse: 'varslene om vederlag gir ingen vedlegg ved sending (VS-U125)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [['    ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }),', '']],
+    mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
+  {
+    id: 'F3638e',
+    feilklasse: 'vederlagets brev nevner ikke dokumentet som er vedlagt (OV-U150 punkt 3)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        'kilde && varseletErVedlagt(kilde, b.t)',
+        "!('dokument' in h) && kilde && varseletErVedlagt(kilde, b.t)",
+      ],
+    ],
+    mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
+  {
+    id: 'F3638f',
+    feilklasse:
+      'en tidligere innsigelse mot et annet varsel skjuler frafallet for posten (VS-U146 punkt 12)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        '      ...varslene.flatMap((v) =>\n        v.sagt && erInnsigelse(v.sagt)',
+        '      ...varslene.slice(0, 1).flatMap((v) =>\n        v.sagt && erInnsigelse(v.sagt)',
+      ],
+    ],
+    mal: [
+      'ved bytte fra A til B og C viser utkastet og brevet frafallet mot C',
+      'P2 avgrenser A og frafaller C med',
+    ],
+  },
+  {
+    id: 'F3638g',
+    feilklasse:
+      'brevet mister innsigelsen fra eget varselsvar når posten bytter varsel (VS-U146 punkt 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['standpunktetTil(x.foerst.s, { ...x, post })', 'standpunktetTil(x.foerst.s, x)']],
+    mal: [
+      'innsigelsen først gitt i eget svar på A og gjentatt for P1 omtales ved bytte til B',
+      'P2 omtaler A fra første kravsvar for P1 etter bytte til B',
+    ],
+  },
+  {
+    id: 'F3638h',
+    feilklasse: 'et vedlegg som står i den sendte blanketten, kan fjernes fra journalen (BL-16)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        'listen.length !== dokument.dokumentasjon.length',
+        'listen.length < dokument.dokumentasjon.length',
+      ],
+    ],
+    mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
+  {
+    id: 'F3638i',
+    feilklasse: 'antallet alene godtas når filnavnet avviker fra den sendte blanketten (BL-16)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['listen[i] !== vedleggslinje(v.filnavn, i)', 'false']],
+    mal: ['leseren avviser bytte av filnavn i journalen'],
+  },
+  {
+    id: 'F3646a',
+    feilklasse:
+      'svaret på et nytt krav viser til den siste innsigelsen etter punkt 33.6.1, ikke den første (VS-U171)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const foerste = p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0];',
+        'const foerste = egen ?? (p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0]);',
+      ],
+    ],
+    mal: ['alle senere svar viser til den første innsigelsen og kravet den gjaldt'],
+  },
+  {
+    id: 'F3646b',
+    feilklasse:
+      'brevet sier ikke at innsigelsen etter punkt 33.6.1 gjaldt et tidligere krav (VS-U171)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['foerste && foerste !== egen', 'foerste && !foerste']],
+    mal: ['alle senere svar viser til den første innsigelsen og kravet den gjaldt'],
+  },
+  {
+    id: 'F3646c',
+    feilklasse:
+      '«i tide» til det nye kravet gir opp den første innsigelsen, som gjaldt et tidligere krav (VS-U171)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const foerste = p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0];',
+        'const foerste = svaretGjelderFristvarselet(s) ? egen : kilder[0];',
+      ],
+    ],
+    mal: ['frafallet nevner bare innsigelsen mot det samme kravet'],
+  },
+  {
+    id: 'F3646d',
+    feilklasse:
+      'brevet sier ikke hvilket varsel etter punkt 33.4 den første innsigelsen gjaldt (VS-U146 punkt 13)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const felles = grupper.length === 1 && mot.length === (varsler?.length ?? 1) ? mot : null;',
+        'const felles = grupper.length ? grupper[0]! : null;',
+      ],
+    ],
+    mal: ['brevet sier hvilket varsel den første innsigelsen gjaldt, også når svaret gjentas'],
+  },
+  {
+    id: 'F3646e',
+    feilklasse: 'innsigelsen i fristsvaret får ny dato når den gjentas (VS-U146 punkt 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "      ? sist?.sier === 'for_sent'\n        ? sist\n        : undefined",
+        '      ? undefined',
+      ],
+    ],
+    mal: ['punkt 33.4: gjentatt to ganger, frafalt og gitt på nytt'],
+  },
+  {
+    id: 'F3646f',
+    feilklasse:
+      'brevet sier to ganger at innsigelsen for posten og i et eget svar er frafalt (VS-U146 punkt 12 og 16)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['gitt.post || !kildene.some((k) =>', '!!gitt || !kildene.some((k) =>']],
+    mal: ['punkt 34.3.3: frafallet står én gang når innsigelsen er gitt både for posten'],
+  },
+  {
+    id: 'F3646g',
+    feilklasse: 'tittelen på et brev med varsel om vederlag og frist nevner bare fristen (LV-U125)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [["andre.every((h) => h === '33.4')", '!andre.length']],
+    mal: ['varselet etter punkt 34.1.2 og fristvarselet står begge i tittelen'],
+  },
+  {
+    id: 'F3646h',
+    feilklasse:
+      'skjemaet for svaret på et varsel bruker innsigelsen etter punkt 32.2 som totalentreprenøren har godtatt (VS-U168)',
+    fil: 'src/lib/components/varden/Varselsvar.svelte',
+    endringer: [['svaretPaaForholdet(etter)', 'etter.spor.forhold.gjeldendeSvar']],
+    mal: [
+      'skjemaet for svaret på et varsel har innsigelsen etter punkt 32.2 bare når brevet har den, godtatt: true',
+    ],
+  },
+  {
+    id: 'F3646i',
+    feilklasse:
+      'innsigelsen for en kravpost gjelder av seg selv en ny kravpost med det samme varselet (VS-U146 punkt 12 og 15)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'om.find((x) => x.post === v.post) ?? om.find((x) => x.post === null);',
+        'om.find((x) => x.post === v.post) ?? om[0];',
+      ],
+    ],
+    mal: ['IM-07: etter § 34.4', 'IV-58: ingenting er trukket, og P3 er ny'],
+  },
+  {
+    id: 'F3646j',
+    feilklasse:
+      'skjemaet viser en innsigelse etter punkt 34.1.2 byggherren har gitt opp i et samlet svar, fordi en kravpost er trukket (VS-U164)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      ['!(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y)))', 'true'],
+      ['|| erGittOppSamlet(x, nye)', '|| (false && erGittOppSamlet(x, nye))'],
+    ],
+    mal: ['34.1.2 samles fra siste svar også når en post er trukket, i tide true'],
+  },
+  {
+    id: 'F3646k',
+    feilklasse:
+      '«ingen innsigelse» for en kravpost fylles ut når det samme brevet har en innsigelse mot varselet for en annen (VS-U146 punkt 12)',
+    fil: 'src/lib/components/varden/innsigelser.ts',
+    endringer: [['      ...posteneUtenInnsigelsen(u, spor, dokument),\n', '']],
+    mal: ['et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse'],
+  },
+  {
+    id: 'F3646l',
+    feilklasse:
+      'svaret på kravet viser en innsigelse mot et fristvarsel sendt etter kravet (VS-U163 punkt 2)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['plassen(x.varsel) > plassen(krav.id)', 'false']],
+    mal: ['svaret på det eldre kravet gjelder ikke et senere fritt varsel'],
+  },
+  {
+    id: 'F3646m',
+    feilklasse:
+      'brevet gjentar at en innsigelse etter punkt 34.1.2 er gitt opp når kravposten er byttet ut (VS-U146 punkt 12, VS-U164)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['|| erGittOppSamlet(x, nye)', '|| (false && erGittOppSamlet(x, nye))']],
+    mal: [
+      'er innsigelsen gitt opp, sier ikke det neste brevet det igjen',
+      'er innsigelsen gitt opp før posten er med igjen, regnes en ny fra det nye brevet',
+    ],
+  },
+  {
+    id: 'F3646u',
+    feilklasse:
+      'opplysningen fra kjernen har brevet for den første kravposten, ikke det første brevet, etter punkt 34.1.2 (VS-U146 punkt 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'denFoerste(om.filter((x) => x.sist === siste?.sist && erInnsigelse(x))) ?? siste',
+        'om.find((x) => x.sist === siste?.sist && erInnsigelse(x)) ?? siste',
+      ],
+    ],
+    mal: ['uansett rekkefølgen på kravpostene (ikke for P1)'],
+  },
+  {
+    id: 'F3646w',
+    feilklasse:
+      'et samlet svar glemmer at innsigelsen er gitt opp for en kravpost som er tatt ut (VS-U146 punkt 13, VS-U165)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'nye.some((ny) => erstatter(ny, x))',
+        "nye.some((ny) => erstatter(ny, x) || (ny.hjemmel === '34.1.2' && ny.post !== null && sammeVarsel(ny, x)))",
+      ],
+    ],
+    mal: ['P2 er besvart mens P1 er ute: for P1 regnes bare det som er gitt etter frafallet'],
+  },
+  {
+    id: 'F3646x',
+    feilklasse:
+      'svaret omtaler det rettede dokumentet på en annen måte enn kravet det gjelder (VS-U174)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        'return iDetRettedeDokumentet(u, varselet, krav?.dokument);',
+        'return krav ? varselet : iDetRettedeDokumentet(u, varselet);',
+      ],
+    ],
+    mal: [
+      'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
+    ],
+  },
+  {
+    id: 'F3646y',
+    feilklasse:
+      'svaret omtaler et dokument som er rettet etter kravet, slik det rettede dokumentet er (VS-U174, MM-U50)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        'return iDetRettedeDokumentet(u, varselet, krav?.dokument);',
+        'return iDetRettedeDokumentet(u, varselet);',
+      ],
+    ],
+    mal: [
+      'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
+    ],
+  },
+  {
+    id: 'F3646z',
+    feilklasse:
+      'opplysningen for kravposten mister grunnen i et eget svar på varselet (VS-U146 punkt 14 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [[' ?? standpunktetTil(s, { ...om, post: null })', '']],
+    mal: ['mangler, P1 med igjen'],
+  },
+  {
+    id: 'F3646aa',
+    feilklasse:
+      'opplysningen for kravposten viser grunnen fra før det egne svaret (VS-U146 punkt 14 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "(utfall === 'staar' && x.gjentatt) || x.sist",
+        "(utfall === 'vises' && x.gjentatt) || x.sist",
+      ],
+    ],
+    mal: ['mangler, P2 med igjen'],
+  },
+  {
+    id: 'F3646ac',
+    feilklasse:
+      'skjemaet sier at innsigelsen i et eget svar på varselet ikke gjelder en kravpost som bygger på det (VS-U146 punkt 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['!(svaretGjelderEtVarsel(x.sist.s) && varslene', '!(x.sist === null && varslene']],
+    mal: ['mangler, P2 med igjen'],
+  },
+  {
+    id: 'F3646ab',
+    feilklasse:
+      'opplysningen om en annen kravpost får grunnen og brevet fra det egne svaret på varselet (VS-U146 punkt 12, 14 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [["(utfall === 'staar' && x.gjentatt) || x.sist", 'x.gjentatt || x.sist']],
+    mal: ['mangler, P1 med igjen'],
+  },
+  {
+    id: 'F3646n',
+    feilklasse:
+      'brevet mangler frafallet etter punkt 34.1.2 når kravpostene er byttet ut (VS-U146 punkt 12, VS-U164)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['(iKravet(k.gitt.post) || j < i)', '(iKravet(k.gitt.post) || j <= i)']],
+    mal: [
+      'kravet er trukket og sendt på nytt med en ny post',
+      'posten er byttet ut i en ny versjon av kravet',
+    ],
+  },
+  {
+    id: 'F3646o',
+    feilklasse:
+      'brevet sier at innsigelsen etter punkt 34.1.2 er gitt opp når den gjentas for en ny kravpost (VS-U164)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['(hoved && !iKravet(gitt.post))', '(!hoved && !iKravet(gitt.post))']],
+    mal: ['gjentas innsigelsen mot den nye posten, er den ikke også gitt opp'],
+  },
+  {
+    id: 'F3646p',
+    feilklasse:
+      'brevet gir opp to innsigelser for kravposten når det egne svaret viser til en annen (VS-U146 punkt 13 og 16)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        'iKravet(k.gitt.post) && k.gitt.varsel === gitt.varsel)',
+        'iKravet(k.gitt.post) && k.gitt.varsel === gitt.varsel && k.gitt.hendelse === gitt.hendelse)',
+      ],
+    ],
+    mal: ['står én gang og viser til innsigelsen for posten: P1 med igjen'],
+  },
+  {
+    id: 'F3646q',
+    feilklasse:
+      'opplysningen om innsigelsen i svaret på fristkravet mister grunnen «mangler» (VS-U146 punkt 14)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'return mener ? {',
+        "return mener && (s.spor !== 'frist' || svaretGjelderFristvarselet(s)) ? {",
+      ],
+    ],
+    mal: ['opplysningen om innsigelsen i svaret på fristkravet har grunnen byggherren ga'],
+  },
+  {
+    id: 'F3646r',
+    feilklasse:
+      'en ny versjon av vederlagskravet mangler fila med varselet etter punkt 34.1.2 (VS-U125, VS-U174)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [['    ...vederlagsvarsleneIDokumenter(d, u, regler),\n', '']],
+    mal: [
+      'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
+    ],
+  },
+  {
+    id: 'F3646v',
+    feilklasse:
+      'fila med varselet etter punkt 34.1.2 følger med uten at brevet nevner den, i en sak om en endring (VS-U164)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [
+      [
+        "svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)",
+        'regler !== undefined',
+      ],
+    ],
+    mal: ['i en sak om en endring følger fila bare med når brevet viser til varselet'],
+  },
+  {
+    id: 'F3646s',
+    feilklasse:
+      'et lagret kort brev godtar et varsel i et brev sendt etter vederlagskravet (VS-U146 punkt 17)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['kravbrevet && varselEtterKravet(', "'dokument' in h && kravbrevet && varselEtterKravet("],
+    ],
+    mal: ['er ikke forstått når varselet er sendt dagen etter kravet'],
+  },
+  {
+    id: 'F3646t',
+    feilklasse:
+      'et trukket krav er et varsel etter punkt 34.1.2 i en sak om en endring (OV-U15, VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      ['utenVarselplikt.includes(paaberopelse)', 'utenVarselplikt.includes(paaberopelse) && false'],
+    ],
+    mal: [
+      'endring: innsigelsen gjelder det egne varselet, og ellers det nye kravet, ikke det trukne',
+    ],
+  },
+  {
+    id: 'F3647a',
+    feilklasse:
+      'et lagret vederlagskrav godtar et varsel i et dokument som er datert etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['kravbrevet && varselEtterKravet(', 'kravbrevet && !kravbrevet && varselEtterKravet('],
+    ],
+    mal: [
+      'datoen kan være samme dag som kravet, men ikke dagen etter',
+      'i et kort brev etter punkt 34.1.2 gjelder datoen for kravet, ikke for brevet',
+    ],
+  },
+  {
+    id: 'F3647b',
+    feilklasse:
+      'datoen i et kort brev etter punkt 34.1.2 prøves mot brevet, ikke mot kravet (VS-U146 punkt 17)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "const kravbrevet = d.krav.some((k) => k.spor === 'vederlag')",
+        "const kravbrevet = d.krav.some((k) => k.spor === 'vederlag') || d.utsagn.some((x) => x.art === 'viser_til_varsel')",
+      ],
+    ],
+    mal: ['i et kort brev etter punkt 34.1.2 gjelder datoen for kravet, ikke for brevet'],
+  },
+  {
+    id: 'F3647c',
+    feilklasse: 'varselet i et trukket vederlagskrav er ikke med i det nye kravet (VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [["falt?.spor === 'vederlag' ?", "falt?.spor === 'forhold' ?"]],
+    mal: ['vederlag: et nytt krav viser til varselet i det trukne kravet og det senere varselet'],
+  },
+  {
+    id: 'F3647d',
+    feilklasse:
+      'et trukket krav som viste til et varsel i et dokument, regnes som et varsel (VS-U163 punkt 2, VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['if (eget || !(ut.length || viste))', 'if (eget || !ut.length)']],
+    mal: ['versjoner som viste til et dokument, var ikke selv varselet'],
+  },
+  {
+    id: 'F3647h',
+    feilklasse:
+      'en ny versjon av et krav som viste til et dokument, regnes som et varsel når kravet er trukket (VS-U163 punkt 2, VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['(!!til?.length || haddeVarsel.has(status.trekk))', '!!til?.length']],
+    mal: ['et trukket krav i 2 versjoner som viste til et dokument, var ikke selv varselet'],
+  },
+  {
+    id: 'F3647e',
+    feilklasse: 'et svar sendt før VS-U173 er ikke forstått når saken har et trukket krav (MM-U50)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['return gjelder(utenTrukne) ? utenTrukne : alle;', 'return alle;']],
+    mal: ['et svar sendt før VS-U173 leses med varselet det gjaldt'],
+  },
+  {
+    id: 'F3647ab',
+    feilklasse:
+      'et svar sendt før VS-U173 er ikke forstått når det første varselet er det samme (MM-U50)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        '(varselet.iTide || gjelderAlle(varselet.alleVarslene, varsler.map(varselIdEtter3412)))',
+        'true',
+      ],
+    ],
+    mal: ['et svar sendt før VS-U173 leses med varslene det gjaldt, også når'],
+  },
+  {
+    id: 'F3647f',
+    feilklasse: 'et nytt krav legger ved den feile fila etter at dokumentet er rettet (VS-U174)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [
+      [
+        '    .filter((d) => varseletIDokumentet(v, d))\n    .at(-1);',
+        '    .filter((d) => varseletIDokumentet(v, d))\n    .at(0);',
+      ],
+    ],
+    mal: ['et nytt krav legger ved den rettede fila, og varselet og datoen er de samme'],
+  },
+  {
+    id: 'F3647g',
+    feilklasse:
+      'et lagret krav kan flytte et kjent varsel til et dokument som ikke er en retting (VS-U174, MM-U2)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [
+      [
+        'forrige !== stedet && !retter(stedet, forrige)',
+        'forrige !== stedet && retter(stedet, forrige)',
+      ],
+    ],
+    mal: ['et lagret krav som viser til det kjente varselet i et annet dokument, er ikke forstått'],
+  },
+  {
+    id: 'F3647k',
+    feilklasse:
+      'fristen fullmakten i en annen sak regnes fra, flyttes med dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram (GFK-U29 punkt 8, EO-U77 punkt 4)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['dager: foerste,', 'dager: siste,']],
+    mal: [
+      'teller dagene byggherren har godkjent, og ikke dagene som bare gjelder hvis innsigelsen',
+    ],
+  },
+  {
+    id: 'F3647l',
+    feilklasse:
+      'byggherrens forespørsel faller bort når totalentreprenøren godtar innsigelsen etter punkt 32.2 (VS-U168, VS-U163 punkt 4)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [
+      ["if (a.spor === 'forhold' && a.art !== 'godtatt_innsigelse')", "if (a.spor === 'forhold')"],
+    ],
+    mal: ['totalentreprenøren kan svare på forespørselen fra før godtakelsen'],
+  },
+  {
+    id: 'F3647m',
+    feilklasse:
+      'brevet om en rettet varseldato viser til det siste brevet i saken (VS-U146 punkt 11)',
+    fil: `${K}/frosset/varselendringstekst.ts`,
+    endringer: [['j.brevet(oppgittI)', 'j.brevet(brevene.at(-1)!.id)']],
+    mal: ['viser til brevet datoen sto i, også når det er sendt andre brev etterpå'],
+  },
+  {
+    id: 'F3647n',
+    feilklasse:
+      'brevet om en rettet varseldato sier ikke hvilket arbeid varselet gjelder (VS-U146 punkt 8)',
+    fil: `${K}/frosset/varselendringstekst.ts`,
+    endringer: [["    'gjelder' in varsel ? varsel.gjelder : undefined\n", '    undefined\n']],
+    mal: [
+      'sier hvilket arbeid varselet gjelder, når kravet bygger på flere varsler etter punkt 34.4',
+    ],
+  },
+  {
+    id: 'F3647o',
+    feilklasse:
+      'byggherrens punkt i et dokument leses som totalentreprenørens varsel (OV-U150 punkt 1 og 2)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [["p.varsel_id === kilde && p.avsender === 'TE'", 'p.varsel_id === kilde']],
+    mal: ['er ikke totalentreprenørens varsel i et lagret vederlagskrav'],
+  },
+  {
+    id: 'F3647p',
+    feilklasse:
+      'et lagret bytte godtar et varsel i et brev sendt etter vederlagskravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "      if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';\n",
+        '      void sendt;\n',
+      ],
+    ],
+    mal: ['det nye varselet kan være et brev sendt samme dag som kravet, men ikke dagen etter'],
+  },
+  {
+    id: 'F3647t',
+    feilklasse:
+      'et lagret bytte godtar et varsel i et dokument som er datert etter vederlagskravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "      if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';\n",
+        '      void sendt;\n',
+      ],
+      ['kravbrevet && varselEtterKravet(', 'kravbrevet && !kravbrevet && varselEtterKravet('],
+    ],
+    mal: ['det nye varselet kan være datert samme dag som kravet, men ikke dagen etter'],
+  },
+  {
+    id: 'F3647q',
+    feilklasse:
+      'en lagret retting av varseldatoen godtar en dato etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      ['!kravbrevet || varselEtterKravet(x.til, registrertDato(kravbrevet))', '!kravbrevet'],
+    ],
+    mal: ['den rettede datoen kan være samme dag som kravet, men ikke dagen etter'],
+  },
+  {
+    id: 'F3647r',
+    feilklasse:
+      'vedleggene i journalen kan stå i en annen rekkefølge enn i den sendte blanketten (BL-16)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        'dokument.dokumentasjon.some((v, i) => listen[i] !== vedleggslinje(v.filnavn, i))',
+        'dokument.dokumentasjon.some((v) => !listen.some((l, i) => l === vedleggslinje(v.filnavn, i)))',
+      ],
+    ],
+    mal: ['vedleggene i journalen i en annen rekkefølge enn i den sendte blanketten'],
+  },
+  {
+    id: 'F3647s',
+    feilklasse:
+      'brevet sier at varselet er vedlagt når bare noen av filene ligger ved (OV-U150 punkt 3)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [['filene.every((v)', 'filene.some((v)']],
+    mal: ['når bare den ene fila ligger ved kravet'],
+  },
+  {
+    id: 'F3647u',
+    feilklasse:
+      'et lagret fristkrav godtar et varsel i et dokument som er datert etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        "      if (varselEtterKravet(h.dato, kravdato)) return 'varselet er datert etter fristkravet';\n",
+        '      void kravdato;\n',
+      ],
+    ],
+    mal: ['saken er ikke forstått ved dokumentdato etter kravbrevet'],
+  },
+  {
+    id: 'F3647v',
+    feilklasse:
+      'en lagret påberopelse godtar et varsel i et dokument som er datert etter den (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [['varselEtterKravet(v.henvisning.dato, registrertDato(d))', 'false']],
+    mal: ['gjenlesing krever valget og punktet som står i påberopelsen'],
+  },
+  {
+    id: 'F3647w',
+    feilklasse:
+      'et lagret bytte etter punkt 32.2 godtar et varsel som er sendt etter påberopelsen (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        'til.some((v) => varselEtterKravet(v.henvisning.dato, sendt))',
+        'til.some((v) => varselEtterKravet(v.henvisning.dato, registrertDato(d)))',
+      ],
+    ],
+    mal: [
+      'varselet i byttet kan være datert samme dag som påberopelsen i versjon',
+      'et lagret bytte prøves mot påberopelsen det gjelder, også når varselet er et brev',
+    ],
+  },
+  {
+    id: 'F3647x',
+    feilklasse:
+      'datoen i et bytte etter punkt 32.2 prøves mot den første påberopelsen, ikke versjonen byttet gjelder (VS-U146 punkt 17)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        'sendtIBrevene(brevene, paaberopelsen)',
+        "sendtIBrevene(brevene, brevene.flatMap((b) => b.krav).find((k) => k.spor === 'forhold')!)",
+      ],
+    ],
+    mal: ['varselet i byttet kan være datert samme dag som påberopelsen i versjon 2'],
+  },
+  {
+    id: 'F3647y',
+    feilklasse:
+      'en ny versjon av påberopelsen legger ved den feile fila etter at dokumentet er rettet (VS-U177)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [[': iDetRettedeDokumentet(u, brukt);', ': brukt;']],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
+  {
+    id: 'F3647z',
+    feilklasse:
+      'skjemaet for påberopelsen viser til dokumentet med den feile fila etter at det er rettet (VS-U177)',
+    fil: `${K}/spor/forhold/visning.ts`,
+    endringer: [['iDetRettedeDokumentet(u, k.varsel)', 'k.varsel']],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
+  {
+    id: 'F3647aa',
+    feilklasse: 'en påberopelse som viser til det rettede dokumentet, er ikke forstått (VS-U177)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      ['kjent.henvisning.element !== h.element ||', 'kjent.henvisning.dokument !== h.dokument ||'],
+    ],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */
@@ -13437,9 +11121,9 @@ function testnavn(): Test[] {
         'list',
         'kjerne/',
         'sprakprove/kjernelagring/',
-        'src/lib/kjernesak/__tests__/eldrekravvarsel.test.ts',
+        'src/lib/kjernesak/__tests__/varseletforposten.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
-        'src/lib/components/varden/__tests__/Varslenesvar.test.ts',
+        'src/lib/components/varden/__tests__/Varselsvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
         'src/lib/components/varden/__tests__/nykravpost.test.ts',
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',

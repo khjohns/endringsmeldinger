@@ -1,6 +1,12 @@
 import type { Sakslinje } from '#kjerne/utledning/visning.ts';
 
-const ingenting = { betegnelse: null, venter_paa_svar: false, svar_ikke_godtatt: false };
+/** Et spor uten brev og uten noe i et dokument. */
+export const ingenting = {
+  betegnelse: null,
+  venter_paa_svar: false,
+  svar_ikke_godtatt: false,
+  i_dokument: { varsel: false, krav: false, svar: false },
+};
 
 /** En linje i sakslisten med krav i alle tre sporene og uten svar, til testene. */
 export function lagSakslinje(overstyr: Partial<Sakslinje> = {}): Sakslinje {
@@ -18,7 +24,6 @@ export function lagSakslinje(overstyr: Partial<Sakslinje> = {}): Sakslinje {
     forstaatt: true,
     saksbetegnelse: null,
     avsluttet_av_te: false,
-    brev_utenfor_appen: false,
     forhold: { ...ingenting, svar: null },
     vederlag: {
       ...ingenting,

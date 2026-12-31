@@ -1,22 +1,21 @@
 /**
  * Regelendringen (#304, steg 4; forløp C og E2-3): samme historiske journal
- * lest med regelversjon n og n+1, uten nye hendelser. I n+1 gjelder § 32.2
- * ikke SAMORD; endringen er en kontrollert endring i prøven, ikke et vedtak.
+ * lest med regelversjon n og n+1, uten nye hendelser. I n+1 gjelder § 34.1.2
+ * ikke svikt; endringen er en kontrollert endring i prøven, ikke et vedtak.
  *
  * - Frosset innhold står: beslutningsgrunnlaget, enighetsgrunnlaget og de
  *   lagrede radene (MM-U3 (opphevet av MM-U50), V-B13-REGELVERSJON, 2.7 regel 4).
- * - Et sendt brev beholder virkningen det hadde da det ble sendt. Dagens regler
- *   vises bare som en merknad i visningen (MM-U9).
+ * - Et sendt brev beholder virkningen det hadde da det ble sendt (MM-U9). Når
+ *   varsel ikke lenger kreves, kan innsigelsen fortsatt stå (VS-U167).
  * - TE kan godta svaret slik brevet uttrykte det, også etter regelendringen;
  *   enigheten får brevets standpunkter og regelversjon (MM-U9, MM-U3).
  * - Sakene som endres, listes før utrulling, og bufrede resultater fra n
  *   brukes ikke (B-13, 2.7 regel 2).
  */
 
+import { svarenePaaKravpostene } from '../spor/vederlag/format.ts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Journalrad, Standpunktsvirkning } from '../typer.ts';
-import { virkninger } from '../frosset/standpunkt.ts';
-import { paaberopelseFor } from '../utledning/predikater.ts';
+import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -50,14 +49,30 @@ export function regelendringen(lagBaner: () => Baner): void {
         const k = await bygg(bane, steg);
         saker[navn] = { bane, k, journal: await bane.journal() };
       };
-      const prekludertAvslag = {
-        handling: 'brev',
-        navn: 'D3',
-        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: false }],
-      };
-      await lag('ikke godtatt', ['krav_samord', prekludertAvslag]);
-      await lag('til revisjon', ['krav_samord', prekludertAvslag]);
-      await lag('godtatt', [
+      // Byggherren mener at varselet etter § 34.1.2 kom for sent.
+      const medInnsigelse = (hovedkategori: string, underkategori: string) => [
+        { handling: 'krav', spor: 'forhold', hovedkategori, underkategori },
+        { handling: 'krav', spor: 'vederlag', belop: 100000 },
+        {
+          handling: 'brev',
+          navn: 'D3',
+          svar: [
+            { spor: 'forhold', resultat: 'godkjent' },
+            {
+              spor: 'vederlag',
+              navn: 'S-v1',
+              vurdering: 'delvis',
+              godkjent_belop: 60000,
+              varslet_i_tide: false,
+            },
+          ],
+        },
+      ];
+      const svikt = medInnsigelse('svikt', 'medvirkning');
+      await lag('ikke godtatt', svikt);
+      await lag('til revisjon', svikt);
+      await lag('godtatt', [...svikt, { handling: 'aksept', spor: 'vederlag' }]);
+      await lag('godtatt innsigelse mot forholdet', [
         'krav_samord',
         {
           handling: 'brev',
@@ -65,7 +80,7 @@ export function regelendringen(lagBaner: () => Baner): void {
         },
         { handling: 'aksept', spor: 'forhold' },
       ]);
-      await lag('utenfor endringen', ['krav_irreg', prekludertAvslag]);
+      await lag('utenfor endringen', medInnsigelse('andre_forhold', 'skade_fra_byggherren'));
       await lag('enighet om beløpet', ['forlop_a']);
       for (const s of Object.values(saker))
         await lesSak(s.bane.sakId, s.journal, baner.buffer(), KJERNE);
@@ -82,55 +97,68 @@ export function regelendringen(lagBaner: () => Baner): void {
         expect(await s.bane.journal(), navn).toEqual(s.journal);
       }
       const godtatt = utledJournal(saker['godtatt'].journal, N1);
-      expect(godtatt.spor.forhold.enighet?.grunnlag.regelversjon).toBe(KJERNE.regler.versjon);
+      expect(godtatt.spor.vederlag.enighet?.grunnlag.regelversjon).toBe(KJERNE.regler.versjon);
       // HF-U35 punkt 10: svaret godkjenner forholdet subsidiært, så saken lukkes ikke.
-      expect(godtatt.preklusjonGodtatt).toBe(true);
-      expect(godtatt.forholdAvvist).toBe(false);
+      const forholdet = utledJournal(saker['godtatt innsigelse mot forholdet'].journal, N1);
+      expect(forholdet.spor.forhold.enighet?.grunnlag.regelversjon).toBe(KJERNE.regler.versjon);
+      expect(forholdet.preklusjonGodtatt).toBe(true);
+      expect(forholdet.forholdAvvist).toBe(false);
     });
 
-    it('lar brevet beholde virkningen og viser regelendringen bare som merknad', () => {
-      const svarId = saker['ikke godtatt'].k.navn.id('S-g1');
+    it('lar brevet beholde virkningen når varsel ikke lenger kreves (MM-U9, VS-U167)', () => {
+      const svarId = saker['ikke godtatt'].k.navn.id('S-v1');
       const n = utledJournal(saker['ikke godtatt'].journal, KJERNE);
       const n1 = utledJournal(saker['ikke godtatt'].journal, N1);
       expect(n1.svar[svarId]).toEqual(n.svar[svarId]);
-      expect(n1.svar[svarId].virkninger.map((p) => p.virkning)).toEqual([1, 2]);
-      expect(n1.spor.vederlag.subsidiaer).toEqual(['prekludert', 'avslaatt']);
-      expect(visning(n, KJERNE.regler).spor.forhold.etiketter).not.toContain(
+      expect(svarenePaaKravpostene(n1.svar[svarId].svar).map((p) => p.ledd)).toEqual([
+        [
+          { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+          { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 60000 },
+        ],
+      ]);
+      expect(visning(n, KJERNE.regler).spor.vederlag.etiketter).not.toContain(
         'regel_endret_etter_brevet'
       );
-      expect(visning(n1, N1.regler).spor.forhold.etiketter).toContain('regel_endret_etter_brevet');
+      // VS-U167: innsigelsen kan stå også når varsel ikke kreves.
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).not.toContain(
+        'regel_endret_etter_brevet'
+      );
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
       // Kontrollsak: svaret i en kategori endringen ikke rører, får ingen merknad.
       const kontroll = utledJournal(saker['utenfor endringen'].journal, N1);
-      expect(visning(kontroll, N1.regler).spor.forhold.etiketter).not.toContain(
+      expect(visning(kontroll, N1.regler).spor.vederlag.etiketter).not.toContain(
         'regel_endret_etter_brevet'
       );
     });
 
-    /**
-     * HF-U5: oppfordringen gjelder bare en revisjon i TEs favør. Etter dagens regler kan
-     * en regelendring bare ta virkningen fra et standpunkt, ikke gi et standpunkt uten
-     * virkning en virkning. Gjør en regelendring det motsatte mulig, feiler testen, og
-     * hva visningen da skal si, avgjøres i vedtaket om den endringen (MM-U16 (opphevet av MM-U50)).
-     */
-    it('oppfordrer bare til en revisjon i TEs favør, og den revisjonen godtas (HF-U5, MM-U9)', async () => {
+    // VS-U167 og VS-U146 punkt 12: byggherren tar stilling til innsigelsen også etter regelendringen.
+    it('godtar revisjonen som frafaller innsigelsen etter regelendringen (VS-U167, MM-U9)', async () => {
       const s = saker['til revisjon'];
       const n1 = utledJournal(s.journal, N1);
-      const g = n1.spor.forhold.gjeldendeSvar!;
-      expect(visning(n1, N1.regler).spor.forhold.etiketter).toContain('regel_endret_etter_brevet');
-      const medVirkning = (v: Standpunktsvirkning[]) =>
-        v.filter((p) => p.virkning !== 'uten_virkning').map((p) => p.standpunkt);
-      const naa = medVirkning(virkninger(g, paaberopelseFor(g, n1), N1.regler, 0, []));
-      expect(naa.every((id) => medVirkning(n1.svar[g.id].virkninger).includes(id))).toBe(true);
+      const g = n1.spor.vederlag.gjeldendeSvar!;
+      // VS-U167: innsigelsen kan stå også når varsel ikke kreves.
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).not.toContain(
+        'regel_endret_etter_brevet'
+      );
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
+      const foer = utledJournal(s.journal, KJERNE).spor.vederlag.gjeldendeSvar!;
+      expect(svarenePaaKravpostene(g)).toEqual(svarenePaaKravpostene(foer));
+      expect(svarenePaaKravpostene(g)[0]!.tapt).toBe(true);
       s.k.kjerne = N1;
       const revidert = await s.k.send({
         handling: 'revisjon',
-        spor: 'forhold',
-        resultat: 'avslaatt',
+        spor: 'vederlag',
+        vurdering: 'delvis',
+        godkjent_belop: 60000,
+        varslet_i_tide: true,
         klientregler: 'n+1',
       });
       expect(revidert?.godtatt ? 'godtatt' : revidert?.avvisning.regel).toBe('godtatt');
       const u = await s.k.utledning();
-      expect(visning(u, N1.regler).spor.forhold.etiketter).not.toContain(
+      const aksept = await s.k.send({ handling: 'aksept', spor: 'vederlag', klientregler: 'n+1' });
+      expect(aksept?.godtatt).toBe(true);
+      expect((await s.k.utledning()).spor.vederlag.enighet?.grunnlag.utfall.beloep).toBe(60000);
+      expect(visning(u, N1.regler).spor.vederlag.etiketter).not.toContain(
         'regel_endret_etter_brevet'
       );
     });
@@ -138,11 +166,11 @@ export function regelendringen(lagBaner: () => Baner): void {
     it('godtar en aksept av svaret slik brevet uttrykte det, etter regelendringen', async () => {
       const s = saker['ikke godtatt'];
       s.k.kjerne = N1;
-      const godtatt = await s.k.send({ handling: 'aksept', spor: 'forhold', klientregler: 'n+1' });
+      const godtatt = await s.k.send({ handling: 'aksept', spor: 'vederlag', klientregler: 'n+1' });
       expect(godtatt?.godtatt ? 'godtatt' : godtatt?.avvisning.regel).toBe('godtatt');
       const u = await s.k.utledning();
-      expect(u.spor.forhold.enighet?.grunnlag.regelversjon).toBe(KJERNE.regler.versjon);
-      expect(u.forholdAvvist).toBe(true);
+      expect(u.spor.vederlag.enighet?.grunnlag.regelversjon).toBe(KJERNE.regler.versjon);
+      expect(u.spor.vederlag.enighet?.grunnlag.utfall).toMatchObject({ beloep: 0 });
     });
 
     it('lister sakene som endres før utrulling, og bygger bufferen på nytt (E2-3)', async () => {

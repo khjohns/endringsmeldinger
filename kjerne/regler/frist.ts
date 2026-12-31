@@ -1,20 +1,16 @@
 /** Byggherrens svar på krav om fristforlengelse, NS 8407 § 33. Port av `regler/frist.py`. */
 
 import { mangler, type Fristresultat, type Fristvarseltype } from './typer.ts';
+import { MENER_OM_VARSELET, type Fristvarselhjemmel } from '../typer.ts';
 import { UgyldigVurdering } from './feil.ts';
 
 export interface Fristkrav {
   krevd_dager: number;
   varsel_type: Fristvarseltype | null;
   er_svar_paa_foresporsel: boolean;
-  /**
-   * § 33.6.2 femte ledd: TE har begrunnet etter annet ledd b før kravet, så § 33.6.1 gjelder.
-   * Svaret gjør gjeldende at begrunnelsen kom for sent, gjentar påberopelsen eller gir den opp
-   * (VS-U88 punkt 8 og 9).
-   */
+  viser_til_foresporsel?: boolean;
+  /** VS-U146 punkt 12. Standpunktet gjelder en begrunnelse etter bokstav b. */
   har_begrunnelse_etter_b?: boolean;
-  /** Kravet er den første versjonen av fristkravet (VS-U95). */
-  er_foerste_krav?: boolean;
   har_innsigelse_mot_varsel: boolean;
   har_tidligere_varsel_i_tide: boolean;
 }
@@ -24,6 +20,8 @@ export interface Fristvurdering {
   frist_varsel_ok?: boolean | null;
   spesifisert_krav_ok?: boolean | null;
   foresporsel_svar_ok?: boolean | null;
+  mener_om_svaret?: unknown;
+  mener_om_varselet?: unknown;
   /**
    * VS-U95: byggherren gjør gjeldende at begrunnelsen etter § 33.6.2 annet ledd b ikke er et svar
    * etter annet ledd. Med `true` står det i stedet for `foresporsel_svar_ok`.
@@ -45,9 +43,12 @@ export function beregnSynlighet(krav: Fristkrav) {
   else fristVarselOk = false;
   return {
     frist_varsel_ok: fristVarselOk,
-    spesifisert_krav_ok: krav.varsel_type === 'spesifisert' && !krav.er_svar_paa_foresporsel,
+    spesifisert_krav_ok: krav.varsel_type === 'spesifisert',
     // VS-U88 punkt 8 og 9: etter begrunnelsen tar svaret stilling til om den kom for sent.
-    foresporsel_svar_ok: krav.er_svar_paa_foresporsel || krav.har_begrunnelse_etter_b === true,
+    foresporsel_svar_ok:
+      krav.viser_til_foresporsel === true ||
+      krav.er_svar_paa_foresporsel ||
+      krav.har_begrunnelse_etter_b === true,
   };
 }
 
@@ -78,27 +79,24 @@ export type Fristspoersmaal =
 
 /**
  * Spørsmålene om hele kravet regelen krever svar på (`beregnSynlighet`, og hindringen etter
- * § 33.1 alltid), med bestemmelsen. Dagene for hver frist kreves i tillegg (`kontroller`). Et svar
- * lagt til (`lagtTil`) kan la være å si noe om varselet etter § 33.4, § 33.6.1 og § 33.6.2
- * (VS-U119), så da kreves bare hindringen.
+ * § 33.1 alltid), med bestemmelsen. Dagene for hver frist kreves i tillegg (`kontroller`).
  */
-export function paakrevdeSpoersmaal(krav: Fristkrav, lagtTil = false): [Fristspoersmaal, string][] {
+export function paakrevdeSpoersmaal(krav: Fristkrav): [Fristspoersmaal, string][] {
   const synlig = beregnSynlighet(krav);
-  const varsel = (stilt: boolean) => stilt && !lagtTil;
   const spoersmaal: [boolean, Fristspoersmaal, string][] = [
-    [varsel(synlig.frist_varsel_ok), 'frist_varsel_ok', 'punkt 33.4'],
-    [varsel(synlig.spesifisert_krav_ok), 'spesifisert_krav_ok', 'punkt 33.6.1'],
-    [varsel(synlig.foresporsel_svar_ok), 'foresporsel_svar_ok', 'punkt 33.6.2'],
+    [synlig.frist_varsel_ok, 'frist_varsel_ok', 'punkt 33.4'],
+    [synlig.spesifisert_krav_ok, 'spesifisert_krav_ok', 'punkt 33.6.1'],
+    [synlig.foresporsel_svar_ok, 'foresporsel_svar_ok', 'punkt 33.6.2'],
     [true, 'vilkar_oppfylt', 'punkt 33.1'],
   ];
   return spoersmaal.filter(([gjelder]) => gjelder).map(([, felt, hjemmel]) => [felt, hjemmel]);
 }
 
-/** Kontrollen av svaret før utregningen. `lagtTil` er et svar lagt til (`paakrevdeSpoersmaal`). */
-export function kontroller(v: Fristvurdering, krav: Fristkrav, lagtTil = false): void {
+/** Kontrollen av svaret før utregningen. */
+export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   const feil: Record<string, string> = {};
   const ikkeSvar = v.begrunnelse_ikke_svar === true;
-  for (const [felt, hjemmel] of paakrevdeSpoersmaal(krav, lagtTil)) {
+  for (const [felt, hjemmel] of paakrevdeSpoersmaal(krav)) {
     if (mangler(v[felt]) && !(ikkeSvar && felt === 'foresporsel_svar_ok'))
       feil[felt] = `mangler (${hjemmel})`;
   }
@@ -112,59 +110,95 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav, lagtTil = false):
   for (const felt of spoersmaalene)
     if (!mangler(v[felt]) && typeof v[felt] !== 'boolean')
       feil[felt] = 'er verken true eller false';
-  // VS-U88 punkt 8, VS-U95: ett standpunkt etter § 33.6.2, og bare om begrunnelsen.
-  if (!mangler(v.begrunnelse_ikke_svar)) {
-    if (typeof v.begrunnelse_ikke_svar !== 'boolean')
-      feil.begrunnelse_ikke_svar = 'er verken true eller false';
-    else if (!krav.har_begrunnelse_etter_b)
-      feil.begrunnelse_ikke_svar =
-        'totalentreprenøren har ikke begrunnet etter punkt 33.6.2 annet ledd b før kravet';
-    else if (ikkeSvar && !krav.er_foerste_krav)
-      feil.begrunnelse_ikke_svar =
-        'svaret gjelder ikke totalentreprenørens første krav etter begrunnelsen etter punkt 33.6.2 annet ledd b';
-    else if (ikkeSvar && !mangler(v.foresporsel_svar_ok))
-      feil.begrunnelse_ikke_svar =
-        'byggherren gjør gjeldende at begrunnelsen ikke er et svar, og tar da ikke stilling til om den kom for sent';
-  }
+  Object.assign(feil, feilISvaretPaaForesporselen(v, !!krav.har_begrunnelse_etter_b));
   // VS-U88 punkt 8 og 9: standpunktet etter § 33.6.2 gjelder svaret eller begrunnelsen.
   if (
+    !krav.viser_til_foresporsel &&
     !krav.er_svar_paa_foresporsel &&
     !krav.har_begrunnelse_etter_b &&
     !mangler(v.foresporsel_svar_ok)
   )
     feil.foresporsel_svar_ok =
       'kravet svarer ikke på en forespørsel etter punkt 33.6.2, og totalentreprenøren har ikke begrunnet etter annet ledd b';
-  // KA-U78 siste setning: laget etter punkt 33.6.1 finnes ikke, så ethvert svar avvises.
-  if (krav.er_svar_paa_foresporsel && !mangler(v.spesifisert_krav_ok)) {
-    feil.spesifisert_krav_ok =
-      'kravet svarer på forespørselen, så byggherren tar ikke stilling til spesifiseringen etter punkt 33.6.1 (punkt 33.6.2 fjerde ledd)';
-  }
+  if (
+    v.mener_om_varselet !== undefined &&
+    (v.frist_varsel_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_varselet))
+  )
+    feil.mener_om_varselet = 'krever en innsigelse etter punkt 33.4 og hva den gjelder';
   const dager = v.godkjent_dager;
   if (mangler(dager)) feil.godkjent_dager = 'mangler (punkt 33.5)';
   else if (!erHeltall(dager)) feil.godkjent_dager = 'er ikke et helt antall dager';
   else if (dager < 0) feil.godkjent_dager = 'kan ikke være negativt';
   else if (dager > krav.krevd_dager) feil.godkjent_dager = 'er flere enn de krevde dagene';
-  if (v.blir_null === true && dager !== 0) feil.blir_null = 'gjelder bare 0 dager';
+  if (!mangler(v.blir_null) && typeof v.blir_null !== 'boolean')
+    feil.blir_null = 'er verken true eller false';
+  else if (v.blir_null === true && dager !== 0) feil.blir_null = 'gjelder bare 0 dager';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/**
- * VS-U96 punkt 32: vurderingen i byggherrens svar på varselet etter § 33.4 har bare
- * `varslet_i_tide`, sann eller usann. Feilene står på `varselet.<felt>`.
- */
-export function kontrollerSvaretPaaFristvarselet(v: Record<string, unknown>): void {
-  const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide');
-  if (ukjent.length)
-    throw new UgyldigVurdering(
-      Object.fromEntries(
-        ukjent.map((f) => [`varselet.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
-      )
-    );
+function feilISvaretPaaForesporselen(v: Fristvurdering, begrunnelse: boolean) {
+  const feil: Record<string, string> = {};
+  const ikkeSvar = v.begrunnelse_ikke_svar === true;
+  // VS-U88 punkt 8, VS-U95: ett standpunkt etter § 33.6.2, og bare om begrunnelsen.
+  if (!mangler(v.begrunnelse_ikke_svar)) {
+    if (typeof v.begrunnelse_ikke_svar !== 'boolean')
+      feil.begrunnelse_ikke_svar = 'er verken true eller false';
+    else if (!begrunnelse)
+      feil.begrunnelse_ikke_svar =
+        'standpunktet gjelder ikke en begrunnelse etter punkt 33.6.2 annet ledd b';
+    else if (ikkeSvar && !mangler(v.foresporsel_svar_ok))
+      feil.begrunnelse_ikke_svar =
+        'byggherren gjør gjeldende at begrunnelsen ikke er et svar, og tar da ikke stilling til om den kom for sent';
+  }
+  if (
+    v.mener_om_svaret !== undefined &&
+    (v.foresporsel_svar_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_svaret))
+  )
+    feil.mener_om_svaret =
+      'krever en innsigelse (foresporsel_svar_ok må være false) og hva den gjelder';
+  return feil;
+}
+
+/** VS-U146 punkt 14 og 16. Feilene står på `varselet.<felt>`. */
+export function kontrollerSvaretPaaFristvarselet(
+  v: Record<string, unknown>,
+  hjemmel: Fristvarselhjemmel = '33.4',
+  begrunnelse = false
+): void {
+  const tillatt =
+    hjemmel === '33.4'
+      ? ['varslet_i_tide', 'mener_om_varselet']
+      : hjemmel === '33.6.1'
+        ? ['spesifisert_krav_ok']
+        : ['foresporsler', 'foresporsel_svar_ok', 'begrunnelse_ikke_svar', 'mener_om_svaret'];
+  const ukjent = Object.keys(v).filter((f) => !tillatt.includes(f));
+  const feil: Record<string, string> = Object.fromEntries(
+    ukjent.map((f) => [`varselet.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
+  );
+  if (hjemmel === '33.6.2') {
+    for (const [felt, grunn] of Object.entries(feilISvaretPaaForesporselen(v, begrunnelse)))
+      feil['varselet.' + felt] = grunn;
+  }
+  if (hjemmel !== '33.4') {
+    const felt = hjemmel === '33.6.1' ? 'spesifisert_krav_ok' : 'foresporsel_svar_ok';
+    if (!(hjemmel === '33.6.2' && v.begrunnelse_ikke_svar === true) && typeof v[felt] !== 'boolean')
+      feil['varselet.' + felt] =
+        v[felt] == null ? 'mangler (punkt ' + hjemmel + ')' : 'er verken true eller false';
+    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
+    return;
+  }
   if (typeof v.varslet_i_tide !== 'boolean')
-    throw new UgyldigVurdering({
-      'varselet.varslet_i_tide':
-        v.varslet_i_tide == null
-          ? 'mangler: svaret på varselet etter punkt 33.4 har bare standpunktet til varselet'
-          : 'er verken true eller false',
-    });
+    feil['varselet.varslet_i_tide'] =
+      v.varslet_i_tide == null
+        ? 'mangler: svaret på varselet etter punkt 33.4 har bare standpunktet til varselet'
+        : 'er verken true eller false';
+  const mener = v.mener_om_varselet;
+  if (mener !== undefined) {
+    if (v.varslet_i_tide !== false)
+      feil['varselet.mener_om_varselet'] =
+        'gjelder bare når byggherren har en innsigelse etter punkt 33.4';
+    else if (!MENER_OM_VARSELET.some((m) => m === mener))
+      feil['varselet.mener_om_varselet'] = 'er ikke en gyldig innsigelse etter punkt 33.4';
+  }
+  if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }

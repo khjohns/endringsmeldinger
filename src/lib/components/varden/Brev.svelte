@@ -251,6 +251,7 @@
   .avsender {
     flex: 1 1 min-content;
     min-width: 0;
+    overflow-wrap: break-word;
     line-height: 1.3;
   }
   .avsender b {

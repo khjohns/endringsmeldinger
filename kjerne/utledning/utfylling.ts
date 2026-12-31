@@ -1,79 +1,33 @@
 /**
  * Det som fylles inn i sporene etter at relasjonene er lest: gjeldende krav og svar,
- * svarberegningene, datoopplysningene, kunnskapsdatoene, svarene på forholdet, enighetene og
+ * svarberegningene, datoopplysningene, svarene på forholdet, enighetene og
  * det subsidiære.
  */
 
-import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
-import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
+import type { ForesporselOgSvar } from './foresporsler.ts';
 import {
-  type Domenehendelse,
   erKravpostvarselhjemmel,
-  erVarselhjemmel,
-  type Krav,
   KRAVSPOR,
   type Spor,
   SPOR,
-  type Standpunkt,
   type Svar,
   VARSELSPOR,
-  erKravspor,
 } from '../typer.ts';
 import { del } from './bortfallet.ts';
-import { sakenNaa } from './rettingen.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
-import { datoenDetBleSendt, datoenSomGjelder, kunnskapsdatoenSendtTil } from './dagene.ts';
-import { forholdssvaretPaaDagen, sisteSvaret } from './gjeldende.ts';
+import { sisteSvaret } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type {
+  Avslutning,
   Datoopplysning,
   Enighet,
-  Enkeltvarselhjemmel,
-  Kunnskapsopplysning,
+  FaltFoer,
   LestVarsel,
   Sporutledning,
   Svarberegning,
-  Utledning,
   Utsagn,
 } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
-
-/**
- * OV-U5, HF-U1, VS-U86 punkt 10, punkt 21 og 22 i samlevedtaket for sendte brev (MM-U60): et svar
- * står med virkningen det hadde, også når TE etter svaret har oppgitt et varsel sendt før svaret,
- * og det er et annet enn påberopelsen etter § 32.2, § 33.4, § 34.1.2 eller § 34.1.3 gjaldt. Det
- * andre er det første varselet saken kjenner nå, slik et nytt svar leser det (`varseletFoerBrevet`,
- * VS-U98, VS-U99). Et varsel registrert før svaret, en retting av datoen (MM-U63) og et varsel
- * sendt fra løsningen etter svaret er ikke et slikt varsel. Visningen sier det (#2537).
- */
-export function settAnnetVarsel(
-  u: Utledning,
-  svar: Record<string, Svarberegning>,
-  versjonen: (id: string) => number,
-  dokumentet: (id: string) => string
-): void {
-  const foerst = new Map<Enkeltvarselhjemmel, string | undefined>();
-  const oppgittEtter = (varsel: string, s: Svar) =>
-    versjonen(varsel) > versjonen(s.id) &&
-    foerDagen(
-      datoenSomGjelder(u, { id: varsel, dokument: dokumentet(varsel) }),
-      datoenDetBleSendt(u, s)
-    );
-  const annet = (s: Svar) => (p: Standpunkt) => {
-    if (
-      p.art !== 'rettidighet' ||
-      !erVarselhjemmel(p.hjemmel) ||
-      erKravpostvarselhjemmel(p.hjemmel)
-    )
-      return false;
-    if (!foerst.has(p.hjemmel)) foerst.set(p.hjemmel, varseletFoerBrevet(sakenNaa(u), p.hjemmel));
-    const varsel = foerst.get(p.hjemmel);
-    return varsel !== undefined && p.gjelder !== varsel && oppgittEtter(varsel, s);
-  };
-  for (const b of Object.values(svar))
-    b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet(b.svar)).map((p) => p.id);
-}
 
 /**
  * OV-U144: sporene delt i det som står, og det som er falt bort (`falt`), med varslene, forespørslene og
@@ -81,7 +35,7 @@ export function settAnnetVarsel(
  */
 export function delSporene(
   sporene: Record<Spor, Sporutledning>,
-  falt: ReadonlyMap<string, unknown>,
+  falt: ReadonlyMap<string, Avslutning>,
   varsler: readonly LestVarsel[],
   foresporsler: readonly ForesporselOgSvar[]
 ): { staar: Record<Spor, Sporutledning>; bortfalt: Record<Spor, Sporutledning> } {
@@ -129,9 +83,8 @@ export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Sva
   for (const s of alleSvar.values()) {
     svar[s.id] = {
       svar: s,
-      virkninger: s.beslutningsgrunnlag.virkninger,
-      gjaldtEtAnnetVarsel: [],
       datoopplysning: null,
+      varselendringer: [],
       kunnskapsdato: null,
       forholdssvaret: null,
     };
@@ -154,71 +107,19 @@ export function settDatoopplysningene(
         datoopplysninger.filter((o) => versjonen(o.id) < versjonen(b.svar.id)).at(-1)?.id ?? null;
 }
 
-/**
- * U-8 i BF-48 (VS-U86 punkt 15): TEs siste opplysning om kunnskapsdatoen da svaret i vederlaget
- * ble sendt. For et svar lagt til teller ikke en opplysning sendt etter dagen svaret ble sendt.
- */
-export function settKunnskapsdatoene(
-  svar: Record<string, Svarberegning>,
-  kunnskapsdatoer: readonly Kunnskapsopplysning[],
-  versjonen: (id: string) => number,
-  dagen: (x: Pick<Svar, 'id' | 'dokument'>) => string | null
-): void {
-  for (const b of Object.values(svar)) {
-    if (b.svar.spor !== 'vederlag') continue;
-    const svaret = versjonen(b.svar.id);
-    b.kunnskapsdato =
-      kunnskapsdatoenSendtTil(
-        kunnskapsdatoer.filter((o) => versjonen(o.id) < svaret),
-        dagen(b.svar),
-        dagen
-      )?.id ?? null;
-  }
-}
+type GrunnlagVed = (svar: Svar | null, foer: string) => Svar | null;
 
-/** Dagen et svar ble sendt (OV-U98), og om det står i et brev lagt til. */
-export function dagene(journal: Domenehendelse[]) {
-  const dokumentene = new Map([...dokumenterI(journal)].map((d) => [d.id, d]));
-  const dokumentet = (x: Pick<Svar, 'id' | 'dokument'>) => {
-    const d = dokumentene.get(x.dokument);
-    if (!d) throw new Error(`${x.id} står ikke i et dokument i journalen.`);
-    return d;
-  };
-  return {
-    dagen: (x: Pick<Svar, 'id' | 'dokument'>) =>
-      dagenSendt({ id: x.id, dokument: x.dokument }, dokumentet(x)),
-    lagtTil: (x: Svar) => erRegistrert(dokumentet(x).opplysninger),
-  };
-}
-
-/**
- * `Svarberegning.forholdssvaret` for hvert svar på vederlag og frist: svaret på forholdet i samme
- * brev, ellers `forholdssvaretPaaDagen`, som frysingen leser (#2057).
- */
+/** OV-U32, MM-U50. Svaret i samme brev går foran det som gjaldt da brevet ble sendt. */
 export function settForholdssvarene(
   svar: Record<string, Svarberegning>,
-  forhold: Svar[],
-  utenforRekken: Svar[],
-  versjonen: (id: string) => number,
-  { dagen, lagtTil }: ReturnType<typeof dagene>
+  forhold: readonly Svar[],
+  forholdssvarFoer: (paaberopelse: string, foer: string) => Svar | null
 ): void {
-  // OV-U32: svaret på forholdet i samme brev, også et svar utenfor rekken (OV-U103).
-  const iBrevet = [...forhold, ...utenforRekken];
   for (const b of Object.values(svar)) {
     const s = b.svar;
-    if (!erKravspor(s.spor)) continue;
-    const kilde =
-      iBrevet.find((g) => g.dokument === s.dokument) ??
-      (s.paaberopelse === null
-        ? undefined
-        : forholdssvaretPaaDagen(
-            forhold.filter((g) => versjonen(g.id) < versjonen(s.id)),
-            utenforRekken.filter((g) => versjonen(g.id) < versjonen(s.id)),
-            s.paaberopelse,
-            lagtTil(s) ? dagen(s) : null,
-            dagen
-          ));
-    b.forholdssvaret = kilde?.id ?? null;
+    if (s.paaberopelse === null) continue;
+    const iBrevet = forhold.find((g) => g.dokument === s.dokument);
+    b.forholdssvaret = iBrevet?.id ?? forholdssvarFoer(s.paaberopelse, s.id)?.id ?? null;
   }
 }
 
@@ -248,7 +149,7 @@ export function settEnighetene(
   for (const n of SPOR) {
     const g = spor[n].gjeldendeSvar;
     spor[n].enighet = g ? enighetOm(g) : null;
-    spor[n].enigheterOmEldreSvar = [...spor[n].svar, ...spor[n].svarUtenforRekken]
+    spor[n].enigheterOmEldreSvar = [...spor[n].svar]
       .filter((s) => s !== g)
       .sort((a, b) => versjonen(a.id) - versjonen(b.id))
       .flatMap((s) => enighetOm(s) ?? []);
@@ -263,24 +164,25 @@ export function settEnighetene(
  *
  * `forholdet` er hele rekken, både det som står, og det som er falt bort. Det leses av
  * `paaberopelse` og rekken, ikke av rekkefølgen i journalen. `faltBortFoer` sier at kravet var falt
- * bort da påberopelsen ble sendt, så den gjelder ikke kravet. `iSammeRekke` sier at to krav står,
+ * bort da påberopelsen eller svaret ble sendt. `iSammeRekke` sier at to krav står,
  * eller falt bort ved det samme: svaret på et krav i en tidligere rekke gjelder ikke det nye.
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
   forholdet: Sporutledning,
-  svar: Record<string, Svarberegning>,
-  faltBortFoer: (paaberopelse: Krav, krav: string) => boolean,
+  grunnlagVed: GrunnlagVed,
+  faltBortFoer: FaltFoer,
   iSammeRekke: (krav: string, annet: string) => boolean
 ): void {
   for (const n of KRAVSPOR) {
     const { sisteSvar, gjeldendeKrav: krav } = spor[n];
-    const svaret = sisteSvar && krav && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
-    const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p, krav.id)) : [];
+    if (!krav) continue;
+    const svaret = sisteSvar && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
+    const rekken = forholdet.krav.filter((p) => !faltBortFoer(p.id, krav.id));
     const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
-    const kilde = sisteSvaret(rekken.slice(fra), forholdet.svar);
-    spor[n].subsidiaer = kilde
-      ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
-      : [];
+    const foerBortfall = forholdet.svar.filter((s) => !faltBortFoer(s.id, krav.id));
+    const kilde = grunnlagVed(sisteSvaret(rekken.slice(fra), foerBortfall), krav.id);
+    if (kilde) spor[n].forholdsbrev = kilde.dokument;
+    spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde) : [];
   }
 }

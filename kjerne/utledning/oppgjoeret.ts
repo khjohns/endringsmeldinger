@@ -5,8 +5,7 @@
  */
 
 import { beloep, type Oere } from '../regler/beloep.ts';
-import type { Dagsvaret } from '../spor/frist/format.ts';
-import { fristnoekkel } from '../spor/frist/utledning.ts';
+import { fristnoekkel, type Dagsvaret } from '../spor/frist/format.ts';
 import type { BeloepIPosten } from '../spor/vederlag/format.ts';
 import type {
   Bestridelsesgruppe,
@@ -40,7 +39,7 @@ export const staarEtterAvslaget = (
 ): StaaendePost[] => somStaar(bestridt).filter((p) => !erstattet.has(p.id));
 
 /** Gruppen det bestridte utsagnet hører til (EO-U49 punkt 23, EO-U59 regel 6). */
-export const gruppen = (b: Pick<BestridtUtsagn, 'spor' | 'saerskilt'>): Bestridelsesgruppe =>
+export const gruppen = (b: Pick<Kravet, 'spor' | 'saerskilt'>): Bestridelsesgruppe =>
   b.spor === 'frist' ? 'frist' : b.saerskilt ? 'produktivitet' : 'vederlagsjustering';
 
 const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
@@ -49,15 +48,16 @@ const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
 /** Utsagnet kravposten bestrider: det totalentreprenøren oppgir, eller det eneste i gruppen (EO-U75). */
 export function utsagnetKravpostenBestrider(
   bestridt: readonly BestridtUtsagn[],
-  oppgitt: string | undefined
+  oppgitt: string | undefined,
+  saerskilt?: Kravet['saerskilt']
 ): string | undefined {
-  const utsagnene = iGruppen(bestridt, 'vederlagsjustering');
+  const utsagnene = iGruppen(bestridt, gruppen({ spor: 'vederlag', saerskilt }));
   return oppgitt ?? (utsagnene.length === 1 ? utsagnene[0].id : undefined);
 }
 
 /**
- * De bestridte utsagnene kravet står mot: det kravposten oppgir (EO-U75), og ellers alle i gruppen,
- * fordi fristen og den særskilte vederlagsjusteringen har ett krav hver.
+ * De bestridte utsagnene kravet står mot: det kravposten oppgir (EO-U75), og alle i gruppen for
+ * fristen, som har ett krav.
  */
 export function bestridtAvKravet(
   bestridt: readonly BestridtUtsagn[],
@@ -65,10 +65,9 @@ export function bestridtAvKravet(
   bestrider?: string
 ): BestridtUtsagn[] {
   const utsagnene = iGruppen(bestridt, gruppen(kravet));
-  const id = utsagnetKravpostenBestrider(bestridt, bestrider);
-  return gruppen(kravet) === 'vederlagsjustering'
-    ? utsagnene.filter((b) => b.id === id)
-    : utsagnene;
+  if (kravet.spor === 'frist') return utsagnene;
+  const id = utsagnetKravpostenBestrider(bestridt, bestrider, kravet.saerskilt);
+  return utsagnene.filter((b) => b.id === id);
 }
 
 /** Vederlagskravet for det som står bak ett eller flere bestridte utsagn. */
@@ -78,7 +77,7 @@ export interface KravetOmPosten<K> {
 }
 
 /**
- * Kravpostene og den særskilte posten i vederlagskravet, samlet for det de står mot. Utsagn med den
+ * Kravpostene i vederlagskravet, samlet for det de står mot. Utsagn med den
  * samme posten bak seg, som to avslag på hver sin kravpost, er ett oppgjør.
  */
 export function vederlagskravetPerPost<K extends Pick<BeloepIPosten, 'saerskilt' | 'bestrider'>>(
@@ -165,6 +164,15 @@ export function avslaattOmFristen(
   });
 }
 
+export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap<string, number> {
+  const dager = new Map<string, number>();
+  for (const f of fristeneI(somStaar(bestridt))) {
+    const noekkel = fristnoekkel(f);
+    dager.set(noekkel, (dager.get(noekkel) ?? 0) + f.dager);
+  }
+  return dager;
+}
+
 /** Postene som står når svaret avslår kravet mot dem, og det svaret gjør dagene i de andre til. */
 export function dageneEtterSvaret(
   svarene: readonly Dagsvaret[],
@@ -172,17 +180,14 @@ export function dageneEtterSvaret(
 ): { staar: StaaendePost[]; endringer: Oppgjoersendring[] } {
   const avslaatt = avslaattOmFristen(svarene, bestridt);
   const resten = bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => !avslaatt.includes(b));
-  const foer = new Map<string, number>();
-  for (const f of fristeneI(somStaar(resten)))
-    foer.set(fristnoekkel(f), (foer.get(fristnoekkel(f)) ?? 0) + f.dager);
+  const foer = dageneSomStaar(resten);
   const blir = svarene.flatMap(({ avslaatt: avslag, dager, ...frist }) => {
     const dagene = avslag ? foer.get(fristnoekkel(frist)) : dager;
     return dagene === undefined ? [] : [{ ...frist, dager: dagene }];
   });
-  const kjente = blir.filter((f): f is Postfrist => f.dager !== null);
   return {
     staar: somStaar(avslaatt),
-    endringer: kjente.length === blir.length ? dageneBlir(kjente, resten) : [],
+    endringer: dageneBlir(blir, resten),
   };
 }
 

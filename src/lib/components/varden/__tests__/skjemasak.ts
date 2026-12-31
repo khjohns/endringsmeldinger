@@ -1,4 +1,4 @@
-/** Saken og korrespondansen testene av skjemaene i Varden deler. */
+/** Saken og brevene testene av skjemaene i Varden deler. */
 
 import type { Journalrad, Part } from '#kjerne/typer.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -33,34 +33,12 @@ export async function saken(journal: Journalrad[], part: Part) {
   return kjernesak;
 }
 
-/** Varselet eller kravet i `kommando`, sendt utenfor løsningen og lagt til som en e-post. */
-export function lagtTil(journal: Journalrad[], kommando: Record<string, unknown>, sendt: string) {
-  const vedlegg = `v-${journal.length}`;
-  return skrevet(
-    journal,
-    'TE',
-    {
-      ...kommando,
-      korrespondansetype: 'e_post',
-      beskrivelse: 'Varsel',
-      sendt,
-      dokumentasjon: [vedlegg],
-    },
-    new Map([
-      [
-        vedlegg,
-        {
-          vedlegg_id: vedlegg,
-          filnavn: 'varsel.eml',
-          innhold_sha256: `${journal.length}`.padStart(64, '0'),
-        },
-      ],
-    ])
-  );
-}
+/** Brevet med `kommando`, sendt fra løsningen dagen `dag`. */
+export const sendtDen = (journal: Journalrad[], kommando: Record<string, unknown>, dag: string) =>
+  skrevet(journal, 'TE', kommando, new Map(), [], dag);
 
-export const varslet = (journal: Journalrad[], hjemmel: '33.4' | '34.1.2', sendt = '2026-10-05') =>
-  lagtTil(journal, { type: 'varsel', varsler: [{ hjemmel }] }, sendt);
+export const varslet = (journal: Journalrad[], hjemmel: '33.4' | '34.1.2', dag = '2026-10-05') =>
+  sendtDen(journal, { type: 'send_varsel', varsler: [{ hjemmel }] }, dag);
 
 /** Datoradene ved spørsmålet om varselet, med teksten i hver rad. */
 export const datorader = () =>

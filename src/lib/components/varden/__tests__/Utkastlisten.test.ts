@@ -61,33 +61,6 @@ const panelet = () =>
   within(screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' }));
 const tilSporet = (navn: RegExp) => fireEvent.click(panelet().getByRole('button', { name: navn }));
 
-async function aapneRettingen() {
-  const liste = await screen.findByRole('list', { name: /^Brevene/ });
-  for (const li of within(liste).getAllByRole('listitem')) {
-    const tittelen = li.querySelector('button.tittel');
-    if (tittelen) await fireEvent.click(tittelen);
-    const rett = screen.queryAllByRole('button', { name: /^Rett datoen/ })[0];
-    if (rett) return fireEvent.click(rett);
-  }
-  throw new Error('Ingen dato kan rettes i sporet.');
-}
-
-it('rettingen av datoen for kravet starter tom når datoen for varselet er påbegynt', async () => {
-  await aapneSaken(forloepet('BF-50', 'te-har-lagt-til-varselet-og-kravet', 'TE'), 'TE', 'frist');
-  await aapneRettingen();
-  await fireEvent.input(screen.getByLabelText(/^Ny dato/), { target: { value: '2026-10-16' } });
-  await tilSporet(/^Fristforlengelse/);
-  expect(screen.getByRole('region', { name: 'Utkast' })).toHaveTextContent(
-    /Sendedatoen for varselet etter punkt\s33\.4/
-  );
-  await tilSporet(/^Vederlagsjustering/);
-  await aapneRettingen();
-  expect(screen.getByLabelText(/^Ny dato/)).toHaveValue('');
-  await tilSporet(/^Fristforlengelse/);
-  await aapneRettingen();
-  expect(screen.getByLabelText(/^Ny dato/)).toHaveValue('2026-10-16');
-});
-
 describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (svaret 24.12 i #3344)', () => {
   const kortet = () => screen.getByRole('region', { name: 'Utkast' });
   const seUtkastet = () =>
@@ -100,7 +73,7 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
       'vederlag'
     );
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     await fireEvent.input(screen.getByRole('textbox', { name: /Varselet om vederlagsjustering/ }), {
       target: { value: 'Varselet kom\ntre uker for sent.' },
     });
@@ -229,11 +202,9 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
       await screen.findByRole('button', { name: 'Send varsel om fristforlengelse' })
     );
     await imens('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    expect(
-      await screen.findByText(
-        /^Saken er endret siden du begynte på utkastet, så varselet kan ikke sendes\./
-      )
-    ).toBeVisible();
+    // VS-U163 punkt 1: totalentreprenøren kan sende et nytt varsel.
+    expect(await screen.findByRole('button', { name: 'Se brevet før sending' })).toBeVisible();
+    expect(screen.queryByText(/varselet kan ikke sendes/)).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
     await fireEvent.click(
       within(screen.getByRole('dialog', { hidden: true })).getByRole('button', {
@@ -261,16 +232,16 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
     expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
   });
 
-  it('korrespondansen når kontrakten er blitt inaktiv (DL-U17)', async () => {
+  it('dokumentet når kontrakten er blitt inaktiv (DL-U17)', async () => {
     const saken = await aapneSaken(medGrunnlag, 'BH', 'forhold');
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til dokument' }));
     await fireEvent.input(screen.getByRole('textbox', { name: /^Kort beskrivelse/ }), {
       target: { value: 'E-posten.' },
     });
     await saken.kontraktenBlirInaktiv();
     expect(
       await screen.findByText(
-        'Kontrakten er inaktiv, så korrespondansen kan ikke legges til. Utkastet står til du forkaster det.'
+        'Kontrakten er inaktiv, så dokumentet kan ikke legges til. Utkastet står til du forkaster det.'
       )
     ).toBeVisible();
     expect(screen.getByRole('definition')).toHaveTextContent('E-posten.');

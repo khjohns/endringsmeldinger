@@ -177,13 +177,15 @@ describe('Varden med brukerforløpet BF-01', () => {
         .flatMap(({ oppbygning: o }) => (o?.art === 'blankett' ? o.ruter : []))
         .flatMap((r) => (r.art === 'utdypning' ? r.tekster.map((t) => t.tekst) : []))
     ).toEqual([BEGRUNNELSE]);
-    // Kravet har én post, så beløpene står ved posten og ikke i en tabell. LV-U107: vilkåret står
-    // ved det godkjente beløpet.
+    // LV-U107 og #3631: Vilkåret står foran oversikten og gjelder også beløpet ved P1.
     const linjene = laast.replaceAll('\u00a0', ' ').split('\n');
+    expect(linjene.filter((l) => l.startsWith('Del '))).toEqual([
+      'Del 3 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem.',
+    ]);
+    expect(linjene).toContain('Nr.\tKravpost\tKrevd\tHvis innsigelsen ikke fører frem');
+    expect(linjene).toContain('P1\tKravposten i bevis-saken\t100 000 kr\t60 000 kr');
     expect(linjene).toContain('P1\tKravposten i bevis-saken\tSpesifisert tilbud\tKrevd 100 000 kr');
-    expect(linjene).toContain(
-      'Godkjent beløp hvis varselet etter punkt 34.1.2 kom i tide 60 000 kr'
-    );
+    expect(linjene).toContain('Godkjent beløp 60 000 kr');
     k.registrer(BF.steg![3], [svaret]);
     await kontrollerEtter(forloep, 4, k, paastand);
 
@@ -202,13 +204,13 @@ describe('Varden med brukerforløpet BF-01', () => {
     await fireEvent.click(kortet.getByRole('button', { name: /^Godta svaret/ }));
     // Aksepten går rett til brevkontrollen fra saken, så lenken går dit (review av #2200).
     expect(screen.getByRole('link', { name: 'Tilbake til saken' })).toBeTruthy();
-    // KA-U1, GR-U7: aksepten omfatter påberopelsen, og kjernen gir beløpet 0 kr etter den. Det
-    // står i brevkontrollen før sendingen.
+    // VS-U164, LV-U108 og #3631: Godtakelsen viser tapet. I oppgjøret teller det som null.
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     expect(kontrollen.textContent).toMatch(
       /Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034\.1\.2 kom for sent/
     );
-    expect(kontrollen.textContent).toMatch(/enige om en vederlagsjustering på 0\skr/);
+    expect(kontrollen).toHaveTextContent('Kravet i P1 er tapt.');
+    expect(kontrollen).not.toHaveTextContent(/\b0 kr\b/);
     // OV-U69
     expect(kontrollen.textContent).toContain(
       'Aksepten gjelder hele svaret i brev 4 slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.'
@@ -217,6 +219,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     await vi.waitFor(() => expect(nyeRader(demosak(), svaret.versjon)).toHaveLength(1));
     const [aksepten] = nyeRader(demosak(), svaret.versjon);
     expect(aksepten.aktor_rolle).toBe('TE');
+    expect(aksepten.data.utsagn).toMatchObject([
+      { art: 'aksept', utfall: { poster: [{ godtatt: { beloep: 0 } }] } },
+    ]);
     k.registrer(BF.steg![4], [aksepten]);
     await kontrollerEtter(forloep, 5, k, paastand);
     // Etter aksepten tilbyr kjernen ikke å godta på nytt: enigheten er registrert (GR-U8).
@@ -230,7 +235,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     aapne('bh-har-mottatt-vederlagskravet');
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const varselpunkt = screen
-      .getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' })
+      .getByRole('group', { name: 'Har du en innsigelse mot varselet?' })
       .closest('section');
     const postpunktet = screen.getByRole('group', { name: 'Oppgjørsform' }).closest('section');
     expect(varselpunkt).toHaveClass('aktiv');
@@ -255,7 +260,7 @@ describe('Varden med brukerforløpet BF-01', () => {
         .getAllByRole('listitem')
         .map((l) => l.textContent)
     ).toEqual([
-      'Velg om varselet ble gitt uten ugrunnet opphold.',
+      'Svar på om du har en innsigelse mot varselet.',
       'Velg oppgjørsformen.',
       'Velg hvor mye av beløpet du godkjenner.',
     ]);
@@ -263,19 +268,19 @@ describe('Varden med brukerforløpet BF-01', () => {
       screen.getByRole('group', { name: spoersmaal }).getAttribute('aria-describedby');
     const tekstVed = (spoersmaal: string) =>
       document.getElementById(ved(spoersmaal) ?? '')?.textContent ?? null;
-    expect(tekstVed('Ble det varslet uten ugrunnet opphold?')).toBe(
-      'Velg om varselet ble gitt uten ugrunnet opphold.'
+    expect(tekstVed('Har du en innsigelse mot varselet?')).toBe(
+      'Svar på om du har en innsigelse mot varselet.'
     );
     expect(tekstVed('Hvor mye av beløpet godkjenner du?')).toBe(
       'Velg hvor mye av beløpet du godkjenner.'
     );
 
     // Beskjeden ved feltet forsvinner når feltet er besvart.
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     expect(varselpunkt).not.toHaveClass('aktiv');
     expect(postpunktet).toHaveClass('aktiv');
     expect(punktpanelet.getByRole('listitem', { current: 'step' })).toHaveTextContent(/P1/);
-    expect(ved('Ble det varslet uten ugrunnet opphold?')).toBeNull();
+    expect(ved('Har du en innsigelse mot varselet?')).toBeNull();
     expect(
       within(
         screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
@@ -310,29 +315,31 @@ describe('Varden med brukerforløpet BF-01', () => {
     ).toBeInTheDocument();
   });
 
-  it('etter «Kom for sent» står beløpsspørsmålet under «Subsidiært» med innsigelsen det bygger på (oppdragsgiver 30.10, #1391, #3024)', async () => {
+  it('etter «Kom for sent» viser «Gjelder hvis» ved beløpet til innsigelsen (#1391, #3024, #3631)', async () => {
     aapne('bh-har-mottatt-vederlagskravet');
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const beloep = () => screen.getByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' });
     expect(beloep().getAttribute('aria-describedby')).toBeNull();
     expect(screen.queryByText('Gjelder hvis')).toBeNull();
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     const forutsetninger = document.getElementById(beloep().getAttribute('aria-describedby')!)!;
     expect(forutsetninger.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Gjelder hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem'
     );
-    // Lista ligger bak ordet «Subsidiært» (#3024).
-    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
+    const vilkaar = screen.getByRole('button', { name: 'Gjelder hvis' });
+    expect(vilkaar).toHaveAttribute('aria-controls', forutsetninger.id);
+    await fireEvent.click(vilkaar);
     const lenke = within(forutsetninger).getByRole('link', {
       name: 'innsigelsen om at varselet etter punkt\u00a034.1.2 kom for sent',
     });
     expect(document.querySelector(lenke.getAttribute('href')!)).toBe(
-      screen.getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' })
+      screen.getByRole('group', { name: 'Har du en innsigelse mot varselet?' })
     );
 
-    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
     expect(screen.queryByText('Gjelder hvis')).toBeNull();
+    expect(beloep().getAttribute('aria-describedby')).toBeNull();
   });
 
   it('«Send til totalentreprenøren» er aktiv uten avkrysning, og klikket sender ikke, men sier fra ved avkrysningen (MM-U32)', async () => {

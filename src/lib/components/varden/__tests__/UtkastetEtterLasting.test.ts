@@ -249,7 +249,9 @@ describe('når et utkast i saken er endret i en annen fane', () => {
       });
       await screen.findByText('eposten.pdf');
       await skriv(/Kort beskrivelse/, 'E-posten om rivingen.');
-      await radio(/^Dokumentasjon/);
+      await fireEvent.change(screen.getByRole('combobox', { name: LEGG_TIL.arten }), {
+        target: { value: 'annet' },
+      });
       await trykk(/^Legg til i saken|^Legg til$/);
       await waitFor(() => expect(kjernesak.sender).toBe(true));
       skrivDer(kravet, (t) => t.replaceAll('Riving', 'Rydding'));
@@ -413,35 +415,6 @@ describe('et utkast som er sendt, er borte', () => {
     await screen.findByText('Brevet er sendt til byggherren.');
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     expect(harUtkast()).toBe(false);
-  });
-
-  it('når kravet med et varsel gitt før er lagret, men svaret ikke kom fram (VS-U53)', async () => {
-    const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
-    const uteblir: Oppsett['send'] = async (...a) => {
-      await d.send(...a);
-      throw new ApiError(0, NETTFEIL);
-    };
-    const kjernesak = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
-    const foer = kjernesak.versjon!;
-    await trykk('Oppdater kravet');
-    await trykk('Legg til kravpost');
-    await skriv('Beskrivelse av posten', 'Tetting');
-    await radio(/^Enhetspriser/);
-    await radio('Justerte');
-    await trykk('Ferdig');
-    await trykk('Varselet er gitt før');
-    await radio('E-post');
-    await skriv('Datoen det ble sendt', '2026-09-28');
-    await skriv('Kort beskrivelse av varselet', 'Varsel om justerte enhetspriser.');
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' })] },
-    });
-    await screen.findByText('varsel.pdf');
-    await sendBrevet();
-    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
-    const paaNytt = await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    expect(paaNytt.versjon).toBe(foer + 2);
-    await waitFor(() => expect(harUtkast()).toBe(false));
   });
 
   it.each([
@@ -641,6 +614,30 @@ describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF
     }),
   });
   const hele = () => screen.getByRole('radio', { name: /^Hele/ });
+
+  it('et eldre svar med påbegynt henvisning bevarer teksten for kopiering (GR-U47, #3153)', async () => {
+    await aapne(oppsett(medVederlag), 'vederlag');
+    await trykk('Svar på kravet');
+    await fireEvent.click(hele());
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    const { utkast } = JSON.parse(localStorage.getItem(key)!);
+    utkast.valg.forbehold = 'Vi tar forbehold om omfanget.';
+    utkast.valg.svaretUtenfor = {
+      aapen: true,
+      paaberopelse: 'tidligere',
+      dokument: null,
+      dokumenttype: null,
+      dato: '',
+      identifikasjon: 'E-post fra prosjektlederen',
+    };
+    localStorage.setItem(key, lagretTekst(utkast));
+    await aapne(oppsett(medVederlag), 'vederlag');
+    expect(harUtkast()).toBe(false);
+    await trykk(USENDT.se);
+    expect(screen.getByText('E-post fra prosjektlederen')).toBeVisible();
+    expect(screen.getByText(utkast.valg.forbehold)).toBeVisible();
+    expect(JSON.parse(localStorage.getItem(key)!).utkast).toEqual(utkast);
+  });
 
   it('må byggherren velge «Hele» på nytt, og skjemaet sier hva som er endret', async () => {
     await aapne(oppsett(medVederlag), 'vederlag');

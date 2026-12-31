@@ -24,15 +24,19 @@ export {
   metodenavn,
   omtalenAvKorrespondansen,
   OPPGITT,
+  klarOverUtgiftene,
+  oppgittDato,
   SPORNAVN,
   VALG,
   VARSELNAVN,
 } from './felles';
 export {
-  gjelderIkkeTekst,
-  postenEllerVarselet,
+  medInnsigelsene,
+  virkningenAvITide,
   grunntekst,
   leselinjene,
+  leselinjeneMedVilkaar,
+  type Leselinje,
   oppgivelsestekst,
   standpunkttekst,
 } from './standpunkt';
@@ -46,7 +50,7 @@ export * from './forholdssvar';
 export * from './traaden';
 export * from './korrigering';
 export * from './kunnskapsdato';
-export * from './retting';
+export * from './varselbrevet';
 export * from './nyversjon';
 export * from './saken';
 export * from './korrespondansen';
@@ -61,6 +65,7 @@ export * from './vederlaget';
 export * from './fristen';
 export * from './tomtspor';
 export * from './varslene';
+export * from './varselvalget';
 export * from './innlegget';
 export * from './tidligeresvar';
 export * from './endringsordre';

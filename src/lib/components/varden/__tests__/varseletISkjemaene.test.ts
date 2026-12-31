@@ -6,7 +6,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
@@ -18,21 +18,24 @@ import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
-import { datorader, lagtTil, saken, varslet } from './skjemasak.ts';
-import { utkastgrensen } from './utkastgrensen.ts';
+import { datorader, sendtDen, saken, varslet } from './skjemasak.ts';
 
 afterEach(cleanup);
 
-const svikt = skrevet([opprettet], 'TE', {
-  type: 'krav',
-  spor: 'forhold',
-  innhold: {
-    hovedkategori: 'svikt',
-    underkategori: 'grunnforhold',
-    klar_over_forholdet: '2026-10-01',
+const svikt = sendtDen(
+  [opprettet],
+  {
+    type: 'krav',
+    spor: 'forhold',
+    innhold: {
+      hovedkategori: 'svikt',
+      underkategori: 'grunnforhold',
+      klar_over_forholdet: '2026-10-01',
+    },
+    utdypning: 'Leire der rapporten sa fjell.',
   },
-  utdypning: 'Leire der rapporten sa fjell.',
-});
+  '2026-10-01'
+);
 
 /** Kravet, eller en ny versjon av det når sporet har et krav. */
 function krevet(journal: Journalrad[], spor: 'vederlag' | 'frist'): Journalrad[] {
@@ -73,17 +76,13 @@ describe.each([
 
   const VARSELET_OG_KRAVET = [
     expect.stringMatching(/^Klar over forholdet 1\. oktober 2026/),
-    expect.stringMatching(/^Varslet 5\. oktober 2026.*e-post/),
-    expect.stringMatching(/^Kravet sendt .*brev 2$/),
+    expect.stringMatching(/^Varslet 5\. oktober 2026 brev 2$/),
+    expect.stringMatching(/^Kravet sendt .*brev 3$/),
     expect.stringMatching(/^Tid til varselet 4 kalenderdager$/),
   ];
 
-  it('et eget varsel står som «Varslet» med datoen totalentreprenøren har oppgitt, og kravet har sin egen rad (VS-U86 punkt 7, 8 og 10, LV-U62)', async () => {
+  it('et eget varsel står som «Varslet» med datoen det ble sendt, og kravet har sin egen rad (VS-U86 punkt 7, 8 og 10, LV-U62)', async () => {
     expect(await radene(krevet(varslet(svikt, hjemmel), spor))).toEqual(VARSELET_OG_KRAVET);
-  });
-
-  it('et eget varsel lagt til etter kravet og sendt før det, står som «Varslet» (VS-U86 punkt 10, OV-U102)', async () => {
-    expect(await radene(varslet(krevet(svikt, spor), hjemmel))).toEqual(VARSELET_OG_KRAVET);
   });
 
   it('gjelder svaret en ny kravversjon, er den første versjonen varselet (VS-U86 punkt 7 og 8)', async () => {
@@ -112,7 +111,6 @@ describe('varselet etter punkt 34.1.2 i kravet om vederlagsjustering når saken 
     const sendt: TilBrevkontrollen[] = [];
     render(Vederlagskrav, {
       kjernesak,
-      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
       onforkast: () => {},
@@ -153,7 +151,7 @@ describe('varselet etter punkt 34.1.2 i kravet om vederlagsjustering når saken 
     await kravskjemaet(varslet(medGrunnlag, '34.1.2'));
     const delen = within(varslene()!);
     expect(delen.getByRole('heading', { name: VEDERLAGET })).toBeInTheDocument();
-    expect(delen.getByText(/^Gitt i .*e-post/)).toBeInTheDocument();
+    expect(delen.getByText('Gitt i brev 2.')).toBeInTheDocument();
     expect(delen.queryByText('Gis i dette brevet.')).toBeNull();
     expect(delen.queryByRole('button', { name: 'Varselet er gitt før' })).toBeNull();
   });
@@ -179,9 +177,9 @@ describe('datoen totalentreprenøren har korrigert, i byggherrens svar (#3375)',
   } as const;
   type Felt = keyof typeof PAABEROPELSEN;
 
-  /** Påberopelsen sendt 2. oktober og lagt til, med datoen 29. september. */
+  /** Påberopelsen sendt 2. oktober, med datoen 29. september. */
   const paaberopt = (felt: Felt) =>
-    lagtTil(
+    sendtDen(
       [opprettet],
       { type: 'krav', spor: 'forhold', innhold: { ...PAABEROPELSEN[felt], [felt]: '2026-09-29' } },
       '2026-10-02'
@@ -196,8 +194,7 @@ describe('datoen totalentreprenøren har korrigert, i byggherrens svar (#3375)',
 
   async function radene(
     skjema: typeof Forholdssvar | typeof Fristsvar | typeof Vederlagssvar,
-    journal: Journalrad[],
-    svaretSendt: string | null = null
+    journal: Journalrad[]
   ) {
     const kjernesak = await saken(journal, 'BH');
     render(skjema as typeof Fristsvar, {
@@ -205,15 +202,6 @@ describe('datoen totalentreprenøren har korrigert, i byggherrens svar (#3375)',
       u: kjernesak.utledning!,
       onbrevkontroll: () => {},
       onforkast: () => {},
-      lagtTil: svaretSendt
-        ? {
-            type: 'e_post',
-            sendemaate: null,
-            dato: svaretSendt,
-            vedlegg: [],
-            beskrivelse: 'Svar til totalentreprenøren',
-          }
-        : null,
     });
     return datorader();
   }
@@ -221,12 +209,14 @@ describe('datoen totalentreprenøren har korrigert, i byggherrens svar (#3375)',
   describe('i svaret på påberopelsen', () => {
     const sak = paaberopt('paalegg_mottatt');
     const FOER = [
-      expect.stringMatching(/^Pålegget mottatt 29\. september 2026 oppgitt av .*2\. oktober 2026$/),
+      expect.stringMatching(
+        /^Pålegget mottatt 29\. september 2026 oppgitt av totalentreprenøren i brev 1$/
+      ),
       expect.stringMatching(/^Varslet 2\. oktober 2026/),
       'Tid brukt 3 kalenderdager',
     ];
     const ETTER = [
-      'Pålegget mottatt 24. september 2026 oppgitt av totalentreprenøren i brev 1',
+      'Pålegget mottatt 24. september 2026 oppgitt av totalentreprenøren i brev 2',
       expect.stringMatching(/^Varslet 2\. oktober 2026/),
       'Tid brukt 8 kalenderdager',
     ];
@@ -235,117 +225,47 @@ describe('datoen totalentreprenøren har korrigert, i byggherrens svar (#3375)',
       expect(await radene(Forholdssvar, korrigert(sak, 'paalegg_mottatt'))).toEqual(ETTER);
     });
 
-    it('et svar lagt til viser datoen som gjaldt dagen svaret ble sendt (OV-U98, G-10 i BF-52)', async () => {
-      const journal = korrigert(sak, 'paalegg_mottatt');
-      expect(await radene(Forholdssvar, journal, '2026-10-15')).toEqual(FOER);
-      cleanup();
-      expect(await radene(Forholdssvar, journal, '2026-10-16')).toEqual(ETTER);
-    });
-
     it('kontrollsak: uten korrigeringen står datoen fra påberopelsen', async () => {
       expect(await radene(Forholdssvar, sak)).toEqual(FOER);
     });
   });
-
-  it.each([
-    ['fristkravet', 'frist', Fristsvar],
-    ['vederlagskravet', 'vederlag', Vederlagssvar],
-  ] as const)(
-    'et svar på %s lagt til viser når totalentreprenøren ble klar over forholdet slik det var oppgitt dagen svaret ble sendt (OV-U98, G-10 i BF-52)',
-    async (_, spor, skjema) => {
-      const innhold =
-        spor === 'frist'
-          ? { frister: [{ navn: 'Sluttfristen', dager: 10 }] }
-          : { kravposter: [{ beskrivelse: 'Pumping', oppgjoersform: 'tilbud', beloep: 100_000 }] };
-      const krav = lagtTil(
-        paaberopt('klar_over_forholdet'),
-        { type: 'krav', spor, innhold },
-        '2026-10-05'
-      );
-      const journal = korrigert(krav, 'klar_over_forholdet');
-      expect((await radene(skjema, journal, '2026-10-15'))[0]).toMatch(
-        /^Klar over forholdet 29\. september 2026 oppgitt av .*2\. oktober 2026$/
-      );
-      cleanup();
-      const rettet =
-        'Klar over forholdet 24. september 2026 oppgitt av totalentreprenøren i brev 1';
-      expect((await radene(skjema, journal, '2026-10-16'))[0]).toBe(rettet);
-      cleanup();
-      expect((await radene(skjema, journal))[0]).toBe(rettet);
-    }
-  );
 });
 
 describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)', () => {
-  const rettet = (journal: Journalrad[], gjelder: string, dato: string) =>
-    skrevet(journal, 'TE', { type: 'retting', gjelder, dato });
-
   describe('kravet om fristforlengelse', () => {
     const KRAVET = {
       type: 'krav',
       spor: 'frist',
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
     };
-    const kravetFoerst = varslet(lagtTil(svikt, KRAVET, '2026-10-02'), '33.4', '2026-10-07');
-    const frist = (journal: Journalrad[]) => utledJournal(journal, KJERNE).spor.frist;
 
     async function skjemaet(journal: Journalrad[]) {
       const kjernesak = await saken(journal, 'TE');
-      const rettes: string[] = [];
       render(Fristkrav, {
         kjernesak,
-        grense: utkastgrensen(kjernesak),
         u: kjernesak.utledning!,
         onbrevkontroll: () => {},
         onforkast: () => {},
-        onregistrert: () => {},
-        onrett: (gjelder: string) => rettes.push(gjelder),
       });
-      return rettes;
     }
-    const rettDatoen = () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Rett datoen i et eget brev' }));
-
-    it('kravet sendt 2. oktober er varselet når varselet etter punkt 33.4 er fra 7. oktober, og «Rett datoen» gjelder kravet (VS-U20, OV-U102)', async () => {
-      const rettes = await skjemaet(kravetFoerst);
-      expect(datorader()[1]).toMatch(
-        /^Varslet 2\. oktober 2026 totalentreprenørens e-post av 2\. oktober/
-      );
-      await rettDatoen();
-      expect(rettes).toEqual([frist(kravetFoerst).krav[0]!.id]);
-    });
-
-    it('etter en retting av datoen for varselet til en dag før kravet er det varselet, og raden viser brevet med rettingen (MM-U63)', async () => {
-      const varselet = frist(kravetFoerst).varsler['33.4']!.id;
-      const rettes = await skjemaet(rettet(kravetFoerst, varselet, '2026-10-01'));
-      expect(datorader()[1]).toMatch(/^Varslet 1\. oktober 2026 rettet i brev \d$/);
-      await rettDatoen();
-      expect(rettes).toEqual([varselet]);
-    });
-
-    it('kontrollsak: varselet fra 1. oktober er varselet når kravet er fra 2. oktober', async () => {
-      const journal = varslet(lagtTil(svikt, KRAVET, '2026-10-02'), '33.4', '2026-10-01');
-      const rettes = await skjemaet(journal);
-      expect(datorader()[1]).toMatch(
-        /^Varslet 1\. oktober 2026 totalentreprenørens e-post av 1\. oktober/
-      );
-      await rettDatoen();
-      expect(rettes).toEqual([frist(journal).varsler['33.4']!.id]);
+    it('varselet fra 1. oktober er varselet når kravet er fra 2. oktober', async () => {
+      const journal = sendtDen(varslet(svikt, '33.4', '2026-10-01'), KRAVET, '2026-10-02');
+      await skjemaet(journal);
+      expect(datorader()[1]).toMatch(/^Varslet 1\. oktober 2026 brev 2$/);
     });
   });
 
   describe('det første kravet om vederlagsjustering i en sak om svikt', () => {
     const regningsvarsel = (journal: Journalrad[], sendt: string) =>
-      lagtTil(
+      sendtDen(
         journal,
-        { type: 'varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }] },
+        { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }] },
         sendt
       );
     async function aapne(journal: Journalrad[]) {
       const kjernesak = await saken(journal, 'TE');
       render(Vederlagskrav, {
         kjernesak,
-        grense: utkastgrensen(kjernesak),
         u: kjernesak.utledning!,
         onbrevkontroll: () => {},
         onforkast: () => {},
@@ -357,39 +277,31 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
     }
     const linjene = (navn: string) =>
       [
-        ...screen.getByRole('heading', { name: navn }).closest('li')!.querySelectorAll('.brevet p'),
+        ...screen
+          .getAllByRole('heading', { name: navn })
+          .flatMap((h) => [...h.closest('li')!.querySelectorAll('.brevet p')]),
       ].map((p) => p.textContent!.trim());
 
-    it('varselet etter punkt 34.4 er varselet også når et eget varsel etter punkt 34.1.2 er sendt senere, og datoen er dets (VS-U98)', async () => {
+    it('det egne varselet etter punkt 34.1.2 er varselet også når et varsel etter punkt 34.4 er sendt før, og datoen er dets (VS-U146 punkt 8)', async () => {
       const journal = varslet(regningsvarsel(svikt, '2026-10-03'), '34.1.2', '2026-10-07');
-      expect(await raden(journal)).toEqual([
-        expect.stringMatching(/^Gitt i totalentreprenørens e-post av 3\. oktober/),
-        'Sendt 3. oktober 2026 (datoen er oppgitt).',
-      ]);
+      expect(await raden(journal)).toEqual(['Gitt i brev 3.', 'Sendt 7. oktober 2026.']);
     });
 
-    it('datoen står også når saken bare har varselet etter punkt 34.4 (VS-U98)', async () => {
-      expect(await raden(regningsvarsel(svikt, '2026-10-03'))).toEqual([
-        expect.stringMatching(/^Gitt i totalentreprenørens e-post av 3\. oktober/),
-        'Sendt 3. oktober 2026 (datoen er oppgitt).',
+    it('har saken bare varselet etter punkt 34.4, gis varselet i brevet til totalentreprenøren viser til det andre, og da står datoen for det (VS-U146 punkt 9, VS-U164)', async () => {
+      const raden34 = await raden(regningsvarsel(svikt, '2026-10-03'));
+      expect(raden34[0]).toBe('Gis i dette brevet.');
+      expect(raden34).not.toContain('Sendt 3. oktober 2026.');
+      await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
+      await fireEvent.click(screen.getByRole('checkbox', { name: /brev 2/i }));
+      expect(linjene('Varsel om vederlagsjustering')).toEqual([
+        'Gitt i brev 2.',
+        'Sendt 3. oktober 2026.',
       ]);
-    });
-
-    it('er datoen for varselet etter punkt 34.4 rettet, står den rettede datoen med brevet (MM-U63)', async () => {
-      const foer = regningsvarsel(svikt, '2026-10-03');
-      const varselet = utledJournal(foer, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
-      const journal = varslet(rettet(foer, varselet, '2026-10-04'), '34.1.2', '2026-10-07');
-      expect((await raden(journal))[1]).toMatch(
-        /^Datoen for varselet er 4\. oktober 2026, rettet i brev \d\.$/
-      );
     });
 
     it('kontrollsak: er det egne varselet etter punkt 34.1.2 sendt først, står brevet og datoen for det', async () => {
       const journal = regningsvarsel(varslet(svikt, '34.1.2', '2026-10-03'), '2026-10-07');
-      expect(await raden(journal)).toEqual([
-        expect.stringMatching(/^Gitt i totalentreprenørens e-post av 3\. oktober/),
-        'Sendt 3. oktober 2026 (datoen er oppgitt).',
-      ]);
+      expect(await raden(journal)).toEqual(['Gitt i brev 2.', 'Sendt 3. oktober 2026.']);
     });
 
     const SAKENE = [
@@ -401,74 +313,40 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
       'datoen for det særskilte varselet står også etter at den særskilte posten er lagt til, i en sak om %s (U-3 i BF-51)',
       async (_, sak) => {
         await aapne(
-          lagtTil(sak, { type: 'varsel', varsler: [{ hjemmel: '34.1.3' }] }, '2026-10-03')
+          sendtDen(
+            sak,
+            { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3', gjelder: 'Pumping' }] },
+            '2026-10-03'
+          )
         );
-        const datoen = 'Sendt 3. oktober 2026 (datoen er oppgitt).';
+        const datoen = 'Sendt 3. oktober 2026.';
         expect(linjene('Varsel om særskilt vederlagsjustering')).toContain(datoen);
         await fireEvent.click(
           screen.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' })
         );
-        expect(linjene('Varsel om særskilt vederlagsjustering')).toContain(datoen);
+        const varselet = 'Varsel om særskilt vederlagsjustering';
+        expect(linjene(varselet)).toContain(datoen);
+        await fireEvent.click(screen.getByRole('checkbox', { name: /brev 2/i }));
+        expect(screen.queryByText('Ingen kravpost viser til det')).toBeNull();
+        expect(linjene(varselet).slice(0, 2)).toEqual(['Gitt i brev 2.', datoen]);
       }
     );
 
     it.each(SAKENE)(
-      'velger totalentreprenøren varselet for en kravpost, står den rettede datoen ved posten, i en sak om %s (U-3 i BF-51, MM-U63)',
+      'velger totalentreprenøren varselet for en kravpost, står datoen for det ved posten, i en sak om %s (U-3 i BF-51)',
       async (_, sak) => {
-        const foer = regningsvarsel(sak, '2026-10-03');
-        const varselet = utledJournal(foer, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
-        await aapne(rettet(foer, varselet, '2026-10-02'));
-        const datoen = expect.stringMatching(
-          /^Datoen for varselet er 2\. oktober 2026, rettet i brev \d\.$/
-        );
+        await aapne(regningsvarsel(sak, '2026-10-03'));
+        const datoen = 'Sendt 3. oktober 2026.';
         const navnet = 'Varsel før regningsarbeidet settes i gang';
-        expect(linjene(navnet)).toContainEqual(datoen);
+        expect(linjene(navnet)).toContain(datoen);
         await fireEvent.input(screen.getByLabelText('Beskrivelse av posten'), {
           target: { value: 'Pumping' },
         });
         await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
-        await fireEvent.click(screen.getByRole('radio', { name: /e-post av 3\. oktober/ }));
-        expect(linjene(navnet)).toContainEqual(datoen);
+        await fireEvent.click(screen.getByRole('checkbox', { name: /brev 2/i }));
+        expect(screen.queryByText('Ingen kravpost viser til det')).toBeNull();
+        expect(linjene(navnet)).toEqual(['Gitt i brev 2.', datoen]);
       }
     );
-
-    /** Kravpost P1 med regningsarbeid, og varselet for den gitt i et møtereferat med datoen. */
-    async function regningsarbeidVarslet(datoen: string) {
-      await fireEvent.input(screen.getByLabelText('Beskrivelse av posten'), {
-        target: { value: 'Pumping' },
-      });
-      await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
-      const raden = screen
-        .getByRole('heading', { name: 'Varsel før regningsarbeidet settes i gang' })
-        .closest('li')!;
-      await fireEvent.click(within(raden).getByRole('button', { name: 'Varselet er gitt før' }));
-      await fireEvent.click(screen.getByRole('radio', { name: 'Møtereferat' }));
-      await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
-        target: { value: datoen },
-      });
-      await fireEvent.change(document.querySelector('input[type=file]')!, {
-        target: { files: [new File(['x'], 'referat.pdf', { type: 'application/pdf' })] },
-      });
-      await screen.findByText('referat.pdf');
-      await waitFor(() => expect(screen.queryByText(/^Laster opp/)).toBeNull());
-    }
-
-    it('oppgir totalentreprenøren et tidligere varsel etter punkt 34.4 i kravet, er det varselet på raden, også når saken har et eget varsel (VS-U98)', async () => {
-      await aapne(varslet(svikt, '34.1.2', '2026-10-07'));
-      await regningsarbeidVarslet('2026-10-03');
-      expect(linjene('Varsel om vederlagsjustering')).toEqual([
-        'Gitt i møtereferatet av 3. oktober 2026.',
-        'Varselet for P1 regnes også som varsel om vederlagsjustering.',
-      ]);
-    });
-
-    it('kontrollsak: er dokumentet oppgitt i kravet senere enn det egne varselet, står det egne varselet (VS-U98)', async () => {
-      await aapne(varslet(svikt, '34.1.2', '2026-10-07'));
-      await regningsarbeidVarslet('2026-10-08');
-      expect(linjene('Varsel om vederlagsjustering')).toEqual([
-        expect.stringMatching(/^Gitt i totalentreprenørens e-post av 7\. oktober/),
-        'Sendt 7. oktober 2026 (datoen er oppgitt).',
-      ]);
-    });
   });
 });

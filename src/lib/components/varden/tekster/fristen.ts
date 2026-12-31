@@ -1,11 +1,11 @@
-import { liste } from '#kjerne/frosset/brevdeler.ts';
+import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
 import { dager } from '#kjerne/frosset/tekst.ts';
-import type { Standpunkt } from '#kjerne/typer.ts';
+import type { Fristrad, Part, Standpunkt } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
-import type { Innsigelsen } from '../svarlagene';
+import type { Innsigelsen } from '../svarvilkaar';
 import { VEDERLAGET } from './vederlaget';
 import { brevref } from './felles';
-import { dato, haerdet, punkt } from './format';
+import { dagensDato, dato, haerdet, kalenderdager } from './format';
 import { standpunkttekst } from './standpunkt';
 
 /** Siden for fristforlengelsen (BF-45, prototypen `fristoversikt.html` v2, oppsett B). */
@@ -17,35 +17,33 @@ export const FRISTEN = haerdet({
   ikkeAngitt: (varsel: Brevref) =>
     `Dagene er ikke angitt. Totalentreprenøren varslet i ${brevref(varsel)}.`,
   forAlle: 'For alle fristene',
+  vurderingen: 'Vurderingen av kravet',
   perFrist: 'Per frist',
   krevd: 'Krevd',
-  /** Laget når svaret har ett (U-4). */
+  alternativ: (
+    ved: Fristrad['alternativer'][number]['ved'],
+    innsigelser: readonly Standpunkt[]
+  ) => {
+    switch (ved) {
+      case 'tap': {
+        const hjemler = innsigelser.flatMap((s) => (s.art === 'rettidighet' ? [s.hjemmel] : []));
+        return hjemler.length > 1
+          ? 'Hvis én eller begge innsigelsene etter punkt 33.4 og 33.6.2 fører frem'
+          : `Hvis innsigelsen etter punkt ${hjemler[0]} fører frem`;
+      }
+      case 'manglende_hindring':
+        return 'Hvis fremdriften ikke er hindret av forholdet';
+      case 'begrensning':
+        return 'Hvis kravet begrenses etter punkt 33.6.1';
+      case 'ellers':
+        return innsigelser.length
+          ? 'Hvis ingen av innsigelsene fører frem'
+          : 'Byggherren godkjenner';
+    }
+  },
   godkjent: 'Byggherren godkjenner',
   /** VS-U88 punkt 11: svaret oppgir ikke dagene byggherren måtte forstå. */
   ikkeOppgitt: 'Antall dager er ikke oppgitt',
-  /**
-   * Navnet på raden for et lag per frist: vilkåret i kortform, eller «Byggherren godkjenner» for
-   * laget uten vilkår (U-4, svar 2 B 19.11 i `docs/vedlegg/stabelen-2163-2026-11-19`). En grunn fra
-   * forholdet har ingen kortform og står med vilkåret i brevets ord. `medHjemmel` skiller varslene
-   * i vederlaget, som har flere (D1 A 24.11 i #2248).
-   */
-  radnavn: (innsigelser: readonly Innsigelsen[], heller: boolean, medHjemmel = false): string => {
-    if (!innsigelser.length) return 'Byggherren godkjenner';
-    if (innsigelser.some((i) => i.art === 'grunn'))
-      return VEDERLAGET.lagetVilkaar(innsigelser, heller);
-    const kort = innsigelser.map((i) =>
-      i.art === 'varsel'
-        ? i.hjemmel === '33.6.2'
-          ? 'svaret på forespørselen kom i tide'
-          : medHjemmel
-            ? `varselet etter ${punkt(i.hjemmel)} kom i tide`
-            : 'varselet kom i tide'
-        : i.art === 'spesifisering'
-          ? 'kravet ble spesifisert i tide'
-          : 'fremdriften er hindret'
-    );
-    return `Hvis ${heller ? 'også ' : ''}${liste(kort)}`;
-  },
   ikkeSvart: 'Byggherren har ikke svart på dette kravet.',
   /** Fristen med nummeret i Del II punkt E.1, som overskrift for blokken (U-4). */
   frist: (nummer: string | null) => (nummer ? `Frist ${nummer}` : 'Frist'),
@@ -58,6 +56,7 @@ export const FRISTEN = haerdet({
   kravdagene: (frister: { nummer: string | null; navn: string; dager: number }[]) =>
     frister.map((f) => `${f.nummer ? `Frist ${f.nummer}` : f.navn}: ${dager(f.dager)}.`).join(' '),
   kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra fristen slik den er før kravet.',
+  erstatter: (n: number) => `De nye datoene er regnet uten ${dager(n)} som er bestridt.`,
   /** Gjeldende frist uten forlengelser i andre saker (U-5). */
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
   /** Gjeldende frist med forlengelsene i andre saker, før lenkene til sakene (U-5). */
@@ -68,13 +67,13 @@ export const FRISTEN = haerdet({
   ukjent: (iKontrakten: string) =>
     `Fristen er ${dato(iKontrakten)} i kontrakten. Forlengelsene i andre saker kan ikke regnes med, fordi en annen sak i prosjektet ikke kan leses.`,
   ikkeRegistrert: 'Fristen er ikke registrert for prosjektet.',
-  /** Vilkåret for et lag i fristsvaret (BF-45 U-3 og U-4). */
+  /** Vilkåret for et standpunkt i fristsvaret (BF-45 U-3 og U-4). */
   vilkaar: (innsigelser: readonly Innsigelsen[], heller = false) =>
     VEDERLAGET.lagetVilkaar(innsigelser, heller),
-  /** Et standpunkt brevet ga uten eget lag (U-3, OV-U42). */
-  utenLag: (s: Standpunkt) => `${standpunkttekst(s, false)}.`,
+  /** Standpunktet i et eget svar på varselet (OV-U42). */
+  standpunkt: (s: Standpunkt) => `${standpunkttekst(s, false)}.`,
   /**
-   * Avslaget av dagene for én frist, med laget først og begrunnelsen slik den står i brevet (U-13,
+   * Avslaget av dagene for én frist, med begrunnelsen slik den står i brevet (U-13,
    * MM-U50).
    */
   avslag: (begrunnelse: string | null) =>
@@ -86,13 +85,23 @@ export const FRISTEN = haerdet({
   trekkEtterSvar:
     'Du gir avkall på hele kravet om fristforlengelse, også det byggherren har godkjent.',
   /** Linja under raden for forsering etter punkt 33.8 (U-6, svar 3 A, OV-U2). */
+  forseringsdager: (f: { nummer?: string | null; navn: string }, antall: number) =>
+    `${FRISTEN.fristnavn({ nummer: f.nummer ?? null, navn: f.navn })}: ${dager(antall)}`,
   forseringLinje: 'Forsering sendes som egen sak.',
-  /** FO-U10 punkt 1, VS-U88 punkt 11. */
-  avslaatteDagerIkkeOppgitt:
-    'Svaret oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå. Derfor er det ikke kjent hvor mange dager som er avslått.',
-  /** Under forespørselen når totalentreprenøren hadde krevd dager før den (U-8 i BF-47, OV-U111). */
-  kravFoerForesporselen: (krav: Brevref | null) =>
-    `Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse${krav ? ` i ${brevref(krav)}` : ''}. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt 33.6.1 (punkt 33.6.2 første ledd).`,
+  utsagn: (hva: 'krav' | 'svar', d: string, oppgittAv?: Part) => {
+    const n = kalenderdager(d, dagensDato());
+    const siden = n < 0 ? '' : n === 0 ? ' (i dag)' : ` (for ${dager(n)} siden)`;
+    const navn = hva === 'krav' ? 'Kravet' : 'Svaret';
+    return oppgittAv
+      ? `${navn} er fra ${dato(d)}${siden} ifølge ${PARTEN[oppgittAv]}.`
+      : `${navn} ble sendt ${dato(d)}${siden}.`;
+  },
+  svarfrist:
+    'Byggherren skal svare uten ugrunnet opphold etter å ha mottatt et begrunnet krav som angir antall dager. Innsigelser mot kravet kan gå tapt hvis de kommer for sent (punkt 33.7).',
+  sentSvar:
+    'Mener totalentreprenøren at byggherren svarte for sent, må totalentreprenøren si fra skriftlig uten ugrunnet opphold etter å ha mottatt svaret. Ellers regnes svaret som gitt i tide (punkt 5).',
+  innleggOmSvaret: 'Skriv innlegg om svaret',
+  innleggOmKravet: 'Svar på kravet i et innlegg',
   /** Veiledningen under forespørselen etter punkt 33.6.2 (U-9, V-1 A). */
   foresporsel: (d: string, dagerSiden: number) =>
     `Byggherren ba om dagene ${dato(d)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}. Svarer totalentreprenøren ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,

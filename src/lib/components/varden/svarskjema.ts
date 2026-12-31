@@ -1,4 +1,6 @@
-import type { Innsigelsen } from './svarlagene';
+import type { Varselskjema } from '#kjerne/kommandoer/svarskjema.ts';
+import type { Varselsvalg } from './kommandoer';
+import type { Innsigelsen } from './svarvilkaar';
 
 /**
  * Det svarskjemaene for forholdet, vederlaget og fristen deler (#1925, #2009): punktene som får en begrunnelse,
@@ -24,61 +26,62 @@ export const manglene = (
   felt.flatMap((m) => (m.tekst ? [{ ...m, felt: `${prefiks}-${m.felt}`, tekst: m.tekst }] : []));
 
 /**
- * Om kjernen sier at spørsmålet er påkrevd og ubesvart i utkastet (`ubesvart` i `Utkastlag`,
- * #2025), for hele kravet eller for posten eller fristen `gjelder`. `false` uten lag.
+ * Om kjernen sier at spørsmålet er påkrevd og ubesvart i utkastet (`ubesvart` i `Svarskjema`,
+ * #2025), for hele kravet eller for posten eller fristen `gjelder`. `false` uten skjema.
  */
 export const ubesvart = <S extends string>(
-  lag: { ubesvart: readonly { spoersmaal: S; gjelder?: string }[] } | null,
+  skjema: { ubesvart: readonly { spoersmaal: S; gjelder?: string }[] } | null,
   spoersmaal: S,
   gjelder?: string
 ): boolean =>
-  lag?.ubesvart.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
+  skjema?.ubesvart.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
 
 /**
- * Om kjernen avviser svaret på spørsmålet i utkastet (`ugyldig` i `Utkastlag`), for hele kravet
- * eller for posten eller fristen `gjelder`. `false` uten lag.
+ * Om kjernen avviser svaret på spørsmålet i utkastet (`ugyldig` i `Svarskjema`), for hele kravet
+ * eller for posten eller fristen `gjelder`. `false` uten skjema.
  */
 export const ugyldig = <S extends string>(
-  lag: { ugyldig: readonly { spoersmaal: S; gjelder?: string }[] } | null,
+  skjema: { ugyldig: readonly { spoersmaal: S; gjelder?: string }[] } | null,
   spoersmaal: S,
   gjelder?: string
 ): boolean =>
-  lag?.ugyldig.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
+  skjema?.ugyldig.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
 
 /**
- * Om kjernen stiller spørsmålet i utkastet, besvart eller ikke (`stilt` i `Utkastlag`, #2156, #2279),
- * for hele kravet eller for posten eller fristen `gjelder`. `true` uten lag, så spørsmålet står til kjernen har
+ * Om kjernen stiller spørsmålet i utkastet, besvart eller ikke (`stilt` i `Svarskjema`, #2156, #2279),
+ * for hele kravet eller for posten eller fristen `gjelder`. `true` uten skjema, så spørsmålet står til kjernen har
  * svart.
  */
 export const stilt = <S extends string>(
-  lag: { stilt: readonly { spoersmaal: S; gjelder?: string }[] } | null,
-  spoersmaal: S,
-  gjelder?: string
-): boolean => lag?.stilt.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? true;
-
-/**
- * Om kjernen sier at spørsmålet er valgfri (`valgfri` i svaret på et varsel, #2821): stilt, men
- * ikke påkrevd. `false` uten lag.
- */
-export const valgfri = <S extends string>(
-  lag: { valgfri?: readonly { spoersmaal: S; gjelder?: string }[] } | null,
+  skjema: { stilt: readonly { spoersmaal: S; gjelder?: string }[] } | null,
   spoersmaal: S,
   gjelder?: string
 ): boolean =>
-  lag?.valgfri?.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
+  skjema?.stilt.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? true;
 
 /**
- * Om et svar i utkastet er forutsetning for et standpunkt i et senere lag (`forutsetninger` i
- * `Utkastlag`), så svarene under er subsidiære (#3024). `blant` avgrenser til standpunktene om én
- * kravpost. `false` uten lag.
+ * Om kjernen sier at spørsmålet er valgfri (`valgfri` i svaret på et varsel, #2821): stilt, men
+ * ikke påkrevd. `false` uten skjema.
+ */
+export const valgfri = <S extends string>(
+  skjema: { valgfri?: readonly { spoersmaal: S; gjelder?: string }[] } | null,
+  spoersmaal: S,
+  gjelder?: string
+): boolean =>
+  skjema?.valgfri?.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
+
+/**
+ * Om et svar i utkastet er forutsetning for et standpunkt i en senere del av svaret (`forutsetninger` i
+ * `Svarskjema`), så svarene under er subsidiære (#3024). `blant` avgrenser til standpunktene om én
+ * kravpost. `false` uten skjema.
  */
 export const rammerSvarUnder = <S extends { forutsetninger: readonly unknown[] }>(
-  lag: { standpunkter: readonly S[] } | null,
+  skjema: { standpunkter: readonly S[] } | null,
   er: (f: S['forutsetninger'][number]) => boolean,
   blant: (s: S) => boolean = () => true
-): boolean => lag?.standpunkter.some((s) => blant(s) && s.forutsetninger.some(er)) ?? false;
+): boolean => skjema?.standpunkter.some((s) => blant(s) && s.forutsetninger.some(er)) ?? false;
 
-/** Forutsetningen er innsigelsen `innsigelse` (`forutsetninger` i `Utkastlag`). */
+/** Forutsetningen er innsigelsen `innsigelse` (`forutsetninger` i `Svarskjema`). */
 export const erInnsigelsen =
   (innsigelse: string) =>
   (f: object): boolean =>
@@ -95,13 +98,13 @@ export const varseletRammer = (
 
 /**
  * Om standpunktet om rettidighet etter `punkt`, en hjemmel eller «spesifisering», i utkastet ikke
- * står i brevet (`iBrevet` i `Utkastlag`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten lag.
+ * står i brevet (`iBrevet` i `Svarskjema`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten skjema.
  */
 export const utenforBrevet = (
-  lag: { standpunkter: readonly { art: string; hjemmel?: string; iBrevet: boolean }[] } | null,
+  skjema: { standpunkter: readonly { art: string; hjemmel?: string; iBrevet: boolean }[] } | null,
   punkt: string
 ): boolean =>
-  lag?.standpunkter.some(
+  skjema?.standpunkter.some(
     (s) =>
       !s.iBrevet &&
       (s.art === 'rettidighet' ? s.hjemmel === punkt : s.art === 'spesifisering' && s.art === punkt)
@@ -125,10 +128,9 @@ export interface BegrunnelseISkjemaet extends Begrunnelsespunkt {
   besvart: boolean;
 }
 
-/** En linje i et punkt i panelet, med laget og vilkåret når svaret har flere lag. */
+/** En linje i et punkt i panelet, med vilkåret for standpunktet. */
 export interface Skjemalinje {
   tekst: string;
-  lag: string | null;
   vilkaar?: Innsigelsen[];
   heller?: boolean;
 }
@@ -241,3 +243,17 @@ export const begrunnelsespunktene = (avsnitt: readonly Avsnitt[]): Begrunnelsesp
 /** Brevet med gjeldende krav i sporet, som svaret gjelder. */
 export const kravbrevetI = (u: Utledning, spor: Spor): Brevet =>
   brevet(u, u.spor[spor].gjeldendeKrav!.dokument)!;
+
+/**
+ * Svaret på et varsel for seg har ingen innsigelse, og byggherren har ikke hatt en før, så svaret kan ikke sendes
+ * (VS-U146 punkt 16), slik kjernen leser det.
+ */
+export const utenInnsigelse = (svar: Varselskjema | null, v: Varselsvalg): boolean =>
+  !!svar && v.omVarselet === 'ingen' && (svar.utenInnsigelse || ugyldig(svar, 'varslet_i_tide'));
+
+/** Svarene i kommandoen, for et brev og for en revisjon. */
+export function svareneI(kommando: Record<string, unknown>): { spor: Spor }[] {
+  const svar = kommando.svar;
+  if (Array.isArray(svar)) return svar as { spor: Spor }[];
+  return svar && typeof svar === 'object' ? [svar as { spor: Spor }] : [];
+}

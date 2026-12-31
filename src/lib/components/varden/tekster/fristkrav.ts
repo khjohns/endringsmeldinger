@@ -2,7 +2,7 @@ import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
 import { dager } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref } from './felles';
-import { dato, haerdet } from './format';
+import { dato, haerdet, kalenderdager } from './format';
 
 /** TEs krav om fristforlengelse (G-3 i BF-20, prototypen `fristkrav-te.html#nytt-krav`). */
 const DAGMULKT = 'dagmulkt';
@@ -21,16 +21,13 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
-  varselmaate: {
-    send: 'Send varselet nå',
-    registrer: 'Legg til et varsel du har sendt før',
-  },
-  registrer: 'Registrer varselet',
-  registrert: 'Varselet er registrert.',
+  varselvalg: 'Hvilke varsler vil du ta med i kravet?',
+  nyttVarsel: 'Gi et nytt varsel i dette brevet',
+  sammeAarsak: 'Er årsaken til at fremdriften hindres den samme som i et tidligere varsel?',
+  nySak: 'Vi foreslår at du oppretter en ny sak. Du kan også varsle i denne saken.',
+  varseldato: 'Datoen varselet ble sendt',
   // U-6: varselet gitt før, utenfor løsningen (OV-U5, VS-U16).
   gittFoer: 'Varselet er gitt før',
-  gittFoerHjelp: 'Brevet sier når varselet ble gitt. Dokumentet du varslet i, legges ved.',
-  likevel: 'Gi varselet i dette brevet',
   /** Kilden i raden for datoen TE ble klar over forholdet. */
   oppgittI: (b: Brevref) => `oppgitt i ${brevref(b)}`,
   // U-11: svaret på forespørselen etter punkt 33.6.2 (VS-U17, VS-U19).
@@ -40,6 +37,8 @@ export const FRISTKRAV = haerdet({
     `Byggherren ber deg angi og begrunne antall dager (${brevref(b)}, sendt ${dato(sendt)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}${lagtTil ? `, lagt til ${dato(lagtTil)}` : ''}). Svarer du ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,
   // #3082: «Ja» angir og begrunner dagene (annet ledd a), «Nei, ikke ennå» begrunner hvorfor
   // de ikke kan beregnes (annet ledd b).
+  svarer: 'Svarer du på en forespørsel om antall dager?',
+  manglerSvar: 'Velg om brevet svarer på en forespørsel.',
   kanBeregne: 'Kan du beregne dagene nå?',
   manglerKanBeregne: 'Svar på om du kan beregne dagene nå.',
   bokstavValg: [
@@ -55,10 +54,10 @@ export const FRISTKRAV = haerdet({
   },
   virkningB:
     'Svaret er en begrunnelse etter punkt 33.6.2 annet ledd b. For kravet du sender senere, gjelder punkt 33.6.1 (punkt 33.6.2 femte ledd).',
-  virkningVarsel: (n: number | null) =>
-    n === null
+  virkningVarsel: (klarOver: string | undefined, iDag: string) =>
+    klarOver === undefined
       ? 'Varselet etter punkt 33.4 sendes i dag. Kravet kan tapes hvis varselet kommer for sent.'
-      : `Varselet etter punkt 33.4 sendes i dag. Det er ${n} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet kan tapes hvis varselet kommer for sent.`,
+      : `Varselet etter punkt 33.4 sendes i dag. Det er ${kalenderdager(klarOver, iDag)} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet kan tapes hvis varselet kommer for sent.`,
   // 2. Fristene.
   fristerTittel: 'Fristforlengelse',
   fristerHjelp: 'Oppgi kalenderdager for hver frist. Dagene legges ikke sammen.',
@@ -80,11 +79,6 @@ export const FRISTKRAV = haerdet({
   nyIBrevet: 'Ny i dette brevet',
   trekkes: 'Trekkes',
   trekkTekst: 'Trekk fristen',
-  // OV-U118: et krav lagt til, sendt før det siste kravet i saken.
-  eldre: (forrige: Brevref | null, sendt: string) =>
-    forrige
-      ? `Fristene er hentet fra ${brevref(forrige)}, det siste kravet sendt før ${dato(sendt)}. Trekk en frist bare når dokumentet du legger til, sier at den er trukket.`
-      : `Ingen krav var sendt før ${dato(sendt)}, så kravet har ingen frister å ta med eller trekke.`,
   angre: 'Angre',
   angreTrekk: (navn: string) => `Angre trekket av ${navn}`,
   fjern: 'Fjern fristen',
@@ -101,6 +95,8 @@ export const FRISTKRAV = haerdet({
   dagerMangler: 'Ikke oppgitt',
   /** Etter forlengelsene i andre saker ved gjeldende frist (U-2, D-9, prototypen). */
   iTillegg: 'Den nye datoen forutsetter at dagene kommer i tillegg til den avtalte forlengelsen.',
+  erstatter: (n: number) => `Dagene du krever, erstatter ${dager(n)} som allerede er med i datoen.`,
+  endretTil: (foer: number, naa: number) => `krevd endret fra ${dager(foer)} til ${dager(naa)}`,
   /** Forlengelsene i andre saker under navnet i raden (U-2, prototypen): «forlenget 10 dager i sak KOE-2». */
   forlengetI: (f: { dager: number; sak: string }[]) =>
     `forlenget ${liste(f.map((x) => `${dager(x.dager)} i sak ${x.sak}`))}`,

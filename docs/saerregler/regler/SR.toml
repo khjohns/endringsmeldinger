@@ -13,17 +13,17 @@ dekker = ["M:S56"]
 [[regel]]
 id = "SR-02"
 regel = "En handling med flere rader (et dokument eller varsel foran kravet) skrives i én transaksjon, hver rad med basens klokke for sin egen skriving. Avviser kjernen en senere rad, lagres heller ikke radene foran."
-sted = ["server/kommandoer.ts:skrivHendelse"]
+sted = ["server/kommandoer.ts:opprettSakMedPaaberopelse"]
 belegg = ["VS-U124", "VS-U127", "LV-U87 punkt 1"]
 utfall = "med videre"
 endring = "Raden foran kravet er bare dokumentet, uten virkning, og kravet viser til det med bestemmelsen og datoen (OV-U150 punkt 1, VS-U146 punkt 9 og 10). Se SV-13. Skrivingen av flere rader i én transaksjon står."
 dekning = "utenfor kjernen"
-dekker = ["M:S99", "M:S100", "M:S933a"]
+dekker = ["M:S99", "M:S100", "M:S3561f"]
 
 [[regel]]
 id = "SR-03"
 regel = "Radene foran det siste brevet i en handling kvitteres under en egen ID avledet av kommando-ID-en. Bare den siste raden kvitteres under handlingens egen ID, så et nytt forsøk får brevet handlingen gjelder."
-sted = ["server/kommandoer.ts:radensKommandoId"]
+sted = ["server/kommandoer.ts:dokumentetsKommandoId"]
 belegg = ["KT-U5"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
@@ -565,16 +565,17 @@ dekker = ["M:S118"]
 id = "SR-53"
 regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev. Har kravet en post uten fast beløp, er verdien ukjent."
 sted = ["server/fullmakt.ts:fullmaktsverdi", "server/fullmakt.ts:kravverdi"]
-belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41"]
+belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41", "VS-U163 punkt 2"]
 tester = [
   "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene har verdien i TEs krav, hverdagene ganget med satsen",
   "server/tester/fullmakt.test.ts: svar bare på vederlag tar ikke med fristkravet",
+  "server/tester/fullmaktFristvarsel.test.ts",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring for de andre leddene enn kravet uten fast beløp."
+grunn = "Svarer byggherren bare på et senere varsel etter 33.4 i fristsporet, er fristkravet fortsatt ubesvart. Svaret på varselet har ukjent verdi. Hvis brevet godkjenner forholdet, teller dagene i kravet likevel med i minsteverdien."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "godkjenning"]
-dekker = ["M:S818f"]
+dekker = ["M:S818f", "M:S3638a"]
 
 [[regel]]
 id = "SR-54"
@@ -591,10 +592,10 @@ tema = ["fullmakt"]
 id = "SR-55"
 regel = "Et krav som er trukket eller falt bort, har verdien 0 kr. Et krav som ikke er sendt, kan ikke verdsettes."
 sted = ["server/fullmakt.ts:kravverdi"]
-belegg = ["GFK-U29 punkt 2", "OV-U151"]
+belegg = ["GFK-U29 punkt 2", "OV-U151", "GFK-U54"]
 tester = ["server/tester/fullmakt.test.ts: et krav som ikke er sendt, kan ikke verdsettes, og det verdsatte er gulvet"]
 utfall = "med videre"
-endring = "Bortfallet følger de nye reglene for en avsluttet sak (VS-U146 punkt 20). I en avsluttet sak kan byggherren ikke svare, så verdien regnes ikke der."
+endring = "Bortfallet følger de nye reglene for en avsluttet sak (VS-U146 punkt 20). I en avsluttet sak kan byggherren ikke svare, så verdien regnes ikke der. For krav som falt bort ved godtatt innsigelse etter punkt 32.2 i en fortsatt åpen sak, gjelder GFK-U54 i begge spor."
 grunn = "SV-59 kaller det en feil at et trukket fristkrav gir 0 kr. GFK-U29 punkt 2 sier at et trukket krav er 0, så det er ikke ført som feil her. Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
 tema = ["fullmakt"]
@@ -614,9 +615,13 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-57"
-regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises hovedstandpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
+regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises det subsidiære standpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
 belegg = ["GFK-U29 punkt 9", "GFK-U29 designdelen", "GFK-U4"]
+tester = [
+  "server/tester/fullmakt.test.ts: ved lik verdi viser fullmakten også søndagen i den subsidiære fristforlengelsen",
+]
+grunn = "GFK-U29 punkt 7 skiller hverdager fra kalenderdager. Ved lik verdi vises alle kalenderdagene med vilkårene, også når den siste dagen er en søndag uten dagmulkt (visningsvalg i #3629)."
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["fullmakt"]
@@ -681,19 +686,25 @@ tema = ["fullmakt", "fristberegning"]
 
 [[regel]]
 id = "SR-63"
-regel = "Godtar byggherren regningsarbeid eller justerte enhetspriser for en kravpost, eller mener byggherren selv at posten skal gjøres opp slik, er verdien av brevet ukjent, og godkjenneren må ha ubegrenset fullmakt. En kravpost der byggherren ikke godtar tilbudet, regnes ikke med."
-sted = ["server/fullmakt.ts:fullmaktsverdi"]
+regel = "Uten anslag er verdien ukjent når byggherren godtar eller selv foreslår regningsarbeid eller justerte enhetspriser for en kravpost. Da må godkjenneren ha ubegrenset fullmakt. En post som venter på tilbud, eller der justerte enhetspriser bare godtas subsidiært, bidrar med 0 kr. Andre poster med fast beløp teller fortsatt med."
+sted = [
+  "server/fullmakt.ts:fullmaktsverdi",
+  "kjerne/spor/vederlag/frysing.ts:utfallIVederlagsutkastet",
+  "kjerne/spor/vederlag/frysing.ts:prinsipaltIVederlaget",
+]
 belegg = ["GFK-U36", "VS-U148", "KA-U72", "OV-U73"]
 tester = [
   "server/tester/fullmakt.test.ts: et ubesvart krav har summen av kravpostene",
   "server/tester/fullmakt.test.ts: svaret per kravpost har summen av postene, og en kravpost der tilbudet ikke er akseptert, regnes ikke med (KA-U72, OV-U73)",
+  "server/tester/fullmakt.test.ts: godtar byggherren regningsarbeid for den særskilte kravposten, er verdien ukjent, og 0 når kravposten venter på tilbud (GFK-U36)",
+  "server/tester/omlegging3631.test.ts: justerte enhetspriser godtas bare subsidiært i P1 (%s), P2 har fast sum (GFK-U36)",
 ]
 utfall = "med videre"
 endring = "Byggherren oppgir et anslag over 0 kr for hver slik kravpost, som godkjenneren ser og bekrefter, og som ikke vises for totalentreprenøren (GFK-U36). Krever byggherren tilbud, eller godtas oppgjørsformen bare subsidiært, gjelder det ikke."
-grunn = "Uten anslaget (del C av #818) kreves ubegrenset fullmakt også når oppgjørsformen bare godtas subsidiært. Det er strengere enn GFK-U36."
+grunn = "S3560f beskriver 0 kr ved subsidiær godtakelse som en feil. Prøven i omlegging3631.test.ts skiller dette fra et ubetinget oppgjør etter justerte enhetspriser (GFK-U36)."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "godkjenning"]
-dekker = ["M:S818e"]
+dekker = ["M:S818e", "M:S3560e", "M:S3560f"]
 
 [[regel]]
 id = "SR-64"
@@ -709,17 +720,22 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-65"
-regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene i en kontrakt går etter hverandre, så en forlengelse i en annen sak er med i verdien."
+regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene og brevene som kan endre dagene i en sak, går etter hverandre i en kontrakt, så en forlengelse i en annen sak er med i verdien. Et brev som ikke slipper til innen ti sekunder, er ikke sendt, og avsenderen får vite at de kan prøve igjen, men ikke hva brevet ventet på."
 sted = [
   "server/fullmakt.ts:lesFristgrunnlaget",
   "server/godkjenner.ts:verdien",
   "server/godkjenner.ts:medVerdienNaa",
+  "server/kommandoer.ts:skrivHendelse",
+  "server/kommandoer.ts:utstedEndringsordre",
+  "server/forlengelser.ts:dageneStaar",
+  "server/saker.ts:skriveavvisning",
   "database/objekter/koe_api.laas_godkjenningene.sql",
 ]
-belegg = ["GFK-U34 punkt 1", "GFK-U43"]
+belegg = ["GFK-U34 punkt 1", "GFK-U43", "GFK-U29 punkt 7", "GFK-U29 punkt 8", "EO-U77 punkt 4"]
 utfall = "med videre"
 tester = [
   "server/tester/godkjenning.test.ts: godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den",
+  "server/tester/dagenestaar.test.ts: endrer ikke dagene i noen av bevis-sakene og brukerforløpene",
 ]
 grunn = "At verdien må være den godkjenneren bekreftet, står i SR-69."
 dekning = "utenfor kjernen"
@@ -731,9 +747,20 @@ dekker = [
   "M:S3557f",
   "M:S3533h",
   "M:S3533i",
+  "M:S3635a",
+  "M:S3635b",
+  "M:S3635c",
+  "M:S3635d",
+  "M:S3635e",
+  "M:S3635f",
+  "M:S3635g",
+  "M:S3635h",
+  "M:S3635i",
+  "K:server/saker.ts:skriveavvisning:MIDLERTIDIG_OPPTATT",
   "DM:koe_api.laas_godkjenningene",
   "DK:koe_api.laas_godkjenningene:51403",
   "DK:koe_api.laas_godkjenningene:51407",
+  "DK:koe_api.laas_godkjenningene:51414",
 ]
 
 [[regel]]
@@ -774,20 +801,19 @@ dekker = [
   "DC:koe.godkjenningspakke:godkjenningspakke_vedlegg",
   "M:F818a",
   "M:F818b",
-  "M:F818c",
 ]
 
 [[regel]]
 id = "SR-67"
-regel = "Byggherren kan bare ha én åpen pakke i en sak."
-sted = ["server/godkjenning.ts:PakkeAvsluttet", "database/objekter/koe_api.lag_godkjenningspakke.sql"]
+regel = "To brev fra byggherren kan vente på godkjenning i samme sak bare når de svarer på ulike spor. Ett felles spor sperrer hele det nye brevet, også på tvers av team."
+sted = ["server/godkjenner.ts:leggFram", "database/objekter/koe_api.lag_godkjenningspakke.sql"]
 belegg = ["GFK-U40", "GFK-U48"]
 tester = [
-  "server/tester/godkjenning.test.ts: byggherren har høyst ett svar til godkjenning i saken, også når to legges fram samtidig",
+  "server/tester/godkjenning.test.ts: byggherren har høyst ett svar på forholdet til godkjenning i saken, også når to legges fram samtidig",
+  "server/tester/godkjenning.test.ts: to team legger fram svar samtidig, med overlapp i vederlaget: %s (GFK-U40, GFK-U48)",
+  "server/tester/godkjenning.test.ts: åpen framlegging, %s, rull tilbake første: %s (GFK-U40)",
 ]
 utfall = "med videre"
-endring = "Flere brev kan vente når de ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter (GFK-U40)."
-grunn = "Feil i dag: Basen avviser et nytt brev også når det svarer på noe annet (SV-60)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["K:server/godkjenner.ts:leggFram:SVAR_VENTER_ALT", "M:S3533g"]
@@ -990,7 +1016,7 @@ sted = ["server/rapportark.ts:vederlagsraden", "server/rapportark.ts:fristlaget"
 belegg = ["MM-U45 punkt 2"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
-dekker = ["M:S3099c", "M:S3099d"]
+dekker = ["M:S3099c"]
 
 [[regel]]
 id = "SR-82"
@@ -1919,12 +1945,12 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-169"
-regel = "Bare et svar på vederlaget eller fristen kan vise til et svar på forholdet gitt utenfor løsningen, og bare i forbeholdet."
-sted = ["src/lib/components/varden/svaretutenfor.ts"]
-belegg = ["OV-U150 punkt 3"]
-utfall = "med videre"
-endring = "Hvert standpunkt i hvert brev kan si at det først ble gitt i et brev, et innlegg eller et dokument, med datoen."
-dekning = "utenfor kjernen"
+regel = "Skjemaet for vederlag eller frist hadde egne felt for en henvisning til et tidligere svar på forholdet."
+sted = ["src/lib/components/varden/Svarskjema.svelte", "src/lib/components/varden/lagredeutkast.ts:harPaabegyntHenvisning"]
+belegg = ["GR-U47", "OV-U150 punkt 3"]
+tester = ["src/lib/components/varden/__tests__/SvaretUtenfor.test.ts", "src/lib/components/varden/__tests__/UtkastetEtterLasting.test.ts"]
+utfall = "faller"
+grunn = "Feltene er tatt ut. Informasjonen om forbeholdet og friteksten står. At hvert standpunkt kan si hvor og når det først ble gitt, er en egen regel (SV-31)."
 
 [[regel]]
 id = "SR-170"
@@ -2134,8 +2160,9 @@ tema = ["godkjenning", "fullmakt"]
 id = "SR-191"
 regel = "Har byggherren sendt et annet brev som endrer forutsetningen for et svar som venter på godkjenning, blir svaret hos godkjenneren, som godkjenner det slik det nå er, eller returnerer det. Saksbehandleren får beskjed. Har totalentreprenøren endret eller trukket kravet svaret gjelder, går svaret tilbake til saksbehandleren. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Er bare verdien av et svar i KOE-saken endret, blir brevet hos godkjenneren, som bekrefter det nye beløpet."
 sted = ["server/godkjenner.ts:svaretNaa", "server/godkjenner.ts:godkjenn"]
-belegg = ["GFK-U49", "GFK-U40", "GFK-U43"]
+belegg = ["GFK-U49", "GFK-U40", "GFK-U43", "GFK-U52", "GFK-U53"]
 utfall = "med videre"
+endring = "Eldre pakker med henvisningen til et svar utenfor løsningen må returneres eller trekkes (GFK-U52, GR-U47). Endrer totalentreprenøren grunnlaget for svaret, gjelder GFK-U53."
 grunn = "Bygget på serveren og i visningen (#3557). To brev som venter samtidig, kommer i en senere del av #818."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt"]
@@ -2197,19 +2224,21 @@ tema = ["godkjenning"]
 
 [[regel]]
 id = "SR-198"
-regel = "Svarer brevet på et spor uten et gjeldende krav, eller mangler svaret dagene for en frist i det første laget, regner løsningen ingen verdi for fullmakten. Det er en feil, og ikke 0 kr eller en ukjent verdi."
+regel = "Et svar på et varsel alene har ukjent verdi, også uten et gjeldende krav. Mangler et svar på et fristkrav antall godkjente dager for en frist i hovedstandpunktet, er det en feil."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
 utfall = "med videre"
-grunn = "Teknisk regel. Svarene skal være kontrollert av kjernen før verdien regnes."
+belegg = ["VS-U146 punkt 16", "GFK-U41"]
+grunn = "Kjernen kontrollerer hva svaret gjelder. Svaret på varselet og minsteverdien av et ubesvart krav er skilt i SR-53."
 dekning = "utenfor kjernen"
 tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-199"
-regel = "Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort, eller når totalentreprenøren har endret en dato for et krav eller varsel i det samme sporet. Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes."
+regel = "Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort, eller når totalentreprenøren har endret en dato som inngår i grunnlaget for svaret (se SR-203). Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes."
 sted = ["server/godkjenner.ts:godkjenn", "database/objekter/koe_api.slett_vedlegg.sql"]
-belegg = ["GFK-U7", "GFK-U43", "GFK-U49", "BF-56 D-5", "GFK-U50"]
+belegg = ["GFK-U7", "GFK-U43", "GFK-U49", "BF-56 D-5", "GFK-U50", "GFK-U51", "GFK-U53"]
 utfall = "med videre"
+endring = "Det avgjørende er om totalentreprenøren har endret grunnlaget for svaret (GFK-U51 og GFK-U53), også ved senere omgjøring eller trekk."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
@@ -2218,6 +2247,9 @@ dekker = [
   "M:S3557b",
   "M:S3557c",
   "M:S3557e",
+  "M:S3561d",
+  "M:S3561e",
+  "M:S3561g",
   "M:S818h",
   "M:S818j",
   "K:server/godkjenner.ts:KRAVET_ER_ENDRET:KRAVET_ER_ENDRET",
@@ -2254,6 +2286,51 @@ utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["M:F818d"]
+
+[[regel]]
+id = "SR-203"
+regel = "Bytter totalentreprenøren varselet for en kravpost, retter datoen for et varsel posten bygger på eller viser til et varsel etter punkt 34.1.2 for kravet, kan godkjenneren ikke sende det ventende vederlagssvaret. Byttet og daterettingen for posten stanser ikke svaret på forholdet."
+sted = [
+  "server/godkjenner.ts:svaretNaa",
+  "kjerne/utledning/kravendring.ts:grunnlaget",
+  "kjerne/utledning/kravendring.ts:endretIBrev",
+]
+belegg = ["GFK-U49", "VS-U146 punkt 11", "VS-U164"]
+tester = [
+  "server/tester/godkjenning.test.ts: er endringen i vederlagskravet når totalentreprenøren %s, %s for svaret på vederlaget, og ingen for svaret på forholdet (GFK-U49, VS-U146 punkt 11)",
+  "server/tester/godkjenning.test.ts: retter totalentreprenøren datoen for et varsel kravposten ikke lenger bygger på, sendes svaret på vederlaget (GFK-U49, VS-U146 punkt 11)",
+  "server/tester/godkjenning.test.ts: viser totalentreprenøren til et varsel etter punkt 34.1.2 etter kravet, sendes ikke svaret på vederlaget, men et senere varsel alene stopper det ikke (GFK-U49, VS-U163 punkt 2, VS-U164)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S3560a", "M:S3560b", "M:S3560c"]
+
+[[regel]]
+id = "SR-204"
+regel = "Et svar på varselet i et trukket krav kan godkjennes når kravet ble trukket før framleggingen. Kontrollen av bortfall tar utgangspunkt i saksversjonen ved framleggingen."
+sted = ["server/godkjenner.ts:svaretNaa", "kjerne/utledning/kravendring.ts:kravendringen"]
+belegg = ["VS-U146 punkt 16", "GFK-U49"]
+tester = [
+  "server/tester/godkjenning.test.ts: et svar for seg på varselet i et trukket krav kan sendes av godkjenneren (VS-U146 punkt 16)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "trekk"]
+dekker = ["M:S3560d"]
+
+[[regel]]
+id = "SR-205"
+regel = "Regnearket viser hvilke kravposter som venter på tilbud i svaret og i enigheten, ved siden av antallet poster uten fast beløp."
+sted = ["server/rapportark.ts:svarcelleneIVederlaget", "server/rapportark.ts:vederlagsraden"]
+belegg = ["OV-U115 punkt 5a og 25"]
+tester = [
+  "server/tester/rapportark.test.ts: en enighet sier hvilke kravposter som venter på tilbud, og hvor mange som er uten beløp (OV-U115 punkt 5a og 25)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["rapporten, sakslisten og visningen"]
+dekker = ["M:S3560g"]
 
 [[ikke_regel]]
 grunn = "Migreringen av basen: rekkefølgen objektene legges inn i. Ikke noe løsningen avgjør for partene."

@@ -34,7 +34,7 @@ const paastand = (holder: boolean, melding: string) => expect(holder, melding).t
 
 /** Svaret i forløpets steg 4, med valgene BHs skjema i Varden gir (`Vederlagssvar.svelte`). */
 const BH_SVARER: Svarvalg = {
-  iTide: false,
+  omVarselet: 'for_sent',
   poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'deler', delbeloep: '60 000' } },
   begrunnelser: { '34.1.2': 'Varselet kom for sent. Subsidiært godtas 60 000 kr.' },
   forbehold: '',
@@ -348,14 +348,13 @@ describe('demoruta for brukerforløpet BF-46', () => {
   // NS 8407 punkt 33.6.2 gjelder svaret på byggherrens forespørsel, ikke et varsel. Funnet fra
   // /code-review i PR #2382.
   it('innsigelsen mot svaret på forespørselen etter punkt 33.6.2 omtales ikke som et varsel', () => {
-    expect(STILLING.omfatter('33.6.2', 'frist')).toBe(
+    expect(STILLING.omfatter('33.6.2', 'frist', 'for_sent')).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at svaret på forespørselen etter punkt\u00a033.6.2 kom for sent, ikke bare de subsidiære dagene.'
     );
   });
 
-  // U-7, D-5 og G-8 i BF-46.md: byggherren kan sende et nytt svar etter aksepten (HF-U29), i
-  // skjemaet for svaret, fylt ut med svaret det erstatter.
-  it('«Send nytt svar» etter aksepten åpner svarskjemaet med svaret i brev 4 fylt ut', async () => {
+  // U-7, D-5 og G-8 i BF-46.md: byggherren kan sende et nytt svar etter aksepten (HF-U29).
+  it('«Send nytt svar» etter aksepten viser brev 4 og krever nye valg om varselet og kravet', async () => {
     render(Demoforloep, { forloep: BF46, punkt: 'bh-har-mottatt-aksepten', onpunkt: () => {} });
     await screen.findByRole('heading', { name: BF46.tittel });
     await somPart('BH');
@@ -364,13 +363,17 @@ describe('demoruta for brukerforløpet BF-46', () => {
       await screen.findByRole('button', { name: 'Se brevet før sending' })
     ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
-    // Svaret i brev 4: varselet og spesifiseringen kom for sent, og fremdriften er hindret. Dagene
-    // prøves i `fristsvaret.test.ts`. Innsigelsene står og gjentas (VS-U96 punkt 34, #3454).
-    for (const ordene of ['varselet kom for sent', 'kravet ble spesifisert for sent'])
-      expect(
-        screen.getByText(new RegExp(`^Du har gjort gjeldende i brev.4 av .* at ${ordene}`))
-          .textContent
-      ).toMatch(/Svaret gjentar innsigelsen\.$/);
+    // VS-U146 punkt 12. Brev 4 viser hva byggherren svarte sist. Hindringen er fortsatt fylt ut.
+    for (const [ordene, name] of [
+      ['varselet kom for sent', 'Ble det varslet uten ugrunnet opphold?'],
+      ['kravet ble spesifisert for sent', 'Ble kravet spesifisert uten ugrunnet opphold?'],
+    ] as const) {
+      const gruppe = screen.getByRole('group', { name });
+      expect(gruppe).toHaveAccessibleDescription(
+        new RegExp(`Du har gjort gjeldende i brev.4 av .* at ${ordene}\\.`)
+      );
+      for (const valg of within(gruppe).getAllByRole('radio')) expect(valg).not.toBeChecked();
+    }
     expect(
       within(screen.getByRole('group', { name: 'Er fremdriften hindret av forholdet?' })).getByRole(
         'radio',

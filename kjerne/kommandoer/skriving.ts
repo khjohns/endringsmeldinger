@@ -6,34 +6,43 @@
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
-import { alleKravene } from '../utledning/bortfallet.ts';
+import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
+import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
+import { kjentVarsel } from './varselendring.ts';
+import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
-import { innsigelseneISporene } from '../utledning/innsigelser.ts';
+import {
+  frysInnsigelsene,
+  harHattInnsigelse,
+  innsigelseneISporene,
+} from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { avvisning, sakenForKommandoen } from './avvisning.ts';
+import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
 import {
   BREVFELTENE,
-  erRegistrering,
   formfeil,
   vedleggI,
   type Kommando,
   type Avsnittsinndeling,
   type ForhaandsvistBrev,
   type Varselposten,
-  type Endringsordren,
-  type Registrering,
   type Svarutkast,
 } from './kommando.ts';
-import { korrigertDato, SKRIVING_I_FORHOLDET } from '../spor/forhold/kommando.ts';
-import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
-import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
+import { henvisningen } from '../spor/vederlag/kommando.ts';
+import {
+  svarPaaForholdet,
+  korrigertDato,
+  SKRIVING_I_FORHOLDET,
+  varselendringen,
+} from '../spor/forhold/kommando.ts';
+import { fristhenvisningen, SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
+import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { frys } from '../frosset/frysing.ts';
-import { INGEN_INNSIGELSER, type InnsigelseneISporene } from '../frosset/standpunkt.ts';
-import { standpunkter, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
+import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
+import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
   lagBrevtekst,
@@ -46,6 +55,7 @@ import {
   UtdypningUtenPunkt,
   type Saken,
   type Utdypning,
+  type VarseletISvaret,
 } from '../frosset/brevdeler.ts';
 import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { brevmerking } from '../format/brevet.ts';
@@ -61,15 +71,11 @@ import { blankettramme, rammetekst, type Blankettgrunnlag } from '../frosset/bre
 import { erBlankett, harBeloep } from '../format/blanketten.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
 import { medLedeteksten } from '../frosset/tekst.ts';
-import { detSomRettes } from './rettingen.ts';
-import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 import {
   brevhodeI,
   brevtekstI,
-  datoForDokumentet,
-  erRegistrert,
-  kalenderdag,
   lesJournal,
+  lesValgeneIForholdet,
   blankettrammeI,
   rammetekstI,
   registrertDato,
@@ -82,16 +88,16 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
-import {
-  sendtFoerGjeldendeSvar,
-  sendtFoerSisteKrav,
-  svaretPaaForholdetPaaDagen,
-} from '../utledning/gjeldende.ts';
+import { iDetRettedeDokumentet, vedleggTilBrevet } from '../utledning/dokumentene.ts';
+import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
+import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { oversettForholdet } from '../utledning/oversettelsen.ts';
-import { svaretMedStandpunktet } from '../spor/forhold/format.ts';
-import { varselIBrevetOgsaaEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
+import {
+  varselIdEtter3412,
+  varsleneForNyttVederlagskrav,
+  varsleneForVederlagskravet,
+} from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
@@ -100,7 +106,6 @@ import {
   type Avsnittsoppbygning,
   type Blankettramme,
   type Avvisning,
-  type Beslutningsgrunnlag,
   type Adresse,
   type Brevhode,
   type Godkjenning,
@@ -109,23 +114,20 @@ import {
   type Rammetekst,
   type Referansefelt,
   type Journalrad,
-  type Kilde,
   type Krav,
-  type Domenehendelse,
-  type Kravpostvarselet,
-  type Opplysning,
+  type Dokumentpunkt,
   type Part,
   type Sakskode,
   type Spor,
+  type Brevutfall,
   type Svar,
   type Tittelopplysninger,
   type Vedlegg,
   SPOR,
-  VARSELSPOR,
+  type Dokument,
   erKravspor,
 } from '../typer.ts';
-import { lagFraForholdet } from '../spor/forhold/frysing.ts';
-import { kravetErVarselet, vedleggsnoekkel } from './vedlegg.ts';
+import { vedleggsnoekkel } from '../format/vedlegg.ts';
 
 /** Det serveren stempler kommandoen med. Klienten bestemmer ingen av dem. */
 export interface Kontekst {
@@ -170,19 +172,10 @@ export interface Kontekst {
  */
 export type Vedleggsoppslag = ReadonlyMap<string, Vedlegg>;
 
-/**
- * `hendelser` er radene kommandoen gir, i rekkefølge, og den siste er brevet kommandoen gjelder.
- * Bare `vurderTrinnvis` gir `neste`, som lager raden etter (VS-U51, VS-U53).
- */
+/** `hendelser` er raden kommandoen gir. */
 export type Utfall =
-  | { godtatt: true; hendelser: Journalrad[]; neste?: Neste }
+  | { godtatt: true; hendelser: Journalrad[] }
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
-
-/**
- * Raden etter i samme handling, laget med sin egen klokke og journalen med radene handlingen
- * alt har gitt. Serveren skriver hver rad med basens klokke for sin skriving (VS-U51, VS-U53).
- */
-export type Neste = (kontekst: Kontekst, journal: Journalrad[]) => Utfall;
 
 /**
  * Stedet i brevteksten et avsnitt står, slik avsenderen leser brevet: punktet med overskriften
@@ -213,31 +206,6 @@ export class Skrivefeil extends Error {}
 
 type Data = Record<string, unknown>;
 
-/**
- * Beslutningsgrunnlaget i formatet. Virkningene viser til standpunktet, og arten
- * leses derfra. Laget lagres som et nummer fra 1, og upåvirket står uttrykkelig for
- * seg (OV-U32). Standpunktene uten virkning står for seg, fordi det er appens
- * vurdering og ikke noe byggherren har sagt (HF-U2).
- */
-function lagret({
-  virkninger,
-  innsigelser_lest_med: lestMed,
-  ...resten
-}: Beslutningsgrunnlag): Data {
-  const med = (virkning: 'upaavirket' | 'uten_virkning') =>
-    virkninger.filter((v) => v.virkning === virkning).map((v) => v.standpunkt);
-  const [upaavirket, uten] = [med('upaavirket'), med('uten_virkning')];
-  return {
-    ...resten,
-    virkninger: virkninger.flatMap(({ standpunkt, virkning }) =>
-      typeof virkning === 'number' ? [{ standpunkt, lag: virkning }] : []
-    ),
-    ...(upaavirket.length ? { upaavirket } : {}),
-    ...(uten.length ? { uten_virkning: uten } : {}),
-    ...(lestMed.length ? { innsigelser_lest_med: lestMed } : {}),
-  };
-}
-
 /** Partens utdypning per element og per punkt i brevet, til brevteksten. */
 type Utdypninger = Map<string, Utdypning>;
 
@@ -252,77 +220,56 @@ function svar(
   nyId: () => string,
   utdypninger: Utdypninger,
   bygde: Bygde,
+  u: Utledning,
   erstatter?: string
 ): Data {
-  const bygd = bygde.get(s);
-  if (!bygd)
-    throw new Skrivefeil(`Nyttelastkontrollen har ikke kontrollert svaret på ${s.spor} (#814).`);
   const id = nyId();
   if (s.utdypning !== undefined || s.utdypninger)
     utdypninger.set(id, { utdypning: s.utdypning, utdypninger: s.utdypninger });
-  const e: Data = {
+  const felles = {
     id,
     spor: s.spor,
     gjelder: s.gjelder,
-    ...(s.bare_varselet ? { bare_varselet: true } : {}),
     ...(erstatter ? { erstatter } : {}),
+    ...(s.akseptfrist !== undefined ? { akseptfrist: s.akseptfrist } : {}),
+  };
+  if (s.spor === 'forhold') {
+    const krav = paaberopelseFor(s, u);
+    if (!krav) throw new Skrivefeil('Påberopelsen svaret gjelder, mangler.');
+    return { ...felles, ...svarPaaForholdet(s.vurderinger, krav, u) };
+  }
+  const bygd = bygde.get(s);
+  if (!bygd)
+    throw new Skrivefeil(`Nyttelastkontrollen har ikke kontrollert svaret på ${s.spor} (#814).`);
+  return {
+    ...felles,
     // #342: påberopelsesversjonen svaret regnes mot, som `regnUtSvar` i nyttelastkontrollen.
     ...(bygd.paaberopelse ? { paaberopelse: bygd.paaberopelse.id } : {}),
-    ...(s.akseptfrist !== undefined ? { akseptfrist: s.akseptfrist } : {}),
     standpunkter: bygd.standpunkter,
+    // B-13. Brukes ved frysing og kontroll av akseptfristen før lagring.
+    utregning: bygd.utregning,
   };
-  // B-13: serverens utregning lagres, ikke klientens. Svaret på påberopelsen har ingen.
-  if (erKravspor(s.spor)) e.utregning = bygd.utregning;
-  return e;
 }
 
-/**
- * Fryser brevet i hvert svar i dokumentet (MM-U9, MM-U11 (opphevet av MM-U50)). Lagene i vederlag og frist
- * flyttes ned med lagene svaret på forholdet opptar foran dem: svaret i samme dokument,
- * ellers svaret på påberopelsen svaret viser til, på dagen `p` (`svaretPaaForholdetPaaDagen`),
- * som i brevteksten (OV-U32, OV-U33, svaret i #1199, K7 i #2090). `kravet` gir kravet
- * svaret gjelder, og `foer` byggherrens innsigelser mot varslene i hvert spor som står før brevet
- * (`innsigelseneFoer`, `sammenfallet`). `lagtTil` er et brev lagt til (VS-U119).
- */
 function frysSvarene(
   svarene: Data[],
-  p: SakenPaaDagen,
+  p: Utledning,
   paaberopelse: (s: Data) => Krav | null | undefined,
-  kravet: (s: Data) => Krav | undefined,
-  foer: InnsigelseneISporene,
-  kjerne: Kjerne,
-  lagtTil: boolean
+  kjerne: Kjerne
 ): void {
-  const g = svarene.find((s) => s.spor === 'forhold');
-  let iBrevet: number | null = null;
-  if (g) {
-    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer, lagtTil);
-    g.beslutningsgrunnlag = lagret(frosset);
-    const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
-    iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset);
-  }
   for (const s of svarene) {
-    if (s === g) continue;
-    const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
-    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
-    s.beslutningsgrunnlag = lagret(
-      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer, lagtTil)
-    );
+    if (s.spor === 'forhold') {
+      s.regelversjon = kjerne.regler.versjon;
+      if (gjelderVarslingsplikten(paaberopelse(s), kjerne.regler)) s.varslingsplikt = true;
+      continue;
+    }
+    const harGodtatt = harGodtattSvarPaaKravet(p, s.spor as Spor, s.gjelder as string);
+    Object.assign(s, frys(s, paaberopelse(s), kjerne.regler, harGodtatt));
   }
 }
 
-/**
- * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før
- * brevet, som brevteksten får de samme av, og `lagtTil` et brev lagt til.
- */
-function frosneSvar(
-  svarene: Data[],
-  p: SakenPaaDagen,
-  kjerne: Kjerne,
-  foer: InnsigelseneISporene,
-  lagtTil: boolean
-): Data[] {
-  const u = p.saken;
+function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
+  const u = p;
   frysSvarene(
     svarene,
     p,
@@ -335,18 +282,44 @@ function frosneSvar(
         },
         u
       ),
-    (s) => alleKravene(u, s.spor as Spor).find((k) => k.id === s.gjelder),
-    foer,
-    kjerne,
-    lagtTil
+    kjerne
   );
   return svarene;
 }
 
-/** De frosne svarene slik brevet lagrer dem. FM-02: et svar lagt til beholder formen det har. */
-function lagreSvarene(data: Data): void {
-  if (!Array.isArray(data.svar) || erRegistrert((data.opplysninger ?? []) as Opplysning[])) return;
-  data.svar = (data.svar as Data[]).map((s) => iSporet(SKRIVING, s.spor as Spor).svaret?.(s) ?? s);
+/** De frosne svarene slik brevet lagrer dem (FM-02). */
+function lagreSvarene(
+  data: Data,
+  u: Utledning,
+  hendelse: string,
+  dato: string,
+  utkast: Svarutkast[] = []
+): boolean {
+  if (!Array.isArray(data.svar)) return true;
+  for (const [i, s] of (data.svar as Data[]).entries()) {
+    const spor = s.spor as Spor;
+    const valg =
+      spor === 'forhold' ? lesValgeneIForholdet(s, `$.svar[${i}]`) : standpunkterISvaret(spor, s);
+    if (
+      !frysInnsigelsene(
+        u,
+        spor,
+        valg,
+        { hendelse, dato, element: s.id as string },
+        utkast[i]?.foerst_gitt
+      )
+    )
+      return false;
+    if (!Array.isArray(valg)) continue;
+    for (const p of valg) {
+      if (p.art !== 'rettidighet' || !p.foerstGitt) continue;
+      const innsigelse = (s.standpunkter as Data[]).find((x) => x.id === p.id)!;
+      innsigelse.foerst_gitt = p.foerstGitt;
+    }
+    iSporet(SKRIVING, spor).foerLagring?.(s);
+    delete s.utregning;
+  }
+  return true;
 }
 
 /** Det som er sporets eget i skrivingen (#1783). */
@@ -355,7 +328,8 @@ export interface Sporsskriving {
   kravinnhold(
     innhold: Data,
     u: Utledning,
-    kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
+    kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>,
+    brevet: { id: string; dato: string; krav: string }
   ): Data;
   /** Varslene kravet i brevet `brevet` bygger på, når kravet lagrer dem (VS-U146 punkt 9). */
   varsler?(
@@ -365,70 +339,48 @@ export interface Sporsskriving {
     nyId: () => string,
     regler: Regelsett
   ): Data;
-  /** Svaret slik et brev fra løsningen lagrer det, når det er en annen form enn svar lagt til har. */
-  svaret?(svar: Data): Data;
+  /** Det sporet fryser av utregningen før den tas ut av svaret. */
+  foerLagring?(svar: Data): void;
   /** Det i kravet `k` som strider mot det serveren stempler i konteksten, eller `null`. */
   kontekstsperre?(k: Extract<Kommando, { type: 'krav' }>, kontekst: Kontekst): Avvisning | null;
-  /** Det i kravet `k` som strider mot dokumentene i saken, eller `null`. */
-  saksperre?(k: Extract<Kommando, { type: 'krav' }>, sak: Sakssperre): Avvisning | null;
   /**
-   * Kravet som flere rader, når sporet skriver noe før kravet i samme handling, ellers `null`,
-   * og kravet er én rad (VS-U51, VS-U53).
+   * Betegnelsen og kravet varselet for hver kravpost ble gitt i, til brevteksten (VS-U113).
+   * `u` er saken før brevet.
    */
-  handlingen?(k: Extract<Kommando, { type: 'krav' }>, skriving: Skrivesteg): Utfall | null;
-  /**
-   * Varselet for hver post i kravet `k` i det nye dokumentet som trenger et, etter postens `id`,
-   * til brevteksten. `u` er saken før dokumentet, og `dag` dagen dokumentet sendes.
-   */
-  postvarsler?(k: Krav, u: Utledning, dag: string): Record<string, Kravpostvarselet>;
-  /**
-   * For et svar bare på varselet i det nye dokumentet: betegnelsen og kravet varselet for hver
-   * kravpost ble gitt i, til brevteksten (VS-U113). `u` er saken før dokumentet.
-   */
-  varseletISvaret?(s: Svar, u: Utledning): Record<string, { betegnelse: string; krav: string }>;
+  varseletISvaret?(s: Svar, u: Utledning): Record<string, VarseletISvaret>;
 }
 
-/**
- * Det skrivingen gir sporet for en handling med flere rader (`Sporsskriving.handlingen`):
- * kontrollen av formen, én rad med kjernen og vedleggene i handlingen, hele handlingen
- * prøvd før den første raden gis, og saken før handlingen.
- */
-export interface Skrivesteg {
-  formen(kommando: unknown): Utfall | null;
-  /** Én rad, som `skriv`. */
-  skriv(
-    k: Kommando,
-    kontekst: Kontekst,
-    journal: Journalrad[],
-    vedKravet?: readonly string[]
-  ): Utfall;
-  /**
-   * Handlingen `kjede` lager fra konteksten og journalen. Når den sendes, prøves hele handlingen
-   * først, så en avvisning av en senere rad kommer før den første raden gis (VS-U51, VS-U53).
-   */
-  proevd(kjede: (kontekst: Kontekst, journal: Journalrad[]) => Utfall): Utfall;
-  /** Saken før handlingen, utledet én gang i handlingen. */
-  sakenFoer(): LestSak;
-  /** Vedleggene i mellomlageret, som `skriv` binder. */
-  oppslag: Vedleggsoppslag;
-}
-
-/**
- * Det `saksperre` prøver kravet mot: saken med radene før kravet i samme handling, saken før
- * handlingen, vedleggene sporet legger ved kravet i handlingen og oppslaget i mellomlageret.
- */
-export interface Sakssperre extends LestSak {
-  foer: LestSak;
-  /** Dagen kravet sendes eller ble sendt, også for et krav fra løsningen (OV-U104). */
-  dag: string;
-  vedKravet: readonly string[];
-  oppslag: Vedleggsoppslag;
-}
-
-/** Journalen lest og utledet. */
-export interface LestSak {
-  lest: readonly Domenehendelse[];
-  u: Utledning;
+/** Varslene som skal med i kravbrevet (VS-U164). */
+function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
+  const ut: Saken['varsletFoer'] = {};
+  const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
+  // Svaret gjelder akkurat denne kravversjonen, også etter et kort brev (VS-U163–164).
+  const svar = d.svar.find((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s));
+  const krav = svar && alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder);
+  const varsler = krav
+    ? varsleneForVederlagskravet(u, krav)
+    : har('vederlag')
+      ? varsleneForNyttVederlagskrav(u, [d])
+      : undefined;
+  if (varsler)
+    ut['34.1.2'] = varsler.map((v) => {
+      const varselet = {
+        id: varselIdEtter3412(v),
+        hjemmel: '34.1.2' as const,
+        henvisning: {
+          ...(v.kilde === 'dokument'
+            ? { dokument: v.dokument, element: v.varsel }
+            : {
+                hendelse: v.dokument,
+                element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
+              }),
+          dato: v.dato,
+        },
+      };
+      // VS-U174. Et nytt krav viser til den rettede fila, og svaret omtaler dokumentet slik kravet gjør.
+      return iDetRettedeDokumentet(u, varselet, krav?.dokument);
+    });
+  return ut;
 }
 
 /** Skrivingen i hvert spor. */
@@ -437,50 +389,6 @@ const SKRIVING: Record<Spor, Sporsskriving> = {
   vederlag: SKRIVING_I_VEDERLAGET,
   frist: SKRIVING_I_FRISTEN,
 };
-
-/** Meldingen når en registrering ikke får virkning med datoen avsenderen oppgir (OV-U98). */
-const UTEN_VIRKNING_MELDING = (grunn: string) =>
-  `Brevet kan ikke legges til med virkning: ${grunn.replace(/ \(.*\)$/, '')}.`;
-
-/** GR-U34 punkt 6–7: henvisningen, med gjeldende versjon av påberopelsen. */
-function henvisningTilSvaret(
-  k: Extract<Kommando, { type: 'brev' | 'revisjon' }>,
-  u: Utledning,
-  nyId: () => string
-): Data {
-  const dokumentet = k.svart_utenfor_loesningen;
-  const paaberopelse = u.spor.forhold.gjeldendeKrav;
-  if (!dokumentet || !paaberopelse) return {};
-  return {
-    utsagn: [{ id: nyId(), art: 'henvisning_til_svar', gjelder: paaberopelse.id, ...dokumentet }],
-  };
-}
-
-/**
- * OV-U80, OV-U98: et krav, et svar eller en aksept lagt til med datoen avsenderen oppgir, typen
- * og brevet som vedlegg. Tomt for et brev fra løsningen.
- */
-function registrering(
-  k: Registrering & Endringsordren,
-  nyId: () => string,
-  bundne: Vedlegg[]
-): Data {
-  if (k.sendt === undefined) return {};
-  return {
-    opplysninger: [
-      { id: nyId(), hva: 'sendt', dato: k.sendt },
-      // OV-U6, D-11 i BF-49: opplysningen om § 31.3 i brevet med endringsordren.
-      ...(k.endringsordre ? [{ id: nyId(), hva: 'endringsordre', oppfylt: true }] : []),
-    ],
-    korrespondansetype: k.korrespondansetype,
-    ...(k.sendemaate ? { sendemaate: k.sendemaate } : {}),
-    ...(k.beskrivelse === undefined ? {} : { beskrivelse: k.beskrivelse }),
-    dokumentasjon: bundne,
-    // D-13 i BF-49: registreringen retter dokumentasjonen fra samme side (OV-U17).
-    ...(k.retter ? { retter: k.retter } : {}),
-    ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
-  };
-}
 
 /**
  * VS-U86 punkt 12: datoen i varselet etter § 34.1.3, når TE har oppgitt den. Formen tillater den
@@ -499,27 +407,70 @@ const varselutsagn = (varsler: readonly Varselposten[], nyId: () => string) =>
     art: 'varsel',
     hjemmel: v.hjemmel,
     ...(v.arbeid === undefined ? {} : { arbeid: v.arbeid }),
+    ...(v.gjelder === undefined ? {} : { gjelder: v.gjelder }),
+    ...(v.hjemmel === '34.1.3' ? { utgifter: v.utgifter ?? 'produktivitet' } : {}),
     ...medKunnskapsdatoen(v),
   }));
 
-/** Innholdet i dokumentet kommandoen gir. */
+/** Kommandoene som legger til eller retter et dokument (OV-U150 punkt 2). */
+type Dokumentkommando = Extract<Kommando, { type: 'registrert_brev' | 'ikke_i_saken' }>;
+
+const gjelderDokument = (k: Kommando): k is Dokumentkommando =>
+  k.type === 'registrert_brev' || k.type === 'ikke_i_saken';
+
+/**
+ * Innholdet i `dokument_lagt_til`. Et punkt får ID-en, og et varsel ID-en et brev kan vise til. Et punkt
+ * med `id` i en retting beholder begge.
+ */
+function lagtTil(k: Dokumentkommando, u: Utledning, nyId: () => string, bundne: Vedlegg[]): Data {
+  // OV-U18: rettingen har bare henvisningen.
+  if (k.type === 'ikke_i_saken') return { retter: k.retter, ikke_i_saken: true };
+  const rettet = u.dokumentene.find((d) => d.id === k.retter);
+  return {
+    innhold: k.innhold.map((p): Dokumentpunkt => {
+      const varselId = rettet?.innhold.find((x) => x.id === p.id)?.varsel_id;
+      return {
+        ...p,
+        id: p.id ?? nyId(),
+        ...(p.art === 'varsel' ? { varsel_id: varselId ?? nyId() } : {}),
+      };
+    }),
+    sendt: k.sendt,
+    beskrivelse: k.beskrivelse,
+    korrespondansetype: k.korrespondansetype,
+    ...(k.sendemaate ? { sendemaate: k.sendemaate } : {}),
+    dokumentasjon: bundne,
+    ...(k.retter ? { retter: k.retter } : {}),
+    ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
+  };
+}
+
+/** `utfall` i trekket eller godtakelsen (FM-77). */
+function utfalletIBrevet(
+  spor: Spor,
+  u: Utledning,
+  handling: Parameters<typeof utfalletIForholdet>[1]
+): { utfall?: Brevutfall } {
+  const utfall =
+    spor === 'forhold' ? utfalletIForholdet(u, handling) : utfalletIKravsporet(u, spor, handling);
+  return utfall ? { utfall } : {};
+}
+
+/** Innholdet i brevet kommandoen gir. */
 function dokument(
-  k: Kommando,
-  p: SakenPaaDagen,
+  k: Exclude<Kommando, Dokumentkommando>,
+  u: Utledning,
   kjerne: Kjerne,
   kontekst: Kontekst,
   utdypninger: Utdypninger,
   bygde: Bygde,
   bundne: Vedlegg[],
-  innsigelser: InnsigelseneISporene,
   brevet: { id: string; dato: string }
 ): Data {
   const nyId = kontekst.nyId;
-  const { saken: u, dag: sendt } = p;
   switch (k.type) {
     case 'krav': {
-      // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken og erstatter ikke det.
-      const forrige = sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
+      const forrige = u.spor[k.spor].gjeldendeKrav;
       const id = nyId();
       if (k.utdypning !== undefined || k.utdypninger || k.forbehold !== undefined)
         utdypninger.set(id, {
@@ -527,103 +478,72 @@ function dokument(
           utdypninger: k.utdypninger,
           forbehold: k.forbehold,
         });
-      // HF-U1, LV-U18 punkt 3: et krav om dager mens forespørselen etter § 33.6.2 er ubesvart,
-      // er svaret på den og viser til den (avgrensningen i #1567), med unntaket i OV-U109.
-      const foresporsel = k.spor === 'frist' ? foresporselenKravetSvarerPaa(u, sendt) : undefined;
       const data: Data = {
         krav: [
           {
             id,
             spor: k.spor,
             ...(forrige ? { erstatter: forrige.id } : {}),
-            ...(foresporsel ? { gjelder: foresporsel.foresporsel } : {}),
-            ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst),
-            ...(erRegistrering(k)
-              ? {}
-              : iSporet(SKRIVING, k.spor).varsler?.(k, u, brevet, nyId, kjerne.regler)),
+            ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst, {
+              ...brevet,
+              krav: id,
+            }),
+            ...iSporet(SKRIVING, k.spor).varsler?.(k, u, brevet, nyId, kjerne.regler),
           },
         ],
       };
-      // OV-U5: brevet med varselet ligger ved kravet.
       if (bundne.length) data.dokumentasjon = bundne;
-      return { ...data, ...registrering(k, nyId, bundne) };
+      return data;
     }
     case 'brev':
       return {
         svar: frosneSvar(
-          k.svar.map((s) => svar(s, nyId, utdypninger, bygde)),
-          p,
-          kjerne,
-          innsigelser,
-          erRegistrering(k)
+          k.svar.map((s) => svar(s, nyId, utdypninger, bygde, u)),
+          u,
+          kjerne
         ),
-        ...henvisningTilSvaret(k, u, nyId),
-        ...registrering(k, nyId, bundne),
       };
-    case 'revisjon': {
-      // OV-U103: et svar lagt til, sendt før det gjeldende, står utenfor rekken og erstatter ikke det.
-      const foer = sendt !== null && sendtFoerGjeldendeSvar(u, k.svar.spor, k.svar.gjelder, sendt);
+    case 'revisjon':
       return {
-        svar: frosneSvar(
-          [svar(k.svar, nyId, utdypninger, bygde, foer ? undefined : k.erstatter)],
-          p,
-          kjerne,
-          innsigelser,
-          erRegistrering(k)
-        ),
-        ...henvisningTilSvaret(k, u, nyId),
-        ...registrering(k, nyId, bundne),
+        svar: frosneSvar([svar(k.svar, nyId, utdypninger, bygde, u, k.erstatter)], u, kjerne),
       };
-    }
     case 'aksept':
       // KA-U10, MM-U50: aksepten viser til svaret og lagrer regelversjonen TE fikk se.
       return {
-        utsagn: [{ id: nyId(), art: 'aksept', gjelder: k.svar, regelversjon: k.regelversjon }],
-        ...registrering(k, nyId, bundne),
+        utsagn: [
+          {
+            id: nyId(),
+            art: 'aksept',
+            gjelder: k.svar,
+            regelversjon: k.regelversjon,
+            ...utfalletIBrevet(k.spor, u, { art: 'aksept', gjelder: k.svar }),
+          },
+        ],
       };
     case 'trekk':
-      return { utsagn: [{ id: nyId(), art: 'trekk', gjelder: u.spor[k.spor].gjeldendeKrav!.id }] };
-    case 'varsel':
       return {
-        utsagn: varselutsagn(k.varsler, nyId),
-        opplysninger: [{ id: nyId(), hva: 'sendt', dato: k.sendt }],
-        korrespondansetype: k.korrespondansetype,
-        ...(k.sendemaate ? { sendemaate: k.sendemaate } : {}),
-        ...(k.beskrivelse === undefined ? {} : { beskrivelse: k.beskrivelse }),
-        dokumentasjon: bundne,
-        ...(k.retter ? { retter: k.retter } : {}),
-        ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
+        utsagn: [
+          {
+            id: nyId(),
+            art: 'trekk',
+            gjelder: u.spor[k.spor].gjeldendeKrav!.id,
+            ...utfalletIBrevet(k.spor, u, { art: 'trekk' }),
+          },
+        ],
       };
-    case 'registrert_brev':
-      // OV-U4, OV-U16: dokumentasjon, med datoen avsenderen oppgir og brevet som vedlegg.
-      return {
-        beskrivelse: k.beskrivelse,
-        ...(k.spor ? { spor: k.spor } : {}),
-        opplysninger: [{ id: nyId(), hva: 'sendt', dato: k.sendt }],
-        korrespondansetype: k.korrespondansetype,
-        ...(k.sendemaate ? { sendemaate: k.sendemaate } : {}),
-        dokumentasjon: bundne,
-        // OV-U17: rettingen er en fullstendig ny registrering med henvisning til den feil.
-        ...(k.retter ? { retter: k.retter } : {}),
-        ...(k.samme_korrespondanse ? { samme_korrespondanse: k.samme_korrespondanse } : {}),
-        // OV-U79, OV-U80: avsenderen står bare når det er motparten (`leser.ts`).
-        ...(k.avsender && k.avsender !== kontekst.part ? { avsender: k.avsender } : {}),
-        ...(k.ikke_fylt_ut ? { ikke_fylt_ut: k.ikke_fylt_ut } : {}),
-      };
-    case 'ikke_i_saken':
-      // OV-U18: rettingen har bare henvisningen.
-      return { retter: k.retter, ikke_i_saken: true };
     case 'send_varsel':
       // VS-U15, VS-U8: brevet er varselet, og datoen er serverens.
       return { utsagn: varselutsagn(k.varsler, nyId) };
     case 'foresporsel':
       // VS-U19: brevet er forespørselen, og datoen er serverens.
-      return { utsagn: [{ id: nyId(), art: 'foresporsel', hjemmel: k.hjemmel }] };
+      return {
+        utsagn: [{ id: nyId(), art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }],
+      };
     case 'foresporselssvar': {
       // LV-U18 setning 2: TEs begrunnelse følger som utdypningen.
       const id = nyId();
       utdypninger.set(id, { utdypning: k.utdypning });
-      return { utsagn: [{ id, art: 'foresporselssvar', gjelder: k.gjelder }] };
+      return { utsagn: [{ id, art: 'foresporselssvar', svarer_paa: k.svarer_paa }] };
     }
     case 'korrigering': {
       // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): datoen i feltet kravet har.
@@ -632,6 +552,21 @@ function dokument(
       // MM-U53: TEs forklaring følger som utdypningen.
       if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       return { utsagn: [{ id, art: 'korrigering', gjelder: k.gjelder, [felt]: dato }] };
+    }
+    case 'bytte_av_varsel':
+    case 'retting_av_varseldato': {
+      const id = nyId();
+      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
+      return { utsagn: [{ id, ...varselendringen(k, u, nyId) }] };
+    }
+    case 'viser_til_varsel': {
+      const id = nyId();
+      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
+      if (k.spor === 'frist') {
+        const utsagn = fristhenvisningen(k.til, u, nyId);
+        return { utsagn: [{ id, ...utsagn }] };
+      }
+      return { utsagn: [{ id, ...henvisningen(k, u, nyId) }] };
     }
     case 'kunnskapsdato': {
       // VS-U86 punkt 14 (VS-U82): et eget utsagn med henvisning til varselet.
@@ -649,14 +584,6 @@ function dokument(
         ],
       };
     }
-    case 'retting': {
-      // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): et eget utsagn med
-      // henvisning til varselet eller kravet.
-      const id = nyId();
-      // D-9 i BF-50, etter MM-U53: TEs forklaring følger som utdypningen.
-      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
-      return { utsagn: [{ id, art: 'retting', gjelder: k.gjelder, dato: k.dato }] };
-    }
     case 'innlegg': {
       // MM-U47 punkt 2: henvisningen er den låste teksten, og partens tekst følger som utdypningen.
       const id = nyId();
@@ -673,8 +600,7 @@ function dokument(
 }
 
 /**
- * Kommandoen vurdert og skrevet som rader, uten å lagre dem: alle radene handlingen gir,
- * laget med samme kontekst etter hverandre. Brevet kommandoen bærer, må stemme med det
+ * Kommandoen vurdert og skrevet som en rad, uten å lagre den. Brevet kommandoen bærer, må stemme med det
  * kjernen lager (MM-U58, LV-U2).
  */
 export function vurder(
@@ -684,39 +610,14 @@ export function vurder(
   kjerne: Kjerne,
   vedlegg: Vedleggsoppslag
 ): Utfall {
-  return hele(vurderTrinnvis(kommando, kontekst, journal, kjerne, vedlegg), kontekst, journal);
-}
-
-/**
- * Som `vurder`, men én rad om gangen: `hendelser` har én rad, og `neste` lager raden etter
- * med sin egen kontekst. Serveren bruker den, så hver rad får basens klokke (VS-U51, VS-U53).
- */
-export function vurderTrinnvis(
-  kommando: unknown,
-  kontekst: Kontekst,
-  journal: Journalrad[],
-  kjerne: Kjerne,
-  vedlegg: Vedleggsoppslag
-): Utfall {
-  return handlingen(kommando, kontekst, journal, kjerne, vedlegg, true);
-}
-
-function hele(utfall: Utfall, kontekst: Kontekst, journal: Journalrad[]): Utfall {
-  const hendelser: Journalrad[] = [];
-  for (let u = utfall; ; ) {
-    if (!u.godtatt) return u;
-    hendelser.push(...u.hendelser);
-    if (!u.neste) return { godtatt: true, hendelser };
-    u = u.neste(kontekst, [...journal, ...hendelser]);
-  }
+  return skriv(kommando, kontekst, journal, kjerne, vedlegg, true);
 }
 
 /**
  * Det klienten viser avsenderen før brevet sendes: raden kommandoen ville gitt,
  * med det kjernen fryser i brevet. Kontrollen av det forhåndsviste brevet (MM-U58)
  * og kravene til begrunnelse og beskrivelse gjelder ved sending. Forhåndsvisningen trenger vedleggene
- * kommandoen viser til: et registrert brev godtas med dem, og et brev fra appen har
- * filnavnene i teksten (A4), som fristkravet med varselet (OV-U5).
+ * kommandoen viser til: et dokument godtas med dem, og et brev har filnavnene i teksten (A4).
  */
 export function forhaandsvis(
   kommando: unknown,
@@ -725,17 +626,17 @@ export function forhaandsvis(
   kjerne: Kjerne,
   vedlegg: Vedleggsoppslag = new Map()
 ): Utfall {
-  return hele(handlingen(kommando, kontekst, journal, kjerne, vedlegg, false), kontekst, journal);
+  return skriv(kommando, kontekst, journal, kjerne, vedlegg, false);
 }
 
 /**
  * Den låste teksten i avsnittene, slik kommandoen bærer den og serveren sammenlikner den (A1,
- * LV-U2). `null` for et registrert brev, som ikke har avsnitt.
+ * LV-U2). `null` for et dokument, som ikke har avsnitt.
  */
 export const laastTekstIAvsnittene = (avsnitt: readonly Avsnitt[] | null): string[] | null =>
   avsnitt?.map((a) => a.laast) ?? null;
 
-/** Den låste teksten i en rad (`laastTekstIAvsnittene`). `null` for et registrert brev. */
+/** Den låste teksten i en rad (`laastTekstIAvsnittene`). `null` for et dokument. */
 export const laastTekst = (rad: Journalrad): string[] | null =>
   laastTekstIAvsnittene(brevtekstI(rad));
 
@@ -753,10 +654,10 @@ function egneIder(verdi: unknown): string[] {
  * står som plassen i brevet: `brevet`, og `#1` og oppover for elementene.
  */
 export function inndelingen(rad: Journalrad, avsnitt: readonly Avsnitt[]): Avsnittsinndeling[] {
-  const { krav, svar, utsagn, opplysninger } = rad.data;
+  const { krav, svar, utsagn } = rad.data;
   const plass = new Map([
     [rad.event_id, 'brevet'],
-    ...egneIder([krav, svar, utsagn, opplysninger]).map((id, i) => [id, `#${i + 1}`] as const),
+    ...egneIder([krav, svar, utsagn]).map((id, i) => [id, `#${i + 1}`] as const),
   ]);
   const medPlass = (verdi: unknown): unknown => {
     if (typeof verdi === 'string') return plass.get(verdi) ?? verdi;
@@ -805,85 +706,31 @@ function formen(kommando: unknown): Utfall | null {
   return feil.length ? ugyldigForm({ regel: 'UGYLDIG_FORM', melding: feil.join('; ') }) : null;
 }
 
-/**
- * Kommandoen som én eller flere rader. Et spor kan skrive rader før kravet i samme handling
- * (`Sporsskriving.handlingen`), og prøver da hele handlingen før den første raden gis.
- */
-function handlingen(
-  kommando: unknown,
+/** Raden kommandoen gir, eller avvisningen. */
+function skriv(
+  mottatt: unknown,
   kontekst: Kontekst,
   journal: Journalrad[],
   kjerne: Kjerne,
   vedlegg: Vedleggsoppslag,
   sendes: boolean
 ): Utfall {
-  const form = formen(kommando);
+  const form = formen(mottatt);
   if (form) return form;
-  const k = kommando as Kommando;
-  // #2076: saken før handlingen utledes én gang. Kalleren kan legge rader til i samme liste
-  // før den neste raden (`neste`), så lengden må være den samme.
-  const les = (jx: Journalrad[]): LestSak => {
-    const u = utled(lesJournal(jx, kjerne.leserformat), kjerne.regler);
-    return { lest: u.journal, u };
-  };
-  const antall = journal.length;
-  const foer = les(journal);
-  const saken = (jx: Journalrad[]): LestSak =>
-    jx === journal && jx.length === antall ? foer : les(jx);
-  const skriving: Skrivesteg = {
-    formen,
-    skriv: (kx, kont, jx, vedKravet) =>
-      skriv(kx, kont, jx, kjerne, vedlegg, sendes, saken, foer, vedKravet),
-    proevd: (kjede) => {
-      // Den første raden er den samme i prøven; `neste` lager de andre fra sin egen journal.
-      const foerste = kjede(kontekst, journal);
-      if (sendes) {
-        const proeve = hele(foerste, kontekst, journal);
-        if (!proeve.godtatt) return proeve;
-      }
-      return foerste;
-    },
-    sakenFoer: () => foer,
-    oppslag: vedlegg,
-  };
-  return (
-    (k.type === 'krav' ? iSporet(SKRIVING, k.spor).handlingen?.(k, skriving) : null) ??
-    skriv(k, kontekst, journal, kjerne, vedlegg, sendes, saken, foer)
-  );
-}
-
-/**
- * Én rad. `vedKravet` er dokumentene kravskjemaet la til som varsel i samme handling, som
- * legges ved kravet (VS-U51, VS-U34).
- */
-function skriv(
-  k: Kommando,
-  kontekst: Kontekst,
-  journal: Journalrad[],
-  kjerne: Kjerne,
-  vedlegg: Vedleggsoppslag,
-  sendes: boolean,
-  saken: (journal: Journalrad[]) => LestSak,
-  foer: LestSak,
-  vedKravet: readonly string[] = []
-): Utfall {
-  // Saken kan være delt med de andre radene i handlingen (`handlingen`).
-  const lestSak = saken(journal);
-  const lest = [...lestSak.lest];
-  const { u } = lestSak;
-  const paaDagen = sakenForKommandoen(u, k);
+  const k = mottatt as Kommando;
+  const u = utled(lesJournal(journal, kjerne.leserformat), kjerne.regler);
+  const lest = u.journal;
   const tidspunkt = kontekst.tidspunkt();
   const bygde: Bygde = new Map();
   // Nyttelastkontrollen leser standpunktene slik brevet lagrer dem (#776).
   const svarstandpunkter = (
     s: Svarutkast,
     utregning: Data,
-    krav: Krav | Svaretsvarsel | VarsleneIKravet,
+    krav: Krav | Svaretsvarsel,
     paaberopelse: Krav | null
   ) => {
-    // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59): et svar lagt til står med
-    // datoen som gjaldt dagen det oppgir (OV-U98).
-    const lagret = standpunkter(s, krav, paaDagen, kontekst.nyId);
+    if (s.spor === 'forhold') throw new Skrivefeil('Påberopelsen har eget svar.');
+    const lagret = standpunkter({ ...s, spor: s.spor }, krav, u, kontekst.nyId);
     bygde.set(s, { standpunkter: lagret, utregning, paaberopelse });
     try {
       return standpunkterISvaret(s.spor, { standpunkter: lagret, utregning });
@@ -897,28 +744,14 @@ function skriv(
   const brudd = avvisning(
     k,
     kontekst.part,
-    paaDagen,
+    u,
     kjerne.regler,
     svarstandpunkter,
     brevetsDato,
-    // OV-U80: utdypningen og begrunnelsen kreves ikke i en registrering.
-    sendes && !erRegistrering(k)
+    sendes
   );
   if (brudd) return { godtatt: false, feil: 'REGELBRUDD', avvisning: brudd };
-  const sperre =
-    k.type === 'krav'
-      ? (iSporet(SKRIVING, k.spor).kontekstsperre?.(k, kontekst) ??
-        iSporet(SKRIVING, k.spor).saksperre?.(k, {
-          lest,
-          u,
-          foer,
-          vedKravet,
-          oppslag: vedlegg,
-          dag: paaDagen.dag ?? brevetsDato,
-        }))
-      : k.type === 'varsel'
-        ? kravetErVarselet(k, lestSak, vedlegg)
-        : null;
+  const sperre = k.type === 'krav' ? iSporet(SKRIVING, k.spor).kontekstsperre?.(k, kontekst) : null;
   if (sperre) return { godtatt: false, feil: 'REGELBRUDD', avvisning: sperre };
   const bestridt =
     k.type === 'krav' && k.bestrider
@@ -927,8 +760,8 @@ function skriv(
   if (bestridt && 'regel' in bestridt)
     return { godtatt: false, feil: 'REGELBRUDD', avvisning: bestridt };
   // LV-U14: brevet lagrer ID-en, filnavnet og summen fra mellomlageret.
-  const bundne: Vedlegg[] = [];
-  for (const id of [...vedleggI(k), ...vedKravet]) {
+  let bundne: Vedlegg[] = [];
+  for (const id of vedleggI(k)) {
     const funnet = vedlegg.get(vedleggsnoekkel(id));
     if (!funnet)
       return {
@@ -940,15 +773,28 @@ function skriv(
   }
 
   const eventId = kontekst.nyId();
+  const raden = (data: Data): Journalrad => ({
+    event_id: eventId,
+    sak_id: kontekst.sakId,
+    event_type: gjelderDokument(k) ? 'dokument_lagt_til' : 'dokument_registrert',
+    versjon: (journal.at(-1)?.versjon ?? 0) + 1,
+    tidsstempel: tidspunkt.toISOString(),
+    aktor_id: kontekst.aktoerId,
+    aktor_rolle: kontekst.part,
+    aktor_team_id: kontekst.teamId,
+    refererer_til_event_id: null,
+    format: kjerne.format,
+    data,
+  });
+  if (gjelderDokument(k)) {
+    const rad = raden(lagtTil(k, u, kontekst.nyId, bundne));
+    kontrollerAtRadenForstaas(rad, u, kjerne);
+    return { godtatt: true, hendelser: [rad] };
+  }
   const utdypninger: Utdypninger = new Map();
-  // #2750: innsamlingen regnes én gang, og frysingen og brevteksten får den samme (VS-U81).
-  const innsigelser =
-    k.type === 'brev' || k.type === 'revisjon'
-      ? innsigelseneISporene(paaDagen, [k.svar].flat())
-      : INGEN_INNSIGELSER;
   let data: Data;
   try {
-    data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser, {
+    data = dokument(k, u, kjerne, kontekst, utdypninger, bygde, bundne, {
       id: eventId,
       dato: brevetsDato,
     });
@@ -969,35 +815,46 @@ function skriv(
     throw feil;
   }
   // HF-U23 punkt 1 og 2: akseptfristen kontrolleres mot svaret slik brevet fryser det, fordi
-  // sammenfallet (GR-U7) bare finnes i det frosne svaret. Et registrert svar er gitt dagen det
-  // ble sendt (OV-U98).
-  const frist = Array.isArray(data.svar)
-    ? akseptfristeneIBrevet(data.svar, erRegistrering(k) ? k.sendt : brevetsDato)
-    : null;
+  // sammenfallet (GR-U7) bare finnes i det frosne svaret.
+  const frist = Array.isArray(data.svar) ? akseptfristeneIBrevet(data.svar, brevetsDato) : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
-  lagreSvarene(data);
-  const rad: Journalrad = {
-    event_id: eventId,
-    sak_id: kontekst.sakId,
-    event_type: 'dokument_registrert',
-    versjon: (journal.at(-1)?.versjon ?? 0) + 1,
-    tidsstempel: tidspunkt.toISOString(),
-    aktor_id: kontekst.aktoerId,
-    aktor_rolle: kontekst.part,
-    aktor_team_id: kontekst.teamId,
-    refererer_til_event_id: null,
-    format: kjerne.format,
-    data,
-  };
+  if (
+    !lagreSvarene(
+      data,
+      u,
+      eventId,
+      brevetsDato,
+      k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : []
+    )
+  )
+    return {
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: avvis(
+        'UGYLDIG_INNSIGELSESHENVISNING',
+        'Henvisningen viser ikke hvor innsigelsen først ble gitt.'
+      ),
+    };
+  const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
+    const [lestRad] = lesJournal([rad], kjerne.leserformat, lest);
+    if (lestRad.art !== 'dokument')
+      throw new Skrivefeil(
+        `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
+      );
+    const nytt = lestRad.dokument.svar.length
+      ? utled([...lest, lestRad], kjerne.regler).journal.at(-1)
+      : lestRad;
+    if (nytt?.art !== 'dokument') throw new Skrivefeil('Brevet mangler i journalen.');
+    bundne = vedleggTilBrevet(nytt.dokument, u, kjerne.regler);
+    if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
-      rad,
+      { ...nytt.dokument, dokumentasjon: bundne },
       lest,
       u,
       kjerne,
       utdypninger,
-      innsigelser,
       { sakskode: kontekst.sakskode, bestridelsen: bestridt ?? undefined },
       k.type === 'innlegg' ? k.tittel.trim() : null
     );
@@ -1012,56 +869,64 @@ function skriv(
       return ugyldigForm({ regel: 'UGYLDIG_FORM', melding: feil.message });
     throw feil;
   }
-  if (brevet) {
-    const { tekst: brevtekst, titler, deresRef, blankett } = brevet;
-    // #801: brevet PDF-en lages av, har bare tegn den kan vise. Et registrert brev har ingen PDF.
-    // Sakstittelen og filnavnene er lagret, ikke i kommandoen, så de nevnes for seg (#1138).
-    // Sakstittelen står i hodet på en blankett og i noen andre brev (KA-U22), og filnavnene i hvert
-    // brev som binder dem (A4).
-    const teksten = brevtekst.map((a) => a.laast).join('\n');
-    const kommando = Object.fromEntries(
-      Object.entries(k).filter(([felt]) => !BREVFELTENE.includes(felt))
+  const { tekst: brevtekst, titler, deresRef, blankett } = brevet;
+  // #801: brevet PDF-en lages av, har bare tegn den kan vise.
+  // Sakstittelen og filnavnene er lagret, ikke i kommandoen, så de nevnes for seg (#1138).
+  // Sakstittelen står i hodet på en blankett og i noen andre brev (KA-U22), og filnavnene i hvert
+  // brev som binder dem (A4).
+  const teksten = brevtekst.map((a) => a.laast).join('\n');
+  const kommando = Object.fromEntries(
+    Object.entries(k).filter(([felt]) => !BREVFELTENE.includes(felt))
+  );
+  const sak = lest.find((h) => h.art === 'sak');
+  const tegn =
+    (sak?.art === 'sak' && (blankett || teksten.includes(`«${sak.tittel}»`))
+      ? tegnSomIkkeKanVises(sak.tittel, 'Sakstittelen')
+      : null) ??
+    (blankett && kontekst.brevhode?.kontraktsnavn
+      ? tegnSomIkkeKanVises(kontekst.brevhode.kontraktsnavn, 'Kontraktsnavnet')
+      : null) ??
+    bundne.reduce<Avvisning | null>(
+      (funnet, v) =>
+        funnet ?? tegnSomIkkeKanVises(v.filnavn, `Filnavnet til vedlegget «${v.filnavn}»`),
+      null
+    ) ??
+    kommandoenHarTegnSomIkkeKanVises(kommando) ??
+    brevtekst.reduce<Avvisning | null>(
+      (funnet, a, i) => funnet ?? tegnSomIkkeKanVises(a.laast, avsnittsnavn(brevtekst, i)),
+      null
     );
-    const sak = lest.find((h) => h.art === 'sak');
-    const tegn =
-      (sak?.art === 'sak' && (blankett || teksten.includes(`«${sak.tittel}»`))
-        ? tegnSomIkkeKanVises(sak.tittel, 'Sakstittelen')
-        : null) ??
-      (blankett && kontekst.brevhode?.kontraktsnavn
-        ? tegnSomIkkeKanVises(kontekst.brevhode.kontraktsnavn, 'Kontraktsnavnet')
-        : null) ??
-      bundne.reduce<Avvisning | null>(
-        (funnet, v) =>
-          funnet ?? tegnSomIkkeKanVises(v.filnavn, `Filnavnet til vedlegget «${v.filnavn}»`),
-        null
-      ) ??
-      kommandoenHarTegnSomIkkeKanVises(kommando) ??
-      brevtekst.reduce<Avvisning | null>(
-        (funnet, a, i) => funnet ?? tegnSomIkkeKanVises(a.laast, avsnittsnavn(brevtekst, i)),
-        null
-      );
-    if (tegn) return ugyldigForm(tegn);
-    frysBrevdelene(
-      data,
-      brevtekst,
-      titler,
-      deresRef,
-      kontekst,
-      kjerne,
-      nesteBrevnummer(lest),
-      tidspunkt,
-      blankett
-    );
-  }
+  if (tegn) return ugyldigForm(tegn);
+  frysBrevdelene(
+    data,
+    brevtekst,
+    titler,
+    deresRef,
+    kontekst,
+    kjerne,
+    nesteBrevnummer(lest),
+    tidspunkt,
+    blankett
+  );
   if (sendes) {
     const laget = forhaandsvistBrev(rad);
-    const avvik = avvikVedSendingen(k, laget, journal, new Set(foer.lest.map((h) => h.id)));
+    if (!laget) throw new Skrivefeil('Brevet har ingen brevtekst.');
+    const avvik = tekstavvik(k, laget);
     if (avvik) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvik };
   }
-  // Kjernen må forstå det den selv skriver (MM-U2, 7.1.2 i designnotatet). Hver rad leses
-  // for seg, så bare den nye leses; hele journalen utledes på nytt med den. I en sak som
-  // ikke er forstått, godtas bare registreringen etter OV-U4, og den nye raden må forstås.
-  const etter = utled([...lest, ...lesJournal([rad], kjerne.leserformat)], kjerne.regler);
+  kontrollerAtRadenForstaas(rad, u, kjerne);
+  return { godtatt: true, hendelser: [rad] };
+}
+
+/**
+ * Kjernen må forstå det den selv skriver (MM-U2, 7.1.2 i designnotatet). `u` er saken før raden. I en sak
+ * som ikke er forstått, godtas bare et dokument (OV-U4), og den nye raden må forstås.
+ */
+function kontrollerAtRadenForstaas(rad: Journalrad, u: Utledning, kjerne: Kjerne): void {
+  const etter = utled(
+    [...u.journal, ...lesJournal([rad], kjerne.leserformat, u.journal)],
+    kjerne.regler
+  );
   // En begrensning raden gir, kan stå på en eldre hendelse, så den nye leses som differansen.
   const hindrer = etter.begrensninger.filter(
     (b) => !u.begrensninger.some((f) => f.hendelse === b.hendelse && f.grunn === b.grunn)
@@ -1070,16 +935,6 @@ function skriv(
     throw new Skrivefeil(
       `Kjernen forstår ikke dokumentet den selv skriver: ${hindrer.map((b) => b.grunn).join('; ')}`
     );
-  // OV-U98: en registrering godtas bare når den får virkning med datoen avsenderen oppgir.
-  // Regelen står i utledningen (`registreringenStrider`), så kommandoen og journalen er enige.
-  const uten = etter.utenVirkning.find((x) => x.hendelse === eventId);
-  if (erRegistrering(k) && uten)
-    return {
-      godtatt: false,
-      feil: 'REGELBRUDD',
-      avvisning: avvis('IKKE_GJELDENDE_PAA_SENDEDATOEN', UTEN_VIRKNING_MELDING(uten.grunn)),
-    };
-  return { godtatt: true, hendelser: [rad] };
 }
 
 /** Det ordene rundt en blankett lages av i brevet og saken. Konteksten har resten. */
@@ -1213,15 +1068,8 @@ function frysBrevhode(hode: Brevhode | undefined, format: number): Brevhode {
 /** MM-U58: sammenlikner det avsenderen har sett med det kjernen fryser. */
 export function tekstavvik(
   vist: Partial<ForhaandsvistBrev>,
-  laget: ForhaandsvistBrev | null
+  laget: ForhaandsvistBrev
 ): Avvisning | null {
-  if (laget === null)
-    return BREVFELTENE.some((felt) => felt in vist)
-      ? avvis(
-          'ANNEN_BREVTEKST',
-          'Et brev lagt til som korrespondanse har ingen brevtekst fra løsningen.'
-        )
-      : null;
   if (vist.brevtekst === undefined)
     return avvis(
       'BREVTEKST_MANGLER',
@@ -1248,64 +1096,6 @@ export function tekstavvik(
     return avvik('Ordene rundt blanketten');
   if (!like(vist.inndeling, laget.inndeling)) return avvik('Oppbygningen av brevet');
   return null;
-}
-
-/** ID-ene i raden og elementene i den. */
-const idene = (rad: Journalrad): string[] => [rad.event_id, ...egneIder(rad.data)];
-
-/** `tekstavvik`, der ID-ene til radene skrevet etter `foerHandlingen` ikke er et avvik (VS-U34). */
-function avvikVedSendingen(
-  k: Partial<ForhaandsvistBrev>,
-  laget: ForhaandsvistBrev | null,
-  journal: readonly Journalrad[],
-  foerHandlingen: ReadonlySet<string>
-) {
-  const nye = new Set(
-    journal.filter((h) => !foerHandlingen.has(h.event_id)).flatMap((h) => idene(h))
-  );
-  if (!nye.size || !laget) return tekstavvik(k, laget);
-  const kjente = new Set(journal.flatMap((h) => idene(h)));
-  // ID-en til et standpunkt i svaret på forholdet er regnet av svaret og står ikke i raden (#3524).
-  const kjent = (id: string) => kjente.has(id) || kjente.has(svaretMedStandpunktet(id));
-  return tekstavvik(
-    medNyeKilder(k, (id) => !kjent(id)),
-    medNyeKilder(laget, (id) => nye.has(id))
-  );
-}
-
-/**
- * Inndelingen der kildene til rader skrevet i samme handling, som varselet foran kravet (VS-U34),
- * står som `ny#1` og oppover. ID-ene deres lages på nytt ved sendingen.
- */
-function medNyeKilder<T extends Partial<ForhaandsvistBrev>>(
-  brev: T,
-  erNy: (id: string) => boolean
-): T {
-  if (!brev.inndeling) return brev;
-  const plass = new Map<string, string>();
-  const kilden = (id: unknown): unknown => {
-    if (typeof id !== 'string' || id === 'brevet' || id.startsWith('#') || !erNy(id)) return id;
-    if (!plass.has(id)) plass.set(id, `ny#${plass.size + 1}`);
-    return plass.get(id);
-  };
-  const lest = (verdi: unknown): unknown => {
-    if (Array.isArray(verdi)) return verdi.map(lest);
-    if (typeof verdi !== 'object' || verdi === null) return verdi;
-    return Object.fromEntries(
-      Object.entries(verdi).map(([felt, v]) => {
-        if (felt !== 'kilde' || typeof v !== 'object' || v === null) return [felt, lest(v)];
-        const { dokument, element } = v as Partial<Kilde>;
-        return [
-          felt,
-          {
-            dokument: kilden(dokument),
-            ...(element === undefined ? {} : { element: kilden(element) }),
-          },
-        ];
-      })
-    );
-  };
-  return { ...brev, inndeling: lest(brev.inndeling) as Avsnittsinndeling[] };
 }
 
 /** Datoen settes når brevet sendes og sammenliknes ikke. */
@@ -1379,7 +1169,6 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
   return null;
 }
 
-/** U-3 i BF-50: om rettingen gjelder et varsel eller et krav, for tittelen. */
 /** #1635: sporet til kravet trekket gjelder, for brevtittelen. */
 function trukket(u: Utledning, gjelder: string): Spor {
   const spor = SPOR.find((s) => alleKravene(u, s).some((k) => k.id === gjelder));
@@ -1387,25 +1176,17 @@ function trukket(u: Utledning, gjelder: string): Spor {
   return spor;
 }
 
-function rettes(u: Utledning, gjelder: string): 'varsel' | 'krav' {
-  const det = detSomRettes(u, gjelder);
-  if (!det) throw new Skrivefeil(`Rettingen viser til ${gjelder}, som ikke kan rettes.`);
-  return det.art;
-}
-
 /**
  * LV-U2, LV-U3: teksten i brevet appen sender, laget av alle partens utsagn i det.
- * Et registrert brev, som et varsel sendt utenfor appen, får ingen (MM-U17 (opphevet av MM-U50)).
  * Svaret på påberopelsen og om sporene er subsidiære, leses av utledningen før brevet og
  * kommer som argumenter, så `frosset/` ikke når utledningen (A6).
  */
 function brevtekstFor(
-  rad: Journalrad,
+  dokument: Dokument,
   lest: ReturnType<typeof lesJournal>,
   u: Utledning,
   kjerne: Kjerne,
   utdypninger: Utdypninger,
-  innsigelser: InnsigelseneISporene,
   {
     sakskode,
     bestridelsen: bestridt,
@@ -1417,63 +1198,49 @@ function brevtekstFor(
   titler: ReturnType<typeof lagBrevetsTitler>;
   deresRef: string[];
   blankett: BlankettensDeler | null;
-} | null {
-  const [lestRad] = lesJournal([rad], kjerne.leserformat);
-  if (lestRad.art !== 'dokument')
-    throw new Skrivefeil(
-      `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
-    );
-  const ny = { dokument: oversettForholdet(lestRad.dokument, u, kjerne.regler) };
-  // OV-U18: rettingen om feil sak er heller ikke et brev fra appen.
-  if (erRegistrert(ny.dokument.opplysninger) || ny.dokument.ikkeISaken) return null;
+} {
   const sak = lest.find((h) => h.art === 'sak');
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {
+    const omForholdet = svaretPaaForholdet(u);
     const saken: Saken = {
       sakskode,
       tittel: sak.tittel,
-      svarPaaPaaberopelsen: u.spor.forhold.gjeldendeSvar?.id ?? null,
-      utenVirkning: u.utenVirkning.map((x) => x.element),
+      svarPaaPaaberopelsen: omForholdet?.id ?? null,
       datoopplysninger: u.datoopplysninger,
-      rettetDato: Object.fromEntries(
-        u.rettinger.map((r) => [r.gjelder, { dato: r.dato, dokument: r.dokument }])
-      ),
-      sisteKunnskapsdato: sisteKunnskapsdato(u),
-      subsidiaer: { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
+      kunnskapsdatoer: Object.fromEntries(sisteKunnskapsdatoer(u.kunnskapsdatoer)),
+      subsidiaer: !omForholdet
+        ? { vederlag: [], frist: [] }
+        : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
-      innsigelseneFoer: innsigelser,
-      kravpostvarsler: Object.fromEntries(
-        ny.dokument.krav.flatMap((k) =>
-          Object.entries(
-            iSporet(SKRIVING, k.spor).postvarsler?.(k, u, registrertDato(ny.dokument)) ?? {}
-          )
-        )
-      ),
+      // #2750 og VS-U81: frysingen og brevteksten bruker samme innsigelser,
+      // knyttet til de ferdige standpunktene som i utkastet.
+      innsigelseneFoer: dokument.svar.length
+        ? innsigelseneISporene(u, dokument.svar)
+        : INGEN_INNSIGELSER,
       varseletISvaret: Object.fromEntries(
-        ny.dokument.svar.flatMap((s) =>
+        dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
-      varselOgsaaEtter3412: varselIBrevetOgsaaEtter3412(sakenNaa(u), ny.dokument.utsagn),
-      // Varslene for sporene brevet har krav i, som kravteksten viser til.
-      varsletFoer: Object.fromEntries(
-        (['33.4', '34.1.2', '34.1.3'] as const)
-          .filter((h) => ny.dokument.krav.some((k) => k.spor === VARSELSPOR[h]))
-          .flatMap((h) => {
-            const varsel = varseletFoerBrevet(sakenNaa(u), h);
-            return varsel === undefined ? [] : [[h, varsel]];
-          })
-      ),
-      registrerteVarsler: {
-        '34.1.2': u.spor.vederlag.varsler['34.1.2']?.id,
-        '34.1.3': u.spor.vederlag.varsler['34.1.3']?.id,
+      // Varslene kravet eller svaret bygger på.
+      varsletFoer: varsletFoer(dokument, u),
+      paaberopelse: dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
+      gjeldendeKrav: {
+        vederlag: u.spor.vederlag.gjeldendeKrav?.id ?? null,
+        frist: u.spor.frist.gjeldendeKrav?.id ?? null,
       },
-      paaberopelse:
-        ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
+      harHattInnsigelse: dokument.svar.flatMap((s) =>
+        s.standpunkter.flatMap((p) =>
+          (p.art === 'rettidighet' || p.art === 'spesifisering') && harHattInnsigelse(u, s.spor, p)
+            ? [p.id]
+            : []
+        )
+      ),
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
-    const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);
-    const bestrider = forbeholdetBestrider(ny.dokument, lest, saken);
+    const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
+    const bestrider = forbeholdetBestrider(dokument, lest, saken);
     const paaberopelsen = (gjelder: string) => {
       const krav = lest
         .flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []))
@@ -1484,29 +1251,30 @@ function brevtekstFor(
     const blankett: BlankettensDeler | null = erBlankett(tekst)
       ? {
           sakstittel: sak.tittel,
-          viserTil: lagViserTil(ny.dokument, lest, bestrider, saken),
-          vedlegg: ny.dokument.dokumentasjon.map((v) => v.filnavn),
+          viserTil: lagViserTil(dokument, lest, bestrider, saken),
+          vedlegg: dokument.dokumentasjon.map((v) => v.filnavn),
           medBeloep:
             harBeloep(tekst) ||
-            ny.dokument.krav.some((x) => x.spor === 'vederlag') ||
-            ny.dokument.svar.some(
-              (s) => s.spor === 'vederlag' && !s.bareVarselet && !svaretGjelderEtVarsel(s)
-            ),
+            dokument.krav.some((x) => x.spor === 'vederlag') ||
+            dokument.svar.some((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s)),
         }
       : null;
     return {
       tekst,
       titler: lagBrevetsTitler(
-        ny.dokument,
+        dokument,
         sakskode,
-        { rettes: (gjelder) => rettes(u, gjelder), trukket: (gjelder) => trukket(u, gjelder) },
+        {
+          trukket: (gjelder) => trukket(u, gjelder),
+          varselhjemmel: (id) => kjentVarsel(u, id)?.varsel.hjemmel,
+        },
         partensTittel,
         blankett && paaberopelsen
       ),
       blankett,
       // LV-U88 punkt 9: brevet som bestrider, har merkingen på brevet med endringsordren.
       deresRef: [
-        ...lagDeresRef(ny.dokument, lest, bestrider, saken),
+        ...lagDeresRef(dokument, lest, bestrider, saken),
         ...(bestridt?.deresRef ? [bestridt.deresRef] : []),
       ],
     };
@@ -1518,8 +1286,7 @@ function brevtekstFor(
 }
 
 /**
- * Fryser brevet i hvert svar i en rad som er registrert uten kommandoen, for
- * eksempel registrert korrespondanse (merknaden til MM-U9, GR-U12). Kategorien
+ * Fryser brevet i hvert svar i en rad som er laget uten kommandoen (merknaden til MM-U9, GR-U12). Kategorien
  * brevet regnes med, leses fra radene før, også når saken ikke er forstått.
  * Kaster `Uforstaatt` når et svar ikke kan leses.
  */
@@ -1528,20 +1295,14 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
   for (const h of lesJournal(foer, kjerne.leserformat))
     if (h.art === 'dokument') kravene.push(...h.dokument.krav);
   const paaberopelse = kravene.filter((k) => k.spor === 'forhold');
-  // OV-U98: dagen brevet ble sendt, ikke datoen for ett element i det.
-  const sendt = datoForDokumentet((rad.data.opplysninger ?? []) as Opplysning[], 'sendt');
-  const dag = typeof sendt?.dato === 'string' ? kalenderdag(sendt.dato) : null;
   // Kategorien i påberopelsen: § 32.2 i forholdet (GR-U12), § 34.1.2 i vederlaget (HF-U1, #342).
-  const p = sakenPaaDagen(utledJournal(foer, kjerne), dag);
+  const u = utledJournal(foer, kjerne);
   frysSvarene(
     (rad.data.svar ?? []) as Data[],
-    p,
+    u,
     (s) =>
       paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
-    (s) => kravene.find((k) => k.id === s.gjelder),
-    innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),
-    kjerne,
-    erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
+    kjerne
   );
-  lagreSvarene(rad.data);
+  lagreSvarene(rad.data, u, rad.event_id, registrertDato({ registrert: rad.tidsstempel }));
 }

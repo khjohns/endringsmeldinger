@@ -1,25 +1,52 @@
-/**
- * Byggherrens forespørsel om antall dager etter punkt 33.6.2 i Varden (BF-47, #2015, VS-U88,
- * OV-U99 punkt 1). Handlingen står under totalentreprenørens varsel etter punkt 33.4 (U-1) og går
- * rett til brevkontrollen (U-2). Brevet er teksten kjernen lager (D-3). Etter sendingen ser begge
- * partene forespørselen med veiledningen (U-7). Har totalentreprenøren krevd dager før
- * forespørselen, sier visningen det i stedet (U-8, OV-U109, OV-U111).
- */
+/** BF-47 med VS-U163 punkt 4 og 5, VS-U154 og VS-U167. */
+import { foresporselsvalg } from '#lib/kjernesak/fristsvar.ts';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Part } from '#kjerne/typer.ts';
-import { BETEGNELSE, FORESPORSELEN, FRISTEN } from '#lib/components/varden/tekster/index.ts';
+import { BETEGNELSE, FORESPORSELEN } from '#lib/components/varden/tekster/index.ts';
 import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
 
 registrerOppsett();
 
+const gjelder = 'Forsinket peling ved fasaden.';
+async function fyllUt() {
+  const felt = screen.getByRole('textbox', { name: 'Hva gjelder forespørselen?' });
+  const se = screen.getByRole('button', { name: 'Se brevet før sending' });
+  await fireEvent.input(felt, { target: { value: '   ' } });
+  await fireEvent.click(se);
+  expect(screen.getByText('Skriv hva forespørselen gjelder.')).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Send til totalentreprenøren' })).toBeNull();
+  await fireEvent.input(felt, { target: { value: gjelder } });
+  await fireEvent.click(se);
+}
 const BE_OM = 'Be om antall dager';
 
 async function aapneFristen(punkt: string, part: Part, endre?: (d: Demosak) => Promise<void>) {
-  const demosak = lagDemosak(finnForloep('BF-47')!, punkt, part);
+  const sendt = punkt === 'te-har-mottatt-foresporselen';
+  const demosak = lagDemosak(
+    finnForloep('BF-47')!,
+    sendt ? 'bh-skal-be-om-dagene-etter-innsigelsen' : punkt,
+    sendt ? 'BH' : part
+  );
+  if (sendt) {
+    const bh = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent: demosak.hent,
+      send: demosak.send,
+    });
+    await bh.last();
+    expect(
+      await bh.send({ type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder }),
+      bh.feil ?? ''
+    ).toBe(true);
+    demosak.part = part;
+  }
   if (endre) await endre(demosak);
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
@@ -57,18 +84,22 @@ const punktlinjene = () =>
     .map((li) => li.textContent?.trim());
 
 describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
-  it('U-1, U-2, U-4: «Be om antall dager» står under varselet i brev 2 og går rett til brevkontrollen, som sier hva totalentreprenøren skal svare, uten «Svarer på»', async () => {
+  it('U-1, U-2, U-4: «Be om antall dager» står under varselet i brev 2 og krever tema før brevkontrollen, som sier hva totalentreprenøren skal svare, uten «Svarer på»', async () => {
     const { kjernesak } = await aapneFristen('bh-skal-be-om-dagene', 'BH');
     await vis(kjernesak);
     const knapp = within(brevraden(2)).getByRole('button', { name: BE_OM });
     await fireEvent.click(knapp);
+    await fyllUt();
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     expect(kontrollen.textContent).toMatch(/Mottaker/);
     expect(kontrollen.textContent).not.toMatch(/Svarer på/);
     const virkningen = kontrollen.querySelector('.virkninger')!;
     expect(virkningen).not.toHaveClass('endelig');
     expect(virkningen.textContent).toContain(FORESPORSELEN.svar);
-    expect(virkningen.textContent).toContain(FORESPORSELEN.bareEn);
+    expect(virkningen.textContent).toMatch(
+      /så lenge totalentreprenøren ikke har fremmet krav etter punkt.33\.6\.1/
+    );
+    expect(screen.getByTestId('laast-tekst')).toHaveTextContent(gjelder);
     // Tittelen og teksten er kjernens (U-3, D-3, LV-U18, LV-U25).
     expect(document.body.textContent).toMatch(/Forespørsel om spesifisert krav/);
     expect(document.body.textContent).toMatch(/angi og begrunne det antall dager/);
@@ -78,24 +109,26 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(screen.getByRole('button', { name: 'Send til totalentreprenøren' })).toBeTruthy();
   });
 
-  it('steg 3 og 4: «Tilbake til saken» lagrer ingenting, og sendingen gir kvitteringen, forespørselen med veiledningen i tråden og ingen ny «Be om antall dager» (U-5, U-7, D-2)', async () => {
+  it('steg 3 og 4: «Tilbake til saken» lagrer ingenting, og sendingen gir kvitteringen, forespørselen med veiledningen i tråden og ny «Be om antall dager» (VS-U163 punkt 4)', async () => {
     const { demosak, kjernesak } = await aapneFristen('bh-skal-be-om-dagene', 'BH');
     const foer = demosak.journal().length;
     await vis(kjernesak);
     await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
+    await fyllUt();
     await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til saken' }));
     await screen.findByRole('list', { name: /^Brevene/ });
     expect(demosak.journal()).toHaveLength(foer);
 
     await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
+    await fyllUt();
     await sendBrevet('Send til totalentreprenøren');
     expect(await screen.findByText(/Brevet er sendt til totalentreprenøren/)).toBeTruthy();
     await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
     await screen.findByRole('list', { name: /^Brevene/ });
     expect(kjernesak.utledning?.spor.frist.foresporsler).toHaveLength(1);
-    expect(kjernesak.tilbudte.map((h) => h.noekkel)).not.toContain('sende_foresporsel:frist');
+    expect(kjernesak.tilbudte.map((h) => h.noekkel)).toContain('sende_foresporsel:frist');
     const siden = within(screen.getByRole('main'));
-    expect(siden.queryByRole('button', { name: BE_OM })).toBeNull();
+    expect(siden.getByRole('button', { name: BE_OM })).toBeVisible();
     // U-7: sporet har betegnelsen for forespørselen (MM-U30, OV-U125).
     expect(document.body.textContent).toContain(BETEGNELSE.spesifisert_krav_etterspurt);
     expect(siden.getByText(/^Byggherren ba om dagene .*punkt 33\.6\.2 tredje ledd/)).toBeTruthy();
@@ -105,6 +138,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     const { kjernesak } = await aapneFristen('bh-skal-be-om-dagene-etter-innsigelsen', 'BH');
     await vis(kjernesak);
     await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
+    await fyllUt();
     expect(document.body.textContent).toMatch(/fastholder/);
     // U-3: én linje for forespørselen og én for forbeholdet (oppdragsgiver 15.12, #2654).
     expect(punktlinjene()).toEqual(['1 Forespørselen', '2 Forbehold']);
@@ -115,6 +149,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     await vis(kjernesak, true);
     const knapp = within(brevraden(2)).getByRole('button', { name: BE_OM });
     await fireEvent.click(knapp);
+    await fyllUt();
     const melding = await screen.findByText(FORESPORSELEN.kanIkkeLages);
     const id = melding.closest('[id]')!.id;
     expect(knapp.getAttribute('aria-describedby')!.split(' ')).toContain(id);
@@ -132,56 +167,12 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(screen.queryByRole('button', { name: BE_OM })).toBeNull();
   });
 
-  it('U-8: et krav om dager lagt til med en dato før forespørselen gir merknaden ved forespørselen for begge partene, og ingen veiledning om virkningen (OV-U109, OV-U111)', async () => {
-    const kravFoer = async (d: Demosak) => {
-      const { vedlegg_id } = await d.lastOppVedlegg(
-        d.sakId,
-        new File(['brev'], 'krav.pdf'),
-        'demo'
-      );
-      // Totalentreprenøren legger kravet til, også når saken vises for byggherren.
-      const part = d.part;
-      d.part = 'TE';
-      await d.send(
-        d.sakId,
-        d.journal().at(-1)!.versjon,
-        '',
-        {
-          type: 'krav',
-          spor: 'frist',
-          innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-          sendt: '2026-09-16',
-          korrespondansetype: 'brev',
-          sendemaate: 'post',
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [vedlegg_id],
-        },
-        'demo'
-      );
-      d.part = part;
-    };
-    for (const part of ['TE', 'BH'] as const) {
-      const { kjernesak } = await aapneFristen('te-har-mottatt-foresporselen', part, kravFoer);
-      expect(kjernesak.utledning?.spor.frist.foresporsler[0]?.kravFoer).not.toBeNull();
-      await vis(kjernesak);
-      const rad = brevraden(4);
-      expect(rad.textContent).toMatch(
-        /Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse i totalentreprenørens brev av 16\.\s?september\s2026\. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt\s33\.6\.1 \(punkt\s33\.6\.2 første ledd\)\./
-      );
-      expect(within(screen.getByRole('main')).queryByText(/^Byggherren ba om dagene/)).toBeNull();
-      expect(screen.queryByRole('button', { name: /^Svar på forespørselen/ })).toBeNull();
-      document.body.innerHTML = '';
-    }
-  });
-
   it('U-8, kontrollsak: uten et krav før forespørselen står veiledningen og ingen merknad', async () => {
     const { kjernesak } = await aapneFristen('te-har-mottatt-foresporselen', 'BH');
     await vis(kjernesak);
     expect(brevraden(4).textContent).not.toMatch(/hadde sendt et krav/);
-    expect(FRISTEN.kravFoerForesporselen(null)).toMatch(/^Forespørselen ble sendt etter/);
   });
-  it('#1905 punkt 3: byggherrens svar på et krav som svarer på forespørselen, spør om forespørselen og ikke om spesifiseringen etter punkt 33.6.1 (KA-U78 siste setning)', async () => {
-    // Totalentreprenøren sender kravet med brevteksten, og kjernen knytter det til forespørselen.
+  it('#1905 punkt 3: byggherrens svar på et krav som svarer på forespørselen, spør om forespørselen og om spesifiseringen etter punkt 33.6.1 (VS-U154)', async () => {
     const svarPaaForesporselen = async (d: Demosak) => {
       const te = lagKjernesak({
         sakId: d.sakId,
@@ -196,7 +187,10 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
       const sendt = await te.send({
         type: 'krav',
         spor: 'frist',
-        innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
+        innhold: {
+          svarer_paa: foresporselsvalg(te.utledning!).map((f) => f.valg),
+          frister: [{ navn: 'Sluttfristen', dager: 20 }],
+        },
         utdypning: 'Pelingen tar fire uker lenger.',
       });
       d.part = part;
@@ -211,6 +205,6 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     await vis(kjernesak);
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     expect(screen.getByText(/Kom svaret på forespørselen om dagene i tide\?/)).toBeTruthy();
-    expect(screen.queryByText(/Ble kravet spesifisert i tide\?/)).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Nei, dagene begrenses' })).toBeEnabled();
   });
 });

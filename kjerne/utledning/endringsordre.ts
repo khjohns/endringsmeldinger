@@ -10,7 +10,7 @@
 import { etterEndringsordren } from '../format/brevet.ts';
 import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { innholdIVederlaget } from '../spor/vederlag/format.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   ENDRINGSORDRE,
   KRAVSPOR,
@@ -54,7 +54,7 @@ export function postensNavn(
 
 /**
  * Kravene og kravpostene i KOE-en en endringsordre tar stilling til (EO-U49 punkt 69): kravpostene
- * og produktivitetsposten i vederlagskravet, og fristkravet, med de
+ * i vederlagskravet, og fristkravet, med de
  * bestridte utsagnene hvert krav står mot (EO-U75).
  */
 export const gjeldendeKravene = (u: Utledning): Kravet[] =>
@@ -73,11 +73,16 @@ export function kraveneIVersjonen(u: Utledning, krav: Krav): Kravet[] {
     kravene.push({ ...kravet, ...(bestridt.length ? { bestrider: bestridt } : {}) });
   };
   if (krav.spor === 'vederlag') {
-    const innhold = innholdIVederlaget(krav);
-    for (const p of innhold.kravposter)
-      legg({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse }, p.bestrider);
-    if (innhold.saerskilt.produktivitet)
-      legg({ spor: 'vederlag', gjelder: krav.id, saerskilt: 'produktivitet' });
+    for (const p of kravposterI(krav))
+      legg(
+        {
+          spor: 'vederlag',
+          gjelder: p.id,
+          ...(p.saerskilt ? { saerskilt: p.saerskilt } : {}),
+          betegnelse: p.betegnelse,
+        },
+        p.bestrider
+      );
   }
   if (krav.spor === 'frist') legg({ spor: 'frist', gjelder: krav.id });
   return kravene;

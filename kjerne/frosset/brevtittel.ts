@@ -1,6 +1,5 @@
 /**
  * Tittelen på brevet løsningen sender, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536).
- * Et registrert brev har ingen frosset tittel; visningen gir det en etikett (MM-U17).
  */
 
 import {
@@ -21,15 +20,13 @@ import {
   KRAVTITTEL,
   liste,
   medHardeMellomrom,
-  RETTINGSTITTEL,
   stor,
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
-  VARSLENE_I_VEDERLAGSKRAVET,
 } from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
-import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
+import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
 import { harUtsagnstittel, sakensKode } from '../format/brevet.ts';
 import { paaberopelsenAv } from '../spor/forhold/ordlyd.ts';
 import { paaberopelsenAvForholdet, paaberoptForhold } from '../spor/forhold/tekst.ts';
@@ -39,7 +36,7 @@ import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
 export const medSakskode = (tittel: string, s: Sakskode): string =>
   TITLENES_ORDLYD.medSakskode(tittel, sakensKode(s));
 
-export { KRAVTITTEL, RETTINGSTITTEL, UTSAGNSTITTEL, VEDERLAGSVARSLENES_NAVN } from './ordlyd.ts';
+export { KRAVTITTEL, UTSAGNSTITTEL, VEDERLAGSVARSLENES_NAVN } from './ordlyd.ts';
 
 const svartittel = (hva: keyof typeof SVARET_GJELDER) =>
   TITLENES_ORDLYD.svar(SVARET_GJELDER[hva].tittel);
@@ -57,19 +54,14 @@ export const SVARTITTEL_PAA_VARSELET = {
   '34.3.3': svartittel('34.3.3'),
   '34.4': svartittel('34.4'),
   '33.4': svartittel('33.4'),
+  '33.6.1': svartittel('33.6.1'),
+  '33.6.2': svartittel('33.6.2'),
 } as const;
 
-export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter' | 'bareVarselet'>) =>
-  s.spor === 'frist' && svaretGjelderFristvarselet(s)
-    ? SVARET_GJELDER['33.4']
-    : s.bareVarselet &&
-        new Set(
-          s.standpunkter.flatMap((p) =>
-            'gjelder' in p && (p.art !== 'rettidighet' || p.hjemmel !== '34.1.2') ? [p.gjelder] : []
-          )
-        ).size > 1
-      ? VARSLENE_I_VEDERLAGSKRAVET
-      : SVARET_GJELDER[svaretGjelderEtVarsel(s) ? varseletsHjemmel(s) : s.spor];
+export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter'>) =>
+  s.spor === 'frist'
+    ? SVARET_GJELDER[fristvarseletsHjemmel(s) ?? 'frist']
+    : SVARET_GJELDER[svaretGjelderEtVarsel(s) ? varseletsHjemmel(s) : s.spor];
 
 /** Svarene i rekkefølgen de står i brevet og i tittelen: forholdet først (LV-U34, LV-U80). */
 export const iBrevetsRekkefoelge = <S extends Pick<Svar, 'spor'>>(svar: readonly S[]): S[] =>
@@ -90,13 +82,10 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 export const korrigeringstittel = (felt: OppgittDatofelt): string =>
   TITLENES_ORDLYD.korrigering(DATOEN_GJELDER[felt]);
 
-/** Om rettingen `gjelder` retter datoen for et varsel eller et krav. */
-export type RettingenGjelder = (gjelder: string) => keyof typeof RETTINGSTITTEL;
-
-/** Oppslagene tittelen trenger i saken: hva en retting retter, og sporet til kravet et trekk gjelder. */
+/** Oppslaget tittelen trenger i saken: sporet til kravet et trekk gjelder. */
 export interface Tittelsoppslag {
-  rettes: RettingenGjelder;
   trukket: (gjelder: string) => Spor;
+  varselhjemmel?: (id: string) => string | undefined;
 }
 
 /** Påberopelsen svaret på forholdet gjelder, som tittelen på en blankett nevner. */
@@ -183,11 +172,14 @@ function blankettittelen(
 /**
  * Tittelen i tråden på et brev med bare varsler (oppdragsgiver 18.12 i #3092 og #3120): én eller
  * to typer nevnes, i flertall når en type har flere varsler, og ellers sporene i flertall.
- * Varselet etter punkt 34.1.2 står i brevet, men ikke i tittelen, når et annet varsel følger med.
+ * Varselet etter punkt 34.1.2 står først i tittelen sammen med varselet etter punkt 33.4 (VS-U127, LV-U125),
+ * men ikke i den når et varsel som gjelder vederlaget ellers, følger med.
  */
 function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
   const alle = utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : []));
-  const hjemler = alle.some((h) => h !== '34.1.2') ? alle.filter((h) => h !== '34.1.2') : alle;
+  const om3412 = alle.filter((h) => h === '34.1.2');
+  const andre = alle.filter((h) => h !== '34.1.2');
+  const hjemler = andre.every((h) => h === '33.4') ? [...om3412, ...andre] : andre;
   const typene = [...new Set(hjemler)];
   if (!typene.length) return TITLENES_ORDLYD.utenTittel;
   const varslet = TITLENES_ORDLYD.VARSLET;
@@ -222,13 +214,16 @@ function tittelen(
         ? UTSAGNSTITTEL.trekk
         : UTSAGNSTITTEL.trekkAvForholdet;
     }
+    if (x.art === 'viser_til_varsel') return henvisningstittel(x.til[0]!.hjemmel);
+    if (x.art === 'bytte_av_varsel') return UTSAGNSTITTEL[x.art].replace('32.2', x.til[0]!.hjemmel);
+    if (x.art === 'retting_av_varseldato')
+      return UTSAGNSTITTEL[x.art].replace('32.2', oppslag?.varselhjemmel?.(x.varsel) ?? '32.2');
     if (harUtsagnstittel(x.art)) return UTSAGNSTITTEL[x.art];
     if (x.art === 'korrigering') return korrigeringstittel(x.felt);
-    if (x.art === 'retting') {
-      if (!oppslag?.rettes)
-        throw new Error('Tittelen på rettingen krever varselet eller kravet den gjelder.');
-      return RETTINGSTITTEL[oppslag.rettes(x.gjelder)];
-    }
   }
   return null;
 }
+
+/** Skjemaet og brevet har samme tittel. */
+export const henvisningstittel = (hjemmel: '33.4' | '34.1.2') =>
+  UTSAGNSTITTEL.viser_til_varsel.replace('34.1.2', hjemmel);

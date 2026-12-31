@@ -23,7 +23,7 @@ import {
   type NySakTilServeren,
   type sendKommando,
 } from '#lib/api/kjerne.ts';
-import { brevfeltINySak, feilINySak } from '../kontroll/nysak';
+import { brevfeltINySak, dokumentetINySak, feilINySak, medVarseletI } from '../kontroll/nysak';
 import { opprettelse } from '#kjerne/kommandoer/opprettelse.ts';
 import { forhaandsvis, vurder } from '#kjerne/kommandoer/skriving.ts';
 import type {
@@ -430,7 +430,11 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
       data: opprettet.data,
     });
     try {
-      await send(sakId, 1, '', { ...kropp.paaberopelse, ...brevfeltINySak(kropp) }, DEMOPROSJEKT);
+      const krav = { ...kropp.paaberopelse, ...brevfeltINySak(kropp) };
+      const sendt = (kommando: Record<string, unknown>) =>
+        send(sakId, rader.length, crypto.randomUUID(), kommando, DEMOPROSJEKT);
+      if (kropp.varsel) await sendt(dokumentetINySak(kropp.varsel));
+      await sendt(kropp.varsel ? medVarseletI(krav, rader.at(-1)!) : krav);
     } catch (e) {
       rader.length = 0;
       throw e;

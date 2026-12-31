@@ -5,10 +5,6 @@
   Spørsmålene er sporets egne. Svarskjemaet har brevet svaret gjelder, begrunnelsene, forbeholdet og
   veien til brevkontrollen, og skallet resten av rammen.
 
-  Mens påberopelsen av forholdet ikke er besvart, sier en informasjonsflate at brevet får
-  forbeholdet, og byggherren kan vise til et svar gitt utenfor løsningen
-  (`SvaretUtenforLoesningen`, GR-U43, GR-U44). Henvisningen står i kommandoen.
-
   Handlingene (oppdragsgiver 29.10, #1391): «Se brevet før sending» står bare i panelet og er
   alltid aktiv. Mangler et svar, vises ikke brevet, og det som mangler, står ved feltet og øverst
   i skjemaet (MM-U32, BF-01 S-3 med reserven B, fordi kjernen ikke lager tekst for et
@@ -21,7 +17,11 @@
   import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    brevaarsak,
+    harForbeholdOmForholdet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
@@ -38,6 +38,7 @@
   import { fristtabellen } from './lesing';
   import {
     begrunnelsespunktene,
+    svareneI,
     kravbrevetI,
     medHenvisningen,
     panelpunktene,
@@ -52,28 +53,17 @@
   import {
     HODET,
     HOVEDLINJER,
-    LEGG_TIL,
     SKJEMA,
+    UBESVART_FORHOLD,
+    VEDERLAGET,
     SVARSKJEMA,
     TIDLIGERE_SVAR,
     TIDSLINJE,
   } from './tekster';
-  import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
   import Forbehold from './Forbehold.svelte';
-  import Lagttilmerknader from './Lagttilmerknader.svelte';
-  import { vedleggskart } from './nysak';
   import type { Brevet } from './lesing';
   import { enighetslinjer, senkningslinjer } from './tidligeresvar';
-  import SvaretUtenforLoesningen from './SvaretUtenforLoesningen.svelte';
-  import {
-    dokumentene,
-    manglerI,
-    flatenVisesFor,
-    tomtSvar,
-    verdien,
-    type SvaretUtenfor,
-  } from './svaretutenfor';
-  import { dagensDato } from './tekster';
+  import Knapp from './Knapp.svelte';
 
   let {
     kjernesak,
@@ -87,7 +77,7 @@
     mangler,
     postliste,
     stopp = null,
-    lagfeil = false,
+    skjemafeil = false,
     begrunnelseKreves = null,
     begrunnelserISkjemaet = [],
     begrunnelserUtenTema = [],
@@ -97,12 +87,7 @@
     onvedsiden,
     spoersmaal,
     stoettekort,
-    handling,
-    lagtTil = null,
-    onavbrudd,
     svarerPaa = null,
-    onendre = () => {},
-    onlagttil = () => {},
     tittel = SVARTITTEL[spor],
     forbeholdene,
     egnePunkter = false,
@@ -121,8 +106,6 @@
     tekster: {
       begrunnelser: Record<string, string>;
       forbehold: string;
-      /** GR-U44: henvisningen til svaret utenfor løsningen, som står med utkastet. */
-      svaretUtenfor?: SvaretUtenfor;
     };
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
     alternativer?: boolean;
@@ -131,7 +114,7 @@
     postliste?: Postvelger | null;
     /** Det som hindrer at svaret kan gis nå; skjemaet viser da bare meldingen. */
     stopp?: string | null;
-    lagfeil?: boolean;
+    skjemafeil?: boolean;
     /**
      * Punktene der minst én må ha en begrunnelse før brevet vises, og hvorfor, eller `null` når
      * begrunnelsen er valgfri (D-7 i BF-08).
@@ -140,7 +123,7 @@
     /** Brevpunktene skjemaet har plass til og om de er besvart før kjernen kan lage brevet. */
     begrunnelserISkjemaet?: readonly BegrunnelseISkjemaet[];
     /** Punktene med felt ved spørsmålet som ikke er et tema i skjemaet, som en innsigelse (BL-20). */
-    begrunnelserUtenTema?: readonly string[];
+    begrunnelserUtenTema?: readonly BegrunnelseISkjemaet[];
     skjemapunkter: readonly Skjemapunkt[];
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
@@ -159,22 +142,8 @@
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
     stoettekort?: Snippet;
-    /** En dempet lenkeknapp ved tittelen, som «Registrer tidligere svar» (#3141). */
-    handling?: Snippet;
-    /**
-     * Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null` for et svar sendt fra
-     * løsningen. Svaret har da ingen begrunnelse og ikke noe forbehold (OV-U80), og løsningen lager
-     * ingen brevtekst.
-     */
-    lagtTil?: Korrespondansevalg | null;
-    /** U-9 i BF-49: korrespondansen lagt til som dokumentasjon uten skjemaet, og det som hindret. */
-    onavbrudd?: () => Promise<string | null>;
     /** Brevet med kravversjonen svaret gjelder, når det ikke er gjeldende versjon (OV-U98). */
     svarerPaa?: Brevet | null;
-    /** Tilbake til korrespondansen. */
-    onendre?: () => void;
-    /** Svaret er lagt til. */
-    onlagttil?: () => void;
     /** Tittelen på brevet, når svaret ikke gjelder kravet i sporet (VS-U79). */
     tittel?: string;
     /**
@@ -214,46 +183,22 @@
       : null
   );
   // U-13 og U-14 i BF-52: dagen svaret sendes, og fristene i kravet svaret gjelder.
-  const svaretsDato = $derived(
-    sendelinjen(lagtTil, { sendes: TIDSLINJE.svaretSendes, sendt: TIDSLINJE.svaretBleSendt })
-  );
+  const svaretsDato = $derived([sendelinjen(TIDSLINJE.svaretSendes)]);
   const fristene = $derived.by(() => {
     const krav =
       spor === 'frist' ? u.spor.frist.krav.find((k) => k.dokument === kravbrevet.id) : undefined;
-    return krav ? fristlinjeneIKravet(krav, fristtabellen(kjernesak)) : [];
+    return krav ? fristlinjeneIKravet(krav, fristtabellen(kjernesak), u.bestridelsen) : [];
   });
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
-  // GR-U44: henvisningen står i kommandoen, også i forhåndsvisningen, og i utkastet, som
-  // tekstene, når BH går til brevkontrollen og tilbake.
-  // Et svar på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08).
-  const paaberopelsen = $derived(u.spor.forhold.gjeldendeKrav?.id ?? null);
-  const lagret = untrack(() => tekster.svaretUtenfor);
-  let svaretUtenfor = $state(
-    lagret?.paaberopelse === untrack(() => paaberopelsen)
-      ? lagret
-      : tomtSvar(untrack(() => paaberopelsen))
-  );
-  untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
-  $effect(() => {
-    if (svaretUtenfor.paaberopelse === paaberopelsen) return;
-    svaretUtenfor = tomtSvar(paaberopelsen);
-    untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
-  });
-  const flatenVises = $derived(!lagtTil && flatenVisesFor(u, utkast));
-  const dokumenter = $derived(dokumentene(u));
-  const verdiUtenfor = $derived(flatenVises ? verdien(svaretUtenfor, dokumenter) : undefined);
-  const manglerUtenfor = $derived(flatenVises ? manglerI(svaretUtenfor, uid, dokumenter) : []);
-  const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> =>
-    verdiUtenfor === undefined ? k : { ...k, svart_utenfor_loesningen: verdiUtenfor };
-  const idag = dagensDato();
-  const utkastbrev = $derived(kjernesak.brev(medSvaretUtenfor(utkast)));
+  const utkastbrev = $derived(kjernesak.brev(utkast));
+  const visForbehold = $derived(harForbeholdOmForholdet(u, svareneI(utkast)));
   const brevMedTekst = $derived(harTekst(utkastbrev) ? utkastbrev : null);
   const punktene = $derived(brevMedTekst ? begrunnelsespunktene(brevMedTekst.avsnitt) : []);
   const medForbehold = $derived(
     brevMedTekst && tekster.forbehold.trim()
-      ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
+      ? kjernesak.brev(medTekstene(punktene.map((p) => p.punkt)))
       : null
   );
   const overskriftene = $derived.by(() => {
@@ -272,7 +217,7 @@
   const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
   const feltpunktene = $derived(
     panelpunktene(
-      lagtTil || stopp !== null
+      stopp !== null
         ? skjemapunkter
         : [
             ...skjemapunkter,
@@ -282,7 +227,7 @@
                   {
                     punkt: FORHOLDET,
                     navn: SKJEMA.forholdspunktet,
-                    linjer: [{ tekst: SKJEMA.staarIBrevet, lag: null }],
+                    linjer: [{ tekst: SKJEMA.staarIBrevet }],
                   },
                 ]
               : []),
@@ -292,7 +237,6 @@
               linjer: [
                 {
                   tekst: tekster.forbehold.trim() ? SKJEMA.skrevet : forbeholdUtenTekst,
-                  lag: null,
                 },
               ],
             },
@@ -306,7 +250,7 @@
   const ankeret = (p: Skjemapunkt): string | undefined => {
     if (stopp !== null) return undefined;
     if (p.punkt === FORHOLDET) return tidligereForhold ? forholdetId : undefined;
-    if (p.punkt === FORBEHOLDET) return lagtTil ? undefined : forbeholdetId;
+    if (p.punkt === FORBEHOLDET) return forbeholdetId;
     return p.anker;
   };
   const panelet = $derived(
@@ -329,10 +273,12 @@
   };
   const aktivt = punktetISyne(() => panelet.filter((p) => p.lenke).map((p) => p.id));
   const feltene = $derived(
-    brevMedTekst ? punktene : begrunnelserISkjemaet.filter((punkt) => punkt.besvart)
+    brevMedTekst
+      ? punktene
+      : [...begrunnelserISkjemaet, ...begrunnelserUtenTema].filter((punkt) => punkt.besvart)
   );
   const vedSpoersmaalene = $derived(
-    new Set([...begrunnelserISkjemaet.map((p) => p.punkt), ...begrunnelserUtenTema])
+    new Set([...begrunnelserISkjemaet, ...begrunnelserUtenTema].map((p) => p.punkt))
   );
   const felteneSist = $derived(feltene.filter((p) => !vedSpoersmaalene.has(p.punkt)));
 
@@ -350,14 +296,12 @@
   const fellesHjelpVed = $derived(feltene.find((p) => kanStaa(p.punkt))?.punkt);
   // Begrunnelsen som kreves, er besvart når ett av punktene den kan stå i, har tekst.
   const alleMangler = $derived.by((): Mangel[] => {
-    const svaret = manglerUtenfor;
-    const k = lagtTil ? null : begrunnelseKreves;
-    if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim()))
-      return [...svaret, ...mangler];
+    const k = begrunnelseKreves;
+    if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim())) return mangler;
     // Feilen står ved det første punktet i kravet, ikke det første i skjemaet.
     const foerste = kreverPunktene[0];
-    if (!foerste) return [...svaret, ...mangler];
-    return [...svaret, ...mangler, { felt: begrunnelseId(foerste), post: null, tekst: k.mangler }];
+    if (!foerste) return mangler;
+    return [...mangler, { felt: begrunnelseId(foerste), post: null, tekst: k.mangler }];
   });
 
   // Beskjedene vises først når BH har prøvd å se brevet (MM-U32), og forsvinner når feltet er besvart.
@@ -395,13 +339,10 @@
   function seBrevet() {
     const foerste = alleMangler.find((m) => m.post !== null);
     if (foerste) postliste?.velg(foerste.post!);
-    const kommando = medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt)));
+    const kommando = medTekstene(punktene.map((p) => p.punkt));
     // Fra den faste linja står hindringen utenfor syne; fokus viser den.
     return flyt.send({
       mangler: alleMangler.length ? () => oppsummering : null,
-      lagtTil: kommandoLagtTil
-        ? { kommando: kommandoLagtTil, vedlegg: vedleggLagtTil, ferdig: onlagttil }
-        : null,
       kommando,
       kanIkkeLages: HOVEDLINJER.kanIkkeLages,
       aarsak: (b) =>
@@ -436,23 +377,15 @@
     ];
   }
 
-  const kommandoLagtTil = $derived(
-    lagtTil ? kommandoenLagtTil(medTekstene([]) as { type: 'brev' }, lagtTil) : null
-  );
-  const vedleggLagtTil = $derived(vedleggskart(lagtTil?.vedlegg ?? []));
-
   const knapp = $derived({
-    tekst: lagtTil ? LEGG_TIL.leggTilSvaret : HOVEDLINJER.seBrevet,
+    tekst: HOVEDLINJER.seBrevet,
     onclick: seBrevet,
-    opptatt: !!lagtTil && kjernesak.sender,
+    opptatt: false,
   });
 </script>
 
 {#snippet begrunnelsesfelt(p: Begrunnelsespunkt, vedPunktet: boolean)}
   {@const id = begrunnelseId(p.punkt)}
-  {#if p.punkt === fellesHjelpVed}
-    <p class="dempet" id={`${uid}-begrunnelse-kreves`}>{begrunnelseKreves!.grunn}</p>
-  {/if}
   <!-- Ved punktet står navnet i overskriften over, så etiketten sier at feltet er begrunnelsen,
      og navnet sier hvilket punkt den gjelder (WCAG 2.4.6, 2.5.3). -->
   <Tekstomraade
@@ -461,19 +394,21 @@
     skjultTillegg={vedPunktet ? `, ${p.navn}` : undefined}
     underordnet
     valgfri={!kreves(p.punkt) && !kanStaa(p.punkt)}
-    hjelp={kreves(p.punkt) ? begrunnelseKreves!.grunn : null}
+    hjelp={kreves(p.punkt) || p.punkt === fellesHjelpVed ? begrunnelseKreves!.grunn : null}
     rader={2}
     bind:verdi={tekster.begrunnelser[p.punkt]}
     paakrevd={kreves(p.punkt)}
     feil={feil(id)}
     foran={vedPunktet ? [] : [`${uid}-begrunnelse-hjelp`]}
-    etter={kanStaa(p.punkt) ? [`${uid}-begrunnelse-kreves`] : []}
+    etter={kanStaa(p.punkt) && p.punkt !== fellesHjelpVed
+      ? [`${begrunnelseId(fellesHjelpVed!)}-hjelp`]
+      : []}
   />
 {/snippet}
 
 {#snippet begrunnelse(punkt: string)}
   {@const p = feltene.find((felt) => felt.punkt === punkt)}
-  {#if p && !lagtTil}
+  {#if p}
     {@render begrunnelsesfelt(p, true)}
   {/if}
 {/snippet}
@@ -490,10 +425,6 @@
     brev: kravbrevet,
   }}
   {onvedsiden}
-  {lagtTil}
-  avbrudd={onavbrudd ? { hva: 'svar', leggTil: onavbrudd } : null}
-  part={kjernesak.part}
-  {onendre}
   {flyt}
   mangler={alleMangler}
   manglerTittel={SKJEMA.mangler}
@@ -503,7 +434,6 @@
   {onforkast}
   knapp={stopp === null ? knapp : null}
   {stoettekort}
-  {handling}
 >
   {#snippet panel()}
     <Kravpunkter
@@ -520,19 +450,12 @@
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Skjematidslinje
-      {u}
-      {spor}
-      regler={kjernesak.regler}
-      svaretSendt={lagtTil?.dato || null}
-      utfylt={svaretsDato}
-      frister={fristene}
-    />
+    <Skjematidslinje {u} {spor} regler={kjernesak.regler} utfylt={svaretsDato} frister={fristene} />
   {/snippet}
 
-  {#if lagfeil}
+  {#if skjemafeil}
     <div class="melding">
-      <Melding art="feil" tekst={SKJEMA.lagfeil}>
+      <Melding art="feil" tekst={SKJEMA.skjemafeil}>
         {#snippet handling()}<Oppdatersiden {kjernesak} fokus={`${uid}-tittel`} />{/snippet}
       </Melding>
     </div>
@@ -546,59 +469,50 @@
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
     {/if}
-    {#if flatenVises}
-      <SvaretUtenforLoesningen
-        {u}
-        {uid}
-        {dokumenter}
-        bind:svaret={svaretUtenfor}
-        {feil}
-        {idag}
-        {onforholdet}
-      />
+    {#if visForbehold}
+      <section class="melding" aria-labelledby={`${uid}-ubesvart`}>
+        <Melding art="info" levende={false}>
+          <p id={`${uid}-ubesvart`}>{UBESVART_FORHOLD.ikkeRegistrert}</p>
+          <p>{UBESVART_FORHOLD.forbeholdet}</p>
+          {#if onforholdet}
+            <Knapp variant="lenke" kompakt iFlukt onclick={onforholdet}
+              >{VEDERLAGET.tilForholdet}</Knapp
+            >
+          {/if}
+        </Melding>
+      </section>
     {/if}
     {@render spoersmaal(feil, begrunnelse, overskrift, plassIBrevet)}
 
-    {#if kommandoLagtTil}
-      <Lagttilmerknader
-        {kjernesak}
-        {u}
-        {spor}
-        kommando={kommandoLagtTil}
-        vedlegg={vedleggLagtTil}
-        innfelt
-      />
+    {#if felteneSist.length}
+      <section class="begrunnelser" aria-labelledby={`${uid}-sp-begrunnelse`}>
+        <h3 id={`${uid}-sp-begrunnelse`}>{SKJEMA.begrunnelse}</h3>
+        <p class="dempet" id={`${uid}-begrunnelse-hjelp`}>{SKJEMA.begrunnelseHjelp}</p>
+        {#each felteneSist as p (p.punkt)}
+          {@render begrunnelsesfelt(p, false)}
+        {/each}
+      </section>
+    {/if}
+    <!-- Forbeholdet står alltid, så teksten ikke blir borte når brevet ikke kan lages. -->
+    {#if forbeholdene}
+      <Forbehold
+        id={forbeholdetId}
+        tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
+        hjelp={SKJEMA.forbeholdHjelp}
+      >
+        {#snippet children(hjelpId)}{@render forbeholdene(hjelpId)}{/snippet}
+      </Forbehold>
     {:else}
-      {#if felteneSist.length}
-        <section class="begrunnelser" aria-labelledby={`${uid}-sp-begrunnelse`}>
-          <h3 id={`${uid}-sp-begrunnelse`}>{SKJEMA.begrunnelse}</h3>
-          <p class="dempet" id={`${uid}-begrunnelse-hjelp`}>{SKJEMA.begrunnelseHjelp}</p>
-          {#each felteneSist as p (p.punkt)}
-            {@render begrunnelsesfelt(p, false)}
-          {/each}
-        </section>
-      {/if}
-      <!-- Forbeholdet står alltid, så teksten ikke blir borte når brevet ikke kan lages. -->
-      {#if forbeholdene}
-        <Forbehold
-          id={forbeholdetId}
-          tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
-          hjelp={SKJEMA.forbeholdHjelp}
-        >
-          {#snippet children(hjelpId)}{@render forbeholdene(hjelpId)}{/snippet}
-        </Forbehold>
-      {:else}
-        <Forbehold
-          id={forbeholdetId}
-          tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
-          hjelp={SKJEMA.forbeholdHjelp}
-          foldet={forbeholdFoldet}
-          skrevet={SKJEMA.skrevet}
-          ikkeSkrevet={forbeholdUtenTekst}
-          bind:aapen={forbeholdAapent}
-          bind:verdi={tekster.forbehold}
-        />
-      {/if}
+      <Forbehold
+        id={forbeholdetId}
+        tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
+        hjelp={SKJEMA.forbeholdHjelp}
+        foldet={forbeholdFoldet}
+        skrevet={SKJEMA.skrevet}
+        ikkeSkrevet={forbeholdUtenTekst}
+        bind:aapen={forbeholdAapent}
+        bind:verdi={tekster.forbehold}
+      />
     {/if}
   {/if}
 </Brevskjema>

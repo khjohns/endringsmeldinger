@@ -13,7 +13,6 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { erRegistrert } from '../format/leser.ts';
 import {
   type Kontekst,
   Skrivefeil,
@@ -25,20 +24,18 @@ import {
   utledJournal,
   vurder,
 } from '../kommandoer/skriving.ts';
-import { P1, medKravpostIder, mellomlager } from './klient.ts';
+import { P1, medKravpostIder, mellomlager, varsleneSomFoer } from './klient.ts';
 import type {
   Blankettramme,
   Avsnitt,
   Brevhode,
   Journalrad,
   Krav,
-  Opplysning,
   Part,
   Sakskode,
 } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 
 export type Data = Record<string, unknown>;
 
@@ -81,7 +78,8 @@ export function sak(
   sakskode?: Sakskode,
   forkortelse: string | null = 'K201',
   brevhode?: Brevhode,
-  kontraktsfrister: Kontekst['kontraktsfrister'] = []
+  kontraktsfrister: Kontekst['kontraktsfrister'] = [],
+  foersteDag = 2
 ) {
   // Driften kan endre kontraktsforkortelsen etter at saken har brev (`koe_drift.sett_kontraktsparter`).
   let kontraktsforkortelse = forkortelse;
@@ -100,7 +98,7 @@ export function sak(
       data: { sakstittel, sakstype: 'krav_om_endringsordre' },
     },
   ];
-  let dag = 2;
+  let dag = foersteDag;
   const kontekst = (part: Part): Kontekst => {
     const tid = new Date(`2026-10-${String(dag).padStart(2, '0')}T10:00:00Z`);
     return {
@@ -123,8 +121,9 @@ export function sak(
   const medIder = (kommando: Data): Data => {
     const innhold = kommando.innhold as Data | undefined;
     if (kommando.type === 'brev' || kommando.type === 'revisjon') {
-      const krav = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
-      const fristkravet = utledJournal(journal, KJERNE).spor.frist.gjeldendeKrav;
+      const { spor } = utledJournal(journal, KJERNE);
+      const krav = spor.vederlag.gjeldendeKrav;
+      const fristkravet = spor.frist.gjeldendeKrav;
       const medId = (s: Data) =>
         s.spor === 'vederlag'
           ? { ...s, vurderinger: medKravpostIder(s.vurderinger, krav) }
@@ -141,6 +140,11 @@ export function sak(
         ...(svar ? { svar: Array.isArray(svar) ? svar.map(medId) : medId(svar) } : {}),
       });
     }
+    // `varsler: undefined` prøver en kommando uten valget.
+    if ('varsler' in kommando && kommando.varsler === undefined)
+      return utenFelt(kommando, 'varsler');
+    if (kommando.type === 'krav' && kommando.spor === 'forhold' && !('varsler' in kommando))
+      return structuredClone({ ...kommando, ...varsleneSomFoer(utledJournal(journal, KJERNE)) });
     if (kommando.type !== 'krav' || kommando.spor !== 'vederlag' || !innhold?.kravposter)
       return structuredClone(kommando);
     const forrige = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
@@ -216,10 +220,7 @@ export function sak(
       format: 1,
       // Et brev fra løsningen, skrevet her uten teksten, har nummeret og merkingen skrivingen
       // gir (LV-U44, LV-U53).
-      data:
-        erRegistrert((data.opplysninger as Opplysning[] | undefined) ?? []) || 'brevnummer' in data
-          ? data
-          : medNummer(data),
+      data: 'brevnummer' in data ? data : medNummer(data),
     };
     frysBrev(r, journal, KJERNE);
     journal.push(r);
@@ -335,11 +336,16 @@ export const VARSELBREVET = '7f1c2d3e-0000-4000-8000-000000003304';
 /** Et vedlegg ved kravet om fristforlengelse (#1823). */
 export const PLAN = '7f1c2d3e-0000-4000-8000-000000003361';
 
+export function somSvar(s: ReturnType<typeof sak>, krav: Data, nr = 0) {
+  const f = s.u().spor.frist.foresporsler.at(nr)!;
+  const henvisning = { hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt };
+  return { ...krav, innhold: { ...(krav.innhold as Data), svarer_paa: [henvisning] } };
+}
+
 export const FRISTKRAV = {
   type: 'krav',
   spor: 'frist',
   innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-  varsel: { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET] },
   utdypning: 'Pelingen tar fire uker lenger.',
 };
 /** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */
@@ -460,6 +466,7 @@ export const justert = (beskrivelse: string) => ({
   beskrivelse,
   oppgjoersform: 'enhetspriser',
   justert: true,
+  enhetspris: '100 kr per enhet',
 });
 /** En kravpost med tilbud om fast sum (§ 34.2.2). */
 export const fastSum = (beskrivelse: string, beloep: number) => ({

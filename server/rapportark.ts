@@ -7,12 +7,12 @@
 import { sakensKode } from '../kjerne/format/brevet.ts';
 import { kalenderdag } from '../kjerne/format/leser.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
-import { dager, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
+import { dager, liste as oppregning, liten, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
 import { kroner } from '../kjerne/frosset/tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Underkategori } from '../kjerne/regler/typer.ts';
 import { FORHOLDENES_NAVN } from '../kjerne/spor/forhold/ordlyd.ts';
-import type { Fristlaget } from '../kjerne/spor/frist/visning.ts';
+import type { PrinsipaltFristlag } from '../kjerne/spor/frist/visning.ts';
 import type { Vederlagslaget } from '../kjerne/spor/vederlag/visning.ts';
 import type { Oppgjoersform } from '../kjerne/typer.ts';
 import type {
@@ -22,8 +22,13 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
+import { harVarselEllerKrav, type IDokument } from '../kjerne/utledning/visning.ts';
 import {
   AVSLAGET_GODTATT,
+  avslaattOppgjoersform,
+  FORBEHOLD_OM_FORHOLDET,
+  posteneMedVilkaar,
+  dagerMedVilkaar,
   bestridtOmVederlaget,
   forholdssvaret,
   GRUPPENES_NAVN,
@@ -37,7 +42,8 @@ import {
   STILLINGENE,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
-  SVAR_IKKE_REGISTRERT,
+  utenSvarteksten,
+  VARSEL_ELLER_KRAV_I_DOKUMENT,
   type Rapportsvaret,
 } from '../src/lib/kontroll/rapport.ts';
 import { arbeidsbok, type Ark, type Celle } from './xlsx.ts';
@@ -101,6 +107,7 @@ interface Kravraden {
   med_i_summene: string;
   /** Kravet uten registrert svar, eller `null` for en frist som ikke er med i kravet nå. */
   uten_svar: UtenSvar | null;
+  i_dokument: IDokument;
   krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
@@ -114,24 +121,72 @@ interface Kravraden {
 const antallUten = (antall: number) =>
   antall ? `${antall} ${antall === 1 ? 'post' : 'poster'} uten beløp` : null;
 
-function vederlagslaget(lag: Vederlagslaget | null | undefined): Svarcellene {
-  if (!lag) return INTET_SVAR;
+/** Kravpostene uten beløp, og dem som venter på tilbud (OV-U115 punkt 5a og 25). */
+const ukjentBeloep = (uten: number, venter: string[] | undefined): string | null =>
+  liste(
+    [antallUten(uten), venter ? `${oppregning(venter)} venter på tilbud` : null].filter(
+      (x) => x !== null
+    )
+  ) || null;
+
+function svarcelleneIVederlaget(v: Koerad['vederlag']): Pick<Kravraden, 'svar' | 'subsidiaert'> {
+  const linjer = posteneMedVilkaar(v);
+  const cellene = (lag: Vederlagslaget | null | undefined, subsidiaert: boolean): Svarcellene => {
+    if (!lag) return INTET_SVAR;
+    const forklaring =
+      linjer?.filter((l) => !l.venter && l.subsidiaert === subsidiaert).map((l) => l.tekst) ?? [];
+    if (!subsidiaert && v.svar_betinget) {
+      if (v.svar_betinget === 'avvist') forklaring.push(RESULTAT.avslaatt);
+      forklaring.push(FORBEHOLD_OM_FORHOLDET);
+    }
+    if (!forklaring.length) {
+      forklaring.push(
+        lag.venter_paa_tilbud && lag.beloep === null && !lag.antall_uten_fast_beloep
+          ? 'Tilbud kreves'
+          : RESULTAT[lag.resultat]
+      );
+    }
+    // Når svaret er delt etter vilkår, er avslaget allerede med på linjen for posten.
+    if (!linjer && lag.avslaatt_oppgjoersform)
+      forklaring.push(avslaattOppgjoersform(lag.avslaatt_oppgjoersform));
+    const ukjent = [
+      ukjentBeloep(lag.antall_uten_fast_beloep, lag.venter_paa_tilbud),
+      lag.avslaatt_justering && `Enhetspriser for ${oppregning(lag.avslaatt_justering)}`,
+      lag.uavklart_oppgjoersform &&
+        `Uavklart oppgjørsform for ${oppregning(lag.uavklart_oppgjoersform)}`,
+      lag.betinget_tilbud && `Tilbud for ${oppregning(lag.betinget_tilbud)}`,
+    ].filter((s): s is string => !!s);
+    return {
+      resultat: forklaring.join('\n'),
+      kroner: lag.beloep,
+      dager: null,
+      ukjent: liste(ukjent) || null,
+    };
+  };
   return {
-    resultat: RESULTAT[lag.resultat],
-    kroner: lag.beloep,
-    dager: null,
-    ukjent: antallUten(lag.antall_uten_fast_beloep),
+    svar: cellene(v.svar?.prinsipalt, false),
+    subsidiaert: cellene(v.svar?.subsidiaert, true),
   };
 }
 
-function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
+function fristlaget(
+  lag: PrinsipaltFristlag | null | undefined,
+  betingelse?: Koerad['frist']['svar_betinget'],
+  dagtall?: number[]
+): Svarcellene {
   if (!lag) return INTET_SVAR;
   const { resultat, dager } = lag;
   return {
-    resultat: resultat === null ? UKJENT : RESULTAT[resultat],
+    resultat: [
+      resultat && RESULTAT[resultat],
+      betingelse && FORBEHOLD_OM_FORHOLDET,
+      dagerMedVilkaar(dagtall, betingelse),
+    ]
+      .filter(Boolean)
+      .join('\n'),
     kroner: null,
     dager,
-    ukjent: dager === null ? 'Antall dager er ikke oppgitt' : null,
+    ukjent: null,
   };
 }
 
@@ -141,6 +196,12 @@ const omAvslaget = (staar: string[] | undefined): string[] =>
 
 /** Utsagnet i en endringsordre med koden til saken: «EO-2 V1», eller «EO-2, avslag». */
 type Navngi = (u: Utsagnsnavn) => string;
+
+/** Om kravet er med i summene, eller at et dokument har varselet eller kravet når ingen brev har det. */
+const iSummene = ({ stilling, i_dokument }: Koerad['vederlag'] | Koerad['frist']): string =>
+  stilling === 'ikke_krevd' && harVarselEllerKrav(i_dokument)
+    ? `Nei, ${liten(VARSEL_ELLER_KRAV_I_DOKUMENT)}`
+    : STILLINGENE[stilling].i_summene;
 
 function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
   const v = koe.vederlag;
@@ -156,8 +217,9 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     koe,
     krav: 'Vederlag',
     frist: null,
-    med_i_summene: STILLINGENE[v.stilling].i_summene,
+    med_i_summene: iSummene(v),
     uten_svar: v.uten_svar,
+    i_dokument: v.i_dokument,
     krevd: {
       kroner: v.krav?.beloep ?? null,
       dager: null,
@@ -169,12 +231,11 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
           ? null
           : 'Varslet uten beløp',
     },
-    svar: vederlagslaget(v.svar?.prinsipalt),
-    subsidiaert: vederlagslaget(v.svar?.subsidiaert),
+    ...svarcelleneIVederlaget(v),
     enigheter: v.enigheter.map((e) => ({
       kroner: e.beloep,
       dager: null,
-      ukjent: antallUten(e.uten_fast_beloep.length),
+      ukjent: ukjentBeloep(e.uten_fast_beloep.length, e.venter_paa_tilbud),
     })),
     om_enigheten: [
       ...v.enigheter.flatMap((e) =>
@@ -220,22 +281,17 @@ function fristradene(koe: Koerad): Kravraden[] {
       koe,
       krav: 'Fristforlengelse',
       frist: navn,
-      med_i_summene: trukket
-        ? 'Nei, fristen er ikke med i kravet nå'
-        : STILLINGENE[f.stilling].i_summene,
+      med_i_summene: trukket ? 'Nei, fristen er ikke med i kravet nå' : iSummene(f),
       uten_svar: trukket ? null : f.uten_svar,
+      i_dokument: f.i_dokument,
       krevd: {
         kroner: null,
         dager: krevde.get(id)?.dager ?? null,
         ukjent: !f.krav && f.stilling !== 'ikke_krevd' ? 'Varslet uten antall dager' : null,
       },
-      svar: fristlaget(svar.get(id)?.prinsipalt),
+      svar: fristlaget(svar.get(id)?.prinsipalt, f.svar_betinget, svar.get(id)?.dagtall),
       subsidiaert: fristlaget(svar.get(id)?.subsidiaert),
-      enigheter: enige.map(({ dager, avslaatt }) => ({
-        kroner: null,
-        dager,
-        ukjent: dager === null && !avslaatt ? UKJENT : null,
-      })),
+      enigheter: enige.map(({ dager }) => ({ kroner: null, dager, ukjent: null })),
       om_enigheten: [
         ...enige.flatMap((e) => omAvslaget(e.avslaatt?.map((p) => bleStaaende(p, dager(p.dager))))),
         ...omEnigheten(enige),
@@ -380,7 +436,14 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
     navn: { resultat: string; godkjent: string; ukjent: string },
     les: (x: Kravraden) => Svarcellene
   ): Kolonne<Kravraden>[] => [
-    { navn: navn.resultat, bredde: 20, celle: (x) => les(x).resultat },
+    {
+      navn: navn.resultat,
+      bredde: 36,
+      celle: (x) => {
+        const tekst = les(x).resultat;
+        return tekst ? { tekst, stil: 'brutt' } : null;
+      },
+    },
     { navn: `${navn.godkjent} ${KR}`, bredde: 16, celle: (x) => les(x).kroner },
     { navn: `${navn.godkjent} (dager)`, bredde: 14, celle: (x) => les(x).dager },
     { navn: navn.ukjent, bredde: 24, celle: (x) => les(x).ukjent },
@@ -398,7 +461,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
       { navn: 'Med i summene', bredde: 34, celle: (x) => x.med_i_summene },
       ...svarkolonner(
         { resultat: 'Byggherrens svar', godkjent: 'Godkjent', ukjent: 'Ukjent i svaret' },
-        (x) => (x.uten_svar ? { ...x.svar, resultat: SVAR_IKKE_REGISTRERT } : x.svar)
+        (x) => (x.uten_svar ? { ...x.svar, resultat: utenSvarteksten(x) } : x.svar)
       ),
       ...svarkolonner(
         {
@@ -447,12 +510,11 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
   const beskrivelsen = (p: Postraden): string =>
     p.omtale ??
     liste(
-      p.svarer_paa.map((k) => {
-        const hva = k.saerskilt ? 'Særskilt vederlagsjustering' : k.beskrivelse;
-        return [[kode(k.sak_id), k.betegnelse].filter(Boolean).join(' '), hva]
+      p.svarer_paa.map((k) =>
+        [[kode(k.sak_id), k.betegnelse].filter(Boolean).join(' '), k.beskrivelse]
           .filter(Boolean)
-          .join(': ');
-      })
+          .join(': ')
+      )
     );
   /** Tillegget, eller hvor det står når flere poster erstatter samlet (EO-U61). */
   const tilleggscellen = (p: Postraden): Celle => {

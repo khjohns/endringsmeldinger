@@ -1,7 +1,7 @@
 <!--
   Et standpunkt i panelet ved skjemaet, slik kjernen forhåndsviser brevet: vilkåret over
-  standpunktet når laget har et, og beløpene i tabelltall (#1465, A4). Vilkåret står én gang for
-  standpunktene i samme lag (#2182). Brukes av `Hovedlinjer` og `Kravpunkter`.
+  standpunktet når det har et, og beløpene i tabelltall (#1465, A4). Vilkåret står én gang for
+  standpunktene med samme vilkår (#2182). Brukes av `Hovedlinjer` og `Kravpunkter`.
 -->
 <script lang="ts">
   import type { Skjemalinje } from './svarskjema';
@@ -14,7 +14,7 @@
   const deler = $derived(linje.tekst.split(BELOEP).map((del, i) => ({ del, beloep: i % 2 === 1 })));
 </script>
 
-{#if linje.vilkaar?.length && linje.vilkaar !== forrige?.vilkaar}<span class="lag"
+{#if linje.vilkaar?.length && linje.vilkaar !== forrige?.vilkaar}<span class="vilkaar"
     >{VEDERLAGET.lagetVilkaar(linje.vilkaar, linje.heller)}</span
   >{/if}
 <span
@@ -28,7 +28,7 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .lag {
+  .vilkaar {
     color: var(--ink-3);
     font-size: 12px;
     font-weight: 500;

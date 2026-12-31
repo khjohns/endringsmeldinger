@@ -5,68 +5,62 @@
  * avviser kommandoen med sin egen melding før brevet vises.
  */
 
-import type { Krevd, Postene, Svargrunnlag } from './oppdatertsvar';
+import type { varsleneIHenvisningen } from './varselbrevet';
+import type { Postene, Svargrunnlag } from './oppdatertsvar';
+import type { SvarOmVarselet } from './forholdssvar';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
-import { hjemmelenGjelder, type Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
+import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import { UgyldigBeloep } from '#kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
 import {
   beloepetStilles,
+  justerteEnhetspriser,
   stiltIKravposten,
-  type SpoersmaalIKravposten,
 } from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
+import type { Kommando, Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
 import {
-  VARSELSPOR,
+  erKravpostvarselhjemmel,
+  type Foresporselshenvisning,
   type Krav,
   type Kravpost,
+  type Kravpostvarsel,
+  type Kravpostvarselhjemmel,
+  type MenerOmVarselet,
+  type OppgittDatofelt,
   type Oppgjoersform,
   type Spor,
   type Standpunkt,
   type Svar,
   type SvarbarVarselhjemmel,
+  type Vederlagsvarselhjemmel,
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
-import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
+import { datofeltene } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import {
-  kravversjonenPaaDagen,
-  paaberopelsenPaaDagen,
-  sakenPaaDagen,
-  sisteDatoopplysning,
-  svaretPaaForholdetPaaDagen,
-} from '#lib/kjernesak/kontekst.svelte.ts';
+import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
-import { KRAVSKJEMA } from './tekster';
-import {
-  kravposterI,
-  produktivitetspostI,
-  type Produktivitetspost,
-} from '#kjerne/spor/vederlag/format.ts';
-import {
-  innsigelseneSomStaar,
-  varselhjemmelFor,
-  type VarseletAlene,
-  type VarseletIPosten,
-  type VarsleneIVederlagskravet,
-} from '#lib/kjernesak/vederlagskrav.ts';
-import { tidligereInnsigelser, uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
-import { innsigelseneVed, medInnsigelsen } from './innsigelser';
+import { KRAVSKJEMA, SKJEMA } from './tekster';
+import { byggerPaaVarsler, varslerIKommandoen } from './varselvalget';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { svarsporet, varselhjemmelFor, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
 
 export type Beloepsvalg = 'hele' | 'deler' | 'ingenting';
 
 /** En beregningsregel for en kravpost (§ 34.3 og § 34.4): oppgjørsformene utenom fast sum. */
 export type Regel = Exclude<Oppgjoersform, 'tilbud'>;
 
+/** Oppgjørsformene byggherren kan mene, med justerte enhetspriser (§ 34.3.2) som en egen form. */
+export type Form = Regel | 'justerte_enhetspriser';
+
 /**
- * Standpunktet til oppgjørsformen TE krever for kravposten: `godtar` den, eller mener en annen
+ * Standpunktet til oppgjørsformen TE krever for kravposten: godtar, avslår eller mener en annen
  * (§ 34.2.2, KA-U57 (d)). For en kravpost etter en beregningsregel kan BH ikke mene fast sum
  * (OV-U115 punkt 1 og 5).
  */
-export type Formvalg = 'godtar' | 'enhetspriser' | 'regningsarbeid';
+export type Formvalg = 'godtar' | 'avslaar' | Form;
 
 /** Det BH har valgt for én kravpost. `null` er ikke besvart. */
 export interface Postvalg {
@@ -76,57 +70,38 @@ export interface Postvalg {
   delbeloep: string;
   /** Kravet om spesifisert tilbud for en kravpost etter en beregningsregel (KA-U69, KA-U71). */
   kreverTilbud: boolean;
-  /**
-   * Standpunktet til varselet etter § 34.3.3 eller § 34.4 for kravposten (KA-U64). For § 34.4 er
-   * `true` bare oppgivelsen av en innsigelse som står (VS-U63, `varseletFoer`).
-   */
-  varsletITide: boolean | null;
-  /**
-   * U-7 i BF-49: et svar lagt til sier ikke noe om varselet der byggherrens innsigelse står, og
-   * leses med innsigelsen (VS-U77 punkt 9 og 12, VS-U80). Velges bare i et svar lagt til.
-   */
-  tausOmVarselet: boolean;
-  /**
-   * Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`varselspoersmaalet`,
-   * VS-U137 punkt 10 og 12).
-   */
-  varselspoersmaal?: string;
-  /** Om BH godtar justeringen av enhetsprisene etter § 34.3.2 (KA-U68). */
+  /** Om enhetsprisene justeres hvis justerte enhetspriser i kravet likevel legges til grunn (VS-U160). */
   godtarJustering: boolean | null;
-}
-
-/**
- * Det BH har valgt for posten etter § 34.1.3 annet ledd (VS-U5). `null` er ikke besvart. Beløpet
- * etter begrensningen gjelder bare når BH gjør gjeldende at varselet kom for sent.
- */
-export interface Saerskiltvalg {
-  /** Standpunktet til oppgjørsformen for posten og kravet om tilbud, som for en kravpost (OV-U106). */
-  form: Formvalg | null;
-  kreverTilbud: boolean;
-  varsletITide: boolean | null;
-  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.3 (#2825). */
-  tausOmVarselet?: boolean;
-  /** Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`foelgVarselspoersmaalet`). */
+  /** Har BH en innsigelse mot varselet etter § 34.3.3 eller § 34.4 (VS-U146 punkt 12 og 14)? */
+  omVarselet: SvarOmVarselet | null;
+  /** Varslene innsigelsen gjelder, når kravposten bygger på flere. Tom er alle (VS-U146 punkt 15). */
+  motVarslene: string[];
+  /** Varselet og spørsmålet `omVarselet` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
-  /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
+  /** Som `omVarselet`, for varselet etter § 34.1.3. */
+  omSaerskiltVarsel: SvarOmVarselet | null;
+  motSaerskilteVarsler: string[];
+  saerskiltspoersmaal?: string;
+  /** Teksten i feltet for beløpet hvis innsigelsen etter § 34.1.3 fører frem (VS-U165). */
   begrenset: string;
-  beloep: Beloepsvalg | null;
-  delbeloep: string;
+  /** Teksten i feltet for beløpet hvis innsigelsen etter § 34.1.2 fører frem. Tom er 0 kr (VS-U165). */
+  hvisForSent: string;
+  /** Det som står igjen hvis innsigelsen etter § 34.1.2 fører frem, for en kravpost uten fast sum (VS-U164). */
+  staarIgjen: string;
+  /** Innsigelsen etter § 34.1.2 gjelder ikke kravposten (VS-U165). */
+  gjelderIkke: boolean;
 }
 
 /**
- * Det BH har valgt i skjemaet. `null` er ikke besvart. Bare en innsigelse mot varselet for en kravpost som står, gjentas uten et valg (`varseletIValgene`). Svaret på
- * hver kravpost står under betegnelsen, som er unik i kravet (KA-U53).
+ * Det BH har valgt i skjemaet. `null` er ikke besvart. Svaret på hver kravpost står under
+ * betegnelsen, som er unik i kravet (KA-U53).
  */
 export interface Svarvalg extends Svargrunnlag {
-  iTide: boolean | null;
-  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.2. `iTide` er da `null`. */
-  tausOmHovedvarselet?: boolean;
-  /** Varselet og spørsmålet `iTide` og `tausOmHovedvarselet` svarer på (`foelgVarselspoersmaalet`). */
+  /** Har BH en innsigelse mot varselet etter § 34.1.2? */
+  omVarselet: SvarOmVarselet | null;
+  /** Varselet og spørsmålet `omVarselet` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   poster: Record<string, Postvalg>;
-  /** Svaret på posten etter § 34.1.3 annet ledd. Sendes bare når kravet har posten. */
-  saerskilt?: Saerskiltvalg;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (KA-U46, LV-U71). */
   begrunnelser: Record<string, string>;
   /** Byggherrens tekst for hele svaret, under «Forbehold» sist i brevet (KA-U87 punkt 1). */
@@ -143,90 +118,23 @@ export const tomPost = (): Postvalg => ({
   beloep: null,
   delbeloep: '',
   kreverTilbud: false,
-  varsletITide: null,
-  tausOmVarselet: false,
   godtarJustering: null,
-});
-
-export const tomtSaerskilt = (): Saerskiltvalg => ({
-  form: null,
-  kreverTilbud: false,
-  varsletITide: null,
+  omVarselet: null,
+  motVarslene: [],
+  omSaerskiltVarsel: null,
+  motSaerskilteVarsler: [],
   begrenset: '',
-  beloep: null,
-  delbeloep: '',
+  hvisForSent: '',
+  staarIgjen: '',
+  gjelderIkke: false,
 });
 
 export const tomtSvar = (): Svarvalg => ({
-  iTide: null,
+  omVarselet: null,
   poster: {},
   begrunnelser: {},
   forbehold: '',
 });
-
-/**
- * Standpunktet til varselet for kravposten i svaret, regnet av valget og saken slik den er nå:
- * en innsigelse som står, gjentas når byggherren ikke har valgt noe (VS-U77 punkt 9), og etter
- * § 34.4 er «i tide» bare oppgivelsen av en innsigelse som står (VS-U63). Utgangspunktet lagres
- * ikke i valgene, så det følger ikke med til et annet varsel når kravposten skifter
- * oppgjørsform (VS-U77 punkt 14). Er kravposten blant `uavklarte`, er «i tide» at innsigelsen ikke
- * gjelder den (VS-U137 punkt 12). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
- * gjentar den ikke uten et valg: det kan si ingenting om varselet (`tausOmVarselet`, U-7 i BF-49).
- */
-export const varseletIValgene = (
-  u: Utledning,
-  post: Kravpost,
-  v: Postvalg,
-  sendt: string | null = null,
-  innsigelsene = innsigelseneSomStaar(u, sendt),
-  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(
-    tidligereInnsigelser(u, 'vederlag', sendt)
-  )
-): boolean | null => {
-  const staar = innsigelsenStaar(innsigelsene, post);
-  if (sendt !== null && staar) return v.tausOmVarselet ? null : v.varsletITide;
-  const bareOppgivelse = regelen(post) === 'regningsarbeid' && !uavklarte.has(post.id);
-  return standpunktetIValget(v.varsletITide, staar, bareOppgivelse);
-};
-
-/**
- * Byggherrens innsigelse mot varselet for kravposten står blant `innsigelsene` svaret leses med
- * (`innsigelseneSomStaar`, VS-U80).
- */
-export const innsigelsenStaar = (
-  innsigelsene: readonly { gjelder: string; hjemmel: string }[],
-  post: Kravpost
-) => innsigelsene.some((x) => x.gjelder === post.id && x.hjemmel === varselhjemmelFor(post));
-
-/**
- * Standpunktet til et varsel etter § 34.3.3 eller § 34.4 i valget: en innsigelse som `staar`,
- * gjentas uten et valg (VS-U77 punkt 9), og etter § 34.4 er «i tide» bare oppgivelsen av den
- * (VS-U77 punkt 31).
- */
-function standpunktetIValget(valgt: boolean | null, staar: boolean, etter344: boolean) {
-  if (valgt === null) return staar ? false : null;
-  if (valgt === true && etter344 && !staar) return null;
-  return valgt;
-}
-
-/**
- * Varselet og spørsmålet byggherren svarer på for kravposten: om innsigelsen i et brev også gjelder
- * den (VS-U137 punkt 10), om en innsigelse som står, gis opp, eller om varselet kom i tide.
- */
-export const varselspoersmaalet = (
-  post: Kravpost,
-  varsel: string,
-  innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
-  uavklarte: ReturnType<typeof uavklarteForPostene>
-): string => {
-  const uavklart = uavklarte.get(post.id);
-  const spoersmaalet = uavklart
-    ? `gjelder ${uavklart.dokument}`
-    : innsigelsenStaar(innsigelsene, post)
-      ? 'staar'
-      : 'i tide';
-  return `${varselhjemmelFor(post)} ${varsel} ${spoersmaalet}`;
-};
 
 /**
  * Tømmer standpunktet til varselet med `tomt` når utkastet svarte på noe annet enn `spoersmaalet`
@@ -245,9 +153,15 @@ export function foelgVarselspoersmaalet<
 export const postvalget = (v: Svarvalg, betegnelse: string): Postvalg =>
   v.poster[betegnelse] ?? tomPost();
 
-/** Beregningsregelen kravposten følger, eller `null` for en kravpost med fast sum. */
+/** Beregningsregelen kravposten følger, eller `null` for en kravpost med fast sum og for rigg og drift. */
 export const regelen = (post: Pick<Kravpost, 'oppgjoersform'>): Regel | null =>
-  post.oppgjoersform === 'tilbud' ? null : post.oppgjoersform;
+  !post.oppgjoersform || post.oppgjoersform === 'tilbud' ? null : post.oppgjoersform;
+
+/** Oppgjørsformen totalentreprenøren krever, eller `null` for rigg og drift, som bare har et beløp. */
+export const krevdForm = (
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+): Oppgjoersform | 'justerte_enhetspriser' | null =>
+  justerteEnhetspriser(post) ? 'justerte_enhetspriser' : (post.oppgjoersform ?? null);
 
 /** Kravposten følger en beregningsregel, enhetspriser eller regningsarbeid, og har ikke et krevd beløp (KA-U66). */
 export const etterRegel = (post: Pick<Kravpost, 'oppgjoersform'>): boolean =>
@@ -255,11 +169,54 @@ export const etterRegel = (post: Pick<Kravpost, 'oppgjoersform'>): boolean =>
 
 /** Kravet i kravposten i kortform, i kolonnen «Kravet»: oppgjørsformen eller beløpet. */
 export const kravetIKortform = (post: Kravpost): string =>
-  etterRegel(post) ? KRAVSKJEMA.formnavn[post.oppgjoersform] : kroner(post.beloep ?? 0);
+  justerteEnhetspriser(post)
+    ? SKJEMA.formKnapp('justerte_enhetspriser')
+    : post.oppgjoersform && etterRegel(post)
+      ? KRAVSKJEMA.formnavn[post.oppgjoersform]
+      : kroner(post.beloep ?? 0);
 
-/** Aksepten av tilbudet eller beregningsregelen slik valget for oppgjørsformen gir den. */
-const akseptIValget = (p: Pick<Postvalg, 'form'>): boolean | undefined =>
-  p.form === 'godtar' ? true : p.form !== null ? false : undefined;
+/**
+ * Aksepten av oppgjørsformen slik valget gir den. Kontraktens enhetspriser i stedet for justerte godtar
+ * regelen og avslår justeringen, unntatt når BH krever et tilbud (OV-U115 punkt 5a).
+ */
+const akseptIValget = (
+  p: Formsvaret,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+): boolean | undefined =>
+  !post.oppgjoersform
+    ? undefined
+    : p.form === 'godtar' || (avslaarJusteringen(p, post) && !p.kreverTilbud)
+      ? true
+      : p.form !== null || (p.kreverTilbud && etterRegel(post))
+        ? false
+        : undefined;
+type Formsvaret = Pick<Postvalg, 'form' | 'kreverTilbud'>;
+
+/** Byggherren mener kontraktens enhetspriser der totalentreprenøren krever dem justert (VS-U148, VS-U158). */
+export const avslaarJusteringen = (
+  p: Pick<Postvalg, 'form'>,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+): boolean => justerteEnhetspriser(post) && p.form === 'enhetspriser';
+
+/** Byggherren kan kreve et tilbud når de ikke godtar regelen i kravet (KA-U69, KA-U71). */
+export const kanKreveTilbud = (
+  p: Pick<Postvalg, 'form'>,
+  post: Pick<Kravpost, 'oppgjoersform'>
+): boolean => etterRegel(post) && p.form !== 'godtar';
+
+/**
+ * Byggherren kan si hva som gjelder hvis justerte enhetspriser likevel legges til grunn, når de mener en
+ * annen oppgjørsform enn enhetspriser (VS-U160).
+ */
+export const kanSiOmJusteringen = (
+  p: Formsvaret,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+): boolean =>
+  !avslaarJusteringen(p, post) &&
+  stiltIKravposten(
+    { aksepterer: akseptIValget(p, post), krever_tilbud: p.kreverTilbud },
+    post
+  ).includes('hvis_kravets_form');
 
 /**
  * Valget for beløpet, eller `null` når det ikke er besvart eller kjernen ikke spør om beløpet
@@ -267,34 +224,52 @@ const akseptIValget = (p: Pick<Postvalg, 'form'>): boolean | undefined =>
  * fast sum.
  */
 export const beloepsvalget = (p: Postvalg, post: Kravpost): Beloepsvalg | null =>
-  beloepetStilles(etterRegel(post), akseptIValget(p)) ? p.beloep : null;
+  harBeloep(p, post) ? p.beloep : null;
 
-/**
- * Spørsmålene om oppgjørsformen kjernen stiller for kravposten med valgene så langt
- * (`stiltIKravposten`, #2171), så svaret sendes uten et svar på et spørsmål som ikke stilles.
- * Et valg står likevel, så det er der igjen om BH endrer standpunktet til oppgjørsformen.
- */
-const stiltIPosten = (
-  p: Pick<Postvalg, 'form'>,
-  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
-): SpoersmaalIKravposten[] => stiltIKravposten({ aksepterer: akseptIValget(p) }, post);
+/** Byggherren tar stilling til et beløp for kravposten: fast sum de ikke har avvist, eller rigg og drift. */
+export const harBeloep = (p: Postvalg, post: Kravpost): boolean =>
+  beloepetStilles(etterRegel(post), akseptIValget(p, post));
 
-/**
- * Standpunktet til oppgjørsformen for en kravpost eller den særskilte posten (OV-U106), med kravet
- * om tilbud bare når kjernen spør om det. Kravet om tilbud sendes med `aksepterer: false` (KA-U69,
- * KA-U71).
- */
-function formsvaret(
-  p: Pick<Postvalg, 'form' | 'kreverTilbud'>,
-  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
-) {
-  const kreverTilbud = stiltIPosten(p, post).includes('krever_tilbud') && p.kreverTilbud;
+/** Standpunktet til oppgjørsformen for kravposten, i kjernens felt. Rigg og drift har ingen. */
+function formsvaret(p: Postvalg, post: Kravpost) {
+  if (!post.oppgjoersform) return {};
+  const aksepterer = akseptIValget(p, post);
+  const mener = aksepterer === false && p.form !== 'godtar' && p.form !== 'avslaar' ? p.form : null;
+  const omJusteringen = kanSiOmJusteringen(p, post) ? p.godtarJustering : null;
   return {
-    aksepterer: akseptIValget(p) ?? (kreverTilbud ? false : undefined),
-    oensket_oppgjoersform: p.form === null || p.form === 'godtar' ? undefined : p.form,
-    krever_tilbud: kreverTilbud || undefined,
+    aksepterer,
+    oensket_oppgjoersform:
+      mener === 'justerte_enhetspriser' ? 'enhetspriser' : (mener ?? undefined),
+    oensket_justert: mener === 'justerte_enhetspriser' || undefined,
+    krever_tilbud: (kanKreveTilbud(p, post) && p.kreverTilbud) || undefined,
+    hvis_kravets_form: omJusteringen === null ? undefined : true,
+    godtar_justering:
+      omJusteringen ??
+      (justerteEnhetspriser(post) && aksepterer ? !avslaarJusteringen(p, post) : undefined),
   };
 }
+
+/** Innsigelsen i svaret om varselet, eller `null` uten en. */
+export const innsigelsenI = (x: SvarOmVarselet | null): MenerOmVarselet | null =>
+  x === 'ingen' ? null : x;
+
+/** Varslene etter `hjemmel` kravposten bygger på. */
+export const varsleneEtter = (post: Kravpost, hjemmel: Kravpostvarsel['hjemmel'] | null) =>
+  (post.varsler ?? []).filter((v) => v.hjemmel === hjemmel);
+
+/** Bestemmelsen for varselet ved oppgjørsformen, eller `null` når den ikke har et (VS-U146, V7 og V8). */
+export const hjemmelenVedFormen = (post: Kravpost): Kravpostvarselhjemmel | null =>
+  varselhjemmelFor(post) ?? (post.oppgjoersform === 'enhetspriser' ? '34.3.3' : null);
+
+/** Varslene BH har sagt at innsigelsen gjelder, når kravposten bygger på flere (VS-U146 punkt 15). */
+const motVarslene = (
+  svaret: SvarOmVarselet | null,
+  valgt: readonly string[],
+  varslene: readonly Kravpostvarsel[]
+): string[] | undefined => {
+  const mot = varslene.flatMap((v) => (valgt.includes(v.id) ? [v.id] : []));
+  return innsigelsenI(svaret) && varslene.length > 1 && mot.length ? mot : undefined;
+};
 
 const VURDERING: Record<Beloepsvalg, string> = {
   hele: 'godkjent',
@@ -323,121 +298,56 @@ export const definert = <T extends object>(felt: T): T =>
  * Svaret på én kravpost. Et felt skjemaet ikke spør om i valgene, sendes ikke, så et valg som
  * står igjen etter et endret standpunkt, ikke gir et svar kjernen avviser (KA-U71, KA-U72).
  */
-function kravpostsvaret(
-  post: Kravpost,
-  p: Postvalg,
-  u: Utledning,
-  sendt: string | null,
-  innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
-  uavklarte: ReturnType<typeof uavklarteForPostene>
-) {
+function kravpostsvaret(post: Kravpost, p: Postvalg, hovedinnsigelse: boolean) {
+  const fastBeloep = harBeloep(p, post);
   const beloep = beloepsvalget(p, post);
-  const stilt = stiltIPosten(p, post);
-  const varslet = stilt.includes('varslet_i_tide')
-    ? varseletIValgene(u, post, p, sendt, innsigelsene, uavklarte)
-    : null;
+  const hjemmel = hjemmelenVedFormen(post);
+  const omVarselet = hjemmel ? p.omVarselet : null;
   return definert({
     gjelder: post.id,
     vurdering: beloep ? VURDERING[beloep] : undefined,
     godkjent_beloep: beloep ? godkjentIValget(beloep, post.beloep, p.delbeloep) : undefined,
     ...formsvaret(p, post),
-    varslet_i_tide: varslet ?? undefined,
-    godtar_justering: stilt.includes('godtar_justering')
-      ? (p.godtarJustering ?? undefined)
-      : undefined,
+    varslet_i_tide: omVarselet === null ? undefined : omVarselet === 'ingen',
+    mener_om_varselet: innsigelsenI(omVarselet) ?? undefined,
+    mot_varslene: motVarslene(omVarselet, p.motVarslene, varsleneEtter(post, hjemmel)),
+    saerskilt_varslet_i_tide:
+      p.omSaerskiltVarsel === null ? undefined : p.omSaerskiltVarsel === 'ingen',
+    saerskilt_mener_om_varselet: innsigelsenI(p.omSaerskiltVarsel) ?? undefined,
+    saerskilt_mot_varslene: motVarslene(
+      p.omSaerskiltVarsel,
+      p.motSaerskilteVarsler,
+      varsleneEtter(post, '34.1.3')
+    ),
+    begrenset_beloep:
+      fastBeloep && innsigelsenI(p.omSaerskiltVarsel) ? beloepet(p.begrenset) : undefined,
+    hvis_for_sent: !hovedinnsigelse
+      ? undefined
+      : p.gjelderIkke
+        ? 'gjelder_ikke'
+        : fastBeloep
+          ? beloepet(p.hvisForSent)
+          : undefined,
+    staar_igjen:
+      (hovedinnsigelse && !p.gjelderIkke && !fastBeloep && p.staarIgjen.trim()) || undefined,
   });
 }
 
-/**
- * Svaret på posten etter § 34.1.3 annet ledd (VS-U5, valg 2 i #1047), med feltene kjernen leser
- * (`PRODUKTIVITETSFELT`). Standpunktet til oppgjørsformen er som for en kravpost (OV-U106), og
- * svaret har bare spørsmålene kjernen stiller (`stiltIKravposten`, `beloepetStilles`): uten fast
- * sum står beløpet og begrensningen etter innsigelsen mot varselet uten beløp, og kravet om tilbud
- * gjelder bare en beregningsregel som ikke er godtatt (KA-U69, KA-U71).
- */
-function saerskiltsvaret(s: Saerskiltvalg, post: Produktivitetspost) {
-  const form = formsvaret(s, post);
-  const fastSum = beloepetStilles(etterRegel(post), akseptIValget(s));
-  return {
-    produktivitet_aksepterer: form.aksepterer,
-    produktivitet_oensket_oppgjoersform: form.oensket_oppgjoersform,
-    produktivitet_krever_tilbud: form.krever_tilbud,
-    produktivitet_varslet_i_tide: s.varsletITide ?? undefined,
-    produktivitet_begrenset_beloep:
-      fastSum && s.varsletITide === false ? beloepet(s.begrenset) : undefined,
-    produktivitet_vurdering: fastSum && s.beloep ? VURDERING[s.beloep] : undefined,
-    produktivitet_godkjent_beloep:
-      fastSum && s.beloep ? godkjentIValget(s.beloep, post.beloep, s.delbeloep) : undefined,
-  };
-}
-
-/** Om BH tar stilling til varselet etter § 34.1.2 (OV-U15), med kjernens predikat. */
-const spoerOmHovedvarselet = (
-  u: Utledning,
-  regler: Regelsett,
-  paaberopelse = u.spor.forhold.gjeldendeKrav
-): boolean => hjemmelenGjelder('34.1.2', paaberopelse, regler);
-
-/** Beløpet og oppgjørsformen totalentreprenøren krever for hver kravpost, og den særskilte under `null`. */
-export function vederlagspostene(krav: Krav): Postene {
-  const krevd = (p: Pick<Kravpost, 'beloep' | 'oppgjoersform'>): Krevd => ({
-    tall: p.beloep ?? null,
-    form: p.oppgjoersform,
-  });
-  const poster: Postene = new Map(kravposterI(krav).map((p) => [p.betegnelse, krevd(p)]));
-  const saerskilt = produktivitetspostI(krav);
-  return saerskilt ? poster.set(null, krevd(saerskilt)) : poster;
-}
-
-/**
- * Kravversjonen svaret gjelder, og påberopelsen og svaret på forholdet det regnes med: de gjeldende
- * for et svar fra løsningen, og de som gjaldt på dagen `sendt` for et svar lagt til (OV-U98, D-7 i
- * BF-49).
- */
-export const kravetSvaretGjelder = (
-  u: Utledning,
-  spor: 'vederlag' | 'frist',
-  sendt: string | null
-) => {
-  const paaDagen = sakenPaaDagen(u, sendt);
-  return {
-    krav: kravversjonenPaaDagen(paaDagen, spor),
-    paaberopelse: paaberopelsenPaaDagen(paaDagen),
-    forholdssvaret: svaretPaaForholdetPaaDagen(paaDagen),
-  };
-};
+/** Beløpet og oppgjørsformen totalentreprenøren krever for hver kravpost. */
+export const vederlagspostene = (krav: Krav): Postene =>
+  new Map(
+    kravposterI(krav).map((p) => [p.betegnelse, { tall: p.beloep ?? null, form: krevdForm(p) }])
+  );
 
 /** Ett svar per kravpost (KA-U57). */
-function vurderingene(
-  v: Svarvalg,
-  krav: Krav,
-  hovedvarselet: boolean,
-  u: Utledning,
-  sendt: string | null,
-  innsigelsene: ReturnType<typeof innsigelseneSomStaar>
-): Svarvurdering {
-  const poster = kravposterI(krav);
-  const saerskilt = produktivitetspostI(krav);
-  const ved = tidligereInnsigelser(u, 'vederlag', sendt);
-  const uavklarte = uavklarteForPostene(ved);
-  const iTide = (hjemmel: '34.1.2' | '34.1.3', valgt: boolean | null) =>
-    medInnsigelsen(valgt, innsigelseneVed(ved, hjemmel), sendt !== null);
-  const saerskiltvalget = v.saerskilt ?? tomtSaerskilt();
-  return definert({
-    hovedkrav_varslet_i_tide: hovedvarselet ? (iTide('34.1.2', v.iTide) ?? undefined) : undefined,
-    ...(saerskilt
-      ? saerskiltsvaret(
-          { ...saerskiltvalget, varsletITide: iTide('34.1.3', saerskiltvalget.varsletITide) },
-          saerskilt
-        )
-      : {}),
-    kravposter: poster.length
-      ? poster.map((post) =>
-          kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene, uavklarte)
-        )
-      : undefined,
+const vurderingene = (v: Svarvalg, krav: Krav): Svarvurdering =>
+  definert({
+    hovedkrav_varslet_i_tide: v.omVarselet === null ? undefined : v.omVarselet === 'ingen',
+    mener_om_varselet: innsigelsenI(v.omVarselet) ?? undefined,
+    kravposter: kravposterI(krav).map((post) =>
+      kravpostsvaret(post, postvalget(v, post.betegnelse), innsigelsenI(v.omVarselet) !== null)
+    ),
   });
-}
 
 /** Forbeholdet og begrunnelsene for `punktene` brevet har, uten tomme tekster. */
 function utdypningene(
@@ -512,133 +422,122 @@ export const standpunktet = <A extends Standpunkt['art']>(
 
 /**
  * Valgene i skjemaet for et nytt svar, fylt ut med standpunktene i svaret det erstatter, så
- * byggherren endrer det byggherren vil (HF-U29). Svaret på varselet for kravposten fylles ut som
- * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). Valget står tomt for
- * kravpostene og bestemmelsene i `velgesPaaNytt` (`varsleneSomVelgesPaaNytt`). Begrunnelsene og forbeholdet skrives på nytt.
+ * byggherren endrer det byggherren vil (HF-U29). En innsigelse velges alltid på nytt (VS-U146 punkt 12), og
+ * det gjør også standpunktene til varslene i `velgesPaaNytt` (`varsleneSomVelgesPaaNytt`). Begrunnelsene og
+ * forbeholdet skrives på nytt.
  */
 export function valgFraSvaret(
   svar: Svar,
   krav: Krav,
   velgesPaaNytt: ReadonlySet<string>
 ): Svarvalg {
-  const finn = <A extends Standpunkt['art']>(
-    art: A,
-    hvis: (s: Extract<Standpunkt, { art: A }>) => boolean
-  ) => standpunktet(svar, art, hvis);
-  const varselet = (hjemmel: string, gjelder?: string) =>
-    velgesPaaNytt.has(gjelder ?? hjemmel)
-      ? null
-      : (finn(
-          'rettidighet',
-          (s) => s.hjemmel === hjemmel && (gjelder === undefined || s.gjelder === gjelder)
-        )?.iTide ?? null);
+  const omVarselet = (hjemmel: Vederlagsvarselhjemmel, gjelder?: string): SvarOmVarselet | null =>
+    !(hjemmel === '34.1.3' && velgesPaaNytt.has(`34.1.3:${gjelder}`)) &&
+    !velgesPaaNytt.has(erKravpostvarselhjemmel(hjemmel) ? gjelder! : hjemmel) &&
+    standpunktet(
+      svar,
+      'rettidighet',
+      (s) => s.hjemmel === hjemmel && (gjelder === undefined || s.gjelder === gjelder)
+    )?.iTide
+      ? 'ingen'
+      : null;
   const postvalg = (post: Kravpost): Postvalg => {
-    const form = finn('oppgjoersform', (s) => s.gjelder === post.id);
-    const godkjent = finn('beloep', (s) => !s.saerskilt && s.gjelder === post.id)?.godkjent;
-    const hjemmel = varselhjemmelFor(post);
+    const form = standpunktet(svar, 'oppgjoersform', (s) => s.gjelder === post.id);
+    const beloepet = standpunktet(svar, 'beloep', (s) => s.gjelder === post.id);
+    const begrenset = standpunktet(
+      svar,
+      'rettidighet',
+      (s) => s.hjemmel === '34.1.3' && s.gjelder === post.id
+    )?.begrenset;
+    const godkjent = beloepet?.godkjent;
+    const hjemmel = hjemmelenVedFormen(post);
     const beloep = godkjent === undefined ? null : valgetFor(godkjent, post.beloep);
+    const hvisKravets = form?.hvisKravetsOppgjoersform;
     return {
-      form: form ? (form.aksepterer ? 'godtar' : (form.oensket ?? null)) : null,
+      ...tomPost(),
+      form: formvalget(form),
       beloep,
       delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
       kreverTilbud: !!form?.kreverTilbud,
-      varsletITide: hjemmel ? varselet(hjemmel, post.id) : null,
-      tausOmVarselet: false,
-      godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
-    };
-  };
-  const krevd = produktivitetspostI(krav)?.beloep;
-  const saerskilt = (): Saerskiltvalg => {
-    const godkjent = finn('beloep', (s) => s.saerskilt === 'produktivitet')?.godkjent;
-    const begrenset = finn('rettidighet', (s) => s.hjemmel === '34.1.3')?.begrenset;
-    const beloep = godkjent === undefined ? null : valgetFor(godkjent, krevd);
-    const form = finn('oppgjoersform', (s) => s.saerskilt === 'produktivitet');
-    return {
-      form: form ? (form.aksepterer ? 'godtar' : (form.oensket ?? null)) : null,
-      kreverTilbud: !!form?.kreverTilbud,
-      varsletITide: varselet('34.1.3'),
-      begrenset: begrenset === undefined ? '' : visKroner(begrenset),
-      beloep,
-      delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
+      godtarJustering: hvisKravets === undefined ? null : hvisKravets === 'justerte_enhetspriser',
+      omVarselet: hjemmel ? omVarselet(hjemmel, post.id) : null,
+      omSaerskiltVarsel: omVarselet('34.1.3', post.id),
+      begrenset: visKroner(begrenset),
+      hvisForSent: typeof beloepet?.hvisForSent === 'number' ? visKroner(beloepet.hvisForSent) : '',
+      staarIgjen: beloepet?.staarIgjen ?? '',
+      gjelderIkke: beloepet?.hvisForSent === 'gjelder_ikke',
     };
   };
   return {
     ...tomtSvar(),
     erstatter: svar.id,
-    iTide: varselet('34.1.2'),
-    ...(produktivitetspostI(krav) ? { saerskilt: saerskilt() } : {}),
+    omVarselet: omVarselet('34.1.2'),
     poster: Object.fromEntries(kravposterI(krav).map((p) => [p.betegnelse, postvalg(p)])),
   };
 }
 
-/**
- * BHs svar på gjeldende vederlagskrav, eller `null` når saken ikke har et krav (`svarbrevet`). Et
- * svar lagt til, sendt `sendt`, gjelder kravversjonen og påberopelsen på dagen
- * (`kravetSvaretGjelder`). Resultatet regnes med innsigelsene svaret leses med, som kjernen
- * regner det (VS-U80, VS-U81).
- */
+/** Valget for standpunktet til oppgjørsformen i et svar. */
+function formvalget(s: Extract<Standpunkt, { art: 'oppgjoersform' }> | undefined): Formvalg | null {
+  if (!s) return null;
+  if (s.godkjenner === 'oppgjoersform_avslaatt') return s.kreverTilbud ? null : 'avslaar';
+  return s.godkjenner === s.kravetsForm || s.godkjenner === 'tilbud' ? 'godtar' : s.godkjenner;
+}
+
+/** BHs svar på gjeldende vederlagskrav, eller `null` når saken ikke har et krav (`svarbrevet`). */
 export function vederlagssvaret(
   v: Svarvalg,
   u: Utledning,
   regler: Regelsett,
-  punktene: readonly string[] = [],
-  sendt: string | null = null
+  punktene: readonly string[] = []
 ): { type: 'brev'; svar: Svarutkast[] } | null {
-  const { krav, paaberopelse } = kravetSvaretGjelder(u, 'vederlag', sendt);
+  const krav = u.spor.vederlag.gjeldendeKrav;
   if (!krav) return null;
-  const staar = innsigelseneSomStaar(u, sendt);
   return svarbrevet(
     'vederlag',
     krav,
-    vurderingene(v, krav, spoerOmHovedvarselet(u, regler, paaberopelse), u, sendt, staar),
-    // VS-U119: et svar lagt til leses også med innsigelsen mot varselet etter § 34.1.2.
-    { paaberopelse, staar, lagtTil: sendt !== null },
+    vurderingene(v, krav),
+    { paaberopelse: u.spor.forhold.gjeldendeKrav },
     v,
     regler,
     punktene
   );
 }
 
-/** Det BH har valgt i svaret på et varsel som står alene (VS-U79, VS-U96 punkt 32). */
+/** Det byggherren har valgt i svaret på et varsel for seg (VS-U146 punkt 16). */
 export interface Varselsvalg {
-  varsletITide: boolean | null;
-  hovedvarseletITide?: boolean | null;
-  /** Bare for varselet etter § 34.3.3 (VS-U77 punkt 30). */
+  /** Standpunktet etter punkt 33.6 og forespørslene det gjelder etter punkt 33.6.2. */
+  omSvaret?: SvarOmVarselet | 'ikke_svar' | null;
+  foresporsler?: Foresporselshenvisning[];
+  /** Har byggherren en innsigelse mot varselet (VS-U146 punkt 12 og 14)? */
+  omVarselet: SvarOmVarselet | null;
+  /** Bare for varselet etter § 34.3.3. */
   godtarJustering: boolean | null;
   begrunnelser: Record<string, string>;
   forbehold: string;
 }
 
 export const tomtVarselsvar = (): Varselsvalg => ({
-  varsletITide: null,
+  omVarselet: null,
   godtarJustering: null,
   begrunnelser: {},
   forbehold: '',
 });
 
 /**
- * Valgene med et ubesvart varsel som innsigelse og en ubesvart justering som bestridt, som i
- * utfyllingen for kravposten (`lagIVederlaget`), så kjernen leser det varselet og justeringen
+ * Valgene med et ubesvart varsel som innsigelse og en ubesvart justering som godtatt, som i
+ * utfyllingen for kravposten (`vederlagsutkastet`), så kjernen leser det varselet og justeringen
  * gjelder hvis før de er besvart (OV-U32, VS-U4). Standpunktet etter § 34.4 har ikke noe lag
  * (KA-U64), så valgene står.
  */
 export const utfyltVarselsvalg = (v: Varselsvalg, hjemmel: SvarbarVarselhjemmel): Varselsvalg =>
   hjemmel === '34.4'
     ? v
-    : { ...v, varsletITide: v.varsletITide ?? false, godtarJustering: v.godtarJustering ?? false };
-
-/** Standpunktet til varselet i svaret på det, regnet som for kravposten (`varseletIValgene`). */
-export const varseletISvaret = (v: Varselsvalg, varselet: VarseletAlene): boolean | null =>
-  standpunktetIValget(v.varsletITide, varselet.foer?.iTide === false, varselet.hjemmel === '34.4');
-
-/** Standpunktet til hovedvarselet etter § 34.1.2 i svaret, regnet som for varselet (`varseletISvaret`). */
-export const hovedvarseletISvaret = (
-  v: { hovedvarseletITide?: boolean | null },
-  foer: VarseletAlene['hovedvarseletFoer']
-): boolean | undefined =>
-  foer === undefined
-    ? undefined
-    : (v.hovedvarseletITide ?? (foer?.iTide === false ? false : undefined));
+    : {
+        ...v,
+        omVarselet: v.omVarselet ?? 'for_sent',
+        omSvaret: v.omSvaret ?? 'for_sent',
+        godtarJustering: v.godtarJustering ?? true,
+      };
 
 /**
  * BHs svar på et varsel som står alene, eller et nytt svar som erstatter det forrige (VS-U79,
@@ -664,22 +563,33 @@ function svaretPaaVarselet(
   punktene: readonly string[]
 ): Svarutkast {
   return {
-    spor: VARSELSPOR[varselet.hjemmel],
-    gjelder: varselet.kravversjon ?? varselet.id,
-    // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-    ...(varselet.kravversjon ? { bare_varselet: true as const } : {}),
+    spor: svarsporet(varselet.hjemmel),
+    gjelder: varselet.id,
     regelversjon: regler.versjon,
-    // Vurderingene i svaret på varselet står ikke i `Svarvurdering` (`standpunkterPaaVarselet` og
-    // `standpunkterPaaFristvarselet`).
-    vurderinger: definert({
-      varslet_i_tide: varseletISvaret(v, varselet) ?? undefined,
-      hovedkrav_varslet_i_tide: hovedvarseletISvaret(v, varselet.hovedvarseletFoer),
-      godtar_justering:
-        varselet.hjemmel === '34.3.3' ? (v.godtarJustering ?? undefined) : undefined,
-    }) as Svarvurdering,
+    vurderinger: varselvurderingen(v, varselet.hjemmel),
     resultat: {},
     ...utdypningene(v, punktene),
   };
+}
+
+function varselvurderingen(v: Varselsvalg, hjemmel: SvarbarVarselhjemmel): Svarvurdering {
+  const svar = v.omSvaret;
+  if (hjemmel === '33.6.1')
+    return definert({ spesifisert_krav_ok: svar == null ? undefined : svar === 'ingen' });
+  if (hjemmel === '33.6.2')
+    return definert({
+      foresporsler: v.foresporsler?.length ? v.foresporsler : undefined,
+      foresporsel_svar_ok: svar == null || svar === 'ikke_svar' ? undefined : svar === 'ingen',
+      begrunnelse_ikke_svar: svar === 'ikke_svar' || undefined,
+      mener_om_svaret: svar === 'mangler' || svar === 'for_sent_og_mangler' ? svar : undefined,
+    });
+  return definert({
+    varslet_i_tide: v.omVarselet === null ? undefined : v.omVarselet === 'ingen',
+    // `for_sent` er det kjernen leser når feltet mangler.
+    mener_om_varselet:
+      v.omVarselet === 'for_sent' ? undefined : (innsigelsenI(v.omVarselet) ?? undefined),
+    godtar_justering: hjemmel === '34.3.3' ? (v.godtarJustering ?? undefined) : undefined,
+  });
 }
 
 /** Det BH har valgt i svaret på varslene i et brev, per varsel (M-5 og U-8 i BF-37, #2451). */
@@ -688,14 +598,12 @@ export type Varselbrevvalg = Record<string, Varselsvalg>;
 export const varselvalget = (v: Varselbrevvalg, varsel: string): Varselsvalg =>
   v[varsel] ?? tomtVarselsvar();
 
-/** Om BH har tatt stilling til varselet i svaret på varslene i brevet. */
-export const harStandpunkt = (v: Varselsvalg, varselet: VarseletAlene): boolean =>
-  varseletISvaret(v, varselet) !== null ||
-  (varselet.hovedvarseletFoer !== undefined && v.hovedvarseletITide != null) ||
-  (varselet.hjemmel === '34.3.3' && v.godtarJustering !== null);
+/** Om byggherren har svart på noe av det skjemaet spør om for varselet. */
+export const harStandpunkt = (v: Varselsvalg, varselet: Pick<VarseletAlene, 'hjemmel'>): boolean =>
+  v.omVarselet !== null || (varselet.hjemmel === '34.3.3' && v.godtarJustering !== null);
 
 /**
- * BHs svar på varslene i et brev som står alene, ett svar per varsel BH har tatt stilling til
+ * BHs svar på varslene i et brev som står alene, ett svar per varsel i `varslene`
  * (svaret 27.11 i #2451, VS-U96 punkt 32). Begrunnelsen
  * for et varsel står bare for punktene svaret på det har i brevet (`punktene`), som i
  * `svarbrevet`.
@@ -708,9 +616,7 @@ export function varselbrevsvaret(
 ): { type: 'brev'; svar: Svarutkast[] } {
   return {
     type: 'brev',
-    svar: varslene
-      .filter((x) => harStandpunkt(varselvalget(v, x.id), x))
-      .map((x) => svaretPaaVarselet(varselvalget(v, x.id), x, regler, punktene(x.id))),
+    svar: varslene.map((x) => svaretPaaVarselet(varselvalget(v, x.id), x, regler, punktene(x.id))),
   };
 }
 
@@ -728,90 +634,6 @@ export const utenTekster = <V extends { begrunnelser: Record<string, string>; fo
   v: V
 ): V => ({ ...v, begrunnelser: {}, forbehold: '' });
 
-/** Det BH har valgt for varselet i én kravpost i svaret bare på varslene (VS-U96 punkt 38). */
-export interface Postvarselvalg {
-  varsletITide: boolean | null;
-  /** Bare for varselet etter § 34.3.3 (VS-U96 punkt 30). */
-  godtarJustering: boolean | null;
-}
-
-/** Det BH har valgt i svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt 38). */
-export interface Varslenesvalg {
-  poster: Record<string, Postvarselvalg>;
-  hovedvarseletITide?: boolean | null;
-  begrunnelser: Record<string, string>;
-  forbehold: string;
-}
-
-export const tomtVarslenesvar = (): Varslenesvalg => ({
-  poster: {},
-  begrunnelser: {},
-  forbehold: '',
-});
-
-export const postvarselvalget = (v: Varslenesvalg, post: string): Postvarselvalg =>
-  v.poster[post] ?? { varsletITide: null, godtarJustering: null };
-
-/** Standpunktet til varselet for kravposten i valget, regnet som for kravposten i svaret på kravet. */
-export const varseletIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null =>
-  standpunktetIValget(
-    postvarselvalget(v, p.post.id).varsletITide,
-    p.foer?.iTide === false,
-    p.hjemmel === '34.4' && !p.uavklart
-  );
-
-const justeringIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null =>
-  p.hjemmel === '34.3.3' ? postvarselvalget(v, p.post.id).godtarJustering : null;
-
-/** Kravpostene svaret har et standpunkt til, i rekkefølgen i kravet. */
-const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
-  poster.filter((p) => varseletIPosten(v, p) !== null || justeringIPosten(v, p) !== null);
-
-/**
- * Postene tittelen på svaret gjelder, som kjernen leser dem av standpunktene (`svaretGjelder`):
- * postene svaret har et standpunkt til, eller alle før byggherren har valgt.
- */
-export const postenITittelen = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) => {
-  const besvart = besvartePoster(v, poster);
-  return (besvart.length ? besvart : poster).map((p) => ({ id: p.post.id, hjemmel: p.hjemmel }));
-};
-
-/**
- * BHs svar bare på varslene i vederlagskravet der kravet selv er varselet, eller et nytt svar som
- * erstatter det forrige (VS-U96 punkt 33 og 38, svaret på spørsmål 3 i #2456): kravversjonen i
- * `gjelder`, `bare_varselet` og standpunktet til hver kravpost BH har tatt stilling til. Svaret har
- * ikke noe resultat. Begrunnelsen står bare for `punktene` brevet har, som i `svarbrevet`.
- */
-export function varslenesvaret(
-  v: Varslenesvalg,
-  varslene: VarsleneIVederlagskravet,
-  regler: Regelsett,
-  punktene: readonly string[] = []
-):
-  | { type: 'brev'; svar: Svarutkast[] }
-  | { type: 'revisjon'; erstatter: string; svar: Svarutkast } {
-  const kravposter = besvartePoster(v, varslene.poster).map((p) =>
-    definert({
-      gjelder: p.post.id,
-      varslet_i_tide: varseletIPosten(v, p) ?? undefined,
-      godtar_justering: justeringIPosten(v, p) ?? undefined,
-    })
-  );
-  const svar: Svarutkast = {
-    spor: 'vederlag',
-    gjelder: varslene.kravversjon,
-    bare_varselet: true,
-    regelversjon: regler.versjon,
-    vurderinger: definert({
-      kravposter,
-      hovedkrav_varslet_i_tide: hovedvarseletISvaret(v, varslene.hovedvarseletFoer),
-    }) as unknown as Svarvurdering,
-    resultat: {},
-    ...utdypningene(v, punktene),
-  };
-  return brevEllerRevisjon(svar, varslene.forrigeSvar);
-}
-
 /** TEs aksept av svaret `svar`, med regelversjonen brevet forhåndsvises med (KA-U10, MM-U50). */
 export const aksepten = (spor: Spor, svar: string, regelversjon: number) => ({
   type: 'aksept' as const,
@@ -824,19 +646,27 @@ export const aksepten = (spor: Spor, svar: string, regelversjon: number) => ({
 export const trekket = (spor: Spor) => ({ type: 'trekk' as const, spor });
 
 /** BHs forespørsel om antall dager etter punkt 33.6.2 (VS-U88, OV-U99 punkt 1). */
-export const foresporselen = () =>
-  ({ type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' }) as const;
+export const foresporselen = (gjelder: string) =>
+  ({ type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder: gjelder.trim() }) as const;
 
 /** Det TE har skrevet i skjemaet for korrigeringen av datoen. */
 export interface Korrigeringsvalg {
   /** «2026-09-20», tom før TE har skrevet den. */
   dato: string;
   forklaring: string;
+  /** Datoen gjelder noe annet enn opplysningen som korrigeres (VS-U146 punkt 17). */
+  hva?: OppgittDatofelt;
+}
+
+/** Den andre datoen forholdet kan ha i stedet for `hva` (VS-U146 punkt 17), eller `null`. */
+export function annenDatoEnn(u: Utledning, hva: OppgittDatofelt): OppgittDatofelt | null {
+  const { hovedkategori, underkategori } = u.spor.forhold.gjeldendeKrav?.innhold ?? {};
+  return datofeltene(hovedkategori, underkategori).find((f) => f !== hva) ?? null;
 }
 
 /**
- * TEs korrigering av opplysningen om datoen (MM-U59 punkt 10), i feltet opplysningen har. Den
- * valgfrie forklaringen er `utdypning` (MM-U53). Kjernen avviser en uendret dato og en dato
+ * TEs korrigering av opplysningen om datoen (MM-U59 punkt 10), i feltet opplysningen har, eller i
+ * det andre når TE også retter hva datoen gjelder. Den valgfrie forklaringen er `utdypning` (MM-U53). Kjernen avviser en uendret dato og en dato
  * etter brevets dato.
  */
 export function korrigeringen(
@@ -847,7 +677,7 @@ export function korrigeringen(
   return {
     type: 'korrigering' as const,
     gjelder: opplysning.id,
-    [opplysning.hva]: v.dato,
+    [v.hva ?? opplysning.hva]: v.dato,
     ...(utdypning ? { utdypning } : {}),
   } as {
     type: 'korrigering';
@@ -874,17 +704,65 @@ export function kunnskapsdatoen(v: Korrigeringsvalg, gjelder: string) {
   };
 }
 
+/** Det TE har valgt og skrevet i skjemaet for byttet av varselet (VS-U146 punkt 11). */
+export interface Byttevalg {
+  /** ID-ene til de valgte varslene i lista fra kjernen. */
+  varsler: string[];
+  /** Kravpostene byttet gjelder. Uten et valg er det alle som bygger på varselet. */
+  poster?: string[];
+  forklaring: string;
+}
+
 /**
- * TEs retting av datoen for et varsel eller et krav lagt til som korrespondanse (MM-U59 punkt 8 og
- * 18, MM-U63). `gjelder` er varselet eller kravet kjernen tilbyr handlingen for
- * (`rette_datoen:<id>`), og den valgfrie forklaringen er `utdypning` (D-9 i BF-50).
+ * Byttet av varselet `fra` til de valgte varslene (VS-U146 punkt 11). Uten et valg er lista tom. `poster` er
+ * kravpostene, når byttet gjelder vederlagskravet.
  */
-export function rettingen(v: Korrigeringsvalg, gjelder: string) {
+export function varselbyttet(
+  v: Byttevalg,
+  fra: string,
+  til: readonly { valg: Tidligerevalg }[],
+  poster?: readonly string[]
+) {
   const utdypning = v.forklaring.trim();
   return {
-    type: 'retting' as const,
-    gjelder,
-    dato: v.dato,
+    type: 'bytte_av_varsel' as const,
+    fra,
+    ...(poster ? { poster: [...poster] } : {}),
+    til: til.map((v) => v.valg),
+    ...(utdypning ? { utdypning } : {}),
+  };
+}
+
+/** Det TE har valgt og skrevet i henvisningen (VS-U163 punkt 2, VS-U164). */
+export interface Henvisningsbrevvalg {
+  /** `valg.varsel` for varslene i lista fra kjernen. */
+  varsler: string[];
+  /** Datoer TE har endret for varslene etter punkt 33.4. */
+  datoer?: Record<string, string>;
+  forklaring: string;
+}
+
+export function varselhenvisningen(
+  v: Henvisningsbrevvalg,
+  { spor, valgte }: ReturnType<typeof varsleneIHenvisningen>
+): Extract<Kommando, { type: 'viser_til_varsel' }> {
+  const utdypning = v.forklaring.trim();
+  return {
+    type: 'viser_til_varsel',
+    ...(spor === 'frist'
+      ? { spor, til: valgte.map((x) => x.valg) }
+      : { til: valgte.map((x) => x.valg) }),
+    ...(utdypning ? { utdypning } : {}),
+  };
+}
+
+/** Rettingen av datoen for varselet `varsel` i et dokument (VS-U146 punkt 11). */
+export function varselrettingen(v: Korrigeringsvalg, varsel: string) {
+  const utdypning = v.forklaring.trim();
+  return {
+    type: 'retting_av_varseldato' as const,
+    varsel,
+    til: v.dato,
     ...(utdypning ? { utdypning } : {}),
   };
 }
@@ -895,17 +773,23 @@ export interface Versjonsvalg {
   vedlegg: Kjernevedlegg[];
   /** Statusen for filvalget, som står når TE forlater skjemaet. */
   opplasting: Opplastingsstatus;
+  /** Varslene TE har krysset av (`valgteVarsler`). */
+  varsler?: string[];
 }
 
 /**
  * TEs nye versjon av påberopelsen (BF-10, KA-U52): kategoriene og endringsordren står som i
  * gjeldende versjon (GR-U40 punkt 7), datoen er TEs siste opplysning, også etter en korrigering
- * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Kjernen avviser en annen
+ * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Uten et valg
+ * bygger den på de samme varslene som den gjeldende (VS-U146 punkt 9). Kjernen avviser en annen
  * dato og en annen kategori.
  */
 export function nyVersjonAvPaaberopelsen(
   u: Utledning,
-  { tekst, vedlegg }: Pick<Versjonsvalg, 'tekst' | 'vedlegg'> = { tekst: '', vedlegg: [] }
+  { tekst, vedlegg, varsler }: Pick<Versjonsvalg, 'tekst' | 'vedlegg' | 'varsler'> = {
+    tekst: '',
+    vedlegg: [],
+  }
 ) {
   const gjeldende = u.spor.forhold.gjeldendeKrav?.innhold ?? {};
   const innhold: Record<string, unknown> = Object.fromEntries(
@@ -913,14 +797,19 @@ export function nyVersjonAvPaaberopelsen(
       Object.hasOwn(KRAVINNHOLD.forhold.properties, felt)
     )
   );
-  const felt = oppgittDato(gjeldende.hovedkategori, gjeldende.underkategori);
-  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
-  if (felt !== null && siste) innhold[felt] = siste.dato;
+  // Korrigeringen kan også ha rettet hva datoen gjelder (VS-U146 punkt 17).
+  const feltene = datofeltene(gjeldende.hovedkategori, gjeldende.underkategori);
+  const siste = sisteDatoopplysning(u);
+  if (siste && feltene.includes(siste.felt)) {
+    for (const felt of feltene) delete innhold[felt];
+    innhold[siste.felt] = siste.dato;
+  }
   const utdypning = tekst.trim();
   return {
     type: 'krav' as const,
     spor: 'forhold' as const,
     innhold,
+    ...(byggerPaaVarsler(u) || varsler?.length ? { varsler: varslerIKommandoen(u, varsler) } : {}),
     ...(utdypning ? { utdypning } : {}),
     ...vedleggsfelt(vedlegg),
   };

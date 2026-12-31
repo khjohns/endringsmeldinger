@@ -4,9 +4,12 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { laast } from '#kjerne/tester/brevsak.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import {
   MERKING,
@@ -17,6 +20,9 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
+import { valgFraForholdssvaret } from '../forholdssvar';
+import { varsleneSomVelgesPaaNytt } from '../innsigelser';
+import { reaktiv } from './reaktiv.svelte.ts';
 
 const vedGrunnen = skrevet(medGrunnlag.slice(0, 1), 'TE', {
   type: 'krav',
@@ -40,7 +46,43 @@ const etterPunkt313 = skrevet(medGrunnlag.slice(0, 1), 'TE', {
   utdypning: 'Byggherren ga en endringsordre om ny peling.',
 });
 
-async function svarskjemaet(journal: Journalrad[], onleggtil?: () => void) {
+/** Påberopelsen med varsler i hvert sitt dokument, med datoene de ble sendt (VS-U146 punkt 10). */
+function paaVarslene(...datoene: string[]): Journalrad[] {
+  let journal = medGrunnlag.slice(0, 1);
+  const varsler = datoene.map((sendt, i) => {
+    const id = `v-${i}`;
+    journal = skrevet(
+      journal,
+      'TE',
+      {
+        type: 'registrert_brev',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Varsel om endring',
+        innhold: [{ avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' }],
+        sendt,
+        dokumentasjon: [id],
+      },
+      new Map([[id, { vedlegg_id: id, filnavn: `${id}.eml`, innhold_sha256: '0'.repeat(64) }]])
+    );
+    const rad = journal.at(-1)!;
+    const [punktet] = (rad.data as { innhold: { varsel_id: string }[] }).innhold;
+    return { dokument: rad.event_id, varsel: punktet!.varsel_id, dato: sendt };
+  });
+  return skrevet(journal, 'TE', {
+    type: 'krav',
+    spor: 'forhold',
+    innhold: {
+      hovedkategori: 'endring',
+      underkategori: 'irregulaer_endring',
+      paalegg_mottatt: '2026-10-01',
+    },
+    utdypning: 'BH påla ny peling.',
+    varsler,
+  });
+}
+
+/** Skjemaet for svaret, utfylt med det forrige når byggherren svarer på nytt. */
+async function svarskjemaet(journal: Journalrad[]) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -60,12 +102,20 @@ async function svarskjemaet(journal: Journalrad[], onleggtil?: () => void) {
   });
   await kjernesak.last();
   const sendt: TilBrevkontrollen[] = [];
+  const u = kjernesak.utledning!;
+  const forrige = u.spor.forhold.gjeldendeSvar;
   render(Forholdssvar, {
     kjernesak,
-    u: kjernesak.utledning!,
+    u,
+    ...(forrige
+      ? {
+          valg: reaktiv(
+            valgFraForholdssvaret(forrige, varsleneSomVelgesPaaNytt(u, 'forhold', forrige.dokument))
+          ),
+        }
+      : {}),
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    onleggtil,
   });
   return sendt;
 }
@@ -78,6 +128,28 @@ type Sendt = {
 };
 const svaret = (sendt: TilBrevkontrollen[]) => (sendt[0]!.kommando as Sendt).svar[0]!;
 
+const punktene = () => screen.getByRole('region', { name: 'Punktene i brevet' });
+const VARSELET = 'Har du en innsigelse mot varselet?';
+const varselgruppen = () =>
+  screen.getByRole('group', { name: (navn) => navn.startsWith(VARSELET) });
+const svarvalgene = () =>
+  within(varselgruppen())
+    .getAllByRole('radio')
+    .map((r) => r.closest('label')!.textContent!.trim());
+/** Begrunnelsen under punktet om forholdet, som innsigelsen og avslaget krever (D-7). */
+const begrunn = () =>
+  fireEvent.input(
+    screen.getByLabelText(/(Byggherrens svar|Forholdet)(, Valgfri)?$/, { selector: 'textarea' }),
+    {
+      target: { value: 'Begrunnelsen.' },
+    }
+  );
+/** Journalen med kommandoen fra skjemaet, og brevet kjernen lager av den. */
+function brevetFra(journal: Journalrad[], sendt: TilBrevkontrollen[]) {
+  const etter = skrevet(journal, 'BH', sendt[0]!.kommando);
+  return { etter, tekst: laast(etter.at(-1)!).join(' ').replace(/\s+/g, ' ') };
+}
+
 afterEach(cleanup);
 
 describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () => {
@@ -85,12 +157,12 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await svarskjemaet(medGrunnlag);
     const gruppe = screen.getByRole('group', { name: 'Hva svarer du på påberopelsen?' });
     expect(document.querySelector('.forutsetninger')).toBeNull();
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     const liste = document.querySelector('.forutsetninger')!;
     expect(liste.textContent).toContain('32.2');
     expect(gruppe).toHaveAttribute('aria-describedby', liste.id);
     expect(liste.querySelector('a')).toHaveAttribute('href', expect.stringMatching(/-varsel$/));
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(document.querySelector('.forutsetninger')).toBeNull();
     expect(gruppe).not.toHaveAttribute('aria-describedby');
   });
@@ -99,7 +171,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await svarskjemaet(medGrunnlag);
     expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Subsidiært' })).toBeNull();
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     expect(screen.getByText('Svarene under er subsidiære.')).toBeInTheDocument();
     const ordet = screen.getByRole('button', { name: 'Subsidiært' });
     const liste = document.getElementById(ordet.getAttribute('aria-controls')!)!;
@@ -119,7 +191,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
         name: 'innsigelsen om at varselet etter punkt\u00a032.2 kom for sent',
       })
     ).toBeInTheDocument();
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
   });
 
@@ -143,22 +215,25 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
   });
 
-  it('datoen for et varsel sendt utenfor løsningen står som varslet, og påberopelsen har sin egen rad (VS-U86 punkt 6 og 10, LV-U62)', async () => {
-    const medVarsel = skrevet(
-      medGrunnlag,
-      'TE',
-      {
-        type: 'varsel',
-        korrespondansetype: 'e_post',
-        beskrivelse: 'Varsel om endring',
-        varsler: [{ hjemmel: '32.2' }],
-        sendt: '2026-10-05',
-        dokumentasjon: ['v-1'],
-      },
-      new Map([
-        ['v-1', { vedlegg_id: 'v-1', filnavn: 'varsel.eml', innhold_sha256: '0'.repeat(64) }],
-      ])
+  it('viser datoen totalentreprenøren ble klar over forholdet når de ikke har mottatt et pålegg (VS-U146 punkt 17)', async () => {
+    await svarskjemaet(
+      skrevet(medGrunnlag.slice(0, 1), 'TE', {
+        type: 'krav',
+        spor: 'forhold',
+        innhold: {
+          hovedkategori: 'endring',
+          underkategori: 'irregulaer_endring',
+          klar_over_forholdet: '2026-10-01',
+        },
+        utdypning: 'Byggherren endret fremdriften.',
+      })
     );
+    expect(document.querySelector('.datorader .rad')).toHaveTextContent(/1\. oktober/);
+    expect(screen.getByText('Tid brukt')).toBeInTheDocument();
+  });
+
+  it('datoen for et varsel i et dokument står som varslet, og påberopelsen har sin egen rad (VS-U86 punkt 6 og 10, LV-U62)', async () => {
+    const medVarsel = paaVarslene('2026-10-05');
     const radene = () =>
       [...document.querySelectorAll('.datorader .rad')].map((r) =>
         r.textContent!.replace(/\s+/g, ' ').trim()
@@ -173,21 +248,10 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await svarskjemaet(medVarsel);
     expect(radene()).toEqual([
       expect.stringMatching(/^Pålegget mottatt/),
-      expect.stringMatching(/^Varslet 5\. oktober 2026.*e-post/),
+      expect.stringMatching(/^Varslet .*5\. oktober 2026/),
       expect.stringMatching(/^Påberopelsen sendt .*brev 1/),
       expect.stringMatching(/^Tid til varselet 4 kalenderdager$/),
     ]);
-  });
-
-  it('valgene om varselet står som knapperad med «Ja» først (#2183, #3067)', async () => {
-    await svarskjemaet(medGrunnlag);
-    const varselet = screen.getByRole('group', {
-      name: 'Gjør du gjeldende at varselet kom for sent?',
-    });
-    const valg = within(varselet).getAllByRole('radio');
-    expect(valg[0]).toHaveAccessibleName('Ja, varselet kom for sent');
-    expect(valg[1]).toHaveAccessibleName('Nei');
-    expect(valg[0]?.closest('.spor')).not.toBeNull();
   });
 
   it('begrunnelsen vises under hvert punkt når det er besvart (#2190)', async () => {
@@ -221,7 +285,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     ).toBeInTheDocument();
     // VS-U108: «i tide» uten påberopelse før står ikke i brevet, så punktet har ikke noe felt,
     // heller ikke før brevet kan lages (#2736).
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.queryByRole('textbox')).toBeNull();
     await radio('Enig. Svaret er en endringsordre');
@@ -236,11 +300,11 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(forholdet.parentElement).toHaveTextContent(/pkt\. 32\.3$/);
   });
 
-  it('kontrollsak: «Ja, varselet kom for sent» står i brevet, og punktet får begrunnelse før forholdet er besvart (VS-U108, #2190, #2736)', async () => {
+  it('kontrollsak: «Varselet kom for sent» står i brevet, og punktet får begrunnelse før forholdet er besvart (VS-U108, #2190, #2736)', async () => {
     await svarskjemaet(medGrunnlag);
     const varselet = screen.getByRole('heading', { name: 'Varselet om endring' });
     const varselpunktet = within(varselet.closest('section')!);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     const grunn = varselpunktet.getByRole('textbox', { name: /Varselet punkt\s32\.2/ });
     await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker etter pålegget.' } });
     await radio('Enig');
@@ -254,7 +318,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: 'Svar på om du gjør gjeldende at varselet kom for sent.' })
+      screen.getByRole('link', { name: 'Svar på om du har en innsigelse mot varselet.' })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Velg hva du svarer på påberopelsen.' })
@@ -265,17 +329,17 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await svarskjemaet(medGrunnlag);
     await seBrevet();
     const lenke = screen.getByRole('link', {
-      name: 'Svar på om du gjør gjeldende at varselet kom for sent.',
+      name: 'Svar på om du har en innsigelse mot varselet.',
     });
     await fireEvent.click(lenke);
     expect(
-      screen.getByRole('radio', { name: 'Ja, varselet kom for sent' }).closest('fieldset')
+      screen.getByRole('radio', { name: 'Varselet kom for sent' }).closest('fieldset')
     ).toHaveFocus();
   });
 
   it('godkjenning uten påberopt preklusjon er en endringsordre, og skjemaet viser setningen med sitatet før sending (D-3, U-5)', async () => {
     const sendt = await svarskjemaet(medGrunnlag);
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     await radio('Enig. Svaret er en endringsordre');
     expect(
       screen.getByText('Svaret er en endringsordre', { ignore: 'script, style, small' })
@@ -293,9 +357,9 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('endres svaret om varselet etter «Enig», tas valget bort, så svaret ikke blir en endringsordre byggherren ikke har valgt (U-4, D-3, D-4)', async () => {
     const sendt = await svarskjemaet(medGrunnlag);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     await radio('Enig');
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(
       screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' })
     ).not.toBeChecked();
@@ -309,27 +373,16 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     ).toBeInTheDocument();
   });
 
-  it('svarer byggherren på forholdet før varselet, står «Enig. Svaret er en endringsordre» når svaret om varselet er «Nei» (U-4)', async () => {
+  it('svarer byggherren på forholdet før varselet, står «Enig. Svaret er en endringsordre» når svaret om varselet er «Ingen innsigelse» (U-4)', async () => {
     await svarskjemaet(medGrunnlag);
     await radio('Enig. Svaret er en endringsordre');
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' })).toBeChecked();
-  });
-
-  it('når varselet påberopes for sent, er frafall ikke et valg, og skjemaet sier hvorfor (D-6, U-4)', async () => {
-    await svarskjemaet(medGrunnlag);
-    await radio('Frafaller pålegget');
-    await radio('Ja, varselet kom for sent');
-    expect(screen.queryByRole('radio', { name: 'Frafaller pålegget' })).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/Du kan ikke frafalle pålegget og samtidig gjøre gjeldende/)
-    ).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Enig' })).not.toBeChecked();
   });
 
   it('påberopes varselet for sent, kreves en begrunnelse under punktet om varselet eller forholdet (D-7)', async () => {
     const sendt = await svarskjemaet(medGrunnlag);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     await radio('Enig');
     await seBrevet();
     expect(sendt).toHaveLength(0);
@@ -344,7 +397,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
       expect(f).not.toHaveAttribute('aria-required');
       const beskrevet = f.getAttribute('aria-describedby')!.split(' ');
       expect(beskrevet.map((id) => document.getElementById(id)?.textContent)).toContain(
-        'Kreves fordi du gjør gjeldende at varselet kom for sent. Skriv den under punktet om varselet eller forholdet.'
+        'Kreves fordi du har en innsigelse mot varselet. Skriv begrunnelsen under punktet om varselet eller forholdet.'
       );
     }
     // Feilen står ved punktet om forholdet, det første i kravet (D-7).
@@ -354,36 +407,36 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(sendt).toHaveLength(1);
     expect(svaret(sendt).vurderinger).toEqual({
       grunnlag_varslet_i_tide: false,
+      mener_om_varselet: 'for_sent',
       resultat: 'godkjent',
     });
     expect(svaret(sendt).utdypninger).toEqual({ '32.2': 'Pålegget kom 1. oktober.' });
   });
 
-  it('#2445: «Ja, varselet kom for sent» med «Enig i at pålegget innebærer en endring» sier at saken ikke avsluttes ved aksept (HF-U35 punkt 10, HF-U37)', async () => {
+  it('#2445: «Varselet kom for sent» med «Enig i at pålegget innebærer en endring» sier at kravene faller bort ved aksept, og at saken er åpen (VS-U146 punkt 12)', async () => {
     await svarskjemaet(medGrunnlag);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     await radio('Enig');
     const virkning = document.querySelector('.virkning')!.textContent!;
     expect(virkning).toMatch(
       /Partene er enige om at varselet etter punkt\s32\.2 kom for sent hvis totalentreprenøren godtar svaret/
     );
-    expect(virkning).toContain('Enigheten om vederlag og frist får da ingen virkning');
-    expect(virkning).toContain('saken avsluttes ikke');
+    expect(virkning).toContain('Kravene i saken faller da bort, men saken er fortsatt åpen.');
     expect(virkning).not.toContain('da avsluttes saken');
   });
 
   it('#2445: subsidiært avslag av forholdet sier at saken avsluttes ved aksept (HF-U35 punkt 9, HF-U37)', async () => {
     await svarskjemaet(medGrunnlag);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     await radio('Avslår');
     const virkning = document.querySelector('.virkning')!.textContent!;
     expect(virkning).toContain('og da avsluttes saken');
-    expect(virkning).not.toContain('avsluttes ikke');
+    expect(virkning).not.toContain('fortsatt åpen');
   });
 
   it('avslaget på kravet om endringsordre krever en begrunnelse under punktet om forholdet (D-7)', async () => {
     const sendt = await svarskjemaet(medGrunnlag);
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     await radio('Avslår');
     await seBrevet();
     expect(sendt).toHaveLength(0);
@@ -404,7 +457,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('frafallet sendes med standpunktet paalegg_frafalt der pålegget er byggherrens eget (GR-U18)', async () => {
     const sendt = await svarskjemaet(medGrunnlag);
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     await radio('Frafaller pålegget');
     await seBrevet();
     expect(svaret(sendt).vurderinger).toEqual({
@@ -413,22 +466,13 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     });
   });
 
-  it('forholdet ved grunnen har ikke punktet om varselet, og valgene sier om byggherren har risikoen (F-5, U-4, LV-U41)', async () => {
+  it('forholdet ved grunnen kan besvares uten svar om varselet, og frafall er ikke et valg (VS-U146 punkt 12, GR-U18)', async () => {
     const sendt = await svarskjemaet(vedGrunnen);
-    expect(screen.queryByRole('heading', { name: 'Varselet om endring' })).not.toBeInTheDocument();
+    expect(punktene()).not.toHaveTextContent('Varselet om endring');
     expect(screen.queryByRole('radio', { name: 'Frafaller pålegget' })).not.toBeInTheDocument();
     await radio('Avslår');
     await seBrevet();
     expect(svaret(sendt).vurderinger).toEqual({ resultat: 'avslaatt' });
-  });
-
-  it('ett lenkevalg åpner registrering av et svar gitt utenfor løsningen (U-14, OV-U101, #2183)', async () => {
-    const onleggtil = vi.fn();
-    await svarskjemaet(medGrunnlag, onleggtil);
-    const lenken = screen.getByRole('button', { name: 'Registrer tidligere svar' });
-    expect(screen.queryByText(/Legg svaret til i saken som korrespondanse/)).toBeNull();
-    await fireEvent.click(lenken);
-    expect(onleggtil).toHaveBeenCalledOnce();
   });
   it('et tomt forbehold er foldet sammen, åpnes fra panelet og beholder teksten når det lukkes (#3142)', async () => {
     await svarskjemaet(medGrunnlag);
@@ -457,7 +501,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 describe('ordlyden i forutsetningene (#2183 G-2)', () => {
   it('forutsetningen etter punkt 32.2 har felles ordlyd med liten forbokstav (#2183 G-2)', async () => {
     await svarskjemaet(medGrunnlag);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
     expect(
       screen.getByRole('link', {
@@ -470,7 +514,7 @@ describe('ordlyden i forutsetningene (#2183 G-2)', () => {
 describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
   it('standpunktet om forholdet etter innsigelsen om varselet begynner med vilkåret i klarspråk, uten lagnavnet fra brevet', async () => {
     await svarskjemaet(medGrunnlag);
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     await radio('Enig');
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
     const linjer = [...punktene.querySelectorAll('.status')].map((p) =>
@@ -488,7 +532,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
 
   it('standpunktet om forholdet i panelet har ikke henvisningen i parentes, som vederlag og frist (#3061)', async () => {
     await svarskjemaet(medGrunnlag);
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     await radio('Frafaller pålegget');
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
     expect(within(punktene).getByText('Du frafaller pålegget')).toBeInTheDocument();
@@ -515,10 +559,12 @@ describe('svarene på påberopelsen står i knapperaden (#3082 punkt 1, U-4)', (
       ['Avslår', null],
       ['Frafaller pålegget', null],
     ]);
-    await radio('Ja, varselet kom for sent');
+    // VS-U167: byggherren kan frafalle pålegget også med en innsigelse.
+    await radio('Varselet kom for sent');
     expect(svarene()).toEqual([
       ['Enig', null],
       ['Avslår', null],
+      ['Frafaller pålegget', null],
     ]);
   });
 
@@ -535,34 +581,219 @@ describe('svarene på påberopelsen står i knapperaden (#3082 punkt 1, U-4)', (
 
   it('ved varslingsplikten nullstilles «Enig» når svaret om varselet endrer om godkjenningen blir en endringsordre, og «Avslår» står (forventet resultat 2)', async () => {
     await svarskjemaet(medGrunnlag);
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     await radio('Enig. Svaret er en endringsordre');
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     expect(screen.getByRole('radio', { name: 'Enig' })).not.toBeChecked();
     await radio('Enig');
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(
       screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' })
     ).not.toBeChecked();
     await radio('Avslår');
-    await radio('Ja, varselet kom for sent');
+    await radio('Varselet kom for sent');
     expect(screen.getByRole('radio', { name: 'Avslår' })).toBeChecked();
-    await radio('Nei');
+    await radio('Ingen innsigelse');
     expect(screen.getByRole('radio', { name: 'Avslår' })).toBeChecked();
+  });
+});
+
+/** De fire svarene, med det kommandoen og brevet sier (VS-U146 punkt 12 og 14). */
+const SVARENE = [
+  ['Ingen innsigelse', { grunnlag_varslet_i_tide: true }, null],
+  [
+    'Varselet kom for sent',
+    { grunnlag_varslet_i_tide: false, mener_om_varselet: 'for_sent' },
+    /Byggherren gjør gjeldende at varselet (i brev 1 av 16\. oktober 2026|etter punkt 32\.2) kom for sent\./,
+  ],
+  [
+    'Varselet mangler',
+    { grunnlag_varslet_i_tide: false, mener_om_varselet: 'mangler' },
+    /Byggherren gjør gjeldende at varselet etter punkt 32\.2 mangler\./,
+  ],
+  [
+    'Varselet mangler, og kom uansett for sent',
+    { grunnlag_varslet_i_tide: false, mener_om_varselet: 'for_sent_og_mangler' },
+    /Byggherren gjør gjeldende at varselet etter punkt 32\.2 mangler(, og at varselet i brev 1 av 16\. oktober 2026| og) uansett kom for sent\./,
+  ],
+] as const;
+
+describe('innsigelsen mot varselet (VS-U146 punkt 12 og 14)', () => {
+  describe.each([
+    ['et pålegg', medGrunnlag],
+    ['svikt', vedGrunnen],
+    ['endringsordren etter punkt 31.3', etterPunkt313],
+  ])('ved %s', (_, journal) => {
+    it.each(SVARENE)('«%s» gir kommandoen og brevet', async (svar, vurderinger, setningen) => {
+      const sendt = await svarskjemaet(journal);
+      expect(svarvalgene()).toEqual(SVARENE.map(([navn]) => navn));
+      await radio(svar);
+      await radio('Avslår');
+      await begrunn();
+      await seBrevet();
+      expect(svaret(sendt).vurderinger).toEqual({ ...vurderinger, resultat: 'avslaatt' });
+      const { tekst } = brevetFra(journal, sendt);
+      if (setningen) expect(tekst).toMatch(setningen);
+      else expect(tekst).not.toMatch(/gjør gjeldende|innsigelse/);
+    });
+  });
+
+  it('svaret er valgfritt der punkt 32.2 ikke krever varsel, og kan fjernes igjen (VS-U167)', async () => {
+    const sendt = await svarskjemaet(vedGrunnen);
+    expect(varselgruppen()).toHaveAccessibleDescription(
+      'Svar bare hvis du mener at totalentreprenøren skulle ha varslet etter punkt\u00a032.2.'
+    );
+    await radio('Varselet mangler');
+    expect(punktene()).toHaveTextContent('Varselet om endring');
+    await fireEvent.click(screen.getByRole('button', { name: /^Fjern svaret/ }));
+    await radio('Enig');
+    await seBrevet();
+    expect(svaret(sendt).vurderinger).toEqual({ resultat: 'godkjent' });
+  });
+
+  it.each(SVARENE.slice(1))(
+    'med «%s» gjelder frafallet av pålegget bare hvis innsigelsen ikke fører frem (VS-U167)',
+    async (svar, vurderinger, setningen) => {
+      const sendt = await svarskjemaet(medGrunnlag);
+      await radio('Frafaller pålegget');
+      await radio(svar);
+      expect(screen.getByRole('radio', { name: 'Frafaller pålegget' })).toBeChecked();
+      expect(document.querySelector('.virkning')).toHaveTextContent(
+        /^Frafallet av pålegget gjelder bare hvis innsigelsen mot varselet ikke fører frem\./
+      );
+      await begrunn();
+      await seBrevet();
+      expect(svaret(sendt).vurderinger).toEqual({ ...vurderinger, resultat: 'paalegg_frafalt' });
+      const { etter, tekst } = brevetFra(medGrunnlag, sendt);
+      expect(tekst).toMatch(setningen!);
+      expect(tekst).toMatch(
+        /Svaret på forholdet gjelder bare dersom innsigelsen .* ikke fører frem/
+      );
+      expect(tekst).toContain('frafaller pålegget');
+      expect(utledJournal(etter, KJERNE).frafalt).toBe(false);
+    }
+  );
+
+  it('skjemaet og panelet bruker ordene for det byggherren mener', async () => {
+    await svarskjemaet(medGrunnlag);
+    await radio('Varselet mangler');
+    await radio('Enig');
+    expect(punktene()).toHaveTextContent('Du gjør gjeldende at varselet etter punkt 32.2 mangler');
+    expect(punktene()).toHaveTextContent(
+      'Hvis innsigelsen om at varselet etter punkt 32.2 mangler ikke fører frem'
+    );
+    expect(document.querySelector('.virkning')).toHaveTextContent(
+      'Partene er enige om at varselet etter punkt 32.2 mangler hvis totalentreprenøren godtar svaret.'
+    );
+    expect(document.body.textContent).not.toMatch(/punkt.32\.2 kom for sent/);
+  });
+});
+
+describe('flere varsler (VS-U166)', () => {
+  it('står med hver sin dato, og byggherren svarer samlet', async () => {
+    const journal = paaVarslene('2026-10-02', '2026-10-14');
+    const sendt = await svarskjemaet(journal);
+    expect(
+      [...document.querySelectorAll('.datorader .rad')].map((r) =>
+        r.textContent!.replace(/\s+/g, ' ').trim()
+      )
+    ).toEqual([
+      expect.stringMatching(/^Pålegget mottatt/),
+      expect.stringMatching(/^Varslet .*2\. oktober 2026/),
+      expect.stringMatching(/^Varslet .*14\. oktober 2026/),
+      expect.stringMatching(/^Påberopelsen sendt/),
+      expect.stringMatching(/^Tid til varselet 1 kalenderdag/),
+    ]);
+    const gruppe = screen.getByRole('group', { name: 'Har du en innsigelse mot varslene?' });
+    expect(gruppe).toHaveAccessibleDescription(
+      'Du svarer samlet. Mener du at ett av varslene kom i tide, har du ingen innsigelse.'
+    );
+    await radio('Varslene kom for sent');
+    await radio('Avslår');
+    await begrunn();
+    await seBrevet();
+    expect(brevetFra(journal, sendt).tekst).toMatch(
+      /gjør gjeldende at varslene i .*2\. oktober 2026.* og .*14\. oktober 2026 kom for sent/
+    );
+  });
+});
+
+describe('et nytt svar etter en innsigelse (VS-U146 punkt 12)', () => {
+  /** Journalen etter et svar fra skjemaet. */
+  async function besvart(journal: Journalrad[], omVarselet: string) {
+    const sendt = await svarskjemaet(journal);
+    await radio(omVarselet);
+    await radio('Avslår');
+    await begrunn();
+    await seBrevet();
+    cleanup();
+    return brevetFra(journal, sendt).etter;
+  }
+  const FRAFALT = 'Du gir opp innsigelsen. Den er frafalt når svaret er sendt.';
+
+  it('viser hva byggherren mente sist, og fyller ikke ut innsigelsen', async () => {
+    const journal = await besvart(
+      await besvart(medGrunnlag, 'Varselet kom for sent'),
+      'Varselet mangler'
+    );
+    const sendt = await svarskjemaet(journal);
+    expect(document.querySelector('.innsigelsen')).toHaveTextContent(
+      /^Du har gjort gjeldende i brev 3 av \d+\. oktober 2026 at varselet mangler\.$/
+    );
+    expect(screen.queryByText(FRAFALT)).toBeNull();
+    for (const [navn] of SVARENE)
+      expect(screen.getByRole('radio', { name: navn })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Avslår' })).toBeChecked();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: 'Svar på om du har en innsigelse mot varselet.' })
+    ).toBeInTheDocument();
   });
 
   it.each([
-    ['forholdet ved grunnen', vedGrunnen],
-    ['endringsordren etter punkt 31.3', etterPunkt313],
-  ])(
-    '%s har ikke spørsmålet om varselet, så «Enig» står (forventet resultat 2)',
-    async (_navn, journal) => {
-      await svarskjemaet(journal);
-      expect(
-        screen.queryByRole('group', { name: 'Gjør du gjeldende at varselet kom for sent?' })
-      ).toBeNull();
-      await radio('Enig');
-      expect(screen.getByRole('radio', { name: 'Enig' })).toBeChecked();
-    }
+    ['et pålegg, med «Ingen innsigelse»', medGrunnlag, 'Ingen innsigelse'],
+    ['svikt, med «Ingen innsigelse»', vedGrunnen, 'Ingen innsigelse'],
+    ['svikt, uten svar om varselet', vedGrunnen, null],
+  ])('uten innsigelsen er den frafalt i skjemaet og brevet: %s', async (_, foer, svar) => {
+    const journal = await besvart(foer, 'Varselet mangler');
+    const sendt = await svarskjemaet(journal);
+    if (svar) await radio(svar);
+    expect(screen.getByText(FRAFALT)).toBeInTheDocument();
+    expect(punktene()).toHaveTextContent(
+      'Du gir opp innsigelsen i brev 2 mot varselet etter punkt 32.2'
+    );
+    await radio('Varselet kom for sent');
+    expect(screen.queryByText(FRAFALT)).toBeNull();
+    if (svar) await radio(svar);
+    else await fireEvent.click(screen.getByRole('button', { name: /^Fjern svaret/ }));
+    await radio('Avslår');
+    await begrunn();
+    await seBrevet();
+    const { tekst } = brevetFra(journal, sendt);
+    expect(tekst).toMatch(/Byggherren gir opp innsigelsen i .*brev 2/);
+  });
+});
+
+it('er endringsordren gitt og beskrivelsen utvidet, sier skjemaet at det nye sendes i en egen sak (GR-U46)', async () => {
+  const sendt = await svarskjemaet(medGrunnlag);
+  await radio('Ingen innsigelse');
+  await radio('Enig. Svaret er en endringsordre');
+  await seBrevet();
+  cleanup();
+  const { etter } = brevetFra(medGrunnlag, sendt);
+  const { gjeldendeKrav } = utledJournal(etter, KJERNE).spor.forhold;
+  const utvidet = skrevet(etter, 'TE', {
+    type: 'krav',
+    spor: 'forhold',
+    innhold: gjeldendeKrav!.innhold,
+    utdypning: 'BH påla ny peling og ny spunt.',
+    varsler: [{ varsel: gjeldendeKrav!.id }],
+  });
+  await svarskjemaet(utvidet);
+  await radio('Ingen innsigelse');
+  await radio('Enig. Endringsordren i saken står');
+  expect(document.querySelector('.virkning')).toHaveTextContent(
+    'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak.'
   );
 });

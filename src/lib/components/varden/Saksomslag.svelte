@@ -70,7 +70,7 @@
   const sportilstand = (kode: Betegnelse | null) =>
     kode === 'ingen_varsel_eller_krav'
       ? 'tomt'
-      : kode === 'enige' || kode === 'trukket' || kode === 'paalegg_frafalt'
+      : kode === 'enige' || kode === 'trukket' || kode === 'falt_bort' || kode === 'paalegg_frafalt'
         ? 'avklart'
         : 'aapent';
 
@@ -198,7 +198,6 @@
       </div>{/if}
     {#if sakskode}<p class="kode">{sakskode}</p>{/if}
     <h1 class="sakstittel">{kjernesak.saksbilde.tittel ?? SAKSLISTE.utenTittel}</h1>
-    {#if u.ikkeVurderteBrev.length}<p class="merknad">{SAKEN.dokumentasjonIkkeSendt}</p>{/if}
   </header>
 
   <!-- Forholdet og kravene som bygger på det, i hver sin gruppe, rett under saken, og partene
@@ -261,11 +260,6 @@
     font-weight: 600;
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
-  }
-  .merknad {
-    margin-top: var(--spacing-3);
-    color: var(--ink-3);
-    font-size: 12px;
   }
   /* Partene står nederst, over avsenderen, og ledig høyde står mellom sporene og partene. På en
      lav skjerm følger de sporene, og panelet ruller (#2994). */
@@ -449,8 +443,7 @@
     .navrad .catenda {
       order: 1;
     }
-    .omslag .sakstittel,
-    .omslag .merknad {
+    .omslag .sakstittel {
       order: 2;
       flex-basis: 100%;
     }
@@ -463,7 +456,6 @@
       font-weight: 500;
     }
     .parter,
-    .merknad,
     .st,
     .st2 {
       display: none;

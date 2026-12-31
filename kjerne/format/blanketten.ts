@@ -1,9 +1,11 @@
+import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 /**
  * Delene i et brev i blankettform (#3160): leserekkefølgen den låste teksten og gjengivelsen lages
  * av, det leseren prøver i dem (MM-U2), og kildene de viser til (#3168). Reglene for formen, BL-1
  * til BL-27, står i `docs/design/prototyper/brevblankett.md`.
  */
 
+import { varselpunkt } from './varselendringer.ts';
 import type {
   Avsnitt,
   Blankett,
@@ -15,11 +17,15 @@ import type {
   Blankettramme,
   Blankettrute,
   Dokument,
+  LagtTil,
   Kilde,
 } from '../typer.ts';
 
 /** Punktet med sammendraget, først i et samlet brev. Det gjelder brevet, ikke ett element (BL-11). */
 export const SAMMENDRAGET = 'sammendrag';
+
+/** En linje i vedleggslisten etter underskriften (BL-16). */
+export const vedleggslinje = (filnavn: string, indeks: number) => `${indeks + 1} ${filnavn}`;
 
 type Blankettavsnitt = Avsnitt & { oppbygning: Blankett };
 type Tabellen = Extract<Blankettrute, { art: 'tabell' }>;
@@ -316,27 +322,55 @@ const henvisningene = (brevtekst: readonly Avsnitt[], ramme?: Blankettramme): Br
     ...(ramme?.viser_til ?? []).flatMap((f) => f.linjer.flat()),
   ].filter((l) => l.art === 'brevhenvisning');
 
-const harElementet = (d: Dokument, id: string): boolean =>
-  [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)].some(
-    (e) => e.id === id
-  );
+/** Brevet eller dokumentet har elementet med ID-en, også når saken ikke er forstått. */
+export const harElementet = (d: Dokument | LagtTil, id: string): boolean =>
+  ('innhold' in d
+    ? d.innhold
+    : [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)]
+  ).some((e) => e.id === id) ||
+  (!('innhold' in d) && vederlagsvarsleneI(d).some((v) => v.id === id && erKravetSelv(v, d.id)));
 
 /**
- * Hvorfor en henvisning i brevet `d` ikke har en kilde, eller `null`. `tidligere` gir dokumentet
+ * Hvorfor en henvisning i brevet `d` ikke har en kilde, eller `null`. `tidligere` gir brevet eller dokumentet
  * med ID-en når det står før `d` i saken. Den som fastholder eller endrer et standpunkt, viser til
  * sitt eget standpunkt (BL-19).
  */
 export function avvikIKildene(
   d: Dokument,
-  tidligere: (id: Kilde['dokument']) => Dokument | undefined
+  tidligere: (id: Kilde['dokument']) => Dokument | LagtTil | undefined
 ): string | null {
+  // Kontroller valget mot det sendte brevet, også når påberopelsen selv er et av varslene.
+  for (const k of d.krav) {
+    if (k.spor !== 'forhold') continue;
+    const kilder = henvisningene((d.brevtekst ?? []).filter((a) => a.gjelder === k.id))
+      .map((l) => l.kilde)
+      .filter(({ dokument }) => {
+        const kilde = tidligere(dokument);
+        return kilde && 'innhold' in kilde;
+      });
+    let antall = 0;
+    for (const { id, henvisning: h } of k.varsler ?? []) {
+      if (!('dokument' in h)) continue;
+      antall++;
+      const kilde = tidligere(h.dokument);
+      const punkt = kilde && 'innhold' in kilde && varselpunkt(kilde, h.element ?? id);
+      if (!punkt) continue; // Selve varselpunktet kontrolleres i avvikIHenvisningene.
+      const element = punkt.nummer === null ? undefined : punkt.id;
+      if (!kilder.some((l) => l.dokument === h.dokument && l.element === element))
+        return 'påberopelsen og brevteksten viser til ulike dokumentpunkter';
+    }
+    if (kilder.length !== antall) return 'påberopelsen og brevteksten viser til ulike dokumenter';
+  }
   for (const h of henvisningene(d.brevtekst ?? [], d.blankettramme)) {
     const kilden = tidligere(h.kilde.dokument);
     if (!kilden) return `henvisningen «${h.tekst}» viser ikke til et tidligere brev i saken`;
     const { element } = h.kilde;
     if (element !== undefined && !harElementet(kilden, element))
       return `henvisningen «${h.tekst}» viser til noe som ikke står i brevet`;
-    if (h.erklaering !== undefined && (element === undefined || kilden.avsender !== d.avsender))
+    if (
+      h.erklaering !== undefined &&
+      (element === undefined || 'innhold' in kilden || kilden.avsender !== d.avsender)
+    )
       return `henvisningen «${h.tekst}» viser ikke til et standpunkt fra parten selv`;
   }
   return null;

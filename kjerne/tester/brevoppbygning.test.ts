@@ -162,7 +162,12 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   it('skriver tittelen og trådtittelen for et varsel (MM-U57, BF-45 U-8)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const brev = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] });
+    const brev = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [
+        { hjemmel: '34.1.3', gjelder: 'Forstyrrelser på annet arbeid', utgifter: 'produktivitet' },
+      ],
+    });
     expect(les(brev)).toMatchObject({
       art: 'dokument',
       dokument: {
@@ -189,6 +194,9 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
         varsler: [
           {
             hjemmel,
+            ...(hjemmel === '34.1.3'
+              ? { gjelder: 'Forstyrrelser på annet arbeid', utgifter: 'produktivitet' }
+              : {}),
             ...(hjemmel === '34.3.3' || hjemmel === '34.4' ? { arbeid: 'Graving ved kum 4' } : {}),
           },
         ],
@@ -223,13 +231,32 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     ],
     [
       'tre varsler av tre typer har samlebetegnelsen',
-      [{ hjemmel: '34.1.3' }, arbeid('34.4', 1), arbeid('34.3.3', 2)],
+      [
+        { hjemmel: '34.1.3', gjelder: 'Forstyrrelser på annet arbeid', utgifter: 'produktivitet' },
+        arbeid('34.4', 1),
+        arbeid('34.3.3', 2),
+      ],
       'Varsler om vederlagsjustering',
     ],
     [
       'varselet etter punkt 34.1.2 står ikke i tittelen sammen med et annet varsel',
       [{ hjemmel: '34.1.2' }, arbeid('34.4', 1)],
       'Varsel om regningsarbeid',
+    ],
+    [
+      'varselet etter punkt 34.1.2 og fristvarselet står begge i tittelen (LV-U125)',
+      [{ hjemmel: '34.1.2' }, { hjemmel: '33.4' }],
+      'Varsel om vederlagsjustering og fristforlengelse',
+    ],
+    [
+      'tittelen er den samme når fristvarselet står først i brevet (LV-U125)',
+      [{ hjemmel: '33.4' }, { hjemmel: '34.1.2' }],
+      'Varsel om vederlagsjustering og fristforlengelse',
+    ],
+    [
+      'varselet etter punkt 34.1.2 står ikke i tittelen når et annet varsel om vederlaget følger med fristvarselet',
+      [{ hjemmel: '34.1.2' }, arbeid('34.4', 1), { hjemmel: '33.4' }],
+      'Varsel om regningsarbeid og fristforlengelse',
     ],
     [
       'varselet etter punkt 34.1.2 teller ikke med i antallet for samlebetegnelsen',

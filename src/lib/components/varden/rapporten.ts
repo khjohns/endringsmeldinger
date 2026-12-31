@@ -13,10 +13,15 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '#kjerne/utledning/rapport.ts';
+import type { Fristlaget } from '#kjerne/spor/frist/visning.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
+import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
   AVSLAGET_GODTATT,
+  posteneMedVilkaar,
+  dagerMedVilkaar,
+  FORBEHOLD_OM_FORHOLDET,
   bestridtOmVederlaget,
   forholdssvaret,
   omEnigheten,
@@ -24,7 +29,8 @@ import {
   saksmerke,
   bleStaaende,
   STILLINGENE,
-  SVAR_IKKE_REGISTRERT,
+  utenSvarteksten,
+  VARSEL_ELLER_KRAV_I_DOKUMENT,
   type Rapportsvaret,
 } from '#lib/kontroll/rapport.ts';
 import {
@@ -152,15 +158,26 @@ const sendt = ({ sendt: datoer }: UtenSvar): string[] =>
   );
 const dagene = ({ dager }: UtenSvar): string | null => (dager === null ? null : T.dager(dager));
 
-/** «Svar ikke registrert på vederlagskravet, sendt 12. nov. 2026». */
-const utenSvarPaa = (spor: Spor, u: UtenSvar): string =>
-  [T.svarIkkeRegistrertPaa[spor], ...sendt(u).map(liten)].join(', ');
+type Svaret = Pick<Koerad['forhold'], 'uten_svar' | 'i_dokument'>;
 
-const utenSvarverdi = (u: UtenSvar): Verdi => ({
-  tekst: SVAR_IKKE_REGISTRERT,
+/** «Svar ikke registrert på vederlagskravet, sendt 12. nov. 2026» og dagene, eller at et dokument har svaret. */
+function utenSvarPaa(spor: Spor, { uten_svar: u, i_dokument }: Svaret): (string | null)[] {
+  if (!u) return [];
+  if (i_dokument.svar) return [T.svarIDokumentPaa[spor]];
+  return [[T.svarIkkeRegistrertPaa[spor], ...sendt(u).map(liten)].join(', '), dagene(u)];
+}
+
+const utenSvarverdi = (s: Svaret, u: UtenSvar): Verdi => ({
+  tekst: utenSvarteksten(s),
   liten: true,
-  linjer: linjer(...sendt(u), dagene(u)),
+  // Datoen gjelder kravet, og ville vært lest som datoen for svaret i dokumentet.
+  linjer: s.i_dokument.svar ? [] : linjer(...sendt(u), dagene(u)),
 });
+
+const ikkeKrevd = ({ i_dokument }: Svaret): Verdi =>
+  harVarselEllerKrav(i_dokument)
+    ? { tekst: VARSEL_ELLER_KRAV_I_DOKUMENT, liten: true, linjer: [] }
+    : { tekst: T.ikkeKrevd, dempet: true, linjer: [] };
 
 /** Beløpet i et svar eller en enighet. Et ukjent beløp står med ordet og aldri som 0 (U-7). */
 function beloepet(
@@ -174,16 +191,23 @@ function beloepet(
   };
 }
 
-function vederlagslaget(lag: NonNullable<Koerad['vederlag']['svar']>['prinsipalt']) {
-  if (lag.resultat === 'avslaatt') return { tekst: RESULTAT.avslaatt, uten: null };
-  return beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
+function vederlagslaget(
+  lag: NonNullable<Koerad['vederlag']['svar']>['prinsipalt'],
+  avvist: boolean
+) {
+  const { tekst, uten } = beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
+  const detaljer = [
+    uten,
+    lag.venter_paa_tilbud && T.venterPaaTilbud(lag.venter_paa_tilbud),
+    lag.avslaatt_oppgjoersform && T.avslaattOppgjoersform(lag.avslaatt_oppgjoersform),
+  ].filter((s): s is string => !!s);
+  if (lag.beloep === null && !lag.antall_uten_fast_beloep && detaljer.length) return detaljer;
+  const hovedtekst = lag.resultat === 'avslaatt' ? RESULTAT.avslaatt : tekst;
+  return [avvist ? T.subsidiaert(hovedtekst) : hovedtekst, ...detaljer];
 }
 
-const fristlaget = ({
-  resultat,
-  dager,
-}: NonNullable<Koerad['frist']['svar']>['frister'][number]['prinsipalt']) =>
-  resultat === 'avslaatt' ? RESULTAT.avslaatt : dager === null ? T.dagerMangler : T.dager(dager);
+const fristresultat = ({ resultat, dager }: Fristlaget & { dager: number }) =>
+  resultat === 'avslaatt' ? RESULTAT.avslaatt : T.dager(dager);
 
 /** Valgene som avgjør hvilke rader som står, og rekkefølgen. */
 type Radvalg = Pick<Rapportvalg, 'utvalg' | 'filter' | 'finn' | 'sortering'>;
@@ -220,12 +244,12 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
   function koeinfo(koe: Koerad): Tekstledd[][] {
     if (!koe.gruppe) return [[T.ikkePaaberopt]];
-    const uten = koe.forhold.uten_svar;
     const svaret = forholdssvaret(koe);
     return [
       forholdetsNavn(koe.underkategori),
-      uten ? utenSvarPaa('forhold', uten) : svaret && T.byggherrensSvar(svaret),
-      uten && dagene(uten),
+      ...(koe.forhold.uten_svar
+        ? utenSvarPaa('forhold', koe.forhold)
+        : [svaret && T.byggherrensSvar(svaret)]),
     ].flatMap((ledd) => (ledd ? [[ledd]] : []));
   }
 
@@ -275,8 +299,10 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   // Cellene
 
   /** Kravet uten svar i kortform under «Krevd», i «Samlet» (U-9). */
-  const utenSvarILinja = (u: UtenSvar | null, valg: Visningsvalg) =>
-    u && valg === 'samlet' ? linjer(SVAR_IKKE_REGISTRERT, dagene(u)) : [];
+  const utenSvarILinja = (s: Svaret, valg: Visningsvalg) =>
+    s.uten_svar && valg === 'samlet'
+      ? linjer(utenSvarteksten(s), !s.i_dokument.svar && dagene(s.uten_svar))
+      : [];
 
   const bestridelsen = (koe: Koerad, spor: 'vederlag' | 'frist') => {
     const omVederlaget = bestridtOmVederlaget(koe);
@@ -301,6 +327,12 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   function stillingen(koe: Koerad, spor: 'vederlag' | 'frist', valg: Visningsvalg): Linje[] {
     const { stilling } = koe[spor];
     if (stilling === 'trukket') return [merke(T.trukket)];
+    if (
+      spor === 'vederlag' &&
+      (stilling === 'avslaget_paa_forholdet_godtatt' || stilling === 'paaberopelsen_trukket')
+    )
+      return [merke(T.faltBort)];
+    if (stilling === 'falt_bort') return [merke(T.faltBort)];
     if (stilling !== 'bestrider') return [];
     return [
       ...bestridelsen(koe, spor).map((u) =>
@@ -311,8 +343,8 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   }
 
   function krevdVederlag(koe: Koerad, valg: Visningsvalg): Verdi[] {
-    const { krav, stilling, uten_svar } = koe.vederlag;
-    if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
+    const { krav, stilling } = koe.vederlag;
+    if (stilling === 'ikke_krevd') return [ikkeKrevd(koe.vederlag)];
     const former = [...new Set(krav?.uten_fast_beloep.map((f) => formnavn(f)))];
     return [
       {
@@ -333,27 +365,27 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
               T.kravposterUtenBeloep(krav.uten_fast_beloep.length)
           ),
           ...stillingen(koe, 'vederlag', valg),
-          ...utenSvarILinja(uten_svar, valg),
+          ...utenSvarILinja(koe.vederlag, valg),
         ],
       },
     ];
   }
 
-  function svarVederlag({ vederlag: { svar, uten_svar } }: Koerad): Verdi[] {
-    if (uten_svar) return [utenSvarverdi(uten_svar)];
+  function svarVederlag({ vederlag }: Koerad): Verdi[] {
+    const { svar, uten_svar } = vederlag;
+    if (uten_svar) return [utenSvarverdi(vederlag, uten_svar)];
     if (!svar) return [];
-    const prinsipalt = vederlagslaget(svar.prinsipalt);
-    const subsidiaert = svar.subsidiaert && vederlagslaget(svar.subsidiaert);
-    return [
-      {
-        tekst: prinsipalt.tekst,
-        linjer: linjer(
-          prinsipalt.uten,
-          subsidiaert && T.subsidiaert(subsidiaert.tekst),
-          subsidiaert?.uten
-        ),
-      },
-    ];
+    const betinget = vederlag.svar_betinget;
+    const medVilkaar = posteneMedVilkaar(vederlag);
+    const innhold = medVilkaar
+      ? medVilkaar.map((l) => l.tekst)
+      : vederlagslaget(
+          betinget && svar.subsidiaert ? svar.subsidiaert : svar.prinsipalt,
+          betinget === 'avvist'
+        );
+    if (betinget === 'avvist') innhold.unshift(RESULTAT.avslaatt);
+    if (betinget) innhold.push(FORBEHOLD_OM_FORHOLDET);
+    return [{ tekst: innhold[0]!, linjer: linjer(...innhold.slice(1)) }];
   }
 
   const enighetVederlag = ({ vederlag }: Koerad): Verdi[] =>
@@ -362,13 +394,16 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
       const staar = e.avslaatt?.map((p) =>
         bleStaaende(p, p.beloep === null ? null : kroner(p.beloep))
       );
+      // OV-U115 punkt 5a og 25: enigheten gjelder ikke kravpostene som venter på tilbud.
+      const venter = e.venter_paa_tilbud && T.venterPaaTilbud(e.venter_paa_tilbud);
       if (staar && e.beloep === null && !uten)
-        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, ...omEnigheten([e])) };
+        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, venter, ...omEnigheten([e])) };
       return {
         tekst,
         linjer: linjer(
           e.beloep === null ? null : uten,
           ...(staar ?? []).map((s) => `${AVSLAGET_GODTATT}: ${s}`),
+          venter,
           ...omEnigheten([e])
         ),
       };
@@ -381,10 +416,10 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     ).size > 1;
 
   function krevdFrist(koe: Koerad, valg: Visningsvalg): Verdi[] {
-    const { krav, stilling, uten_svar } = koe.frist;
-    if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
+    const { krav, stilling } = koe.frist;
+    if (stilling === 'ikke_krevd') return [ikkeKrevd(koe.frist)];
     const dempet = !STILLINGENE[stilling].telles;
-    const sist = [...stillingen(koe, 'frist', valg), ...utenSvarILinja(uten_svar, valg)];
+    const sist = [...stillingen(koe, 'frist', valg), ...utenSvarILinja(koe.frist, valg)];
     if (!krav) return [{ tekst: T.bareVarslet, dempet, linjer: sist }];
     return krav.frister.map((f, i) => ({
       tekst: T.dager(f.dager),
@@ -397,21 +432,27 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   }
 
   function svarFrist(koe: Koerad): Verdi[] {
-    const { svar, uten_svar } = koe.frist;
-    if (uten_svar) return [utenSvarverdi(uten_svar)];
-    return (svar?.frister ?? []).map((f) => ({
-      tekst: fristlaget(f.prinsipalt),
-      linjer: linjer(
-        medNavn(koe) && f.betegnelse,
-        f.subsidiaert && T.subsidiaert(fristlaget(f.subsidiaert))
-      ),
-    }));
+    const { svar, uten_svar, svar_betinget } = koe.frist;
+    if (uten_svar) return [utenSvarverdi(koe.frist, uten_svar)];
+    if (!svar) return [];
+    return svar.frister.map(({ betegnelse, prinsipalt, subsidiaert, dagtall }, i) => {
+      const hoved = prinsipalt.dager === null ? subsidiaert : prinsipalt;
+      return {
+        tekst: hoved ? fristresultat(hoved) : '',
+        linjer: linjer(
+          medNavn(koe) && betegnelse,
+          prinsipalt.dager !== null && subsidiaert && T.subsidiaert(fristresultat(subsidiaert)),
+          svar_betinget && i === svar.frister.length - 1 && FORBEHOLD_OM_FORHOLDET,
+          dagerMedVilkaar(dagtall, svar_betinget)
+        ),
+      };
+    });
   }
 
   const enighetFrist = (koe: Koerad): Verdi[] =>
     koe.frist.enigheter.flatMap((e) =>
       e.frister.map((f, i) => ({
-        tekst: f.avslaatt ? AVSLAGET_GODTATT : f.dager === null ? T.dagerMangler : T.dager(f.dager),
+        tekst: f.dager === null ? AVSLAGET_GODTATT : T.dager(f.dager),
         linjer: linjer(
           medNavn(koe) && f.betegnelse,
           ...(f.avslaatt ?? []).map((p) => bleStaaende(p, T.dager(p.dager))),
@@ -525,8 +566,8 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
   const utenSvar = (koe: Koerad): string[] =>
     (['vederlag', 'frist'] as const).flatMap((spor) => {
-      const u = koe[spor].uten_svar;
-      return u ? [medSkille(utenSvarPaa(spor, u), dagene(u))] : [];
+      const ledd = utenSvarPaa(spor, koe[spor]);
+      return ledd.length ? [medSkille(...ledd)] : [];
     });
 
   // Radene i gruppene

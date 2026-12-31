@@ -1,7 +1,7 @@
 <!--
   Byggherrens tidligere innsigelse om at et varsel kom for sent, rett over spørsmålet om varselet og i samme
   form for alle bestemmelsene (#3454). Teksten slutter med hva svaret gjør med innsigelsen som står, eller hva
-  den gjaldt når byggherren svarer på spørsmålet under (VS-U137 punkt 5, 10 og 14).
+  den gjaldt når det var noe annet (VS-U146 punkt 12 og 13).
 -->
 <script lang="ts">
   import type { Innsigelsesvisning } from './innsigelser';

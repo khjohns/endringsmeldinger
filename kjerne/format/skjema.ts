@@ -5,13 +5,7 @@
  * JSON skiller ikke 5 fra 5.0 i JavaScript, så `integer` godtar 5.0.
  */
 
-import type {
-  Avvisning,
-  Hjemmel,
-  Innsigelseshjemmel,
-  Standpunkt,
-  Standpunktsvirkning,
-} from '../typer.ts';
+import type { Avvisning, Hjemmel, Standpunkt } from '../typer.ts';
 import { SETTBARE_TEGN } from './tegnsett.ts';
 
 export type Skjema = Record<string, unknown>;
@@ -23,6 +17,12 @@ export const DATO: Skjema = { type: 'string', minLength: 10 };
 export const KALENDERDAG: Skjema = { type: 'string', pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' };
 export const liste = (items: Skjema): Skjema => ({ type: 'array', minItems: 1, items });
 
+// VS-U167: et samlet svar uten varsel er uttrykkelig skilt fra en manglende kobling.
+export const MOT_VARSLENE: Skjema = { anyOf: [liste(ID), { const: 'uten_varsel' }] };
+export const lagredeVarselIder = (ider: string[]) => (ider.length ? ider : 'uten_varsel');
+export const lesVarselIder = (verdi: unknown): string[] =>
+  verdi === 'uten_varsel' ? [] : (verdi as string[]);
+
 export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[]): Skjema => ({
   type: 'object',
   properties,
@@ -30,6 +30,14 @@ export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[])
   additionalProperties: false,
   ...(anyOf ? { anyOf } : {}),
 });
+
+const kilde = { varsel: ID, hendelse: ID, element: ID };
+export const FOERST_GITT = liste(
+  objekt({ ...kilde, post: ID, dato: KALENDERDAG }, ['hendelse', 'element', 'dato'])
+);
+export const OPPGITTE_INNSIGELSER = liste(
+  objekt({ ...kilde, hjemmel: ID, post: ID }, ['hendelse', 'element', 'hjemmel'])
+);
 
 export const NOEKKELORD = new Set([
   'type',
@@ -65,8 +73,7 @@ type Data = Record<string, unknown>;
  * `standpunkt`: et standpunkt av en art bare sporet har, eller `null` for en annen art.
  * `kontrollerHjemlene`: hjemlene i rettidigheten, i rekkefølgen svaret har dem, etter at hvert
  * standpunkt er lest og før det kontrolleres at de påkrevde standpunktene står.
- * `innsigelserMotPosten`: standpunktene som er innsigelser som rammer bare posten, og som
- * tillater et upåvirket standpunkt ved siden av seg (OV-U33).
+ * `iRekkefolgen`: standpunktene i rekkefølgen svaret har dem, når den er en annen enn den lagrede.
  */
 export interface Svarlesing {
   gjentas: boolean;
@@ -75,15 +82,7 @@ export interface Svarlesing {
   standpunkt?: (e: Data, utregning: Data, sti: string) => Standpunkt | null;
   kontrollerHjemlene?: (hjemler: Hjemmel[], sti: string) => void;
   kontrollerStandpunktene?: (ut: Standpunkt[], utregning: Data, sti: string) => void;
-  kontrollerUtregningen?: (
-    ut: Standpunkt[],
-    utregning: Data,
-    virkninger: Standpunktsvirkning[],
-    sti: string,
-    /** Innsigelsene svaret ble lest med (MM-U69, VS-U119). */
-    lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
-  ) => void;
-  innsigelserMotPosten?: (standpunkter: Standpunkt[]) => Set<string>;
+  iRekkefolgen?: (standpunkter: Standpunkt[]) => Standpunkt[];
 }
 
 /** NUL og en enslig surrogat er gyldig JSON, men JSONB i PostgreSQL avviser dem (#373). */
@@ -205,9 +204,20 @@ export function oppslag(ref: string, rot: Skjema): Skjema {
 const vis = (v: unknown) => JSON.stringify(v);
 
 /** Feilene i `verdi` etter skjemaet `s`, tomme når verdien passer. */
-export function feilI(verdi: unknown, s: Skjema, sti = '$', rot: Skjema = s): string[] {
-  const feil = typeof s.$ref === 'string' ? feilI(verdi, oppslag(s.$ref, rot), sti, rot) : [];
-  if (Array.isArray(s.anyOf) && s.anyOf.every((a) => feilI(verdi, a as Skjema, sti, rot).length)) {
+export function feilI(
+  verdi: unknown,
+  s: Skjema,
+  sti = '$',
+  rot: Skjema = s,
+  alternativ = false
+): string[] {
+  const feil =
+    typeof s.$ref === 'string' ? feilI(verdi, oppslag(s.$ref, rot), sti, rot, alternativ) : [];
+  // For anyOf vises bare den felles meldingen. Første feil utelukker alternativet (#3638).
+  if (
+    Array.isArray(s.anyOf) &&
+    s.anyOf.every((a) => feilI(verdi, a as Skjema, sti, rot, true).length)
+  ) {
     feil.push(`${sti}: ${vis(verdi)} passer ingen av alternativene`);
   }
   if (s.type !== undefined) {
@@ -241,14 +251,20 @@ export function feilI(verdi: unknown, s: Skjema, sti = '$', rot: Skjema = s): st
   if (erObjekt(verdi)) {
     const objekt = verdi;
     const egenskaper = (s.properties ?? {}) as Record<string, Skjema>;
-    for (const navn of (s.required ?? []) as string[])
-      if (!Object.hasOwn(objekt, navn)) feil.push(`${sti}.${navn}: mangler`);
+    for (const navn of (s.required ?? []) as string[]) {
+      if (!Object.hasOwn(objekt, navn)) {
+        feil.push(`${sti}.${navn}: mangler`);
+        if (alternativ) return feil;
+      }
+    }
+    if (!s.properties && s.additionalProperties === undefined) return feil;
     for (const [navn, del] of Object.entries(objekt)) {
       if (Object.hasOwn(egenskaper, navn))
-        feil.push(...feilI(del, egenskaper[navn], `${sti}.${navn}`, rot));
+        feil.push(...feilI(del, egenskaper[navn], `${sti}.${navn}`, rot, alternativ));
       else if (s.additionalProperties === false) feil.push(`${sti}.${navn}: ukjent felt`);
       else if (erObjekt(s.additionalProperties))
-        feil.push(...feilI(del, s.additionalProperties, `${sti}.${navn}`, rot));
+        feil.push(...feilI(del, s.additionalProperties, `${sti}.${navn}`, rot, alternativ));
+      if (alternativ && feil.length) return feil;
     }
   }
   if (typeof s.minItems === 'number' && Array.isArray(verdi) && verdi.length < s.minItems)

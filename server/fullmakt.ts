@@ -5,9 +5,19 @@
  * fristtabellen (`server/kontraktsfrister.ts`).
  */
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
-import { regnUtSvar } from '../kjerne/frosset/utregning.ts';
-import { innholdIFristen } from '../kjerne/spor/frist/format.ts';
-import { foresporselForFristsvar } from '../kjerne/spor/frist/utledning.ts';
+import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
+import { svaretsVarsel } from '../kjerne/kommandoer/standpunkter.ts';
+import {
+  forholdetISvarbrevet,
+  type Forholdsvilkaar,
+  utregningForSvarutkast,
+} from '../kjerne/kommandoer/nyttelast.ts';
+import {
+  innholdIFristen,
+  innsigelsenIFristen,
+  type InnsigelseIFristen,
+  utregningIFristen,
+} from '../kjerne/spor/frist/format.ts';
 import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
@@ -19,24 +29,12 @@ import {
   type UtledetSak,
 } from './forlengelser.ts';
 import { datoenEtterForlengelsene, type SakensForlengelse } from '../kjerne/spor/frist/visning.ts';
-import {
-  fasteBeloepIKravet,
-  krevdSamlet,
-  produktivitetspostI,
-} from '../kjerne/spor/vederlag/format.ts';
+import { fasteBeloepIKravet, krevdSamlet } from '../kjerne/spor/vederlag/format.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
-import type { Svarvurdering } from '../kjerne/frosset/byggeklosser.ts';
-import { kravpostvurderinger } from '../kjerne/spor/vederlag/frysing.ts';
+import { utfallIVederlagsutkastet } from '../kjerne/spor/vederlag/frysing.ts';
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Regelsett } from '../kjerne/regler/regelsett.ts';
-import {
-  etterBeregningsregel,
-  type Kravspor,
-  KRAVSPOR,
-  type Fristrad,
-  type Krav,
-  type Kravpost,
-} from '../kjerne/typer.ts';
+import { type Kravspor, KRAVSPOR } from '../kjerne/typer.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
@@ -96,6 +94,8 @@ export interface Fristverdi {
   fristId: number | null;
   /** Kalenderdagene. */
   dager: number;
+  /** Innsigelsene mot fristkravet som ikke må føre frem for at dagtallet skal gjelde. */
+  innsigelser?: InnsigelseIFristen['innsigelse'][];
   /** Hverdagene i forlengelsen (GFK-U24), eller `null` når dagene ikke kan verdsettes. */
   hverdager: number | null;
   /** Kroner per dag, eller `null` når dagene ikke kan verdsettes. */
@@ -107,12 +107,11 @@ export interface Fristverdi {
 
 /**
  * Verdien av brevet med linjene den er regnet av: dagene for hver frist i laget som gir verdien,
- * i rekkefølgen i brevet. `lag` er standpunktet som gir den største verdien (presiseringen 24.09).
- * Har bare ett av standpunktene dager som ikke kan verdsettes, er `lag` det, fordi verdien der kan
- * være den største (GFK-U4).
+ * i rekkefølgen i brevet. Vilkårene for dagene og vederlaget står på hver sin linje.
  */
 export interface Fullmaktsverdi extends Brevverdi {
-  lag: 'prinsipalt' | 'subsidiaert';
+  /** Felles vilkår for tallene i begge lag (VS-U169). */
+  forhold?: Forholdsvilkaar;
   frister: Fristverdi[];
   deler: Verdidel[];
 }
@@ -131,6 +130,8 @@ export type UkjentVerdi =
 export interface Verdidel {
   spor: Kravspor;
   kilde: 'svaret' | 'kravet';
+  /** Vederlaget har et eget subsidiært beløp. For fristene står vilkårene ved dagene. */
+  subsidiaert?: true;
   /** Kroner, eller `null` når verdien er ukjent. */
   beloep: number | null;
   ukjent: UkjentVerdi | null;
@@ -179,8 +180,8 @@ function fristverdi(
  * frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller dato, kan ikke
  * verdsettes (GFK-U3, GFK-U20, KA-U79). Null dager har verdien 0 for enhver frist.
  *
- * En kravpost etter en beregningsregel har ikke noe beløp. Godtar byggherren regelen, eller mener
- * byggherren selv at den gjelder, er verdien ukjent, også når kravet ikke besvares (GFK-U36).
+ * Uten anslag er verdien ukjent når byggherren godtar eller selv mener en beregningsregel
+ * i første ledd. Krav om tilbud og bare subsidiær godtakelse er unntatt (GFK-U36).
  *
  * Svarene må være kontrollert av kjernen først. Kaster det kjernens utregning
  * kaster (`regnUtSvar`): `UgyldigVurdering` og `UgyldigBeloep`, og `Error` for et krevd
@@ -205,38 +206,45 @@ export function fullmaktsverdi(
     hoved += h;
     subsidiaert += s;
     hoveddeler.push({ ...del, beloep: hUkjent ? null : oere(h), ukjent: hUkjent });
-    subsidiaerdeler.push({ ...del, beloep: sUkjent ? null : oere(s), ukjent: sUkjent });
+    subsidiaerdeler.push({
+      ...del,
+      ...(del.spor === 'vederlag' && s !== h ? { subsidiaert: true } : {}),
+      beloep: sUkjent ? null : oere(s),
+      ukjent: sUkjent,
+    });
   };
   const hovedlinjer: Fristverdi[] = [];
   const subsidiaerlinjer: Fristverdi[] = [];
   /** Verdien i kroner, med linjen i `linjer`. */
-  const verdsett = (fristId: number | undefined, dager: number, linjer: Fristverdi[]): number => {
+  const verdsett = (
+    fristId: number | undefined,
+    dager: number,
+    linjer: Fristverdi[],
+    innsigelser?: Fristverdi['innsigelser']
+  ): number => {
     const v = fristverdi(frister, fristId, dager);
+    if (innsigelser?.length) v.innsigelser = innsigelser;
     linjer.push(v);
     return v.verdi ?? 0;
   };
 
+  const gjenstaar = new Set(KRAVSPOR);
   for (const s of svar) {
     if (s.spor === 'forhold') continue;
     const del = { spor: s.spor, kilde: 'svaret' } as const;
     const krav = u.spor[s.spor].gjeldendeKrav;
-    if (s.bare_varselet || !krav || krav.id !== s.gjelder) {
+    // Et svar på et eget varsel lar et gjeldende krav i samme spor stå ubesvart (VS-U163, GFK-U41).
+    const varsel = svaretsVarsel(u, s);
+    if (!varsel || !krav) gjenstaar.delete(s.spor);
+    if (varsel || !krav) {
       tell(del, [0, 0], ['bare_varselet', 'bare_varselet']);
       continue;
     }
-    const r = regnUtSvar(
-      s.spor,
-      s.vurderinger,
-      {
-        krav,
-        paaberopelse: u.spor.forhold.gjeldendeKrav,
-        foresporsel: foresporselForFristsvar(u),
-      },
-      regler
-    );
+    const r = utregningForSvarutkast(s, krav, u, regler);
     if (s.spor === 'vederlag') {
-      const ukjent = medBeregningsregel(krav, s.vurderinger) ? 'uten_fast_beloep' : null;
-      const godkjent = r.godkjent_beloep as number;
+      const utfall = utfallIVederlagsutkastet(r, s.vurderinger, krav);
+      const ukjent = utfall.uten_fast_beloep?.length ? 'uten_fast_beloep' : null;
+      const godkjent = utfall.beloep;
       const subsidiaer = (r.subsidiaert_godkjent_beloep ?? godkjent) as number;
       tell(del, [godkjent, subsidiaer], [ukjent, ukjent]);
       continue;
@@ -244,12 +252,20 @@ export function fullmaktsverdi(
     const fristId = new Map(innholdIFristen(krav).frister.map((f) => [f.id, f.frist_id]));
     const [fraHoved, fraSub] = [hovedlinjer.length, subsidiaerlinjer.length];
     let [h, sub] = [0, 0];
-    for (const rad of (r.frister ?? []) as Fristrad[]) {
+    for (const rad of utregningIFristen(r).frister) {
       const id = fristId.get(rad.gjelder);
       if (rad.godkjent_dager === undefined)
         throw new Error('Et svar fra løsningen oppgir dagene for fristen i det første laget');
       h += verdsett(id, rad.godkjent_dager, hovedlinjer);
-      sub += verdsett(id, rad.subsidiaert_godkjent_dager ?? rad.godkjent_dager, subsidiaerlinjer);
+      const dager = rad.subsidiaert_godkjent_dager ?? rad.godkjent_dager;
+      sub += verdsett(
+        id,
+        dager,
+        subsidiaerlinjer,
+        dager === rad.godkjent_dager
+          ? undefined
+          : rad.innsigelser.flatMap((p) => innsigelsenIFristen(p)?.innsigelse ?? [])
+      );
     }
     tell(
       del,
@@ -258,11 +274,9 @@ export function fullmaktsverdi(
     );
   }
 
-  const forhold = svar.find((s) => s.spor === 'forhold');
-  if (forhold?.vurderinger.resultat === 'godkjent') {
-    const besvart = new Set(svar.map((s) => s.spor));
-    for (const spor of KRAVSPOR) {
-      if (besvart.has(spor)) continue;
+  const { ubesvarteTeller, vilkaar } = forholdetISvarbrevet(svar, u);
+  if (ubesvarteTeller) {
+    for (const spor of gjenstaar) {
       const [verdi, ukjent, linjer] = kravverdi(u, spor, verdsett);
       hovedlinjer.push(...linjer);
       subsidiaerlinjer.push(...linjer);
@@ -274,57 +288,20 @@ export function fullmaktsverdi(
   const [hUkjent, subUkjent] = [hoveddeler, subsidiaerdeler].map((l) =>
     l.some((d) => d.ukjent !== null)
   );
-  const subsidiaerGjelder = hUkjent === subUkjent ? sub > h : subUkjent;
-  const lag: Fullmaktsverdi['lag'] = subsidiaerGjelder ? 'subsidiaert' : 'prinsipalt';
+  // Ved lik verdi tar vi med alle kalenderdagene, også en søndag uten dagmulkt.
+  const subsidiaerGjelder = hUkjent === subUkjent ? sub >= h : subUkjent;
   const verdi = Math.max(h, sub);
   return {
     beloep: hUkjent || subUkjent ? null : verdi,
     gulv: verdi,
-    lag,
-    frister: lag === 'prinsipalt' ? hovedlinjer : subsidiaerlinjer,
-    deler: lag === 'prinsipalt' ? hoveddeler : subsidiaerdeler,
+    forhold: vilkaar,
+    frister: subsidiaerGjelder ? subsidiaerlinjer : hovedlinjer,
+    deler: subsidiaerGjelder ? subsidiaerdeler : hoveddeler,
   };
 }
 
 const ikkeVerdsatt = (linjer: readonly Fristverdi[]): UkjentVerdi | null =>
   linjer.some((l) => l.verdi === null) ? 'dager_ikke_verdsatt' : null;
-
-/** Svaret på oppgjørsformen for én post. */
-interface Oppgjoerssvar {
-  aksepterer?: unknown;
-  oensket_oppgjoersform?: unknown;
-  krever_tilbud?: unknown;
-}
-
-/**
- * Om svaret godtar en beregningsregel for en post, eller byggherren selv mener at den gjelder. Krever
- * byggherren et spesifisert tilbud, har posten ingen verdi ennå (GFK-U36).
- */
-function medBeregningsregel(krav: Krav, v: Svarvurdering): boolean {
-  const produktiviteten = produktivitetspostI(krav);
-  const poster: [Pick<Kravpost, 'oppgjoersform'>, Oppgjoerssvar][] = [
-    ...kravpostvurderinger(v, krav).map(
-      ({ post, svar }): [Pick<Kravpost, 'oppgjoersform'>, Oppgjoerssvar] => [post, svar]
-    ),
-    ...(produktiviteten
-      ? [
-          [
-            produktiviteten,
-            {
-              aksepterer: v.produktivitet_aksepterer,
-              oensket_oppgjoersform: v.produktivitet_oensket_oppgjoersform,
-              krever_tilbud: v.produktivitet_krever_tilbud,
-            },
-          ] satisfies [Pick<Kravpost, 'oppgjoersform'>, Oppgjoerssvar],
-        ]
-      : []),
-  ];
-  return poster.some(
-    ([post, svar]) =>
-      svar.krever_tilbud !== true &&
-      (!!svar.oensket_oppgjoersform || (etterBeregningsregel(post) && svar.aksepterer === true))
-  );
-}
 
 /** Verdien av kravet brevet ikke svarer på: det kjente beløpet, grunnen når verdien er ukjent, og linjene. */
 function kravverdi(
@@ -332,12 +309,12 @@ function kravverdi(
   spor: Kravspor,
   verdsett: (fristId: number | undefined, dager: number, linjer: Fristverdi[]) => number
 ): [number, UkjentVerdi | null, Fristverdi[]] {
-  // OV-U144: et krav som er falt bort, har verdien 0.
+  // GFK-U54
+  if (faltBortIAapenSak(u, spor)) return [0, 'krav_ikke_sendt', []];
   if (bortfalletISporet(u, spor)) return [0, null, []];
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav) return [0, 'krav_ikke_sendt', []];
   if (spor === 'vederlag')
-    // OV-U23: vederlagskravet er justeringen ellers og posten etter § 34.1.3 annet ledd.
     return [
       tilTall(krevdSamlet(krav)),
       fasteBeloepIKravet(krav).utenFastBeloep > 0 ? 'uten_fast_beloep' : null,

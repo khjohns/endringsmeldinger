@@ -1,60 +1,24 @@
-UTKASTFORMAT 1
+UTKASTFORMAT 8
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Forholdssvarvalg
 
 Forholdssvarvalg
   begrunnelser: Record<string, string>
-  egenEndringsordre?: false | true | undefined
   erstatter?: string | undefined
-  forSent: false | null | true
   forbehold: string
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
   resultat: "avslaatt" | "godkjent" | "paalegg_frafalt" | null
-  tausOmVarselet?: false | true | undefined
   varselspoersmaal?: string | undefined
 
 Record<string, string>
   [ ]: string
-
-Lagttilvalg
-  avsender: "BH" | "TE" | null
-  kategori: "aksept" | "dokumentasjon" | "krav" | "svar" | "varsel" | null
-  korrespondanse: Korrespondansevalg
-  spor: ["forhold" | "frist" | "vederlag"]
-  svar: null | string
-  varsler: Varselradene<Varselhjemmel | null>
-
-Korrespondansevalg
-  beskrivelse: string
-  dato: string
-  retter?: string | undefined
-  samme?: string | undefined
-  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
-  type: "brev" | "e_post" | "moetereferat" | "notat" | null
-  vedlegg: [Kjernevedlegg]
-
-Kjernevedlegg
-  filnavn: string
-  innhold_sha256: string
-  stoerrelse: number
-  vedlegg_id: string
-
-Varselradene<Varselhjemmel | null>
-  nye: number
-  rader: [Varselrad<Varselhjemmel | null>]
-
-Varselrad<Varselhjemmel | null>
-  arbeid: string
-  hjemmel: "32.2" | "33.4" | "34.1.2" | "34.1.3" | "34.3.3" | "34.4" | null
-  klarOver: string
-  noekkel: string
 
 Sending
   forsoek: Ventende
@@ -77,7 +41,6 @@ UtkastAv<"vederlagssvar">
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Svarvalg
@@ -86,43 +49,37 @@ Svarvalg
   begrunnelser: Record<string, string>
   erstatter?: string | undefined
   forbehold: string
-  iTide: false | null | true
   kravet?: string | undefined
   kravetFoer?: string | undefined
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
   poster: Record<string, Postvalg>
-  saerskilt?: Saerskiltvalg | undefined
-  tausOmHovedvarselet?: false | true | undefined
   varselspoersmaal?: string | undefined
 
 Record<string, Postvalg>
   [ ]: Postvalg
 
 Postvalg
-  beloep: "deler" | "hele" | "ingenting" | null
-  delbeloep: string
-  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
-  godtarJustering: false | null | true
-  kreverTilbud: false | true
-  tausOmVarselet: false | true
-  varselspoersmaal?: string | undefined
-  varsletITide: false | null | true
-
-Saerskiltvalg
   begrenset: string
   beloep: "deler" | "hele" | "ingenting" | null
   delbeloep: string
-  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
+  form: "avslaar" | "enhetspriser" | "godtar" | "justerte_enhetspriser" | "regningsarbeid" | null
+  gjelderIkke: false | true
+  godtarJustering: false | null | true
+  hvisForSent: string
   kreverTilbud: false | true
-  tausOmVarselet?: false | true | undefined
+  motSaerskilteVarsler: [string]
+  motVarslene: [string]
+  omSaerskiltVarsel: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+  saerskiltspoersmaal?: string | undefined
+  staarIgjen: string
   varselspoersmaal?: string | undefined
-  varsletITide: false | null | true
 
 UtkastAv<"fristsvar">
   art: "fristsvar"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Fristsvarvalg
@@ -134,20 +91,22 @@ Fristsvarvalg
   forbehold: string
   foresporselITide: false | null | true
   foresporselspoersmaal?: string | undefined
+  foresporsler?: [Foresporselshenvisning] | undefined
   frister: Record<string, Fristvalg>
   hindret: false | null | true
   kravet?: string | undefined
   kravetFoer?: string | undefined
+  menerOmSvaret?: "for_sent" | "for_sent_og_mangler" | "mangler" | undefined
+  menerOmVarselet?: "for_sent" | "for_sent_og_mangler" | "mangler" | undefined
   spesifiseringsspoersmaal?: string | undefined
   spesifisertITide: false | null | true
-  taus: { varsel: boolean; foresporsel: boolean; spesifisering: boolean; }
   varselITide: false | null | true
   varselspoersmaal?: string | undefined
 
-{ varsel: boolean; foresporsel: boolean; spesifisering: boolean; }
-  foresporsel: false | true
-  spesifisering: false | true
-  varsel: false | true
+Foresporselshenvisning
+  dato: string
+  element: string
+  hendelse: string
 
 Record<string, Fristvalg>
   [ ]: Fristvalg
@@ -155,6 +114,8 @@ Record<string, Fristvalg>
 Fristvalg
   dager: "alle" | "avslaatt" | "deler" | null
   deldager: string
+  gjelderIkke?: ["33.4" | "33.6.1" | "33.6.2"] | undefined
+  hvisTapt?: string | undefined
   maatteForstaa: string
 
 UtkastAv<"vederlagskrav">
@@ -162,23 +123,19 @@ UtkastAv<"vederlagskrav">
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Kravvalg | null
 
 Kravvalg
-  beholdt?: Record<string, Beholdtvarsel> | undefined
   bygger: null | string
   forbehold: string
   iBrevet?: [Kravpostvalg] | undefined
   nye: number
   oppdatertMed?: string | undefined
   poster: [Kravpostvalg]
-  saerskilt: Saerskiltpostvalg | null
   staar?: [string] | undefined
-  trekkerSaerskilt?: false | true | undefined
-  varsler?: Partial<Record<Kravetsvarsel, Varselvalg>> | undefined
+  viserTil?: [string] | undefined
 
 Kravpostvalg
   anslag: string
@@ -186,72 +143,50 @@ Kravpostvalg
   beskrivelse: string
   betegnelse: null | string
   egen?: false | true | undefined
+  enhetspris: string
   form: "enhetspriser" | "regningsarbeid" | "tilbud" | null
   id: null | string
   justert: false | null | true
+  klarOver: string
   noekkel: string
   overslag: string
   pns: string
+  saerskilt: "produktivitet" | "rigg_og_drift" | null | undefined
   trukket: false | true
-  varsel: Varselvalg
+  varsler: Partial<Record<"34.1.3" | "34.3.3" | "34.4", string[]>>
 
-Varselvalg
-  art: "dokument" | "ingen" | "kravet" | "saken" | "samme"
-  beskrivelse: string
-  dato: string
-  retter?: string | undefined
-  samme?: string | undefined
-  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
-  som: null | string
-  type: "brev" | "e_post" | "moetereferat" | "notat" | null
-  varsel: null | string
-  vedlegg: [Kjernevedlegg]
-
-Partial<Record<Kravetsvarsel, Varselvalg>>
-  34.1.2?: Varselvalg | undefined
-  34.1.3?: Varselvalg | undefined
-
-Record<string, Beholdtvarsel>
-  [ ]: Beholdtvarsel
-
-Beholdtvarsel
-  dokument: Varselvalg | null
-  valg: Varselvalg
-
-Saerskiltpostvalg
-  anslag: string
-  beloep: string
-  form: "enhetspriser" | "regningsarbeid" | "tilbud" | null
-  klarOver?: string | undefined
-  overslag: string
+Partial<Record<"34.1.3" | "34.3.3" | "34.4", string[]>>
+  34.1.3?: [string] | undefined
+  34.3.3?: [string] | undefined
+  34.4?: [string] | undefined
 
 UtkastAv<"vederlagsvarsel">
   art: "vederlagsvarsel"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Varslingsvalg
 
 Varslingsvalg
   nye: number
-  rader: [Varselrad<"34.1.2" | "34.1.3" | "34.3.3" | "34.4">]
-  utenfor: Korrespondansevalg | null
+  rader: [Varselrad<Kravvarselhjemmel>]
 
-Varselrad<"34.1.2" | "34.1.3" | "34.3.3" | "34.4">
+Varselrad<Kravvarselhjemmel>
   arbeid: string
-  hjemmel: "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
+  gjelder: string
+  hjemmel: "33.4" | "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
   klarOver: string
   noekkel: string
+  sammeAarsak?: false | null | true | undefined
+  utgifter: "produktivitet" | "rigg_og_drift" | null
 
 UtkastAv<"fristkrav">
   art: "fristkrav"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Fristkravvalg | null
@@ -260,16 +195,21 @@ Fristkravvalg
   begrunnelse: string
   bokstav: "a" | "b" | null
   bygger: null | string
+  dokumentvarsler?: Record<string, string | true | null> | undefined
   forbehold: string
   frister: [Fristpostvalg]
   grunnB: string
   hva: "krav" | "varsel"
   iBrevet?: [Fristpostvalg] | undefined
+  nyttVarsel?: false | true | undefined
   oppdatertMed?: string | undefined
+  sammeAarsak?: false | null | true | undefined
+  sammeAarsakIKravet?: false | null | true | undefined
   staar?: [string] | undefined
-  utenfor: Korrespondansevalg | null
-  utenforBeholdt?: Korrespondansevalg | null | undefined
-  utenforIKravet?: Korrespondansevalg | null | undefined
+  svarerPaa?: [Foresporselshenvisning] | null | undefined
+
+Record<string, string | true | null>
+  [ ]: null | string | true
 
 Fristpostvalg
   dager: string
@@ -286,7 +226,6 @@ UtkastAv<"korrigering">
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
@@ -294,33 +233,59 @@ UtkastAv<"korrigering">
 Korrigeringsvalg
   dato: string
   forklaring: string
+  hva?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
 
 UtkastAv<"kunnskapsdato">
   art: "kunnskapsdato"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
 
-UtkastAv<"retting">
-  art: "retting"
+UtkastAv<"varselbytte">
+  art: "varselbytte"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Byttevalg
+
+Byttevalg
+  forklaring: string
+  poster?: [string] | undefined
+  varsler: [string]
+
+UtkastAv<"varselretting">
+  art: "varselretting"
+  framlagt?: [{ pakke: string; valg: string; }] | undefined
+  gjelder: string
+  id: string
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
+
+UtkastAv<"varselhenvisning">
+  art: "varselhenvisning"
+  framlagt?: [{ pakke: string; valg: string; }] | undefined
+  gjelder: string
+  id: string
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Henvisningsbrevvalg
+
+Henvisningsbrevvalg
+  datoer?: Record<string, string> | undefined
+  forklaring: string
+  varsler: [string]
 
 UtkastAv<"nyversjon">
   art: "nyversjon"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Versjonsvalg
@@ -328,7 +293,14 @@ UtkastAv<"nyversjon">
 Versjonsvalg
   opplasting: Opplastingsstatus
   tekst: string
+  varsler?: [string] | undefined
   vedlegg: [Kjernevedlegg]
+
+Kjernevedlegg
+  filnavn: string
+  innhold_sha256: string
+  stoerrelse: number
+  vedlegg_id: string
 
 Opplastingsstatus
   feil: [string]
@@ -339,7 +311,6 @@ UtkastAv<"paaberopelse">
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Paaberopelsesskjema
@@ -347,62 +318,51 @@ UtkastAv<"paaberopelse">
 Paaberopelsesskjema
   beskrivelse: string
   dato: string
+  datofelt?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
   endringsordre: string
   forhold: Forholdsvalg | null
   opplasting: Opplastingsstatus
   tittel: string
+  varsel?: Korrespondansevalg | null | undefined
+  varsler?: [string] | undefined
   vedlegg: [Kjernevedlegg]
 
 Forholdsvalg
   gruppe: string
   kode: string
 
+Korrespondansevalg
+  beskrivelse: string
+  dato: string
+  retter?: string | undefined
+  samme?: string | undefined
+  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
+  type: "brev" | "e_post" | "moetereferat" | "notat" | null
+  vedlegg: [Kjernevedlegg]
+
 UtkastAv<"varselsvar">
   art: "varselsvar"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
-  valg: Varselsvalg
+  valg: Varselsvalg & { hjemmel?: "33.6.2" | "33.6.1" | undefined; }
 
-Varselsvalg
+Varselsvalg & { hjemmel?: "33.6.2" | "33.6.1" | undefined; }
   begrunnelser: Record<string, string>
   forbehold: string
+  foresporsler?: [Foresporselshenvisning] | undefined
   godtarJustering: false | null | true
-  hovedvarseletITide?: false | null | true | undefined
-  varsletITide: false | null | true
-
-UtkastAv<"varslenesvar">
-  art: "varslenesvar"
-  framlagt?: [{ pakke: string; valg: string; }] | undefined
-  gjelder: string
-  id: string
-  lagtTil?: Lagttilvalg | undefined
-  sendes?: [Sending] | undefined
-  spor: "forhold" | "frist" | "vederlag"
-  valg: Varslenesvalg
-
-Varslenesvalg
-  begrunnelser: Record<string, string>
-  forbehold: string
-  hovedvarseletITide?: false | null | true | undefined
-  poster: Record<string, Postvarselvalg>
-
-Record<string, Postvarselvalg>
-  [ ]: Postvarselvalg
-
-Postvarselvalg
-  godtarJustering: false | null | true
-  varsletITide: false | null | true
+  hjemmel?: "33.6.1" | "33.6.2" | undefined
+  omSvaret?: "for_sent" | "for_sent_og_mangler" | "ikke_svar" | "ingen" | "mangler" | null | undefined
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
 
 UtkastAv<"varselbrevsvar">
   art: "varselbrevsvar"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Varselbrevvalg
@@ -410,12 +370,19 @@ UtkastAv<"varselbrevsvar">
 Varselbrevvalg
   [ ]: Varselsvalg
 
+Varselsvalg
+  begrunnelser: Record<string, string>
+  forbehold: string
+  foresporsler?: [Foresporselshenvisning] | undefined
+  godtarJustering: false | null | true
+  omSvaret?: "for_sent" | "for_sent_og_mangler" | "ikke_svar" | "ingen" | "mangler" | null | undefined
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+
 UtkastAv<"innlegg">
   art: "innlegg"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Innleggsvalg
@@ -431,17 +398,34 @@ UtkastAv<"korrespondanse">
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Lagttilvalg
+
+Lagttilvalg
+  korrespondanse: Korrespondansevalg
+  punkter: [Punktvalg]
+
+Punktvalg
+  art: "annet" | "foresporsel" | "godtakelse" | "krav" | "svar" | "trekk" | "varsel" | null
+  avsender: "BH" | "TE" | null
+  gjelder?: string | undefined
+  hjemmel: "32.2" | "33.4" | "34.1.2" | "34.1.3" | "34.3.3" | "34.4" | null
+  id?: string | undefined
+  noekkel: number
+  spor: "forhold" | "frist" | "saken" | "vederlag"
+  svarerPaa: HenvisningTilHendelse | null
+
+HenvisningTilHendelse
+  dato: string
+  element?: string | undefined
+  hendelse: string
 
 UtkastAv<"eldre">
   art: "eldre"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
   gjelder: string
   id: string
-  lagtTil?: Lagttilvalg | undefined
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: object
@@ -455,9 +439,12 @@ LagretUtkast
 Utfylling
   beskrivelse: string
   dato: string
+  datofelt?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
   endringsordre: string
   forhold: Forholdsvalg
   tittel: string
+  varsel?: Korrespondansevalg | null | undefined
+  varsler?: [string] | undefined
   vedlegg: [Kjernevedlegg]
 
 NySak
@@ -467,6 +454,7 @@ NySak
   paaberopelse: Paaberopelse
   sakId: string
   utkast: Utfylling
+  varsel?: VarseletINySak | undefined
 
 { type: "opprett_sak"; sakstittel: string; }
   sakstittel: string
@@ -478,6 +466,22 @@ Paaberopelse
   spor: "forhold"
   type: "krav"
   utdypning?: string | undefined
+  varsler?: ["paaberopelsen" | { varsel: string; dokument: string; dato: string; } | { varsel: string; }] | undefined
+
+{ varsel: string; }
+  varsel: string
+
+{ varsel: string; dokument: string; dato: string; }
+  dato: string
+  dokument: string
+  varsel: string
+
+VarseletINySak
+  beskrivelse: string
+  dokumentasjon: [string]
+  korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"
+  sendemaate?: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | undefined
+  sendt: string
 
 ForhaandsvistBrev
   blankettramme?: Blankettramme | undefined

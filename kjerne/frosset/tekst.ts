@@ -1,8 +1,4 @@
-/**
- * Det brevteksten deler med linjen for byggherrens standpunkt og visningen: beløpet avrundet som
- * reglene runder, ordningen av leddene etter laget og punktene i brevet. Linjen står i
- * `frosset/linje.ts`, og ordene i `frosset/ordlyd.ts`.
- */
+/** Avrunding og punkter i brevet som brevteksten og visningen deler. */
 
 import { ENDRINGSORDRENS_ORD, kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
@@ -14,30 +10,19 @@ import {
   SAMMENDRAGET,
   tekstenILeddene,
 } from '../format/blanketten.ts';
-import type { Avsnitt, Blankett } from '../typer.ts';
+import { kategori } from '../spor/forhold/format.ts';
+import type { Avsnitt, Blankett, Krav } from '../typer.ts';
 
 export { dager, KORRESPONDANSETYPEN, medHardeMellomrom } from './ordlyd.ts';
 
 /** Kroner med ordene i brevet (`kronerAvOere`), avrundet til hele øre som reglene runder (`beloep`). */
 export const kroner = (n: number): string => kronerAvOere(beloep(n)!);
 
-/**
- * Leddene ordnet etter laget, så standpunktene i samme lag står under én etikett (OV-U32). Et
- * ledd uten lag står med sporets første lag, `foerste`, og aldri under en senere etikett
- * (OV-U33; spørsmål 8 i spørsmålsfila for #1663, 09.11). Ellers beholdes rekkefølgen.
- */
-export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: number): T[] {
-  return ledd
-    .map((l) => ({ l, k: plass(l) ?? foerste }))
-    .sort((a, b) => a.k - b.k)
-    .map(({ l }) => l);
-}
-
-/**
- * Punktet med forholdet i svaret på vederlaget og fristen: det første laget når forholdet er
- * avslått eller varselet etter punkt 32.2 er påberopt for sent (OV-U32, LV-U34).
- */
 export const FORHOLDET = 'forholdet';
+
+/** Hjemmelen for hindringen: punkt 33.3 for force majeure, ellers 33.1. Brevet og skjemaene viser den. */
+export const hindringenEtter = (paaberopelse: Krav | null | undefined): string =>
+  kategori(paaberopelse).hovedkategori === 'force_majeure' ? '33.3' : '33.1';
 
 /** Partens utdypning under et punkt, med ledeteksten over den (V4 og V11 i brevform C). */
 export interface Partstekst {
@@ -135,7 +120,11 @@ function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnels
     return [
       ...iRaden.flatMap((r, i) => {
         const hjemmel = r.art === 'felt' && hjemmelenI(r.tillegg);
-        return hjemmel && iRaden.slice(i).some((x) => x.art === 'tallrad' && x.vilkaar)
+        // BL-20 og #3631: I svar på vederlagskrav står vilkåret over posten.
+        const egenPost =
+          hjemmel === '34.1.3' && ruter.some((x) => x.art === 'post' && x.rad === rad);
+        return hjemmel &&
+          iRaden.slice(i).some((x) => x.art === 'tallrad' && (egenPost || x.vilkaar))
           ? [
               {
                 punkt: innsigelsesnoekkel(rad.noekkel, hjemmel),

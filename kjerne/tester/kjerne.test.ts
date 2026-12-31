@@ -4,41 +4,44 @@
  * uavklart. Hver avvisning har en kontrollsak som bare skiller seg i det ene.
  */
 
+import { dageneFraStandpunktene } from '../spor/frist/frysing.ts';
+import { iSporet } from '../frosset/byggeklosser.ts';
 import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import type { Journalrad, Krav, Part, Spor, Standpunktsvirkning, Svar } from '../typer.ts';
+import type { Journalrad, Krav, Part, Spor, Svar } from '../typer.ts';
 import { frysBrev, Skrivefeil, vurder, type Kontekst } from '../kommandoer/skriving.ts';
 import { KJERNE } from '../versjon.ts';
 import { ELDRE_SVAR } from '../kommandoer/forutsetninger.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { formfeil, vedleggI, type Kommando } from '../kommandoer/kommando.ts';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
-import { BESLUTNINGSGRUNNLAG } from '../format/format.ts';
-import { feilI, Uforstaatt } from '../format/skjema.ts';
 import { utled } from '../sakstyper/register.ts';
-import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
-import type { Utledning } from '../utledning/typer.ts';
+import { rapporten } from '../utledning/rapport.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import {
   beregnVederlag,
   postnoekkel,
   type Kravpostsvar,
-  type Produktivitetssvar,
   type Vederlagsberegning,
   type Vederlagssvar,
 } from '../regler/vederlag.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
-import { sammenfallStemmer, ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
+import {
+  svarenePaaKravpostene,
+  standpunkteneMedVilkaar,
+  kravposterI,
+} from '../spor/vederlag/format.ts';
+import { FRYSING, sammenfallStemmer } from '../frosset/standpunkt.ts';
 import { regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
-import { iLagene } from '../frosset/tekst.ts';
-import { harIkkeVurdertBrev, visning } from '../utledning/visning.ts';
+import { visning } from '../utledning/visning.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
 import { avvikFraFormatet } from './formatprove.ts';
 import { innholdssummen, mellomlager, type Handling } from './klient.ts';
 import { Forutsetning, les, type Kjoering } from './kjoerer.ts';
-import { SOM_BREV } from './brevet.ts';
+import { sak, PAABEROPELSE, FRIST_FULLT, FRISTKRAV, svar } from './brevsak.ts';
+import { forhold, paaberopt } from './omleggingsforloep.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 type Data = Record<string, unknown>;
 
@@ -65,32 +68,12 @@ function svaret(rad: Journalrad, k: Kjoering, navn: string): Data {
   return s;
 }
 
-/** Kravene og byggherrens avslag på forholdet, lagt til med sendedatoen. */
-async function medForholdssvaretLagtTil() {
-  const bane = minnebane();
-  const k = await bygg(bane, [
-    'krav_irreg',
-    {
-      handling: 'rad',
-      part: 'BH',
-      spor: 'forhold',
-      navn: 'S-g1',
-      dokument: 'D4',
-      gjelder: 'K-g1',
-      resultat: 'avslaatt',
-      varslet_i_tide: true,
-      sendt: '2026-09-30',
-    },
-  ]);
-  return { k, rader: await bane.journal() };
-}
-
 describe('et spor kjernen ikke har (MM-U2, #1783)', () => {
   const ukjent = 'forsering' as Spor;
   const svar = { spor: ukjent, standpunkter: [], utregning: {} };
   // Oppslaget i sporet kaster som en gren som mangler, og forenkler ikke svaret.
   it('frysingen og utregningen kaster for sporet, i stedet for å gi et utfall', () => {
-    expect(() => virkninger(svar, null, GJELDENDE_REGLER, 0, [])).toThrow(
+    expect(() => iSporet(FRYSING, ukjent).utfall(svar)).toThrow(
       'Kjernen har ingen gren for "forsering"'
     );
     expect(() => utenforOmfanget(ukjent, {})).toThrow('Kjernen har ingen gren for "forsering"');
@@ -142,8 +125,8 @@ describe('formen på kravet', () => {
   // OV-U4: det registrerte varselet har brevet som vedlegg, så uten vedlegg avvises formen.
   it('avviser et registrert varsel uten vedlegg, med tom ID eller med samme vedlegg to ganger', () => {
     const varsel = {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-02',
       ...SOM_BREV,
     };
@@ -156,23 +139,11 @@ describe('formen på kravet', () => {
     ]);
   });
 
-  it('avviser et varsel etter § 33.4 i et krav utenfor fristen', () => {
-    expect(formfeil(krav({}, { varsel: { sendt: '2026-09-02' } }))).not.toEqual([]);
-    expect(
-      formfeil({
-        type: 'krav',
-        spor: 'frist',
-        innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-        varsel: { sendt: '2026-09-02' },
-      })
-    ).toEqual([]);
-  });
-
   // OV-U79: typene etter kapittel D i kontraktsgrunnlaget, og sendemåten bare for et brev.
-  it('OV-U79: møtereferat og notat er typer, og bare et brev har sendemåten, også i varselet i fristkravet', () => {
+  it('OV-U79: møtereferat og notat er typer, og bare et brev har sendemåten', () => {
     const varsel = {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-02',
       beskrivelse: 'Varsel om fristforlengelse',
       dokumentasjon: ['vedlegg-1'],
@@ -189,19 +160,6 @@ describe('formen på kravet', () => {
     expect(formfeil({ ...varsel, korrespondansetype: 'e_post', sendemaate: 'post' })).toEqual([
       '$.sendemaate: bare et brev har sendemåten',
     ]);
-    const fristkrav = {
-      type: 'krav',
-      spor: 'frist',
-      innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-    };
-    const iKravet = (korrespondansetype: string) => ({
-      ...fristkrav,
-      varsel: { sendt: '2026-09-02', korrespondansetype, sendemaate: 'post' },
-    });
-    expect(formfeil(iKravet('brev')), 'kontrollsak').toEqual([]);
-    expect(formfeil(iKravet('moetereferat'))).toEqual([
-      '$.varsel.sendemaate: bare et brev har sendemåten',
-    ]);
     expect(
       formfeil({
         type: 'aksept',
@@ -210,41 +168,24 @@ describe('formen på kravet', () => {
         regelversjon: 1,
         sendemaate: 'post',
       })
-    ).toEqual([
-      '$.sendemaate: bare et brev lagt til med datoen det ble sendt (`sendt`), har sendemåten',
-    ]);
+    ).toEqual(['$.sendemaate: ukjent felt']);
   });
 
   it('OV-U79: korrespondanse lagt til må ha beskrivelsen, og et brev sendemåten (arbeidsvalget 2 A i #807)', () => {
     const varsel = {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-02',
       dokumentasjon: ['vedlegg-1'],
     };
-    expect(formfeil({ ...varsel, korrespondansetype: 'brev' })).toEqual([
+    expect(formfeil({ ...varsel, korrespondansetype: 'brev' })).toEqual(['$.beskrivelse: mangler']);
+    expect(formfeil({ ...varsel, korrespondansetype: 'brev', beskrivelse: 'Varselet' })).toEqual([
       '$.sendemaate: sendemåten for brevet mangler',
-      '$.beskrivelse: beskrivelsen mangler',
     ]);
     expect(formfeil({ ...varsel, korrespondansetype: 'e_post' })).toEqual([
-      '$.beskrivelse: beskrivelsen mangler',
+      '$.beskrivelse: mangler',
     ]);
     expect(formfeil({ ...varsel, ...SOM_BREV }), 'kontrollsak').toEqual([]);
-    const aksepten = {
-      type: 'aksept',
-      spor: 'forhold',
-      svar: 'svar-1',
-      regelversjon: 1,
-      sendt: '2026-09-02',
-      korrespondansetype: 'notat',
-      dokumentasjon: ['vedlegg-1'],
-    };
-    expect(formfeil(aksepten), 'en aksept lagt til').toEqual([
-      '$.beskrivelse: beskrivelsen mangler',
-    ]);
-    expect(formfeil({ ...aksepten, beskrivelse: 'Notat fra befaringen' })).toEqual([]);
-    const fraLoesningen = { type: 'aksept', spor: 'forhold', svar: 'svar-1', regelversjon: 1 };
-    expect(formfeil(fraLoesningen), 'kontrollsak: en aksept fra løsningen').toEqual([]);
   });
 
   it('et krav fra løsningen med vedlegg og typen, uten datoen, avvises bare for typen (VS-U38, OV-U80)', () => {
@@ -256,20 +197,7 @@ describe('formen på kravet', () => {
         korrespondansetype: 'brev',
         dokumentasjon: ['vedlegg-1'],
       })
-    ).toEqual([
-      '$.korrespondansetype: bare et brev lagt til med datoen det ble sendt (`sendt`), har typen',
-    ]);
-  });
-
-  it('en ugyldig dato for varselet i fristkravet meldes på feltet i varselet', () => {
-    const fristkrav = {
-      type: 'krav',
-      spor: 'frist',
-      innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-    };
-    expect(formfeil({ ...fristkrav, varsel: { sendt: '2026-13-40' } })).toEqual([
-      '$.varsel.sendt: "2026-13-40" er ikke en dato på formen ÅÅÅÅ-MM-DD',
-    ]);
+    ).toEqual(['$.korrespondansetype: ukjent felt']);
   });
 });
 
@@ -302,17 +230,21 @@ describe('formatet (7.1.2, 4.4)', () => {
       varslingsplikt: true,
       godkjenner: { resultat: 'avslaatt' },
     });
-    for (const s of kravsvar) expect(s.beslutningsgrunnlag).toBeTypeOf('object');
+    expect(kravsvar[0]).not.toHaveProperty('beslutningsgrunnlag');
+    expect(kravsvar[0]).not.toHaveProperty('utregning');
+    expect(kravsvar[1]).not.toHaveProperty('beslutningsgrunnlag');
+    expect(kravsvar[1]!.regelversjon).toBe(KJERNE.regler.versjon);
   });
 
   it('en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter (7.4)', async () => {
     const { k, rader } = await forloepA();
     const s = svaret(radMed(rader, k, 'S-v2'), k, 'S-v2');
     expect(s.erstatter).toBe(k.navn.id('S-v1'));
-    // Forholdet er avslått i D4, så beløpet står i andre lag i brevet (OV-U32, #1199).
-    expect((s.beslutningsgrunnlag as Data).linje).toBe(
-      'Byggherrens standpunkt: subsidiært godkjent med 70\u00a0000\u00a0kr.'
-    );
+    const u = utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER);
+    const nytt = u.spor.vederlag.gjeldendeSvar!;
+    expect(u.svar[nytt.id].forholdssvaret).toBe(k.navn.id('S-g1'));
+    expect(svarenePaaKravpostene(nytt).map((p) => p.godtatt)).toEqual([{ beloep: 70000 }]);
+    expect(nytt.beslutningsgrunnlag).not.toHaveProperty('linje');
   });
 
   it('en rad uten format gjør saken ikke forstått (B-17, 4.4)', async () => {
@@ -324,82 +256,139 @@ describe('formatet (7.1.2, 4.4)', () => {
   const svarIBrevet =
     (navn: string, endring: (s: Data) => void) => (r: Journalrad[], k: Kjoering) =>
       endring(svaret(radMed(r, k, navn), k, navn));
-  const brev = (s: Data) => s.beslutningsgrunnlag as { virkninger: Data[] } & Data;
   const aksepten = (endring: (u: Data) => void) => (r: Journalrad[], k: Kjoering) =>
     endring((radMed(r, k, 'D6').data.utsagn as Data[])[0]);
   const kravet = (navn: string, endring: (u: Data) => void) => (r: Journalrad[], k: Kjoering) =>
     endring((radMed(r, k, navn).data.krav as Data[])[0]);
+  const kravposten = (k: Data) => (k.kravposter as Data[])[0];
 
-  it.each<[string, (r: Journalrad[], k: Kjoering) => void]>([
+  it.each<[string, (r: Journalrad[], k: Kjoering) => void, string]>([
     // MM-U9, KA-U10 (opphevet av MM-U50): det kjernen leser, må være lagret (DM-06).
-    ['et svar uten beslutningsgrunnlag', svarIBrevet('S-v2', (s) => delete s.beslutningsgrunnlag)],
     [
-      'en virkning brevet ikke kan ha',
-      svarIBrevet('S-f1', (s) => (brev(s).virkninger[0].virkning = 'uavklart')),
+      'et svar uten regelversjon',
+      svarIBrevet('S-f1', (s) => delete s.regelversjon),
+      'regelversjon: mangler',
     ],
     [
-      'et brev som ikke sier om det er sammenfall',
-      svarIBrevet('S-f1', (s) => delete brev(s).sammenfall),
+      'et fristsvar med lagnummer',
+      svarIBrevet('S-f1', (s) => (s.virkninger = [{ lag: 1 }])),
+      'virkninger: ukjent felt',
+    ],
+    [
+      'et fristsvar som ikke sier om hele kravet er godkjent (VS-U146 punkt 12, FM-61)',
+      svarIBrevet('S-f1', (s) => delete s.godkjenner_hele_kravet),
+      'fristsvaret skal lagre om hele kravet godkjennes',
     ],
     // GR-U12: om § 32.2 gjaldt, fryses i svaret på påberopelsen og bare der.
     [
       'et vederlagssvar med varslingsplikten etter § 32.2',
-      svarIBrevet('S-v2', (s) => (brev(s).varslingsplikt = true)),
+      svarIBrevet('S-v2', (s) => (s.varslingsplikt = true)),
+      'varslingsplikt: ukjent felt',
     ],
-    ['en aksept uten regelversjon', aksepten((a) => delete a.regelversjon)],
-    ['en aksept med et ukjent felt', aksepten((a) => (a.enighetsgrunnlag = { utfall: 1 }))],
+    [
+      'en aksept uten regelversjon',
+      aksepten((a) => delete a.regelversjon),
+      'regelversjon: mangler',
+    ],
+    [
+      'en aksept med et ukjent felt',
+      aksepten((a) => (a.enighetsgrunnlag = { utfall: 1 })),
+      'enighetsgrunnlag: ukjent felt',
+    ],
     // 4.4: ingen null, ingen tomme verdier, ingen ukjente felt eller arter.
-    ['null i et felt', svarIBrevet('S-v2', (s) => (s.erstatter = null))],
-    ['en tom streng', kravet('K-g1', (k) => (k.tittel = ''))],
-    ['en tom liste', (r, k) => (radMed(r, k, 'D6').data.opplysninger = [])],
-    ['et ukjent felt i et svar', svarIBrevet('S-v2', (s) => (s.begrunnelse = 'Vurdert'))],
+    ['null i et felt', svarIBrevet('S-v2', (s) => (s.erstatter = null)), 'erstatter: null er ikke'],
+    [
+      'en tom streng',
+      kravet('K-v1', (k) => (kravposten(k).beskrivelse = '')),
+      '"beskrivelse":"","oppgjoersform":"tilbud","beloep":100000} passer ingen',
+    ],
+    [
+      'en tom liste',
+      kravet('K-f1', (k) => (k.frister = [])),
+      'krav[0].frister: har færre enn 1 elementer',
+    ],
+    [
+      'et ukjent felt i et svar',
+      svarIBrevet('S-v2', (s) => (s.begrunnelse = 'Vurdert')),
+      'begrunnelse: ukjent felt',
+    ],
     [
       'en ukjent art',
       svarIBrevet('S-v2', (s) => ((s.standpunkter as Data[])[0].art = 'tilbakeholdelse')),
+      'ukjent art "tilbakeholdelse"',
     ],
     [
       'et standpunkt i feil rekkefølge',
       svarIBrevet('S-f1', (s) => (s.standpunkter as Data[]).reverse()),
+      'står i feil rekkefølge i fristen',
     ],
-    ['et svar uten utregning', svarIBrevet('S-v2', (s) => delete s.utregning)],
+    [
+      'et fristsvar uten dager i standpunktet (FM-50)',
+      svarIBrevet(
+        'S-f1',
+        (s) => delete (s.standpunkter as Data[]).find((p) => p.art === 'dager')!.dager
+      ),
+      'dager: mangler',
+    ],
+    [
+      'et vederlagssvar med gammel utregning (FM-52)',
+      svarIBrevet('S-v2', (s) => (s.utregning = { resultat: 'godkjent' })),
+      'utregning: ukjent felt',
+    ],
     // KA-U8: en kravversjon på 0 kr eller 0 dager finnes ikke.
-    ['et krav på 0 kr', kravet('K-v1', (k) => (k.beloep = 0))],
-    ['et krav på 0 dager', kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0))],
-    ['en rad i et nyere format', (r, k) => (radMed(r, k, 'D6').format = KJERNE.leserformat + 1)],
-    ['en rad med referstoid', (r, k) => (radMed(r, k, 'D6').refererer_til_event_id = randomUUID())],
+    [
+      'et krav på 0 kr',
+      kravet('K-v1', (k) => (kravposten(k).beloep = 0)),
+      '"oppgjoersform":"tilbud","beloep":0} passer ingen',
+    ],
+    [
+      'et krav på 0 dager',
+      kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0)),
+      'krav[0].frister[0]: {"navn":"Sluttfristen","dager":0',
+    ],
+    [
+      'en rad i et nyere format',
+      (r, k) => (radMed(r, k, 'D6').format = KJERNE.leserformat + 1),
+      `format ${KJERNE.leserformat + 1}`,
+    ],
+    [
+      'en rad med referstoid',
+      (r, k) => (radMed(r, k, 'D6').refererer_til_event_id = randomUUID()),
+      'formatet viser til andre hendelser i data, ikke i referstoid',
+    ],
     [
       'en ukjent hendelsestype',
       (r, k) => (radMed(r, k, 'D6').event_type = 'te_aksepterer_respons'),
+      'ukjent hendelsestype te_aksepterer_respons',
     ],
-    ['et dokument uten krav, svar eller utsagn', (r, k) => delete radMed(r, k, 'D6').data.utsagn],
-  ])('er ikke forstått: %s', async (_hva, endring) => {
+    [
+      'et dokument uten krav, svar eller utsagn',
+      (r, k) => delete radMed(r, k, 'D6').data.utsagn,
+      'brevet har verken krav, svar eller utsagn',
+    ],
+  ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
     const { k, rader } = await forloepA();
     const endret = structuredClone(rader);
     endring(endret, k);
     expect(forstaatt(endret)).toBe(false);
+    expect(grunner(endret)).toContainEqual(expect.stringContaining(grunnen));
   });
 
-  // Et brev fra løsningen har ikke beslutningsgrunnlaget i svaret på forholdet (#3524).
   it.each<[string, (s: Data) => void, RegExp]>([
     [
-      'et beslutningsgrunnlag som mangler en virkning',
-      (s) => brev(s).virkninger.pop(),
-      /beslutningsgrunnlaget har ikke én virkning per standpunkt/,
+      'dagene kan ikke merkes uten virkning',
+      (s) => (s.uten_virkning = [(s.standpunkter as Data[]).at(-1)!.id]),
+      /uten_virkning må vise til ulike innsigelser/,
     ],
     [
       'en virkning til et standpunkt svaret ikke har',
-      (s) => (brev(s).virkninger[0] = { standpunkt: randomUUID(), lag: 1 }),
-      /virkningen gjelder et standpunkt svaret ikke har/,
-    ],
-    [
-      'et svar på påberopelsen som ikke sier om § 32.2 gjaldt',
-      (s) => delete brev(s).varslingsplikt,
-      /varslingsplikten hører til svaret på grunnlaget og bare der/,
+      (s) => (s.uten_virkning = [randomUUID()]),
+      /uten_virkning må vise til ulike innsigelser/,
     ],
   ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
-    const { k, rader } = await medForholdssvaretLagtTil();
+    const { k, rader } = await forloepA();
     expect(forstaatt(rader), 'kontrollsak').toBe(true);
-    svarIBrevet('S-g1', endring)(rader, k);
+    svarIBrevet('S-f1', endring)(rader, k);
     expect(forstaatt(rader)).toBe(false);
     expect(grunner(rader)).toContainEqual(expect.stringMatching(grunnen));
   });
@@ -434,6 +423,7 @@ describe('lesereglene for referansene (4.2)', () => {
     const siste = r.at(-1)!;
     const rad: Journalrad = {
       ...siste,
+      event_type: 'dokument_registrert',
       event_id: randomUUID(),
       versjon: siste.versjon + 1,
       aktor_rolle: 'BH',
@@ -453,6 +443,7 @@ describe('lesereglene for referansene (4.2)', () => {
       const u = { id: randomUUID(), art: 'varsel', hjemmel: '34.1.3' };
       const rad: Journalrad = {
         ...siste,
+        event_type: 'dokument_registrert',
         format: 2,
         event_id: randomUUID(),
         versjon: siste.versjon + 1,
@@ -498,26 +489,30 @@ describe('lesereglene for referansene (4.2)', () => {
     expect(utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).forstaatt).toBe(false);
   });
 
-  it.each<[string, (string | Data)[], (r: Journalrad[], k: Kjoering) => void]>([
+  it.each<[string, (string | Data)[], (r: Journalrad[], k: Kjoering) => void, string]>([
     [
       'en ny kravversjon uten erstatter (KA-U2)',
       ['krav_eo', vederlagIgjen],
       (r, k) => delete element(r, k, 'K-v2', 'krav').erstatter,
+      'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige',
     ],
     [
       'den første kravversjonen erstatter noe',
       ['forlop_a'],
       (r, k) => (element(r, k, 'K-v1', 'krav').erstatter = id(k, 'K-g1')),
+      'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige',
     ],
     [
       'et svar på et krav i et annet spor',
       ['forlop_a'],
       (r, k) => (svaret(radMed(r, k, 'S-v1'), k, 'S-v1').gjelder = id(k, 'K-f1')),
+      'vederlagssvaret viser ikke til et krav og en påberopelse før svaret',
     ],
     [
       'en revisjon som erstatter et svar på et annet krav',
       ['forlop_a'],
       (r, k) => (svaret(radMed(r, k, 'S-v2'), k, 'S-v2').erstatter = id(k, 'S-f1')),
+      'revisjonen erstatter et svar som ikke står før den på samme krav',
     ],
     [
       'rettidigheten viser til noe annet enn kravet eller et varsel (MM-U1)',
@@ -527,6 +522,7 @@ describe('lesereglene for referansene (4.2)', () => {
           k,
           'K-v1'
         )),
+      'påberopelsen etter § 33.4 viser til',
     ],
     [
       // Kjeden S-v2 → S-v1 er hel; bare retningen er feil (F-MM-E6, F-MM-E7).
@@ -536,31 +532,33 @@ describe('lesereglene for referansene (4.2)', () => {
         svaret(radMed(r, k, 'S-v1'), k, 'S-v1').erstatter = id(k, 'S-v2');
         delete svaret(radMed(r, k, 'S-v2'), k, 'S-v2').erstatter;
       },
+      'revisjonen erstatter et svar som ikke står før den på samme krav',
     ],
     [
       'en aksept av et krav i stedet for et svar (KA-U1)',
       ['forlop_a'],
       (r, k) => (element(r, k, 'D6', 'utsagn').gjelder = id(k, 'K-v1')),
+      'aksepten viser til et svar som ikke står før den',
     ],
     [
       'et trekk av en eldre kravversjon',
       ['krav_eo', vederlagIgjen, { handling: 'trekk', spor: 'vederlag', navn: 'D5' }],
       (r, k) => (element(r, k, 'D5', 'utsagn').gjelder = id(k, 'K-v1')),
+      'trekket viser ikke til gjeldende kravversjon i sporet',
     ],
 
     [
       'beløpet viser til en kravpost som ikke står i kravet (OV-U23, KA-U57 (c))',
       ['forlop_a'],
       (r, k) => {
-        // Oppgjørsformen, beløpet og raden i utregningen viser til samme kravpost, så bare
+        // Oppgjørsformen og beløpet viser til samme kravpost, så bare
         // kontrollen mot kravet skiller saken fra kontrollsaken.
         const svar = svaret(radMed(r, k, 'S-v1'), k, 'S-v1');
         for (const p of svar.standpunkter as Data[])
           if (p.gjelder && (p.art === 'beloep' || p.art === 'oppgjoersform'))
             p.gjelder = 'finnes-ikke';
-        for (const p of (svar.utregning as { poster: Data[] }).poster)
-          if (p.gjelder) p.gjelder = 'finnes-ikke';
       },
+      'svaret mangler standpunktet til oppgjørsformen eller beløpet',
     ],
     [
       'beløpet for kravposten er ført som posten etter § 34.1.3 annet ledd (OV-U23)',
@@ -568,22 +566,21 @@ describe('lesereglene for referansene (4.2)', () => {
       (r, k) => {
         const svar = svaret(radMed(r, k, 'S-v1'), k, 'S-v1');
         const form = (svar.standpunkter as Data[]).find((p) => p.art === 'oppgjoersform')!;
-        const grunnlag = svar.beslutningsgrunnlag as { virkninger: Data[] };
         svar.standpunkter = (svar.standpunkter as Data[]).filter((p) => p !== form);
-        grunnlag.virkninger = grunnlag.virkninger.filter((v) => v.standpunkt !== form.id);
         const p = (svar.standpunkter as Data[]).find((s) => s.art === 'beloep' && s.gjelder)!;
         delete p.gjelder;
         p.saerskilt = 'produktivitet';
-        const rad = (svar.utregning as { poster: Data[] }).poster.find((x) => x.gjelder)!;
-        delete rad.gjelder;
-        rad.saerskilt = 'produktivitet';
       },
+      'saerskilt: ukjent felt',
     ],
     [
-      'resultatet «tilbakeholdelse» i utregningen, som ingen regel gir (MM-U2)',
+      'resultatet «tilbakeholdelse» i en lagret utregning er ikke tillatt (FM-50, MM-U2)',
       ['forlop_a'],
       (r, k) =>
-        ((svaret(radMed(r, k, 'S-v1'), k, 'S-v1').utregning as Data).resultat = 'tilbakeholdelse'),
+        (svaret(radMed(r, k, 'S-f1'), k, 'S-f1').utregning = {
+          frister: [{ resultat: 'tilbakeholdelse' }],
+        }),
+      'utregning: ukjent felt',
     ],
     [
       'to standpunkter med samme ID',
@@ -592,11 +589,11 @@ describe('lesereglene for referansene (4.2)', () => {
         const [v, f] = ['S-v1', 'S-f1'].map((n) => svaret(radMed(r, k, n), k, n));
         const dager = (f.standpunkter as Data[]).at(-1)!;
         const beloep = (v.standpunkter as Data[])[0];
-        const virkning = (f.beslutningsgrunnlag as { virkninger: Data[] }).virkninger.at(-1)!;
-        dager.id = virkning.standpunkt = beloep.id;
+        dager.id = beloep.id;
       },
+      'to elementer i saken har samme ID',
     ],
-  ])('er ikke forstått: %s', async (_hva, steg, endring) => {
+  ])('er ikke forstått: %s', async (_hva, steg, endring, grunnen) => {
     const bane = minnebane();
     const k = await bygg(bane, steg as Parameters<typeof bygg>[1]);
     const rader = await bane.journal();
@@ -604,6 +601,7 @@ describe('lesereglene for referansene (4.2)', () => {
     const endret = structuredClone(rader);
     endring(endret, k);
     expect(forstaatt(endret)).toBe(false);
+    expect(grunner(endret)).toContainEqual(expect.stringContaining(grunnen));
   });
 
   it('en referanse til et svar i en annen sak gir en sak som ikke er forstått, uten innholdet fra den andre saken (7.1.4)', async () => {
@@ -615,6 +613,7 @@ describe('lesereglene for referansene (4.2)', () => {
     const siste = journalB.at(-1)!;
     const aksept: Journalrad = {
       ...siste,
+      event_type: 'dokument_registrert',
       event_id: randomUUID(),
       versjon: siste.versjon + 1,
       data: {
@@ -675,7 +674,7 @@ describe('rader fra en annen skriver som strider mot en enighet, og «ingen krav
     const k = await bygg(bane, godkjentForhold);
     const journal = await bane.journal();
     const u = utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.endringsordre).toBe('ja');
+    expect(u.endringsordre).not.toBeNull();
     expect(forstaatt([...journal, fraTE(journal, [aksept(k, 'S-g1')])])).toBe(false);
   });
 
@@ -698,254 +697,8 @@ describe('rader fra en annen skriver som strider mot en enighet, og «ingen krav
   });
 });
 
-/** § 31.3 i registrert korrespondanse (GR-U13, MM-U12 (opphevet av MM-U50), code-review av #273). */
-describe('opplysningen om § 31.3 i registrert korrespondanse', () => {
-  const registrert = (opplysninger: Data) => ({
-    handling: 'rad',
-    part: 'BH',
-    spor: 'forhold',
-    navn: 'S-g1',
-    dokument: 'D4',
-    gjelder: 'K-g1',
-    resultat: 'godkjent',
-    ...opplysninger,
-  });
-
-  it('en senere avklaring av § 31.3 er ikke forstått, også når den sier at brevet var en endringsordre (OV-U13)', async () => {
-    const bane = minnebane();
-    await bygg(bane, [
-      'krav_irreg',
-      registrert({ sendt: '2026-09-30' }),
-      { handling: 'rad', part: 'BH', avklarer: 'D4', oppfylt: true, navn: 'D5' },
-    ]);
-    const journal = await bane.journal();
-    expect(forstaatt(journal.slice(0, -1)), 'kontrollsak: saken før avklaringen').toBe(true);
-    expect(forstaatt(journal)).toBe(false);
-  });
-
-  // Et dokument med bare avklaringen har verken krav, svar eller utsagn, men grunnen er
-  // OV-U13, ikke grunnen for et tomt dokument (#927).
-  it('en senere avklaring av § 31.3 i et dokument uten noe annet gir grunnen etter OV-U13, ikke grunnen for et tomt dokument', async () => {
-    const bane = minnebane();
-    await bygg(bane, [
-      'krav_irreg',
-      registrert({ sendt: '2026-09-30' }),
-      { handling: 'rad', part: 'BH', avklarer: 'D4', oppfylt: true, navn: 'D5' },
-    ]);
-    const journal = await bane.journal();
-    expect(grunner(journal.slice(0, -1)), 'kontrollsak: saken før avklaringen').toEqual([]);
-    const g = grunner(journal);
-    expect(g).toEqual([expect.stringContaining('en senere avklaring')]);
-    expect(g[0]).toContain('(OV-U13)');
-    expect(g[0]).not.toContain('verken krav, svar');
-  });
-
-  it('en senere avklaring av § 31.3 i et dokument med et svar gir grunnen etter OV-U13, ikke grunnen for et tomt dokument', async () => {
-    const bane = minnebane();
-    const k = await bygg(bane, ['krav_irreg', registrert({ sendt: '2026-09-30' })]);
-    const brev = await k.prov({
-      handling: 'brev',
-      svar: [{ spor: 'vederlag', vurdering: 'delvis', godkjent_belop: 60000 }],
-    });
-    if (!brev.godtatt) throw new Error(`Forutsetning: brevet ble avvist: ${brev.avvisning.regel}`);
-    const rad = brev.hendelser[0];
-    const medAvklaring = structuredClone(rad);
-    medAvklaring.data.opplysninger = [
-      ...((rad.data.opplysninger ?? []) as Data[]),
-      { id: randomUUID(), hva: 'endringsordre', oppfylt: true, gjelder: k.navn.id('D4') },
-    ];
-    const journal = await bane.journal();
-    expect(grunner([...journal, rad]), 'kontrollsak: dokumentet uten avklaringen').toEqual([]);
-    const g = grunner([...journal, medAvklaring]);
-    expect(g).toEqual([expect.stringContaining('en senere avklaring')]);
-    expect(g[0]).toContain('(OV-U13)');
-    expect(g[0]).not.toContain('verken krav, svar');
-  });
-
-  it.each<[string, Data]>([
-    ['et avslag', { resultat: 'avslaatt' }],
-    ['en påberopt preklusjon etter § 32.2', { varslet_i_tide: false }],
-    ['opplysningen om at § 31.3 ikke er oppfylt', { endringsordre: false }],
-  ])(
-    'opplysningen om § 31.3 ved %s er ikke forstått, bare ved byggherrens endringsordre (OV-U13, OV-U6, #669)',
-    async (_n, endring) => {
-      const bane = minnebane();
-      await bygg(bane, [
-        'krav_irreg',
-        registrert({ sendt: '2026-09-30', endringsordre: true, ...endring }),
-      ]);
-      expect(forstaatt(await bane.journal())).toBe(false);
-    }
-  );
-
-  it('byggherrens endringsordre med opplysningen om § 31.3 er forstått (kontrollsak, OV-U6)', async () => {
-    const bane = minnebane();
-    await bygg(bane, ['krav_irreg', registrert({ sendt: '2026-09-30', endringsordre: true })]);
-    expect(forstaatt(await bane.journal())).toBe(true);
-  });
-
-  it.each<[string, Data]>([
-    ['byggherrens endringsordre (OV-U6)', { endringsordre: true }],
-    ['et annet svar (OV-U80, OV-U98)', {}],
-  ])(
-    'OV-U19: %s registrert med virkning teller ikke som brev utenfor appen (HF-U13)',
-    async (_n, endring) => {
-      const bane = minnebane();
-      await bygg(bane, ['krav_irreg', registrert({ sendt: '2026-09-30', ...endring })]);
-      const u = utled(lesJournal(await bane.journal(), KJERNE.leserformat), GJELDENDE_REGLER);
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(harIkkeVurdertBrev(u)).toBe(false);
-    }
-  );
-
-  it('OV-U19, OV-U4: et registrert trekk er dokumentasjon og teller som brev utenfor appen (OV-U98)', async () => {
-    const eo = registrert({ sendt: '2026-09-30', endringsordre: true });
-    const begrunnelse = {
-      handling: 'rad',
-      art: 'trekk',
-      gjelder: 'K-v1',
-      part: 'TE',
-      navn: 'D5',
-      sendt: '2026-09-30',
-    };
-    const bane = minnebane();
-    await bygg(bane, ['krav_irreg', eo, begrunnelse]);
-    const u = utled(lesJournal(await bane.journal(), KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.forstaatt, 'forutsetning').toBe(true);
-    expect(harIkkeVurdertBrev(u)).toBe(true);
-    const kontroll = minnebane();
-    await bygg(kontroll, ['krav_irreg', eo]);
-    const k = utled(lesJournal(await kontroll.journal(), KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(harIkkeVurdertBrev(k), 'kontrollsak: bare endringsordren').toBe(false);
-  });
-
-  it('OV-U21, MM-U2: mens saken ikke er forstått, teller også en endringsordre registrert før saken stoppet', async () => {
-    const bane = minnebane();
-    await bygg(bane, ['krav_irreg', registrert({ sendt: '2026-09-30', endringsordre: true })]);
-    const journal = await bane.journal();
-    expect(
-      harIkkeVurdertBrev(utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER)),
-      'kontrollsak: saken er forstått'
-    ).toBe(false);
-    journal.push({
-      ...structuredClone(journal.at(-1)!),
-      event_id: randomUUID(),
-      versjon: journal.at(-1)!.versjon + 1,
-      format: null,
-    });
-    const u = utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.forstaatt, 'forutsetning').toBe(false);
-    expect(harIkkeVurdertBrev(u)).toBe(true);
-    expect(visning(u, GJELDENDE_REGLER).merknader).toContain('brev_utenfor_appen');
-  });
-
-  // OV-U102: kravet er sendt før totalentreprenørens siste krav og blir ikke gjeldende, så det
-  // var ikke gjeldende da endringsordren ble sendt (OV-U98), og OV-U12 avviser registreringen.
-  it('en endringsordre lagt til som svar på et krav sendt før det siste, får ingen virkning (OV-U12, OV-U98, OV-U102)', async () => {
-    const bane = minnebane();
-    const k = await bygg(bane, [
-      'krav_irreg',
-      {
-        handling: 'rad',
-        krav: true,
-        part: 'TE',
-        spor: 'forhold',
-        underkategori: 'irregulaer_endring',
-        navn: 'K-g2',
-        sendt: '2026-09-19',
-      },
-      {
-        ...registrert({ sendt: '2026-09-30', endringsordre: true }),
-        dokument: 'D5',
-        gjelder: 'K-g2',
-      },
-    ]);
-    const u = utled(lesJournal(await bane.journal(), KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.forhold.kravUtenforRekken.map((x) => x.id)).toEqual([k.navn.id('K-g2')]);
-    expect(u.spor.forhold.gjeldendeKrav?.id).toBe(k.navn.id('K-g1'));
-    expect(u.utenVirkning.map((x) => x.element)).toEqual([k.navn.id('S-g1')]);
-  });
-
-  it('korrespondanse som bare er mottatt, er også registrert, og godkjenningen i den er dokumentasjon uten virkning (OV-U4)', async () => {
-    const k = await bygg(minnebane(), ['krav_irreg', registrert({})]);
-    expect((await k.utledning()).endringsordre).toBe('ja');
-    const bane = minnebane();
-    const r = await bygg(bane, ['krav_irreg']);
-    const journal = await bane.journal();
-    const u0 = await r.utledning();
-    if (!u0.forstaatt) throw new Error('Forutsetning: saken er forstått');
-    const rad = await r.send(registrert({ sendt: '2026-09-30' }));
-    if (!rad?.godtatt) throw new Error('Forutsetning: raden er skrevet');
-    const lagret = await bane.journal();
-    const siste = structuredClone(lagret.at(-1)!);
-    (siste.data.opplysninger as Data[])[0].hva = 'mottatt';
-    const u = utled(lesJournal([...journal, siste], KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.forstaatt).toBe(true);
-    // OV-U4: det registrerte svaret er ikke gjeldende svar og gir intet uavklart utfall.
-    expect(u.spor.forhold.gjeldendeSvar).toBeNull();
-    expect(u.spor.forhold.enighet).toBeNull();
-    expect(u.endringsordre).toBe('nei');
-  });
-});
-
 /** HF-U1: en opplysning om dokumentet og en om varselet i det står ved siden av hverandre. */
 describe('datoene for et registrert krav og varselet i det', () => {
-  /** Saken med et registrert fristkrav der varselet er oppgitt sendt `dato`. */
-  const medVarsel = async (dato: string) => {
-    const bane = minnebane();
-    const k = await bygg(bane, ['godkjent_forhold']);
-    const journal = await bane.journal();
-    const siste = journal.at(-1)!;
-    const varsel = randomUUID();
-    const rad: Journalrad = {
-      ...siste,
-      event_id: randomUUID(),
-      event_type: 'dokument_registrert',
-      versjon: siste.versjon + 1,
-      aktor_rolle: 'TE',
-      data: {
-        krav: [
-          {
-            id: randomUUID(),
-            spor: 'frist',
-            frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }],
-          },
-        ],
-        utsagn: [{ id: varsel, art: 'varsel', hjemmel: '33.4' }],
-        opplysninger: [
-          { id: randomUUID(), hva: 'sendt', dato: '2026-09-10' },
-          { id: randomUUID(), hva: 'sendt', dato, gjelder: varsel },
-        ],
-        ...SOM_BREV,
-      },
-    };
-    await bane.skriv([rad], siste.versjon);
-    expect(forstaatt(await bane.journal())).toBe(true);
-    return async (sendt: string, melding = false) => {
-      const u = await k.prov({ handling: 'krav', spor: 'frist', dager: 25, varsel_sendt: sendt });
-      return u.godtatt ? null : melding ? u.avvisning.melding : u.avvisning.regel;
-    };
-  };
-
-  it('leses hver for seg, og varselets dato er den SK-12 sammenlikner med (KA-19)', async () => {
-    const ny = await medVarsel('2026-09-02');
-    expect(await ny('2026-09-02')).toBeNull();
-    expect(await ny('2026-09-10')).toBe('VARSEL_REGISTRERT');
-  });
-
-  it('en lagret varseldato med klokkeslett sammenliknes som dagen i norsk tid, så samme dag godtas (SK-12, #766)', async () => {
-    const ny = await medVarsel('2026-09-02T09:00:00Z');
-    expect(await ny('2026-09-02')).toBeNull();
-    expect(await ny('2026-09-03'), 'kontrollsak').toBe('VARSEL_REGISTRERT');
-  });
-
-  it('en lagret varseldato uten tidssone kan ikke leses, og meldingen sier det, ikke at datoen er en annen (SK-12, #766)', async () => {
-    const ny = await medVarsel('2026-09-02T09:00:00');
-    expect(await ny('2026-09-02')).toBe('VARSEL_REGISTRERT');
-    expect(await ny('2026-09-02', true)).toMatch(/kan ikke leses som en dato/);
-  });
-
   it('i et brev fra løsningen gjør datoen for varselet i samme brev saken ikke forstått, for varselet står i et eget registrert brev (VS-U34, C1 i #2056, #2070)', async () => {
     const bane = minnebane();
     await bygg(bane, ['godkjent_forhold']);
@@ -970,11 +723,7 @@ describe('datoene for et registrert krav og varselet i det', () => {
         opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-02', gjelder: varsel }],
       },
     };
-    expect(grunner([...journal, rad])).toContainEqual(
-      expect.stringContaining(
-        'datoen for et varsel står i et eget registrert brev, ikke i et brev fra løsningen (VS-U34)'
-      )
-    );
+    expect(grunner([...journal, rad])).toContainEqual('$.opplysninger: ukjent felt');
   });
 });
 
@@ -999,19 +748,27 @@ describe('en rad fra feil part er ikke forstått', () => {
 });
 
 /**
- * Registrert korrespondanse: brevet fryses med kategorien det svarte på, også
- * når saken ikke er forstått (code-review av #308, MM-U9). GR-U12: om § 32.2
- * gjaldt, fryses også når brevet ikke sier noe om varslingen.
+ * Svaret på forholdet fryses med kategorien det svarte på, også når saken
+ * ikke er forstått (code-review av #308, MM-U9). GR-U12: om § 32.2 gjaldt, fryses også når brevet
+ * ikke sier noe om varslingen.
  */
-describe('registrert korrespondanse fryses med kategorien', () => {
-  async function registrert(
-    prefiks: string,
-    standpunkter: Data[],
-    ukjentFoer = false
-  ): Promise<Data> {
-    const bane = minnebane();
-    const k = await bygg(bane, [prefiks]);
-    const journal = await bane.journal();
+describe('svaret på forholdet fryses med kategorien', () => {
+  function frosset(ordre: boolean, innsigelse: boolean, ukjentFoer = false) {
+    const s = sak();
+    s.send(
+      'TE',
+      ordre
+        ? {
+            ...PAABEROPELSE,
+            innhold: {
+              hovedkategori: 'endring',
+              underkategori: 'endringsordre',
+              endringsordre: 'EO-3',
+            },
+          }
+        : PAABEROPELSE
+    );
+    const { journal } = s;
     const siste = journal.at(-1)!;
     const foer = ukjentFoer
       ? [...journal, { ...siste, event_id: randomUUID(), event_type: 'frist_foresporsel_sendt' }]
@@ -1019,8 +776,19 @@ describe('registrert korrespondanse fryses med kategorien', () => {
     const svar: Data = {
       id: randomUUID(),
       spor: 'forhold',
-      gjelder: k.navn.id('K-g1'),
-      standpunkter,
+      gjelder: s.krav('forhold'),
+      godkjenner: { resultat: 'godkjent' },
+      ...(innsigelse && {
+        innsigelser: [
+          {
+            hjemmel: '32.2',
+            mener: 'for_sent',
+            mot_varslene: (siste.data.krav as { varsler: { id: string }[] }[])[0]!.varsler.map(
+              (v) => v.id
+            ),
+          },
+        ],
+      }),
     };
     const rad: Journalrad = {
       ...siste,
@@ -1029,32 +797,28 @@ describe('registrert korrespondanse fryses med kategorien', () => {
       data: { svar: [svar] },
     };
     frysBrev(rad, foer, KJERNE);
-    return svar.beslutningsgrunnlag as Data;
+    const [lest] = lesJournal([rad], KJERNE.leserformat);
+    if (lest.art !== 'dokument') throw new Error(JSON.stringify(lest));
+    return { ...lest.dokument.svar[0]!.beslutningsgrunnlag };
   }
-  const preklusjon = [
-    { id: randomUUID(), art: 'rettidighet', gjelder: 'K', hjemmel: '32.2', i_tide: false },
-    { id: randomUUID(), art: 'forhold', resultat: 'godkjent' },
-  ];
-  const art = (b: Data) => (b.virkninger as Data[]).map((p) => p.lag);
-
   it.each([
     ['med en ukjent rad før svaret', true],
     ['kontrollsak: uten den ukjente raden', false],
-  ])('%s', async (_hva, ukjent) => {
-    const b = await registrert('krav_irreg', preklusjon, ukjent);
-    expect(art(b)).toEqual([1, 2]);
+  ])('%s', (_hva, ukjent) => {
+    const b = frosset(false, true, ukjent);
+    expect(b.regelversjon).toBe(KJERNE.regler.versjon);
     expect(b.sammenfall).toBe(false);
     expect(b.varslingsplikt).toBe(true);
   });
 
-  it('en godkjenning som ikke sier noe om varslingen, fryser at § 32.2 gjaldt (GR-U12)', async () => {
-    const b = await registrert('krav_irreg', [preklusjon[1]]);
+  it('en godkjenning som ikke sier noe om varslingen, fryser at § 32.2 gjaldt (GR-U12)', () => {
+    const b = frosset(false, false);
     expect(b.sammenfall).toBe(true);
     expect(b.varslingsplikt).toBe(true);
   });
 
-  it('kontrollsak: i underkategorien EO gjaldt ikke § 32.2 (GR-U11)', async () => {
-    const b = await registrert('krav_eo', [preklusjon[1]]);
+  it('kontrollsak: i underkategorien EO gjaldt ikke § 32.2 (GR-U11)', () => {
+    const b = frosset(true, false);
     expect(b.sammenfall).toBe(true);
     expect(b.varslingsplikt).toBe(false);
   });
@@ -1083,15 +847,15 @@ describe('fristsvaret uten fremdriftshindring (§ 33.1; B-13, vedtaket 05.10, #2
     ]);
     const s = (await k.utledning()).svar[k.navn.id('S-f1')];
     expect((s.svar.utregning.frister as { resultat: string }[])[0]!.resultat).toBe('avslaatt');
-    expect(s.virkninger.map((p) => [p.art, p.virkning])).toEqual([
-      ['rettidighet', 'uten_virkning'],
-      ['hindring', 1],
-      ['spesifisering', 'uten_virkning'],
-      ['dager', 2],
+    expect(s.svar.utregning.frister).toMatchObject([
+      {
+        innsigelser: [{ art: 'hindring', oppfylt: false }],
+        alternativer: [
+          { ved: 'manglende_hindring', dager: 0 },
+          { ved: 'ellers', dager: 20 },
+        ],
+      },
     ]);
-    expect(s.svar.beslutningsgrunnlag?.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt\u00a033.1), subsidiært godkjent med 20 dager for frist Sluttfristen.'
-    );
     expect((await k.send({ handling: 'aksept', spor: 'frist' }))?.godtatt).toBe(true);
     expect((await k.utledning()).spor.frist.enighet?.grunnlag.utfall.frister?.[0]?.dager).toBe(0);
   });
@@ -1115,24 +879,6 @@ describe('fristsvaret uten fremdriftshindring (§ 33.1; B-13, vedtaket 05.10, #2
  * i #479 og VS-U4.
  */
 /**
- * OV-U32: standpunktene i samme lag står under én etikett, også når de ikke står i lagenes
- * rekkefølge. Et ledd uten lag står med sporets første lag (OV-U33). Linjen for byggherrens
- * standpunkt ordner leddene med `iLagene`.
- */
-describe('leddene ordnes etter laget (OV-U32, OV-U33)', () => {
-  it('leddene i samme lag står samlet, og et ledd uten lag står med det første laget', () => {
-    const ledd = [
-      { t: 'a', lag: 2 },
-      { t: 'b', lag: 1 },
-      { t: 'c', lag: null },
-      { t: 'd', lag: 2 },
-      { t: 'e', lag: 1 },
-    ];
-    expect(iLagene(ledd, (l) => l.lag, 1).map((l) => l.t)).toEqual(['b', 'c', 'e', 'a', 'd']);
-  });
-});
-
-/**
  * KA-U78 og OV-U32: dagene for hver frist i hvert lag. Varselet etter § 33.4 står før alle,
  * så at fremdriften ikke ble hindret, så dagene byggherren måtte forstå, og til sist dagene
  * byggherren godkjenner hvis spesifiseringen kom i tide. Lagene i utregningen er lagene i
@@ -1155,8 +901,8 @@ describe('lagene per frist i utregningen av fristen (KA-U78, OV-U32)', () => {
   const regnUt = (v: Record<string, unknown>) =>
     regnUtSvar('frist', v, { krav, paaberopelse: null }, GJELDENDE_REGLER);
   const lagene = (u: Record<string, unknown>) =>
-    (u.frister as { lag: { lag: number; dager: number }[] }[]).map((r) =>
-      r.lag.map((l) => l.dager)
+    (u.frister as { alternativer: { dager: number }[] }[]).map((r) =>
+      r.alternativer.map((l) => l.dager)
     );
 
   // Et svar som verken er ja eller nei, gir ikke et standpunkt i lagene (Codex på #2275).
@@ -1214,44 +960,11 @@ describe('lagene per frist i utregningen av fristen (KA-U78, OV-U32)', () => {
       [0, 0, 5, 15],
       [0, 0, 0, 10],
     ]);
-    const svar = {
-      spor: 'frist' as const,
-      standpunkter: [
-        {
-          id: 'r',
-          art: 'rettidighet' as const,
-          gjelder: 'v',
-          hjemmel: '33.4' as const,
-          iTide: false,
-        },
-        { id: 'h', art: 'hindring' as const, oppfylt: false },
-        {
-          id: 's',
-          art: 'spesifisering' as const,
-          gjelder: 'k',
-          hjemmel: '33.6.1' as const,
-          iTide: false,
-        },
-        {
-          id: 'da',
-          art: 'dager' as const,
-          gjelder: 'a',
-          resultat: 'delvis_godkjent' as const,
-          vurdert: 15,
-        },
-        {
-          id: 'db',
-          art: 'dager' as const,
-          gjelder: 'b',
-          resultat: 'godkjent' as const,
-          vurdert: 10,
-        },
-      ],
-      utregning: u,
-    };
-    expect(virkninger(svar, null, GJELDENDE_REGLER, 0, []).map((v) => v.virkning)).toEqual([
-      1, 2, 3, 4, 4,
-    ]);
+    expect(u.frister).toMatchObject(
+      frister.map(() => ({
+        innsigelser: [{ art: 'rettidighet' }, { art: 'hindring' }, { art: 'spesifisering' }],
+      }))
+    );
   });
 
   it('spesifiseringen for sent alene gir dagene byggherren måtte forstå prinsipalt (VS-U4)', () => {
@@ -1351,13 +1064,14 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
   };
   /** Et registrert brev kan ha en utregning som sier «godkjent» (MM-U17, MM-U50); sammenfallet leses av standpunktene. */
   const godkjentMedSammenfall = (s: Data) => {
-    (s.utregning as Data).resultat = 'godkjent';
-    (s.beslutningsgrunnlag as Data).sammenfall = true;
+    s.godkjenner_hele_kravet = true;
   };
-  // KA-U74: utregningen i fristen har én rad per frist, og hele kravet er godkjent når hver rad er det.
+  // FM-50. Alle dagene er gitt, men det står fremdeles en innsigelse etter punkt 33.6.1.
   const fristenGodkjentMedSammenfall = (s: Data) => {
-    for (const r of (s.utregning as Data).frister as Data[]) r.resultat = 'godkjent';
-    (s.beslutningsgrunnlag as Data).sammenfall = true;
+    const d = standpunkt(s, 'dager');
+    d.dager = 20;
+    d.dager_maatte_forstaa = 20;
+    s.godkjenner_hele_kravet = true;
   };
   const standpunkt = (svar: Data, art: string) => {
     const p = (svar.standpunkter as Data[]).find((x) => x.art === art);
@@ -1374,13 +1088,14 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
       frister: [
         {
           gjelder: fristId,
+          innsigelser: [s.svar.standpunkter.find((p) => p.art === 'spesifisering')],
           resultat: 'delvis_godkjent',
           godkjent_dager: 5,
           subsidiaert_resultat: 'delvis_godkjent',
           subsidiaert_godkjent_dager: 15,
-          lag: [
-            { lag: 1, dager: 5 },
-            { lag: 2, dager: 15 },
+          alternativer: [
+            { ved: 'begrensning', dager: 5 },
+            { ved: 'ellers', dager: 15 },
           ],
         },
       ],
@@ -1399,6 +1114,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         };
       },
       'S-v1',
+      'påberopelsen etter § 34.1.2 viser til',
     ],
     [
       'tilbudet er ikke akseptert, men oppgjørsformen mangler',
@@ -1407,10 +1123,11 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         return {
           k,
           rader,
-          endring: (s: Data) => delete standpunkt(s, 'oppgjoersform').oensket_oppgjoersform,
+          endring: (s: Data) => delete standpunkt(s, 'oppgjoersform').godkjenner,
         };
       },
       'S-v1',
+      'godkjenner: mangler',
     ],
     [
       'spesifiseringen viser til en annen kravversjon enn svaret',
@@ -1423,16 +1140,19 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         };
       },
       'S-f1',
+      'spesifiseringen viser ikke til kravet svaret gjelder',
     ],
     [
       'sammenfall med et tilbud byggherren ikke aksepterer (§ 34.2.2)',
       async () => ({ ...(await metodesak()), endring: godkjentMedSammenfall }),
       'S-v1',
+      'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))',
     ],
     [
       'sammenfall med en påberopelse etter § 33.6.1',
       async () => ({ ...(await fristsak()), endring: fristenGodkjentMedSammenfall }),
       'S-f1',
+      'sammenfallet stemmer ikke med standpunktene i brevet',
     ],
     [
       'spesifiseringen er i tide, men har prinsipale dager',
@@ -1441,20 +1161,20 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         return { k, rader, endring: (s: Data) => (standpunkt(s, 'spesifisering').i_tide = true) };
       },
       'S-f1',
-      'dagene i standpunktet etter § 33.6.1 stemmer ikke med rettidigheten',
+      'dager_maatte_forstaa: gjelder bare når kravet er spesifisert for sent (punkt 33.6.1)',
     ],
   ] as [
     string,
     () => Promise<{ k: Kjoering; rader: Journalrad[]; endring: (s: Data) => void }>,
     string,
-    string?,
+    string,
   ][])('er ikke forstått: %s', async (_n, lag, navn, grunn) => {
     const { k, rader, endring } = await lag();
     expect(forstaatt(rader), 'kontrollsak: den uendrede raden er forstått').toBe(true);
     const endret = structuredClone(rader);
     endring(svaret(radMed(endret, k, navn), k, navn));
     expect(forstaatt(endret)).toBe(false);
-    if (grunn) expect(grunner(endret)).toEqual([expect.stringContaining(grunn)]);
+    expect(grunner(endret)).toEqual([expect.stringContaining(grunn)]);
   });
 });
 
@@ -1551,20 +1271,24 @@ describe('aksept uten gjeldende svar sier om det finnes et eldre svar (KA-U1, HF
     ]);
     expect(a).toMatchObject({
       regel: 'IKKE_GJELDENDE_SVAR',
-      melding: `Byggherren har ikke svart på gjeldende krav. ${ELDRE_SVAR}`,
+      melding: `Byggherren har ikke svart på den gjeldende påberopelsen. ${ELDRE_SVAR('forhold')}`,
     });
   });
 
   it('en aksept av det reviderte svaret sier at det ikke er avslått eller falt bort', async () => {
     const a = await aksept((tidligere) => tidligere);
-    expect(a).toEqual({ regel: 'IKKE_GJELDENDE_SVAR', melding: ELDRE_SVAR });
-    expect(ELDRE_SVAR).toContain('svaret er ikke avslått eller falt bort');
+    expect(a).toEqual({ regel: 'IKKE_GJELDENDE_SVAR', melding: ELDRE_SVAR('forhold') });
+    expect(a).toMatchObject({
+      melding: expect.stringMatching(
+        /^Aksepten må gjelde byggherrens siste svar på påberopelsen\..*svaret er ikke avslått eller falt bort/
+      ),
+    });
   });
 
   it('en aksept av et svar som ikke finnes i sporet, nevner ikke et eldre svar', async () => {
     expect(await aksept(() => 'finnes-ikke')).toEqual({
       regel: 'IKKE_GJELDENDE_SVAR',
-      melding: 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.',
+      melding: 'Aksepten gjelder ikke et svar byggherren har sendt på påberopelsen.',
     });
   });
 });
@@ -1601,29 +1325,14 @@ describe('frafall etter § 32.3 c der pålegget er byggherrens eget (GR-U18)', (
       );
     }
   );
-
-  it.each(['samordning', 'svar_paa_varsel'])(
-    'frafall i %s avvises sammen med at forholdet er varslet for sent (#235)',
-    async (underkategori) => {
-      const u = await frafall(underkategori, false);
-      const melding = u.godtatt ? 'godtatt' : u.avvisning.melding;
-      expect(melding).toContain(
-        'frafall kan ikke kombineres med at grunnlaget er varslet for sent'
-      );
-      expect(melding).not.toContain('kan ikke velges i denne kategorien');
-    }
-  );
 });
 
 /**
- * OV-U5 og rad KA-20: byggherren har påberopt at varselet kom for sent da det første
- * fristkravet var det første varselet appen kjente, og TE registrerer deretter et
- * varsel. Svaret står med virkningen det hadde, TE kan godta det, og visningen sier at
- * det gjaldt et annet varsel (KK-08). Bevis-saken F-MM-D prøver det samme gjennom
- * kommandoene; her prøves også handlingene.
+ * OV-U150 punkt 1 og rad KA-20: byggherren har påberopt at varselet kom for sent, og TE legger deretter
+ * til et dokument med et eldre varsel. Svaret står med virkningen det hadde, og TE kan godta det.
  */
-describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)', () => {
-  async function medPreklusjon(registrerVarsel: boolean) {
+describe('et svar står når TE legger til et dokument med et varsel etter det (OV-U150 punkt 1, KA-20)', () => {
+  async function medPreklusjon() {
     const k = await bygg(minnebane(), [
       'godkjent_forhold',
       { handling: 'krav', spor: 'frist', dager: 20 },
@@ -1631,53 +1340,39 @@ describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)',
         handling: 'brev',
         svar: [{ spor: 'frist', varsel_i_tide: false, spesifisering_i_tide: true, hindring: true }],
       },
-      ...(registrerVarsel ? [{ handling: 'varsel', spor: 'frist', sendt: '2026-09-02' }] : []),
+      { handling: 'varsel', spor: 'frist', sendt: '2026-09-02' },
     ]);
     const u = await k.utledning();
     const svar = u.svar[u.spor.frist.gjeldendeSvar!.id];
-    if (svar.virkninger.find((p) => p.art === 'rettidighet')?.virkning !== 1)
+    if (!svar.svar.standpunkter.some((p) => p.art === 'rettidighet' && !p.iTide))
       throw new Error('Forutsetning: brevet påberoper preklusjon');
     return { k, u };
   }
 
-  it('godtar aksepten med preklusjonen slik brevet uttrykte den, og visningen sier at svaret gjaldt et annet varsel', async () => {
-    const { k, u } = await medPreklusjon(true);
+  it('godtar aksepten med preklusjonen slik brevet uttrykte den', async () => {
+    const { k, u } = await medPreklusjon();
     expect(handlinger(u, 'TE')).toContain('godta:frist');
     expect(handlinger(u, 'BH')).toContain('revidere:frist');
-    expect(visning(u, GJELDENDE_REGLER).spor.frist.etiketter).toContain(
-      'svaret_gjaldt_et_annet_varsel'
-    );
     const aksept = await k.prov({ handling: 'aksept', spor: 'frist' });
     expect(aksept.godtatt).toBe(true);
-  });
-
-  it('kontrollsak: uten registrert varsel gjaldt svaret varselet appen kjenner, og visningen sier ingenting om et annet', async () => {
-    const { k, u } = await medPreklusjon(false);
-    expect(handlinger(u, 'TE')).toContain('godta:frist');
-    expect(visning(u, GJELDENDE_REGLER).spor.frist.etiketter).not.toContain(
-      'svaret_gjaldt_et_annet_varsel'
-    );
-    expect((await k.prov({ handling: 'aksept', spor: 'frist' })).godtatt).toBe(true);
   });
 });
 
 /**
  * KK-07, VS-U20, OV-U5 og HF-U1: påberopelsen etter § 33.4 gjelder varselet, ikke
- * kravversjonen svaret gjelder. Uten registrert varsel er det det første fristkravet.
+ * kravversjonen svaret gjelder. Uten et eget varsel er det det første fristkravet.
  */
 describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', () => {
-  async function toKravversjoner(registrerVarsel: boolean) {
+  async function toKravversjoner(medVarsel: boolean) {
     const bane = minnebane();
     const k = await bygg(bane, [
       'godkjent_forhold',
+      ...(medVarsel ? [{ handling: 'varsel', spor: 'frist', navn: 'D-varsel' }] : []),
       { handling: 'krav', spor: 'frist', dager: 20, navn: 'K-f1' },
       {
         handling: 'brev',
         svar: [{ spor: 'frist', varsel_i_tide: false, spesifisering_i_tide: true, hindring: true }],
       },
-      ...(registrerVarsel
-        ? [{ handling: 'varsel', spor: 'frist', sendt: '2026-09-02', navn: 'D-varsel' }]
-        : []),
       { handling: 'krav', spor: 'frist', dager: 25, navn: 'K-f2' },
       {
         handling: 'brev',
@@ -1703,7 +1398,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     return { k, rader, rettidighet };
   }
 
-  it('uten registrert varsel gjelder den det første fristkravet, ikke kravversjonen svaret gjelder', async () => {
+  it('uten et eget varsel gjelder den det første fristkravet, ikke kravversjonen svaret gjelder', async () => {
     const { k, rettidighet } = await toKravversjoner(false);
     expect(rettidighet).toMatchObject({ hjemmel: '33.4', gjelder: k.navn.id('K-f1') });
   });
@@ -1723,7 +1418,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     expect(avsnitt.laast).toContain(`at varselet i brev ${foerste} av`);
   });
 
-  it('kontrollsak: med registrert varsel gjelder den varselet', async () => {
+  it('kontrollsak: med et varsel sendt før kravet gjelder den varselet', async () => {
     const { k, rettidighet } = await toKravversjoner(true);
     expect(rettidighet?.gjelder).toBe(k.navn.id('D-varsel#varsel'));
   });
@@ -1736,27 +1431,6 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     const p = (s.standpunkter as Data[]).find((x) => x.art === 'rettidighet')!;
     p.gjelder = k.navn.id('K-f2');
     expect(forstaatt(endret)).toBe(false);
-  });
-});
-
-describe('visningen sammenlikner bare standpunkter med virkning (MM-U9)', () => {
-  const p = (
-    standpunkt: string,
-    virkning: Standpunktsvirkning['virkning']
-  ): Standpunktsvirkning => ({
-    standpunkt,
-    art: 'rettidighet',
-    virkning,
-  });
-
-  it('et standpunkt uten virkning som mangler på den ene siden, er ikke et avvik', () => {
-    expect(ulikeVirkninger([p('a', 'uten_virkning'), p('b', 1)], [p('b', 1)])).toBe(false);
-  });
-
-  it('kontrollsak: en annen virkning er et avvik', () => {
-    expect(ulikeVirkninger([p('a', 1), p('b', 2)], [p('a', 'uten_virkning'), p('b', 1)])).toBe(
-      true
-    );
   });
 });
 
@@ -1791,9 +1465,9 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
       poster: [
         {
           gjelder: kravposterI(krav)[0].id,
-          lag: [
-            { lag: 1, beloep: 0 },
-            { lag: 2, beloep: 100000 },
+          ledd: [
+            { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+            { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 100000 },
           ],
         },
       ],
@@ -1808,17 +1482,30 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
           hjemmel: '34.1.2' as const,
           iTide: false,
         },
-        { id: 'b', art: 'beloep' as const, resultat: 'godkjent' as const, godkjent: 100000 },
+        {
+          id: 'b',
+          art: 'beloep' as const,
+          gjelder: kravposterI(krav)[0].id,
+          resultat: 'godkjent' as const,
+          godkjent: 100000,
+        },
       ],
       utregning,
     };
-    expect(virkninger(svar, paaberopelse, regler, 0, []).map((v) => v.virkning)).toEqual([1, 2]);
+    expect(standpunkteneMedVilkaar(svar).map((p) => p.foran.map((i) => i.vilkaar))).toEqual([
+      [],
+      ['34.1.2'],
+    ]);
   });
 
-  it('kontrollsak: med gjeldende regler gjelder § 34.1.2 ikke en endring, og vurderingen avvises', () => {
-    expect(() =>
+  it('kontrollsak: med gjeldende regler kan BH gjøre innsigelsen etter § 34.1.2 også ved endring (VS-U167)', () => {
+    expect(
       regnUtSvar('vederlag', vurderinger, { krav, paaberopelse }, GJELDENDE_REGLER)
-    ).toThrow(/gjelder bare svikt og andre forhold/);
+    ).toMatchObject({
+      resultat: 'avslaatt',
+      godkjent_beloep: 0,
+      subsidiaert_godkjent_beloep: 100000,
+    });
   });
 });
 
@@ -1952,35 +1639,19 @@ describe('kjøreren: svaret den leser for `svar.*` og `standpunkt.*`, og parten 
     const k = await bygg(minnebane(), ['krav_irreg']);
     await expect(k.send({ ...svaret, ...part })).rejects.toThrow(Forutsetning);
   });
-
-  it('et svar i et registrert brev uten virkning leses i journalen (OV-U98)', async () => {
-    const k = await bygg(minnebane(), [
-      'krav_irreg',
-      {
-        handling: 'rad',
-        part: 'BH',
-        spor: 'forhold',
-        navn: 'S-g1',
-        dokument: 'D4',
-        gjelder: 'K-g1',
-        resultat: 'godkjent',
-        // Sendt dagen før K-g1 (20.09 i minnebanen), så kravversjonen var ikke gjeldende på
-        // sendedatoen.
-        sendt: '2026-09-19',
-      },
-    ]);
-    const u = await k.utledning();
-    expect(u.svar[k.navn.id('S-g1')], 'forutsetning: svaret har ingen virkning').toBeUndefined();
-    expect(les('svar.S-g1.gjelder', u, k)).toBe(k.navn.id('K-g1'));
-  });
 });
 
 describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U16)', () => {
   const brevet = '00000000-0000-4000-8000-000000001045';
+  const punkt = (avsender: Part, spor?: Spor): Data => ({
+    avsender,
+    art: 'annet',
+    ...(spor ? { spor } : {}),
+  });
   const registrering = (ekstra: Data = {}): Data => ({
     type: 'registrert_brev',
     ...SOM_BREV,
-    spor: ['frist'],
+    innhold: [punkt('TE', 'frist')],
     sendt: '2026-10-20',
     beskrivelse: 'Forespørsel etter § 33.6.2',
     dokumentasjon: [brevet],
@@ -2016,7 +1687,6 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
   it.each<[string, Data]>([
     ['uten vedlegg', { dokumentasjon: undefined }],
     ['med en beskrivelse uten tegn', { beskrivelse: '  ' }],
-    ['med samme spor to ganger', { spor: ['frist', 'frist'] }],
     ['med brevtekst fra appen (MM-U17, MM-U50)', { brevtekst: ['Brevet'] }],
     ['med en dato som ikke er en dato', { sendt: '2026-10-32' }],
   ])('avviser formen %s', (_, ekstra) => {
@@ -2025,7 +1695,9 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
   });
 
   it('godtar et brev uten spor, som da hører til saken (OV-U16)', () => {
-    expect(formfeil(JSON.parse(JSON.stringify(registrering({ spor: undefined }))))).toEqual([]);
+    expect(formfeil(JSON.parse(JSON.stringify(registrering({ innhold: [punkt('TE')] }))))).toEqual(
+      []
+    );
   });
 
   it.each<Part>(['TE', 'BH'])(
@@ -2034,21 +1706,21 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
       const bane = minnebane();
       await bygg(bane, ['krav_irreg']);
       const journal = await bane.journal();
-      const rad = godtatt(journal, registrering(), part);
+      const rad = godtatt(journal, registrering({ innhold: [punkt(part, 'frist')] }), part);
       expect(rad.aktor_rolle).toBe(part);
       expect(rad.data).toEqual({
         ...SOM_BREV,
         beskrivelse: 'Forespørsel etter § 33.6.2',
-        spor: ['frist'],
-        opplysninger: [{ id: expect.any(String), hva: 'sendt', dato: '2026-10-20' }],
+        innhold: [{ id: expect.any(String), ...punkt(part, 'frist') }],
+        sendt: '2026-10-20',
         dokumentasjon: [
           { vedlegg_id: brevet, filnavn: `${brevet}.pdf`, innhold_sha256: innholdssummen(brevet) },
         ],
       });
       const [lest] = lesJournal([rad], KJERNE.leserformat);
-      if (lest.art !== 'dokument') throw new Error(`Forutsetning: raden er ${lest.art}`);
-      expect(lest.dokument.beskrivelse).toBe('Forespørsel etter § 33.6.2');
-      expect(lest.dokument.spor).toEqual(['frist']);
+      if (lest.art !== 'lagt_til') throw new Error(`Forutsetning: raden er ${lest.art}`);
+      expect(lest.lagtTil.beskrivelse).toBe('Forespørsel etter § 33.6.2');
+      expect(lest.lagtTil.innhold.map((x) => x.spor)).toEqual(['frist']);
       const foer = utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
       const etter = utled(lesJournal([...journal, rad], KJERNE.leserformat), GJELDENDE_REGLER);
       expect(etter.forstaatt).toBe(true);
@@ -2094,30 +1766,17 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
 
   it.each<[string, (data: Data) => void, string]>([
     [
-      'med et utsagn og sporene, som bare dokumentasjon har (OV-U16, OV-U79)',
+      'med et utsagn, som bare et brev fra løsningen har (OV-U150 punkt 1)',
       (d) => (d.utsagn = [{ id: randomUUID(), art: 'varsel', hjemmel: '34.1.2' }]),
-      'har spor, men er ikke dokumentasjon',
+      '$.utsagn: ukjent felt',
     ],
-    ['uten datoen det ble sendt', (d) => delete d.opplysninger, 'ikke bare datoen'],
-    [
-      'med en dato for et varsel i stedet',
-      (d) => ((d.opplysninger as Data[])[0].gjelder = randomUUID()),
-      'ikke bare datoen',
-    ],
-    ['uten vedlegg', (d) => delete d.dokumentasjon, 'ligger ikke ved'],
-    ['med samme spor to ganger', (d) => (d.spor = ['frist', 'frist']), 'samme spor'],
-    [
-      'med spor, i et registrert varsel uten beskrivelse',
-      (d) => {
-        delete d.beskrivelse;
-        d.utsagn = [{ id: randomUUID(), art: 'varsel', hjemmel: '34.1.2' }];
-      },
-      'har spor, men er ikke dokumentasjon',
-    ],
+    ['uten datoen det ble sendt', (d) => delete d.sendt, '$.sendt: mangler'],
+    ['uten vedlegg', (d) => delete d.dokumentasjon, '$.dokumentasjon: mangler'],
+    ['uten en beskrivelse', (d) => delete d.beskrivelse, '$.beskrivelse: mangler'],
     [
       'med brevtekst (MM-U17, MM-U50)',
       (d) => (d.brevtekst = [{ gjelder: randomUUID(), laast: 'x' }]),
-      'har brevtekst fra appen',
+      '$.brevtekst: ukjent felt',
     ],
   ])('leseren forstår ikke et brev registrert som dokumentasjon %s', async (_, endre, grunn) => {
     const bane = minnebane();
@@ -2137,13 +1796,19 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
  * og merknaden for saken (OV-U19).
  */
 describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)', () => {
+  const punkt = (avsender: Part, spor?: Spor): Data => ({
+    avsender,
+    art: 'annet',
+    ...(spor ? { spor } : {}),
+  });
+  const totalentreprenoerens = { innhold: [punkt('TE', 'forhold')] };
   const brevet = '00000000-0000-4000-8000-000000001045';
   const registrering = (ekstra: Data = {}): Data =>
     JSON.parse(
       JSON.stringify({
         type: 'registrert_brev',
         ...SOM_BREV,
-        spor: ['forhold'],
+        innhold: [punkt('BH', 'forhold')],
         sendt: '2026-10-20',
         beskrivelse: 'Svar på varselet',
         dokumentasjon: [brevet],
@@ -2185,7 +1850,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
   const vist = (journal: Journalrad[]) => visning(utledet(journal), GJELDENDE_REGLER);
   const vedKravet = (journal: Journalrad[], spor: Spor) =>
-    vist(journal).spor[spor].registrerteBrev.map((b) => b.dokument);
+    vist(journal).spor[spor].dokumenter.map((b) => b.id);
   /** Påberopelsen venter på svar, og BH har registrert ett brev. */
   async function medBrevFraBH() {
     const bane = minnebane();
@@ -2205,7 +1870,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     expect(retting.data).toMatchObject({ retter: rad.event_id, beskrivelse: 'Svar på varselet' });
     const u = utledet(journal);
     expect(u.forstaatt).toBe(true);
-    expect(u.registrerteBrev.map((b) => [b.dokument, b.sendt, b.rettetAv])).toEqual([
+    expect(u.dokumentene.map((b) => [b.id, b.sendt, b.rettetAv])).toEqual([
       [rad.event_id, '2026-10-20', retting.event_id],
       [retting.event_id, '2026-10-19', null],
     ]);
@@ -2217,7 +1882,9 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     expect(regel(journal, registrering({ retter: rad.event_id }), 'TE')).toBe('FEIL_PART');
     // Meldingen sier hvem registreringen er fra, med partene skrevet fullt ut (språkfila, #1953).
     expect(prov(journal, registrering({ retter: rad.event_id }), 'TE')).toMatchObject({
-      avvisning: { melding: 'Registreringen er byggherrens, og bare byggherren kan rette den.' },
+      avvisning: {
+        melding: 'Dokumentet er lagt til av byggherren, og bare byggherren kan rette det.',
+      },
     });
     expect(regel(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'TE')).toBe('FEIL_PART');
     expect(regel(journal, registrering({ retter: rad.event_id }), 'BH')).toBe('godtatt');
@@ -2243,40 +1910,22 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     const { journal, rad } = await medBrevFraBH();
     godtatt(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'BH');
     const u = prov(journal, registrering({ retter: rad.event_id }), 'BH');
-    expect(u.godtatt ? null : u.avvisning.melding).toMatch(/registreres brevet på nytt/);
+    expect(u.godtatt ? null : u.avvisning.melding).toMatch(/legges det til på nytt/);
     expect(regel(journal, registrering(), 'BH'), 'kontrollsak: en ny registrering').toBe('godtatt');
   });
 
-  it('OV-U18: brevet i feil sak rettes bort, og visningen viser det ikke lenger ved kravet eller i merknaden', async () => {
+  it('OV-U18: brevet i feil sak rettes bort, og visningen viser det ikke lenger ved kravet', async () => {
     const { journal, rad } = await medBrevFraBH();
     const foer = vist(journal);
     expect(
-      foer.spor.forhold.registrerteBrev.map((b) => b.dokument),
+      foer.spor.forhold.dokumenter.map((b) => b.id),
       'kontrollsak'
     ).toEqual([rad.event_id]);
-    expect(foer.merknader, 'kontrollsak').toContain('brev_utenfor_appen');
     const retting = godtatt(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'BH');
     expect(retting.data).toEqual({ retter: rad.event_id, ikke_i_saken: true });
     const etter = vist(journal);
-    expect(etter.spor.forhold.registrerteBrev).toEqual([]);
-    expect(etter.merknader).not.toContain('brev_utenfor_appen');
-    expect(etter.registrerteBrev.map((b) => b.rettetAv)).toEqual([retting.event_id]);
-    expect(harIkkeVurdertBrev(utledet(journal)), 'statusteksten og sakslisten').toBe(false);
-  });
-
-  it('OV-U19: et varsel registrert med virkning teller ikke som brev utenfor appen i merknaden, statusen og sakslisten; et brev som dokumentasjon gjør det', async () => {
-    const bane = minnebane();
-    await bygg(bane, [
-      { handling: 'krav', spor: 'forhold', underkategori: 'endringsordre' },
-      { handling: 'varsel', spor: 'frist', sendt: '2026-09-02' },
-    ]);
-    const journal = await bane.journal();
-    expect(forstaatt(journal), 'forutsetning').toBe(true);
-    expect(vist(journal).merknader).not.toContain('brev_utenfor_appen');
-    expect(harIkkeVurdertBrev(utledet(journal)), 'statusteksten og sakslisten').toBe(false);
-    godtatt(journal, registrering(), 'TE');
-    expect(vist(journal).merknader, 'kontrollsak').toContain('brev_utenfor_appen');
-    expect(harIkkeVurdertBrev(utledet(journal)), 'kontrollsak').toBe(true);
+    expect(etter.spor.forhold.dokumenter).toEqual([]);
+    expect(utledet(journal).dokumentene.map((b) => b.rettetAv)).toEqual([retting.event_id]);
   });
 
   it('OV-U4, OV-U18: rettingen godtas i en sak som ikke er forstått, og brevet vises med datoen', async () => {
@@ -2288,13 +1937,10 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
       format: null,
     });
     expect(forstaatt(journal)).toBe(false);
-    expect(vist(journal).registrerteBrev.map((b) => [b.sendt, b.beskrivelse])).toEqual([
+    expect(vist(journal).dokumentene.map((b) => [b.sendt, b.beskrivelse])).toEqual([
       ['2026-10-20', 'Svar på varselet'],
     ]);
-    expect(vist(journal).merknader).toEqual([
-      'varsel_med_frist_utenfor_appen',
-      'brev_utenfor_appen',
-    ]);
+    expect(vist(journal).merknader).toEqual(['varsel_med_frist_utenfor_appen']);
     expect(regel(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'BH')).toBe('godtatt');
   });
 
@@ -2314,8 +1960,8 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
   });
 
   it.each<[string, (data: Data) => void, string]>([
-    ['med en beskrivelse', (d) => (d.beskrivelse = 'x'), 'mer enn henvisningen'],
-    ['uten henvisning', (d) => delete d.retter, 'viser ikke til noe'],
+    ['med en beskrivelse', (d) => (d.beskrivelse = 'x'), '$.beskrivelse: ukjent felt'],
+    ['uten henvisning', (d) => delete d.retter, '$.retter: mangler'],
   ])('leseren forstår ikke en retting om feil sak %s', async (_, endre, grunn) => {
     const { journal, rad } = await medBrevFraBH();
     const retting = godtatt(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'BH');
@@ -2328,17 +1974,27 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     const kravet = structuredClone(journal.find((r) => Array.isArray(r.data.krav))!);
     kravet.data.retter = rad.event_id;
     const [lest] = lesJournal([kravet], KJERNE.leserformat);
-    expect(lest.art === 'ukjent' ? lest.grunn : lest.art).toContain('en retting er ikke');
+    expect(lest.art === 'ukjent' ? lest.grunn : lest.art).toBe('$.retter: ukjent felt');
   });
 
   it('OV-U62: ved hvert krav som venter, vises begge partenes brev for sporet og saken med avsender og beskrivelse, ikke et rettet eller et annet spors', async () => {
     const { journal, rad } = await medBrevFraBH();
-    const saken = godtatt(journal, registrering({ spor: undefined }), 'BH');
-    const vederlag = godtatt(journal, registrering({ spor: ['vederlag'] }), 'BH');
-    const fraTE = godtatt(journal, registrering({ beskrivelse: 'Brev fra TE' }), 'TE');
-    const rettetTE = godtatt(journal, registrering(), 'TE');
+    const saken = godtatt(journal, registrering({ innhold: [punkt('BH')] }), 'BH');
+    const vederlag = godtatt(journal, registrering({ innhold: [punkt('BH', 'vederlag')] }), 'BH');
+    const fraTE = godtatt(
+      journal,
+      registrering({ ...totalentreprenoerens, beskrivelse: 'Brev fra TE' }),
+      'TE'
+    );
+    const rettetTE = godtatt(journal, registrering(totalentreprenoerens), 'TE');
     godtatt(journal, { type: 'ikke_i_saken', retter: rettetTE.event_id }, 'TE');
-    expect(vist(journal).spor.forhold.registrerteBrev).toEqual([
+    expect(
+      vist(journal).spor.forhold.dokumenter.map(({ id, innhold, beskrivelse }) => ({
+        dokument: id,
+        avsender: innhold[0].avsender,
+        beskrivelse,
+      }))
+    ).toEqual([
       { dokument: rad.event_id, avsender: 'BH', beskrivelse: 'Svar på varselet' },
       { dokument: saken.event_id, avsender: 'BH', beskrivelse: 'Svar på varselet' },
       { dokument: fraTE.event_id, avsender: 'TE', beskrivelse: 'Brev fra TE' },
@@ -2354,24 +2010,27 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     ]);
     const journal = await bane.journal();
     const [sak, krav, varsel] = journal.map((r) => r.event_id);
-    const rad = godtatt(journal, registrering(), 'TE');
-    const retting = godtatt(journal, registrering({ retter: rad.event_id }), 'TE');
+    const rad = godtatt(journal, registrering(totalentreprenoerens), 'TE');
+    const retting = godtatt(
+      journal,
+      registrering({ ...totalentreprenoerens, retter: rad.event_id }),
+      'TE'
+    );
     const v = vist(journal);
     expect(v.journal.map((j) => [j.hendelse, j.kilde, j.rettet])).toEqual([
       [sak, 'sendt_herfra', false],
       [krav, 'sendt_herfra', false],
-      [varsel, 'partens_opplysning', false],
-      [rad.event_id, 'dokumentasjon', true],
-      [retting.event_id, 'dokumentasjon', false],
+      [varsel, 'dokument', false],
+      [rad.event_id, 'dokument', true],
+      [retting.event_id, 'dokument', false],
     ]);
     expect(v.vurderingsgrunnlag).toEqual({
       sendt_herfra: [sak, krav],
-      partens_opplysning: [varsel],
-      dokumentasjon: [retting.event_id],
+      dokument: [varsel, retting.event_id],
     });
   });
 
-  it('OV-U44, MM-U2: en hendelse kjernen ikke forstår, har ingen kilde, og da er hvert registrert brev dokumentasjon (OV-U21)', async () => {
+  it('OV-U44, MM-U2: en hendelse kjernen ikke forstår, har ingen kilde, og dokumentet har fortsatt sin', async () => {
     const bane = minnebane();
     await bygg(bane, [
       { handling: 'krav', spor: 'forhold', underkategori: 'endringsordre' },
@@ -2385,81 +2044,28 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     expect(vist(journal).journal.map((j) => j.kilde)).toEqual([
       'sendt_herfra',
       'sendt_herfra',
-      'dokumentasjon',
+      'dokument',
       null,
     ]);
   });
 
-  it('OV-U44, OV-U18: rettingen som sier at brevet ikke hører til saken, er dokumentasjon, men står ikke i vurderingsgrunnlaget (svar 2B 30.10 i #1045)', async () => {
+  it('OV-U44, OV-U18: rettingen som sier at brevet ikke hører til saken, er et dokument, men står ikke i vurderingsgrunnlaget (svar 2B 30.10 i #1045)', async () => {
     const bane = minnebane();
     await bygg(bane, [{ handling: 'krav', spor: 'forhold', underkategori: 'endringsordre' }]);
     const journal = await bane.journal();
-    const rad = godtatt(journal, registrering(), 'TE');
+    const rad = godtatt(journal, registrering(totalentreprenoerens), 'TE');
     const retting = godtatt(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'TE');
     const v = vist(journal);
-    expect(v.journal.find((j) => j.hendelse === retting.event_id)?.kilde).toBe('dokumentasjon');
+    expect(v.journal.find((j) => j.hendelse === retting.event_id)?.kilde).toBe('dokument');
     expect(v.journal.find((j) => j.hendelse === rad.event_id)?.rettet).toBe(true);
-    expect(v.vurderingsgrunnlag.dokumentasjon).toEqual([]);
-  });
-
-  it('OV-U44, VS-U34: varselet lagt til i fristkravet står under partenes opplysninger som et eget brev, og kravet under sendt herfra (C1 i #2056)', async () => {
-    const bane = minnebane();
-    await bygg(bane, [
-      { handling: 'krav', spor: 'forhold', underkategori: 'endringsordre' },
-      { handling: 'krav', spor: 'frist', dager: 10, varsel_sendt: '2026-09-02' },
-    ]);
-    const journal = await bane.journal();
-    const [sak, forhold, varsel, frist] = journal.map((r) => r.event_id);
-    const v = vist(journal);
-    expect(
-      utledet(journal).spor.frist.varsler['33.4'],
-      'forutsetning: varselet har virkning'
-    ).toBeTruthy();
-    expect(v.journal.find((j) => j.hendelse === frist)?.kilde).toBe('sendt_herfra');
-    expect(v.journal.find((j) => j.hendelse === varsel)?.kilde).toBe('partens_opplysning');
-    expect(v.vurderingsgrunnlag).toEqual({
-      sendt_herfra: [sak, forhold, frist],
-      partens_opplysning: [varsel],
-      dokumentasjon: [],
-    });
-    const ukjent = { ...structuredClone(journal.at(-1)!), event_id: randomUUID(), format: null };
-    ukjent.versjon = journal.at(-1)!.versjon + 1;
-    journal.push(ukjent);
-    expect(forstaatt(journal), 'forutsetning').toBe(false);
-    expect(vist(journal).vurderingsgrunnlag.partens_opplysning, 'MM-U2, OV-U21').toEqual([]);
-  });
-
-  it('punkt 4 i #1167: alt i et registrert brev utenom det OV-U98 gir virkning, er dokumentasjon, uten virkning (OV-U4, HF-U13)', async () => {
-    const bane = minnebane();
-    await bygg(bane, [
-      { handling: 'krav', spor: 'forhold', underkategori: 'endringsordre' },
-      { handling: 'varsel', spor: 'frist', sendt: '2026-09-02' },
-    ]);
-    const journal = await bane.journal();
-    const varselet = journal.at(-1)!;
-    const u = utledet(journal);
-    expect(u.ikkeVurderteBrev, 'kontrollsak: bare varselet').toEqual([]);
-    // KA-37: et trekk i et registrert brev er dokumentasjon etter OV-U98. Raden lages for hånd.
-    (varselet.data.utsagn as Data[]).push({
-      id: randomUUID(),
-      art: 'trekk',
-      gjelder: u.spor.forhold.gjeldendeKrav!.id,
-    });
-    expect(grunner(journal), 'forutsetning: leseren forstår raden').toEqual([]);
-    const etter = utledet(journal);
-    expect(etter.spor.forhold.krav, 'påberopelsen står').toHaveLength(1);
-    expect(etter.ikkeVurderteBrev).toEqual([varselet.event_id]);
-    expect(Object.keys(etter.spor.frist.varsler), 'varselet har fortsatt virkning (OV-U5)').toEqual(
-      ['33.4']
-    );
-    expect(visning(etter, GJELDENDE_REGLER).journal.at(-1)!.kilde).toBe('dokumentasjon');
+    expect(v.vurderingsgrunnlag.dokument).toEqual([]);
   });
 
   /** OV-U99 punkt 6, svar S1 15.11 i #2017. */
   const avgjortTekst =
     'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket';
 
-  it('OV-U19: når kravene er avgjort, står setningen etter OV-U86 i statusen og ikke som merknad (OV-U10)', async () => {
+  it('når kravene er avgjort, endrer et dokument ikke statusen (OV-U150 punkt 1 og 4)', async () => {
     const bane = minnebane();
     await bygg(bane, [
       'godkjent_forhold',
@@ -2480,12 +2086,10 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     ]);
     const journal = await bane.journal();
     expect(vist(journal).status?.tekst, 'kontrollsak: uten registrert brev').toBe(avgjortTekst);
-    godtatt(journal, registrering(), 'TE');
+    godtatt(journal, registrering(totalentreprenoerens), 'TE');
     const v = vist(journal);
-    expect(v.status?.tekst).toBe(
-      `${avgjortTekst}. Saken har dokumentasjon som er registrert, men ikke sendt herfra.`
-    );
-    expect(v.merknader).not.toContain('brev_utenfor_appen');
+    expect(v.status?.tekst).toBe(avgjortTekst);
+    expect(v.dokumentene, 'forutsetning').toHaveLength(1);
   });
 });
 
@@ -2509,58 +2113,13 @@ describe('«Varsel ikke registrert» i fristsporet (#1126)', () => {
     expect(
       await etiketter([forhold, { handling: 'krav', spor: 'frist', dager: 20 }])
     ).not.toContain('varsel_ikke_registrert');
-    expect(
-      await etiketter([forhold, { handling: 'varsel', spor: 'frist', sendt: '2026-09-02' }])
-    ).not.toContain('varsel_ikke_registrert');
+    expect(await etiketter([forhold, { handling: 'varsel', spor: 'frist' }])).not.toContain(
+      'varsel_ikke_registrert'
+    );
   });
 });
 
-// OV-U32: laget er et nummer fra 1 uten øvre grense, og upåvirket er en egen virkning, ikke
-// `uten_virkning` (HF-U2). Utregningen av upåvirket er B2 i #1047.
-describe('laget og upåvirket hos leserne (OV-U32)', () => {
-  const v = (standpunkt: string, virkning: Standpunktsvirkning['virkning']) =>
-    ({ standpunkt, art: 'dager', virkning }) as Standpunktsvirkning;
-
-  // Kravet til B2 i #1047 (6361242248): upåvirket betyr at ingen av byggherrens innsigelser
-  // rammer standpunktet, som i første lag, så det er ingen regelendring.
-  it('upåvirket er samme virkning som første lag, men ikke som andre lag eller uten virkning, og lag 3 er ikke lag 4', () => {
-    expect(ulikeVirkninger([v('d', 'upaavirket')], [v('d', 1)])).toBe(false);
-    expect(ulikeVirkninger([v('d', 'upaavirket')], [v('d', 2)])).toBe(true);
-    expect(ulikeVirkninger([v('d', 'upaavirket')], [v('d', 'uten_virkning')])).toBe(true);
-    expect(ulikeVirkninger([v('d', 3)], [v('d', 4)])).toBe(true);
-    expect(ulikeVirkninger([v('d', 'upaavirket')], [v('d', 'upaavirket')])).toBe(false);
-  });
-
-  it('formatet lagrer laget som et heltall fra 1, og upåvirket for seg', () => {
-    const forhold = (ekstra: Data) => ({
-      regelversjon: 1,
-      virkninger: [],
-      linje: 'Byggherrens standpunkt: godkjent med 10 dager.',
-      sammenfall: false,
-      ...ekstra,
-    });
-    for (const lag of [1, 2, 5])
-      expect(
-        feilI(forhold({ virkninger: [{ standpunkt: 'd', lag }] }), BESLUTNINGSGRUNNLAG),
-        `${lag}`
-      ).toEqual([]);
-    expect(
-      feilI(
-        forhold({ virkninger: [{ standpunkt: 'r', lag: 1 }], upaavirket: ['d'] }),
-        BESLUTNINGSGRUNNLAG
-      )
-    ).toEqual([]);
-    for (const lag of [0, 1.5, 'prinsipalt'])
-      expect(
-        feilI(forhold({ virkninger: [{ standpunkt: 'd', lag }] }), BESLUTNINGSGRUNNLAG),
-        `${lag}`
-      ).not.toEqual([]);
-  });
-});
-
-// OV-U32, OV-U33 og svaret i #1199: linjen setter etiketten som brevet, med lagene i sporet
-// flyttet ned med lagene svaret på forholdet opptar. Et frafall flytter dem ikke (GR-U7).
-describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
+describe('vilkårene fra forholdet i samme brev (#1199)', () => {
   const kravene: Handling[] = [
     { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1' },
     { handling: 'krav', spor: 'vederlag', belop: 100000, navn: 'K-v1' },
@@ -2589,187 +2148,152 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     ]);
     const rader = await bane.journal();
     if (!forstaatt(rader)) throw new Error('Forutsetning: saken er ikke forstått');
-    const linje = (navn: string) =>
-      (svaret(radMed(rader, k, navn), k, navn).beslutningsgrunnlag as Data).linje as string;
-    return { linje, brevtekst: JSON.stringify(radMed(rader, k, 'D4').data) };
+    const u = utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER);
+    const v = u.spor.vederlag.gjeldendeSvar!;
+    expect(v.beslutningsgrunnlag).not.toHaveProperty('linje');
+    const f = u.spor.frist.gjeldendeSvar!;
+    expect(f.beslutningsgrunnlag).not.toHaveProperty('linje');
+    expect(u.spor.frist.subsidiaer).toEqual(u.spor.vederlag.subsidiaer);
+    expect(svarenePaaKravpostene(v).map((p) => p.ledd)).toEqual([
+      [{ foererFram: [], foererIkkeFram: [], beloep: 60000 }],
+    ]);
+    return {
+      grunner: u.spor.vederlag.subsidiaer,
+      frister: f.utregning.frister,
+      brevtekst: (radMed(rader, k, 'D4').data.brevtekst as { laast: string }[])
+        .map((del) => del.laast)
+        .join('\n\n'),
+    };
   }
   const kr = (n: number) => `${n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0')}\u00a0kr`;
 
-  it('kontrollsak: med godkjent forhold og ett lag har linjen ingen etikett', async () => {
-    const { linje } = await linjene({ resultat: 'godkjent' });
-    expect(linje('S-v1')).toBe(`Byggherrens standpunkt: godkjent med ${kr(60000)}.`);
+  it('kontrollsak: med godkjent forhold har beløpet ingen vilkår', async () => {
+    const { grunner } = await linjene({ resultat: 'godkjent' });
+    expect(grunner).toEqual([]);
   });
 
-  it('avslått forhold gir beløpet etiketten for andre lag i linjen, og brevet sier forutsetningen', async () => {
-    const { linje, brevtekst } = await linjene({ resultat: 'avslaatt' });
-    expect(linje('S-v1')).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`);
+  it('avslått forhold er et vilkår for beløpet i brevet', async () => {
+    const { grunner, brevtekst } = await linjene({ resultat: 'avslaatt' });
+    expect(grunner).toEqual(['avslaatt']);
     // LV-U107, LV-U108: brevet sier forutsetningen for beløpet, og ikke laget.
-    expect(brevtekst).toContain('gjelder bare dersom');
-    expect(brevtekst).toContain('Godkjent beløp hvis');
+    expect(brevtekst).toContain('Del 2 og 3 gjelder bare dersom avslaget i del 1 ikke fører frem.');
+    expect(brevtekst).toContain(
+      `Nr.\tKravpost\tKrevd\tGodkjent på vilkår\nP1\tKravposten i bevis-saken\t${kr(100000)}\t${kr(60000)}`
+    );
+    expect(brevtekst).toContain(`Godkjent beløp ${kr(60000)}`);
     expect(brevtekst).not.toContain('Godkjent subsidiært');
     expect(brevtekst).not.toContain('Byggherren godkjenner 60');
   });
 
-  it('prinsipalt § 32.2 og subsidiært avslag gir beløpet etiketten for tredje lag', async () => {
-    const { linje } = await linjene({ varslet_i_tide: false, resultat: 'avslaatt' });
-    expect(linje('S-v1')).toBe(
-      `Byggherrens standpunkt: videre subsidiært godkjent med ${kr(60000)}.`
-    );
+  it('innsigelsen etter § 32.2 og avslaget gjelder begge for beløpet', async () => {
+    const { grunner } = await linjene({ varslet_i_tide: false, resultat: 'avslaatt' });
+    expect(grunner).toEqual(['prekludert', 'avslaatt']);
   });
 
   it('kontrollsak: et frafall av pålegget flytter ikke lagene (GR-U7, OV-U33)', async () => {
-    const { linje } = await linjene({ resultat: 'paalegg_frafalt' });
-    expect(linje('S-v1')).toBe(`Byggherrens standpunkt: godkjent med ${kr(60000)}.`);
+    const { grunner } = await linjene({ resultat: 'paalegg_frafalt' });
+    expect(grunner).toEqual([]);
   });
 
-  it('lagene i fristsporet flyttes ned hver for seg', async () => {
-    const { linje } = await linjene({ resultat: 'avslaatt' }, { varsel_i_tide: false });
-    expect(linje('S-f1')).toMatch(
-      /^Byggherrens standpunkt: subsidiært varselet etter punkt\u00a033\.4 kom for sent, videre subsidiært /
-    );
+  it('avslag på forholdet og innsigelse etter 33.4 i samme brev', async () => {
+    const { grunner, frister } = await linjene({ resultat: 'avslaatt' }, { varsel_i_tide: false });
+    expect(grunner).toEqual(['avslaatt']);
+    expect(frister).toMatchObject([{ godkjent_dager: 0, innsigelser: [{ hjemmel: '33.4' }] }]);
   });
 
-  it('registrert korrespondanse fryses med forskyvningen fra gjeldende svar på påberopelsen', async () => {
-    const bane = minnebane();
-    const k = await bygg(bane, [
+  it('avslaget i et tidligere brev er et vilkår for beløpet (GR-U34, OV-U155)', async () => {
+    const k = await bygg(minnebane(), [
       ...kravene,
       {
         handling: 'brev',
         navn: 'D4',
         svar: [{ spor: 'forhold', navn: 'S-g1', varslet_i_tide: true, resultat: 'avslaatt' }],
       },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [{ spor: 'vederlag', navn: 'S-v1', vurdering: 'delvis', godkjent_belop: 60000 }],
+      },
     ]);
-    const journal = await bane.journal();
-    const siste = journal.at(-1)!;
-    const svar: Data = {
-      id: randomUUID(),
-      spor: 'vederlag',
-      gjelder: k.navn.id('K-v1'),
-      paaberopelse: k.navn.id('K-g1'),
-      standpunkter: [{ id: randomUUID(), art: 'beloep', beloep: 60000, gjelder: 'kravpost' }],
-      utregning: { resultat: 'delvis_godkjent', godkjent_beloep: 60000 },
-    };
-    frysBrev({ ...siste, event_id: randomUUID(), data: { svar: [svar] } }, journal, KJERNE);
-    expect((svar.beslutningsgrunnlag as Data).linje).toBe(
-      `Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`
-    );
+    const u = await k.utledning();
+    expect(u.forstaatt).toBe(true);
+    const v = u.spor.vederlag.gjeldendeSvar!;
+    expect(u.svar[v.id].forholdssvaret).toBe(k.navn.id('S-g1'));
+    expect(u.spor.vederlag.subsidiaer).toEqual(['avslaatt']);
+    expect(svarenePaaKravpostene(v).map((p) => p.godtatt)).toEqual([{ beloep: 60000 }]);
+    expect(v.beslutningsgrunnlag).not.toHaveProperty('linje');
   });
 });
 
-// Kravene til B2 i #1047 (6361242248): upåvirket betyr at ingen av byggherrens innsigelser
-// rammer standpunktet (OV-U32, OV-U33, HF-U2).
-describe('upåvirket hos leserne (OV-U33)', () => {
-  const v = (standpunkt: string, virkning: Standpunktsvirkning['virkning']) =>
-    ({
-      standpunkt,
-      art: standpunkt === 's' ? 'spesifisering' : 'dager',
-      virkning,
-    }) as Standpunktsvirkning;
-  const fristsvar = (spesifisering: Standpunktsvirkning['virkning'], sammenfall: boolean) =>
-    ({
+describe('standpunkt med og uten innsigelse (VS-U146 punkt 12, VS-U169)', () => {
+  const fristsvar = (iTide: boolean): Svar => {
+    const krav: Krav = {
+      id: 'k',
       spor: 'frist',
-      standpunkter: [
-        {
-          id: 's',
-          art: 'spesifisering',
-          iTide: false,
-          maatteForstaa: [{ frist: 'f1', dager: 20 }],
-        },
-        { id: 'd', art: 'dager', gjelder: 'f1', resultat: 'godkjent', vurdert: 20 },
-      ],
-      utregning: { frister: [{ gjelder: 'f1', resultat: 'godkjent', godkjent_dager: 20 }] },
-      beslutningsgrunnlag: { virkninger: [v('s', spesifisering), v('d', 1)], sammenfall },
-    }) as unknown as Svar;
-
-  it('en upåvirket spesifisering hindrer ikke sammenfall, men en i et lag gjør det', () => {
-    expect(sammenfallStemmer(fristsvar('upaavirket', true), undefined)).toBe(true);
-    expect(sammenfallStemmer(fristsvar(1, true), undefined), 'kontrollsak').toBe(false);
-  });
-
-  const utledning = (subsidiaer: string[], virkning: Standpunktsvirkning['virkning']) =>
-    ({
-      spor: {
-        frist: {
-          subsidiaer,
-          gjeldendeSvar: { beslutningsgrunnlag: { virkninger: [v('d', virkning)] } },
-        },
+      dokument: 'brev',
+      erstatter: null,
+      innhold: { frister: [{ id: 'f1', dager: 20 }] },
+    };
+    const standpunkter: Svar['standpunkter'] = [
+      { id: 's', art: 'spesifisering', hjemmel: '33.6.1', gjelder: 'k', iTide },
+      {
+        id: 'd',
+        art: 'dager',
+        gjelder: 'f1',
+        vurdert: 20,
+        ...(!iTide && { dagerMaatteForstaa: 20 }),
       },
-    }) as unknown as Utledning;
+    ];
+    return {
+      id: 'sv',
+      spor: 'frist',
+      gjelder: 'k',
+      dokument: 'brev2',
+      erstatter: null,
+      paaberopelse: 'p',
+      akseptfrist: null,
+      standpunkter,
+      utregning: dageneFraStandpunktene(standpunkter, krav),
+      beslutningsgrunnlag: {
+        regelversjon: KJERNE.regler.versjon,
+        sammenfall: true,
+        godkjenner_hele_kravet: true,
+      },
+    };
+  };
 
-  it('med avslått forhold er standpunktet subsidiært, også i første lag', () => {
-    expect(standpunktetErSubsidiaert(utledning(['avslaatt'], 1), 'frist', 'd')).toBe(true);
+  it('innsigelse hindrer sammenfall selv ved 20 av 20 dager', () => {
+    expect(sammenfallStemmer(fristsvar(true))).toBe(true);
+    expect(sammenfallStemmer(fristsvar(false))).toBe(false);
   });
 
-  it('kontrollsak: med godkjent forhold er et upåvirket standpunkt eller et i første lag ikke subsidiært, men et i andre lag er det', () => {
-    expect(standpunktetErSubsidiaert(utledning([], 'upaavirket'), 'frist', 'd')).toBe(false);
-    expect(standpunktetErSubsidiaert(utledning([], 1), 'frist', 'd')).toBe(false);
-    expect(standpunktetErSubsidiaert(utledning([], 2), 'frist', 'd')).toBe(true);
-  });
-
-  async function forloep() {
-    const bane = minnebane();
-    const k = await bygg(bane, ['forlop_a']);
-    return { k, rader: await bane.journal() };
-  }
-  /** Flytter standpunktet `art` i svaret `navn` til upåvirket, og gir `paaberopelse` lag 1. */
-  const upaavirket = (
-    rader: Journalrad[],
-    k: Kjoering,
-    navn: string,
-    art: string,
-    paaberopelse?: string
-  ) =>
-    structuredClone(rader).map((r) => {
-      for (const e of (r.data.svar ?? []) as Data[]) {
-        if (e.id !== k.navn.id(navn)) continue;
-        const standpunkter = e.standpunkter as Data[];
-        const id = (a: string) => {
-          const p = standpunkter.find((x) => x.art === a);
-          // En feilinnføring som fjerner standpunktet, skal gi en feilet assertion (F179).
-          expect(p, `forutsetning: svaret har standpunktet ${a}`).toBeDefined();
-          return p!.id as string;
-        };
-        const b = e.beslutningsgrunnlag as Data;
-        const flytt = [id(art), ...(paaberopelse ? [id(paaberopelse)] : [])];
-        b.virkninger = (b.virkninger as Data[]).filter(
-          (p) => !flytt.includes(p.standpunkt as string)
-        );
-        b.uten_virkning = ((b.uten_virkning ?? []) as string[]).filter((x) => !flytt.includes(x));
-        if (!(b.uten_virkning as string[]).length) delete b.uten_virkning;
-        if (paaberopelse) (b.virkninger as Data[]).push({ standpunkt: id(paaberopelse), lag: 1 });
-        b.upaavirket = [id(art)];
-      }
-      return r;
-    });
-
-  /** Grunnene leseren ikke forstår radene. */
-  const uforstaatt = (rader: Journalrad[]) =>
-    lesJournal(rader, KJERNE.leserformat).flatMap((h) => (h.art === 'ukjent' ? [h.grunn] : []));
-  const utenPaaberopelse = /et standpunkt er upåvirket uten en påberopelse i vederlag eller frist/;
-
-  it('upåvirket i svaret på forholdet er ikke forstått', async () => {
-    const { k, rader } = await medForholdssvaretLagtTil();
-    expect(uforstaatt(rader), 'kontrollsak').toEqual([]);
-    const grunner = uforstaatt(upaavirket(rader, k, 'S-g1', 'forhold', 'rettidighet'));
-    expect(grunner).toEqual([expect.stringMatching(utenPaaberopelse)]);
-  });
-
-  it('upåvirket uten en påberopelse i sporet er ikke forstått', async () => {
-    const { k, rader } = await forloep();
-    expect(uforstaatt(upaavirket(rader, k, 'S-f1', 'spesifisering'))).toEqual([
-      expect.stringMatching(utenPaaberopelse),
-    ]);
-  });
-
-  // Forventningen var at dagene ved siden av en påberopelse i første lag leses (OV-U33).
-  // OV-U100 snevrer inn OV-U33: hver påberopelse i fristen rammer dagene.
-  it('upåvirkede dager i fristen er ikke forstått, også ved siden av en påberopelse i første lag (OV-U100)', async () => {
-    const { k, rader } = await forloep();
-    expect(uforstaatt(rader), 'kontrollsak').toEqual([]);
-    expect(uforstaatt(upaavirket(rader, k, 'S-f1', 'dager', 'rettidighet'))).toEqual([
-      expect.stringMatching(/har dagene upåvirket, men hver påberopelse i fristen rammer dem/),
-    ]);
-  });
+  it.each([
+    ['godkjent', true, 20, null],
+    ['godkjent', false, 20, { dager: 20 }],
+    ['avslaatt', true, 0, { dager: 20 }],
+  ] as const)(
+    'forholdet %s, spesifisert i tide %s gir %i dager prinsipalt og %j subsidiært',
+    (resultat, iTide, dager, subsidiaert) => {
+      const s = paaberopt();
+      s.send('TE', FRISTKRAV);
+      forhold(s, { resultat, grunnlag_varslet_i_tide: true });
+      const vurdering = iTide
+        ? FRIST_FULLT[0]
+        : { ...FRIST_FULLT[0], spesifisert_krav_ok: false, dager_maatte_forstaa: 20 };
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('frist', s.krav('frist'), vurdering, FRIST_FULLT[1])],
+      });
+      const u = s.u();
+      const rapport = rapporten(
+        [{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }],
+        '2026-10-31'
+      );
+      expect(rapport.koene[0]!.frist.svar!.frister).toMatchObject([
+        { prinsipalt: { dager }, subsidiaert },
+      ]);
+    }
+  );
 });
 
 // Det særskilte kravet etter § 34.1.3 annet ledd i regelsettet og leseren (#1047 B2b).
@@ -2780,12 +2304,13 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
     vurdering: 'godkjent',
     aksepterer: true,
   };
-  const produktivitet: Produktivitetssvar = {
+  const produktivitet: Kravpostsvar = {
+    gjelder: 'k2',
     saerskilt: 'produktivitet',
     krevd: 40000,
     vurdering: 'delvis',
     godkjent_beloep: 30000,
-    varslet_i_tide: false,
+    saerskilt_varslet_i_tide: false,
     begrenset_beloep: 10000,
     aksepterer: true,
   };
@@ -2798,10 +2323,20 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
   it('begrensningen etter § 34.1.3 setter posten til beløpet etter begrensningen, ikke kravet til 0 (VS-U5)', () => {
     const r = beregnVederlag(svar, GJELDENDE_REGLER);
     expect([r.total_godkjent_beloep, r.subsidiaer_godkjent_beloep]).toEqual([16000000n, 18000000n]);
-    // Arbeidsvalg 1.1 og 1.3: begrensningen rammer bare posten; kravposten står likt i begge lag.
-    expect(r.poster.map((p) => p.lag.map((l) => l.beloep))).toEqual([
-      [15000000n, 15000000n],
-      [1000000n, 3000000n],
+    expect(r.poster).toEqual([
+      {
+        post: kravpost,
+        krevd: 15000000n,
+        ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 15000000n }],
+      },
+      {
+        post: produktivitet,
+        krevd: 4000000n,
+        ledd: [
+          { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 1000000n },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 3000000n },
+        ],
+      },
     ]);
   });
 
@@ -2810,10 +2345,10 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
     expect([r.total_godkjent_beloep, r.subsidiaer_godkjent_beloep]).toEqual([0n, 18000000n]);
   });
 
-  it('et krav uten kravpost regnes av posten alene (OV-U23)', () => {
+  it('et krav med bare særskilt kravpost regnes av posten alene (OV-U152)', () => {
     const r = beregnVederlag({ ...svar, poster: [produktivitet] }, GJELDENDE_REGLER);
     expect([r.total_godkjent_beloep, r.total_krevd_beloep]).toEqual([1000000n, 4000000n]);
-    expect(r.poster.map((p) => postnoekkel(p.post))).toEqual(['produktivitet']);
+    expect(r.poster.map((p) => postnoekkel(p.post))).toEqual(['k2']);
   });
 
   it('aksepten etter § 34.2.2 gjelder kravposten og mangler for den (KA-U57 (d))', () => {
@@ -2852,13 +2387,13 @@ describe('rigg og drift: vurderingen må stemme med beløpet (#1301, KA-U9)', ()
   // varslingsplikt, så svaret spør ikke om varselet, og posten prekluderes ikke (#1576).
   it('rigg og drift uten spørsmål om særskilt varsel står med beløpet byggherren godkjenner', () => {
     const r = rigg('godkjent');
-    expect(r.preklusjon).toEqual({ hovedkrav: false, produktivitet: false });
+    expect(r.preklusjon).toEqual({ hovedkrav: false, saerskilt: [] });
     expect(r.subsidiaer_resultat).toBeNull();
     expect(r.total_godkjent_beloep).toBe(2000000n);
   });
 
   it('kontrollsaker: «godkjent» uten beløp og med det krevde, «avslått» med 0', () => {
-    const godkjent = (r: Vederlagsberegning) => r.poster[0].lag.at(-1)!.beloep;
+    const godkjent = (r: Vederlagsberegning) => r.poster[0].ledd.at(-1)!.beloep;
     expect(godkjent(rigg('godkjent'))).toBe(2000000n);
     expect(godkjent(rigg('godkjent', 20000))).toBe(2000000n);
     expect(godkjent(rigg('avslaatt', 0))).toBe(0n);
@@ -2909,113 +2444,157 @@ describe('KA-U42: «delvis» er mer enn 0 kr og mindre enn det krevde, prinsipal
 });
 
 describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', () => {
-  const utregning = {
-    resultat: 'delvis_godkjent',
-    godkjent_beloep: 110000,
-    subsidiaert_resultat: 'delvis_godkjent',
-    subsidiaert_godkjent_beloep: 130000,
-  };
   const rettidighet = {
     id: 'r',
     art: 'rettidighet',
-    gjelder: 'k',
+    gjelder: 'særskilt',
     hjemmel: '34.1.3',
     i_tide: false,
+    mener: 'for_sent',
+    mot_varslene: ['varsel'],
     begrenset_beloep: 10000,
   };
   const justering = { id: 'j', art: 'beloep', beloep: 100000, gjelder: 'kravpost' };
-  const posten = { id: 'p', art: 'beloep', beloep: 30000, saerskilt: 'produktivitet' };
+  const posten = { id: 'p', art: 'beloep', beloep: 30000, gjelder: 'særskilt' };
   const oppgjoersform = (gjelder = 'kravpost') => ({
     id: `o-${gjelder}`,
     art: 'oppgjoersform',
     gjelder,
-    hjemmel: '34.2.2',
-    aksepterer: true,
+    kravets_form: 'tilbud',
+    godkjenner: 'tilbud',
   });
-  const les =
-    (standpunkter: object[], u: object = utregning) =>
-    () =>
-      standpunkterISvaret('vederlag', { standpunkter, utregning: u });
+  const les = (standpunkter: object[]) => () => standpunkterISvaret('vederlag', { standpunkter });
+  const ordinaer = [oppgjoersform(), justering];
+  const saerskiltPost = [rettidighet, oppgjoersform('særskilt'), posten];
+  const utenBegrensetBeloep = { ...rettidighet } as Partial<typeof rettidighet>;
+  delete utenBegrensetBeloep.begrenset_beloep;
+  const rekkefolgefeil =
+    'standpunktene i vederlaget står ikke i rekkefølgen § 34.1.2, og så varselet etter § 34.1.3, oppgjørsformen, varselet, justeringen og beløpet for hver kravpost';
 
   it('kontrollsak: justeringen ellers, begrensningen og posten i rekkefølge leses', () => {
-    expect(les([justering, rettidighet, posten])().map((s) => s.art)).toEqual([
-      'beloep',
+    expect(
+      les([oppgjoersform(), justering, rettidighet, oppgjoersform('særskilt'), posten])().map(
+        (s) => s.art
+      )
+    ).toEqual(['oppgjoersform', 'beloep', 'rettidighet', 'oppgjoersform', 'beloep']);
+  });
+
+  it('kravpostene kan stå i omvendt rekkefølge (OV-U152)', () => {
+    expect(les([...saerskiltPost, ...ordinaer])().map((s) => s.art)).toEqual([
       'rettidighet',
+      'oppgjoersform',
+      'beloep',
+      'oppgjoersform',
       'beloep',
     ]);
   });
 
+  it('to særskilte kravposter med egne identifikatorer leses (OV-U152)', () => {
+    const andre = { ...posten, id: 'p2', gjelder: 'rigg' };
+    expect(
+      les([...ordinaer, ...saerskiltPost, oppgjoersform('rigg'), andre])().at(-1)
+    ).toMatchObject({ art: 'beloep', gjelder: 'rigg', godkjent: 30000 });
+  });
+
   it.each([
-    ['posten før justeringen ellers', [posten, rettidighet, justering]],
-    ['begrensningen etter posten', [justering, posten, rettidighet]],
-    ['begrensningen uten posten', [justering, rettidighet]],
+    [
+      'begrensningen etter posten',
+      [...ordinaer, oppgjoersform('særskilt'), posten, rettidighet],
+      rekkefolgefeil,
+    ],
+    ['begrensningen uten posten', [...ordinaer, rettidighet], rekkefolgefeil],
     [
       'begrensningen uten beløpet etter den',
-      [justering, { ...rettidighet, begrenset_beloep: undefined }, posten],
+      [...ordinaer, utenBegrensetBeloep, ...saerskiltPost.slice(1)],
+      'beløpet etter begrensningen mangler, men varselet etter § 34.1.3 kom for sent',
     ],
     [
       'et beløp etter begrensningen når varselet kom i tide',
-      [justering, { ...rettidighet, i_tide: true }, posten],
+      [...ordinaer, { ...rettidighet, i_tide: true }, ...saerskiltPost.slice(1)],
+      'beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent',
     ],
-    ['to poster etter annet ledd', [justering, rettidighet, posten, { ...posten, id: 'p2' }]],
     [
       'oppgjørsformen etter beløpet for kravposten',
-      [justering, oppgjoersform(), rettidighet, posten],
+      [justering, oppgjoersform(), ...saerskiltPost],
+      rekkefolgefeil,
     ],
     [
       'oppgjørsformen for en annen kravpost foran beløpet',
-      [oppgjoersform('k2'), justering, rettidighet, posten],
+      [oppgjoersform('k2'), justering, ...saerskiltPost],
+      rekkefolgefeil,
     ],
     [
       'to beløp for samme kravpost',
-      [justering, { ...justering, id: 'j2', beloep: 0 }, rettidighet, posten],
+      [...ordinaer, { ...justering, id: 'j2', beloep: 0 }, ...saerskiltPost],
+      rekkefolgefeil,
     ],
     [
       'et beløp med både kravpost og særskilt post',
-      [{ ...justering, saerskilt: 'produktivitet' }, rettidighet, posten],
+      [oppgjoersform(), { ...justering, saerskilt: 'produktivitet' }, ...saerskiltPost],
+      'saerskilt: ukjent felt',
     ],
-    [
-      'rigg og drift, som kjernen ikke regner ennå (#1663)',
-      [
-        justering,
-        rettidighet,
-        posten,
-        { id: 'rd', art: 'beloep', beloep: 0, saerskilt: 'rigg_og_drift' },
-      ],
-    ],
-  ])('%s er ikke forstått', (_, standpunkter) => {
-    expect(les(standpunkter)).toThrow(Uforstaatt);
+  ])('%s er ikke forstått', (_, standpunkter, grunn) => {
+    expect(les(standpunkter)).toThrow(grunn);
   });
 
   // KA-U57 (c) og (d): oppgjørsformen og beløpet står for hver kravpost.
   it('kontrollsak: oppgjørsformen og beløpet for to kravposter leses', () => {
     const andre = { ...justering, id: 'j2', gjelder: 'k2', beloep: 0 };
     expect(
-      les([oppgjoersform(), justering, oppgjoersform('k2'), andre, rettidighet, posten])().map(
-        (s) => s.art
-      )
-    ).toEqual(['oppgjoersform', 'beloep', 'oppgjoersform', 'beloep', 'rettidighet', 'beloep']);
+      les([
+        oppgjoersform(),
+        justering,
+        oppgjoersform('k2'),
+        andre,
+        rettidighet,
+        oppgjoersform('særskilt'),
+        posten,
+      ])().map((s) => s.art)
+    ).toEqual([
+      'oppgjoersform',
+      'beloep',
+      'oppgjoersform',
+      'beloep',
+      'rettidighet',
+      'oppgjoersform',
+      'beloep',
+    ]);
   });
 
-  it('poster som ikke summerer til det subsidiære beløpet, er ikke forstått (OV-U31)', () => {
-    expect(les([justering, rettidighet, { ...posten, beloep: 29000 }])).toThrow(/summerer ikke/);
+  it('leseren leser beløpet fra standpunktet (OV-U31, FM-52)', () => {
+    const lest = les([
+      oppgjoersform(),
+      justering,
+      rettidighet,
+      oppgjoersform('særskilt'),
+      { ...posten, beloep: 29000 },
+    ])();
+    expect(lest.at(-1)).toMatchObject({ art: 'beloep', gjelder: 'særskilt', godkjent: 29000 });
   });
 
   it('et beløp etter begrensningen over det byggherren godkjenner for posten, er ikke forstått (valg 2 i #1047)', () => {
     expect(
-      les([justering, { ...rettidighet, begrenset_beloep: 30000 }, posten]),
+      les([
+        oppgjoersform(),
+        justering,
+        { ...rettidighet, begrenset_beloep: 30000 },
+        oppgjoersform('særskilt'),
+        posten,
+      ]),
       'kontroll'
     ).not.toThrow();
-    expect(les([justering, { ...rettidighet, begrenset_beloep: 30001 }, posten])).toThrow(
-      /høyere enn det byggherren godkjenner for posten/
-    );
+    expect(
+      les([
+        oppgjoersform(),
+        justering,
+        { ...rettidighet, begrenset_beloep: 30001 },
+        oppgjoersform('særskilt'),
+        posten,
+      ])
+    ).toThrow(/høyere enn det byggherren godkjenner for posten/);
   });
 
   it('et svar uten beløpsstandpunkt sier at standpunktet mangler, ikke at postene ikke summerer (CLAUDE.md: feilmeldingen sier hva som hindrer)', () => {
-    expect(
-      les([
-        { id: 'm', art: 'oppgjoersform', gjelder: 'kravpost', hjemmel: '34.2.2', aksepterer: true },
-      ])
-    ).toThrow(/mangler standpunktet beloep/);
+    expect(les([oppgjoersform()])).toThrow(/mangler standpunktet beloep/);
   });
 });

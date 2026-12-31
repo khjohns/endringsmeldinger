@@ -14,7 +14,7 @@ import type { Part } from '#kjerne/typer.ts';
  * Formen på utkastene. Øk tallet når valgene i et skjema endres, så et eldre utkast ikke gir et
  * brev med feil valg eller beløp. `lagredeutkast.test.ts` feiler når formen er endret.
  */
-export const UTKASTFORMAT = 1;
+export const UTKASTFORMAT = 8;
 
 interface Lagret {
   format: number;
@@ -231,6 +231,25 @@ function tolk(id: string, tekst: string) {
     endret: Number(endret) || 0,
     utkast,
     forstaatt:
-      format === UTKASTFORMAT && (utkast as { id?: unknown }).id === id && sum === summen(utkast),
+      // Format 8 utvider varselradene med punkt 33.4. Alle valg i format 7 har samme betydning.
+      (format === UTKASTFORMAT || (UTKASTFORMAT === 8 && format === 7)) &&
+      (utkast as { id?: unknown }).id === id &&
+      sum === summen(utkast) &&
+      !harPaabegyntHenvisning(utkast),
   };
+}
+
+/** GR-U47, #3153. Behold utkastet for kopiering dersom byggherren fylte ut henvisningen. */
+function harPaabegyntHenvisning(utkast: object): boolean {
+  if (!('valg' in utkast)) return false;
+  const { valg } = utkast;
+  if (!valg || typeof valg !== 'object' || !('svaretUtenfor' in valg)) return false;
+  const svar = valg.svaretUtenfor;
+  return (
+    !!svar &&
+    typeof svar === 'object' &&
+    Object.entries(svar).some(
+      ([felt, verdi]) => felt !== 'paaberopelse' && typeof verdi === 'string' && verdi.trim() !== ''
+    )
+  );
 }

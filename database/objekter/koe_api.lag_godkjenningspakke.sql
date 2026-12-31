@@ -32,11 +32,18 @@ BEGIN
   DECLARE @laas int;
   SELECT @laas = COUNT(*) FROM koe.godkjenningspakke WITH (UPDLOCK, HOLDLOCK, INDEX (godkjenningspakke_sak_id))
    WHERE sak_id = @sak_id;
+  -- Les brevene først, så streng JSON-kontroll ikke kan feile på rader som radsikkerheten skjuler.
+  DECLARE @aapne_brev TABLE (brev nvarchar(max) NOT NULL);
+  INSERT @aapne_brev (brev)
+    SELECT p.brev FROM koe.godkjenningspakke p
+     CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
+     WHERE p.sak_id = @sak_id;
   IF EXISTS (
-       SELECT 1 FROM koe.godkjenningspakke p
-        CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
-        WHERE p.sak_id = @sak_id)
-    THROW 51409, N'Byggherren har en åpen pakke i saken', 1;
+       SELECT 1 FROM @aapne_brev p
+        CROSS APPLY OPENJSON(p.brev, 'strict $.kommando.svar') WITH (spor nvarchar(20) 'strict $.spor') ventende
+        JOIN OPENJSON(@brev, 'strict $.kommando.svar') WITH (spor nvarchar(20) 'strict $.spor') nytt
+          ON nytt.spor = ventende.spor)
+    THROW 51409, N'Byggherren har alt et svar til godkjenning i samme spor', 1;
   IF @forrige_pakke_id IS NOT NULL AND EXISTS (
        SELECT 1 FROM koe.godkjenningspakke WHERE forrige_pakke_id = @forrige_pakke_id)
     THROW 51409, N'Den forrige pakken er alt erstattet', 1;

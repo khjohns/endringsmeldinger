@@ -6,6 +6,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { forhold, godta, paaberopt } from '#kjerne/tester/omleggingsforloep.ts';
+import { FRISTKRAV } from '#kjerne/tester/brevsak.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { grunnlagetForSvaret } from '../vederlagssvar';
@@ -29,6 +31,15 @@ const grunnlagssvar = (journal: Journalrad[], vurderinger: Record<string, unknow
 const grunnlaget = (journal: Journalrad[]) => grunnlagetForSvaret(utledJournal(journal, KJERNE));
 
 describe('grunnlaget foran svaret på vederlaget', () => {
+  it('VS-U168. Et nytt krav etter godtatt 32.2 venter på ny avklaring', () => {
+    const s = paaberopt();
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+    expect(grunnlagetForSvaret(s.u())).toEqual({ grunner: ['prekludert'], forbehold: false });
+    godta(s, 'forhold');
+    s.send('TE', FRISTKRAV);
+    expect(grunnlagetForSvaret(s.u())).toEqual({ grunner: [], forbehold: true });
+  });
+
   it('GR-U26: grunnlaget ubesvart gir forbeholdet og ingen grunn', () => {
     expect(grunnlaget(medGrunnlag)).toEqual({ grunner: [], forbehold: true });
   });
@@ -63,6 +74,7 @@ describe('grunnlaget foran svaret på vederlaget', () => {
         paalegg_mottatt: '2026-10-01',
       },
       utdypning: 'Påberopelsen i versjon 2.',
+      varsler: [{ varsel: utledJournal(frafall, KJERNE).spor.forhold.gjeldendeKrav!.id }],
     });
     const u = utledJournal(journal, KJERNE);
     expect(u.spor.forhold.gjeldendeSvar, 'forutsetning: versjon 2 er ikke besvart').toBeNull();

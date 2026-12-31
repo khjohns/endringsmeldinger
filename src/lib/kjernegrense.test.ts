@@ -159,6 +159,7 @@ const INNGANGER = [
   'kjerne/innganger/blankett.ts',
   'kjerne/innganger/endringsordre.ts',
   'kjerne/innganger/godkjenning.ts',
+  'kjerne/innganger/varselvalget.ts',
 ].map((m) => join(ROT, m));
 const UNNTAK = join(SRC, 'lib', 'kjernegrense.unntak.txt');
 

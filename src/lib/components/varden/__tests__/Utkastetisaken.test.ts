@@ -262,11 +262,13 @@ describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () 
     await lastOpp('eposten.pdf');
     await screen.findByText('eposten.pdf');
     await fireEvent.input(beskrivelsen(), { target: { value: 'Avklaringen.' } });
-    await radio(new RegExp(`^${LEGG_TIL.merke.dokumentasjon}`));
+    await fireEvent.change(screen.getByRole('combobox', { name: LEGG_TIL.arten }), {
+      target: { value: 'annet' },
+    });
     await trykk(LEGG_TIL.leggTil);
   }
 
-  it('korrespondansen kan ikke endres mens den legges til, heller ikke når parten kommer tilbake, men kan det når det feiler', async () => {
+  it('dokumentet kan ikke endres mens det legges til, heller ikke når parten kommer tilbake, men kan det når det feiler', async () => {
     const { slipp, iDag } = await medForsinketSending(
       'BF-01',
       'te-har-mottatt-svaret',
@@ -285,7 +287,7 @@ describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () 
     expect(document.querySelector('main > .melding')).toHaveTextContent(/lagret|sendt|lagt til/);
   });
 
-  it('et annet utkast kan endres mens korrespondansen legges til', async () => {
+  it('et annet utkast kan endres mens dokumentet legges til', async () => {
     const { iDag } = await medForsinketSending('BF-01', 'te-har-mottatt-svaret', 'TE', 'vederlag');
     await leggTilDokumentasjonen(iDag);
     await tilSporet(/^Fristforlengelse/);
@@ -317,22 +319,6 @@ describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () 
 });
 
 describe('det parten har skrevet, står når utkastet åpnes en annen vei (S-8 i BF-01)', () => {
-  it('varselet som registreres, står når varselet åpnes fra «Varsler du kan sende»', async () => {
-    await medForsinketSending('BF-52', 'te-har-mottatt-svaret', 'TE', 'vederlag');
-    const send = 'Send varsel om justering av enhetsprisene';
-    await trykk(send);
-    await trykk('Legg til et varsel du har sendt før');
-    await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
-      target: { value: '2026-09-30' },
-    });
-    await lastOpp('varselet.pdf');
-    await screen.findByText('varselet.pdf');
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk(send);
-    expect(screen.getByLabelText('Datoen det ble sendt')).toHaveValue('2026-09-30');
-    expect(screen.getByText('varselet.pdf')).toBeVisible();
-  });
-
   it('beskrivelsen og vedlegget i den første påberopelsen står før forholdet er valgt', async () => {
     await medJournal([opprettet], 'TE', 'vederlag');
     await fireEvent.input(await screen.findByRole('textbox', { name: /^Beskrivelse/ }), {

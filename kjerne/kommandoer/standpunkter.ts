@@ -4,27 +4,18 @@
  * `STANDPUNKTER` (#1783).
  */
 
-import { iSporet, type Svarvurdering } from '../frosset/byggeklosser.ts';
+import { fristvarseletSvaretGjelder } from '../utledning/varslene.ts';
+import type { Svarvurdering } from '../frosset/byggeklosser.ts';
 import {
-  kravposteneSomVarsler,
   STANDPUNKTER_I_VEDERLAGET,
-  standpunkterBarePaaVarselet,
   standpunkterPaaVarselet,
   varseletSvaretGjelder,
-  ubesvartePoster,
-  type VarseletIKravposten,
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
-import {
-  fristvarseletIKravet,
-  fristvarseletSvaretGjelder,
-  STANDPUNKTER_I_FRISTEN,
-  standpunkterPaaFristvarselet,
-} from '../spor/frist/kommando.ts';
-import { utenGren } from '../typer.ts';
-import type { Krav, Spor, SvarbarVarselhjemmel } from '../typer.ts';
-import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { STANDPUNKTER_I_FRISTEN, standpunkterPaaFristvarselet } from '../spor/frist/kommando.ts';
+import { erFristvarselhjemmel, utenGren } from '../typer.ts';
+import type { Krav, Kravspor, SvarbarVarselhjemmel } from '../typer.ts';
 
 type Data = Record<string, unknown>;
 
@@ -32,7 +23,7 @@ type Data = Record<string, unknown>;
 export type Sporsstandpunkter = (
   v: Svarvurdering,
   krav: Krav,
-  p: SakenPaaDagen,
+  p: Utledning,
   nyId: () => string
 ) => Data[];
 
@@ -41,36 +32,18 @@ export type Svaretsvarsel<H extends SvarbarVarselhjemmel = SvarbarVarselhjemmel>
   ? { id: string; hjemmel: H }
   : never;
 
-/**
- * VS-U96 punkt 38: kravpostene i vederlagskravet `krav` et svar bare på varselet gjelder, der kravet
- * selv er varselet (`kravposteneSomVarsler`).
- */
-export interface VarsleneIKravet {
-  krav: string;
-  poster: readonly VarseletIKravposten[];
-}
-
-/**
- * Varselet et svar med `gjelder` i sporet `spor` gjelder, eller `null` når svaret gjelder et krav:
- * et varsel i vederlaget som står alene (VS-U79), varselet etter § 33.4 i fristen (VS-U96 punkt
- * 32), eller med `bare_varselet` varselet i kravversjonen når kravet selv er varselet (punkt 38).
- * Uten et slikt varsel er et svar med `bare_varselet` ikke et svar på et varsel.
- */
+/** Varselet et eget svar gjelder, eller `null` ved svar på et krav (VS-U146 punkt 16). */
 export function svaretsVarsel(
-  p: SakenPaaDagen,
-  { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true }
-): Svaretsvarsel | VarsleneIKravet | null {
-  const u = p.saken;
+  u: Utledning,
+  { spor, gjelder, vurderinger }: Svarutkast
+): Svaretsvarsel | null {
   switch (spor) {
     case 'forhold':
       return null;
-    case 'vederlag': {
-      if (!bare) return varseletSvaretGjelder(u, gjelder);
-      const poster = ubesvartePoster(p, kravposteneSomVarsler(u, gjelder));
-      return poster.length ? { krav: gjelder, poster } : null;
-    }
+    case 'vederlag':
+      return varseletSvaretGjelder(u, gjelder);
     case 'frist':
-      return bare ? fristvarseletIKravet(p, gjelder) : fristvarseletSvaretGjelder(u, gjelder);
+      return fristvarseletSvaretGjelder(u, gjelder, vurderinger);
     default:
       return utenGren(spor);
   }
@@ -81,25 +54,20 @@ export function svaretsVarsel(
  * gjort, utelates (KA-U4). `maal` er kravversjonen eller varselet svaret gjelder.
  */
 export function standpunkter(
-  s: Svarutkast,
-  maal: Krav | Svaretsvarsel | VarsleneIKravet,
-  p: SakenPaaDagen,
+  s: { spor: Kravspor; vurderinger: Svarvurdering },
+  maal: Krav | Svaretsvarsel,
+  p: Utledning,
   nyId: () => string
 ): Data[] {
-  if ('poster' in maal) {
-    const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
-    return standpunkterBarePaaVarselet(s.vurderinger, maal.poster, krav, nyId);
-  }
   if ('hjemmel' in maal)
-    return maal.hjemmel === '33.4'
-      ? standpunkterPaaFristvarselet(s.vurderinger, maal, nyId)
-      : standpunkterPaaVarselet(s.vurderinger, maal, nyId);
-  return iSporet(STANDPUNKTER, s.spor)(s.vurderinger, maal, p, nyId);
+    return erFristvarselhjemmel(maal.hjemmel)
+      ? standpunkterPaaFristvarselet(s.vurderinger, { id: maal.id, hjemmel: maal.hjemmel }, nyId, p)
+      : standpunkterPaaVarselet(s.vurderinger, { id: maal.id, hjemmel: maal.hjemmel }, nyId);
+  return STANDPUNKTER[s.spor](s.vurderinger, maal, p, nyId);
 }
 
 /** Standpunktene i hvert spor. */
-const STANDPUNKTER: Record<Spor, Sporsstandpunkter> = {
-  forhold: STANDPUNKTER_I_FORHOLDET,
+const STANDPUNKTER: Record<Kravspor, Sporsstandpunkter> = {
   vederlag: STANDPUNKTER_I_VEDERLAGET,
   frist: STANDPUNKTER_I_FRISTEN,
 };

@@ -7,6 +7,16 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { reaktiv } from './reaktiv.svelte.ts';
+import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import {
+  paaberopt,
+  postene,
+  REGNING,
+  svarVederlag,
+  toEnhetsprisvarsler,
+  varsle,
+} from '#kjerne/tester/omleggingsforloep.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
@@ -22,8 +32,6 @@ import {
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
-import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
-import { finnForloep } from '#lib/kjernesak/demosak.ts';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { tomPost, tomtSvar, vederlagssvaret } from '#lib/components/varden/kommandoer.ts';
@@ -76,7 +84,7 @@ const avslaatt = skrevet(
   }
 );
 
-async function svarskjemaet(journal: Journalrad[]) {
+async function svarskjemaet(journal: Journalrad[], erstatter?: string) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -99,6 +107,7 @@ async function svarskjemaet(journal: Journalrad[]) {
   render(Vederlagssvar, {
     kjernesak,
     u: kjernesak.utledning!,
+    ...(erstatter ? { valg: reaktiv({ ...tomtSvar(), erstatter }) } : {}),
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
   });
@@ -113,9 +122,19 @@ const godkjennHele = async () => {
 const seBrevet = async () => {
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
-// Varselet etter punkt 34.1.2, ikke det særskilte etter punkt 34.1.3, som har samme spørsmål (#2443).
-const spoersmaalet = () =>
-  document.querySelector<HTMLElement>('fieldset[id$="-itide"]:not([id$="saerskilt-itide"])');
+/** Spørsmålet om varselet etter punkt 34.1.2. */
+const spoersmaalet = () => document.querySelector<HTMLElement>('fieldset[id$="-itide"]');
+/** Spørsmålet om varselet etter punkt 34.3.3 eller 34.4 for kravposten. */
+const omVarselet = (post: string) =>
+  document.querySelector<HTMLElement>(`fieldset[id$="-varsel-${post}"]`)!;
+const omSaerskiltVarsel = (post: string) =>
+  document.querySelector<HTMLElement>(`fieldset[id$="-saerskilt-${post}"]`)!;
+/** Svarene på spørsmålet om varselet (VS-U146 punkt 14). */
+const FIRE_SVAR = ['Ingen innsigelse', 'Kom for sent', 'Mangler', 'Begge'];
+const svarene = (gruppe: HTMLElement) =>
+  within(gruppe)
+    .getAllByRole('radio')
+    .map((r) => r.closest('label')!.textContent!.trim());
 const vurderingen = (sendt: { kommando: Record<string, unknown> }[]) =>
   (sendt[0]!.kommando as { svar: { vurderinger: Record<string, unknown> }[] }).svar[0]!.vurderinger;
 
@@ -127,7 +146,7 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     expect(spoersmaalet()).toBeNull();
     await godkjennHele();
     await seBrevet();
-    expect(screen.queryByText('Velg om varselet ble gitt uten ugrunnet opphold.')).toBeNull();
+    expect(screen.queryByText('Svar på om du har en innsigelse mot varselet.')).toBeNull();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).not.toHaveProperty('hovedkrav_varslet_i_tide');
   });
@@ -139,23 +158,23 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: 'Velg om varselet ble gitt uten ugrunnet opphold.' })
+      screen.getByRole('link', { name: 'Svar på om du har en innsigelse mot varselet.' })
     ).toBeInTheDocument();
-    await radio('Ja');
+    await radio('Ingen innsigelse');
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).toMatchObject({ hovedkrav_varslet_i_tide: true });
   });
 
-  it('ved svikt står «Kom i tide» uten påberopelse før ikke i brevet, og punktet om varselet har ikke noe felt for begrunnelsen (VS-U108, #2736)', async () => {
+  it('ved svikt står «Ingen innsigelse» uten en innsigelse fra før ikke i brevet, og punktet om varselet har ikke noe felt for begrunnelsen (VS-U108, #2736)', async () => {
     await svarskjemaet(svikt);
-    await radio('Ja');
+    await radio('Ingen innsigelse');
     expect(screen.queryByRole('textbox', { name: /Varselet om vederlagsjustering/ })).toBeNull();
   });
 
-  it('kontrollsak: ved svikt står «Kom for sent» i brevet, og punktet om varselet får begrunnelse før beløpet er besvart (VS-U108, #2190)', async () => {
+  it('kontrollsak: ved svikt står «Varselet kom for sent» i brevet, og punktet om varselet får begrunnelse før beløpet er besvart (VS-U108, #2190)', async () => {
     await svarskjemaet(svikt);
-    await radio('Nei, kravet er tapt');
+    await radio('Varselet kom for sent');
     expect(
       screen.getByRole('textbox', { name: /Varselet om vederlagsjustering/ })
     ).toBeInTheDocument();
@@ -179,7 +198,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     await svarskjemaet(svikt);
     await seBrevet();
     expect(manglene()).toEqual([
-      'Velg om varselet ble gitt uten ugrunnet opphold.',
+      'Svar på om du har en innsigelse mot varselet.',
       'Velg oppgjørsformen.',
       'Velg hvor mye av beløpet du godkjenner.',
     ]);
@@ -187,7 +206,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
 
   it('en delvis godkjenning uten beløpet ber om beløpet du godkjenner (KA-U42)', async () => {
     await svarskjemaet(svikt);
-    await radio('Ja');
+    await radio('Ingen innsigelse');
     await radio(/^Fast sum/);
     await radio('Deler');
     await seBrevet();
@@ -196,7 +215,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
 
   it('beløpet du godkjenner får sifrene gruppert når feltet mister fokus, og leses som et gyldig beløp (#2708)', async () => {
     await svarskjemaet(svikt);
-    await radio('Ja');
+    await radio('Ingen innsigelse');
     await radio(/^Fast sum/);
     await radio('Deler');
     const felt = screen.getByLabelText('Beløpet du godkjenner') as HTMLInputElement;
@@ -218,7 +237,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
 
   it('et beløp som ikke kan leses, står som parten skrev det når feltet mister fokus (#2708, OV-U58)', async () => {
     await svarskjemaet(svikt);
-    await radio('Ja');
+    await radio('Ingen innsigelse');
     await radio(/^Fast sum/);
     await radio('Deler');
     const felt = screen.getByLabelText('Beløpet du godkjenner') as HTMLInputElement;
@@ -231,8 +250,8 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     expect(felt.value).toBe('12345678901234567');
   });
 
-  it('«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost (#2862)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
+  const toKravposter = () =>
+    skrevet(svikt.slice(0, -1), 'TE', {
       type: 'krav',
       spor: 'vederlag',
       innhold: {
@@ -243,28 +262,45 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
       },
       utdypning: 'Tilbud om pumping og peling.',
     });
-    await svarskjemaet(journal);
-    await radio(/^Fast sum/);
-    await radio('Hele');
+
+  it.each(['ubesvart', 'Ingen innsigelse'])(
+    '«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost med varselet %s (#2862)',
+    async (varsel) => {
+      await svarskjemaet(toKravposter());
+      if (varsel !== 'ubesvart') await radio(varsel);
+      await godkjennHele();
+      await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      const formen = screen.getByRole('group', { name: /oppgjørsform/i });
+      expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
+      expect(formen).toBeVisible();
+      expect(formen).toHaveFocus();
+    }
+  );
+
+  it('P2 får fokus på «Endre» etter «Ferdig» og på avkrysningen når unntaket er åpent (#2862, #3631)', async () => {
+    await svarskjemaet(toKravposter());
+    await radio('Varselet kom for sent');
+    await godkjennHele();
+    const ferdig = screen.getByRole('button', { name: 'Ferdig' });
+    ferdig.focus();
+    await fireEvent.click(ferdig);
+    const p2 = screen.getByRole('group', { name: /oppgjørsform/i }).closest('li')!;
+    expect(p2.textContent).toMatch(/P2\s+Peling/);
+    const endre = within(p2).getByRole('button', { name: 'Endre' });
+    expect(endre).toBeVisible();
+    expect(endre).toHaveFocus();
+
+    await fireEvent.click(endre);
+    expect(screen.getByLabelText(/^Beløpet du godkjenner hvis innsigelsen/)).toHaveFocus();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    const formen = screen.getAllByRole('group', { name: /oppgjørsform/i }).at(-1)!;
-    expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
-    expect(document.activeElement).toBe(formen);
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
+    const unntak = screen.getByRole('checkbox', { name: /gjelder ikke kravposten/ });
+    expect(unntak).toBeVisible();
+    expect(unntak).toHaveFocus();
   });
 
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [
-          { beskrivelse: 'Pumping', oppgjoersform: 'tilbud', beloep: 250000 },
-          { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 100000 },
-        ],
-      },
-      utdypning: 'Tilbud om pumping og peling.',
-    });
-    await svarskjemaet(journal);
+    await svarskjemaet(toKravposter());
     await seBrevet();
     const lenke = screen.getByRole('link', { name: /^P2: Velg oppgjørsformen/ });
     const id = lenke.getAttribute('href')!.slice(1);
@@ -281,7 +317,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
 describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
   it('standpunktene etter innsigelsen om varselet begynner med vilkåret i klarspråk, uten lagnavnet fra brevet', async () => {
     await svarskjemaet(svikt);
-    await radio('Nei, kravet er tapt');
+    await radio('Varselet kom for sent');
     await godkjennHele();
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
     const linjer = [...punktene.querySelectorAll('.status')].map((p) =>
@@ -289,10 +325,12 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     );
     const vilkaaret =
       'Hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem';
-    expect(linjer.slice(0, 4)).toEqual([
+    expect(linjer.slice(0, 5)).toEqual([
       // Forbeholdet om forholdet som ikke er besvart (GR-U45).
       ['Står i brevet'],
       ['Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent'],
+      // VS-U164: beløpet hvis innsigelsen fører frem, er 0 når byggherren ikke skriver noe annet.
+      ['Kravet er tapt hvis innsigelsen fører frem'],
       [vilkaaret, 'Du godkjenner fast sum totalentreprenøren tilbyr'],
       // LV-U78: oppgjørsformen og beløpet står i samme punkt og lag, under ett vilkår.
       ['Vederlagsjustering: du godkjenner 250 000 kr av 250 000 kr'],
@@ -301,7 +339,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
   });
 });
 
-describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 punkt 9, 10 og 12, #2177, #2309)', () => {
+describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146 punkt 12 og 14, #2177, #2309)', () => {
   /**
    * Byggherren har gjort gjeldende i brev 3 at varselet for kravposten kom for sent, og
    * totalentreprenøren har sendt et nytt krav med samme kravpost. Kravet er varselet for posten.
@@ -309,16 +347,17 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
    * skjemaet sier det samme (LV-U109).
    */
   const etterInnsigelsen = (post: Record<string, unknown>, svaret: Record<string, unknown>) => {
-    const krav = (id?: string) => ({
+    const krav = (foer: Record<string, unknown> = {}) => ({
       type: 'krav',
       spor: 'vederlag',
-      innhold: { kravposter: [{ ...(id ? { id } : {}), beskrivelse: 'Pumping', ...post }] },
+      innhold: { kravposter: [{ ...foer, beskrivelse: 'Pumping', ...post }] },
       utdypning: 'Kravet.',
     });
     const medKrav = skrevet(medGrunnlag, 'TE', krav());
     const u = utledJournal(medKrav, KJERNE);
     const k = u.spor.vederlag.gjeldendeKrav!;
-    const id = kravposterI(k)[0]!.id;
+    const { id, varsler } = kravposterI(k)[0]!;
+    const [{ hjemmel, id: varsel }] = varsler!;
     const vurderinger = { kravposter: [{ gjelder: id, ...svaret }] };
     const r = regnUtSvar(
       'vederlag',
@@ -338,38 +377,48 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
         },
       ],
     });
-    return skrevet(medSvaret, 'TE', krav(id));
+    return skrevet(medSvaret, 'TE', krav({ id, varsler: [{ hjemmel, varsel }] }));
   };
   const regning = { oppgjoersform: 'regningsarbeid' };
-  const justert = { oppgjoersform: 'enhetspriser', justert: true };
-  const varselet = () =>
+  const justert = {
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
+  /** Den tidligere innsigelsen over spørsmålet om varselet for kravposten. */
+  const tidligere = () =>
     document
-      .querySelector('[id$="-varsel-P1-standpunkt"]')
-      ?.textContent.replace(/[^\S\u00a0]+/g, ' ');
+      .querySelector('[id$="-varsel-P1-foer"]')
+      ?.textContent.replace(/[^\S\u00a0]+/g, ' ')
+      .trim();
+  const valgene = () => within(omVarselet('P1')).getAllByRole('radio');
   const punktene = () =>
     screen.getByRole('region', { name: 'Punktene i brevet' }).textContent ?? '';
   const postvurderingen = (sendt: TilBrevkontrollen[]) =>
     (vurderingen(sendt).kravposter as Record<string, unknown>[])[0];
 
-  it('etter punkt 34.4 sier skjemaet at innsigelsen står, og svaret gjentar den', async () => {
+  it('etter punkt 34.4 viser skjemaet innsigelsen, og byggherren velger den på nytt (VS-U146 punkt 12)', async () => {
     const sendt = await svarskjemaet(
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
-    expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet ble igangsatt. Svaret gjentar innsigelsen.'
+    expect(tidligere()).toContain(
+      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
     );
-    expect(screen.queryByText('Ingen innsigelse.')).toBeNull();
+    for (const x of valgene()) expect(x).not.toBeChecked();
     await radio(/^Regningsarbeid, krevd/);
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    await radio('Varselet kom for sent');
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: false });
   });
 
-  it('etter punkt 34.4 kan byggherren gi opp innsigelsen, og svaret sier «i tide»', async () => {
+  it('etter punkt 34.4 kan byggherren gi opp innsigelsen med «Ingen innsigelse» (VS-U146 punkt 12)', async () => {
     const sendt = await svarskjemaet(
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
-    await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
-    expect(varselet()).toContain('Du gir opp innsigelsen.');
+    await radio('Ingen innsigelse');
+    expect(screen.getByText(/^Du gir opp innsigelsen\./)).toBeInTheDocument();
     await radio(/^Regningsarbeid, krevd/);
     // Innsigelsen i brev 3 er at totalentreprenøren ikke varslet før arbeidet ble igangsatt, og
     // panelet bruker ordene som dekker begge deler (oppdragsgiver 24.11 i #2314, LV-U109).
@@ -380,13 +429,31 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
   });
 
-  it('etter punkt 34.4 uten en innsigelse fra før er skjemaet som før (kontrollsak)', async () => {
-    await svarskjemaet(etterInnsigelsen(regning, { aksepterer: true }));
-    expect(varselet()).toContain('Ingen innsigelse.');
-    expect(screen.queryByRole('button', { name: 'Gi opp innsigelsen' })).toBeNull();
+  it('kontrollsak: etter punkt 34.4 uten en innsigelse fra før gir «Ingen innsigelse» ikke opp noe', async () => {
+    await svarskjemaet(etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: true }));
+    expect(tidligere()).toBeUndefined();
+    await radio('Ingen innsigelse');
+    expect(screen.queryByText(/^Du gir opp innsigelsen/)).toBeNull();
   });
 
-  it('etter punkt 34.3.3 står innsigelsen som en setning, ikke som valg uten forhåndsvalg', async () => {
+  it('en tidligere innsigelse om manglende varsel omtales riktig også når den gis opp (VS-U146 punkt 14)', async () => {
+    await svarskjemaet(
+      etterInnsigelsen(justert, {
+        aksepterer: true,
+        varslet_i_tide: false,
+        mener_om_varselet: 'mangler',
+        godtar_justering: true,
+      })
+    );
+    await radio('Ingen innsigelse');
+    await radio(/^Justerte enhetspriser, krevd/);
+    expect.soft(tidligere()).toContain('at varselet mangler.');
+    expect(punktene().replaceAll('\u00a0', ' ')).toContain(
+      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt 34.3.3 mangler'
+    );
+  });
+
+  it('etter punkt 34.3.3 står innsigelsen over spørsmålet, og «Ingen innsigelse» gir den opp (VS-U146 punkt 12)', async () => {
     const sendt = await svarskjemaet(
       etterInnsigelsen(justert, {
         aksepterer: true,
@@ -394,17 +461,12 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
         godtar_justering: true,
       })
     );
-    expect(
-      screen.queryByRole('group', {
-        name: 'Valgfri Varselet om justering av enhetsprisene (punkt 34.3.3)',
-      })
-    ).toBeNull();
-    expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at varselet kom for sent. Svaret gjentar innsigelsen.'
+    expect(tidligere()).toContain(
+      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at varselet kom for sent.'
     );
-    await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
-    await radio(/^Enhetspriser, krevd/);
-    await radio('Godtar justeringen');
+    for (const x of valgene()) expect(x).not.toBeChecked();
+    await radio('Ingen innsigelse');
+    await radio(/^Justerte enhetspriser, krevd/);
     expect(punktene()).toContain(
       'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.3.3 kom for sent'
     );
@@ -413,7 +475,30 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
   });
 
-  it('etter punkt 34.3.3 etter «i tide» er valget som før, med det tidligere standpunktet som hjelpetekst', async () => {
+  it('TK-57: P1 beholder innsigelsen mot A og gir opp den mot B i panelet (VS-U146 punkt 12–13)', async () => {
+    const { s, a } = toEnhetsprisvarsler(false);
+    svarVederlag(s, {
+      P1: { aksepterer: true, godtar_justering: true, varslet_i_tide: false },
+    });
+    const erstatter = s.u().spor.vederlag.gjeldendeSvar!.id;
+    const sendt = await svarskjemaet(s.journal, erstatter);
+    await radio(/^Justerte enhetspriser, krevd/);
+    await radio('Varslene kom for sent');
+    await fireEvent.click(screen.getByRole('checkbox', { name: /Transport/ }));
+    expect(screen.getByRole('checkbox', { name: /Bergkvalitet/ })).not.toBeChecked();
+    const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+    await seBrevet();
+    expect(sendt[0]?.kommando).toMatchObject({
+      type: 'revisjon',
+      erstatter,
+      svar: { vurderinger: { kravposter: [{ mot_varslene: [a.varsel] }] } },
+    });
+    expect(panelet).toHaveTextContent(/Du gjør gjeldende at varselet .*kom for sent .«Transport»/);
+    expect(panelet).not.toHaveTextContent(/gir opp innsigelsen .*Transport/i);
+    expect(panelet).toHaveTextContent(/gir opp innsigelsen .*Bergkvalitet/i);
+  });
+
+  it('etter punkt 34.3.3 etter «i tide» er ingenting valgt, med det tidligere standpunktet som hjelpetekst (VS-U146 punkt 12)', async () => {
     await svarskjemaet(
       etterInnsigelsen(justert, {
         aksepterer: true,
@@ -422,21 +507,18 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       })
     );
     expect(
-      screen.getByText('Du har godkjent i brev 3 at varselet kom i tide.')
+      screen.getByText(/Du hadde ingen innsigelse mot varselet i brev\s3\./)
     ).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Ja' })).not.toBeChecked();
-    expect(
-      screen.getByRole('radio', {
-        name: 'Nei, justeringen begrenses',
-      })
-    ).not.toBeChecked();
+    expect(tidligere()).toBeUndefined();
+    expect(valgene()).toHaveLength(4);
+    for (const x of valgene()) expect(x).not.toBeChecked();
   });
 });
 
-describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12)', () => {
+describe('innsigelsen mot varselet for en annen kravpost (VS-U146 punkt 12)', () => {
   const POSTEN = {
     '34.4': { oppgjoersform: 'regningsarbeid' },
-    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per enhet' },
   } as const;
   type Bestemmelsen = keyof typeof POSTEN;
 
@@ -455,7 +537,7 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12
         kravposter: poster.map((x) => ({
           ...x,
           ...POSTEN[hjemmel],
-          varsel: { art: 'gitt', varsel },
+          varsler: [{ hjemmel, varsel }],
         })),
       },
       utdypning: 'Kravet.',
@@ -488,28 +570,53 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12
   };
   const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
 
+  it('TK-57: P2 har ingen innsigelse mot A og gir opp C i «Punktene i brevet» (VS-U146 punkt 12 og 16)', async () => {
+    const s = paaberopt();
+    const hjemmel = '34.4';
+    const [a] = varsle(s, hjemmel, 'Graving');
+    const [c] = varsle(s, hjemmel, 'Sprenging');
+    for (const { varsel } of [a!, c!])
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
+      });
+    const post = { ...REGNING, varsler: [{ hjemmel, ...a }] };
+    s.send('TE', vederlagskrav([post]));
+    svarVederlag(s, { P1: { aksepterer: true, varslet_i_tide: false } });
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...post, id: postene(s)[0]!.id },
+        { ...REGNING, beskrivelse: 'Pigging', varsler: [...post.varsler, { hjemmel, ...c }] },
+      ])
+    );
+    await svarskjemaet(s.journal);
+    await radio('Varselet kom for sent');
+    await radio(/^Regningsarbeid, krevd/);
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await radio('Ingen innsigelse');
+    await radio(/^Regningsarbeid, krevd/);
+
+    const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+    expect.soft(panelet).not.toHaveTextContent('gjelder ikke P2');
+    expect.soft(panelet).toHaveTextContent('Du gir opp innsigelsen i brev 5');
+    expect(omVarselet('P2').closest('li')).toHaveTextContent('Du gir opp innsigelsen.');
+  });
+
   it.each([
-    [
-      '34.4',
-      'totalentreprenøren ikke varslet før arbeidet med P1 Graving ble igangsatt',
-      'totalentreprenøren varslet ikke før arbeidet med P2 ble igangsatt',
-    ],
-    ['34.3.3', 'varselet kom for sent for P1 Graving', 'varselet kom for sent for P2'],
+    ['34.4', 'totalentreprenøren ikke varslet før arbeidet med P1 Graving ble igangsatt'],
+    ['34.3.3', 'varselet kom for sent for P1 Graving'],
   ] as const)(
-    'etter punkt %s spør skjemaet om innsigelsen også gjelder P2, uten forhåndsvalg',
-    async (hjemmel, ordene, ja) => {
+    'etter punkt %s spør skjemaet om en innsigelse for P2 uten forhåndsvalg, og viser innsigelsen for P1',
+    async (hjemmel, ordene) => {
       await svarskjemaet(medNyKravpost(hjemmel));
       await aapneP2();
-      const gruppen = screen.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
+      const gruppen = omVarselet('P2');
       expect(gruppen).toHaveAccessibleDescription(
         expect.stringContaining(`Du har gjort gjeldende i brev 4 av 16. oktober 2026 at ${ordene}.`)
       );
-      const valgene = within(gruppen).getAllByRole('radio');
-      expect(valgene.map((x) => x.closest('label')!.textContent!.trim())).toEqual([
-        `Ja, ${ja}`,
-        'Nei, innsigelsen gjelder ikke P2',
-      ]);
-      for (const x of valgene) expect(x).not.toBeChecked();
+      expect(svarene(gruppen)).toEqual(FIRE_SVAR);
+      for (const x of within(gruppen).getAllByRole('radio')) expect(x).not.toBeChecked();
     }
   );
 });
@@ -521,7 +628,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     vederlagssvaret(
       {
         ...tomtSvar(),
-        iTide: true,
+        omVarselet: 'ingen',
         poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'deler', delbeloep: '200 000' } },
       },
       utledJournal(svikt, KJERNE),
@@ -556,7 +663,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /^Fast sum/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Deler' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Ja' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Ingen innsigelse' })).toBeChecked();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
   });
 
@@ -622,131 +729,119 @@ describe('begrunnelsen for punktet for kravposten (LV-U71, LV-U78)', () => {
   });
 });
 
-// Kravet med posten etter § 34.1.3 annet ledd, som også er varselet om den (variant B i BF-48).
-const medSaerskilt = skrevet(medGrunnlag, 'TE', {
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: {
-    kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-    saerskilt: {
-      produktivitet: { oppgjoersform: 'tilbud', beloep: 40000, klar_over_utgiftene: '2026-10-10' },
+/** Kravet med en særskilt kravpost P2, som også er varselet etter § 34.1.3 (OV-U152, VS-U146 punkt 8). */
+const medPosten = (post: Record<string, unknown>, foer = medGrunnlag) =>
+  skrevet(foer, 'TE', {
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: {
+      kravposter: [
+        { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 },
+        {
+          beskrivelse: 'Nedsatt produktivitet',
+          saerskilt: 'produktivitet',
+          varsler: [{ hjemmel: '34.1.3', kravet: true, klar_over_utgiftene: '2026-10-10' }],
+          ...post,
+        },
+      ],
     },
-  },
-  utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
-});
+    utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
+  });
+const medSaerskilt = medPosten({ oppgjoersform: 'tilbud', beloep: 40000 });
+const aapneSaerskilt = () => fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
+/** Svarene i kravposten som er åpen. */
+const iSaerskilt = () => within(omSaerskiltVarsel('P2').closest('li')!);
+const saerskiltVarsel = (navn: string) =>
+  fireEvent.click(within(omSaerskiltVarsel('P2')).getByRole('radio', { name: navn }));
 
-describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () => {
-  const punktet = (slutt: string) =>
-    within(document.querySelector(`[id$="${slutt}"]`)!.closest<HTMLElement>('section')!);
-  const iSaerskilt = () => punktet('-sp-saerskilt');
-  const skriv = (etikett: string, verdi: string) =>
-    fireEvent.input(iSaerskilt().getByRole('textbox', { name: new RegExp(`^${etikett}`) }), {
+describe('svaret på en særskilt kravpost etter punkt 34.1.3 (#2422, VS-U5, OV-U152)', () => {
+  const HVIS_3413 = /^Beløpet du godkjenner hvis innsigelsen etter punkt\s34\.1\.3 fører frem/;
+  const skriv = (etikett: RegExp, verdi: string) =>
+    fireEvent.input(iSaerskilt().getByRole('textbox', { name: etikett }), {
       target: { value: verdi },
     });
   const svarPaaKravposten = async () => {
-    await fireEvent.click(punktet('-sp-post').getByRole('radio', { name: /^Fast sum/ }));
-    await fireEvent.click(
-      punktet('-sp-post').getByRole('radio', {
-        name: 'Hele',
-      })
-    );
+    await godkjennHele();
+    await aapneSaerskilt();
   };
+  const formen = (navn: string | RegExp) =>
+    fireEvent.click(iSaerskilt().getByRole('radio', { name: navn }));
+  const saerskiltvurderingen = (sendt: TilBrevkontrollen[]) =>
+    (vurderingen(sendt).kravposter as Record<string, unknown>[])[1]!;
   const manglene = () =>
     within(screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }))
       .getAllByRole('link')
-      .map((l) => l.textContent);
+      .map((l) => l.textContent!.replaceAll('\u00a0', ' '));
 
-  it('skjemaet spør om varselet, og valget viser til datoen totalentreprenøren oppgir (U-9 i BF-48)', async () => {
+  it('skjemaet spør om varselet, og spørsmålet viser til datoen totalentreprenøren oppgir (VS-U146 punkt 17)', async () => {
     await svarskjemaet(medSaerskilt);
-    expect(screen.queryByText(/kan ikke besvares/)).toBeNull();
-    const gruppe = iSaerskilt().getByRole('group', {
-      name: 'Ble det varslet uten ugrunnet opphold?',
-    });
-    const kortet = document.getElementById(gruppe.getAttribute('aria-describedby')!.split(' ')[0]!);
-    expect(kortet?.textContent).toMatch(
+    await aapneSaerskilt();
+    const datoene = omSaerskiltVarsel('P2')
+      .getAttribute('aria-describedby')!
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(datoene.join(' ')).toMatch(
       /Klar over utgiftene\s*10\. oktober 2026\s*oppgitt av totalentreprenøren i brev 2/
     );
   });
 
-  const formen = (navn: string | RegExp) =>
-    fireEvent.click(iSaerskilt().getByRole('radio', { name: navn }));
-  const medPosten = (produktivitet: Record<string, unknown>) =>
-    skrevet(medGrunnlag, 'TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-        saerskilt: { produktivitet: { ...produktivitet, klar_over_utgiftene: '2026-10-10' } },
-      },
-      utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
-    });
-
   // OV-U106: byggherren tar stilling til oppgjørsformen for den særskilte posten som for en
-  // kravpost (kravet i #1306).
-  it('med fast sum godkjent for posten lages brevet med varselet for sent og beløpet etter begrensningen (OV-U106, valg 2 i #1047)', async () => {
+  // annen kravpost (kravet i #1306).
+  it('med fast sum godkjent for posten lages brevet med varselet for sent og beløpet hvis innsigelsen fører frem (OV-U106, VS-U165)', async () => {
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await formen(/^Fast sum/);
-    await fireEvent.click(
-      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
-    );
-    await skriv('Beløpet du godkjenner etter begrensningen', '10 000');
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler' }));
-    await skriv('Beløpet du godkjenner(?! etter)', '30 000');
+    await saerskiltVarsel('Varselet kom for sent');
+    await skriv(HVIS_3413, '10 000');
+    await formen('Deler');
+    await skriv(/^Beløpet du godkjenner(?! hvis)/, '30 000');
     // BL-20: innsigelsen har sin egen begrunnelse, og feltet står ved spørsmålet og ikke sist også.
-    const begrunnelsene = [
-      ...document.querySelectorAll('textarea[id*="-begrunnelse-produktivitet"]'),
-    ];
-    expect(begrunnelsene.map((f) => f.id.split('-begrunnelse-')[1])).toEqual([
-      'produktivitet:34.1.3',
-      'produktivitet',
-    ]);
+    const begrunnelsene = [...document.querySelectorAll('textarea[id*="-begrunnelse-P2"]')];
+    expect(begrunnelsene.map((f) => f.id.split('-begrunnelse-')[1])).toEqual(['P2:34.1.3', 'P2']);
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(vurderingen(sendt)).toMatchObject({
-      produktivitet_aksepterer: true,
-      produktivitet_varslet_i_tide: false,
-      produktivitet_begrenset_beloep: 10000,
-      produktivitet_vurdering: 'delvis',
-      produktivitet_godkjent_beloep: 30000,
+    expect(saerskiltvurderingen(sendt)).toMatchObject({
+      aksepterer: true,
+      saerskilt_varslet_i_tide: false,
+      begrenset_beloep: 10000,
+      vurdering: 'delvis',
+      godkjent_beloep: 30000,
     });
   });
 
-  it('uten fast sum for posten spør skjemaet ikke om beløpet eller beløpet etter begrensningen, og brevet lages med begrensningen uten beløp (OV-U106, KA-U72)', async () => {
+  it('uten fast sum for posten spør skjemaet ikke om beløpene, og brevet lages med innsigelsen uten beløp (OV-U106, KA-U72, VS-U148)', async () => {
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await formen('Regningsarbeid');
-    await fireEvent.click(
-      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
-    );
+    await saerskiltVarsel('Varselet kom for sent');
     expect(iSaerskilt().queryByRole('textbox', { name: /^Beløpet du godkjenner/ })).toBeNull();
     expect(iSaerskilt().queryByRole('radio', { name: 'Deler' })).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    const v = vurderingen(sendt);
+    const v = saerskiltvurderingen(sendt);
     expect(v).toMatchObject({
-      produktivitet_aksepterer: false,
-      produktivitet_oensket_oppgjoersform: 'regningsarbeid',
-      produktivitet_varslet_i_tide: false,
+      aksepterer: false,
+      oensket_oppgjoersform: 'regningsarbeid',
+      saerskilt_varslet_i_tide: false,
     });
-    expect(Object.keys(v)).not.toContain('produktivitet_vurdering');
-    expect(Object.keys(v)).not.toContain('produktivitet_begrenset_beloep');
+    expect(Object.keys(v)).not.toContain('vurdering');
+    expect(Object.keys(v)).not.toContain('begrenset_beloep');
   });
 
   it('posten etter enhetspriser besvares med standpunktet til beregningsregelen og uten beløp (OV-U106, kravet i #1306)', async () => {
     const sendt = await svarskjemaet(medPosten({ oppgjoersform: 'enhetspriser', anslag: 40000 }));
-    expect(iSaerskilt().getByText(/krever kontraktens enhetspriser, anslag 40\s000/)).toBeTruthy();
     await svarPaaKravposten();
+    expect(iSaerskilt().getByText(/krever kontraktens enhetspriser, anslag 40\s000/)).toBeTruthy();
     await formen(/^Enhetspriser, krevd/);
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Ja' }));
+    await saerskiltVarsel('Ingen innsigelse');
     expect(iSaerskilt().queryByRole('radio', { name: 'Hele' })).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(vurderingen(sendt)).toMatchObject({
-      produktivitet_aksepterer: true,
-      produktivitet_varslet_i_tide: true,
+    expect(saerskiltvurderingen(sendt)).toMatchObject({
+      aksepterer: true,
+      saerskilt_varslet_i_tide: true,
     });
-    expect(Object.keys(vurderingen(sendt))).not.toContain('produktivitet_godkjent_beloep');
+    expect(Object.keys(saerskiltvurderingen(sendt))).not.toContain('godkjent_beloep');
   });
 
   it('for posten etter regningsarbeid kan byggherren kreve spesifisert tilbud uten å mene en annen oppgjørsform (OV-U106, KA-U69, KA-U71)', async () => {
@@ -755,53 +850,40 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     );
     await svarPaaKravposten();
     await fireEvent.click(
-      iSaerskilt().getByRole('checkbox', {
-        name: /^Krev spesifisert tilbud for den særskilte vederlagsjusteringen/,
-      })
+      iSaerskilt().getByRole('checkbox', { name: /^Krev spesifisert tilbud for P2/ })
     );
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Ja' }));
+    await saerskiltVarsel('Ingen innsigelse');
+    await fireEvent.click(
+      within(omVarselet('P2')).getByRole('radio', { name: 'Ingen innsigelse' })
+    );
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(vurderingen(sendt)).toMatchObject({
-      produktivitet_aksepterer: false,
-      produktivitet_krever_tilbud: true,
-    });
+    expect(saerskiltvurderingen(sendt)).toMatchObject({ aksepterer: false, krever_tilbud: true });
     // Kontrollsak: når byggherren godtar regningsarbeidet, spør skjemaet ikke om tilbudet.
     await formen(/^Regningsarbeid, krevd/);
     expect(iSaerskilt().queryByRole('checkbox')).toBeNull();
   });
 
-  it('varselet i tide har ikke feltet for begrensningen (valg 2 i #1047)', async () => {
+  it('uten innsigelse har varselet ikke feltet for beløpet hvis innsigelsen fører frem (VS-U165)', async () => {
     await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Ja' }));
-    expect(
-      iSaerskilt().queryByRole('textbox', { name: /^Beløpet du godkjenner etter begrensningen/ })
-    ).toBeNull();
+    await formen(/^Fast sum/);
+    await saerskiltVarsel('Ingen innsigelse');
+    expect(iSaerskilt().queryByRole('textbox', { name: HVIS_3413 })).toBeNull();
   });
 
   it('med innsigelsen mot varselet etter punkt 34.1.2 står varselet etter punkt 34.1.3 under «Gjelder hvis» (OV-U89 punkt 12, Codex-reviewet av #2439)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [{ beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 150000 }],
-        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-      },
-      utdypning: 'Kravet gjelder pelingen og den nedsatte produktiviteten.',
-    });
-    await svarskjemaet(journal);
+    await svarskjemaet(medPosten({ oppgjoersform: 'tilbud', beloep: 40000 }, svikt.slice(0, -1)));
+    await aapneSaerskilt();
     const gjelderHvis = () =>
-      document.querySelector('[id$="-saerskilt-itide-forutsetninger"]')?.textContent ?? '';
-    await fireEvent.click(
-      punktet('-sp-varsel').getByRole('radio', { name: 'Nei, kravet er tapt' })
-    );
-    await fireEvent.click(
-      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
-    );
+      document.querySelector('[id$="-saerskilt-P2-forutsetninger"]')?.textContent ?? '';
+    const hovedvarselet = (navn: string) =>
+      fireEvent.click(within(spoersmaalet()!).getByRole('radio', { name: navn }));
+    await hovedvarselet('Varselet kom for sent');
+    await saerskiltVarsel('Varselet kom for sent');
     expect(gjelderHvis()).toMatch(/innsigelsen om at varselet etter punkt\s34\.1\.2 kom for sent/);
     // Kontrollsak: uten innsigelsen etter § 34.1.2 er varselet ikke betinget.
-    await fireEvent.click(punktet('-sp-varsel').getByRole('radio', { name: 'Ja' }));
+    await hovedvarselet('Ingen innsigelse');
     expect(gjelderHvis()).toBe('');
   });
 
@@ -811,26 +893,24 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(manglene()).toEqual([
-      'Særskilt vederlagsjustering: Velg om varselet om særskilt vederlagsjustering ble gitt uten ugrunnet opphold.',
-      'Særskilt vederlagsjustering: Velg oppgjørsformen.',
-      'Særskilt vederlagsjustering: Velg hvor mye av beløpet du godkjenner.',
+      'P2: Svar på om du har en innsigelse mot varselet etter punkt 34.1.3.',
+      'P2: Velg oppgjørsformen.',
+      'P2: Velg hvor mye av beløpet du godkjenner.',
     ]);
   });
 
-  it('et beløp etter begrensningen over beløpet byggherren godkjenner, avvises ved feltet (valg 2 i #1047)', async () => {
+  it('et beløp hvis innsigelsen fører frem over beløpet byggherren godkjenner, avvises ved feltet (VS-U146 punkt 15, VS-U165)', async () => {
     const sendt = await svarskjemaet(medSaerskilt);
     await svarPaaKravposten();
     await formen(/^Fast sum/);
-    await fireEvent.click(
-      iSaerskilt().getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
-    );
-    await skriv('Beløpet du godkjenner etter begrensningen', '35 000');
-    await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler' }));
-    await skriv('Beløpet du godkjenner(?! etter)', '30 000');
+    await saerskiltVarsel('Varselet kom for sent');
+    await skriv(HVIS_3413, '35 000');
+    await formen('Deler');
+    await skriv(/^Beløpet du godkjenner(?! hvis)/, '30 000');
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(manglene()).toEqual([
-      'Særskilt vederlagsjustering: Beløpet etter begrensningen er høyere enn beløpet du godkjenner under. Endre ett av beløpene.',
+      'P2: Beløpet er høyere enn beløpet du godkjenner under. Endre ett av beløpene.',
     ]);
   });
 });
@@ -851,16 +931,12 @@ describe('knapperaden, den dempede henvisningen og datoene som rader (#3016)', (
     expect(posten).toHaveAccessibleName(/pkt\.\s34\.1\.2$/);
   });
 
-  it('varselet etter punkt 34.1.2 spør om ugrunnet opphold, med virkningen i svaret', async () => {
+  it('varselet etter punkt 34.1.2 spør om en innsigelse, med de fire svarene (VS-U146 punkt 14)', async () => {
     await svarskjemaet(svikt);
     const gruppe = within(seksjonen('-sp-varsel')).getByRole('group', {
-      name: 'Ble det varslet uten ugrunnet opphold?',
+      name: 'Har du en innsigelse mot varselet?',
     });
-    expect(
-      within(gruppe)
-        .getAllByRole('radio')
-        .map((r) => r.closest('label')!.textContent!.trim())
-    ).toEqual(['Ja', 'Nei, kravet er tapt']);
+    expect(svarene(gruppe)).toEqual(FIRE_SVAR);
   });
 
   it('oppgjørsformen har bare formen i knappen, tilbudet merket med beløpet, og ingen linje om tilbudet', async () => {
@@ -868,12 +944,13 @@ describe('knapperaden, den dempede henvisningen og datoene som rader (#3016)', (
     const posten = within(seksjonen('-sp-post'));
     const gruppe = posten.getByRole('group', { name: 'Oppgjørsform' });
     const knappene = within(gruppe).getAllByRole('radio');
-    expect(knappene).toHaveLength(3);
+    expect(knappene).toHaveLength(4);
     expect(knappene[0]).toHaveAccessibleName(
       /^Fast sum, totalentreprenørens tilbud, 250\s000\skr$/
     );
     expect(knappene[1]).toHaveAccessibleName('Enhetspriser');
-    expect(knappene[2]).toHaveAccessibleName('Regningsarbeid');
+    expect(knappene[2]).toHaveAccessibleName('Justerte enhetspriser');
+    expect(knappene[3]).toHaveAccessibleName('Regningsarbeid');
     expect(knappene.filter((k) => (k as HTMLInputElement).checked)).toEqual([]);
     expect(posten.queryByText(/^Totalentreprenøren tilbyr/)).toBeNull();
     expect(
@@ -894,80 +971,90 @@ describe('knapperaden, den dempede henvisningen og datoene som rader (#3016)', (
     expect(rader.at(-1)).toMatch(/^Tid brukt \d+ kalenderdager$/);
   });
 
-  it('med samme vilkår for oppgjørsformen og beløpet i den særskilte justeringen står «Gjelder hvis» én gang, og beløpet viser til det (KA-U72)', async () => {
+  it('med samme vilkår for oppgjørsformen og beløpet i den særskilte kravposten står «Gjelder hvis» én gang, og beløpet viser til det (KA-U72)', async () => {
     await svarskjemaet(medSaerskilt);
-    const saerskilt = seksjonen('-sp-saerskilt');
-    await fireEvent.click(
-      within(saerskilt).getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' })
-    );
-    const form = within(saerskilt).getByRole('group', { name: 'Oppgjørsform' });
+    await aapneSaerskilt();
+    await saerskiltVarsel('Varselet kom for sent');
+    const form = iSaerskilt().getByRole('group', { name: 'Oppgjørsform' });
     const vilkaaret = form.getAttribute('aria-describedby')!.split(' ')[0]!;
     expect(document.getElementById(vilkaaret)?.textContent).toMatch(/punkt\s34\.1\.3 kom for sent/);
-    expect(saerskilt.querySelectorAll('[id$="-saerskilt-forutsetninger"]')).toHaveLength(0);
+    expect(document.querySelectorAll('[id$="-beloep-P2-forutsetninger"]')).toHaveLength(0);
     expect(
-      within(saerskilt)
+      iSaerskilt()
         .getByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' })
         .getAttribute('aria-describedby')
     ).toContain(vilkaaret);
   });
 
-  it('i den særskilte vederlagsjusteringen står varselet før oppgjørsformen og beløpet, og «nei» begrenser kravet', async () => {
+  it('i den særskilte kravposten står varselet før oppgjørsformen, med de fire svarene (VS-U146 punkt 14)', async () => {
     await svarskjemaet(medSaerskilt);
-    const saerskilt = seksjonen('-sp-saerskilt');
-    const gruppene = within(saerskilt)
-      .getAllByRole('group')
-      .map((g) => g.querySelector('legend')!.textContent!.trim());
-    expect(gruppene.indexOf('Ble det varslet uten ugrunnet opphold?')).toBeLessThan(
-      gruppene.indexOf('Oppgjørsform')
-    );
-    expect(
-      within(
-        within(saerskilt).getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' })
-      )
-        .getAllByRole('radio')
-        .map((r) => r.closest('label')!.textContent!.trim())
-    ).toEqual(['Ja', 'Nei, påløpte utgifter er tapt']);
+    await aapneSaerskilt();
+    const gruppene = iSaerskilt().getAllByRole('group');
+    const form = iSaerskilt().getByRole('group', { name: 'Oppgjørsform' });
+    expect(gruppene.indexOf(omSaerskiltVarsel('P2'))).toBeLessThan(gruppene.indexOf(form));
+    expect(svarene(omSaerskiltVarsel('P2'))).toEqual(FIRE_SVAR);
   });
 });
 
 describe('svaret etter en innsigelse mot varselet etter punkt 34.1.2 i et tidligere svar (#3015)', () => {
-  it('i BF-48C åpnes skjemaet og sier at innsigelsen står, også når svaret ennå ikke har sagt noe om å tie', async () => {
-    render(Demoforloep, {
-      forloep: finnForloep('BF-48C')!,
-      punkt: 'bh-har-mottatt-kravet',
-      onpunkt: () => {},
-      onstart: () => {},
+  it('sier skjemaet for svaret på det nye kravet at byggherren har gjort innsigelsen gjeldende', async () => {
+    const gjelder = utledJournal(svikt, KJERNE).spor.vederlag.gjeldendeKrav!;
+    const post = kravposterI(gjelder)[0]!.id;
+    const vurderinger = {
+      hovedkrav_varslet_i_tide: false,
+      kravposter: [
+        { gjelder: post, vurdering: 'godkjent', godkjent_beloep: 250000, aksepterer: true },
+      ],
+    };
+    const r = regnUtSvar(
+      'vederlag',
+      vurderinger,
+      { krav: gjelder, paaberopelse: utledJournal(svikt, KJERNE).spor.forhold.gjeldendeKrav },
+      KJERNE.regler
+    );
+    const besvart = skrevet(svikt, 'BH', {
+      type: 'brev',
+      svar: [
+        {
+          spor: 'vederlag',
+          gjelder: gjelder.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger,
+          resultat: { resultat: r.resultat, godkjent_beloep: r.godkjent_beloep },
+        },
+      ],
     });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    expect(document.querySelector('[id$="-itide-standpunkt"]')?.textContent).toMatch(
+    const nyttKrav = skrevet(besvart, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { id: post, beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 260000 },
+        ],
+      },
+      utdypning: 'Kravet er oppdatert.',
+    });
+    await svarskjemaet(nyttKrav);
+    expect(document.querySelector('[id$="-itide-foer"]')?.textContent).toMatch(
       /Du har gjort gjeldende i brev \d+ av .+ at varselet/
     );
   });
 });
 
-describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punkt 2 og 22, #3411)', () => {
+describe('varselet når kravposten skifter oppgjørsform (VS-U96 punkt 2 og 22, #3411)', () => {
   const REGNINGSARBEID = { oppgjoersform: 'regningsarbeid' };
-  const JUSTERT = { oppgjoersform: 'enhetspriser', justert: true };
-  /** P1 viser til et varsel før oppstart med en rettet dato, og har `post` i neste kravversjon. */
-  function medRettetVarsel(post: Record<string, unknown>) {
-    const vedlegget = {
-      vedlegg_id: 'v-1',
-      filnavn: 'varsel.pdf',
-      innhold_sha256: '0'.repeat(64),
-    };
-    let journal = skrevet(
-      medGrunnlag,
-      'TE',
-      {
-        type: 'varsel',
-        varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
-        sendt: '2026-10-10',
-        korrespondansetype: 'e_post',
-        beskrivelse: 'Varsel om pumping',
-        dokumentasjon: ['v-1'],
-      },
-      new Map([['v-1', vedlegget]])
-    );
+  const JUSTERT = {
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
+  const VARSELET_FOER_OPPSTART = 'varselet om regningsarbeid (punkt\u00a034.4)';
+  /** P1 viser til et varsel før oppstart, og har `post` i neste kravversjon. */
+  function medVarselet(post: Record<string, unknown>, sammeVarsel = false) {
+    let journal = skrevet(medGrunnlag, 'TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
+    });
     const varsel = utledJournal(journal, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
     const krev = (p: Record<string, unknown>) => {
       const foer = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
@@ -979,9 +1066,8 @@ describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punk
         utdypning: 'Kravet gjelder pumpingen.',
       });
     };
-    krev({ ...REGNINGSARBEID, varsel: { art: 'gitt', varsel } });
-    journal = skrevet(journal, 'TE', { type: 'retting', gjelder: varsel, dato: '2026-10-09' });
-    krev(post);
+    krev({ ...REGNINGSARBEID, varsler: [{ hjemmel: '34.4', varsel }] });
+    krev({ ...post, ...(sammeVarsel ? { varsler: [{ hjemmel: '34.4', varsel }] } : {}) });
     return journal;
   }
   /** Teksten i skjemaet uten tidslinja, som viser varselet uansett oppgjørsform (U-10 i BF-52). */
@@ -991,15 +1077,15 @@ describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punk
     return kopien.textContent!;
   };
 
-  it('kontrollsak: med samme oppgjørsform står datoen for varselet kravposten viser til', async () => {
-    await svarskjemaet(medRettetVarsel(REGNINGSARBEID));
+  it('kontrollsak: med samme oppgjørsform står varselet kravposten viser til', async () => {
+    await svarskjemaet(medVarselet(REGNINGSARBEID, true));
     await radio(/^Regningsarbeid/);
-    expect(skjemateksten()).toMatch(/Varslet\s*9\. oktober 2026/);
+    expect(skjemateksten()).toContain(VARSELET_FOER_OPPSTART);
   });
 
-  it('skifter P1 til justerte enhetspriser, står ikke datoen for varselet før oppstart', async () => {
-    await svarskjemaet(medRettetVarsel(JUSTERT));
-    expect(skjemateksten()).not.toMatch(/Varslet\s*\d+\. \w+ 2026/);
-    expect(skjemateksten()).not.toContain('9. oktober 2026');
+  it('skifter P1 til justerte enhetspriser, gjelder svaret varselet etter punkt 34.3.3 og ikke varselet før oppstart', async () => {
+    await svarskjemaet(medVarselet(JUSTERT));
+    expect(skjemateksten()).not.toContain(VARSELET_FOER_OPPSTART);
+    expect(skjemateksten()).toContain('varselet om justering av enhetsprisene (punkt\u00a034.3.3)');
   });
 });

@@ -3,7 +3,6 @@
   stillingen i forholdet nå (U-3 og D-3 i BF-44, D-11 i BF-45), med lenke til forholdet.
 -->
 <script lang="ts">
-  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import type { Brevet } from './lesing';
@@ -11,20 +10,13 @@
 
   let {
     svarbrev,
-    u,
-    alle,
+    forholdssvar,
     onforholdet,
   }: {
     svarbrev: Brevet;
-    u: Utledning;
-    /** Brevene i saken (`brevene(u)`). */
-    alle: Brevet[];
+    forholdssvar: Brevet | null;
     onforholdet?: () => void;
   } = $props();
-  // Byggherrens svar på forholdet etter svaret, som forbeholdet skiller fra.
-  const forholdssvar = $derived(
-    alle.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument) ?? null
-  );
 </script>
 
 <div class="forbehold">

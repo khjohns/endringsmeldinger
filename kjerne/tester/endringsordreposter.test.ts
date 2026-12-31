@@ -280,6 +280,37 @@ describe('EO-U49 punkt 21–24: formen på postene', () => {
     expect(fradrag({ beloep: -30000 })).toMatchObject({ godtatt: true });
   });
 
+  it('brevet navngir hver særskilte kravpost, i posten og i avslaget (OV-U152)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const post = (beskrivelse: string) => ({
+      beskrivelse,
+      oppgjoersform: 'tilbud',
+      beloep: 50000,
+      saerskilt: 'produktivitet',
+    });
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { kravposter: [post('Forstyrrelser'), post('Omrokering')] },
+    });
+    const [forstyrrelser, omrokering] = (
+      s.u().spor.vederlag.gjeldendeKrav!.innhold as { kravposter: { id: string }[] }
+    ).kravposter;
+    const { tekst } = godtatt(
+      utsted([['koe-17', s, KOE_17]], {
+        poster: [vederlagspost([forstyrrelser!.id], { saerskilt: 'produktivitet' })],
+        avslag: [{ gjelder: omrokering!.id, saerskilt: 'produktivitet' }],
+      })
+    );
+    expect(tekst.replaceAll('\u00a0', ' ')).toContain(
+      'Posten svarer på kravposten «P1» i sak KOE-17'
+    );
+    expect(tekst.replaceAll('\u00a0', ' ')).toContain(
+      'Byggherren avslår kravposten «P2» i sak KOE-17'
+    );
+  });
+
   it('GFK-U37 og GFK-U38: fradraget står som fradrag, med og uten beløp', () => {
     const { tekst } = godtatt(
       utsted([], {

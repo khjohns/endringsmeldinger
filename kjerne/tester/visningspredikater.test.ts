@@ -14,7 +14,6 @@ import type { Handling } from './klient.ts';
 import { testklokke } from './testmiljoe.ts';
 import { kanFrafalle } from '../regler/forhold.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
-import { kontrollerForholdet } from '../regler/svarkontroll.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { erInnsigelseIVederlaget } from '../spor/vederlag/format.ts';
 import type { Standpunkt } from '../typer.ts';
@@ -112,33 +111,15 @@ describe('forseringen kan velges så lenge totalentreprenøren ikke har godtatt 
   });
 });
 
-describe('frafallet kan ikke velges sammen med at varselet etter punkt 32.2 kom for sent (vedtaket 05.10 for #235, GR-U18)', () => {
+describe('frafallet av pålegget (GR-U18)', () => {
   const kategorien = (underkategori: string) => ({
     varslingsplikt: GJELDENDE_REGLER.gjelderVarslingsplikten('endring', underkategori),
     resultater: GJELDENDE_REGLER.gyldigeForholdsresultater('endring', underkategori),
   });
 
-  it('en irregulær endring kan frafalles når varselet ikke er påberopt for sent', () => {
-    expect(kanFrafalle(kategorien('irregulaer_endring'), false)).toBe(true);
-    expect(kanFrafalle(kategorien('irregulaer_endring'), true)).toBe(false);
-  });
-
   it('en endringsordre kan ikke frafalles (GR-U18)', () => {
-    expect(kanFrafalle(kategorien('endringsordre'), false)).toBe(false);
-  });
-
-  it('kontrollen av svaret avviser frafallet når varselet er påberopt for sent, og godtar det ellers', () => {
-    const kontroll = (iTide: boolean) => () =>
-      kontrollerForholdet(
-        { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: iTide },
-        'endring',
-        'irregulaer_endring',
-        GJELDENDE_REGLER,
-        false,
-        false
-      );
-    expect(kontroll(true), 'kontrollsak').not.toThrow();
-    expect(kontroll(false)).toThrow();
+    expect(kanFrafalle(kategorien('endringsordre'))).toBe(false);
+    expect(kanFrafalle(kategorien('irregulaer_endring')), 'kontrollsak').toBe(true);
   });
 });
 
@@ -195,6 +176,8 @@ describe('innsigelsen i vederlagssvaret (#2242)', () => {
     art: 'oppgjoersform',
     gjelder: 'P1',
     hjemmel: '34.3',
+    kravetsForm: 'enhetspriser',
+    godkjenner: aksepterer ? 'enhetspriser' : 'oppgjoersform_avslaatt',
     aksepterer,
   });
   const justering = (godtar: boolean): Standpunkt => ({

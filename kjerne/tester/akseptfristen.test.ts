@@ -3,7 +3,6 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { partensTekster } from '../format/blanketten.ts';
@@ -12,7 +11,6 @@ import { lesJournal } from '../format/leser.ts';
 import { P1 } from './klient.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import {
   BEGRUNNELSE,
   type Data,
@@ -121,7 +119,12 @@ describe('akseptfristen (HF-U23)', () => {
       { resultat: 'avslaatt', godkjent_beloep: 0 }
     );
     const fullt = svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]);
-    expect(s.avvisning('BH', brev(medFrist(forholdet, '2026-10-09')))).toEqual({
+    // Fristen skal avvises før skriveren prøver å lese et svar med et ulovlig felt.
+    let avvisning: ReturnType<typeof s.avvisning> = null;
+    expect(() => {
+      avvisning = s.avvisning('BH', brev(medFrist(forholdet, '2026-10-09')));
+    }).not.toThrow();
+    expect(avvisning).toEqual({
       regel: 'AKSEPTFRIST_IKKE_TILLATT',
       melding: 'Et svar på påberopelsen av forholdet har ingen akseptfrist.',
     });
@@ -172,7 +175,7 @@ describe('akseptfristen (HF-U23)', () => {
     s.send('BH', brev(medFrist(delvis(s), '2026-10-05')));
     const rad = s.send('TE', aksept(s, 'vederlag'));
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Aksepten er sendt etter akseptfristen 5. oktober 2026 i byggherrens svar.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Aksepten er sendt etter akseptfristen 5. oktober 2026 i byggherrens svar. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
     expect(
       s.u().spor.vederlag.enighet,
@@ -188,41 +191,12 @@ describe('akseptfristen (HF-U23)', () => {
     s.send('BH', brev(medFrist(delvis(s), '2026-10-06')));
     const rad = s.send('TE', aksept(s, 'vederlag'));
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
     expect(visning(s.u(), KJERNE.regler).spor.vederlag.etiketter).not.toContain(
       'aksept_etter_akseptfristen'
     );
   });
-
-  it.each([
-    ['innen fristen', '2026-10-06', false],
-    ['etter fristen (kontrollsak)', '2026-10-07', true],
-  ] as [string, string, boolean][])(
-    'en aksept sendt %s utenfor løsningen og lagt til senere, merkes etter dagen den ble sendt (punkt\u00a07, OV-U98)',
-    (_n, sendt, etter) => {
-      const s = sakMedKrav();
-      s.send('BH', brev(medFrist(delvis(s), '2026-10-06')));
-      const svaret = s.u().spor.vederlag.gjeldendeSvar!.id;
-      // Svaret er sendt 05.10, og aksepten legges til 06.10; dagen etter er 07.10.
-      s.send('BH', {
-        type: 'brev',
-        svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
-      });
-      s.rad('TE', {
-        utsagn: [
-          { id: randomUUID(), art: 'aksept', gjelder: svaret, regelversjon: KJERNE.regler.versjon },
-        ],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: sendt }],
-        ...SOM_BREV,
-      });
-      const u = s.u();
-      expect(u.spor.vederlag.enighet, 'forutsetning: aksepten har virkning').not.toBeNull();
-      expect(
-        visning(u, KJERNE.regler).spor.vederlag.etiketter.includes('aksept_etter_akseptfristen')
-      ).toBe(etter);
-    }
-  );
 
   it('dagen aksepten sendes, regnes i norsk tid (punkt 2)', () => {
     expect(etterAkseptfristen('2026-10-05', '2026-10-06')).toBe(true);

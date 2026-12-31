@@ -15,7 +15,7 @@ import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { forhaandsvistBrev } from '../kommandoer/skriving.ts';
 import type { Blankett, Blankettrute, Journalrad, Kilde } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, FRISTKRAV, gjeldendeKrav, sak, svar, utenFelt } from './brevsak.ts';
+import { type Data, FRISTKRAV, gjeldendeKrav, sak, svar, utenFelt, somSvar } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
 const SVIKT = {
@@ -31,9 +31,14 @@ const SVIKT = {
 const FERDIG = { navn: 'Ferdigstillelse', dager: 10 };
 const TETT = { nummer: 'D2', navn: 'Tett bygg', dager: 6 };
 const VARSEL = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
-const FORESPORSEL = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
+const FORESPORSEL = {
+  type: 'foresporsel',
+  spor: 'frist',
+  hjemmel: '33.6.2',
+  gjelder: 'Forsinket levering av tegninger.',
+};
 const fristkrav = (frister: Data[], rest: Data = {}) => ({
-  ...utenFelt(FRISTKRAV, 'varsel'),
+  ...FRISTKRAV,
   innhold: { frister, ...rest },
 });
 
@@ -155,21 +160,13 @@ describe('totalentreprenørens krav og varsel (BL-18, BL-23, BL-25)', () => {
     });
   });
 
-  it('varselet gitt utenfor løsningen er vedlagt, og brevet sier at totalentreprenøren opplyser det (VS-U51)', () => {
-    const s = sak();
-    s.send('TE', SVIKT);
-    const r = s.send('TE', FRISTKRAV);
-    expect(brevet(r)).toContain(
-      'Totalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.'
-    );
-  });
-
-  describe('kilden til et varsel oppgitt i samme brev (VS-U34, MM-U58)', () => {
+  describe('kilden til varselet i kravet (VS-U34, MM-U58)', () => {
     const fremmed = '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c73';
     /** Avvisningen når `endre` har endret kildene i forhåndsvisningen kontrollen gjaldt. */
     const avvisningen = (endre: (forholdet: Kilde, varselet: Kilde) => void) => {
       const s = sak();
       const paaberopelsen = s.send('TE', SVIKT);
+      const varselbrevet = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
       const { inndeling } = structuredClone(forhaandsvistBrev(s.visRad('TE', FRISTKRAV)!)!);
       const kilder: Kilde[] = [];
       JSON.stringify(inndeling, (felt, verdi: unknown) => {
@@ -179,12 +176,12 @@ describe('totalentreprenørens krav og varsel (BL-18, BL-23, BL-25)', () => {
       const [forholdet, varselet] = kilder;
       expect(kilder, 'brevet har én kilde til forholdet og én til varselet').toHaveLength(2);
       expect(forholdet!.dokument).toBe(paaberopelsen.event_id);
-      expect(s.journal.map((r) => r.event_id)).not.toContain(varselet!.dokument);
+      expect(varselet!.dokument).toBe(varselbrevet.event_id);
       endre(forholdet!, varselet!);
       return s.avvist('TE', { ...FRISTKRAV, inndeling });
     };
 
-    it('ID-en som er ny ved sendingen, er ikke et avvik', () => {
+    it('kontrollsak: med uendrede kilder godtas brevet', () => {
       expect(avvisningen(() => {})).toBeNull();
     });
 
@@ -276,7 +273,7 @@ describe('byggherrens svar for flere frister (BL-5, LV-U108)', () => {
         'Byggherrens begrunnelse',
         'Kravet kom 15. oktober.',
         '3 Fristforlengelse',
-        'Frist\tKrevd\tGodkjent*\tHvis kravet om antall dager kom i tide\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
+        'Frist\tKrevd\tGodkjent*\tHvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
         '* Fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på (punkt\u00a033.6.1).',
         'Byggherrens begrunnelse',
         'Ferdigstillelse',
@@ -298,7 +295,7 @@ describe('byggherrens svar for flere frister (BL-5, LV-U108)', () => {
     );
     expect(svartallene(r)).toEqual([[3], [4]]);
     expect(brevet(r)).toContain(
-      '** 6 dager hvis kravet om antall dager kom i tide (del 2). Antallet dager for den andre fristen er da det samme.'
+      '** 6 dager hvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem (del 2). Antallet dager for den andre fristen er da det samme.'
     );
     expect(tabellen(r)!.rader.map((x) => x.celler[2]!.merke)).toEqual(['**', undefined]);
   });
@@ -382,33 +379,33 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
       [
         '1 Forholdet',
         'Byggherrens svar I brev 2 av 3. oktober 2026 bestred byggherren å ha risikoen for forholdet. Byggherren avslår derfor kravet om fristforlengelse.',
+        'Del 2, 3 og 4 gjelder bare dersom byggherren har risikoen for forholdet (del 1).',
         '2 Varsel om fristforlengelse',
-        'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).',
         'Varselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.',
         'Byggherrens begrunnelse',
         'Totalentreprenøren ventet til 21. september.',
         '3 Vilkår for fristforlengelse',
-        'Del 3 og 4 gjelder bare dersom byggherren har risikoen for forholdet (del 1) og innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
+        'Del 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
         'Årsakssammenheng punkt\u00a033.1 Byggherren legger til grunn at forholdet har hindret fremdriften.',
         `Kravet om antall dager punkt\u00a033.6.1 ${MAATTE_FORSTAA}`,
         '4 Fristforlengelse',
         'Frist\tKrevd\tSubsidiært*\tSubsidiært**\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
-        '* Hvis byggherren har risikoen (del 1) og varselet etter punkt\u00a033.4 kom i tide (del 2), med begrensningen i punkt\u00a033.6.1.',
-        '** Hvis i tillegg kravet om antall dager kom i tide (del 3).',
+        '* Hvis innsigelsen etter punkt\u00a033.4 ikke fører frem (del 2), med begrensningen i punkt\u00a033.6.1.',
+        '** Hvis i tillegg innsigelsen etter punkt\u00a033.6.1 ikke fører frem (del 3).',
       ].join('\n\n')
     );
   });
 
-  it('et avslag fra forholdet alene står i overskriften på kolonnen (BL-3)', () => {
+  it('vilkåret fra forholdet står én gang for begge fristene (VS-U169)', () => {
     const s = medKrav([FERDIG, TETT], true);
     const r = sendSvar(
       s,
       fristsvar(s, { spesifisert_krav_ok: true }, [{ dager: 6 }, { dager: 6 }])
     );
-    expect(tabellen(r)!.kolonner[2]).toEqual({
-      overskrift: 'Hvis byggherren har risikoen',
-      vilkaar: 'overskriften',
-    });
+    expect(brevet(r)).toContain(
+      'Del 2 og 3 gjelder bare dersom byggherren har risikoen for forholdet (del 1).'
+    );
+    expect(tabellen(r)!.kolonner[2]).toEqual({ overskrift: 'Godkjent' });
     expect(overskriftene(r)).toEqual([
       '1 Forholdet',
       '2 Vilkår for fristforlengelse',
@@ -473,7 +470,7 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
 });
 
 describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
-  it('ruten har kravet, svaret og begrunnelsen, og sammendraget har tallet med vilkåret', () => {
+  it('sammendraget viser til vilkåret for dagene i del 1 (VS-U169)', () => {
     const s = medKrav([FERDIG]);
     const r = sendSvar(
       s,
@@ -484,12 +481,12 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
     );
     expect(tabellen(r)).toBeUndefined();
     expect(brevet(r)).toContain(
-      '2 Fristforlengelse\tFerdigstillelse 10 dager\t4 dager hvis byggherren har risikoen'
+      '2 Fristforlengelse\tFerdigstillelse 10 dager\tPå vilkårene i del 1: 4 dager'
     );
     expect(brevet(r)).toContain(
       [
         'Ferdigstillelse\tKrevd 10 dager',
-        'Godkjent fristforlengelse hvis byggherren har risikoen 4 dager',
+        'Godkjent fristforlengelse 4 dager',
         'Byggherrens begrunnelse',
         'Kritisk linje.',
       ].join('\n\n')
@@ -505,11 +502,11 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
       fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }])
     );
     expect(brevet(r)).toContain(
-      'Godkjent fristforlengelse 3 dager\n\nGodkjent fristforlengelse hvis kravet om antall dager kom i tide 6 dager'
+      'Godkjent fristforlengelse 3 dager\n\nGodkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem 6 dager'
     );
   });
 
-  it('et nytt svar på samme krav viser til svaret innsigelsen etter punkt 33.6.1 først sto i, når den gjentas og når den gis opp, og et svar på en ny kravversjon gjør det ikke (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)', () => {
+  it('et nytt svar på samme krav viser til svaret innsigelsen etter punkt\u00a033.6.1 først sto i, når den gjentas og når den gis opp, og et svar på en ny kravversjon gjør det ikke (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)', () => {
     const s = medKrav([FERDIG]);
     const forSent = () =>
       fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }]);
@@ -552,6 +549,7 @@ describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => 
       [
         '1 Forespørselen',
         'Byggherren ber etter NS 8407 punkt\u00a033.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Endret fundamentering»).',
+        FORESPORSEL.gjelder,
         'Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.',
         'Totalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse.',
       ].join('\n\n')
@@ -560,44 +558,46 @@ describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => 
 
   it('A: kravet er svar på forespørselen, uten forholdet, og svaret etter punkt 33.7 har ingen innsigelse etter punkt 33.6.1', () => {
     const { s } = medForesporsel();
-    const r = s.send('TE', fristkrav([{ ...FERDIG, dager: 5 }]));
+    const r = s.send('TE', somSvar(s, fristkrav([{ ...FERDIG, dager: 5 }])));
     expect(overskriftene(r)).toEqual(['1 Varsel om fristforlengelse', '2 Fristforlengelse']);
     expect(brevet(r)).toContain(
       'Totalentreprenøren krever fristforlengelse. Kravet er svar på byggherrens forespørsel (NS 8407 punkt\u00a033.6.2 annet ledd bokstav a).'
     );
-    const svaret = sendSvar(s, fristsvar(s, { foresporsel_svar_ok: true }, [{ dager: 4 }]));
+    const svaret = sendSvar(
+      s,
+      fristsvar(s, { foresporsel_svar_ok: true, spesifisert_krav_ok: true }, [{ dager: 4 }])
+    );
     expect(erBlankett(svaret)).toBe(true);
     expect(brevet(svaret)).not.toContain('33.6.1');
-    expect(brevet(svaret)).toContain(
-      'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen i brev 3 av 4. oktober 2026 kom for sent.'
+    expect(brevet(svaret)).not.toContain('33.6.2');
+    expect(overskriftene(svaret)).toEqual(['1 Forholdet', '2 Fristforlengelse']);
+    const revisjon = s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.gjeldendeSvar!.id,
+      svar: fristsvar(s, { foresporsel_svar_ok: true, spesifisert_krav_ok: false }, [
+        { dager: 4, dager_maatte_forstaa: 1 },
+      ]),
+    });
+    expect(brevet(revisjon)).toContain('33.6.1');
+    expect(brevet(revisjon)).not.toContain('33.6.2');
+    expect(brevet(revisjon)).toContain(
+      'Byggherren gjør gjeldende at kravet om antall dager kom for sent.'
     );
-    expect(
-      s.avvist('BH', {
-        type: 'revisjon',
-        erstatter: s.u().spor.frist.gjeldendeSvar!.id,
-        svar: {
-          ...fristsvar(s, { foresporsel_svar_ok: true }, [{ dager: 4 }]),
-          vurderinger: {
-            frist_varsel_ok: true,
-            foresporsel_svar_ok: true,
-            spesifisert_krav_ok: false,
-            vilkar_oppfylt: true,
-            frister: [{ dager: 4, dager_maatte_forstaa: 1 }],
-          },
-        },
-      })
-    ).not.toBeNull();
+    expect(brevet(svaret)).not.toContain('33.6.1');
   });
 
   it('kom svaret for sent, er kravet tapt, og dagene forutsetter at det kom i tide', () => {
     const { s } = medForesporsel();
-    s.send('TE', fristkrav([{ ...FERDIG, dager: 5 }]));
-    const r = sendSvar(s, fristsvar(s, { foresporsel_svar_ok: false }, [{ dager: 4 }]));
+    s.send('TE', somSvar(s, fristkrav([{ ...FERDIG, dager: 5 }])));
+    const r = sendSvar(
+      s,
+      fristsvar(s, { foresporsel_svar_ok: false, spesifisert_krav_ok: true }, [{ dager: 4 }])
+    );
     expect(brevet(r)).toContain(
       'Svaret punkt\u00a033.6.2 Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
     expect(brevet(r)).toContain(
-      'Godkjent fristforlengelse hvis svaret på forespørselen etter punkt\u00a033.6.2 kom i tide 4 dager'
+      'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.6.2 ikke fører frem 4 dager'
     );
   });
 
@@ -605,7 +605,9 @@ describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => 
     const { s, foresporselen } = medForesporsel();
     const r = s.send('TE', {
       type: 'foresporselssvar',
-      gjelder: utsagnet(foresporselen),
+      svarer_paa: [
+        { hendelse: foresporselen.event_id, element: utsagnet(foresporselen), dato: '2026-10-04' },
+      ],
       utdypning: 'Gymsalen er fortsatt i bruk.',
     });
     expect(brevet(r)).toBe(
@@ -659,20 +661,22 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
     expect(forutsetningene(r)).toEqual([]);
   });
 
-  it('svaret bare på varselet i kravet sier at byggherren ikke har tatt stilling til kravet', () => {
+  it('svaret på varselet som kravet bygger på må gis i kravsvaret (VS-U146 punkt 16)', () => {
     const s = medKrav([FERDIG], true);
-    const r = sendSvar(s, {
-      ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
-      bare_varselet: true,
+    const svarBare = svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null);
+    expect(s.avvisning('BH', { type: 'brev', svar: [svarBare] })).toEqual({
+      regel: 'KRAVET_BYGGER_PAA_VARSELET',
+      melding: 'Svaret må gis i svaret på kravet, som bygger på varselet.',
     });
-    expect(erBlankett(r)).toBe(true);
-    expect(brevet(r)).toContain(
-      'Byggherren svarer bare på varselet i totalentreprenørens krav om fristforlengelse i brev 3 av 4. oktober 2026. Byggherren har ikke tatt stilling til kravet.'
+    // VS-U146 punkt 12: innsigelsen gis i svaret på kravet.
+    const rad = sendSvar(
+      s,
+      fristsvar(s, { frist_varsel_ok: false, spesifisert_krav_ok: true }, [{ dager: 4 }])
     );
-    expect(brevet(r)).toContain(
-      'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).'
+    expect(erBlankett(rad)).toBe(true);
+    expect(brevet(rad)).toContain(
+      'Del 2 og 3 gjelder bare dersom byggherren har risikoen for forholdet (del 1).\n\n2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
-    expect(brevet(r)).not.toMatch(/avslår/);
   });
 });
 

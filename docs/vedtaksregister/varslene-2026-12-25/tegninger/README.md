@@ -4,7 +4,7 @@
 
 | Tegningen | Vedtakene den viser | Rettet |
 | --- | --- | --- |
-| [Alt som virker inn, ledd for ledd](leddene.png) | VS-U146 (V1–V8 og punkt 15), VS-U88 punkt 16 og 17, VS-U154, VS-U163, VS-U164, VS-U167, OV-U115 og FO-U10 | Er dagene oppgitt i svaret på forespørselen, viser løsningen det og hva kontrakten sier, og hindrer ikke innsigelsen (svar 67 B). 26.12: Varselet etter 33.4 gjelder årsaken, og byggherren skriver hva som står igjen for hver frist og kravpost (svar 76 D og 77 D) |
+| [Alt som virker inn, ledd for ledd](leddene.png) | VS-U146 (V1–V8 og punkt 15), VS-U88 punkt 16 og 17, VS-U154, VS-U163, VS-U164, VS-U167, VS-U169, OV-U115 og FO-U10 | Er dagene oppgitt i svaret på forespørselen, viser løsningen det og hva kontrakten sier, og hindrer ikke innsigelsen (svar 67 B). 26.12: Varselet etter 33.4 gjelder årsaken, og byggherren skriver hva som står igjen for hver frist og kravpost (svar 76 D og 77 D). For ledd 2 og 3 under «Frist» gjelder [ett felles tall per frist](../../../plans/vedtak.md#vs-u169) |
 | [Det som gjelder på tvers](paa-tvers.png) | VS-U146 punkt 12, 18 og 20, OV-U150 punkt 1 og 7, OV-U151, KA-U88 punkt 12 og EO-U76 punkt 3 | Innsigelsen er en del av svaret (39 A), et dokument endrer ikke utfallet (38 A), og ordlyden om fristen er design (R14). Innsigelsen etter punkt 34.4 hindrer ikke sammenfall (24-3). Når avslaget på forholdet godtas, er saken avsluttet (svar 59 B) |
 | [7a. Alle varslene](7a-alle-varslene.svg) | VS-U146 (V1–V8 og punkt 9 og 18), VS-U163 og VS-U164 | Svaret på forespørselen (33.6.2) manglet og er lagt til. Totalentreprenøren sier selv når et varsel også brukes etter 34.1.2 (L5). Raden om kravposten er ny (R7). 26.12: Kravposten viser bare til varslene etter 34.1.3, 34.3.3 og 34.4, og forespørselen gjelder ikke ett varsel (svar 76 D og 77 D) |
 | [7c. Innsigelsen når noe endres](7c-innsigelsen.svg) | VS-U146 punkt 11–13, OV-U150 punkt 1 og 3, VS-U163, VS-U164 og VS-U166 | Skrevet om. Den gamle sa at innsigelsen følger varselet (39 A, 38 A). 26.12: Byggherren tar stilling til varslene, og ikke alltid til hvert for seg (svar 76 D, 77 D og 80 A) |
@@ -17,12 +17,14 @@
 | [6b. Dagene](6b-dagene.svg) | VS-U146 (V3 og V4), VS-U154 og VS-U163 | «Løsningen i dag» er tatt ut. Forespørselen er et brev. Partene avgjør om punkt 33.6.2 hindrer innsigelsen mot dagene i svaret (svar 67 B). 26.12: Taushet gjør at dagene det ble spurt om, tapes (svar 76 D) |
 | [6c. Byggherrens svarplikt](6c-byggherrens-svarplikt.svg) | VS-U146 punkt 18 | «Løsningen i dag» er tatt ut |
 | [8. Ett forhold eller to](8-ett-forhold-eller-to.png) | VS-U163 punkt 1, 3 og 6 | Ny 26.12 |
+| [9a. Forholdet og kravene](9a-forholdet-og-kravene.svg) | VS-U146 punkt 12, 19 og 20, GR-U34, GR-U41 punkt 3, KA-U88 punkt 12 og OV-U144 punkt 3 | Ny 27.12 (#3623). Et nytt krav i boks 5 er ikke avgjort |
+| [9b. Nytt krav etter en godtatt innsigelse](9b-nytt-krav-etter-godtatt-innsigelse.svg) | Ikke avgjort (spørsmål 6 i #3623) | Ny 27.12. Viser alternativ A, slik det er bygget |
 
 Tegningene 8a og 8b og to skisser av skjemaene i utkastet til vedtaks-PR-en viste flere grunner etter punkt 33.4 og delte dagene. De er tatt ut etter svar 76 D.
 
 ## Når et vedtak endrer noe en tegning viser
 
-Tegningen rettes i samme PR, og kolonnen med vedtakene oppdateres ([vedtaks-PR-en](../../../../.claude/skills/vedtak/vedtaks-pr.md)). Tegningene i PNG lages av HTML-filen med samme navn.
+Tegningen rettes i samme PR, og kolonnen med vedtakene oppdateres ([vedtaks-PR-en](../../../../.claude/skills/vedtak/vedtaks-pr.md)). Tegningene i PNG lages av HTML-filen med samme navn, og for 9a og 9b av SVG-filen.
 
 ## Kontrollen, ledd for ledd
 

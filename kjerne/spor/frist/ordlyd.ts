@@ -1,15 +1,20 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import {
-  BLANKETTENS_ORDLYD,
-  dager,
-  opplistet,
-  stor,
-  KRAVET_ETTER_33_6_1,
-  VARSELET_ETTER_33_4,
-} from '../../frosset/ordlyd.ts';
+import { BLANKETTENS_ORDLYD, dager, opplistet, skillet, stor } from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
+
+const foerKravet =
+  'Etter NS 8407 punkt 33.6.2 kan byggherren be om antall dager så lenge totalentreprenøren ikke har fremmet krav etter punkt 33.6.1.';
+
+export const OM_FORESPORSELEN = {
+  sammeDag: 'Forespørselen og kravet er datert samme dag. Det er ukjent hva som kom først.',
+  brev: 'NS 8407 punkt 33.6.2 krever at byggherren sender forespørselen per brev.',
+  medDager:
+    'Etter NS 8407 punkt 33.6.2 fjerde ledd skal byggherren svare etter punkt 33.7 hvis totalentreprenøren angir og begrunner antall dager i svaret på forespørselen. Byggherren kan da ikke påberope at fristen i punkt 33.6.1 er oversittet.',
+  utenDager:
+    'Etter NS 8407 punkt 33.6.2 femte ledd gjelder punkt 33.6.1 hvis totalentreprenøren begrunner hvorfor grunnlaget for å beregne kravet mangler.',
+};
 
 const KRAVET_OM_FRIST = 'fristforlengelse';
 
@@ -24,6 +29,8 @@ const gammelFrist = (navn: string, medNummer: boolean) =>
   medNummer ? fristen(navn, true) : navn.charAt(0).toLowerCase() + navn.slice(1);
 
 export const FRISTKRAVETS_ORDLYD = {
+  byggerOgsaaPaa: (kravet: string, varslene: string[]) =>
+    `Kravet om fristforlengelse i ${kravet} bygger også på ${varslene.length === 1 ? 'varselet' : 'varslene'} etter NS 8407 punkt 33.4 i ${opplistet(varslene)}.`,
   svarPaaForesporsel: (brev: string) =>
     `Kravet er svar på byggherrens forespørsel etter NS 8407 punkt 33.6.2 i ${brev}.`,
   frist: (navn: string, medNummer: boolean, antall: number) =>
@@ -46,30 +53,27 @@ export const FRISTSVARETS_ORDLYD = {
   spesifiseringen: 'Spesifiseringen av kravet (punkt 33.6.1)',
   dagene: (navn: string) => `Dagene for frist ${navn}`,
   enigI: 'antallet dager',
+  godtatt: (navn: string, antall: number) => `${navn}. Totalentreprenøren godtar ${dager(antall)}.`,
+  tapt: (navn: string) => `${navn}. Kravet er tapt.`,
+  godtattHindring: 'Totalentreprenøren godtar at forholdet ikke har hindret fremdriften.',
+  godtattBegrensning: 'Totalentreprenøren godtar begrensningen etter punkt 33.6.1.',
 };
 
-export const FRISTLINJENS_ORDLYD = {
-  medHindring: (hjemmel: string) => `fremdriften er hindret av forholdet (punkt ${hjemmel})`,
-  utenHindring: (hjemmel: string) =>
-    `avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt ${hjemmel})`,
-  spesifisertITide: 'ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1)',
-  spesifisertForSentMedDager: (fristene: string[]) =>
-    `godkjent med ${opplistet(fristene)} (punkt 33.6.1)`,
-  spesifisertForSentUtenDager: 'avslått (punkt 33.6.1)',
-  /** VS-U88 punkt 11: svaret oppgir ikke dagene byggherren måtte forstå, for noen eller bare for `fristene`. */
-  dageneErIkkeOppgitt: `${KRAVET_ETTER_33_6_1} kom for sent, uten at svaret oppgir dagene byggherren måtte forstå`,
-  dageneErIkkeOppgittFor: (fristene: string[]) =>
-    `uten at svaret oppgir dagene byggherren måtte forstå for ${opplistet(fristene.map((f) => `frist ${f}`))}`,
-  varseletKomITide: `${VARSELET_ETTER_33_4} kom i tide`,
-  godkjent: (navn: string, antall: number) => `godkjent med ${dager(antall)} for frist ${navn}`,
-  avslaatt: (navn: string) => `avslått for frist ${navn}`,
-};
+const foresporsleneI = (brev: readonly Blankettledd[]): Setning => [
+  brev.length > 1 ? 'forespørslene i ' : 'forespørselen i ',
+  ...brev.flatMap((b, i): Setning => [skillet(i, brev.length), b]),
+];
 
 /** Fristen slik en setning omtaler den. */
 export interface OmtaltFrist {
   navn: string;
   medNummer: boolean;
 }
+
+const hvisTap = (hjemler: string[]) =>
+  hjemler.length > 1
+    ? 'hvis én eller begge innsigelsene etter punkt 33.4 og 33.6.2 fører frem'
+    : `hvis innsigelsen etter punkt ${hjemler[0]} fører frem`;
 
 /**
  * Fristen i blankettform (eksempel 4, 5, 8 B og 10–12 i `docs/design/prototyper/brevblankett.html`).
@@ -79,25 +83,19 @@ export const FRISTEN_I_BLANKETTEN = {
   overskrift: 'Fristforlengelse',
   varsel: 'Varsel om fristforlengelse',
   vilkaar: 'Vilkår for fristforlengelse',
+  paaVilkaarene: 'På vilkårene i del ',
   svaretPaaForesporselen: 'Svaret på forespørselen',
   kravetOmDager: 'Kravet om antall dager',
   kolonnene: { frist: 'Frist', krevd: 'Krevd' },
 
   varsler: `Totalentreprenøren varsler krav om ${KRAVET_OM_FRIST} etter NS 8407 punkt 33.4.`,
-  /** Varselet i et tidligere brev. `ifoelge` er rettingen datoen i omtalen kommer fra (MM-U50, LV-U92). */
-  varslet: (brevet: Blankettledd, ifoelge: Blankettledd | null, vedlagt: boolean): Setning => [
+  /** Varselet i et tidligere brev. */
+  varslet: (brevet: Blankettledd, vedlagt: boolean): Setning => [
     ...(vedlagt ? ['Totalentreprenøren opplyser at krav'] : ['Totalentreprenøren varslet krav']),
     ` om ${KRAVET_OM_FRIST}`,
-    ...(ifoelge ? [' ifølge ', ifoelge] : []),
     vedlagt ? ' ble varslet i ' : ' i ',
     brevet,
     ` (punkt 33.4).${vedlagt ? ' Brevet er vedlagt.' : ''}`,
-  ],
-  /** Datoen totalentreprenøren har rettet, når omtalen av brevet ikke har den (MM-U63). */
-  varseletRettet: (brevet: Blankettledd, dato: string): Setning => [
-    ' Totalentreprenøren har i ',
-    brevet,
-    ` opplyst at varselet ble sendt ${dato}.`,
   ],
   krever: `Totalentreprenøren krever ${KRAVET_OM_FRIST} etter punkt 33.6.1.`,
   kreverFoelgende: `Totalentreprenøren krever følgende ${KRAVET_OM_FRIST} (punkt 33.6.1).`,
@@ -115,6 +113,17 @@ export const FRISTEN_I_BLANKETTEN = {
     '.',
   ],
 
+  foerKravet,
+  alleredeKrevd: (frister: readonly { navn: string; dager: number }[]) =>
+    frister.length
+      ? [
+          ...frister.map(
+            (f) => `Totalentreprenøren har allerede krevd ${dager(f.dager)} for frist ${f.navn}.`
+          ),
+          foerKravet,
+        ]
+      : [],
+  iDokument: (d: Blankettledd): Setning => ['Forespørselen står i ', d, '.'],
   foresporselen: 'Forespørselen',
   /** Forespørselen etter punkt 33.6.2 med begge svarmåtene, fristen og følgen (BL-26, LV-U84). */
   foresporsel: (sak: string) => ({
@@ -127,21 +136,39 @@ export const FRISTEN_I_BLANKETTEN = {
   grunnlagetMangler: `Totalentreprenøren har ikke grunnlag for å beregne kravet om ${KRAVET_OM_FRIST}`,
   grunnlagetManglerEtter: ' (NS 8407 punkt 33.6.2 annet ledd bokstav b).',
 
-  /** VS-U96 punkt 39: svaret bare på varselet i kravet. */
-  bareVarselet: (brevet: Blankettledd): Setning => [
-    `Byggherren svarer bare på varselet i totalentreprenørens krav om ${KRAVET_OM_FRIST} i `,
-    brevet,
-    '. Byggherren har ikke tatt stilling til kravet.',
-  ],
   varselet: 'Varselet',
-  omVarselet: (brevet: Blankettledd): Setning => ['varselet i ', brevet],
+  omVarselet: (brevene: readonly Blankettledd[]): Setning => [
+    brevene.length > 1 ? 'varslene i ' : 'varselet i ',
+    ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
+  ],
   svaret: 'Svaret',
-  omSvaret: (foresporselen: Blankettledd): Setning => [
-    'totalentreprenørens svar på forespørselen i ',
-    foresporselen,
+  ingenInnsigelseMotSvaret: (brev: readonly Blankettledd[]): Setning => [
+    'Byggherren har ingen innsigelse etter punkt 33.6.2 knyttet til ',
+    ...foresporsleneI(brev),
+    '.',
+  ],
+  omSvaret: (brev: readonly Blankettledd[], mangler: boolean): Setning => [
+    mangler ? 'totalentreprenøren ikke har svart på ' : 'totalentreprenørens svar på ',
+    ...foresporsleneI(brev),
   ],
   /** Følgen etter punkt 33.4 og 33.6.2 (BL-7, eksempel 11). */
+  unntak: (navn: string) => ` Innsigelsen gjelder ikke fristen «${navn}».`,
+  delvis: (frist: string, punkter: string[], hvis: string) =>
+    ` For fristen «${frist}» gjelder ${punkter.length === 1 ? 'standpunktet' : 'standpunktene'} under ${opplistet(punkter.map((p) => `«${p}»`))} bare dersom ${hvis}.`,
+  taptForFristen: (navn: string) => ` Byggherren mener at kravet er tapt for fristen «${navn}».`,
+  vedTap: (navn: string, hjemler: string[], antall: Blankettledd): Setning => [
+    ' Byggherren godkjenner ',
+    antall,
+    ` for fristen «${navn}» ${hvisTap(hjemler)}.`,
+  ],
+  tapt: 'Kravet er tapt',
   kravetErTapt: ` Byggherren mener derfor at kravet om ${KRAVET_OM_FRIST} er tapt.`,
+  /** Følgen etter punkt 33.4 når saken har et krav svaret ikke gjelder (VS-U163 punkt 2). */
+  varseletGirIkkeKrav: (kravet: Blankettledd): Setning => [
+    ` Byggherren mener derfor at totalentreprenøren har tapt retten til å kreve ${KRAVET_OM_FRIST} på grunnlag av varselet. Svaret gjelder ikke kravet om ${KRAVET_OM_FRIST} i `,
+    kravet,
+    '.',
+  ],
   ikkeSvar: (brevet: Blankettledd): Setning => [
     'Byggherren gjør gjeldende at totalentreprenørens begrunnelse i ',
     brevet,
@@ -155,8 +182,19 @@ export const FRISTEN_I_BLANKETTEN = {
   avslaarKravet: ` Byggherren avslår derfor kravet om ${KRAVET_OM_FRIST}.`,
   girOppInnsigelsen: (foer: Blankettledd): Setning =>
     BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager']),
-  dageneForSent: (foer: Blankettledd | null): Setning =>
-    BLANKETTENS_ORDLYD.forSent(['kravet om antall dager'], foer),
+  ingenInnsigelseMotDagene:
+    'Byggherren har ingen innsigelse mot når kravet om antall dager ble spesifisert.',
+  /** `kravet` er brevet med det tidligere kravet innsigelsen i `foer` gjaldt (VS-U146 punkt 13). */
+  dageneForSent: (foer: Blankettledd | null, kravet: Blankettledd | null): Setning =>
+    BLANKETTENS_ORDLYD.forSent(
+      ['kravet om antall dager'],
+      foer,
+      undefined,
+      undefined,
+      undefined,
+      false,
+      kravet ? ['kravet i ', kravet] : undefined
+    ),
   maatteForstaa:
     ' Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.',
 
@@ -172,12 +210,11 @@ export const FRISTEN_I_BLANKETTEN = {
   hvisDageneITide: (dagene: Blankettledd, iTillegg: boolean, del: Blankettledd, andre: number) =>
     [
       dagene,
-      ` hvis ${iTillegg ? 'i tillegg ' : ''}kravet om antall dager kom i tide (del `,
+      ` hvis ${iTillegg ? 'i tillegg ' : ''}innsigelsen etter punkt 33.6.1 ikke fører frem (del `,
       del,
       `). Antallet dager for ${andre === 1 ? 'den andre fristen' : 'de andre fristene'} er da det samme.`,
     ] satisfies Setning,
-  oevrigeISammendraget: 'Hvis kravet om antall dager kom i tide: ',
-  oevrigeITilleggISammendraget: 'Hvis også kravet om antall dager kom i tide: ',
+  hvisTap,
   varseletISammendraget: 'Varselet om fristforlengelse',
 
   /** Det som må være riktig for at de neste delene skal gjelde (BL-3, BL-27, LV-U107). */
@@ -185,20 +222,31 @@ export const FRISTEN_I_BLANKETTEN = {
     '33.4': {
       foer: 'innsigelsen om for sent varsel etter punkt 33.4',
       etter: ' ikke fører frem',
-      hvis: `${VARSELET_ETTER_33_4} kom i tide`,
+      hvis: 'innsigelsen etter punkt 33.4 ikke fører frem',
+    },
+    manglendeVarsel: {
+      foer: 'innsigelsen om manglende varsel etter punkt 33.4',
+      etter: ' ikke fører frem',
+      hvis: 'innsigelsen etter punkt 33.4 ikke fører frem',
+    },
+    manglendeSvar: {
+      foer: 'innsigelsen om manglende svar på forespørselen etter punkt 33.6.2',
+      etter: ' ikke fører frem',
+      hvis: 'innsigelsen etter punkt 33.6.2 ikke fører frem',
     },
     '33.6.2': {
       foer: 'innsigelsen om for sent svar på forespørselen etter punkt 33.6.2',
       etter: ' ikke fører frem',
-      hvis: 'svaret på forespørselen etter punkt 33.6.2 kom i tide',
+      hvis: 'innsigelsen etter punkt 33.6.2 ikke fører frem',
     },
     hindring: {
       foer: 'forholdet har hindret fremdriften',
       hvis: 'forholdet har hindret fremdriften',
     },
     spesifisering: {
-      foer: 'kravet om antall dager kom i tide',
-      hvis: 'kravet om antall dager kom i tide',
+      foer: 'innsigelsen etter punkt 33.6.1',
+      etter: ' ikke fører frem',
+      hvis: 'innsigelsen etter punkt 33.6.1 ikke fører frem',
     },
   } satisfies Record<string, { foer: string; etter?: string; hvis: string }>,
 };

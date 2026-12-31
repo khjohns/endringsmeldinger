@@ -16,6 +16,7 @@ vi.mock('#lib/api/godkjenning.ts', async (original) => ({ ...(await original()),
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import type { Framlegging, Handling, Sakspakke } from '#lib/api/godkjenning.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import FramleggingPanel from '../Framlegging.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { merkInnlogget, utkastlager } from '#lib/components/varden/lagredeutkast.ts';
 import { registrerOppsett } from '#lib/components/varden/__tests__/vardenOppsett.ts';
@@ -39,7 +40,7 @@ const lagre = (k: Framlegging) => {
     godkjenner: [OLA, NINA].find((g) => g.id === k.godkjenner_id)!.navn,
     lagt_fram: new Date(Date.now() + pakker.length).toISOString(),
     kommentar: k.kommentar,
-    verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+    verdi: { beloep: 0, frister: [], deler: [] },
     beloep_lagt_fram: 0,
     handling: null,
     venter_paa_deg: false,
@@ -80,7 +81,7 @@ beforeEach(() => {
   for (const f of Object.values(api)) f.mockReset();
   api.hentSakspakkene.mockImplementation(async () => ({ godkjenninger: [...pakker] }));
   api.hentFramleggingsgrunnlaget.mockResolvedValue({
-    verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+    verdi: { beloep: 0, frister: [], deler: [] },
     godkjennere: [OLA, NINA],
     stilling: 'Prosjektleder',
   });
@@ -88,8 +89,8 @@ beforeEach(() => {
   api.trekkBrevet.mockImplementation(async () => behandle('trukket', { av: 'Kari Lund' }));
 });
 
-function lagSaken() {
-  const demosak = lagDemosak(finnForloep('BF-08')!, 'bh-har-mottatt-paaberopelsen', 'BH');
+function lagSaken(forloep = 'BF-08', steg = 'bh-har-mottatt-paaberopelsen') {
+  const demosak = lagDemosak(finnForloep(forloep)!, steg, 'BH');
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
     prosjektId: 'p-1',
@@ -144,7 +145,7 @@ async function tilBrevet() {
 }
 async function skrivAvslaget() {
   await fireEvent.click(await screen.findByRole('button', { name: 'Svar på påberopelsen' }));
-  await fireEvent.click(await screen.findByRole('radio', { name: 'Nei' }));
+  await fireEvent.click(await screen.findByRole('radio', { name: 'Ingen innsigelse' }));
   await fireEvent.click(screen.getByRole('radio', { name: 'Avslår' }));
   await fireEvent.input(await waitFor(tekstfeltet), {
     target: { value: 'Tegningene kom i tide.' },
@@ -211,7 +212,7 @@ describe('framleggingen', () => {
 
   it('når ingen kan velges, sier siden hvorfor og hvem som kan legge til en person (U-25)', async () => {
     api.hentFramleggingsgrunnlaget.mockResolvedValue({
-      verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+      verdi: { beloep: 0, frister: [], deler: [] },
       godkjennere: [],
       stilling: null,
     });
@@ -278,6 +279,44 @@ describe('framleggingen', () => {
     ).toBeVisible();
     expect(await waitFor(tekstfeltet)).toHaveValue('Tegningene kom i tide.');
   });
+
+  it.each(['frist', 'vederlag'])(
+    'et brev om forholdet og vederlaget venter når svaret på %s legges fram (GFK-U40)',
+    async (spor) => {
+      const { kjernesak, demosak } = lagSaken();
+      await kjernesak.last();
+      const godkjenning = lagSaksgodkjenning({ prosjektId: 'p-1', sakId: demosak.sakId });
+      const vederlag = { spor: 'vederlag', gjelder: 'k' };
+      lagre({
+        kommando_id: 'samlet',
+        expected_version: kjernesak.versjon!,
+        kommando: { type: 'brev', svar: [{ spor: 'forhold', gjelder: 'p' }, vederlag] },
+        godkjenner_id: NINA.id,
+        stilling: null,
+        kommentar: null,
+      });
+      await godkjenning.hent();
+      render(FramleggingPanel, {
+        kjernesak,
+        godkjenning,
+        versjon: kjernesak.versjon,
+        forrige: null,
+        kommando: { type: 'brev', svar: [spor === 'frist' ? { spor, gjelder: 'f' } : vederlag] },
+        onleggerfram: vi.fn(),
+        onlagtfram: vi.fn(),
+        onendret: vi.fn(),
+        ontilsaken: vi.fn(),
+      });
+      await screen.findByRole('radio', { name: /Ola Berg/ });
+      if (spor === 'frist') expect(knapp(LEGG_FRAM)).toBeEnabled();
+      else {
+        expect(
+          screen.getByText(/Et annet brev i saken er til godkjenning hos Nina Solli/)
+        ).toBeVisible();
+        expect(screen.queryByRole('button', { name: LEGG_FRAM })).toBeNull();
+      }
+    }
+  );
 
   it('venter teamet alt på et brev i saken, sier siden hvem som har det (SVAR_VENTER_ALT)', async () => {
     await vis();
@@ -480,6 +519,34 @@ describe('kortet på saken', () => {
     await lagtFram();
     expect(screen.queryByRole('button', { name: /^Svar på påberopelsen/ })).toBeNull();
   });
+
+  it.each(['vederlag', 'frist'])(
+    'svaret på vederlagskravet tilbys på begge sidene bare når det ikke venter et svar i vederlaget: %s (GFK-U40)',
+    async (spor) => {
+      const saken = lagSaken('BF-04', 'bh-har-mottatt-vederlagskravet');
+      lagre({
+        kommando_id: 'venter',
+        expected_version: 1,
+        kommando: { type: 'brev', svar: [{ spor, gjelder: 'et varsel' }] },
+        godkjenner_id: OLA.id,
+        stilling: null,
+        kommentar: null,
+      });
+      await vis(saken);
+      await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' });
+      await screen.findByRole('button', { name: /^Ta brevet tilbake/ });
+      const sperret = spor === 'vederlag';
+      const lenkene = () =>
+        screen.queryAllByRole('button', { name: 'Gå til siden for vederlagsjusteringen' });
+      expect(lenkene()).toHaveLength(sperret ? 0 : 1);
+      await fireEvent.click(screen.getByRole('button', { name: /^Vederlagsjustering/ }));
+      await waitFor(() =>
+        expect(screen.queryAllByRole('button', { name: 'Svar på kravet' })).toHaveLength(
+          sperret ? 0 : 1
+        )
+      );
+    }
+  );
 
   it('en som ikke er godkjenneren, kan åpne brevet mens det venter, også når kontrakten er inaktiv (GFK-U48)', async () => {
     const { demosak, kjernesak, unmount } = await lagtFram();

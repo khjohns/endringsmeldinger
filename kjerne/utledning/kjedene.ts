@@ -4,11 +4,11 @@
  * arkitekturtesten håndhever det.
  */
 
+import { datoenDetBleSendt } from './dagene.ts';
 import type { Fristdager } from '../spor/frist/visning.ts';
 import type { Kravspor } from '../typer.ts';
 import { ikkeOpphevet } from './bestridelsen.ts';
 import { gruppen } from './oppgjoeret.ts';
-import { datoenSomGjelder } from './dagene.ts';
 import { erstatter, gjeldendeKravene, type UtsagnIEndringsordren } from './endringsordre.ts';
 import type { Differanserad, Koerad, Kravhenvisning, Utsagnsnavn } from './rapport.ts';
 import { krevdFor, kroner, type SakITellingen, type TilleggetIGruppen } from './telling.ts';
@@ -182,7 +182,7 @@ function kravleddet(
       krevd: kroner(krevdFor(u, kravene)),
       frister: spor === 'frist' ? (grunnlag.koerader.get(sakId)!.frist.krav?.frister ?? []) : [],
     },
-    dato: krav && datoenSomGjelder(u, krav),
+    dato: krav && datoenDetBleSendt(u, krav),
   };
 }
 

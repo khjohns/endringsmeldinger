@@ -4,45 +4,62 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
-import { dokumenterI, erRegistrert, registrertDato } from '../../format/leser.ts';
-import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
+import { harInnsigelseEtter322 } from '../../utledning/innsigelser.ts';
+import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
-import { kraveneI, stoPaaDagen } from '../../utledning/bortfallet.ts';
-import { datoenSomGjelder } from '../../utledning/dagene.ts';
-import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
-import { varseletFoerBrevet } from '../../utledning/varslene.ts';
+import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
 import type {
   Bakover,
   Datoopplysning,
+  DokumentISaken,
   Element,
   Sporskontroller,
   Sporutledning,
-  Svarberegning,
   Ugyldig,
   Utledning,
   Utsagn,
+  Varselendring,
 } from '../../utledning/typer.ts';
 import type {
   Dokument,
   Domenehendelse,
   Krav,
-  Opplysning,
   OppgittDatofelt,
   Spor,
   Svar,
   VarselIPaaberopelsen,
+  Varselhjemmel,
+  Varselsted,
 } from '../../typer.ts';
-import { innholdIForholdet, oppgittDato } from './format.ts';
-import { blirEndringsordre, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
+import {
+  standpunktenePaaForholdet,
+  datoenIPaaberopelsen,
+  innholdIForholdet,
+  varseloppslag,
+  type KjentVarsel,
+  stedet,
+  ordnedeVarsler,
+  varselkilder,
+} from './format.ts';
+import { avslaarForholdet, endringsordrenI, frafaller, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
+  utledSvar(s, krav, foer) {
+    if (
+      s.spor !== 'forhold' ||
+      s.innsigelser ||
+      s.beslutningsgrunnlag.varslingsplikt ||
+      !frafallerInnsigelsen(foer, s.gjelder)
+    )
+      return s;
+    // Et frivillig frafall fremgår først av brevene før svaret.
+    const gjelder = varseletForForholdssvaret(foer, krav) ?? s.gjelder;
+    return { ...s, standpunkter: standpunktenePaaForholdet(s, s.id, gjelder, true) };
+  },
   kravet: () => null,
   kravene: () => {},
   svaret: () => {},
-  // VS-U96 punkt 38: forholdet har ikke noe varsel som besvares bare i kravet.
-  svaretBarePaaVarselet: (s, _, ugyldig) =>
-    ugyldig(s.id, 'svaret på påberopelsen kan ikke gjelde bare varselet'),
   leserDatoen: true,
   // Et frafall av pålegget kan TE ikke godta (GR-U9), så det står ikke som et svar som ikke
   // er godtatt. Unntaket gjelder bare forholdet (arbeidsvalget 20.10 i #1050).
@@ -50,127 +67,152 @@ export const KONTROLLER_I_FORHOLDET = {
   saken: () => {},
 } satisfies Sporskontroller;
 
-/**
- * Hvorfor varslene påberopelsen viser til, ikke kan leses, eller `null`: varselet er brevet selv,
- * eller et varsel etter § 32.2 i et tidligere brev fra løsningen, med datoen det hadde (VS-U146,
- * #3524). `foer` er saken før brevet.
- */
-export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
-  for (const { varsler = [] } of d.krav) {
-    if (
-      new Set(varsler.map((v) => v.id)).size < varsler.length ||
-      new Set(varsler.map((v) => v.henvisning.hendelse)).size < varsler.length
+/** Brevene i saken, i rekkefølgen i journalen. */
+export const brevene = (u: Pick<Utledning, 'journal'>): Dokument[] => [...dokumenterI(u.journal)];
+
+/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en. */
+export const varsleneISaken = (u: Pick<Utledning, 'journal'>): Map<string, KjentVarsel> =>
+  new Map(
+    [...varseloppslag(brevene(u)).kjente].filter(
+      (x): x is [string, KjentVarsel] => x[1].varsel.hjemmel === '32.2'
     )
-      return 'påberopelsen viser til samme varsel to ganger';
-    for (const v of varsler) {
-      const dato = v.henvisning.hendelse === d.id ? registrertDato(d) : datoenForVarselet(v, foer);
-      if (dato === undefined)
-        return `påberopelsen viser til varselet ${v.id}, som ikke står i et tidligere brev i saken`;
-      if (dato !== v.henvisning.dato)
-        return `påberopelsen viser til varselet ${v.id} med datoen ${v.henvisning.dato}, men varselet er sendt ${String(dato)}`;
-    }
+  );
+
+/** Et varsel eller et krav fra totalentreprenøren i saken (`muligeVarsler`). */
+export interface MuligVarsel {
+  kilde: 'brev' | 'dokument';
+  /** Valget slik kommandoen tar det. `valg.varsel` er entydig i lista. */
+  valg: { varsel: string } | { varsel: string; dokument: string; dato: string };
+  /** Brevet eller dokumentet varselet står i, og det kravet viser til når varselet er brukt. */
+  sted: Varselsted;
+  dato: string;
+  art: 'varsel' | 'krav';
+  hjemmel: Varselhjemmel | null;
+  /** Sporet for et krav, og for et varsel i et dokument når det er oppgitt. */
+  spor: Spor | null;
+  /** Hva varselet gjelder, med totalentreprenørens egne ord, når de har sagt det. */
+  gjelder: string | null;
+}
+
+function* kildeneIBrevet(d: Dokument) {
+  if (d.avsender !== 'TE') return;
+  const sted = { hendelse: d.id, dato: registrertDato(d) };
+  for (const krav of d.krav) {
+    const eget = krav.varsler?.find((v) => stedet(v) === d.id);
+    yield { sted, krav, id: eget?.id ?? krav.id, hjemmel: eget?.hjemmel ?? null };
+  }
+  for (const utsagn of d.utsagn)
+    if (utsagn.art === 'varsel') yield { sted, utsagn, id: utsagn.id, hjemmel: utsagn.hjemmel };
+}
+
+export function kildeIBrev(u: Utledning, id: string, kravbrev?: string) {
+  for (const d of dokumenterI(u.journal)) {
+    const kilder = [...kildeneIBrevet(d)];
+    const kilde = kilder.find((k) => k.id === id || k.krav?.id === id);
+    if (kilde) return kilde;
+    if (d.id === kravbrev) return kilder.find((k) => k.krav?.spor === 'vederlag') ?? null;
   }
   return null;
 }
 
-/** Datoen varselet i et tidligere brev har, eller `undefined` når varselet ikke står der. */
-function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | null | undefined {
-  const varselet = elementetMedVarselet(v, foer);
-  return varselet && datoenSomGjelder(foer, varselet);
+export function kildeIDokument(
+  u: Utledning,
+  valg: { dokument: string; varsel: string },
+  element?: string
+) {
+  const dokument = u.dokumentene.find((d) => d.id === valg.dokument);
+  const punkt = dokument?.innhold.find(
+    (p) => p.varsel_id === (element ?? valg.varsel) && p.avsender === 'TE'
+  );
+  return dokument && punkt ? { dokument, punkt } : null;
 }
 
-/** Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra løsningen. */
-function elementetMedVarselet(
-  v: VarselIPaaberopelsen,
-  foer: Utledning
-): Pick<Krav, 'id' | 'dokument'> | undefined {
-  for (const d of dokumenterI(foer.journal)) {
-    if (d.id !== v.henvisning.hendelse) continue;
-    // Et varsel i et dokument kommer i steg 1b (#3498).
-    if (erRegistrert(d.opplysninger)) return undefined;
-    const varselet =
-      d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === v.id) ??
-      d.krav.find((k) => k.varsler?.some((x) => x.id === v.id && x.henvisning.hendelse === d.id));
-    return varselet && { id: varselet.id, dokument: d.id };
-  }
-  return undefined;
+function varsleneIEtBrev(d: Dokument): MuligVarsel[] {
+  return [...kildeneIBrevet(d)].map(({ sted, id, krav, hjemmel }) => ({
+    kilde: 'brev',
+    sted: { hendelse: sted.hendelse },
+    dato: sted.dato,
+    gjelder: null,
+    valg: { varsel: id },
+    art: hjemmel ? 'varsel' : 'krav',
+    hjemmel,
+    spor: krav?.spor ?? null,
+  }));
 }
 
-/**
- * Varselet etter § 32.2 et nytt svar på påberopelsen `krav` gjelder: det av varslene påberopelsen
- * bygger på som ble sendt først (VS-U146 punkt 9 og 12), for den tolkede formen har plass til ett.
- * Sier påberopelsen det ikke, eller er varslene falt bort (OV-U144), er det det første i saken. Er
- * det første lagt til, gjelder svaret det (VS-U86 punkt 6), for påberopelsen kan ikke vise til det
- * ennå (#3498).
- */
+export const varsleneIDokumentet = (d: DokumentISaken): MuligVarsel[] =>
+  d.innhold.flatMap((p) =>
+    p.avsender === 'TE' && p.varsel_id !== undefined
+      ? [
+          {
+            kilde: 'dokument' as const,
+            valg: { dokument: d.id, varsel: p.varsel_id, dato: d.sendt },
+            sted: { dokument: d.id },
+            dato: d.sendt,
+            art: 'varsel' as const,
+            hjemmel: p.hjemmel ?? null,
+            spor: p.spor ?? null,
+            gjelder: p.gjelder ?? null,
+          },
+        ]
+      : []
+  );
+
+/** Varslene og kravene totalentreprenøren har sendt, i de gjeldende dokumentene og i brevene (VS-U146 punkt 10). */
+export const muligeVarsler = (u: Utledning): MuligVarsel[] => [
+  ...gjeldendeDokumenter(u).flatMap(varsleneIDokumentet),
+  ...brevene(u).flatMap(varsleneIEtBrev),
+];
+
+/** VS-U170. Ved revisjon eller et tidligere varsel etter 32.2 må TE velge selv. */
+export const maaVelgeVarsel = (u: Utledning) =>
+  !!u.spor.forhold.gjeldendeKrav || muligeVarsler(u).some((v) => v.hjemmel === '32.2');
+
+type DatertVarsel = { id: string; henvisning: { dato: string | null } };
+
+/** Endringer i varslene påberopelsen eller kravet bygger på (VS-U146 punkt 11). */
+export function varselendringene(
+  foer: readonly DatertVarsel[],
+  naa: readonly DatertVarsel[]
+): Varselendring[] {
+  const datoene = new Map(naa.map((v) => [v.id, v.henvisning.dato]));
+  const byttet = foer.length !== naa.length || foer.some((v) => !datoene.has(v.id));
+  const rettet = foer.some((v) => (datoene.get(v.id) ?? v.henvisning.dato) !== v.henvisning.dato);
+  return [
+    ...(byttet ? (['varselet_byttet'] as const) : []),
+    ...(rettet ? (['varseldatoen_rettet'] as const) : []),
+  ];
+}
+
+export function varsleneEtterDato(
+  u: Utledning,
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
+): VarselIPaaberopelsen[] {
+  return ordnedeVarsler(brevene(u), krav);
+}
+
+/* VS-U146 punkt 12. Et nytt svar uten innsigelsen frafaller den også etter retting av varselet. */
+export const frafallerInnsigelsen = (u: Utledning, gjelder: string) =>
+  harInnsigelseEtter322(u, gjelder);
+
+/** VS-U146 punkt 9 og 10. Første varsel påberopelsen bygger på, også etter et bytte. */
 export function varseletForForholdssvaret(
-  p: SakenPaaDagen,
-  krav: Pick<Krav, 'varsler'> | null | undefined
+  u: Utledning,
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string | undefined {
-  const u = p.saken;
-  const foerste = varseletFoerBrevet(p, '32.2');
-  const brevet = foerste === undefined ? undefined : u.elementer[foerste]?.hendelse;
-  for (const d of dokumenterI(u.journal))
-    if (d.id === brevet && erRegistrert(d.opplysninger)) return foerste;
-  const rekken = u.journal.map((h) => h.id);
-  // Samme dag avgjør rekkefølgen i journalen (OV-U104).
-  const varslene = [...(krav?.varsler ?? [])]
-    .sort(
-      ({ henvisning: a }, { henvisning: b }) =>
-        a.dato.localeCompare(b.dato) || rekken.indexOf(a.hendelse) - rekken.indexOf(b.hendelse)
-    )
-    .flatMap((v) => elementetMedVarselet(v, u)?.id ?? [])
-    .filter((id) => stoPaaDagen(u.bortfall[id], p.dag));
-  return varslene[0] ?? foerste;
+  return varselkilder(brevene(u), krav)[0];
 }
 
-/**
- * Varslene en ny påberopelse i brevet `brevet` bygger på (VS-U146 punkt 9): de samme som den første
- * påberopelsen, og brevet selv når den nye er den første. `undefined` når det første
- * varselet er lagt til, for et slikt varsel kan påberopelsen ikke vise til ennå (#3498).
- */
-export function varsleneINyPaaberopelse(
-  p: SakenPaaDagen,
-  brevet: { id: string; dato: string },
-  nyId: () => string
-): readonly VarselIPaaberopelsen[] | undefined {
-  const foerste = varseletFoerBrevet(p, '32.2');
-  if (foerste === undefined)
-    return [
-      { id: nyId(), hjemmel: '32.2', henvisning: { hendelse: brevet.id, dato: brevet.dato } },
-    ];
-  return kraveneI(p.saken.spor.forhold).find((k) => k.id === foerste)?.varsler;
-}
-
-/**
- * OV-U6: byggherrens registrerte endringsordre er svaret på forholdet når den er en
- * godkjenning uten påberopt preklusjon i en underkategori der § 32.2 gjelder, og
- * byggherren oppgir i brevet at det er en endringsordre etter § 31.3.
- */
-export const erRegistrertEndringsordre = (s: Svar, d: Dokument): boolean =>
-  s.spor === 'forhold' &&
-  blirEndringsordre(s.beslutningsgrunnlag) &&
-  d.opplysninger.some((o) => o.hva === 'endringsordre' && o.brev === s.dokument && o.oppfylt);
-
-/**
- * OV-U13: opplysningen om § 31.3 står bare i brevet med byggherrens endringsordre som svar
- * på forholdet (OV-U6). En senere avklaring og to opplysninger i samme brev avvises av
- * leseren.
- */
-export function kontrollerEndringsordrene(
-  opplysninger: readonly Opplysning[],
-  dokumenter: Map<string, Dokument>,
-  ugyldig: Ugyldig
-): void {
-  for (const o of opplysninger) {
-    if (o.hva !== 'endringsordre') continue;
-    const brev = dokumenter.get(o.brev)!;
-    if (!brev.svar.some((s) => erRegistrertEndringsordre(s, brev)))
-      ugyldig(
-        o.id,
-        'opplysningen om § 31.3 står ikke ved byggherrens endringsordre som svar på grunnlaget (OV-U6, OV-U13)'
-      );
-  }
+/** Det totalentreprenøren viser til i et brev i saken, eller `null` når det ikke er et varsel eller et krav. */
+export function varseletIBrevet(
+  u: Utledning,
+  id: string
+): (VarselIPaaberopelsen['henvisning'] & { id?: string }) | null {
+  const kilde = kildeIBrev(u, id);
+  if (!kilde) return null;
+  return kilde.hjemmel === '32.2'
+    ? { ...kilde.sted, id: kilde.id }
+    : { ...kilde.sted, element: id };
 }
 
 /**
@@ -194,7 +236,7 @@ export function kontrollerKorrigeringene(
 
 /**
  * TEs opplysninger om datoen etter VS-U26 (`Datoopplysning`), i rekkefølgen i journalen: hver
- * versjon av grunnlagskravet som oppgir en annen dato enn TEs siste opplysning om samme dato, og
+ * versjon av grunnlagskravet som oppgir en annen dato enn TEs siste opplysning, og
  * hver korrigering (punkt 10 i samlevedtaket for retting av sendt brev, MM-U59).
  */
 export function opplysningerOmDatoen(
@@ -205,16 +247,14 @@ export function opplysningerOmDatoen(
   const krav = new Set(forholdskrav.map((k) => k.id));
   const korr = new Set(korrigeringer.map((k) => k.id));
   const ut: Datoopplysning[] = [];
-  const sisteOm = (felt: OppgittDatofelt) => ut.filter((o) => o.felt === felt).at(-1);
   for (const h of journal) {
     if (h.art !== 'dokument') continue;
     for (const k of h.dokument.krav) {
       if (!krav.has(k.id)) continue;
-      const innhold = innholdIForholdet(k);
-      const felt = oppgittDato(innhold.hovedkategori, innhold.underkategori);
-      const dato = felt === null ? null : innhold.datoer[felt];
-      if (felt === null || typeof dato !== 'string' || sisteOm(felt)?.dato === dato) continue;
-      ut.push({ id: k.id, dokument: h.dokument.id, felt, dato, korrigering: false });
+      const oppgitt = datoenIPaaberopelsen(innholdIForholdet(k));
+      const siste = ut.at(-1);
+      if (!oppgitt || (siste?.felt === oppgitt.felt && siste.dato === oppgitt.dato)) continue;
+      ut.push({ id: k.id, dokument: h.dokument.id, ...oppgitt, korrigering: false });
     }
     for (const u of h.dokument.utsagn)
       if (u.art === 'korrigering' && korr.has(u.id))
@@ -230,29 +270,17 @@ export function opplysningerOmDatoen(
 }
 
 /**
- * TEs siste opplysning om datoen i feltet (punkt 10 i samlevedtaket for retting av sendt brev,
- * MM-U59), eller `null` når TE ikke har oppgitt den.
+ * TEs siste opplysning om datoen (punkt 10 i samlevedtaket for retting av sendt brev, MM-U59), eller
+ * `null` når TE ikke har oppgitt den. Med `felt` bare når den siste opplysningen er i det feltet: en
+ * korrigering kan også rette hva datoen gjelder (`kontrollerKorrigering`).
  */
 export function sisteDatoopplysning(
   u: Pick<Utledning, 'datoopplysninger'>,
-  felt: OppgittDatofelt
+  felt?: OppgittDatofelt
 ): Datoopplysning | null {
-  return u.datoopplysninger.filter((o) => o.felt === felt).at(-1) ?? null;
+  const siste = u.datoopplysninger.at(-1) ?? null;
+  return felt === undefined || siste?.felt === felt ? siste : null;
 }
-
-/**
- * GR-U3, GR-U9: svaret frafaller pålegget etter § 32.3 c, og frafallet er svarets
- * prinsipale standpunkt. Kommandoene avviser et frafall sammen med en påberopelse
- * etter § 32.2 som har virkning (#235), så et svar fra appen som frafaller, har alltid
- * frafallet prinsipalt (#562).
- */
-export const frafaller = (s: Svar): boolean =>
-  prinsipalt(s.beslutningsgrunnlag.virkninger)?.art === 'forhold' &&
-  standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';
-
-/** HF-U35 punkt 9, HF-U37: svaret avslår forholdet, også subsidiært til en påberopt preklusjon. */
-export const avslaarForholdet = (s: Svar): boolean =>
-  standpunktet(s, 'forhold')?.resultat === 'avslaatt';
 
 /**
  * Svaret på forholdet TE har godtatt med virkning nå, eller `null`: det gjeldende svaret, eller
@@ -271,70 +299,40 @@ function godtattForholdssvar(forhold: Sporutledning): Svar | null {
  */
 export function forholdssvaretsVirkning(
   spor: Record<Spor, Sporutledning>,
-  alleSvar: readonly Svar[],
-  svar: Record<string, Svarberegning>,
-  dokumenter: Map<string, Dokument>
+  alleSvar: readonly Svar[]
 ): Pick<
   Utledning,
   'forholdAvklart' | 'forholdAvvist' | 'preklusjonGodtatt' | 'endringsordre' | 'frafalt'
 > {
   const gSvar = spor.forhold.gjeldendeSvar;
-  const gBrev = gSvar ? svar[gSvar.id] : null;
   const godtatt = godtattForholdssvar(spor.forhold);
   // GR-U23: venter en ny påberopelsesversjon på svar etter et frafall, er forholdet avklart
   // ved frafallet til byggherren svarer. Det siste svaret leses, så et frafall byggherren
-  // senere har revidert til avslag, avklarer ikke (MM-U34 punkt 7). Et registrert svar har
-  // samme virkning som et svar sendt fra løsningen (OV-U80, OV-U98).
+  // senere har revidert til avslag, avklarer ikke (MM-U34 punkt 7).
   const { sisteSvar } = spor.forhold;
   const venterEtterFrafall =
     gSvar === null &&
     spor.forhold.gjeldendeKrav !== null &&
     sisteSvar !== null &&
     frafaller(sisteSvar);
+  const frafalt = venterEtterFrafall || (gSvar !== null && frafaller(gSvar));
   return {
-    // Utledet av standpunktene i brevet om forholdet, som også er innholdet i en
-    // enighet om det (KA-U10, MM-U11, MM-U50).
-    forholdAvklart:
-      venterEtterFrafall ||
-      (gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
+    forholdAvklart: frafalt || !!gSvar?.beslutningsgrunnlag.sammenfall,
     // HF-U35 punkt 9, KA-U92: TE har godtatt byggherrens siste svar, og det avslår forholdet.
     forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
-    preklusjonGodtatt:
-      godtatt !== null && preklusjonPaaberopt(godtatt, godtatt.beslutningsgrunnlag),
+    preklusjonGodtatt: godtatt !== null && preklusjonPaaberopt(godtatt),
     // GR-U12: om § 32.2 gjaldt, er frosset i brevet. Dagens regelsett vurderer det
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
-    // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310). En
-    // registrert endringsordre gir ingen egen virkning (OV-U6).
+    // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310).
     // EO-U12, KA-U93: en ny påberopelse eller et nytt svar tar ikke bort endringsordren.
-    endringsordre: alleSvar.some(
-      (svaret) =>
-        blirEndringsordre(svaret.beslutningsgrunnlag) &&
-        !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)
-    )
-      ? 'ja'
-      : 'nei',
+    // GR-U46: det er den første som står.
+    endringsordre: endringsordrenI(alleSvar)?.id ?? null,
     // GR-U3, GR-U9: frafallet er byggherrens standpunkt, uavhengig av hva TE har sagt.
-    frafalt: venterEtterFrafall || (gSvar !== null && frafaller(gSvar)),
+    frafalt,
   };
 }
-
-/**
- * KA-U13 og KA-U14, med § 31.3 (GR-U13): TE kan ikke trekke forholdet når byggherren
- * har godkjent det i et svar sendt fra appen, og godkjenningen er en endringsordre, også
- * etter en ny kravversjon eller et nytt svar (EO-U12). Et
- * trekk ville gitt journalen den videre virkningen at endringsordren leses som bortfalt
- * (KA-U6). En endringsordre byggherren har registrert, sperrer ikke (OV-U6).
- */
-export const trekkAvPaaberopelsenErSperret = (u: Utledning): boolean => u.endringsordre === 'ja';
-
-/**
- * GR-U7, GR-U34 punkt 12: TE har godtatt et svar som avslår forholdet eller påberoper
- * preklusjon, så en enighet om vederlag eller frist har ingen virkning.
- */
-export const forholdetErAvvistVedEnighet = (u: Utledning): boolean =>
-  u.forholdAvvist || u.preklusjonGodtatt;
 
 /**
  * EO-U49 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da

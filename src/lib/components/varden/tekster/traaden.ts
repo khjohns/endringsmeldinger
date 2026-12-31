@@ -3,9 +3,10 @@ import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Registreringen, Rettingen } from '../lesing';
+import { avsendereI } from '../avsendere';
 import { FORHOLDET } from './forholdet';
-import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
-import { brevref } from './felles';
+import { KORRESPONDANSEN, LEGG_TIL, PUNKTART } from './korrespondansen';
+import { brevref, partene } from './felles';
 import { SKJEMA, VARSELTITLENE_I_TRAADEN } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
 import { dagerIgjen, dato, kl, kortDato, kortDatoMedAar, haerdet } from './format';
@@ -29,12 +30,12 @@ const TEKSTENE = haerdet({
    */
   siste: (b: Brevet) =>
     b.art === 'registrert'
-      ? `${stor(PARTEN[b.lagtTilAv])} la til korrespondanse ${dato(b.registrert)}.`
+      ? `${stor(PARTEN[b.lagtTilAv])} la til et dokument ${dato(b.registrert)}.`
       : b.art === 'innlegg'
         ? `${stor(PARTEN[b.avsender])} har sendt et innlegg ${dato(b.registrert)}.`
         : `${stor(PARTEN[b.avsender])} sendte siste brev ${dato(b.registrert)}.`,
   /** Avsenderen for skjermleseren, som ser ringen uten tekst (oppdragsgiver 13.11). */
-  fra: (part: Part) => ` fra ${PARTEN[part]}`,
+  fra: (parter: readonly Part[]) => ` fra ${partene(parter)}`,
   /**
    * Etter avsenderen for skjermleseren når raden har dobbel ring, med ordene i datolinja: «godkjent»,
    * «godtatt», og «enig» for forholdet (språkfila, «Datolinja i brevtråden», #3086).
@@ -249,6 +250,7 @@ export const TRAADEN = {
         x.id !== r.id &&
         x.nummer === null &&
         !x.rettetAv &&
+        !x.ikkeISaken &&
         x.korrespondansetype === r.korrespondansetype &&
         kortDato(sendedagen(x.sendt) ?? x.registrert) === kortDato(dag)
     );
@@ -316,9 +318,18 @@ export const REGISTRERT = haerdet({
   /** Hvem som la til, eller antallet når en side har flere registreringer. */
   lagtTilAv: (r: readonly Registreringen[]) =>
     r.length > sidene(r).length ? `${r.length} registreringer fra ${hvem(r)}` : `av ${hvem(r)}`,
+  /**
+   * Hva partene har sagt i dokumentet: «Varsel og svar» (OV-U150 punkt 2), og «Dokumentasjon» når det
+   * ikke er noe av det kontrakten nevner.
+   */
+  merket: (r: readonly Registreringen[]) => {
+    const arter = unike(r.flatMap((x) => x.punkter.map((p) => p.art))).filter((a) => a !== 'annet');
+    const navn = og(arter.map((a) => PUNKTART[a].toLowerCase()));
+    return navn ? stor(navn) : TEKSTENE.dokumentasjon;
+  },
   /** Typen og avsenderen i linja under tittelen: «møtereferat fra totalentreprenøren». */
-  typen: (b: Pick<Brevet, 'korrespondansetype' | 'avsender'>) =>
-    `${b.korrespondansetype ? KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt : 'korrespondanse'} fra ${PARTEN[b.avsender]}`,
+  typen: (b: Pick<Brevet, 'korrespondansetype' | 'avsender' | 'punkter'>) =>
+    `${b.korrespondansetype ? KORRESPONDANSETYPEN[b.korrespondansetype].ubestemt : 'dokument'} fra ${partene(avsendereI(b))}`,
   /**
    * Sendingen i raden: `felles` når hver registrering oppga samme dag, og `avvik` når de oppga ulikt
    * eller ikke alle oppga datoen. Da står hver dato med siden som oppga den (OV-U132, OV-U123
@@ -356,20 +367,24 @@ export const REGISTRERT = haerdet({
   retterLang: (r: Rettingen) => `Retter registreringen fra ${dato(r.registrert)}`,
   erstattet: (r: Rettingen) => `Erstattet av registreringen fra ${kortDatoMedAar(r.registrert)}`,
 
+  /** Dokumentet er rettet bort av siden som la det til (OV-U150 punkt 2). */
+  ikkeISaken: (r: NonNullable<Brevet['ikkeISaken']>) =>
+    `Dokumentet hører ikke til saken, ifølge ${PARTEN[r.lagtTilAv]} ${kortDatoMedAar(r.registrert)}`,
+
   // Høyre kolonne.
   /**
    * Arkhodet: brevnummeret, og telleren, som over 1180 px bare står for skjermleseren
    * (oppdragsgiver 13.12 og 15.12 i #2971, endret i #3088).
    */
   plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) => ({
-    nummer: b.nummer === null ? 'Lagt til korrespondanse' : `Brev ${b.nummer}`,
+    nummer: b.nummer === null ? 'Dokument lagt til' : `Brev ${b.nummer}`,
     teller: `· ${n} av ${antall}`,
   }),
   forrige: 'Forrige oppføring',
   neste: 'Neste oppføring',
   arket: (tittel: string) => `Registreringene av ${tittel}`,
   /** Navnet på høyre kolonne når den viser korrespondanse lagt til, ikke et brev. */
-  kolonnen: 'Lagt til korrespondanse',
+  kolonnen: 'Dokument lagt til',
   stempel: 'Registrert',
   /** Ved tittelen når registreringene står åpne i raden under 1181 px, som «Lukk brevet» ved et brev. */
   lukk: 'Lukk',
@@ -429,9 +444,21 @@ export const REGISTRERT = haerdet({
   lagtTilDag: (d: string) => `Lagt til ${dato(d)}`,
   ingenVedlegg: 'Ingen vedlegg',
   vedleggeneLagtTilAv: (p: Part) => `Vedlegg lagt til av ${PARTEN[p]}`,
+  sagt: 'Hva dokumentet sier',
   rett: 'Rett registreringen',
   rettNavn: (hva: string) => `Rett registreringen: ${hva}`,
+  /** Rettingen når dokumentet hører til en annen sak (OV-U150 punkt 2). */
+  boert: {
+    knapp: 'Hører ikke til saken',
+    navn: (hva: string) => `Hører ikke til saken: ${hva}`,
+    tittel: 'Hører ikke dokumentet til saken?',
+    tekst:
+      'Dokumentet blir stående, og begge parter ser at det ikke hører til saken. Du kan ikke angre. Gjelder dokumentet en annen sak, legger du det til der.',
+    avbryt: 'Avbryt',
+    kvittering: 'Dokumentet er merket. Det hører ikke til saken.',
+    feil: 'Dokumentet ble ikke merket.',
+  },
   stanset: (n: number, antall: number) =>
     `${n} av ${antall} vedlegg er lagt til her, men ikke levert til Catenda.`,
-  utenTekst: 'Løsningen har ikke teksten i korrespondansen. Den står i vedleggene.',
+  utenTekst: 'Løsningen har ikke teksten i dokumentet. Den står i vedleggene.',
 });

@@ -1,37 +1,36 @@
 /**
- * Vakta for lesningen av byggherrens svar på en dag før noe falt bort (OV-U98, OV-U144): etter
- * tilfeldige forløp i alle sporene, med trekk og aksept av avslaget på forholdet, skal lesningen på
- * hver dag være den samme som i saken med bare brevene sendt til og med dagen. Innsigelsene i
- * forholdet og fristen nå prøves mot fasiten i `innsigelsesfasit.ts` (VS-U137 og VS-U140). For
+ * Innsigelsene i forholdet og fristen etter tilfeldige forløp i alle sporene, med trekk og aksept av
+ * avslaget på forholdet, prøvd mot fasiten i `innsigelsesfasit.ts` (VS-U137 og VS-U140). For
  * vederlaget prøves den i `trekkogsend.test.ts`.
  *
- * Alle brevene er sendt fra løsningen, så journalen står i rekkefølgen de ble sendt. Brev lagt til
- * og rettede datoer prøves ikke her. Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
+ * Alle brevene er sendt fra løsningen. Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
  */
 
+import type { Utledning } from '../utledning/typer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { utledJournal } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { SPOR, type Spor } from '../typer.ts';
-import {
-  innsigelseneFoer,
-  svarenePaaKravFoer,
-  uavklarteInnsigelser,
-} from '../utledning/innsigelser.ts';
-import { sakenNaa, type SakenPaaDagen, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
+import {
+  type Data,
+  FRISTKRAV,
+  INNLEGGET,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  somSvar,
+} from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Uttalelse } from './innsigelsesfasit.ts';
 import {
   gjeldende,
   HJEMLER,
   idene,
-  innlegget,
   kravet,
   type Post,
-  svaretBarePaaVarselet,
   svaretPaaKravet,
   svaretPaaVarselet,
 } from './innsigelsessak.ts';
@@ -39,24 +38,6 @@ import {
 const antall = Number(process.env.KOE_FORLOEP ?? 40);
 const fra = Number(process.env.KOE_FORLOEP_FRA ?? 1);
 const FALLER_BORT = ['trekk av vederlagskravet', 'trekk av fristkravet', 'trekk av påberopelsen'];
-
-/** `fantes` er det som var sendt på dagen: lesningen tar med kravposter i et krav sendt senere. */
-const lesningen = (p: SakenPaaDagen, fantes: (id: string) => boolean) => ({
-  innsigelsene: Object.fromEntries(
-    SPOR.map((spor) => [
-      spor,
-      innsigelseneFoer(p, spor)
-        .filter((i) => fantes(i.gjelder))
-        .map((i) => `${i.hjemmel} ${i.gjelder} ${i.dokument}`)
-        .sort(),
-    ])
-  ) as Record<Spor, string[]>,
-  uavklart: SPOR.flatMap((spor) => uavklarteInnsigelser(p, spor))
-    .filter((i) => fantes(i.gjelder))
-    .map((i) => `${i.hjemmel} ${i.gjelder} ${i.dokument}`)
-    .sort(),
-  svarene: SPOR.flatMap((spor) => svarenePaaKravFoer(p, spor).map((x) => x.s.id)),
-});
 
 type UtenDag<H> = H extends unknown ? Omit<H, 'dag'> : never;
 type Avvik = Map<string, string[]>;
@@ -69,7 +50,6 @@ const korteste = (avvik: Avvik) =>
   );
 
 describe('tilfeldige forløp i alle sporene', () => {
-  const paaDagen: Avvik = new Map();
   const motFasiten: Avvik = new Map();
   const proevd = new Set<string>();
 
@@ -93,11 +73,13 @@ describe('tilfeldige forløp i alle sporene', () => {
     const hendelser: Hendelse[] = [];
     const leggTil = (h: UtenDag<Hendelse>) =>
       hendelser.push({ ...h, dag: dagen(s.journal.at(-1)!) } as Hendelse);
-    /** Den første påberopelsen, og varselet etter § 33.4: et eget brev eller det første fristkravet. */
     let paaberopelsen: string | null = null;
-    let varselet: string | null = null;
-    const besvartForesporsel = () =>
-      s.u().spor.frist.foresporsler.find((f) => f.svar !== null) ?? null;
+    /** Eget brev som kan få et svar for seg i forløpet. Kravbrevet kan også varsle. */
+    let egetVarsel: string | null = null;
+    const varsler: string[] = [];
+    const om334 = (varsel: string) => ({ hjemmel: '33.4' as const, varsel, gjelder: varsel });
+    let vedKravet: string | undefined;
+    let valgtAvBH: string | undefined;
     /** Det første svaret på forespørselen, som er varselet etter § 33.6.2 (VS-U137 punkt 2). */
     const om3362 = (foresporsel: string) => ({
       hjemmel: '33.6.2' as const,
@@ -105,61 +87,37 @@ describe('tilfeldige forløp i alle sporene', () => {
       gjelder: foresporsel,
     });
     const svarer = (brev: string, krav: string | null, uttalelser: readonly Uttalelse[]) =>
-      leggTil({ art: 'svar', lagtTil: false, brev, krav, uttalelser });
+      leggTil({ art: 'svar', brev, krav, uttalelser });
 
     const kontroller = () => {
       const u = s.u();
       expect(u.forstaatt, logg.join('\n')).toBe(true);
-      const p = sakenNaa(u);
-      const iFasiten = innsigelseneEtterVedtakene(hendelser, null);
+      const p = u;
+      const iFasiten = innsigelseneEtterVedtakene(hendelser);
+      // VS-U163 nr. 2–3 og VS-U146 nr. 13. Alle varslene er med. For det samlede svaret
+      // teller første brev med en innsigelse som fortsatt står mot et av dem.
+      const plass = (brev: string) =>
+        hendelser.findIndex((h) => h.art === 'svar' && h.brev === brev);
+      const motVarslene = iFasiten
+        .filter((i) => i.hjemmel === '33.4')
+        .sort((a, b) => plass(a.brev) - plass(b.brev));
+      const samlet = motVarslene[0];
       for (const spor of ['forhold', 'frist'] as const) {
         const krav = u.spor[spor].gjeldendeKrav?.id;
         if (!krav) continue;
-        // Fristen for dagene er den etter § 33.6.2 når kravet selv svarte på forespørselen (VS-U88 punkt 9).
-        const gjelder3361 = !besvartForesporsel()?.medKrav;
-        const lest = [
-          ...innsigelseneFoer(p, spor, krav).map((i) => ({ ...i, art: 'står' })),
-          ...uavklarteInnsigelser(p, spor, krav).map((i) => ({ ...i, art: 'må ta stilling' })),
-        ]
-          .filter((i) => i.hjemmel !== '33.6.1' || gjelder3361)
-          .map((i) => `${i.hjemmel} ${i.art}, ${i.dokument}`)
+        const lest = innsigelseneFoer(p, spor, krav)
+          .map((i) => `${i.hjemmel} står, ${i.dokument}`)
           .sort();
         const fasit = iFasiten
+          .filter((i) => i.hjemmel !== '33.4' || i === samlet)
           .filter((i) => (i.hjemmel === '32.2') === (spor === 'forhold'))
-          .map((i) => `${i.hjemmel} ${i.maaTaStilling ? 'må ta stilling' : 'står'}, ${i.brev}`)
+          .map((i) => `${i.hjemmel} står, ${i.brev}`)
           .sort();
         if (String(lest) === String(fasit)) continue;
         const utenBrev = (x: string[]) => x.map((y) => y.split(',')[0]).join(' og ') || 'ingen';
         const hva = `leste ${utenBrev(lest)}, ventet ${utenBrev(fasit)}`;
         if (!meldt.has(hva)) meld(motFasiten, hva, `seed ${seed}\n    ${logg.join('\n    ')}`);
         meldt.add(hva);
-      }
-      if (!Object.keys(u.bortfall).length) return;
-      const siste = dagen(s.journal.at(-1)!);
-      for (const dag of new Set(s.journal.map(dagen))) {
-        if (dag >= siste) continue;
-        const da = utledJournal(
-          s.journal.filter((r) => dagen(r) <= dag),
-          KJERNE
-        );
-        const tekst = JSON.stringify(da.journal);
-        const fantes = (id: string) => tekst.includes(id);
-        const naa = lesningen(sakenPaaDagen(u, dag), fantes);
-        const skal = lesningen(sakenPaaDagen(da, dag), fantes);
-        const avvikene = [
-          ...SPOR.flatMap((spor) => {
-            const [x, y] = [naa.innsigelsene[spor], skal.innsigelsene[spor]];
-            const ulike = [...x.filter((i) => !y.includes(i)), ...y.filter((i) => !x.includes(i))];
-            return ulike.map((i) => `innsigelsen etter § ${i.split(' ')[0]}`);
-          }),
-          ...(String(naa.uavklart) === String(skal.uavklart) ? [] : ['de uavklarte innsigelsene']),
-          ...(String(naa.svarene) === String(skal.svarene) ? [] : ['svarene på kravene']),
-        ];
-        for (const hva of avvikene) {
-          if (!meldt.has(hva))
-            meld(paaDagen, hva, `seed ${seed}, ${dag}\n    ${logg.join('\n    ')}`);
-          meldt.add(hva);
-        }
       }
     };
 
@@ -179,7 +137,15 @@ describe('tilfeldige forløp i alle sporene', () => {
         const v = n(3) ? kravpostvarsler.filter((x) => x.hjemmel === hjemmel) : [];
         return v.length ? { varsel: velg(v).id } : { kravetErVarselet: true };
       };
-      return [...foer.map((id) => ({ id })), ...(n(2) || !foer.length ? [ny()] : [])];
+      return [
+        ...foer.map((id) => ({
+          id,
+          varsel: kravposterI(gjeldendeEllerNull()!)
+            .find((p) => p.id === id)
+            ?.varsler?.find((v) => v.hjemmel === hjemmel)?.id,
+        })),
+        ...(n(2) || !foer.length ? [ny()] : []),
+      ];
     };
     const gjeldendeEllerNull = () => s.u().spor.vederlag.gjeldendeKrav;
     const hjemmel = velg(HJEMLER);
@@ -229,9 +195,10 @@ describe('tilfeldige forløp i alle sporene', () => {
             })
           : null;
         if (!brev) return null;
-        // Et nytt krav kan ennå ikke vise til varselet før aksepten (#3347), og er selv et nytt varsel.
         for (const spor of ['frist', 'vederlag'] as const) leggTil({ art: 'trekk', spor });
-        paaberopelsen = varselet = null;
+        paaberopelsen = egetVarsel = null;
+        varsler.length = 0;
+        valgtAvBH = undefined;
         return brev;
       },
       () => {
@@ -239,48 +206,65 @@ describe('tilfeldige forløp i alle sporene', () => {
         const brev = send('TE', 'trekk av påberopelsen', { type: 'trekk', spor: 'forhold' });
         if (!brev) return null;
         leggTil({ art: 'trekk av påberopelsen' });
-        paaberopelsen = varselet = null;
+        paaberopelsen = egetVarsel = null;
+        varsler.length = 0;
         return brev;
       },
       () => {
-        if (s.u().spor.frist.krav.length || varselet) return null;
+        if (s.u().spor.frist.krav.length || egetVarsel) return null;
         const brev = send('TE', 'varsel om fristforlengelse', {
           type: 'send_varsel',
           varsler: [{ hjemmel: '33.4' }],
         });
         if (!brev) return null;
-        varselet = s.u().spor.frist.varsler['33.4']!.id;
-        leggTil({ art: 'varsel', id: varselet });
+        egetVarsel = (s.journal.at(-1)!.data.utsagn as { id: string }[])[0]!.id;
+        varsler.push(egetVarsel);
+        leggTil({ art: 'varsel', id: egetVarsel });
         return brev;
       },
       () => {
+        const foresporsler = s.u().spor.frist.foresporsler;
+        const valgt = foresporsler.find((f) => !f.svar);
         const brev = send('TE', 'krav om fristforlengelse', {
-          ...utenFelt(FRISTKRAV, 'varsel'),
-          innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 + n(20) }] },
+          ...FRISTKRAV,
+          innhold: {
+            frister: [{ navn: 'Sluttfristen', dager: 10 + n(20) }],
+            ...(valgt
+              ? {
+                  svarer_paa: [
+                    { hendelse: valgt.hendelse, element: valgt.foresporsel, dato: valgt.sendt },
+                  ],
+                }
+              : {}),
+          },
         });
         if (!brev) return null;
         const { id } = s.u().spor.frist.gjeldendeKrav!;
-        varselet ??= id;
-        const besvart = besvartForesporsel();
+        if (!varsler.length) varsler.push(id);
+        // VS-U163 nr. 4–5. Et nytt svar b endrer ikke hvilken forespørsel BH har valgt.
+        const svarene = foresporsler.filter((f) => f.svar);
+        vedKravet =
+          valgt?.foresporsel ??
+          valgtAvBH ??
+          (svarene.length === 1 ? svarene[0].foresporsel : undefined);
         leggTil({
           art: 'krav',
           spor: 'frist',
           id,
           poster: [],
           felles: [
-            { hjemmel: '33.4', varsel: varselet },
-            ...(besvart ? [om3362(besvart.foresporsel)] : []),
-            ...(besvart?.medKrav ? [] : [{ hjemmel: '33.6.1' as const, varsel: id }]),
+            ...varsler.map(om334),
+            ...(vedKravet ? [om3362(vedKravet)] : []),
+            { hjemmel: '33.6.1' as const, varsel: id },
           ],
         });
         return brev;
       },
       () => {
-        const kravene = s.u().spor.frist.krav.map((k) => k.id);
         const brev = send('TE', 'trekk av fristkravet', { type: 'trekk', spor: 'frist' });
         if (!brev) return null;
+        // OV-U148 nr. 46. Varselet står også når det sto i det trukne kravet.
         leggTil({ art: 'trekk', spor: 'frist' });
-        if (varselet && kravene.includes(varselet)) varselet = null;
         return brev;
       },
       () =>
@@ -288,50 +272,50 @@ describe('tilfeldige forløp i alle sporene', () => {
           type: 'foresporsel',
           spor: 'frist',
           hjemmel: '33.6.2',
+          gjelder: 'Forsinket levering av tegninger.',
         }),
       () => {
         const f = s.u().spor.frist.foresporsler.find((x) => x.svar === null);
         return f && n(2)
           ? send('TE', 'begrunnelse for å vente med kravet', {
               type: 'foresporselssvar',
-              gjelder: f.foresporsel,
+              svarer_paa: [{ hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt }],
               utdypning: 'Dagene kan ikke beregnes ennå.',
             })
           : null;
       },
       () => {
         const krav = s.u().spor.frist.gjeldendeKrav;
-        const alene = varselet !== null && (!krav || n(2) === 0);
-        if (!alene) return null;
+        if (!egetVarsel || krav) return null;
         const iTide = n(2) === 0;
-        const iKravet = krav?.id === varselet;
-        const brev = send(
-          'BH',
-          iKravet ? 'svar bare på varselet i fristkravet' : 'svar på varselet',
-          {
-            type: 'brev',
-            svar: [
-              {
-                ...svar('frist', varselet!, { varslet_i_tide: iTide }, {}, null),
-                ...(iKravet ? { bare_varselet: true } : {}),
-              },
-            ],
-          }
-        );
-        if (brev) svarer(brev, null, [{ hjemmel: '33.4', varsel: varselet, iTide }]);
+        const brev = send('BH', 'svar på varselet', {
+          type: 'brev',
+          svar: [
+            {
+              ...svar('frist', egetVarsel, { varslet_i_tide: iTide }, {}, null),
+            },
+          ],
+        });
+        if (brev) svarer(brev, null, [{ ...om334(egetVarsel), iTide }]);
         return brev;
       },
       () => {
         const { gjeldendeKrav: krav, foresporsler } = s.u().spor.frist;
         if (!krav) return null;
         const [i334, i3362, i3361] = [n(2) === 0, n(2) === 0, n(2) === 0];
-        const besvart = foresporsler.find((f) => f.svar !== null);
+        const besvart = foresporsler.find((f) => f.foresporsel === vedKravet);
         const v = medFristen({
           frist_varsel_ok: i334,
-          ...(besvart ? { foresporsel_svar_ok: i3362 } : {}),
-          ...(besvart?.medKrav
-            ? {}
-            : { spesifisert_krav_ok: i3361, ...(i3361 ? {} : { dager_maatte_forstaa: 5 }) }),
+          ...(besvart
+            ? {
+                foresporsel_svar_ok: i3362,
+                foresporsler: [
+                  { hendelse: besvart.hendelse, element: besvart.foresporsel, dato: besvart.sendt },
+                ],
+              }
+            : {}),
+          spesifisert_krav_ok: i3361,
+          ...(i3361 ? {} : { dager_maatte_forstaa: 5 }),
           vilkar_oppfylt: true,
           dager: 8,
         });
@@ -343,8 +327,7 @@ describe('tilfeldige forløp i alle sporene', () => {
             {
               krav,
               paaberopelse: s.u().spor.forhold.gjeldendeKrav,
-              staar: innsigelseneFoer(sakenNaa(s.u()), 'frist'),
-              foresporsel: foresporselForFristsvar(s.u()),
+              foresporsel: foresporselForFristsvar(s.u(), v.foresporsler),
             },
             KJERNE.regler
           ) as Data;
@@ -358,12 +341,11 @@ describe('tilfeldige forløp i alle sporene', () => {
           svar: [svar('frist', krav.id, v, resultat)],
         });
         if (!brev) return null;
+        valgtAvBH = besvart?.foresporsel;
         svarer(brev, krav.id, [
-          { hjemmel: '33.4', varsel: varselet, iTide: i334 },
+          ...varsler.map((id) => ({ ...om334(id), iTide: i334 })),
           ...(besvart ? [{ ...om3362(besvart.foresporsel), iTide: i3362 }] : []),
-          ...(besvart?.medKrav
-            ? []
-            : [{ hjemmel: '33.6.1' as const, varsel: krav.id, iTide: i3361 }]),
+          { hjemmel: '33.6.1' as const, varsel: krav.id, iTide: i3361 },
         ]);
         return brev;
       },
@@ -385,15 +367,7 @@ describe('tilfeldige forløp i alle sporene', () => {
       () =>
         forholdet().krav.length ? send('TE', 'vederlagskrav', kravet(hjemmel, kravposter())) : null,
       () => send('TE', 'trekk av vederlagskravet', { type: 'trekk', spor: 'vederlag' }),
-      () => {
-        if (!gjeldendeEllerNull()) return null;
-        const post = velg(idene(s));
-        return send(
-          'BH',
-          'svar bare på varselet i vederlagskravet',
-          svaretBarePaaVarselet(s, hjemmel, [[post, velg(['for sent', 'i tide'] as const)]])
-        );
-      },
+
       () => {
         if (!gjeldendeEllerNull()) return null;
         const x = idene(s).map(() => velg(['for sent', 'i tide', 'ikke nevnt'] as const));
@@ -413,17 +387,13 @@ describe('tilfeldige forløp i alle sporene', () => {
     handlingene[0]!();
     for (let steg = 0; steg < 40 && s.journal.length < 18; steg++)
       if (velg(n(4) ? sporet : handlingene)()) kontroller();
-    s.send('TE', innlegget(s));
+    s.send('TE', { ...INNLEGGET, gjelder: s.u().journal.find((h) => h.art === 'dokument')!.id });
     kontroller();
   }
 
   beforeAll(() => {
     for (let seed = fra; seed < fra + antall; seed++) proevForloepet(seed);
   }, 600_000);
-
-  it('lesningen på en dag er den samme som i saken med bare brevene til og med dagen (OV-U98, OV-U144 punkt 4)', () => {
-    expect(korteste(paaDagen)).toEqual([]);
-  });
 
   it('innsigelsene i forholdet og fristen følger vedtakene, også etter et trekk og en aksept (VS-U137 punkt 2, 5 og 6, VS-U140)', () => {
     expect(korteste(motFasiten)).toEqual([]);
@@ -433,13 +403,11 @@ describe('tilfeldige forløp i alle sporene', () => {
     const hver = [
       ...FALLER_BORT,
       'aksept av avslaget',
-      'svar bare på varselet i fristkravet',
       'svar på varselet',
       'svar på fristkravet',
       'svar på fristkravet etter en forespørsel',
       'forespørsel om fristkravet',
       'begrunnelse for å vente med kravet',
-      'svar bare på varselet i vederlagskravet',
       'svar på vederlagskravet',
       'svar på varselet for kravposten',
       'avslag av forholdet',
@@ -449,7 +417,7 @@ describe('tilfeldige forløp i alle sporene', () => {
 });
 
 describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', () => {
-  const fristkravet = utenFelt(FRISTKRAV, 'varsel');
+  const fristkravet = FRISTKRAV;
   const trekket = { type: 'trekk', spor: 'frist' };
   const medFristkravet = () => {
     const s = sak();
@@ -466,68 +434,41 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
     const resultat = regnUtSvar('frist', v, kontekst, KJERNE.regler) as Data;
     return s.send('BH', { type: 'brev', svar: [svar('frist', krav!.id, v, resultat)] });
   };
-  const hjemlene = (p: SakenPaaDagen) => innsigelseneFoer(p, 'frist').map((i) => i.hjemmel);
-  /** Lesningen på dagen brevet ble sendt, før og etter at fristkravet trekkes. */
-  const foerOgEtter = (s: Sak, brevet: { tidsstempel: string }) => {
-    const paaDagen = () => hjemlene(sakenPaaDagen(s.u(), brevet.tidsstempel.slice(0, 10)));
-    const foer = paaDagen();
-    s.send('TE', trekket);
-    return [foer, paaDagen()];
-  };
-
-  it('står innsigelsen i svaret bare på varselet i kravet på en dag før trekket (VS-U96 punkt 38, OV-U144 punkt 4)', () => {
-    const s = medFristkravet();
-    s.send('TE', fristkravet);
-    const krav = s.u().spor.frist.gjeldendeKrav!.id;
-    const brevet = s.send('BH', {
-      type: 'brev',
-      svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
-    });
-    expect(foerOgEtter(s, brevet)).toEqual([['33.4'], ['33.4']]);
-    expect(hjemlene(sakenNaa(s.u())), 'kravet er varselet').toEqual([]);
-  });
-
-  it('står innsigelsen etter § 33.6.1 mot kravet på en dag før trekket (VS-U96 punkt 6, OV-U144 punkt 4)', () => {
-    const s = medFristkravet();
-    s.send('TE', fristkravet);
-    const brevet = svaret(s, {
-      frist_varsel_ok: false,
-      spesifisert_krav_ok: false,
-      dager_maatte_forstaa: 5,
-      vilkar_oppfylt: true,
-      dager: 20,
-    });
-    const begge = ['33.4', '33.6.1'];
-    expect(foerOgEtter(s, brevet)).toEqual([begge, begge]);
-  });
-
+  const hjemlene = (p: Utledning) => innsigelseneFoer(p, 'frist').map((i) => i.hjemmel);
   it.each(['begrunnelsen', 'kravet'] as const)(
     'står innsigelsen om at %s som svarte på forespørselen, kom for sent, også mot et nytt krav (VS-U140, IM-52)',
     (svarteMed) => {
       const s = medFristkravet();
-      s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-      if (svarteMed === 'begrunnelsen')
+      s.send('BH', {
+        type: 'foresporsel',
+        spor: 'frist',
+        hjemmel: '33.6.2',
+        gjelder: 'Forsinket levering av tegninger.',
+      });
+      if (svarteMed === 'begrunnelsen') {
+        const [f] = s.u().spor.frist.foresporsler;
         s.send('TE', {
           type: 'foresporselssvar',
-          gjelder: s.u().spor.frist.foresporsler[0].foresporsel,
+          svarer_paa: [{ hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt }],
           utdypning: 'Dagene kan ikke beregnes ennå.',
         });
-      s.send('TE', fristkravet);
+      }
+      s.send('TE', svarteMed === 'kravet' ? somSvar(s, fristkravet) : fristkravet);
       const svaretMed = (iTide: boolean) =>
         svaret(s, {
           frist_varsel_ok: true,
-          ...(svarteMed === 'begrunnelsen' ? { spesifisert_krav_ok: true } : {}),
+          spesifisert_krav_ok: true,
           foresporsel_svar_ok: iTide,
           vilkar_oppfylt: true,
           dager: 20,
         });
       svaretMed(false);
-      expect(hjemlene(sakenNaa(s.u())), 'forutsetning').toEqual(['33.6.2']);
+      expect(hjemlene(s.u()), 'forutsetning').toEqual(['33.6.2']);
       s.send('TE', trekket);
       s.send('TE', fristkravet);
-      expect(hjemlene(sakenNaa(s.u()))).toEqual(['33.6.2']);
+      expect(hjemlene(s.u())).toEqual(['33.6.2']);
       svaretMed(true);
-      expect(hjemlene(sakenNaa(s.u())), 'gitt opp i svaret på det nye kravet').toEqual([]);
+      expect(hjemlene(s.u()), 'gitt opp i svaret på det nye kravet').toEqual([]);
     }
   );
 });

@@ -1,7 +1,7 @@
 <!--
-  Valget av korrespondansen motparten har lagt til, som korrespondansen som legges til er samme
-  korrespondanse som (OV-U131). Står bare når motparten har lagt til korrespondanse fra samme
-  avsender, og er valgfritt. Skjemaet for korrespondanse lagt til og varselet i kravskjemaet har det.
+  Valget av dokumentet motparten har lagt til, som er samme korrespondanse som dokumentet som legges
+  til (OV-U131). Står bare når motparten har lagt til et dokument der en av de samme avsenderne har
+  sagt noe, og er valgfritt.
 -->
 <script lang="ts">
   import type { Part } from '#kjerne/typer.ts';
@@ -9,29 +9,26 @@
   import Valg from './Valg.svelte';
   import { brevene } from './lesing';
   import { motpartensKorrespondanse, type Korrespondansevalg } from './korrespondansen';
-  import { LEGG_TIL, type Korrespondansehva } from './tekster';
+  import { LEGG_TIL } from './tekster';
 
   let {
     navn,
     u,
     part,
-    avsender = null,
-    hva = 'korrespondanse',
+    avsendere,
     valg = $bindable(),
   }: {
     navn: string;
     u: Utledning;
     /** Parten som legger korrespondansen til. */
     part: Part | null;
-    /** Avsenderen av korrespondansen, eller `null` når det er parten selv (OV-U79). */
-    avsender?: Part | null;
-    /** Det korrespondansen er etter kontrakten, som bestemmer ordene (OV-U80). */
-    hva?: Korrespondansehva;
+    /** Partene som har sagt noe i dokumentet (`parteneI`). */
+    avsendere: readonly Part[];
     valg: Korrespondansevalg;
   } = $props();
 
   const motpart = $derived<Part>(part === 'TE' ? 'BH' : 'TE');
-  const motpartens = $derived(motpartensKorrespondanse(brevene(u), part, avsender));
+  const motpartens = $derived(motpartensKorrespondanse(brevene(u), part, avsendere));
   // En korrespondanse som ikke lenger kan velges, er ikke valgt.
   $effect(() => {
     const samme = valg.samme;
@@ -42,7 +39,7 @@
 {#if motpartens.length}
   <Valg
     {navn}
-    spoersmaal={LEGG_TIL.samme(motpart, hva)}
+    spoersmaal={LEGG_TIL.samme(motpart)}
     valg={motpartens.map((b) => ({
       verdi: b.id,
       tekst: b.beskrivelse ?? LEGG_TIL.sammeValg(b),

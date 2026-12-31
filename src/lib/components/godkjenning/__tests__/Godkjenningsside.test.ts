@@ -77,7 +77,7 @@ const pakken = (g: Partial<Godkjenningen> = {}) => ({
     godkjenner: 'Ola Berg',
     lagt_fram: '2026-10-17T08:00:00.000Z',
     kommentar: 'Se på begrunnelsen.',
-    verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+    verdi: { beloep: 0, frister: [], deler: [] },
     beloep_lagt_fram: g.verdi?.beloep ?? 0,
     handling: null,
     venter_paa_deg: true,
@@ -218,7 +218,6 @@ describe('brevet hos de andre på byggherrens side (GFK-U48)', () => {
           godkjenner: 'Nina Solli',
           verdi: {
             beloep: 3000,
-            lag: 'prinsipalt',
             frister: [],
             deler: [{ spor: 'vederlag', kilde: 'svaret', beloep: 3000, ukjent: null }],
           },
@@ -278,7 +277,6 @@ describe('brevet hos de andre på byggherrens side (GFK-U48)', () => {
 describe('fullmakten er endret siden brevet ble lagt fram (U-27, GFK-U43)', () => {
   const verdi = (beloep: number | null): Godkjenningen['verdi'] => ({
     beloep,
-    lag: 'prinsipalt',
     frister: [],
     deler: [{ spor: 'vederlag', kilde: 'svaret', beloep, ukjent: null }],
   });
@@ -547,9 +545,7 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     api.godkjennBrevet.mockRejectedValue(avvist(409, 'FULLMAKTEN_ER_ENDRET'));
     vis();
     await overskrift('Brev til godkjenning');
-    api.hentPakken.mockResolvedValue(
-      pakken({ verdi: { beloep: null, lag: 'prinsipalt', frister: [], deler: [] } })
-    );
+    api.hentPakken.mockResolvedValue(pakken({ verdi: { beloep: null, frister: [], deler: [] } }));
     await godkjennMedBekreftelse();
     await overskrift(/^Du må ha\s*Endret/);
     expect(screen.getByText(/^Før 0/)).toBeInTheDocument();
@@ -563,9 +559,7 @@ it('feiler lesingen etter at fullmakten er endret, står ikke den gamle bekrefte
   api.godkjennBrevet.mockRejectedValue(avvist(409, 'FULLMAKTEN_ER_ENDRET'));
   vis();
   await overskrift('Brev til godkjenning');
-  api.hentPakken.mockResolvedValue(
-    pakken({ verdi: { beloep: null, lag: 'prinsipalt', frister: [], deler: [] } })
-  );
+  api.hentPakken.mockResolvedValue(pakken({ verdi: { beloep: null, frister: [], deler: [] } }));
   api.hentPakken.mockRejectedValueOnce(new ApiError(0, NETTFEIL));
   await godkjennMedBekreftelse();
   await fireEvent.click(await screen.findByRole('button', { name: 'Prøv igjen' }));

@@ -1,11 +1,11 @@
 {
   "id": "BF-44",
   "tittel": "Partene ser stillingen i vederlaget",
-  "brukerhistorie": "TE og BH åpner siden for vederlagsjusteringen og ser kravet som gjelder, byggherrens svar med lagene og summen i hvert lag, forbeholdet om at forholdet ikke er besvart, brevene med vedlegg og datoene. TE ser hva det betyr å godta svaret før TE godtar det, og begge ser hva de kan gjøre nå og et påbegynt utkast.",
+  "brukerhistorie": "TE og BH åpner siden for vederlagsjusteringen og ser kravet som gjelder, byggherrens svar med vilkårene og beløpene for hver kravpost, forbeholdet om at forholdet ikke er besvart, brevene med vedlegg og datoene. TE ser hva det betyr å godta svaret før TE godtar det, og begge ser hva de kan gjøre nå og et påbegynt utkast.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "TE har påberopt forholdet i brev 2 uten svar, krevd vederlag i brev 3 og på nytt i brev 5 med særskilt vederlagsjustering, og byggherren har svart i brev 6 med tre lag og akseptfrist."
+    "beskrivelse": "TE har påberopt forholdet i brev 2 uten svar, krevd vederlag i brev 3 og på nytt i brev 5 med særskilt vederlagsjustering, og byggherren har svart i brev 6 med vilkår for beløpene og en akseptfrist."
   },
   "steg": [
     {
@@ -117,14 +117,40 @@
     {
       "id": "te-har-mottatt-svaret",
       "etter": 4,
-      "beskrivelse": "Byggherren har svart med tre lag: prinsipalt 0 kr etter punkt 34.1.2, subsidiært 110 000 kr etter begrensningen etter punkt 34.1.3 og videre subsidiært 130 000 kr, med akseptfrist og forbeholdet om at forholdet ikke er besvart.",
+      "beskrivelse": "Byggherren mener kravet er tapt etter punkt 34.1.2. Hvis varselet kom i tide, godkjenner byggherren 100 000 kr for P1 og 10 000 kr for P2, eller 30 000 kr for P2 hvis også varselet etter punkt 34.1.3 kom i tide. Svaret har akseptfrist og forbehold om at forholdet ikke er besvart.",
       "kontrollsett": [
         {
           "sett": "te_har_mottatt_svar",
           "med": {
             "spor": "vederlag",
             "svar": "S-v1",
-            "standpunkt": "Byggherrens standpunkt: prinsipalt varselet etter punkt 34.1.2 kom for sent, subsidiært godkjent med 100 000 kr for justeringen ellers, begrenset etter punkt 34.1.3 til 10 000 kr, videre subsidiært godkjent med 30 000 kr for særskilt justering (punkt 34.1.3 annet ledd)."
+            "grunner": [],
+            "poster": [
+              {
+                "gjelder": "K-v2#P1",
+                "innsigelser": [
+                  { "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }
+                ],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 100000 }
+                ]
+              },
+              {
+                "gjelder": "K-v2#P2",
+                "innsigelser": [
+                  { "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" },
+                  { "hjemmel": "34.1.3", "gjelder": "K-v2#P2", "mener": "for_sent" }
+                ],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2", "34.1.3"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": ["34.1.3"], "foererIkkeFram": ["34.1.2"], "beloep": 10000 },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2", "34.1.3"], "beloep": 30000 }
+                ]
+              }
+            ]
           }
         }
       ],
@@ -133,13 +159,13 @@
           "rolle": "mal",
           "kilde": [
             "OV-U27",
-            "OV-U32",
-            "LV-U33"
+            "VS-U146",
+            "VS-U164"
           ],
           "forventet": {
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
             "standpunkt.S-v1.rettidighet.iTide": false,
-            "virkning.S-v1.rettidighet": 1
+            "standpunkt.S-v1.rettidighet.gjelder": "K-v1"
           }
         },
         {
@@ -165,14 +191,20 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser at byggherren mener at kravet er tapt fordi varselet etter punkt 34.1.2 kom for sent, og at 110 000 kr og 130 000 kr bare gjelder hvis innsigelsene ikke fører frem. Brevet har summen på 110 000 kr og beløpet for den særskilte vederlagsjusteringen hvis også varselet etter punkt 34.1.3 kom i tide.",
+          "tekst": "TE ser at byggherren mener kravet er tapt fordi varselet etter punkt 34.1.2 kom for sent. Hvis innsigelsen ikke fører fram, viser brevet summen 110 000 kr. Hvis heller ikke innsigelsen etter punkt 34.1.3 fører fram, øker beløpet for P2 fra 10 000 til 30 000 kr. Det gir til sammen 130 000 kr.",
           "kilde": [
             "MM-U50",
+            "OV-U155",
+            "VS-U165",
+            "LV-U107",
+            "LV-U108",
             "OV-U32",
             "LV-U37",
             "LV-U33",
             "OV-U31",
-            "OV-U73"
+            "OV-U73",
+            "LV-U122",
+            "VS-U169"
           ]
         },
         {
@@ -343,6 +375,16 @@
       "dato": "2026-12-23",
       "forhold": "OV-U145, #1627",
       "hva": "Kommentarene i Catenda skal vises på siden. Bygges i #1627."
+    },
+    {
+      "dato": "2026-12-28",
+      "forhold": "#3631, MM-U79, OV-U155",
+      "hva": "Kontrollerer innsigelsene i sendt rekkefølge og beløpene for P1 og P2. Begrensningen etter punkt 34.1.3 gjelder bare P2."
+    },
+    {
+      "dato": "2026-12-30",
+      "forhold": "#3631",
+      "hva": "U-14, D-1 og D-2 følger LV-U122 og VS-U169."
     }
   ],
   "prototype": {

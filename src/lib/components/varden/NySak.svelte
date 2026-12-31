@@ -3,11 +3,12 @@
   oppgir datoen og kontrollerer brevet før det sendes. Saken finnes først når påberopelsen
   er sendt (KT-U11), så skjemaet sender gjennom grensen `send` og ikke gjennom en sak.
   Feilene står ved feltet før brevkontrollen (F-4, MM-U32). «Se brevet før sending» står
-  nederst i skjemaet, som i de andre skjemaene i Varden (#3065). Skjemaet tilbyr ikke varselet
-  som alt er sendt (U6 i handlingsregisteret, #1488).
+  nederst i skjemaet, som i de andre skjemaene i Varden (#3065). Er varselet etter punkt 32.2 gitt
+  før, legger TE ved dokumentet, som sendes med saken (VS-U146 punkt 10).
   Vedleggene lastes opp før saken finnes og bindes av påberopelsen (#1037).
   Med `saken` er det skjemaet for den første påberopelsen i en sak som finnes, som en sak fra en
   topic (KT-U12 punkt 4, #2680): uten feltet for tittelen, og brevet går til brevkontrollen i saken.
+  Varselet velges da blant det som står i saken.
 -->
 <script lang="ts">
   import { KJERNE } from '#kjerne/versjon.ts';
@@ -28,7 +29,15 @@
   import Knapp from './Knapp.svelte';
   import Filvalg from './Filvalg.svelte';
   import Datofelt from './Datofelt.svelte';
+  import Datokontroll from './Datokontroll.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Korrespondansen from './Korrespondansen.svelte';
+  import {
+    KORRESPONDANSEFELTENE,
+    korrespondansefeilene,
+    korrespondansenoekkel,
+    tomKorrespondanse,
+  } from './korrespondansen';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import { paaberopelsenAv } from '#kjerne/spor/forhold/ordlyd.ts';
@@ -41,6 +50,9 @@
   import Panelramme from './Panelramme.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
+  import Valgfrittvarsel from './Valgfrittvarsel.svelte';
+  import Varselvalg from './Varselvalg.svelte';
+  import { datokontrollen, valgteVarsler, varselvalgene, varslerIKommandoen } from './varselvalget';
   import { ChevronDown } from 'lucide-svelte';
   import { untrack } from 'svelte';
   import {
@@ -59,7 +71,7 @@
     type VedleggForNySak,
     vedleggskart,
   } from './nysak';
-  import { NYSAK, USENDT, dagensDato, haerdet, punkt } from './tekster';
+  import { NYSAK, USENDT, VARSELVALGET, dagensDato, haerdet, punkt } from './tekster';
 
   let {
     sakId,
@@ -133,7 +145,16 @@
       : null
   );
 
-  const felt = $derived(s.forhold ? feltene(s.forhold, KJERNE) : FELTENE_UTEN_FORHOLD);
+  const felt = $derived(s.forhold ? feltene(s.forhold, KJERNE, s.datofelt) : FELTENE_UTEN_FORHOLD);
+  const oppgitt = $derived(felt.dato && { felt: felt.dato, dato: s.dato });
+  // I en sak som finnes, velges varselet når noe annet enn brevet selv kan velges.
+  // Krever forholdet ikke et varsel, er det valgfritt å vise til et (VS-U167).
+  const andreVarsler = $derived(!!saken && varselvalgene(saken.u).length > 1);
+  const velgerVarsel = $derived(
+    andreVarsler && !!s.forhold && (felt.punkt322 || s.varsler !== undefined)
+  );
+  /** Varselet gitt før. */
+  const gittFoer = $derived((!saken && s.varsel) || null);
   let merking = $state<Saksmerking | null>(null);
   const valgt = $derived(s.forhold ? forholdet(s.forhold) : null);
   const hode = $derived(
@@ -160,6 +181,11 @@
           hva: NYSAK.tidslinjeDato(felt.beskrivelse.endsWith('pålegget')),
           kilde: NYSAK.oppgisIBrevet,
         },
+      gittFoer?.dato && {
+        naar: gittFoer.dato,
+        hva: VARSELVALGET.tidslinje,
+        kilde: VARSELVALGET.tidslinjeKilde,
+      },
       { naar: iDag, hva: NYSAK.tidslinjeSendes, kilde: NYSAK.naarDuSender },
     ].filter((d): d is { naar: string; hva: string; kilde: string } => !!d)
   );
@@ -171,11 +197,17 @@
         lag: NYSAK.linjeForholdet,
         tekst: haerdet(`${valgt.navn}, ${punkt(valgt.punkt)}`),
       },
-      felt.punkt322 && { lag: NYSAK.linjeVarsel, tekst: NYSAK.varslerEtter322 },
+      (felt.punkt322 || gittFoer) &&
+        !velgerVarsel && {
+          lag: NYSAK.linjeVarsel,
+          tekst: gittFoer ? VARSELVALGET.linje(gittFoer.dato) : NYSAK.varslerEtter322,
+        },
       tittel.trim() && { lag: NYSAK.linjeTittel, tekst: tittel.trim() },
       valgt && {
         lag: NYSAK.linjeVedlegg,
-        tekst: s.vedlegg.map((v) => v.filnavn).join(', ') || NYSAK.ingenVedlegg,
+        tekst:
+          [...s.vedlegg, ...(gittFoer?.vedlegg ?? [])].map((v) => v.filnavn).join(', ') ||
+          NYSAK.ingenVedlegg,
       },
     ].filter((l): l is { lag: string; tekst: string } => !!l)
   );
@@ -186,7 +218,19 @@
     dato: s.dato,
     endringsordre: s.endringsordre,
     vedlegg: s.vedlegg,
+    ...(s.datofelt ? { datofelt: s.datofelt } : {}),
+    ...(s.varsel ? { varsel: s.varsel } : {}),
+    ...(s.varsler ? { varsler: s.varsler } : {}),
   });
+  /** Kommandoene for utfyllingen, med varslene som er valgt i en sak som finnes. */
+  const kommandoeneNaa = () =>
+    kommandoene(
+      utfylling(),
+      KJERNE,
+      saken && velgerVarsel && (felt.punkt322 || s.varsler?.length)
+        ? varslerIKommandoen(saken.u, s.varsler)
+        : undefined
+    );
   $effect(() => {
     if (s.forhold) onendret?.($state.snapshot(utfylling()));
   });
@@ -218,6 +262,9 @@
 
   function velg(gruppe: string, kode: string) {
     s.forhold = { gruppe, kode };
+    // Datoen følger forholdet til totalentreprenøren velger på nytt.
+    delete s.datofelt;
+    if (!s.varsler?.length) delete s.varsler;
     velgerAapen = false;
     sok = '';
     delete feil.forhold;
@@ -228,6 +275,27 @@
     aapenGruppe = FORHOLDENE.find((g) => g.forhold.some((f) => f.kode === s.forhold?.kode))!.navn;
   }
 
+  async function byttDatofelt(naa: typeof felt.annenDato) {
+    if (naa) s.datofelt = naa;
+    delete feil.dato;
+    await fokuser(() => document.getElementById(id('dato')));
+  }
+
+  const varselfelt = (f: (typeof KORRESPONDANSEFELTENE)[number]) =>
+    korrespondansenoekkel('varsel', f);
+  async function varselGittFoer() {
+    s.varsel = tomKorrespondanse();
+    await fokuser(() => document.getElementById(id(varselfelt('type'))));
+  }
+  async function varselIDetteBrevet() {
+    const vedlegg = s.varsel?.vedlegg ?? [];
+    s.varsel = null;
+    for (const f of KORRESPONDANSEFELTENE) delete feil[varselfelt(f)];
+    await fokuser(() => document.getElementById(id('varsel-gitt-foer')));
+    // Et vedlegg som ikke lar seg slette, ligger ubundet i mellomlageret.
+    await Promise.allSettled(vedlegg.map((v) => vedleggForNySak!.slett(v.vedlegg_id)));
+  }
+
   async function seBrevet() {
     if (tillegg && !tillegg.gyldig()) return;
     const ny: Record<string, string> = {};
@@ -235,8 +303,11 @@
     if (!saken && !tittel.trim()) ny.tittel = NYSAK.skrivTittelen;
     if (felt.datoMangler && !s.dato) ny.dato = felt.datoMangler;
     if (felt.endringsordre && !s.endringsordre.trim()) ny.endringsordre = NYSAK.oppgiEndringsordren;
+    if (gittFoer) Object.assign(ny, Object.fromEntries(korrespondansefeilene(gittFoer, 'varsel')));
+    if (felt.punkt322 && velgerVarsel && !valgteVarsler(saken!.u, s.varsler).length)
+      ny.varsler = VARSELVALGET.mangler;
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
-    if (s.forhold && !ny.tittel && !ny.dato && !ny.endringsordre && !ny.vedlegg) {
+    if (!Object.keys(ny).length) {
       // Kjernen prøver påberopelsen slik serveren gjør, med kravet til beskrivelsen (GR-U15).
       const brev = saken ? brevetISaken() : await brevetMedNummer();
       const lest = kontrollbrev(brev);
@@ -249,7 +320,7 @@
         else ny.kjernen = brev.avvisning.melding;
       } else if (!Object.keys(ny).length && lest) {
         feil = {};
-        const paaberopelse = kommandoene(utfylling(), KJERNE).paaberopelse;
+        const { paaberopelse } = kommandoeneNaa();
         if (saken)
           saken.onbrevkontroll({
             ...lest,
@@ -274,7 +345,7 @@
   /** Brevet mot saken, med en programfeil i kjernen som `PROGRAMFEIL`, som `brevet` (#898). */
   function brevetISaken() {
     try {
-      const { paaberopelse } = kommandoene(utfylling(), KJERNE);
+      const { paaberopelse } = kommandoeneNaa();
       return saken!.kjernesak.brev(paaberopelse, vedleggskart(s.vedlegg), true);
     } catch (e) {
       console.error(e);
@@ -315,7 +386,7 @@
     () => tittel.trim(),
     (brev) => {
       const utkast = utfylling();
-      const { opprettelse, paaberopelse } = kommandoene(utkast, KJERNE);
+      const { opprettelse, paaberopelse, varsel } = kommandoeneNaa();
       const kontrollertBrev = kontroll && {
         avsnitt: $state.snapshot(kontroll.avsnitt),
         brevhode: $state.snapshot(kontroll.brevhode),
@@ -330,6 +401,7 @@
         sakId: sakId!,
         opprettelse,
         paaberopelse,
+        ...(varsel ? { varsel: $state.snapshot(varsel) } : {}),
         brev,
         utkast,
         kontrollertBrev: kontrollertBrev ?? undefined,
@@ -341,6 +413,8 @@
   function vises(f: string) {
     if (f === 'dato') return !!felt.datotekst;
     if (f === 'endringsordre') return felt.endringsordre;
+    if (f === 'varsler') return velgerVarsel;
+    if (f.startsWith('varsel-')) return !!gittFoer;
     return true;
   }
 
@@ -350,6 +424,8 @@
     'beskrivelse',
     'dato',
     'endringsordre',
+    ...KORRESPONDANSEFELTENE.map(varselfelt),
+    'varsler',
     'vedlegg',
     'kjernen',
   ];
@@ -390,7 +466,11 @@
         {#if synligeFeil.length}
           <Manglene
             tittel={NYSAK.mangler}
-            mangler={synligeFeil.map((f) => ({ felt: id(f), tekst: feil[f], post: null }))}
+            mangler={synligeFeil.map((f) => ({
+              felt: id(f),
+              tekst: f === 'varsler' ? VARSELVALGET.tittel : feil[f],
+              post: null,
+            }))}
             bind:element={oppsummering}
           />
         {/if}
@@ -419,7 +499,7 @@
                 {:else}
                   <p>{haerdet(valgt.beskrivelse)}</p>
                 {/if}
-                <Knapp variant="lenke" onclick={endre}>{NYSAK.endre}</Knapp>
+                <Knapp variant="lenke" iFlukt onclick={endre}>{NYSAK.endre}</Knapp>
               </div>
             {:else}
               <label class="sok">
@@ -498,15 +578,24 @@
           />
 
           {#if felt.datotekst}
-            <Datofelt
-              id={id('dato')}
-              etikett={felt.datotekst}
-              maks={iDag}
-              bind:verdi={s.dato}
-              paakrevd
-              feil={feil.dato ?? null}
-              oninput={() => delete feil.dato}
-            />
+            <div class="felt">
+              <Datofelt
+                id={id('dato')}
+                etikett={felt.datotekst}
+                maks={iDag}
+                bind:verdi={s.dato}
+                paakrevd
+                feil={feil.dato ?? null}
+                oninput={() => delete feil.dato}
+              />
+              {#if felt.annenDato}
+                <div>
+                  <Knapp variant="lenke" kompakt onclick={() => byttDatofelt(felt.annenDato)}
+                    >{VARSELVALGET.byttDato[felt.annenDato]}</Knapp
+                  >
+                </div>
+              {/if}
+            </div>
           {/if}
 
           {#if felt.endringsordre}
@@ -520,6 +609,65 @@
               feil={feil.endringsordre ?? null}
               oninput={() => delete feil.endringsordre}
             />
+          {/if}
+
+          {#if andreVarsler && s.forhold && !felt.punkt322}
+            <Valgfrittvarsel
+              id={id('valgfritt-varsel')}
+              valgt={velgerVarsel}
+              onvelg={() => (s.varsler = [])}
+              onangre={() => delete s.varsler}
+            />
+          {/if}
+          {#if velgerVarsel && saken}
+            <Varselvalg
+              id={id('varsler')}
+              u={saken.u}
+              bind:valgt={
+                () => s.varsler,
+                (v) => {
+                  s.varsler = v;
+                  delete feil.varsler;
+                }
+              }
+              {oppgitt}
+              feil={feil.varsler ?? null}
+            />
+          {:else if !saken && s.forhold}
+            <div class="felt" role="group" aria-labelledby={id('varsel-tittel')}>
+              <span class="etikett" id={id('varsel-tittel')}>{VARSELVALGET.tittel}</span>
+              {#if s.varsel}
+                <p class="varselet">
+                  {VARSELVALGET.gittFoerHjelp}
+                  <Knapp variant="lenke" kompakt iFlukt onclick={varselIDetteBrevet}
+                    >{felt.punkt322 ? VARSELVALGET.angre : VARSELVALGET.angreValgfritt}</Knapp
+                  >
+                </p>
+                <div class="dokumentet">
+                  <Korrespondansen
+                    id={(f) => id(varselfelt(f))}
+                    bind:valg={s.varsel}
+                    grense={vedleggForNySak!}
+                    kapittelB
+                    feil={(f) => feil[varselfelt(f)] ?? null}
+                    endret={(f) => delete feil[varselfelt(f)]}
+                  />
+                  <Datokontroll tekst={datokontrollen([s.varsel.dato], oppgitt)} />
+                </div>
+              {:else}
+                <p class="varselet">
+                  {felt.punkt322 ? VARSELVALGET.iDetteBrevet : VARSELVALGET.valgfritt}
+                  <Knapp
+                    variant="lenke"
+                    kompakt
+                    iFlukt
+                    id={id('varsel-gitt-foer')}
+                    onclick={varselGittFoer}
+                    >{felt.punkt322 ? VARSELVALGET.gittFoer : VARSELVALGET.visTil}</Knapp
+                  >
+                </p>
+              {/if}
+            </div>
           {/if}
 
           <Filvalg
@@ -609,6 +757,12 @@
     border-radius: var(--r-felt);
     background: var(--surface);
     color: var(--ink);
+  }
+  .varselet {
+    margin: 0;
+  }
+  .dokumentet {
+    padding-top: var(--spacing-3);
   }
   .feil {
     margin: 0;

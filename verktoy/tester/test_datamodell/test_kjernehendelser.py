@@ -56,4 +56,5 @@ def test_excel_har_arket_kjernehendelser_med_en_rad_per_oppforing(register):
     antall = sum(len(register[seksjon]) for seksjon in kh.SEKSJONER)
     assert len(ark) == antall + 1
     assert ark[1][:2] == ["hendelse", "sak_opprettet"]
-    assert ["del", "utregning (frist)"] in [rad[:2] for rad in ark]
+    assert [rad[1] for rad in ark if rad[0] == "del"] == ["brevtekst", "dokumentasjon"]
+    assert ark == kh.rader(register)

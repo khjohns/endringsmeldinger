@@ -1,27 +1,21 @@
 <!--
-  Kortet «Kravet og svaret» på siden for fristforlengelsen (BF-45, U-2–U-5 og U-13): lagene som
-  gjelder hele kravet én gang under «For alle fristene», og under «Per frist» vilkåret for hvert lag
-  én gang (D2 b i #2180) og én blokk per frist med gjeldende frist og en målestokk i dager, med kravet åpent og
-  hvert lag fylt. Alle fristene har samme skala. Dagene og standpunktene er de byggherren sendte i
-  brevet (MM-U50), og den nye fristen er regnet fra gjeldende frist (G-4).
+  Kravet og byggherrens svar med vilkårene for hver frist (BF-45, KA-U74).
 -->
 <script lang="ts">
   import { dager } from '#kjerne/frosset/tekst.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
+  import { forholdetIKortet } from './svarvilkaar';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
+  import Dokumentsier from './Dokumentsier.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
   import type { Brevet, Fristtabellen, Sideprops } from './lesing';
-  import { FRISTEN, VEDERLAGET } from './tekster';
-  import {
-    gjeldendeFrist,
-    nyFrist,
-    stoerstAntall,
-    type KravetOgSvaretIFristen,
-  } from './fristoversikt';
+  import { FRISTEN, FRISTSVAR, VEDERLAGET } from './tekster';
+  import { gjeldendeFrist, stoerstAntall, type KravetOgSvaretIFristen } from './fristoversikt';
 
   let {
     k,
@@ -42,79 +36,76 @@
     sporvisning?: Sideprops['sporvisning'];
   } = $props();
   const uid = $props.id();
+  const forhold = $derived(forholdetIKortet(u, 'frist', alle));
 
   const svart = $derived(k.svarbrev !== null);
   const stoerst = $derived(stoerstAntall(k));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
-  const perFristMedVilkaar = $derived(k.perFrist.filter((l) => l.vilkaar.length));
 </script>
 
 <Kravkort tittel={FRISTEN.kortet} kilde={VEDERLAGET.kilde(k.kravbrev, k.svarbrev)} {steg}>
-  {#if k.felles.length || k.utenLag.length}
+  {#if k.felles.grunner.length || k.felles.standpunkter.length}
     <section class="del" aria-labelledby={`${uid}-alle`}>
-      <h3 id={`${uid}-alle`}>{FRISTEN.forAlle}</h3>
-      {#each k.felles as l, i (l.lag)}
-        <div class="lag">
-          <Standpunktliste lag={l} nivaa="h4" leder={i === 0} />
-          {#if l.dager !== null}<Maalrad
-              navn={FRISTEN.godkjent}
-              verdi={dager(l.dager)}
-              kompakt
-              dempet={i > 0}
-            />{/if}
-        </div>
-      {/each}
-      {#each k.utenLag as s (s.id)}
-        <p class="uten-lag">{FRISTEN.utenLag(s)}</p>
-      {/each}
+      <h3 id={`${uid}-alle`}>
+        {k.frister.some((f) => f.gjelderIkke.length) ? FRISTEN.vurderingen : FRISTEN.forAlle}
+      </h3>
+      <Standpunktliste liste={k.felles} nivaa="h4" leder />
     </section>
   {/if}
 
   <section class="del" aria-labelledby={svart ? `${uid}-per` : undefined}>
     {#if svart}<h3 id={`${uid}-per`}>{FRISTEN.perFrist}</h3>{/if}
-    {#if perFristMedVilkaar.length}
-      <ul class="vilkaar">
-        {#each perFristMedVilkaar as l (l.lag)}
-          <li>{FRISTEN.vilkaar(l.vilkaar, l.heller)}</li>
-        {/each}
-      </ul>
+    {#if k.forbehold && forhold.vilkaar.length}
+      <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
+    {:else if forhold.betingelse && !k.forbehold}
+      <p class="dempet">{VEDERLAGET.betinget}</p>
     {/if}
     <p class="dempet">{FRISTEN.kalenderdager}</p>
 
     {#each k.frister as f (f.id)}
+      {@const alternativer = f.dager?.alternativer ?? []}
       {@const g = gjeldendeFrist(f.fristId, fristtabell)}
-      {@const nyKrav = nyFrist(g, f.krevd)}
+      {@const d = fristtabell.datoer.find((d) => d.fristId === f.fristId)}
+      {@const krav = d && datoVedFristkrav(d, u.bestridelsen, f.krevd)}
       <section class="frist" aria-labelledby={`${uid}-${f.id}`}>
         <h4 id={`${uid}-${f.id}`}>
           {#if f.nummer}<span class="nr">{FRISTEN.frist(f.nummer)}</span>{/if}
           {f.navn}
         </h4>
-        <Gjeldendefrist {g} registrert={f.fristId !== null} sakslenke={fristtabell.sakslenke} />
+        <Gjeldendefrist
+          {g}
+          registrert={f.fristId !== null}
+          sakslenke={fristtabell.sakslenke}
+          tillegg={krav?.erstatter ? FRISTEN.erstatter(krav.erstatter) : null}
+        />
+        {#each f.gjelderIkke as hjemmel (hjemmel)}
+          <p class="dempet">{FRISTSVAR.gjelderIkke(hjemmel)}.</p>
+        {/each}
         <ul class="rader" aria-label={f.navn}>
           <li>
             <Maalrad
               navn={FRISTEN.krevd}
               verdi={dager(f.krevd)}
-              etter={nyKrav ? FRISTEN.nyFrist(nyKrav) : null}
+              etter={krav?.nyDato ? FRISTEN.nyFrist(krav.nyDato) : null}
               andel={andel(f.krevd)}
               aapen={k.kravbrev.avsender === 'TE'}
               kompakt
-              trinn={f.lagene.length ? [] : trinn}
+              trinn={alternativer.length ? [] : trinn}
               {ende}
             />
           </li>
-          {#each f.lagene as l, i (l.lag)}
-            {@const ny = nyFrist(g, l.dager)}
+          {#each alternativer as l, i (l.ved)}
+            {@const ny = d && datoVedFristkrav(d, u.bestridelsen, l.dager)?.nyDato}
             <li>
               <Maalrad
-                navn={FRISTEN.radnavn(l.vilkaar, l.heller)}
-                verdi={l.dager === null ? FRISTEN.ikkeOppgitt : dager(l.dager)}
+                navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser)}
+                verdi={dager(l.dager)}
                 etter={ny ? FRISTEN.nyFrist(ny) : null}
-                andel={l.dager && l.dager !== f.lagene[i - 1]?.dager ? andel(l.dager) : null}
+                andel={l.dager && l.dager !== alternativer[i - 1]?.dager ? andel(l.dager) : null}
                 aapen={k.svarbrev?.avsender === 'TE'}
                 kompakt
                 dempet={i > 0}
-                trinn={i === f.lagene.length - 1 ? trinn : []}
+                trinn={i === alternativer.length - 1 ? trinn : []}
                 {ende}
               />
             </li>
@@ -125,13 +116,15 @@
         {/if}
       </section>
     {/each}
-    {#if !svart}<p class="ikke-svart">{FRISTEN.ikkeSvart}</p>{/if}
+    {#if !svart}<p class="ikke-svart">
+        <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} />
+      </p>{/if}
   </section>
 
   <Tidligeresvar {u} spor="frist" {sporvisning} svarbrev={k.svarbrev} />
 
   {#if k.forbehold && k.svarbrev}
-    <Forbeholdet svarbrev={k.svarbrev} {u} {alle} {onforholdet} />
+    <Forbeholdet svarbrev={k.svarbrev} forholdssvar={forhold.brev} {onforholdet} />
   {/if}
 </Kravkort>
 
@@ -147,10 +140,6 @@
     font-size: 14px;
     font-weight: 600;
   }
-  .lag + .lag {
-    margin-top: var(--spacing-3);
-  }
-  .vilkaar,
   .dempet,
   .avslag,
   .ikke-svart {
@@ -158,18 +147,6 @@
     margin-top: 6px;
     font-size: 14px;
     color: var(--ink-2);
-  }
-  .uten-lag {
-    margin-top: var(--spacing-3);
-    padding-left: var(--spacing-3);
-    border-left: 2px solid var(--rule-strong-color);
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  .vilkaar {
-    display: grid;
-    gap: var(--spacing-1);
-    color: var(--ink);
   }
   .dempet {
     margin-top: var(--spacing-2);

@@ -4,10 +4,41 @@
  * utledningen selv.
  */
 
-import { erKravspor, type Krav, type Spor, SPOR } from '../typer.ts';
-import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
+import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
+import { utled } from '../sakstyper/register.ts';
+import { erKravspor, type Krav, type Kravspor, type Spor, SPOR } from '../typer.ts';
+import {
+  bortfalletISporet,
+  harInnhold,
+  kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
+  paaberopelsenErTrukket,
+} from './bortfallet.ts';
+import { betingelsenFraForholdet } from './gjeldende.ts';
 import { enighetensVirkning } from './predikater.ts';
 import type { Sporutledning, Utledning } from './typer.ts';
+
+/** Saken slik den var da brevet ble laget (MM-U50), eller `null` når dokumentet ikke er i saken. */
+export function sakenFoerBrevet(
+  u: Utledning,
+  dokumentId: string,
+  regler: Regelsett = GJELDENDE_REGLER
+): Utledning | null {
+  const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
+  return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
+}
+
+// GR-U34 punkt 12. Et senere svar på forholdet gjelder ikke krav som har falt bort.
+export function forholdetVedVisning(u: Utledning, spor: Kravspor) {
+  if (!slikDenVises(u).spor[spor].gjeldendeSvar) return undefined;
+  const fall = bortfalletISporet(u, spor);
+  const sak = fall ? sakenFoerBrevet(u, fall.dokument)! : u;
+  const { forholdsbrev, subsidiaer } = sak.spor[spor];
+  return { betingelse: betingelsenFraForholdet(sak, spor), forholdsbrev, grunner: subsidiaer };
+}
+
+export const betingelsenVedVisning = (u: Utledning, spor: Kravspor) =>
+  forholdetVedVisning(u, spor)?.betingelse;
 
 const VIST = new WeakMap<Utledning, Utledning>();
 
@@ -49,10 +80,12 @@ const medVarslene = (falt: Sporutledning, staar: Sporutledning): Sporutledning =
 
 /**
  * Visningen viser det som er falt bort i sporet: til forholdet er påberopt på nytt, eller til et nytt
- * krav er sendt etter et trekk av kravet i sporet.
+ * krav er sendt etter et trekk av kravet i sporet eller en godtatt innsigelse etter punkt 32.2.
  */
 export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
   if (erKravspor(spor) && kravetErTrukketForSeg(u, spor)) return true;
+  // Varslene står, så det gjelder også når sporet har et.
+  if (erKravspor(spor) && kravetFaltMedInnsigelsen(u, spor)) return true;
   if (harInnhold(u.spor[spor]) || !harInnhold(u.bortfalt[spor])) return false;
   return paaberopelsenErTrukket(u) || u.forholdAvvist;
 }
@@ -61,7 +94,11 @@ export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
  * Virkningen visningen viser for enigheten i sporet: enigheten om et krav som er falt bort, har ingen
  * virkning (KA-U51 punkt 3, GR-U34 punkt 12).
  */
-export const enighetenVises = (u: Utledning, spor: Spor): ReturnType<typeof enighetensVirkning> =>
+export const enighetenVises = (
+  u: Utledning,
+  spor: Spor,
+  poster?: readonly string[]
+): ReturnType<typeof enighetensVirkning> | 'uten_virkning' =>
   visesSomBortfalt(u, spor)
     ? u.bortfalt[spor].enighet && 'uten_virkning'
-    : enighetensVirkning(u, spor);
+    : enighetensVirkning(u, spor, poster);

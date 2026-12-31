@@ -1,45 +1,17 @@
 /**
- * Påberopelsen av for sent varsel etter et svar byggherren har sendt utenfor løsningen og lagt til
- * som svar (VS-U96 punkt 6, 9 og 12, OV-U105, #2904).
+ * Innsigelsen om for sent varsel etter et nytt svar som ikke har den (VS-U146 punkt 12 og 13).
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
-import {
-  FRISTKRAV,
-  KLAR_OVER,
-  PAABEROPELSE,
-  fastSum,
-  laast,
-  medFristen,
-  sak,
-  svar,
-  vederlagskrav,
-  vederlagssvar,
-  type Data,
-} from './brevsak.ts';
+import { FRISTKRAV, PAABEROPELSE, laast, medFristen, sak, svar, type Data } from './brevsak.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
 type Saken = ReturnType<typeof sak>;
 
-const dagen = (s: Saken) => s.journal.at(-1)!.tidsstempel.slice(0, 10);
 const brevet = (s: Saken) => laast(s.journal.at(-1)!).join('\n\n');
-
-/** Svaret `svarene` lagt til, oppgitt sendt `sendt` (OV-U123 punkt 5). Et registrert svar har ingen utdypning. */
-const lagtTil = (sendt: string, svarene: Data[]) => ({
-  type: 'brev',
-  svar: svarene.map((s) =>
-    Object.fromEntries(Object.entries(s).filter(([n]) => n !== 'utdypning' && n !== 'utdypninger'))
-  ),
-  ...SOM_BREV,
-  sendt,
-  dokumentasjon: [randomUUID()],
-});
 
 describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 punkt 7 og 12)', () => {
   const kravet = {
@@ -82,48 +54,32 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
   const omVarselet = 'varselet i brev 2 av 3. oktober 2026';
 
   it.each([
-    ['et lagt til svar som sier at varselet kom i tide, gir opp påberopelsen', true, null],
-    ['kontrollsak: uten det lagte til svaret står påberopelsen med brev 4', false, 4],
+    ['et nytt svar som sier at varselet kom i tide, gir opp påberopelsen', true, null],
+    ['kontrollsak: uten det nye svaret står påberopelsen med brev 4', false, 4],
   ])('%s (punkt 12)', (_, medSvaret, brev) => {
     const s = medPaaberopelsen();
     const brev4 = s.u().spor.frist.svar[0]!.dokument;
-    if (medSvaret) s.send('BH', lagtTil(dagen(s), [fristsvar(s, true)]));
+    if (medSvaret) s.send('BH', { type: 'brev', svar: [fristsvar(s, true)] });
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument ?? null).toBe(
-      brev === null ? null : brev4
-    );
+    expect(innsigelsenMotFristvarselet(s.u())?.dokument ?? null).toBe(brev === null ? null : brev4);
   });
 
   it('neste svar fra løsningen gjentar ikke påberopelsen som er gitt opp, og en ny påberopelse viser ikke til brev 4 (punkt 6 og 12)', () => {
     const s = medPaaberopelsen();
-    s.send('BH', lagtTil(dagen(s), [fristsvar(s, true)]));
+    s.send('BH', { type: 'brev', svar: [fristsvar(s, true)] });
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
     expect(brevet(s)).toContain(`Byggherren gjør gjeldende at ${omVarselet} kom for sent.`);
     expect(brevet(s)).not.toContain('jf. innsigelsen');
   });
 
-  it('kontrollsak: uten det lagte til svaret viser neste svar til påberopelsen i brev 4 (punkt 9)', () => {
+  it('kontrollsak: uten det nye svaret viser neste svar til påberopelsen i brev 4 (punkt 9)', () => {
     const s = medPaaberopelsen();
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
     expect(brevet(s)).toContain(
       `Byggherren gjør gjeldende at ${omVarselet} kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026.`
     );
-  });
-
-  it('et lagt til «i tide» oppgitt sendt før svaret med påberopelsen, gir den ikke opp: påberopelsen leses som oppgitt fra datoen svaret ble sendt (punkt 12)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    s.send('TE', kravet);
-    const foer = dagen(s);
-    const iTide = fristsvar(s, true);
-    s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
-    const brev4 = s.u().spor.frist.svar[0]!.dokument;
-    s.send('BH', lagtTil(foer, [iTide]));
-    s.send('TE', { ...kravet, utdypning: 'Fem uker.' });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(brev4);
   });
 });
 
@@ -140,60 +96,13 @@ describe('forholdet: påberopelsen etter punkt 32.2 (VS-U96 punkt 9 og 12)', () 
     return s;
   }
 
-  it.each([
-    [
-      'et lagt til svar som sier at varselet kom i tide, gir opp innsigelsen',
-      { grunnlag_varslet_i_tide: true },
-      false,
-    ],
-    ['et lagt til svar som ikke sier noe om varselet, leses med innsigelsen (punkt 9)', {}, true],
-  ])('%s', (_, vurderinger, staar) => {
+  it('et nytt svar som sier at varselet kom i tide, gir opp innsigelsen', () => {
     const s = medInnsigelsen();
     const brev2 = s.u().spor.forhold.svar[0]!.dokument;
-    s.send('BH', lagtTil(dagen(s), [forholdssvar(s, vurderinger)]));
+    const staar = () => innsigelseneFoer(s.u(), 'forhold').map((x) => x.dokument);
+    expect(staar(), 'kontrollsak').toEqual([brev2]);
+    s.send('BH', { type: 'brev', svar: [forholdssvar(s, { grunnlag_varslet_i_tide: true })] });
     s.send('TE', { ...PAABEROPELSE, utdypning: 'Pålegget gjaldt også kjelleren.' });
-    expect(innsigelseneFoer(sakenNaa(s.u()), 'forhold').map((x) => x.dokument)).toEqual(
-      staar ? [brev2] : []
-    );
-  });
-});
-
-describe('vederlaget: innsigelsen i svaret på varselet etter punkt 34.1.2 som står alene (VS-U96 punkt 7 og 12)', () => {
-  /** Svikt i byggherrens medvirkning, varselet etter § 34.1.2 i brev 2, innsigelsen i brev 3 og kravet i brev 4. */
-  function medInnsigelsen() {
-    const s = sak();
-    s.send('TE', {
-      ...PAABEROPELSE,
-      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
-    });
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
-    const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    s.send('BH', {
-      type: 'brev',
-      svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
-    });
-    s.send('TE', vederlagskrav([fastSum('Spunt', 100000)]));
-    return s;
-  }
-
-  const kravsvar = (s: Saken, iTide: boolean) =>
-    vederlagssvar(
-      s,
-      { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 50000 } },
-      { hovedkrav_varslet_i_tide: iTide }
-    );
-
-  it.each([
-    ['et lagt til svar på kravet som sier at varselet kom i tide, gir opp innsigelsen', true],
-    ['kontrollsak: uten det lagte til svaret står innsigelsen med brev 3', false],
-  ])('%s (punkt 12)', (_, medSvaret) => {
-    const s = medInnsigelsen();
-    const brev3 = s.u().spor.vederlag.svarPaaVarsler[0]!.dokument;
-    if (medSvaret) s.send('BH', lagtTil(dagen(s), [kravsvar(s, true)]));
-    const post = (s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as { id: string }[])[0];
-    s.send('TE', vederlagskrav([{ ...fastSum('Spunt', 80000), id: post.id }]));
-    expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag').map((x) => x.dokument)).toEqual(
-      medSvaret ? [] : [brev3]
-    );
+    expect(staar()).toEqual([]);
   });
 });

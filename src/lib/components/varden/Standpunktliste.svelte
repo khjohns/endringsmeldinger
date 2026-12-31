@@ -1,28 +1,28 @@
 <!--
-  Vilkåret og standpunktene i ett lag i kortet «Kravet og svaret» (BF-44 U-2 og BF-45 U-3).
+  Standpunktene i kortet «Kravet og svaret» (BF-44 U-2 og BF-45 U-3).
 -->
 <script lang="ts">
-  import type { Svarlaget } from './svarlagene';
+  import type { Standpunktliste } from './svarvilkaar';
   import type { Posten } from './vederlagsoversikt';
-  import { lagoverskrift, standpunktlisten } from './tekster/oversiktslag';
+  import { BYGGHERRENS_STANDPUNKT, standpunktlisten } from './tekster/standpunktliste';
 
   let {
-    lag,
+    liste,
     nivaa,
     poster = [],
     leder = false,
   }: {
-    lag: Svarlaget;
+    liste: Standpunktliste;
     nivaa: 'h3' | 'h4';
     poster?: readonly Posten[];
-    /** Det første laget står i fullt blekk, lagene under er dempet (skissen standpunktlisten.html). */
+    /** Hovedlisten står i fullt blekk (skissen standpunktlisten.html). */
     leder?: boolean;
   } = $props();
 
-  const rader = $derived(standpunktlisten(lag, poster));
+  const rader = $derived(standpunktlisten(liste, poster));
 </script>
 
-<svelte:element this={nivaa} class="vilkaar">{lagoverskrift(lag)}</svelte:element>
+<svelte:element this={nivaa} class="vilkaar">{BYGGHERRENS_STANDPUNKT}</svelte:element>
 {#if rader.length}
   <dl class:leder>
     {#each rader as rad, i (i)}

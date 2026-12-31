@@ -28,7 +28,6 @@ import { fasteBeloepIKravet, fasteBeloepISvaret } from '../spor/vederlag/format.
 import { SPOR, type Journalrad, type Part, type Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { medKravpostIder, medP1IkkeAkseptert, mellomlager, P1 } from './klient.ts';
-import { SOM_BREV } from './brevet.ts';
 
 class Sak {
   private klokke = Date.UTC(2026, 9, 1, 8, 0, 0);
@@ -131,15 +130,14 @@ const fristkrav: Steg = (sak) =>
   });
 const krav: Steg = (sak) => [paaberopelse, vederlagskrav, fristkrav].forEach((s) => s(sak));
 const varselIFristen: Steg = (sak) =>
-  sak.send('TE', {
-    type: 'varsel',
-    ...SOM_BREV,
-    varsler: [{ hjemmel: '33.4' }],
-    sendt: '2026-10-01',
-    dokumentasjon: [randomUUID()],
-  });
+  sak.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
 const foresporsel: Steg = (sak) =>
-  sak.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+  sak.send('BH', {
+    type: 'foresporsel',
+    spor: 'frist',
+    hjemmel: '33.6.2',
+    gjelder: 'Forsinket levering av tegninger.',
+  });
 const forloepA: Steg = (sak) => {
   krav(sak);
   sak.send('BH', {
@@ -187,6 +185,7 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
   it('lista har betegnelsene i rekkefølgen i MM-U30, med sporet uten varsel eller krav sist (OV-U125)', () => {
     expect(BETEGNELSER).toEqual([
       'trukket',
+      'falt_bort',
       'spesifisert_krav_etterspurt',
       'venter_paa_svar',
       'paalegg_frafalt',
@@ -210,7 +209,7 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
     });
   });
 
-  it('et registrert varsel uten krav gir «Varslet»', () => {
+  it('et varsel uten krav gir «Varslet»', () => {
     expect(betegnelser(paaberopelse, varselIFristen).frist).toBe('varslet');
   });
 
@@ -374,25 +373,8 @@ function vistEtter(...steg: Steg[]) {
   return { u, v: visning(u, KJERNE.regler) };
 }
 
-const varselIVederlaget: Steg = (sak) =>
-  sak.send('TE', {
-    type: 'varsel',
-    ...SOM_BREV,
-    varsler: [{ hjemmel: '34.1.2' }],
-    sendt: '2026-10-01',
-    dokumentasjon: [randomUUID()],
-  });
 const varselSendtHerfra: Steg = (sak) =>
   sak.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
-const dokumentasjonIVederlaget: Steg = (sak) =>
-  sak.send('TE', {
-    type: 'registrert_brev',
-    ...SOM_BREV,
-    spor: ['vederlag'],
-    sendt: '2026-10-01',
-    beskrivelse: 'Referat fra byggemøte',
-    dokumentasjon: [randomUUID()],
-  });
 const vederlagetGodtatt: Steg = (sak) => {
   sak.send('BH', {
     type: 'brev',
@@ -412,24 +394,12 @@ function utledEtter(...steg: Steg[]) {
 }
 
 describe('vederlag og frist uten varsel eller krav fra totalentreprenøren (OV-U125, BF-51)', () => {
-  it('et brev lagt til som dokumentasjon i sporet endrer ikke betegnelsen (OV-U125, OV-U4)', () => {
-    const { u } = utledEtter(paaberopelse, dokumentasjonIVederlaget);
-    expect(
-      u.registrerteBrev.map((b) => b.spor),
-      'kontroll'
-    ).toEqual([['vederlag']]);
-    expect(ingenVarselEllerKrav(u, 'vederlag')).toBe(true);
-    expect(betegnelse(u, 'vederlag')).toBe('ingen_varsel_eller_krav');
-  });
-
-  it('et varsel sendt herfra, et varsel lagt til med datoen og et krav gir sporet et utsagn, så betegnelsen faller bort (OV-U125, OV-U5, OV-U80)', () => {
+  it('et varsel og et krav gir sporet et utsagn, så betegnelsen faller bort (OV-U125, OV-U5, OV-U80)', () => {
     expect(ingenVarselEllerKrav(utledEtter(paaberopelse).u, 'vederlag'), 'kontroll').toBe(true);
-    expect(ingenVarselEllerKrav(utledEtter(paaberopelse, varselIVederlaget).u, 'vederlag')).toBe(
+    expect(ingenVarselEllerKrav(utledEtter(paaberopelse, varselSendtHerfra).u, 'vederlag')).toBe(
       false
     );
     expect(betegnelser(paaberopelse, varselSendtHerfra).vederlag).toBe('varslet');
-    expect(betegnelser(paaberopelse, varselIVederlaget).vederlag).toBe('varslet');
-    expect(betegnelser(paaberopelse, varselIFristen).frist).toBe('varslet');
     expect(betegnelser(paaberopelse, vederlagskrav).vederlag).toBe('venter_paa_svar');
     expect(betegnelser(paaberopelse, fristkrav).frist).toBe('venter_paa_svar');
   });
@@ -475,23 +445,11 @@ describe('vederlag og frist uten varsel eller krav fra totalentreprenøren (OV-U
     expect(nesteKravErDetFoerste(tomt, 'vederlag')).toBe(true);
     expect(varsleneISporet(tomt, 'vederlag')).toEqual([]);
 
-    const { u } = utledEtter(paaberopelse, varselIVederlaget, varselIFristen);
-    const [lagtTil] = varsleneISporet(u, 'vederlag');
-    expect(lagtTil).toEqual({
-      id: u.spor.vederlag.varsler['34.1.2']!.id,
-      hjemmel: '34.1.2',
-      dokument: u.spor.vederlag.varsler['34.1.2']!.dokument,
-      sendt: '2026-10-01',
-      oppgitt: true,
-    });
-    expect(varsleneISporet(u, 'frist').map((v) => [v.hjemmel, v.oppgitt])).toEqual([
-      ['33.4', true],
+    const { u } = utledEtter(paaberopelse, varselSendtHerfra);
+    expect(varsleneISporet(u, 'vederlag')).toMatchObject([
+      { hjemmel: '34.1.2', sendt: '2026-10-03' },
     ]);
     expect(nesteKravErDetFoerste(u, 'vederlag')).toBe(true);
-
-    const { u: herfra } = utledEtter(paaberopelse, varselSendtHerfra);
-    const [sendt] = varsleneISporet(herfra, 'vederlag');
-    expect(sendt).toMatchObject({ hjemmel: '34.1.2', sendt: '2026-10-03', oppgitt: false });
 
     const { u: medKrav } = utledEtter(paaberopelse, varselSendtHerfra, vederlagskrav);
     expect(nesteKravErDetFoerste(medKrav, 'vederlag')).toBe(false);
@@ -607,7 +565,7 @@ describe('det sakslisten leser av kjernen (#1779)', () => {
       svar({
         kravposter: [
           { gjelder: 'P1', vurdering: 'delvis', godkjent_beloep: 60000, aksepterer: true },
-          { gjelder: 'P2', aksepterer: true },
+          { gjelder: 'P2', aksepterer: true, varslet_i_tide: true },
         ],
       })
     ).spor.vederlag;

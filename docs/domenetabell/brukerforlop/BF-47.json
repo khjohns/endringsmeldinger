@@ -38,6 +38,11 @@
       "dato": "2026-12-04",
       "forhold": "#2015",
       "hva": "Varden er bygget: «Be om antall dager» åpner brevkontrollen og sender forespørselen (G-7), og Fristoversikten leser forespørselen som ikke er besvart med `erUbesvart` og viser merknaden når totalentreprenøren hadde krevd dager før forespørselen (G-8, U-8)."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U172, #3649",
+      "hva": "Forståelsen sier hvordan byggherren gjør innsigelse mot begrunnelsen når et krav med dager står."
     }
   ],
   "steg": [
@@ -166,11 +171,11 @@
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U88"
+            "VS-U163"
           ],
           "forventet": {
             "handlinger.BH": {
-              "mangler": [
+              "inneholder": [
                 "sende_foresporsel:frist"
               ]
             },
@@ -204,9 +209,9 @@
           ]
         },
         {
-          "tekst": "«Be om antall dager» er borte for byggherren, fordi byggherren kan sende høyst én forespørsel fra løsningen (D-2).",
+          "tekst": "Byggherren kan fortsatt be om antall dager mens saken er åpen, og skriver hva forespørselen gjelder.",
           "kilde": [
-            "VS-U88"
+            "VS-U163"
           ]
         },
         {
@@ -235,6 +240,13 @@
             "OV-U104",
             "OV-U109",
             "OV-U111"
+          ]
+        },
+        {
+          "tekst": "Står et krav med dager når totalentreprenøren begrunner hvorfor dagene ikke kan beregnes, kan byggherren skrive et innlegg eller ta innsigelsen med i svaret på kravet, men ikke svare på begrunnelsen alene. Tilstanden er ikke i denne journalen.",
+          "kilde": [
+            "VS-U88",
+            "VS-U172"
           ]
         }
       ]

@@ -416,15 +416,13 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   på en fast plass til høyre i en rad eller ved en overskrift og begynner med et verb, som
   «Send innlegg», «Send varsel» og «Endre» ved en kravpost. «Fjern posten» og «Trekk …» står fast
   til høyre i foten til den åpne posten, og «Godkjenn alle dagene» til høyre for overskriften
-  «Fristforlengelse» i fristsvaret, med hjemmelen på linja under (#3142). «Registrer tidligere
-  svar» står høyrestilt ved tittelen i svaret på forholdet og åpner registreringen av
-  korrespondansen (`handling` i `Utkastkort`, #3141). «Legg til» har pluss
+  «Fristforlengelse» i fristsvaret, med hjemmelen på linja under (#3142). «Legg til» har pluss
   foran og står også uten understrek til pekeren kommer. Den har primærfargen uten
   understrek og vanlig vekt, og får understreken ved pekeren og fokus. En lenke i løpende
   tekst, en lenke til en annen side og en handling under innholdet den gjelder, som «Korriger
   datoen», beholder understreken (oppdragsgiver 12.12, #2910). Det gjør også lenkene i en
   informasjonsflate, som «Gå til forholdet» i svaret på vederlag og
-  frist mens påberopelsen ikke er besvart (`SvaretUtenforLoesningen`, oppdragsgiver 19.12, #3141).
+  frist mens påberopelsen ikke er besvart (`Svarskjema`, GR-U47, #3153).
 
 - **Knappene i en gruppe står vannrett ved siden av hverandre**, venstrestilt, i
   rekkefølgen primær, sekundær, tertiær, også i dialoger. Er det ikke plass, for eksempel
@@ -860,7 +858,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Den spør i en dialog (`Forkastutkast`) med «Behold utkastet» og en rød «Forkast utkast»
   (`Knapp` med `variant="fare"`) ved siden av hverandre, i alle skjemaene som blir et brev, også
   ny sak (oppdragsgiver 17.12 i #3075). Skjemaet for ny sak har en egen tittel og tekst i
-  dialogen og de samme knappene (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
+  dialogen og de samme knappene (designvalget 17.11 i #2119). «Hører ikke til saken» ved et
+  dokument bruker den samme dialogen med «Avbryt» (OV-U150 punkt 2, #3561). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
   (PR 1650, #1925, #2119).
 - **Utkastene i en sak ligger i én liste** (oppdragsgiver 24.12, #3344). Hvert utkast har sin egen ID, som skjemaet,
   kortet, vedleggene, brevkontrollen og nettleserhistorikken viser til
@@ -908,7 +907,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   varslene er `Kravpunkter` med tittelen «Varslene» (U-9 i BF-37), med ett punkt per varsel, og et
   punkt i panelet åpner raden. `Hovedlinjer` er panelet med linjene brevet får, i ny sak og brevene
   med én dato. Brevene med én dato har «Forkast utkast» under sendeknappen på smal skjerm.
-  «Legg til korrespondanse» har panelrammen med «Legg til» og «Avbryt», uten
+  «Legg til dokument» har panelrammen med «Legg til» og «Avbryt», uten
   stegviseren, og stempelet sier «Utkast · ikke lagt til», fordi registrering ikke
   er sending. Tittelen
   i ny sak er en overskrift på nivå 1 når saken ikke finnes. Svarskjemaene har ikke numrene i
@@ -965,8 +964,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   når de bygges i oppsett B (U-16 i BF-44, #1898, #1906). Den står ved kravet når parten kan svare,
   og ved svaret når parten kan godta det eller sende en ny versjon. Hovedhandlingen er primærknappen,
   «Godta …» en sekundær knapp, og byggherrens «Send nytt svar» en lenkeknapp ved byggherrens
-  eget svar, uten hjelpetekst (se «Brevene»). «Send innlegg» er en kompakt lenke i hodet til tråden, som «Legg til korrespondanse» (BF-03, #1377). «Legg til
-  korrespondanse» er en lenke i hodet til tråden, uten hjelpetekst (R1-3 i #2180).
+  eget svar, uten hjelpetekst (se «Brevene»). «Send innlegg» er en kompakt lenke i hodet til tråden, som «Legg til dokument» (BF-03, #1377). «Legg til
+  dokument» er en lenke i hodet til tråden, uten hjelpetekst (R1-3 i #2180).
   **Som hovedregel står hver handling ved brevet den gjelder**, også de sjeldne: TEs
   «Oppdater kravet» før byggherrens svar ved TEs eget krav, «Be om antall dager» ved TEs varsel
   etter punkt 33.4, «Svar på forespørselen» ved forespørselen og forseringen ved byggherrens svar.
@@ -983,7 +982,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   (oppdragsgiver 12.12 i #2911). Byggherren ser tidslinja, ikke blokken.
   Siden for forholdet har tråden og tidslinja for hele saken, og ingen blokk (oppdragsgiver 03.12
   i #2593, [BF-52](../docs/domenetabell/brukerforlop/BF-52.md)). Et varsel sendt på annen måte legges til med «Legg til
-  korrespondanse» og har ingen egen rad (oppdragsgiver 03.12 i #2591). Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
+  dokument» og har ingen egen rad (oppdragsgiver 03.12 i #2591). Reglene for primærhandlingen og lista gjelder som for kortet under. Unntaket er
   svaret på et varsel som står alene: hvert slikt varsel har svaret som primærknapp ved sitt eget
   brev, så siden kan ha én primærknapp per brev (oppdragsgiver 25.11 i #2360).
 - **Kortet «Det du kan gjøre nå»** står øverst i høyre kolonne i lesingen av vederlaget og
@@ -1057,7 +1056,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     skissen [paaberopelsen-og-svaret.html](../docs/design/prototyper/paaberopelsen-og-svaret.html)).
     Raden har ingen standpunkter eller utdrag, heller ikke på smal skjerm før et brev åpnes.
   - **Datolinja** begynner med brevnummeret i fast bredde, så numrene står under hverandre.
-    Korrespondanse uten nummer begynner med «Lagt til». Hvert brev har kort dato med årstall,
+    Et dokument uten nummer begynner med «Lagt til». Hvert brev har kort dato med årstall,
     som «12. des. 2026». Det er ingen egne månedsrader. Linja sier hvordan
     brevet henger sammen med de andre: «svar på brev 5», «besvart i brev 6» og «oppdatert i brev
     5». Ved sammenfall sier den hva svaret gjør: «godkjenner kravet i brev 5» og «godkjent i brev
@@ -1091,7 +1090,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     lest (oppdragsgiver 30.11). Brev fra egen side er aldri uleste.
   - **Akseptfristen** sier dagene som er igjen, uten farge: «Akseptfrist 3. november 2026, om 4
     dager». Etter fristen står bare datoen.
-  - **Hodet** har «Send innlegg», «Legg til korrespondanse» og en lupe for «Finn i brevene». En
+  - **Hodet** har «Send innlegg», «Legg til dokument» og en lupe for «Finn i brevene». En
     smal linje under hodet har «Tilbake til brev 6» etter et hopp med en lenke i tråden. Linja
     står bare når lenken trengs. Brevet som vises, har bare streken i raden (#2971).
   - **Søket** er et smalt felt under hodet med teller («1 av 2»), forrige, neste og lukk.
@@ -1158,7 +1157,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     (oppdragsgiver 13.12 i [#2932](https://github.com/khjohns/endringsmeldinger/issues/2932#issuecomment-7680034436)). Brevteksten omtaler den som før
     (LV-U42).
   - **Pilene over arket** går gjennom alle oppføringene i tråden som vises, og arkhodet teller
-    dem: «Brev 6 · 8 av 10» og «Lagt til korrespondanse · 7 av 10». Over 1180 px står bare
+    dem: «Brev 6 · 8 av 10» og «Dokument lagt til · 7 av 10». Over 1180 px står bare
     brevnummeret synlig, og telleren for skjermleseren (#3088).
   - **Forbindelsesstreken** (#3088, [skissen](../docs/design/prototyper/brevtraaden-v4.html)):
     en strek på 1 px i `--traadstrek` mellom symbolene binder oppføringene sammen, 5 px fra

@@ -18,8 +18,8 @@
       ]
     },
     "te_har_mottatt_svar": {
-      "beskrivelse": "TE har mottatt BHs svar i sporet. TE kan godta svaret eller sende en ny kravversjon. Svaret viser standpunktene som prinsipalt og subsidiært, med beløpene, og det er ingen enighet før TE har godtatt.",
-      "parametre": ["spor", "svar", "standpunkt"],
+      "beskrivelse": "TE har mottatt BHs svar i sporet. TE kan godta svaret eller sende en ny kravversjon. For hver kravpost viser svaret hvilke innsigelser som gjelder og hva BH godkjenner hvis de fører fram eller ikke. Det er ingen enighet før TE har godtatt.",
+      "parametre": ["spor", "svar", "poster", "grunner"],
       "kontroller": [
         {
           "rolle": "mal",
@@ -32,9 +32,10 @@
         },
         {
           "rolle": "mal",
-          "kilde": ["VS-U3", "MM-U9"],
+          "kilde": ["MM-U9", "MM-U79", "OV-U155", "VS-U146", "VS-U164", "VS-U165", "GR-U34"],
           "forventet": {
-            "beslutningsgrunnlag.{svar}.linje": "{standpunkt}",
+            "vederlagsoppgjoer.{svar}": "{poster}",
+            "subsidiaer_aarsaker.{spor}": "{grunner}",
             "beslutningsgrunnlag.{svar}.sammenfall": false
           }
         }

@@ -81,7 +81,7 @@ describe('leveringen i kvitteringen', () => {
       'Brevet er sendt herfra, men ikke levert til Catenda. Ingenting er sperret, og du kan sende flere brev i saken.'
     );
     expect(stanset.textContent).toContain(
-      'Kontrakten kan ha en frist for brevet. Send det derfor også på annen måte, og legg det til i saken etterpå med «Legg til korrespondanse».'
+      'Kontrakten kan ha en frist for brevet. Send det derfor også på annen måte, og legg det til i saken etterpå med «Legg til dokument».'
     );
     // Oppdragsgiver 04.12 (LV-U94): veiledningen sier ikke at løsningen ikke avgjør om brevet er et varsel med frist.
     expect(stanset.textContent).not.toMatch(/avgjør/);

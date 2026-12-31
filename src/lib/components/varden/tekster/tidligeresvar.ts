@@ -7,15 +7,14 @@
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { brevref, brevrefStor } from './felles';
-import { haerdet, punkt } from './format';
+import { haerdet, liten, punkt } from './format';
 
 /** En post eller frist svaret godkjenner mindre for, med navnet når kravet har flere. */
 export interface SenketILinja {
   navn: string | null;
-  /** «prinsipalt», «subsidiært» eller «videre subsidiært», og `null` når svaret har ett lag. */
-  lag: string | null;
+  vilkaar?: string | null;
   foer: number;
-  /** `null` når svaret ikke har et beløp (KA-U72) eller et antall dager (VS-U88 punkt 11) i laget. */
+  /** `null` når svaret ikke har et beløp (KA-U72) eller et antall dager (VS-U88 punkt 11) i svaret. */
   naa: number | null;
 }
 
@@ -29,19 +28,19 @@ export const TIDLIGERE_SVAR = haerdet({
    * etter.
    */
   senket: (frist: boolean, svaret: string, s: SenketILinja, tidligere: Brevref) => {
-    const lag = s.lag ? ` ${s.lag}` : '';
+    const vilkaar = s.vilkaar ? (frist ? ` ${liten(s.vilkaar)}` : ` hvis ${s.vilkaar}`) : '';
     const mot = `mot ${frist ? dager(s.foer) : kroner(s.foer)} i ${brevref(tidligere)}`;
     if (s.naa === null && frist)
-      return `${svaret} oppgir ikke antall dager${lag}${i(s.navn)}. ${brevrefStor(tidligere)} godkjente ${dager(s.foer)}.`;
+      return `${svaret} oppgir ikke antall dager${i(s.navn)}${vilkaar}. ${brevrefStor(tidligere)} godkjente ${dager(s.foer)}.`;
     if (s.naa === null)
-      return `${svaret} tar ikke stilling til et beløp${lag}${i(s.navn)}. ${brevrefStor(tidligere)} godkjente ${kroner(s.foer)}.`;
+      return `${svaret} tar ikke stilling til et beløp${i(s.navn)}${vilkaar}. ${brevrefStor(tidligere)} godkjente ${kroner(s.foer)}.`;
     if (s.naa === 0)
-      return `${svaret} godkjenner ${frist ? 'ingen dager' : 'ikke noe beløp'}${lag}${i(s.navn)}, ${mot}.`;
-    return `${svaret} godkjenner${lag} ${frist ? dager(s.naa) : kroner(s.naa)}${i(s.navn)}, ${mot}.`;
+      return `${svaret} godkjenner ${frist ? 'ingen dager' : 'ikke noe beløp'}${i(s.navn)}${vilkaar}, ${mot}.`;
+    return `${svaret} godkjenner ${frist ? dager(s.naa) : kroner(s.naa)}${i(s.navn)}${vilkaar}, ${mot}.`;
   },
   /**
-   * HF-U32, HF-U33: svaret godtar ikke justeringen av enhetsprisene, eller godtar den bare i et
-   * senere lag enn det tidligere svaret gjorde.
+   * HF-U32, HF-U33: svaret godtar ikke justeringen av enhetsprisene, eller godtar den på strengere
+   * vilkår enn i det tidligere svaret.
    */
   justering: (svaret: string, navn: string | null, tidligere: Brevref) =>
     `${svaret} godtar ikke justeringen av enhetsprisene${i(navn)} slik ${brevref(tidligere)} gjorde.`,
@@ -55,6 +54,17 @@ export const TIDLIGERE_SVAR = haerdet({
     holder
       ? `Partene er enige om svaret i ${brevref(svar)}. Totalentreprenøren godtok det i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
       : `Partene er enige om svaret i ${brevref(svar)}, fordi det samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
+  /**
+   * KA-U88 punkt 13: det som ble sagt om det eldre svaret, når avslaget på forholdet er godtatt eller
+   * kravet er falt bort. Uten å si om enigheten står.
+   */
+  sagtFoer: (svar: Brevref, holder: Brevref | null, etterFristen: boolean, forholdet: boolean) =>
+    holder
+      ? `Svaret i ${brevref(svar)} ble godtatt i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
+      : `Svaret i ${brevref(svar)} samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
+  /** VS-U146 punkt 20. */
+  avslagetGodtatt: (svar: Brevref, holder: Brevref) =>
+    `Avslaget i ${brevref(svar)} er godtatt i ${brevref(holder)}, og saken er avsluttet.`,
   /** HF-U29 punkt 8: det nye svaret og enigheten. `svaret` begynner setningen. */
   avviker: (svaret: string) => `${svaret} avviker fra denne enigheten.`,
   stemmer: (svaret: string) => `${svaret} stemmer med denne enigheten.`,

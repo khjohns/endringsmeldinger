@@ -6,6 +6,7 @@
  * arkitekturtesten håndhever det.
  */
 
+import { datoenDetBleSendt } from './dagene.ts';
 import { registrertDato, sakstittelen } from '../format/leser.ts';
 import { beloep, NULL_OERE, tilTall } from '../regler/beloep.ts';
 import { KATEGORIER, type Hovedkategori } from '../regler/typer.ts';
@@ -18,8 +19,7 @@ import {
 } from '../spor/frist/visning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { vederlagetIRapporten, type VederlagetIRapporten } from '../spor/vederlag/visning.ts';
-import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
-import { datoenSomGjelder } from './dagene.ts';
+import { type Oppgjoersform, type Spor, type Kravet } from '../typer.ts';
 import {
   endringsordrebrevet,
   erstatter,
@@ -42,7 +42,7 @@ import {
 } from './telling.ts';
 import { erFradrag } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
-import { enighetene, sakslinjen, type Sakslinje } from './visning.ts';
+import { enighetene, sakslinjen, type IDokument, type Sakslinje } from './visning.ts';
 
 /**
  * Gruppene i rapporten (U-2 i BF-53): forholdet i KOE-en, og for en endringsordre forholdet sakene
@@ -57,13 +57,10 @@ export type Rapportgruppe = (typeof RAPPORTGRUPPER)[number];
 
 /** Kravet eller påberopelsen byggherren ikke har svart på (S-4 A, U-9). */
 export interface UtenSvar {
-  /**
-   * Datoen kravet ble sendt. To datoer, med parten som oppga dem, når partene har oppgitt hver sin
-   * for samme korrespondanse (OV-U123 punkt 11). Den første gjelder. `null` når datoen ikke kan leses.
-   */
-  sendt: { dato: string | null; oppgitt_av: Part | null }[];
-  /** Kalenderdagene fra datoen som gjelder, til datoen rapporten er regnet for. */
-  dager: number | null;
+  /** Datoen kravet ble sendt. Den er serverens, så ingen part har oppgitt den. */
+  sendt: { dato: string; oppgitt_av: null }[];
+  /** Kalenderdagene fra den til datoen rapporten er regnet for. */
+  dager: number;
 }
 
 /** Differansen i kroner (`Differansen` i `telling.ts`). */
@@ -80,6 +77,12 @@ export interface Differanserad {
   enige: boolean;
 }
 
+/** Om svaret i sporet mangler, og om et dokument har et varsel, et krav eller et svar (OV-U150 punkt 4). */
+interface Svaret {
+  uten_svar: UtenSvar | null;
+  i_dokument: IDokument;
+}
+
 /** Raden for en KOE. */
 export interface Koerad {
   sak_id: string;
@@ -93,9 +96,9 @@ export interface Koerad {
    */
   saksbetegnelse: Sakslinje['saksbetegnelse'];
   siste_brev: Sakslinje['siste_brev'];
-  forhold: ForholdetIRapporten & { uten_svar: UtenSvar | null };
-  vederlag: VederlagetIRapporten & { stilling: Stilling; uten_svar: UtenSvar | null };
-  frist: FristenIRapporten & { stilling: Stilling; uten_svar: UtenSvar | null };
+  forhold: ForholdetIRapporten & Svaret;
+  vederlag: VederlagetIRapporten & Svaret & { stilling: Stilling };
+  frist: FristenIRapporten & Svaret & { stilling: Stilling };
   /**
    * Endringsordren saken inngår i, og datoen den ble sendt. Svarene i raden er gitt før den, og
    * byggherrens svar på kravene står i den (J-2 A).
@@ -118,7 +121,7 @@ export interface Utsagnsnavn {
 export interface Kravhenvisning {
   sak_id: string;
   spor: 'vederlag' | 'frist';
-  saerskilt?: 'produktivitet';
+  saerskilt?: Kravet['saerskilt'];
   /** Kravposten: P1 og beskrivelsen. `null` for fristkravet og den særskilte vederlagsjusteringen. */
   betegnelse: string | null;
   beskrivelse: string | null;
@@ -230,19 +233,8 @@ const dagerMellom = (fra: string, til: string): number =>
 function utenSvar(u: Utledning, spor: Spor, dato: string): UtenSvar | null {
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav || !venterPaaSvar(u, spor)) return null;
-  const gjelder = datoenSomGjelder(u, krav);
-  const oppgitt =
-    u.sammeKorrespondanse.find((s) => [s.dokument, ...s.ogsaa].includes(krav.dokument))?.datoer ??
-    [];
-  const andre = oppgitt.filter((d) => d.dokument !== krav.dokument && d.sendt !== gjelder);
-  const egen = oppgitt.find((d) => d.dokument === krav.dokument);
-  return {
-    sendt: [
-      { dato: gjelder, oppgitt_av: andre.length ? (egen?.oppgittAv ?? null) : null },
-      ...andre.map((d) => ({ dato: d.sendt, oppgitt_av: d.oppgittAv })),
-    ],
-    dager: gjelder === null ? null : dagerMellom(gjelder, dato),
-  };
+  const sendt = datoenDetBleSendt(u, krav);
+  return { sendt: [{ dato: sendt, oppgitt_av: null }], dager: dagerMellom(sendt, dato) };
 }
 
 const differanserad = (d: Differansen, navn: ReadonlyMap<string, Utsagnsnavn>): Differanserad => ({
@@ -330,6 +322,10 @@ function koerad(
   const { u } = sak;
   const linja = sakslinjen(u);
   const inngaarI = u.inngaarIEndringsordre?.sak;
+  const svaret = (spor: Spor): Svaret => ({
+    uten_svar: utenSvar(u, spor, dato),
+    i_dokument: linja[spor].i_dokument,
+  });
   return {
     sak_id: sak.sakId,
     sakstittel: linja.sakstittel,
@@ -337,16 +333,16 @@ function koerad(
     underkategori: linja.underkategori,
     saksbetegnelse: linja.saksbetegnelse,
     siste_brev: linja.siste_brev,
-    forhold: { ...forholdetIRapporten(u), uten_svar: utenSvar(u, 'forhold', dato) },
+    forhold: { ...forholdetIRapporten(u), ...svaret('forhold') },
     vederlag: {
       stilling: telt.vederlag,
-      ...vederlagetIRapporten(u, enighetene(u, 'vederlag')),
-      uten_svar: utenSvar(u, 'vederlag', dato),
+      ...vederlagetIRapporten(u, enighetene(u, 'vederlag'), linja.vederlag.svar_betinget),
+      ...svaret('vederlag'),
     },
     frist: {
       stilling: telt.frist,
-      ...fristenIRapporten(u, enighetene(u, 'frist')),
-      uten_svar: utenSvar(u, 'frist', dato),
+      ...fristenIRapporten(u, enighetene(u, 'frist'), linja.frist.svar_betinget),
+      ...svaret('frist'),
     },
     inngaar_i: inngaarI
       ? { sak_id: inngaarI, dato: endringsordrene.get(inngaarI)?.dato ?? null }

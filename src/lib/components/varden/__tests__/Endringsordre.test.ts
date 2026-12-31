@@ -9,17 +9,31 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
 import {
+  kravomtale,
+  kravtittel,
   postfeil,
   postkommandoene,
   type KoeISkjemaet,
   type SendEndringsordre,
 } from '#lib/components/varden/endringsordre.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
-import type { SakIProsjektet } from '#lib/kjernesak/endringsordre.ts';
+import {
+  endringsordreMotNySak,
+  kraveneIKoeSaken,
+  type SakIProsjektet,
+} from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Sakskode } from '#kjerne/typer.ts';
-import { FRISTKRAV, KLAR_OVER, PAABEROPELSE, sak, tilbud } from '#kjerne/tester/brevsak.ts';
+import {
+  fastSum,
+  FRISTKRAV,
+  KLAR_OVER,
+  PAABEROPELSE,
+  sak,
+  tilbud,
+  vederlagskrav,
+} from '#kjerne/tester/brevsak.ts';
 
 afterEach(cleanup);
 
@@ -377,6 +391,24 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   });
 
   // Kilde: EO-U49 punkt 19 (EO-U47): en sak om svikt kan tas med uten post, med den faste teksten.
+  it('en sak med en kravpost for rigg og drift kan ikke legges til, og grunnen står i skjemaet før brevet lages', async () => {
+    const s = sak(undefined, KOE_18);
+    s.send('TE', PAABEROPELSE);
+    s.send(
+      'TE',
+      vederlagskrav([
+        { beskrivelse: 'Rigg', saerskilt: 'rigg_og_drift', beloep: 200000, pns: '1.2' },
+      ])
+    );
+    aapne({ ...koeSak('koe-a'), versjon: s.journal.length, journal: s.journal });
+    await fireEvent.click(screen.getByRole('button', { name: 'Legg til sak' }));
+    await fireEvent.click(screen.getByRole('button', { name: /KOE-18/ }));
+    expect(
+      await screen.findByText(/har en kravpost for rigg og drift i forlenget byggetid/)
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fjern KOE-18' })).toBeNull();
+  });
+
   it('EO-U49 punkt 19: en KOE-sak om svikt uten krav tas med, brevet har den faste teksten, og brevkontrollen åpnes', async () => {
     aapne(
       koeSak('koe-b', {
@@ -437,6 +469,65 @@ describe('postene i kommandoen fra skjemaet for endringsordren (#3000)', () => {
     expect(angitt.poster[0]).toMatchObject({
       frister: [{ nummer: '7', navn: 'Ferdigstillelse', dager: 8 }],
     });
+  });
+
+  // Kilde: OV-U152: den særskilte vederlagsjusteringen kan stå i flere kravposter, og byggherren
+  // svarer for hver av dem.
+  it('OV-U152: to kravposter krevd særskilt står med hver sin betegnelse, og kjernen tar postene og avslaget', () => {
+    const s = sak(undefined, KOE_18);
+    s.send('TE', PAABEROPELSE);
+    const saerskilt = (beskrivelse: string, beloep: number) => ({
+      ...fastSum(beskrivelse, beloep),
+      saerskilt: 'produktivitet',
+    });
+    s.send('TE', vederlagskrav([saerskilt('Betong', 120000), saerskilt('Armering', 80000)]));
+    const lest: SakIProsjektet = {
+      sakId: 'koe-a',
+      tittel: 'Endret fundamentering',
+      sakskode: KOE_18,
+      versjon: s.journal.length,
+      journal: s.journal.map((r) => ({ ...r, sak_id: 'koe-a' })),
+    };
+    const kravene = kraveneIKoeSaken(lest.sakId, lest.journal, 'sak KOE-18');
+    if (!Array.isArray(kravene)) throw new Error(kravene.melding);
+    const sakene: KoeISkjemaet[] = [{ ...lest, kravene }];
+    expect(kravene.map((k) => kravtittel(k, sakene))).toEqual([
+      'KOE-18 P1 · Betong',
+      'KOE-18 P2 · Armering',
+    ]);
+    expect(kravomtale(kravene[1]!, sakene)).toBe('kravposten P2 i KOE-18');
+
+    const { poster, avslag } = postkommandoene(
+      {
+        poster: [
+          {
+            id: 'p',
+            spor: 'vederlag',
+            kravene: [kravene[0]!.noekkel],
+            form: 'tilbud',
+            justert: null,
+            beloep: '100 000',
+            overslag: '',
+          },
+        ],
+        avslag: [kravene[1]!.noekkel],
+      },
+      sakene
+    );
+    const brev = endringsordreMotNySak(
+      {
+        type: 'utstede_endringsordre',
+        sakstittel: 'Flytting av teknisk rom',
+        omfatter: [lest.sakId],
+        beskrivelse: BESKRIVELSE,
+        poster,
+        avslag,
+      },
+      EO_SAK,
+      MERKING,
+      new Map([[lest.sakId, { journal: lest.journal, sakskode: lest.sakskode }]])
+    );
+    expect(brev).not.toHaveProperty('avvisning');
   });
 
   // Kilde: `VEDERLAG_I_POSTEN.overslag` i kjernen godtar bare et overslag over 0 kr (punkt 24).

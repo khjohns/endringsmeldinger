@@ -144,8 +144,20 @@ describe('rapportsiden (BF-53)', () => {
   });
 
   it('det subsidiære standpunktet står under det prinsipale, og fristene står hver for seg (U-6, U-7)', () => {
-    expect(cellen('KOE-8', 'svarVederlag')).toEqual([['Avslått', 'Subsidiært 860 000 kr']]);
-    expect(cellen('KOE-8', 'svarFrist')).toEqual([['Avslått', 'Subsidiært 6 dager']]);
+    expect(cellen('KOE-8', 'svarVederlag')).toEqual([
+      [
+        'Avslått',
+        'Subsidiært 860 000 kr',
+        'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+      ],
+    ]);
+    expect(cellen('KOE-8', 'svarFrist')).toEqual([
+      [
+        'Avslått',
+        'Subsidiært 6 dager',
+        'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+      ],
+    ]);
     expect(cellen('KOE-4', 'krevdFrist').map(([dager]) => dager)).toEqual(['15 dager', '5 dager']);
   });
 
@@ -202,15 +214,6 @@ describe('rapportsiden (BF-53)', () => {
     ]);
   });
 
-  it('dager byggherren ikke har oppgitt, vises som ukjent og ikke som avslått eller 0 (VS-U88 punkt 11)', () => {
-    const uten = structuredClone(rapport);
-    const koe = uten.koene.find((k) => k.frist.svar)!;
-    koe.frist.svar!.frister[0]!.prinsipalt = { resultat: null, dager: null };
-    const v = rapportvisning(uten);
-    const rad = v.grupper.flatMap((g) => g.rader).find((r) => r.sakId === koe.sak_id)!;
-    expect(v.celle(rad, 'svarFrist', 'alle')[0]!.tekst).toBe('Dager ikke oppgitt');
-  });
-
   it.each([
     ['poster', { uten_beloep: 1 }, '1 post uten beløp'],
     ['fradrag', { fradrag_uten_beloep: 1 }, '1 fradrag uten beløp er ikke trukket fra'],
@@ -264,6 +267,34 @@ describe('rapportsiden (BF-53)', () => {
     }
   );
 
+  it('et krav som er falt bort, står dempet med merket og uten stolpe (VS-U146 punkt 12)', () => {
+    const cellene = (stilling: 'krevd' | 'falt_bort') => {
+      const r = structuredClone(rapport);
+      const koe = r.koene.find(
+        (k) =>
+          k.vederlag.stilling === 'krevd' &&
+          k.vederlag.krav?.beloep &&
+          k.frist.stilling === 'krevd' &&
+          k.frist.krav?.frister.length === 1
+      )!;
+      koe.vederlag = { ...koe.vederlag, stilling, uten_svar: null };
+      koe.frist = { ...koe.frist, stilling, uten_svar: null };
+      const v = rapportvisning(r);
+      const rad = v.grupper.flatMap((g) => g.rader).find((x) => x.sakId === koe.sak_id)!;
+      return (['krevdVederlag', 'krevdFrist'] as const).map((k) => v.celle(rad, k, 'alle')[0]!);
+    };
+    const merkene = (c: ReturnType<typeof cellene>) =>
+      c.map((x) => JSON.stringify(x.linjer).includes('"Falt bort"'));
+    const [krevd, falt] = [cellene('krevd'), cellene('falt_bort')];
+    expect(merkene(krevd)).toEqual([false, false]);
+    expect(krevd.map((c) => c.dempet)).toEqual([false, false]);
+    expect(krevd[0]).toHaveProperty('stolpe');
+    expect(merkene(falt)).toEqual([true, true]);
+    expect(falt.map((c) => c.dempet)).toEqual([true, true]);
+    expect(falt[0]).not.toHaveProperty('stolpe');
+    expect(falt.map((c) => c.tekst)).toEqual(krevd.map((c) => c.tekst));
+  });
+
   it('en trukket påberopelse uten krav har merket, også når ingen av sporene sier det (U-8)', () => {
     const uten = structuredClone(rapport);
     const koe = uten.koene.find((k) => k.saksbetegnelse === 'paaberopelsen_trukket')!;
@@ -283,26 +314,9 @@ describe('rapportsiden (BF-53)', () => {
     ]);
   });
 
-  it('kravet uten svar har datoen og dagene, og begge datoene med parten når de er ulike (U-9)', () => {
+  it('kravet uten svar har datoen og dagene (U-9)', () => {
     expect(cellen('KOE-9', 'svarVederlag')).toEqual([
       ['Svar ikke registrert', 'Sendt 20. nov. 2026', '32 dager'],
-    ]);
-    const to = structuredClone(rapport);
-    const koe = to.koene.find((k) => k.vederlag.uten_svar)!;
-    koe.vederlag.uten_svar!.sendt = [
-      { dato: '2026-11-12', oppgitt_av: 'TE' },
-      { dato: '2026-11-14', oppgitt_av: 'BH' },
-    ];
-    const v = rapportvisning(to);
-    const rad = v.grupper.flatMap((g) => g.rader).find((r) => r.sakId === koe.sak_id)!;
-    expect(
-      v
-        .celle(rad, 'svarVederlag', 'alle')[0]!
-        .linjer.slice(0, 2)
-        .map((l) => rent(l.tekst))
-    ).toEqual([
-      'Sendt 12. nov. 2026 ifølge totalentreprenøren',
-      'Sendt 14. nov. 2026 ifølge byggherren',
     ]);
   });
 

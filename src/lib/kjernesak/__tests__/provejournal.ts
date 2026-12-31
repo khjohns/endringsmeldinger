@@ -35,7 +35,8 @@ export function skrevet(
   part: Part,
   kommando: unknown,
   vedlegg: Vedleggsoppslag = new Map(),
-  kontraktsfrister: Kontekst['kontraktsfrister'] = []
+  kontraktsfrister: Kontekst['kontraktsfrister'] = [],
+  dag = '2026-10-16'
 ): Journalrad[] {
   const utfall = forhaandsvis(
     kommando,
@@ -46,8 +47,7 @@ export function skrevet(
       aktoerId: part.toLowerCase(),
       part,
       teamId: null,
-      tidspunkt: () =>
-        new Date(`2026-10-16T${String(journal.length + 8).padStart(2, '0')}:00:00.000Z`),
+      tidspunkt: () => new Date(`${dag}T${String(journal.length + 8).padStart(2, '0')}:00:00.000Z`),
       nyId: () => crypto.randomUUID(),
     },
     journal,
@@ -118,51 +118,16 @@ export const medVederlagssvar = skrevet(medVederlag, 'BH', {
   ],
 });
 
-/** Varselet registrert med brevet som vedlegg (OV-U4). */
-const VARSELBREVET = '0b6f3c2e-1d4a-4e8b-9c7f-2a5d6e8f9a10';
+export const medFristvarsel = skrevet(medGrunnlag, 'TE', {
+  type: 'send_varsel',
+  varsler: [{ hjemmel: '33.4' }],
+});
 
-export const medFristvarsel = skrevet(
-  medGrunnlag,
-  'TE',
-  {
-    type: 'varsel',
-    varsler: [{ hjemmel: '33.4' }],
-    sendt: '2026-10-10',
-    korrespondansetype: 'brev',
-    // OV-U79: sendemåten for et brev og beskrivelsen kreves (arbeidsvalget 2 A i #807).
-    sendemaate: 'post',
-    beskrivelse: 'Varselet sendt per post.',
-    dokumentasjon: [VARSELBREVET],
-  },
-  new Map([
-    [
-      VARSELBREVET,
-      { vedlegg_id: VARSELBREVET, filnavn: 'varsel.pdf', innhold_sha256: '0'.repeat(64) },
-    ],
-  ])
-);
-
-/** Varselet etter § 34.1.2 sendt utenfor appen og registrert (OV-U5). */
-export const medVederlagsvarsel = skrevet(
-  medGrunnlag,
-  'TE',
-  {
-    type: 'varsel',
-    varsler: [{ hjemmel: '34.1.2' }],
-    sendt: '2026-10-10',
-    korrespondansetype: 'brev',
-    // OV-U79: sendemåten for et brev og beskrivelsen kreves (arbeidsvalget 2 A i #807).
-    sendemaate: 'post',
-    beskrivelse: 'Varselet sendt per post.',
-    dokumentasjon: [VARSELBREVET],
-  },
-  new Map([
-    [
-      VARSELBREVET,
-      { vedlegg_id: VARSELBREVET, filnavn: 'varsel.pdf', innhold_sha256: '0'.repeat(64) },
-    ],
-  ])
-);
+/** Varselet etter § 34.1.2 i et eget brev (OV-U5). */
+export const medVederlagsvarsel = skrevet(medGrunnlag, 'TE', {
+  type: 'send_varsel',
+  varsler: [{ hjemmel: '34.1.2' }],
+});
 
 export const medTrukketVederlag = skrevet(medVederlag, 'TE', { type: 'trekk', spor: 'vederlag' });
 

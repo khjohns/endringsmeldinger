@@ -1,3 +1,5 @@
+import { svarPaaForesporsler } from '../utledning/foresporsler.ts';
+import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
  * og beløpet med ordene i brevet og setningene teksten i flere spor deler. `frosset/brevtekst.ts`
@@ -5,21 +7,24 @@
  */
 
 import { partensTekster } from '../format/blanketten.ts';
-import { datoForDokumentet, erRegistrert, kalenderdag } from '../format/leser.ts';
+import { varselpunkt, varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
+import { gjelderBareVarselet, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
-import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
-import { erKravpostvarselhjemmel, erKravspor, erVarselhjemmel } from '../typer.ts';
+import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN, punktnavn } from './ordlyd.ts';
+import { erKravspor } from '../typer.ts';
 import type {
   BestridtUtsagn,
   Dokument,
   Domenehendelse,
   Krav,
+  LagtTil,
   Kravpost,
-  Kravpostvarselet,
+  VarselOmVederlaget,
+  VarselOmFristen,
+  VarselIPaaberopelsen,
   Kravspor,
-  Opplysning,
   Hjemmel,
   Sakskode,
   Standpunkt,
@@ -28,8 +33,16 @@ import type {
   Utsagn,
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
-import type { Sporsblankett } from './blankettdeler.ts';
-import type { InnsigelseFoer, InnsigelseneISporene, UavklartFoer } from './standpunkt.ts';
+import type { Brevhenvisning, Sporsblankett } from './blankettdeler.ts';
+import type { InnsigelseFoer, InnsigelseneISporene } from './standpunkt.ts';
+
+/** Kravposten og varselet svaret gjelder. `krav` er kravet eller varselet det står i, eller dokumentet når `sendt` er oppgitt. */
+export interface VarseletISvaret {
+  betegnelse: string;
+  krav: string;
+  /** Datoen totalentreprenøren har oppgitt for varselet i dokumentet. */
+  sendt?: string;
+}
 
 /**
  * Saken slik den var før brevet: sakens kode (LV-U44, S3 i #1497) og sakstittelen (KA-U22), gjeldende
@@ -46,39 +59,28 @@ export interface Saken {
    * journalen. Den siste i feltet er den en ny versjon må gjengi (`DATOEN_KAN_IKKE_ENDRES`).
    */
   datoopplysninger: { felt: OppgittDato; dato: string; dokument: string }[];
-  /**
-   * Den siste rettingen før brevet av datoen for hvert varsel og krav TE har rettet, med brevet den
-   * står i (punkt 8 i samlevedtaket for retting av sendt brev, MM-U59, `datoenSomGjelder`).
-   */
-  rettetDato: Record<string, { dato: string; dokument: string }>;
-  /** TEs siste opplysning om kunnskapsdatoen etter § 34.1.3 før brevet (VS-U85, `sisteKunnskapsdato`). */
-  sisteKunnskapsdato: { dato: string; dokument: string } | null;
+  /** TEs siste opplysning om kunnskapsdatoen før brevet for hvert varsel etter § 34.1.3 (`sisteKunnskapsdato`). */
+  kunnskapsdatoer: Record<string, { dato: string; dokument: string }>;
+  /** Tom også når totalentreprenøren har godtatt standpunktet til forholdet (LV-U84 punkt 17). */
   subsidiaer: Record<Kravspor, Subsidiaergrunn[]>;
   avklartVedFrafall: boolean;
-  /** Varselet etter § 34.3.3 eller § 34.4 for hver kravpost i brevet som har et (`kravpostvarslene`). */
-  kravpostvarsler: Record<string, Kravpostvarselet>;
   /**
    * VS-U113, BL-14: for hver kravpost i svaret på vederlaget, betegnelsen og det varselet for posten
-   * ble gitt i: kravversjonen selv, en tidligere versjon, et eldre krav eller et eget varsel
+   * ble gitt i: kravversjonen selv, en tidligere versjon, eller et eget varsel
    * (`varselForKravposteneISvaret`).
    */
-  varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
-  /**
-   * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et registrert varsel eller et
-   * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
-   */
-  varsletFoer: Partial<Record<'33.4' | '34.1.2' | '34.1.3', string>>;
-  /** De egne varslene etter § 34.1.2 og § 34.1.3 saken har før brevet, også når de ikke er de første. */
-  registrerteVarsler: Partial<Record<'34.1.2' | '34.1.3', string>>;
-  /**
-   * VS-U98: varselet i brevet som også er det første etter § 34.1.2 når varslingsplikten gjelder
-   * (`varselIBrevetOgsaaEtter3412` i utledningen).
-   */
-  varselOgsaaEtter3412: string | undefined;
+  varseletISvaret: Record<string, VarseletISvaret>;
+  /** Alle varsler til og med kravet etter § 34.1.2 (VS-U164). */
+  varsletFoer: { '34.1.2'?: VarselOmVederlaget[] };
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
-  /** Elementene uten virkning (MM-U43 punkt 9): et svar blant dem gir ikke opp en innsigelse. */
-  utenVirkning: readonly string[];
+  /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
+  gjeldendeKrav: Record<Kravspor, string | null>;
+  /**
+   * ID-ene til standpunktene i svar på et varsel for seg, der byggherren har hatt en innsigelse mot varselet i et brev
+   * før (`harHattInnsigelseMotVarselet` i utledningen, VS-U146 punkt 16).
+   */
+  harHattInnsigelse: readonly string[];
   /**
    * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneISporene` i
    * utledningen, #2750). Skrivingen gir frysingen de samme.
@@ -122,59 +124,36 @@ export const klarOverUtgiftene = (dato: string): string =>
 /** Et beløp i brevet er uten merverdiavgift, og teksten sier det (LV-U4 punkt 2). */
 export const eksMva = (n: number) => medEksMva(kroner(n));
 
-/** En opplysning om når et brev eller et varsel ble sendt eller mottatt. */
-export const erDato = (o: Opplysning): o is Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> =>
-  o.hva === 'sendt' || o.hva === 'mottatt';
-
 type Element =
   | { art: 'krav'; krav: Krav }
   | { art: 'svar'; svar: Svar }
   | { art: 'utsagn'; utsagn: Utsagn; dokument: string }
   | { art: 'standpunkt'; standpunkt: Standpunkt; svar: Svar }
-  | { art: 'opplysning'; opplysning: Opplysning }
   | { art: 'dokument'; dokument: Dokument };
 
 export { liste, opplistet, PARTEN, PARTENS, punktum, stor } from './ordlyd.ts';
 
 /**
  * Et tidligere brev med merkingen som er frosset på det, og datoen det ble sendt: «brev
- * K201-KOE-017-03 av 2. oktober 2026» (LV-U44, oppdragsgiver 04.11 i #1570). Registrert
- * korrespondanse har ingen frosset merking ennå (LV-U45) og omtales med parten, typen og
- * datoen: «totalentreprenørens e-post av 2. oktober 2026» (LV-U45). `null` for et brev uten
- * noen av dem. `rettetSendt` er den siste rettingen av datoen før brevet (MM-U50, LV-U92). Varden omtaler
- * brevet med den samme teksten uten den, og viser rettingene ved brevet (U-5 i BF-50).
+ * K201-KOE-017-03 av 2. oktober 2026» (LV-U44, oppdragsgiver 04.11 i #1570). `null` for et brev uten
+ * merking.
  */
-export function omtalen(d: Dokument, rettetSendt?: string): string | null {
-  const datoen = datoForDokumentet(d.opplysninger);
-  const registrert = datoen !== undefined;
-  // MM-U50, LV-U92.
-  const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;
-  if (sendt === undefined) return null;
-  if (d.merking !== null) return OMTALEN.medMerking(d.merking, norskDato(sendt));
-  if (registrert && d.korrespondansetype !== null)
-    return OMTALEN.registrert(d.avsender, d.korrespondansetype, norskDato(sendt));
-  return null;
-}
+export const omtalen = (d: Pick<Dokument, 'merking' | 'registrert'>): string | null =>
+  d.merking === null ? null : OMTALEN.medMerking(d.merking, norskDato(d.registrert));
 
 /**
- * Datoen `omtalen` bruker for et dokument der datoen er rettet (MM-U50, LV-U92): den siste
- * rettingen, i rekkefølgen i `dokumenter`, når hvert varsel og krav i dokumentet er rettet til samme
- * dato. Rettingen gjelder ett element (MM-U59 punkt 8), så et dokument med elementer som har ulike
- * datoer, omtales med datoen det ble lagt til med.
+ * Et dokument med parten som har sagt det, typen og datoen: «totalentreprenørens e-post av 2. oktober
+ * 2026» (LV-U45). Har begge partene sagt noe i det, nevnes ingen av dem.
  */
-export function rettedeSendedatoer(dokumenter: readonly Dokument[]): Map<string, string> {
-  const siste = new Map<string, string>();
-  for (const d of dokumenter)
-    for (const u of d.utsagn) if (u.art === 'retting') siste.set(u.gjelder, u.dato);
-  const rettet = new Map<string, string>();
-  for (const d of dokumenter) {
-    const datoer = new Set(
-      [...d.krav.map((k) => k.id), ...d.utsagn.map((u) => u.id)].map((id) => siste.get(id))
-    );
-    const [dato] = datoer;
-    if (datoer.size === 1 && dato !== undefined) rettet.set(d.id, dato);
-  }
-  return rettet;
+export function omtalenAvDokumentet(
+  d: Pick<LagtTil, 'innhold' | 'korrespondansetype' | 'sendt'>
+): string {
+  const [avsender, ...andre] = new Set(d.innhold.map((p) => p.avsender));
+  return OMTALEN.registrert(
+    andre.length ? null : avsender,
+    d.korrespondansetype,
+    norskDato(d.sendt)
+  );
 }
 
 /** Oppslagene teksten trenger i journalen før brevet og i brevet selv. */
@@ -184,13 +163,39 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
-  /** Den siste rettingen før brevet av datoen hvert dokument ble sendt (MM-U50, LV-U92). */
-  private readonly rettetSendt: Map<string, string>;
+  private spurt?: ReturnType<typeof svarPaaForesporsler>;
+  get foresporsler() {
+    return (this.spurt ??= svarPaaForesporsler(this.dokumenter));
+  }
+  private readonly varslene = new Map<string | undefined, ReturnType<typeof varseloppslag>>();
+  private readonly lagtTil = new Map<string, LagtTil>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
-    for (const h of foer) if (h.art === 'dokument') this.legg(h.dokument, h.versjon);
-    this.rettetSendt = rettedeSendedatoer(this.dokumenter);
+    for (const h of foer) {
+      if (h.art === 'dokument') this.legg(h.dokument, h.versjon);
+      if (h.art === 'lagt_til') this.lagtTil.set(h.id, h.lagtTil);
+    }
     this.legg(nytt, 0);
+  }
+
+  // VS-U146 nr. 11 og 13. Ett oppslag per brev, med historikken slik den sto da.
+  private oppslag(svar?: Svar) {
+    const id = svar?.dokument;
+    const kjent = this.varslene.get(id);
+    if (kjent) return kjent;
+    const nytt = svar
+      ? varseloppslagVedSvaret(this.dokumenter, svar)
+      : varseloppslag(this.dokumenter);
+    this.varslene.set(id, nytt);
+    return nytt;
+  }
+
+  kravVedSvaret(svar: Svar): Krav {
+    return this.oppslag(svar).krav(this.krav(svar.gjelder));
+  }
+
+  varselsted(id: string, svar?: Svar) {
+    return this.oppslag(svar).kjente.get(id)?.varsel.henvisning;
   }
 
   private legg(d: Dokument, versjon: number) {
@@ -198,6 +203,20 @@ export class Journalen {
     this.dokumenter.push(d);
     this.elementer.set(d.id, { art: 'dokument', dokument: d });
     for (const krav of d.krav) this.elementer.set(krav.id, { art: 'krav', krav });
+    for (const v of vederlagsvarsleneI(d))
+      if (v.hjemmel !== '34.1.2' && erKravetSelv(v, d.id))
+        this.elementer.set(v.id, {
+          art: 'utsagn',
+          utsagn: {
+            art: 'varsel',
+            id: v.id,
+            hjemmel: v.hjemmel,
+            dokument: d.id,
+            ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+            ...(v.utgifter ? { utgifter: v.utgifter } : {}),
+          },
+          dokument: d.id,
+        });
     for (const svar of d.svar) {
       this.elementer.set(svar.id, { art: 'svar', svar });
       for (const standpunkt of svar.standpunkter)
@@ -205,8 +224,6 @@ export class Journalen {
     }
     for (const utsagn of d.utsagn)
       this.elementer.set(utsagn.id, { art: 'utsagn', utsagn, dokument: d.id });
-    for (const opplysning of d.opplysninger)
-      this.elementer.set(opplysning.id, { art: 'opplysning', opplysning });
     for (const id of this.elementer.keys()) if (!this.iDokument.has(id)) this.iDokument.set(id, d);
   }
 
@@ -222,31 +239,54 @@ export class Journalen {
     return this.iDokument.get(id);
   }
 
+  /** Filene i det registrerte dokumentet eller i brevet med varselet. */
+  fileneTil(id: string) {
+    return this.lagtTil.get(id)?.dokumentasjon ?? this.dokumentMed(id)?.dokumentasjon ?? [];
+  }
+
   element(id: string): Element {
     const e = this.elementer.get(id);
     if (!e) throw new KanIkkeUttrykkes(`brevet viser til ${id}, som ikke finnes i saken`);
     return e;
   }
 
-  /** Den rettede datoen `brevet` omtaler dokumentet med, om noen (MM-U50, LV-U92). */
-  rettetSendtFor(dokument: string): string | undefined {
-    return this.rettetSendt.get(dokument);
+  /** Utgiftene i varselet i et dokument parten har lagt til. */
+  utgifteneIDokumentet(dokument: string, varsel: string) {
+    return this.lagtTil.get(dokument)?.innhold.find((p) => p.varsel_id === varsel)?.utgifter;
   }
 
-  /** Et tidligere brev slik `omtalen` gir det. Kaster når brevet ikke kan omtales. */
-  brevet(id: string): string {
+  /** Samme punkt i krav, svar, kortbrev og retting. Blanketten lenker til punktets egen ID. */
+  varselIDokument({
+    id,
+    hjemmel,
+    henvisning: h,
+  }: VarselOmFristen | VarselIPaaberopelsen): Brevhenvisning {
+    const d = 'dokument' in h && this.lagtTil.get(h.dokument);
+    const punkt = d && varselpunkt(d, h.element ?? id);
+    if (!d || !punkt) throw new KanIkkeUttrykkes(`Ukjent varsel i dokument: ${id}`);
+    return {
+      art: 'brevhenvisning',
+      tekst: OMTALEN.punktIDokument(punktnavn(punkt.nummer), this.brevet(d.id, h.dato)),
+      // I ny sak har dokumentet ett punkt. Bare dokument-ID-en er kjent ved brevkontrollen.
+      kilde:
+        hjemmel === '32.2' && punkt.nummer === null
+          ? { dokument: d.id }
+          : { dokument: d.id, element: punkt.id },
+    };
+  }
+
+  /** Et tidligere brev eller et dokument slik `omtalen` gir det. Kaster når det ikke kan omtales. */
+  brevet(id: string, sendt?: string): string {
+    const lagtTil = this.lagtTil.get(id);
+    if (lagtTil) return omtalenAvDokumentet(sendt === undefined ? lagtTil : { ...lagtTil, sendt });
     const b = this.brev.get(id);
     if (!b || b.versjon === 0) throw new KanIkkeUttrykkes(`${id} er ikke et tidligere brev`);
-    const omtale = omtalen(b.dokument, this.rettetSendt.get(id));
+    const omtale = omtalen(b.dokument);
     if (omtale === null)
       throw new KanIkkeUttrykkes(
         `${id} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse da brevet ble skrevet`
       );
     return omtale;
-  }
-
-  erRegistrert(dokument: string): boolean {
-    return erRegistrert(this.brev.get(dokument)!.dokument.opplysninger);
   }
 
   /**
@@ -261,7 +301,7 @@ export class Journalen {
       .find((t) => t.noekkel === undefined || t.noekkel === noekkel)?.tekst;
   }
 
-  /** VS-U20, OV-U5: brevet varselet står i, som et registrert varsel eller det første fristkravet. */
+  /** VS-U20, OV-U5: brevet varselet står i, som et eget varsel eller det første fristkravet. */
   dokumentetTil(id: string): string {
     const e = this.element(id);
     if (e.art === 'utsagn') return e.dokument;
@@ -330,80 +370,64 @@ export interface Sporsbrevtekst {
   varseletISvaret: Partial<Record<Hjemmel, string>>;
 }
 
-/**
- * Posten et standpunkt i svaret gjelder: kravposten med id-en, den særskilte justeringen etter
- * § 34.1.3 annet ledd (`null`), eller hele kravet (`undefined`).
- */
-export type PostenISvaret = string | null | undefined;
+/** Kravposten et standpunkt i svaret gjelder, eller `undefined` når det gjelder hele kravet. */
+export type PostenISvaret = string | undefined;
 
 /**
  * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
- * (`erSvarPaaVarselet` i `utledning/utled.ts`). Et svar på et annet utsagn gjør saken ikke forstått.
+ * (`lesBrevet` i `utledning/utled.ts`). Et svar på et annet utsagn gjør saken ikke forstått.
  */
 export function erVarselet(id: string, j: Journalen): boolean {
   const e = j.element(id);
   return e.art === 'utsagn' && e.utsagn.art === 'varsel';
 }
 
-/** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
+/** Eget svar på et varsel (VS-U146 punkt 16). */
 export const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
   j: Journalen
-): boolean => s.bareVarselet || erVarselet(s.gjelder, j);
+): boolean => gjelderBareVarselet(s, erVarselet(s.gjelder, j));
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
- * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller sier om også gjelder
- * kravposten (`gjelderAnnenKravpost`), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
+ * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
  * sporet svaret er i.
  */
 export function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
-): string | undefined {
+): InnsigelseFoer | undefined {
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
-  return [...saken.innsigelseneFoer[svaret.spor], ...saken.innsigelseneFoer.uavklart].find(
-    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
-  )?.dokument;
+  return saken.innsigelseneFoer[svaret.spor].find(
+    (x) =>
+      x.hjemmel === p.hjemmel &&
+      (p.art === 'rettidighet' && p.hjemmel === '33.6.2'
+        ? p.foresporsler?.some((h) => h.element === x.gjelder)
+        : x.gjelder === p.gjelder)
+  );
 }
 
 /**
- * VS-U137 punkt 12: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
- * tide» er ikke at byggherren gir den opp.
- */
-export const gjelderAnnenKravpost = (
-  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  uavklart: readonly InnsigelseFoer[]
-): boolean =>
-  p.art === 'rettidighet' &&
-  erKravpostvarselhjemmel(p.hjemmel) &&
-  uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
-
-/** Kravposten i standpunktet `p` viser til et annet varsel enn det innsigelsen i `uavklart` gjelder. */
-export const gjelderAnnetVarsel = (
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  uavklart: readonly UavklartFoer[]
-): boolean =>
-  uavklart.some(
-    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && x.annetVarsel !== null
-  );
-
-/**
- * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
- * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 (VS-U119) og svaret
- * bare på varselet (VS-U110). Svaret på forespørselen etter § 33.6.2 er ikke et varsel, og etter
- * § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63).
+ * VS-U146 punkt 12 og 16. I kravsvaret omtales innsigelsen når byggherren gjør den
+ * gjeldende eller gir den opp. I et eget svar teller også en innsigelse som er gitt opp.
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  t: Pick<Tekst, 'saken' | 'nytt'>
+  t: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
 ): boolean {
   if (!p.iTide) return false;
-  if (p.art === 'rettidighet' && (!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4'))
-    return false;
+  const s = t.nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
+  if (s && t.j && erSvarPaaVarselet(s, t.j)) return !t.saken.harHattInnsigelse.includes(p.id);
   return !innsigelsenFoer(p, t);
 }
+
+/**
+ * Nøkkelen i `Saken.varseletISvaret`: kravposten, og for varselet etter § 34.1.3 også bestemmelsen, for
+ * en særskilt kravpost kan ha et varsel til (OV-U152).
+ */
+export const varselnoekkelen = (post: string, hjemmel: Hjemmel): string =>
+  hjemmel === '34.1.3' ? `${post} ${hjemmel}` : post;
 
 /**
  * BL-14, #3209: varselet for kravposten som innsigelsen `p` i svaret `s` gjelder, når det står i et
@@ -411,12 +435,15 @@ export function utelates(
  */
 export function varseletIEtAnnetBrev(
   p: Standpunkt,
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder'>,
   { j, saken }: Pick<Tekst, 'j' | 'saken'>
 ): string | null {
-  if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;
-  const varselet = saken.varseletISvaret[p.gjelder]?.krav;
-  return varselet !== undefined && j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)
+  if (p.art !== 'rettidighet' || p.iTide) return null;
+  const { krav: varselet, sendt } =
+    saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)] ?? {};
+  return varselet !== undefined &&
+    sendt === undefined &&
+    j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)
     ? varselet
     : null;
 }
@@ -476,20 +503,9 @@ export class BrevetAvvises extends Error {
  */
 export class UtdypningUtenPunkt extends Error {}
 
-/**
- * Rettingen av datoen for det tidligere varselet (LV-U83, MM-U63), om omtalen av brevet har den
- * rettede datoen (LV-U92), så datoen bare står der, og om brevet ligger ved det nye (VS-U51).
- */
-export function varseletFoer(
-  varsel: string,
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-) {
+/** Brevet med det tidligere varselet ligger ved det nye brevet (VS-U51). */
+export function varseletErVedlagt(varsel: string, { j, nytt }: Pick<Tekst, 'j' | 'nytt'>): boolean {
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
-  const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
-  const rettet = saken.rettetDato[varsel];
-  return {
-    rettet,
-    iOmtalen: !!rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato,
-    vedlagt: dokumentet.length > 0 && dokumentet.every((v) => vedlagte.has(v.vedlegg_id)),
-  };
+  const filene = j.fileneTil(varsel);
+  return filene.length > 0 && filene.every((v) => vedlagte.has(v.vedlegg_id));
 }

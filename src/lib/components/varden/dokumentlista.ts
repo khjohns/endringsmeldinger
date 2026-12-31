@@ -1,0 +1,93 @@
+/**
+ * Dokumentene som ikke er sendt som brev, og det de sier om varslene og svarene (OV-U150 punkt 4).
+ * Bare visningen leser dem. De endrer ikke utfallet.
+ */
+import type { Dokumentpunkt, Spor } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
+import {
+  brevtraaden,
+  harVarselEllerKrav,
+  iDokument,
+  sporetTilPunktet,
+  varsleneEtterDato,
+} from '#lib/kjernesak/kontekst.svelte.ts';
+import { vederlagsvarsleneI } from '#lib/kjernesak/vederlagskrav.ts';
+import { dokumentene, erRettet, type Brevet, type Registreringen } from './lesing';
+
+/** ID-ene til varslene i dokumenter som et brev bygger på, også etter et bytte (VS-U146 punkt 10 og 11). */
+const varsleneIBrev = (u: Utledning): Set<string> =>
+  new Set(
+    [
+      ...u.spor.forhold.krav.flatMap((k) => [...(k.varsler ?? []), ...varsleneEtterDato(u, k)]),
+      ...dokumentene(u).flatMap(vederlagsvarsleneI),
+    ].flatMap((v) => ('dokument' in v.henvisning ? [v.henvisning.element ?? v.id] : []))
+  );
+
+/** To registreringer av samme korrespondanse sier det samme når partene har oppgitt punktet likt. */
+const noekkelen = (p: Dokumentpunkt) =>
+  [p.avsender, p.art, p.spor, p.hjemmel, p.gjelder, p.svarer_paa?.hendelse].join('|');
+
+/** Det registreringene av samme korrespondanse sier, uten det partene har oppgitt likt. */
+export function punkteneIRegistreringene(
+  registreringene: readonly Pick<Registreringen, 'punkter'>[]
+): Dokumentpunkt[] {
+  const ut = new Map<string, Dokumentpunkt>();
+  for (const p of registreringene.flatMap((r) => r.punkter))
+    if (!ut.has(noekkelen(p))) ut.set(noekkelen(p), p);
+  return [...ut.values()];
+}
+
+export interface Dokumentraden {
+  brev: Brevet;
+  punkter: Dokumentpunkt[];
+}
+
+/**
+ * Dokumentene med det som ikke er sendt som brev, det nyeste først. Samme korrespondanse står én gang
+ * (OV-U132), og et dokument som er rettet, står ikke.
+ */
+export const ikkeSendtSomBrev = (
+  u: Utledning,
+  alle: readonly Brevet[],
+  spor: Spor
+): Dokumentraden[] => {
+  const iBrev = varsleneIBrev(u);
+  return alle
+    .filter((b) => b.punkter.length > 0 && !erRettet(b) && b.vistI === null)
+    .map((brev) => ({
+      brev,
+      punkter: punkteneIRegistreringene([brev, ...brev.ogsaaLagtTil]).filter(
+        (p) =>
+          (spor === 'forhold' || sporetTilPunktet(p) === spor) &&
+          !(p.varsel_id && iBrev.has(p.varsel_id))
+      ),
+    }))
+    .filter((x) => x.punkter.length > 0)
+    .reverse();
+};
+
+/** Det et dokument sier i stedet for betegnelsen, eller `null` når betegnelsen står. */
+export const dokumentetSier = (
+  u: Utledning,
+  spor: Spor,
+  betegnelse: Betegnelse | null
+): 'varslet' | 'besvart' | null =>
+  betegnelse === 'ingen_varsel_eller_krav' && harVarselEllerKrav(iDokument(u, spor))
+    ? 'varslet'
+    : betegnelse === 'venter_paa_svar' && iDokument(u, spor).svar
+      ? 'besvart'
+      : null;
+
+/** Brevenes del i sporene. Et krav et dokument har svar på, står ikke som at det venter på svar. */
+export const traaddelene = (u: Utledning): Map<string, BrevetISporet[]> =>
+  new Map(
+    [...brevtraaden(u)].map(([id, deler]) => [
+      id,
+      deler.map((d) =>
+        'venterPaaSvar' in d && d.venterPaaSvar && iDokument(u, d.spor).svar
+          ? { ...d, venterPaaSvar: false }
+          : d
+      ),
+    ])
+  );

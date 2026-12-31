@@ -5,12 +5,19 @@
  */
 
 import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
-import { SAERSKILTE, VEDERLAGSRESULTATER } from '../../regler/typer.ts';
+import {
+  avslaarJusteringen,
+  justerteEnhetspriser,
+  vilkaarForForm,
+  girIkkeOppgjoer,
+  type Formvilkaar,
+} from '../../regler/vederlag.ts';
 import {
   artfelt,
-  DATO,
   ID,
   KALENDERDAG,
+  FOERST_GITT,
+  MOT_VARSLENE,
   liste,
   objekt,
   TEKST,
@@ -19,22 +26,27 @@ import {
   type Svarlesing,
 } from '../../format/skjema.ts';
 import {
+  erFristvarsler,
   erVederlagsvarselhjemmel,
   etterBeregningsregel,
-  KORRESPONDANSETYPER,
-  SENDEMAATER,
-  type Beregningsregel,
-  type Innsigelseshjemmel,
+  KRAVPOSTVARSLER,
+  MENER_OM_VARSELET,
+  type Dokument,
+  type Hjemmel,
   type Krav,
   type Kravpost,
+  type Kravpostvarsel,
   type Kravpostvarselhjemmel,
   type Standpunkt,
   type Standpunktsart,
-  type Standpunktsvirkning,
   type Svar,
+  type VarselOmVederlaget,
+  type Utregningsrad,
+  type Vederlagsledd,
   type Vederlagsutregning,
+  type Vederlagsvilkaar,
+  VEDERLAGSVILKAAR,
 } from '../../typer.ts';
-import { kontrollerRadene } from '../poster/format.ts';
 
 /**
  * Standpunktene i svaret på vederlaget, etter `TILLATTE_STANDPUNKTER`: § 34.1.2, oppgjørsformen
@@ -67,65 +79,63 @@ export const OPPGJOERSHJEMMEL = {
   regningsarbeid: '34.4',
 } as const;
 
-/** Oppgjørsformene byggherren kan mene for kravposten, når tilbudet ikke er akseptert (§ 34.2.2). */
-export const METODER = ['enhetspriser', 'regningsarbeid'] as const satisfies readonly NonNullable<
-  Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']
->[];
-
 const POSITIVT_BELOEP: Skjema = { type: 'number', exclusiveMinimum: 0 };
-/**
- * Posten etter § 34.1.3 annet ledd, med oppgjørsformen som en kravpost har (OV-U106), og datoen TE
- * oppgir å ha blitt klar over at utgiftene ville påløpe, når kravet er det første varselet
- * løsningen kjenner (VS-U86 punkt 9 og 12). Justerte enhetspriser og varselet etter § 34.3.3 eller
- * § 34.4 for posten er ikke bygget ennå og avvises i kommandoen (#1294).
- */
-const PRODUKTIVITETSPOST: Skjema = {
-  anyOf: [
-    objekt(
-      {
-        oppgjoersform: { const: 'tilbud' },
-        beloep: POSITIVT_BELOEP,
-        klar_over_utgiftene: KALENDERDAG,
-      },
-      ['oppgjoersform', 'beloep']
-    ),
-    objekt(
-      {
-        oppgjoersform: { const: 'enhetspriser' },
-        anslag: POSITIVT_BELOEP,
-        klar_over_utgiftene: KALENDERDAG,
-      },
-      ['oppgjoersform']
-    ),
-    objekt(
-      {
-        oppgjoersform: { const: 'regningsarbeid' },
-        kostnadsoverslag: POSITIVT_BELOEP,
-        klar_over_utgiftene: KALENDERDAG,
-      },
-      ['oppgjoersform']
-    ),
-  ],
-};
 
 /** Betegnelsen kommandoen tildeler en kravpost: P1, P2 … (KA-U53). */
 export const BETEGNELSE = '^P[1-9][0-9]*$';
 
-/**
- * Dokumentet sendt utenfor løsningen som TE legger til i kravskjemaet som varselet for
- * kravposten, med datoen og typen. Det skrives som et registrert varsel før kravet (VS-U53), og
- * kan oppgi at det er samme korrespondanse som en registrering byggherren har lagt til (OV-U131).
- */
-const KRAVPOSTVARSEL_I_KOMMANDOEN: Skjema = objekt(
+const HENVISNING: Skjema = objekt(
+  { hendelse: ID, dokument: ID, element: ID, dato: KALENDERDAG },
+  ['dato'],
+  [
+    { required: ['hendelse'], properties: { dokument: { enum: [] } } },
+    { required: ['dokument'], properties: { hendelse: { enum: [] } } },
+  ]
+);
+/** Kunnskapsdatoen står bare i et varsel etter § 34.1.3 (VS-U146 punkt 17). */
+const BARE_ETTER_3413: Skjema[] = [
+  { properties: { hjemmel: { const: '34.1.3' } } },
+  { properties: { klar_over_utgiftene: { enum: [] }, utgifter: { enum: [] } } },
+];
+export const KRAVPOSTVARSEL = objekt(
   {
-    sendt: DATO,
-    korrespondansetype: { enum: [...KORRESPONDANSETYPER] },
-    sendemaate: { enum: [...SENDEMAATER] },
-    beskrivelse: TEKST,
-    dokumentasjon: liste(ID),
-    samme_korrespondanse: ID,
+    id: ID,
+    hjemmel: { enum: [...KRAVPOSTVARSLER] },
+    henvisning: HENVISNING,
+    gjelder: TEKST,
+    utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
+    klar_over_utgiftene: KALENDERDAG,
   },
-  ['sendt', 'korrespondansetype', 'dokumentasjon']
+  ['id', 'hjemmel', 'henvisning'],
+  BARE_ETTER_3413
+);
+
+/** Varselet kommandoen viser til: kravet selv, et brev i saken eller et dokument (VS-U146 punkt 9 og 10). */
+const VALGET = {
+  kravet: { kravet: { const: true } },
+  brevet: { varsel: ID },
+  dokumentet: { varsel: ID, dokument: ID, dato: KALENDERDAG },
+} as const;
+const valget = (felles: Record<string, Skjema>, paakrevd: string[]): Skjema[] =>
+  Object.values(VALGET).map((v) => objekt({ ...felles, ...v }, [...paakrevd, ...Object.keys(v)]));
+const KRAVPOSTVARSELVALG: Skjema = {
+  anyOf: valget(
+    {
+      hjemmel: { enum: [...KRAVPOSTVARSLER] },
+      gjelder: TEKST,
+      utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
+      klar_over_utgiftene: KALENDERDAG,
+    },
+    ['hjemmel']
+  ),
+};
+/** Varselet etter § 34.1.2 kommandoen viser til. Bare et krav kan selv være varselet. */
+export const VEDERLAGSVARSELVALG = (medKravet: boolean): Skjema => ({
+  anyOf: valget({}, []).slice(medKravet ? 0 : 1),
+});
+export const VARSEL_OM_VEDERLAGET = objekt(
+  { id: ID, hjemmel: { const: '34.1.2' }, henvisning: HENVISNING },
+  ['id', 'hjemmel', 'henvisning']
 );
 
 /**
@@ -141,27 +151,20 @@ function kravpost(lagret: boolean): Skjema {
     pns: TEKST,
     // EO-U75. I kommandoen bare når KOE-en bestrider flere utsagn i gruppen.
     bestrider: ID,
-    // VS-U87 punkt 23 og beslutningsdelen: varselet for kravposten etter § 34.3.3 eller § 34.4,
-    // gitt før kravet, eller at kravet er varselet. I kommandoen kan det gitte varselet også være
-    // dokumentet TE legger til i kravskjemaet (VS-U51, VS-U53).
-    varsel: {
-      anyOf: [
-        objekt({ art: { const: 'kravet' } }, ['art']),
-        objekt(
-          {
-            art: { const: 'gitt' },
-            varsel: lagret ? ID : { anyOf: [ID, KRAVPOSTVARSEL_I_KOMMANDOEN] },
-          },
-          ['art', 'varsel']
-        ),
-      ],
-    },
+    // OV-U152: kravet etter § 34.1.3 annet ledd.
+    saerskilt: { const: 'produktivitet' },
+    varsler: liste(lagret ? KRAVPOSTVARSEL : KRAVPOSTVARSELVALG),
   };
   const paakrevd = lagret
     ? ['id', 'betegnelse', 'beskrivelse', 'oppgjoersform']
     : ['beskrivelse', 'oppgjoersform'];
   return {
     anyOf: [
+      objekt({ ...felles, saerskilt: { const: 'rigg_og_drift' }, beloep: POSITIVT_BELOEP }, [
+        ...paakrevd.filter((f) => f !== 'oppgjoersform'),
+        'saerskilt',
+        'beloep',
+      ]),
       objekt({ ...felles, oppgjoersform: { const: 'tilbud' }, beloep: POSITIVT_BELOEP }, [
         ...paakrevd,
         'beloep',
@@ -170,10 +173,21 @@ function kravpost(lagret: boolean): Skjema {
         {
           ...felles,
           oppgjoersform: { const: 'enhetspriser' },
-          justert: { type: 'boolean' },
+          justert: { enum: [false] },
+          enhetspris: TEKST,
           anslag: POSITIVT_BELOEP,
         },
         paakrevd
+      ),
+      objekt(
+        {
+          ...felles,
+          oppgjoersform: { const: 'enhetspriser' },
+          justert: { const: true },
+          enhetspris: TEKST,
+          anslag: POSITIVT_BELOEP,
+        },
+        [...paakrevd, 'justert', 'enhetspris']
       ),
       objekt(
         {
@@ -188,33 +202,36 @@ function kravpost(lagret: boolean): Skjema {
 }
 
 /**
- * Innholdet i vederlagskravet, lagret eller i kommandoen. `saerskilt` er postene utenfor
- * kravpostene: kravet etter § 34.1.3 annet ledd (OV-U89 punkt 6). Rigg og drift i forlenget
- * byggetid (OV-U89 punkt 17) er ikke i formatet før #1724 har satt formen, så en lagret rad med
- * posten er ikke forstått (#1775). `trekker` er kravpostene fra forrige versjon TE trekker (KA-U56), og
- * `trekker_saerskilt` den særskilte posten fra forrige versjon TE trekker (KA-U83).
+ * Innholdet i vederlagskravet, lagret eller i kommandoen. `trekker` er kravpostene fra forrige versjon TE trekker (KA-U56).
  * Formen følger OV-U115 punkt 19–22 og arbeidsvalget 07.11 i domenetabellen.
  */
 export function vederlagsinnhold(lagret: boolean): {
   properties: Skjema;
   required: string[];
-  anyOf: Skjema[];
 } {
   return {
     properties: {
       kravposter: liste(kravpost(lagret)),
-      saerskilt: objekt({ produktivitet: PRODUKTIVITETSPOST }, ['produktivitet']),
       trekker: liste(ID),
-      trekker_saerskilt: liste({ enum: ['produktivitet'] }),
+      // VS-U164: varslene etter § 34.1.2 totalentreprenøren selv viser til.
+      viser_til: liste(lagret ? VARSEL_OM_VEDERLAGET : VEDERLAGSVARSELVALG(true)),
     },
-    required: [],
-    anyOf: [
-      { required: ['kravposter'] },
-      { required: ['saerskilt'] },
-      { required: ['trekker_saerskilt'] },
-    ],
+    required: ['kravposter'],
   };
 }
+
+/** FM-59: byggherrens svar på varselet etter punkt 34.4 i et fullt svar. Uten `mener` har de ingen merknad. */
+export const MERKNAD_I_VEDERLAGET = objekt(
+  {
+    ...artfelt('merknad'),
+    gjelder: ID,
+    mener: { enum: [...MENER_OM_VARSELET] },
+    mot_varslene: MOT_VARSLENE,
+    foerst_gitt: FOERST_GITT,
+    utpekt: { const: true },
+  },
+  ['id', 'art', 'gjelder']
+);
 
 /**
  * Skjemaene for standpunktene bare vederlaget har. Rettidigheten er felles og står i
@@ -222,34 +239,44 @@ export function vederlagsinnhold(lagret: boolean): {
  */
 export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'justering', Skjema> = {
   // OV-U26, OV-U31: beløpet byggherren godkjenner for posten uten begrensningen etter § 34.1.3.
-  // Posten er kravposten `gjelder` eller den særskilte `saerskilt`, ikke begge (`standpunktIVederlaget`).
   // Uten `beloep` når tilbudet for kravposten ikke er akseptert (KA-U72, `kontrollerVederlagsstandpunktene`).
   beloep: objekt(
     {
       ...artfelt('beloep'),
       beloep: { type: 'number', minimum: 0 },
+      rekkefolge: {
+        type: 'array',
+        minItems: 1,
+        items: { enum: [...VEDERLAGSVILKAAR] },
+      },
       blir_null: { const: true },
+      staar_igjen: { type: 'string', minLength: 1 },
+      hvis_for_sent: { anyOf: [{ type: 'number', minimum: 0 }, { const: 'gjelder_ikke' }] },
       gjelder: ID,
-      saerskilt: { enum: [...SAERSKILTE] },
     },
-    ['id', 'art'],
-    [{ required: ['gjelder'] }, { required: ['saerskilt'] }]
+    ['id', 'art', 'gjelder']
   ),
-  // KA-U57 (d), KA-U54: standpunktet til TEs oppgjørsform for kravposten `gjelder` eller den
-  // særskilte posten `saerskilt` (OV-U106), med TEs oppgjørsform som hjemmel. KA-U69, KA-U71:
+  // KA-U57 (d), KA-U54, OV-U106: standpunktet til TEs oppgjørsform for kravposten `gjelder`, med
+  // TEs oppgjørsform som hjemmel. KA-U69, KA-U71:
   // kravet om spesifisert tilbud (`standpunktIVederlaget`).
   oppgjoersform: objekt(
     {
       ...artfelt('oppgjoersform'),
       gjelder: ID,
-      saerskilt: { const: 'produktivitet' },
-      hjemmel: { enum: ['34.2.2', '34.3', '34.4'] },
-      aksepterer: { type: 'boolean' },
-      oensket_oppgjoersform: { enum: [...METODER] },
+      kravets_form: { enum: ['tilbud', 'enhetspriser', 'justerte_enhetspriser', 'regningsarbeid'] },
+      godkjenner: {
+        enum: [
+          'tilbud',
+          'enhetspriser',
+          'justerte_enhetspriser',
+          'regningsarbeid',
+          'oppgjoersform_avslaatt',
+        ],
+      },
+      hvis_kravets_oppgjoersform: { enum: ['enhetspriser', 'justerte_enhetspriser'] },
       krever_tilbud: { const: true },
     },
-    ['id', 'art', 'hjemmel', 'aksepterer'],
-    [{ required: ['gjelder'] }, { required: ['saerskilt'] }]
+    ['id', 'art', 'gjelder', 'kravets_form', 'godkjenner']
   ),
   // § 34.3.2, KA-U68: standpunktet til justeringen av enhetsprisene for kravposten `gjelder`.
   justering: objekt(
@@ -263,55 +290,12 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
   ),
 };
 
-/** Serverens utregning i svaret på vederlaget, etter B-13. */
-export const UTREGNINGSSKJEMA_I_VEDERLAGET: Skjema = objekt(
-  {
-    resultat: { enum: [...VEDERLAGSRESULTATER] },
-    godkjent_beloep: { type: 'number', minimum: 0 },
-    subsidiaert_resultat: { enum: [...VEDERLAGSRESULTATER] },
-    subsidiaert_godkjent_beloep: { type: 'number', minimum: 0 },
-    // OV-U31, KA-U57 (e): én rad per post med ett element per lag. `kontrollerUtregningenPerPost`
-    // kontrollerer radene mot standpunktene og totalene.
-    poster: liste(
-      objekt(
-        {
-          gjelder: ID,
-          saerskilt: { enum: ['produktivitet'] },
-          lag: liste(
-            objekt(
-              { lag: { type: 'integer', minimum: 1 }, beloep: { type: 'number', minimum: 0 } },
-              ['lag']
-            )
-          ),
-        },
-        ['lag']
-      )
-    ),
-  },
-  [],
-  // VS-U79: svaret på et varsel som står alene har ingen utregning
-  // (`svaretGjelderEtVarsel`).
-  [{ required: ['resultat', 'godkjent_beloep', 'poster'] }, objekt({}, [])]
-);
-
-/** Vederlagskravet, etter `KRAVINNHOLD.vederlag`: kravpostene, postene utenfor dem og trekket. */
-/**
- * Den særskilte vederlagsjusteringen etter § 34.1.3 annet ledd, med oppgjørsformen (OV-U106,
- * OV-U107) og datoen etter VS-U86 punkt 12.
- */
-export type Produktivitetspost = Pick<
-  Kravpost,
-  'oppgjoersform' | 'beloep' | 'anslag' | 'kostnadsoverslag'
-> & { klar_over_utgiftene?: string };
-
+/** Vederlagskravet, etter `KRAVINNHOLD.vederlag`: kravpostene og trekket. */
 export interface Vederlagsinnhold {
   kravposter: readonly Kravpost[];
-  saerskilt: {
-    produktivitet?: Produktivitetspost;
-    rigg_og_drift?: { beloep: number };
-  };
   trekker: readonly string[];
-  trekker_saerskilt: readonly 'produktivitet'[];
+  /** Varslene etter § 34.1.2 totalentreprenøren selv viser til (VS-U164). */
+  viser_til?: readonly VarselOmVederlaget[];
 }
 
 /** Vederlagskravet i kravet. */
@@ -319,9 +303,8 @@ export function innholdIVederlaget(krav: Pick<Krav, 'innhold'>): Vederlagsinnhol
   const innhold = krav.innhold as Partial<Vederlagsinnhold>;
   return {
     kravposter: innhold.kravposter ?? [],
-    saerskilt: innhold.saerskilt ?? {},
     trekker: innhold.trekker ?? [],
-    trekker_saerskilt: innhold.trekker_saerskilt ?? [],
+    ...(innhold.viser_til ? { viser_til: innhold.viser_til } : {}),
   };
 }
 
@@ -344,24 +327,40 @@ function lesKrevd(krav: MedInnhold, verdi: number | undefined): Oere | null {
   }
 }
 
-/** OV-U23: kravet krever posten etter § 34.1.3 annet ledd (`saerskilt.produktivitet`). */
-export const harProduktivitetspost = (krav: Krav): boolean =>
-  innholdIVederlaget(krav).saerskilt.produktivitet !== undefined;
-
-/**
- * Varselet kravposten viser til (`{ art: 'gitt' }`), eller `undefined` når posten sier at kravet er
- * varselet eller ikke sier noe (VS-U87 punkt 23 og beslutningsdelen).
- */
-export const varseletPostenViserTil = (p: Pick<Kravpost, 'varsel'>): string | undefined =>
-  p.varsel?.art === 'gitt' ? p.varsel.varsel : undefined;
-
 /** Kravpostene i en lagret kravversjon (OV-U115 punkt 19). */
 export const kravposterI = (krav: Pick<Krav, 'innhold'>): readonly Kravpost[] =>
   innholdIVederlaget(krav).kravposter;
 
-/** Kravposten krever justerte enhetspriser (§ 34.3.2, KA-U68). */
-export const justerteEnhetspriser = (post: Pick<Kravpost, 'oppgjoersform' | 'justert'>): boolean =>
-  post.oppgjoersform === 'enhetspriser' && post.justert === true;
+/** Et varsel et vederlagskrav bygger på. */
+export type Vederlagsvarsel = Kravpostvarsel | VarselOmVederlaget;
+
+/** Brevet eller dokumentet varselet står i. */
+export const stedetForVarselet = ({
+  henvisning: h,
+}: Pick<Vederlagsvarsel, 'henvisning'>): string => ('dokument' in h ? h.dokument : h.hendelse);
+
+/** Varslene vederlagskravene og de korte brevene i `d` viser til. */
+export const vederlagsvarsleneI = (d: Pick<Dokument, 'krav' | 'utsagn'>): Vederlagsvarsel[] => [
+  ...d.krav.flatMap((k) =>
+    k.spor === 'vederlag'
+      ? [
+          ...(innholdIVederlaget(k).viser_til ?? []),
+          ...kravposterI(k).flatMap((p) => p.varsler ?? []),
+        ]
+      : []
+  ),
+  ...d.utsagn.flatMap<Vederlagsvarsel>((x) =>
+    x.art === 'viser_til_varsel' && !erFristvarsler(x.til)
+      ? x.til
+      : x.art === 'bytte_av_varsel'
+        ? x.til.filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2')
+        : []
+  ),
+];
+
+/** Varselet står i det samme brevet, og er kravet selv. */
+export const erKravetSelv = (v: Pick<Vederlagsvarsel, 'henvisning'>, dokument: string): boolean =>
+  stedetForVarselet(v) === dokument && v.henvisning.element === undefined;
 
 /** Varselet en kravpost med den oppgjørsformen trenger, eller `null` (VS-U48, KA-U68). */
 export const varselhjemmel = (
@@ -369,67 +368,47 @@ export const varselhjemmel = (
 ): Kravpostvarselhjemmel | null =>
   p.oppgjoersform === 'regningsarbeid' ? '34.4' : justerteEnhetspriser(p) ? '34.3.3' : null;
 
-/** Den andre beregningsregelen, som byggherren kan mene (OV-U115 punkt 1 og 5). */
-export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
-  r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser';
+/** Varslene etter `hjemmel` kravposten bygger på. */
+export const varsleneMedHjemmel = (p: Kravpost, hjemmel: Hjemmel): string[] =>
+  (p.varsler ?? []).flatMap((v) => (v.hjemmel === hjemmel ? [v.id] : []));
+
+/** Bestemmelsene kravposten trenger et varsel etter (VS-U146 punkt 9). */
+export const varslenePostenTrenger = (
+  p: Pick<Kravpost, 'oppgjoersform' | 'justert' | 'saerskilt'>
+): Kravpostvarsel['hjemmel'][] => {
+  const hjemmel = varselhjemmel(p);
+  return [...(p.saerskilt ? ['34.1.3' as const] : []), ...(hjemmel ? [hjemmel] : [])];
+};
 
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
 export const krevdIKravposten = (krav: MedInnhold, post: Kravpost): Oere | null =>
-  post.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;
+  post.oppgjoersform === 'tilbud' || post.saerskilt === 'rigg_og_drift'
+    ? lesKrevd(krav, post.beloep)
+    : null;
 
-/** Kravet eller svaret på det for en kravpost eller den særskilte posten, i øre. */
+/** Kravet eller svaret på det for en kravpost, i øre. */
 export interface BeloepIPosten {
-  gjelder?: string;
-  saerskilt?: 'produktivitet';
+  gjelder: string;
+  saerskilt?: Kravpost['saerskilt'];
   bestrider?: string;
   beloep: Oere | null;
 }
 
-/** Det krevde per kravpost med utsagnet den bestrider, og for den særskilte posten når kravet har den. */
-export const krevdIVederlaget = (krav: Pick<Krav, 'innhold'>): BeloepIPosten[] => [
-  ...kravposterI(krav).map((p) => ({
+/** Det krevde per kravpost, med utsagnet den bestrider. */
+export const krevdIVederlaget = (krav: Pick<Krav, 'innhold'>): BeloepIPosten[] =>
+  kravposterI(krav).map((p) => ({
     gjelder: p.id,
+    ...(p.saerskilt ? { saerskilt: p.saerskilt } : {}),
     bestrider: p.bestrider,
     beloep: krevdIKravposten(krav, p),
-  })),
-  ...(produktivitetspostI(krav)
-    ? [{ saerskilt: 'produktivitet' as const, beloep: krevdProduktivitet(krav) }]
-    : []),
-];
-
-/** Det krevde beløpet for rigg og drift i forlenget byggetid, i øre, eller `null` uten posten (OV-U89 punkt 17). */
-export const krevdRigg = (krav: Krav): Oere | null =>
-  lesKrevd(krav, innholdIVederlaget(krav).saerskilt.rigg_og_drift?.beloep);
+  }));
 
 /**
- * Datoen TE oppgir i kravet å ha blitt klar over at utgiftene etter § 34.1.3 annet ledd ville
- * påløpe (VS-U86 punkt 12), eller `undefined`.
- */
-export const kunnskapsdatoIKravet = (krav: Pick<Krav, 'innhold'>): string | undefined =>
-  innholdIVederlaget(krav).saerskilt.produktivitet?.klar_over_utgiftene;
-
-/** Den særskilte vederlagsjusteringen i kravet, eller `undefined` uten posten. */
-export const produktivitetspostI = (krav: Pick<Krav, 'innhold'>): Produktivitetspost | undefined =>
-  innholdIVederlaget(krav).saerskilt.produktivitet;
-
-/**
- * Det krevde beløpet i posten etter § 34.1.3 annet ledd, i øre, eller `null` uten posten eller
- * når posten følger en beregningsregel (OV-U106).
- */
-export const krevdProduktivitet = (krav: MedInnhold): Oere | null => {
-  const post = produktivitetspostI(krav);
-  return post?.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;
-};
-
-/**
- * Summen av de krevde faste beløpene i kravet, i øre: kravpostene med fast sum, kravet etter
- * § 34.1.3 annet ledd og rigg og drift. En kravpost etter en beregningsregel har ikke et krevd
+ * Summen av de krevde faste beløpene i kravet, i øre. En kravpost etter en beregningsregel har ikke et krevd
  * beløp og regnes ikke med (OV-U115 punkt 2 og 19, OV-U73).
  */
 export const krevdSamlet = (krav: Krav): Oere =>
-  kravposterI(krav).reduce((sum, p) => sum + (krevdIKravposten(krav, p) ?? 0n), 0n) +
-  (krevdProduktivitet(krav) ?? 0n) +
-  (krevdRigg(krav) ?? 0n);
+  kravposterI(krav).reduce((sum, p) => sum + (krevdIKravposten(krav, p) ?? 0n), 0n);
 
 /**
  * Summen av de faste beløpene i øre, eller `null` når ingen post har et fast beløp, og antallet
@@ -449,9 +428,7 @@ export function fasteBeloepIKravet(krav: Krav): FasteBeloep {
   const samlet = krevdSamlet(krav);
   return {
     sum: samlet > 0n ? samlet : null,
-    utenFastBeloep: [...kravposterI(krav), produktivitetspostI(krav)].filter(
-      (p) => p !== undefined && etterBeregningsregel(p)
-    ).length,
+    utenFastBeloep: kravposterI(krav).filter(etterBeregningsregel).length,
   };
 }
 
@@ -470,84 +447,109 @@ export function fasteBeloepISvaret(svar: Pick<Svar, 'standpunkter'>): FasteBeloe
   };
 }
 
-/**
- * OV-U27, VS-U5, OV-U22, KA-U72: beløpet en post har i laget `lag`, når `foerste` er det første
- * laget etter påberopelsen etter § 34.1.2: 0 kr i laget for påberopelsen, beløpet etter
- * begrensningen etter § 34.1.3 i laget etter den, og ellers det byggherren godkjenner for posten.
- * `begrenset` står bare når begrensningen rammer posten, og et beløp er `null` når posten ikke
- * har et fast beløp (OV-U106). Utregningen regner lagene med den (`postresultater`), og enigheten
- * leser det første laget (`prinsipaltIVederlaget`).
- */
-export function beloepILaget(
-  post: { godkjent: Oere | null; begrenset?: Oere | null },
-  foerste: number,
-  lag: number
-): Oere | null {
-  if (lag < foerste) return 0n;
-  return lag === foerste && post.begrenset !== undefined ? post.begrenset : post.godkjent;
-}
-
 /** Utregningen i et svar på vederlaget. */
 export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederlagsutregning =>
   utregning as unknown as Vederlagsutregning;
 
-/**
- * Svaret avslår prinsipalt hele kravposten eller den særskilte posten, også når varselet kom for
- * sent (EO-U73 ledd 1).
+/** OV-U155, MM-U79 og OV-U154. Les leddene i den rekkefølgen brevet ga dem.
+ * Bare tap av hele posten går foran et krav om tilbud (#3560, svar 8A).
  */
-export function vederlagskravetErAvslaatt(
-  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
-  kravet: { gjelder?: string; saerskilt?: 'produktivitet' }
-): boolean {
-  if (!('poster' in svar.utregning)) return false;
-  const posten = postenIStandpunktet(kravet);
-  if (beloepeneILagene(svar.utregning).get(posten)?.[0] !== 0) return false;
-  const forSent = svar.standpunkter.some(
-    (s) => kravet.saerskilt && s.art === 'rettidighet' && s.hjemmel === '34.1.3' && !s.iTide
-  );
+export function oppgjoeretIKravpostene(
+  utregning: Record<string, unknown>,
+  kreverTilbud: (gjelder: string) => boolean,
+  post?: string
+) {
+  const poster = 'poster' in utregning ? utregningIVederlaget(utregning).poster : [];
+  const aktuelle = post === undefined ? poster : poster.filter((p) => p.gjelder === post);
+  return aktuelle.map(({ gjelder, ledd }) => {
+    const foerste = ledd[0]!;
+    const tapt = foerste.oppgjoer?.form === 'tapt';
+    const venter = !tapt && kreverTilbud(gjelder);
+    // VS-U164 og #3631: tap gir 0 kr i oppgjøret for en fast sum.
+    // Første ledd skiller fortsatt tap fra et uttrykkelig beløp på 0 kr.
+    const godtatt = venter
+      ? { venter_paa: 'tilbud' as const }
+      : tapt && ledd.at(-1)?.beloep !== undefined
+        ? { beloep: 0 }
+        : (foerste.oppgjoer ?? { beloep: foerste.beloep });
+    return { gjelder, ledd, tapt, venter, godtatt };
+  });
+}
+
+export function harTapsledd(svar: Utregningsrad) {
+  return svar.ledd[0]!.foererFram.includes('34.1.2');
+}
+
+/** MM-U79 og #3631. Oversikten viser det første leddet som ikke forutsetter tap. */
+export function hovedleddet(svar: Utregningsrad, medInnsigelse: boolean) {
+  const vedTap = harTapsledd(svar);
+  const hoved = svar.ledd[vedTap ? 1 : 0]!;
+  const unntak = svar.ledd.filter((l) => l !== hoved && l.oppgjoer?.form !== 'tapt');
+  return { unntatt: medInnsigelse && !vedTap, hoved, unntak };
+}
+
+/** EO-U73: et uttrykkelig standpunkt om at posten skal bli null er ikke et avslag. */
+export function beloepetErAvslaatt(
+  svar: Pick<Svar, 'standpunkter'>,
+  gjelder: string,
+  ledd: Vederlagsledd
+) {
   return (
-    forSent ||
-    !svar.standpunkter.some(
-      (s) => s.art === 'beloep' && s.blirNull && postenIStandpunktet(s) === posten
-    )
+    ledd.beloep === 0 &&
+    (ledd.foererFram.length > 0 ||
+      !svar.standpunkter.some((s) => s.art === 'beloep' && s.gjelder === gjelder && s.blirNull))
   );
 }
 
+export function svarenePaaKravpostene(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  post?: string
+) {
+  const oppgjoer = oppgjoeretIKravpostene(svar.utregning, (id) => harKrevdTilbud(svar, id), post);
+  return oppgjoer.map(({ gjelder, ledd, tapt, venter, godtatt }) => {
+    const foerste = ledd[0]!;
+    const innsigelser = svar.standpunkter.filter(
+      (s) =>
+        s.art === 'rettidighet' &&
+        erInnsigelseIVederlaget(s) &&
+        (s.hjemmel === '34.1.2' ? foerste.foererFram.includes('34.1.2') : s.gjelder === gjelder)
+    );
+    const avslaatt =
+      !venter && (girIkkeOppgjoer(foerste.oppgjoer) || beloepetErAvslaatt(svar, gjelder, foerste));
+    return { gjelder, ledd, innsigelser, tapt, venter, avslaatt, godtatt };
+  });
+}
+
+/** EO-U73 ledd 1. */
+export const vederlagskravetErAvslaatt = (
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  posten: string
+): boolean => svarenePaaKravpostene(svar, posten).some((p) => p.avslaatt);
+
 /**
- * Beløpet byggherren godkjente for hver post i svaret, ett per lag fra det første. `null` der
- * posten ikke har et fast beløp i laget (KA-U72).
+ * Beløpet byggherren godkjente for hver post i svaret, ett per ledd fra det første. `null` der
+ * posten ikke har et fast beløp. Tap gir 0 kr (VS-U164).
  */
-export const beloepeneILagene = (
+export const beloepeneILeddene = (
   utregning: Record<string, unknown>
 ): Map<string, (number | null)[]> =>
   new Map(
     utregningIVederlaget(utregning).poster.map((p) => [
-      p.gjelder ?? p.saerskilt!,
-      p.lag.map((l) => l.beloep ?? null),
+      p.gjelder,
+      p.ledd.map((l) => l.beloep ?? (l.oppgjoer?.form === 'tapt' ? 0 : null)),
     ])
   );
 
-/** Svaret godkjenner et beløp for en post i et av lagene (HF-U23 punkt 1). */
-export const godkjennerBeloepIEtLag = (utregning: Record<string, unknown>): boolean =>
-  [...beloepeneILagene(utregning).values()].some((lagene) => lagene.some((b) => (b ?? 0) > 0));
-
-/** Posten i standpunktet: kravposten `gjelder` eller den særskilte posten (OV-U106). */
-export const postenIStandpunktet = (s: { gjelder?: string; saerskilt?: string }): string =>
-  s.saerskilt ?? s.gjelder!;
+/** Svaret godkjenner et beløp for en post i et av leddene (HF-U23 punkt 1). */
+export const godkjennerBeloepIEtLedd = (utregning: Record<string, unknown>): boolean =>
+  [...beloepeneILeddene(utregning).values()].some((tall) => tall.some((b) => (b ?? 0) > 0));
 
 /**
- * Posten et standpunkt i svaret på kravet gjelder, etter `postenIStandpunktet`, eller `undefined`
- * for et standpunkt som ikke gjelder en post. Rettidigheten etter § 34.3.3 og § 34.4 gjelder
- * kravposten (`gjelder`).
+ * Kravposten et standpunkt i svaret på kravet gjelder, eller det `gjelder` ellers viser til, eller
+ * `undefined`. Rettidigheten etter § 34.1.3, § 34.3.3 og § 34.4 gjelder kravposten.
  */
 export const postenSomStandpunktetGjelder = (s: Standpunkt): string | undefined =>
-  'saerskilt' in s && s.saerskilt ? s.saerskilt : 'gjelder' in s ? s.gjelder : undefined;
-
-/** Kravposten `gjelder` eller den særskilte posten i et element skjemaet har kontrollert. */
-const postenIElementet = (
-  e: Record<string, unknown>
-): { gjelder: string } | { saerskilt: 'produktivitet' } =>
-  'gjelder' in e ? { gjelder: e.gjelder as string } : { saerskilt: 'produktivitet' };
+  'gjelder' in s ? s.gjelder : undefined;
 
 /**
  * Et standpunkt bare vederlaget har, lest av elementet leseren har kontrollert mot skjemaet, med
@@ -563,36 +565,61 @@ function standpunktIVederlaget(
   const vederlag = utregningIVederlaget(utregning);
   switch (art) {
     case 'oppgjoersform': {
-      // OV-U106: standpunktet gjelder kravposten eller den særskilte posten, ikke begge (MM-U2).
-      if ('gjelder' in e === 'saerskilt' in e)
-        throw new Uforstaatt(`${sti}: oppgjørsformen gjelder ikke nøyaktig én post`);
-      const hjemmel = e.hjemmel as '34.2.2' | '34.3' | '34.4';
+      const kravetsForm = e.kravets_form as Extract<
+        Standpunkt,
+        { art: 'oppgjoersform' }
+      >['kravetsForm'];
+      const hjemmel =
+        OPPGJOERSHJEMMEL[kravetsForm === 'justerte_enhetspriser' ? 'enhetspriser' : kravetsForm];
       const kreverTilbud = e.krever_tilbud === true;
-      // Arbeidsvalget i #479: oppgjørsformen byggherren mener, står bare uten aksept. KA-U71 og
-      // svar 3 A 10.11: med kravet om tilbud kan den mangle, og kravet gjelder bare en
-      // beregningsregel og bare uten aksept.
+      const godkjenner = e.godkjenner as Extract<
+        Standpunkt,
+        { art: 'oppgjoersform' }
+      >['godkjenner'];
+      const hvisKravetsForm = e.hvis_kravets_oppgjoersform as
+        | 'enhetspriser'
+        | 'justerte_enhetspriser'
+        | undefined;
+      const aksepterer =
+        hvisKravetsForm === undefined &&
+        (godkjenner === kravetsForm ||
+          (kravetsForm === 'justerte_enhetspriser' &&
+            godkjenner === 'enhetspriser' &&
+            !kreverTilbud));
       if (
-        (e.aksepterer && 'oensket_oppgjoersform' in e) ||
-        (!e.aksepterer && !kreverTilbud && !('oensket_oppgjoersform' in e))
+        hvisKravetsForm !== undefined &&
+        ((kravetsForm !== 'justerte_enhetspriser' &&
+          !(kravetsForm === 'enhetspriser' && kreverTilbud)) ||
+          godkjenner === kravetsForm)
       )
+        throw new Uforstaatt(`${sti}: svaret for kravets oppgjørsform stemmer ikke med kravet`);
+      if (kreverTilbud && (aksepterer || hjemmel === '34.2.2'))
         throw new Uforstaatt(
-          `${sti}: oppgjørsformen i standpunktet til oppgjørsformen stemmer ikke med aksepten`
+          `${sti}: kravet om tilbud står bare for en beregningsregel byggherren ikke godtar`
         );
-      if (kreverTilbud && (e.aksepterer || hjemmel === '34.2.2'))
-        throw new Uforstaatt(
-          `${sti}: kravet om tilbud står bare for en beregningsregel byggherren ikke godtar (KA-U69, KA-U71)`
-        );
-      // OV-U115 punkt 1 og 5: byggherren mener ikke den beregningsregelen TE krever.
-      if (OPPGJOERSFORM_I_HJEMMELEN[hjemmel] === e.oensket_oppgjoersform)
-        throw new Uforstaatt(`${sti}: byggherren mener den oppgjørsformen TE krever`);
+      if (!aksepterer && godkjenner === 'tilbud')
+        throw new Uforstaatt(`${sti}: svaret godkjenner et beløp for en kravpost uten fast sum`);
+      if (!aksepterer && hjemmel === '34.2.2' && godkjenner === 'oppgjoersform_avslaatt')
+        throw new Uforstaatt(`${sti}: svaret sier ikke hvilken oppgjørsform byggherren mener`);
       return {
         id,
         art,
-        ...postenIElementet(e),
+        gjelder: e.gjelder as string,
         hjemmel,
-        aksepterer: e.aksepterer as boolean,
-        ...('oensket_oppgjoersform' in e
-          ? { oensket: e.oensket_oppgjoersform as 'enhetspriser' }
+        kravetsForm,
+        godkjenner,
+        aksepterer,
+        ...(!aksepterer && godkjenner !== 'oppgjoersform_avslaatt' && godkjenner !== 'tilbud'
+          ? {
+              oensket:
+                godkjenner === 'justerte_enhetspriser' ? ('enhetspriser' as const) : godkjenner,
+            }
+          : {}),
+        ...(!aksepterer && godkjenner === 'justerte_enhetspriser'
+          ? { oensketJustert: true as const }
+          : {}),
+        ...(hvisKravetsForm
+          ? { hvisKravetsForm: true as const, hvisKravetsOppgjoersform: hvisKravetsForm }
           : {}),
         ...(kreverTilbud ? { kreverTilbud: true as const } : {}),
       };
@@ -606,18 +633,20 @@ function standpunktIVederlaget(
         godtar: e.godtar as boolean,
       };
     case 'beloep':
-      if ('gjelder' in e === 'saerskilt' in e)
-        throw new Uforstaatt(`${sti}: beløpet gjelder ikke nøyaktig én post`);
-      // Rigg og drift er ikke i kjernens svar ennå (#1663), så standpunktet er ikke forstått (MM-U2).
-      if (e.saerskilt === 'rigg_og_drift')
-        throw new Uforstaatt(`${sti}: rigg og drift er ikke i kjernens svar ennå`);
       return {
         id,
         art,
-        resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat,
+        rekkefolge:
+          (e.rekkefolge as Vederlagsvilkaar[] | undefined) ??
+          vederlag.poster?.find((p) => p.gjelder === e.gjelder)?.ledd[0]?.foererFram,
+        resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat ?? 'delvis_godkjent',
         ...('beloep' in e ? { godkjent: e.beloep as number } : {}),
         ...(e.blir_null ? { blirNull: true } : {}),
-        ...postenIElementet(e),
+        ...('hvis_for_sent' in e
+          ? { hvisForSent: e.hvis_for_sent as number | 'gjelder_ikke' }
+          : {}),
+        ...(typeof e.staar_igjen === 'string' ? { staarIgjen: e.staar_igjen } : {}),
+        gjelder: e.gjelder as string,
       };
     default:
       return null;
@@ -625,10 +654,8 @@ function standpunktIVederlaget(
 }
 
 /**
- * OV-U27, OV-U28, KA-U57: i vederlaget står § 34.1.2, oppgjørsformen og beløpet for hver kravpost,
- * § 34.1.3 og posten etter § 34.1.3 annet ledd i den rekkefølgen. § 34.1.2, § 34.1.3 og posten
- * står høyst én gang, og hver kravpost har høyst ett standpunkt til oppgjørsformen, rett foran
- * beløpet, og ett beløp. OV-U31: postene summerer til det byggherren godkjenner om ingen påberopelse
+ * OV-U27, OV-U28, KA-U57, OV-U152: i vederlaget står § 34.1.2 først og høyst én gang, og så
+ * standpunktene for hver kravpost, med ett beløp til slutt. OV-U31: postene summerer til det byggherren godkjenner om ingen påberopelse
  * fører fram.
  */
 function kontrollerVederlagsstandpunktene(
@@ -638,12 +665,12 @@ function kontrollerVederlagsstandpunktene(
 ): void {
   if (svaretGjelderEtVarsel({ standpunkter: ut }))
     return kontrollerSvaretPaaVarselet(ut, utregning, sti);
-  kontrollerSvaretPaaKravet(ut, utregningIVederlaget(utregning), sti);
+  kontrollerSvaretPaaKravet(ut, sti);
 }
 
 /**
  * VS-U79, VS-U87 punkt 30–32: i svaret på et varsel som står alene står
- * rettidigheten og justeringen, i den rekkefølgen og hver høyst én gang for hvert varsel. Svaret har
+ * rettidigheten og justeringen i brevets rekkefølge, hver høyst én gang for hvert varsel. Svaret har
  * ingen utregning.
  */
 function kontrollerSvaretPaaVarselet(
@@ -651,8 +678,7 @@ function kontrollerSvaretPaaVarselet(
   utregning: Record<string, unknown>,
   sti: string
 ): void {
-  // VS-U96 punkt 38: svaret bare på varselet i kravet har standpunktene for hver kravpost etter
-  // hverandre. At svaret på et varsel som står alene gjelder ett varsel, kontrollerer utledningen.
+  // Utledningen kontrollerer at standpunktene gjelder ett varsel.
   const grupper: { gjelder: string | undefined; arter: string[] }[] = [];
   const hovedvarselet = ut.filter((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
   if (hovedvarselet.length > 1 || (hovedvarselet.length && ut[0] !== hovedvarselet[0]))
@@ -666,13 +692,17 @@ function kontrollerSvaretPaaVarselet(
     grupper.some(
       (g) =>
         g.gjelder === undefined ||
-        !['rettidighet', 'justering', 'rettidighet justering'].includes(g.arter.join(' '))
+        !['rettidighet', 'justering', 'rettidighet justering', 'justering rettidighet'].includes(
+          g.arter.join(' ')
+        )
     ) ||
     new Set(grupper.map((g) => g.gjelder)).size !== grupper.length
   )
     throw new Uforstaatt(
-      `${sti}: standpunktene i svaret på varselet står ikke i rekkefølgen varselet og justeringen for hvert varsel`
+      `${sti}: standpunktene i svaret på varselet må stå samlet og høyst én gang hver`
     );
+  if (ut[0]?.art === 'justering' && ut[0].godtar && ut[1]?.art === 'rettidighet')
+    throw new Uforstaatt(`${sti}: en godtatt justering kan ikke stå foran varselet`);
   if (Object.keys(utregning).length)
     throw new Uforstaatt(`${sti}: svaret på et varsel har en utregning`);
   // VS-U87 punkt 32: svaret på varselet har ikke beløpet etter begrensningen (VS-U5).
@@ -680,208 +710,99 @@ function kontrollerSvaretPaaVarselet(
     throw new Uforstaatt(`${sti}: svaret på et varsel har beløpet etter begrensningen`);
 }
 
-function kontrollerSvaretPaaKravet(
-  ut: Standpunkt[],
-  utregning: Vederlagsutregning,
-  sti: string
-): void {
+/** Standpunktet til varselet etter § 34.1.2, som gjelder hele kravet (OV-U27). */
+const erHovedvarselet = (s: Standpunkt): boolean =>
+  s.art === 'rettidighet' && s.hjemmel === '34.1.2';
+
+function kontrollerSvaretPaaKravet(ut: Standpunkt[], sti: string): void {
   if (!ut.some((s) => s.art === 'beloep'))
     throw new Uforstaatt(`${sti}: svaret på vederlag mangler standpunktet beloep`);
-  const plass = (s: Standpunkt) =>
-    s.art === 'rettidighet'
-      ? s.hjemmel === '34.1.2'
-        ? 0
-        : s.hjemmel === '34.1.3'
-          ? 3
-          : 1
-      : (s.art === 'oppgjoersform' || s.art === 'justering' || s.art === 'beloep') &&
-          !('saerskilt' in s && s.saerskilt)
-        ? 1
-        : // OV-U106: standpunktet til oppgjørsformen for den særskilte posten står foran beløpet.
-          s.art === 'oppgjoersform'
-          ? 3.5
-          : s.art === 'beloep'
-            ? 4
-            : -1;
-  const plasser = ut.map(plass);
   const sett = new Set<string>();
-  // KA-U64, KA-U68: for hver kravpost oppgjørsformen, varselet etter § 34.3.3 eller § 34.4 og
-  // justeringen, i den rekkefølgen og hver høyst én gang, rett foran beløpet for samme kravpost.
-  const rekkefoelgen = ['oppgjoersform', 'rettidighet', 'justering', 'beloep'];
-  const gjelder = (s: Standpunkt | undefined) =>
-    s && 'gjelder' in s && !('saerskilt' in s && s.saerskilt) ? s.gjelder : undefined;
+  // KA-U64, KA-U68, OV-U152: for hver kravpost varselet etter § 34.1.3, oppgjørsformen, varselet etter
+  // § 34.3.3 eller § 34.4 og justeringen, i den rekkefølgen og hver høyst én gang, rett foran
+  // beløpet for samme kravpost.
+  const rekkefoelgen = ['34.1.3', 'oppgjoersform', 'rettidighet', 'justering', 'beloep'];
+  const plass = (s: Standpunkt): number =>
+    rekkefoelgen.indexOf(s.art === 'rettidighet' && s.hjemmel === '34.1.3' ? s.hjemmel : s.art);
   /** Indeksen til beløpet som avslutter kravposten som begynner i `i`, eller -1. */
   const slutten = (i: number): number => {
-    const g = gjelder(ut[i]);
-    if (g === undefined || sett.has(g)) return -1;
+    const g = postenSomStandpunktetGjelder(ut[i]!);
+    if (g === undefined || sett.has(g) || plass(ut[i]!) < 0 || erHovedvarselet(ut[i]!)) return -1;
     sett.add(g);
     let n = i;
     while (ut[n]!.art !== 'beloep') {
       const neste = ut[n + 1];
       if (
-        gjelder(neste) !== g ||
-        rekkefoelgen.indexOf(neste!.art) <= rekkefoelgen.indexOf(ut[n]!.art)
+        !neste ||
+        erHovedvarselet(neste) ||
+        postenSomStandpunktetGjelder(neste) !== g ||
+        plass(neste) <= plass(ut[n]!)
       )
         return -1;
       n++;
     }
     return n;
   };
-  let iKravpostene = true;
-  for (let i = 0; i < ut.length && iKravpostene; i++)
-    if (plasser[i] === 1) {
-      const n = slutten(i);
-      if (n < 0) iKravpostene = false;
-      else i = n;
-    }
-  if (
-    plasser.some((p, i) => i > 0 && (p < plasser[i - 1] || (p === plasser[i - 1] && p !== 1))) ||
-    !iKravpostene
-  )
-    throw new Uforstaatt(
-      `${sti}: standpunktene i vederlaget står ikke i rekkefølgen § 34.1.2, oppgjørsformen og beløpet for hver kravpost, § 34.1.3 og posten etter annet ledd`
-    );
+  for (let i = erHovedvarselet(ut[0]!) ? 1 : 0; i < ut.length; i++) {
+    i = slutten(i);
+    if (i < 0)
+      throw new Uforstaatt(
+        `${sti}: standpunktene i vederlaget står ikke i rekkefølgen § 34.1.2, og så varselet etter § 34.1.3, oppgjørsformen, varselet, justeringen og beløpet for hver kravpost`
+      );
+  }
   // KA-U72: standpunktet til beløpet står uten beløp når, og bare når, tilbudet ikke er akseptert
   // eller kravposten følger en beregningsregel (OV-U115 punkt 5).
   const utenBeloep = utenFastBeloep(ut);
   const regelposter = new Set(
-    ut.flatMap((s) =>
-      s.art === 'oppgjoersform' && s.hjemmel !== '34.2.2' ? [postenIStandpunktet(s)] : []
-    )
+    ut.flatMap((s) => (s.art === 'oppgjoersform' && s.hjemmel !== '34.2.2' ? [s.gjelder] : []))
   );
   for (const s of ut)
-    if (s.art === 'beloep' && (s.godkjent === undefined) !== utenBeloep.has(postenIStandpunktet(s)))
+    if (s.art === 'beloep' && (s.godkjent === undefined) !== utenBeloep.has(s.gjelder))
       throw new Uforstaatt(
         s.godkjent === undefined
           ? `${sti}: standpunktet til beløpet står uten beløp, men byggherren aksepterer tilbudet for posten (KA-U72)`
-          : regelposter.has(postenIStandpunktet(s))
+          : regelposter.has(s.gjelder)
             ? `${sti}: standpunktet til beløpet har et beløp, men kravposten følger en beregningsregel (OV-U115 punkt 5)`
             : `${sti}: standpunktet til beløpet har et beløp, men byggherren aksepterer ikke tilbudet for posten (KA-U72)`
       );
-  // VS-U5: begrensningen etter § 34.1.3 gjelder posten etter annet ledd.
-  if (plasser.includes(3) && !plasser.includes(4))
-    throw new Uforstaatt(`${sti}: rettidigheten etter § 34.1.3 står uten posten etter annet ledd`);
-  const begrenset = ut.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3');
-  // VS-U5, OV-U106: svaret på kravet har beløpet etter begrensningen når, og bare når, varselet
-  // kom for sent og byggherren godkjenner fast sum for posten (OV-U89 punkt 8). Ellers er
-  // begrensningen uten beløp.
-  const fastSum = !utenBeloep.has('produktivitet');
-  if (
-    begrenset?.art === 'rettidighet' &&
-    (!begrenset.iTide && fastSum) !== (begrenset.begrenset !== undefined)
-  )
-    throw new Uforstaatt(
-      begrenset.begrenset === undefined
-        ? `${sti}: beløpet etter begrensningen mangler, men varselet etter § 34.1.3 kom for sent`
-        : `${sti}: beløpet etter begrensningen står, men byggherren godkjenner ikke fast sum for posten, eller varselet kom i tide (OV-U106)`
-    );
-  // Valg 2 i #1047: beløpet etter begrensningen er høyst det byggherren godkjenner for posten.
-  const post = ut.find((s) => s.art === 'beloep' && s.saerskilt);
-  if (
-    begrenset?.art === 'rettidighet' &&
-    begrenset.begrenset !== undefined &&
-    post?.art === 'beloep'
-  ) {
+  for (const begrenset of ut) {
+    if (begrenset.art !== 'rettidighet' || begrenset.hjemmel !== '34.1.3') continue;
+    // VS-U5, OV-U106: svaret på kravet har beløpet etter begrensningen når, og bare når, varselet
+    // kom for sent og byggherren godkjenner fast sum for posten (OV-U89 punkt 8). Ellers er
+    // begrensningen uten beløp.
+    const fastSum = !utenBeloep.has(begrenset.gjelder);
+    if ((!begrenset.iTide && fastSum) !== (begrenset.begrenset !== undefined))
+      throw new Uforstaatt(
+        begrenset.begrenset === undefined
+          ? `${sti}: beløpet etter begrensningen mangler, men varselet etter § 34.1.3 kom for sent`
+          : `${sti}: beløpet etter begrensningen står, men byggherren godkjenner ikke fast sum for posten, eller byggherren har ingen innsigelse mot varselet (OV-U106)`
+      );
+    // Valg 2 i #1047: beløpet etter begrensningen er høyst det byggherren godkjenner for posten.
     // Skjemaet har alt avvist et negativt beløp.
-    if (beloep(begrenset.begrenset)! > beloep(post.godkjent)!)
+    const post = ut.find((s) => s.art === 'beloep' && s.gjelder === begrenset.gjelder);
+    if (
+      begrenset.begrenset !== undefined &&
+      post?.art === 'beloep' &&
+      beloep(begrenset.begrenset)! > beloep(post.godkjent)!
+    )
       throw new Uforstaatt(
         `${sti}: beløpet etter begrensningen er høyere enn det byggherren godkjenner for posten`
       );
   }
-  const poster = ut.flatMap((s) =>
-    s.art === 'beloep' && s.godkjent !== undefined ? [s.godkjent] : []
-  );
-  const samlet = poster.reduce((a, b) => a + (beloep(b) ?? 0n), 0n);
-  const total = utregning.subsidiaert_godkjent_beloep ?? utregning.godkjent_beloep;
-  if (samlet !== beloep(total))
-    throw new Uforstaatt(
-      `${sti}: postene summerer ikke til det byggherren godkjenner om ingen påberopelse fører fram`
-    );
 }
 
 /**
- * OV-U31, KA-U57 (e): utregningen har én rad per beløp i standpunktene, i samme rekkefølge og med
- * samme post, og like mange lag i hver rad. Antallet lag er det høyeste laget i
- * beslutningsgrunnlaget (`kontrollerRadene`). Beløpet i det siste laget er det byggherren godkjenner
- * for posten. Et lag uten beløp står bare for en kravpost der tilbudet ikke er akseptert, og en
- * slik kravpost har 0 kr i laget for § 34.1.2 når påberopelsen har virkning, og ellers ikke
- * beløp (KA-U72, OV-U27). Det byggherren godkjenner prinsipalt og subsidiært, er summen av det
- * første og det siste laget, og det subsidiære står bare med mer enn ett lag.
- */
-function kontrollerUtregningenPerPost(
-  ut: Standpunkt[],
-  utregning: Vederlagsutregning,
-  virkninger: Standpunktsvirkning[],
-  sti: string,
-  lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
-): void {
-  const rader = utregning.poster;
-  const beloepene = ut.filter((s) => s.art === 'beloep');
-  const utenAksept = utenFastBeloep(ut);
-  const hele = ut.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
-  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til ble lest med, står i det første laget.
-  const prekludert = Number(
-    (hele !== undefined &&
-      typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number') ||
-      lestMed.some((x) => x.hjemmel === '34.1.2')
-  );
-  // VS-U120: begrensningen etter § 34.1.3 et svar lagt til ble lest med, står uten beløp i laget
-  // etter § 34.1.2.
-  const begrensetUtenBeloep = lestMed.some((x) => x.hjemmel === '34.1.3');
-  const feil = (hva: string) => new Uforstaatt(`${sti}.utregning.poster: ${hva}`);
-  const antall = kontrollerRadene(rader, beloepene, virkninger, 'beløpet', feil, (r, b, i) => {
-    if (beloep(r.lag.at(-1)!.beloep) !== beloep(b.godkjent))
-      throw feil(`rad ${i + 1} har ikke beløpet byggherren godkjenner i det siste laget`);
-    if (!utenAksept.has(r.gjelder ?? r.saerskilt!)) {
-      const lestMed = begrensetUtenBeloep && r.saerskilt === 'produktivitet';
-      if (r.lag.some((l, n) => !('beloep' in l) !== (lestMed && n === prekludert)))
-        throw feil(
-          lestMed
-            ? `rad ${i + 1} har ikke begrensningen uten beløp og ellers beløpet, men svaret er lest med innsigelsen etter § 34.1.3 (VS-U120)`
-            : `rad ${i + 1} mangler beløpet i et lag, men byggherren aksepterer tilbudet for posten (KA-U72)`
-        );
-    } else if (r.lag.some((l, n) => (n < prekludert ? beloep(l.beloep) !== 0n : 'beloep' in l)))
-      throw feil(
-        `rad ${i + 1} har ikke 0 kr i laget for § 34.1.2 og ellers ingen beløp, men byggherren aksepterer ikke tilbudet for posten (KA-U72, OV-U27)`
-      );
-  });
-  const summen = (n: number) =>
-    rader.map((r) => r.lag.at(n)!).reduce((a, l) => a + (beloep(l.beloep) ?? 0n), 0n);
-  if (summen(0) !== beloep(utregning.godkjent_beloep))
-    throw feil('det første laget summerer ikke til det byggherren godkjenner prinsipalt');
-  if (antall > 1 !== 'subsidiaert_godkjent_beloep' in utregning)
-    throw feil('det subsidiære beløpet står ikke nøyaktig når svaret har mer enn ett lag');
-  if (antall > 1 && summen(-1) !== beloep(utregning.subsidiaert_godkjent_beloep))
-    throw feil('det siste laget summerer ikke til det byggherren godkjenner subsidiært');
-}
-
-/** OV-U115 punkt 5: oppgjørsformen TE krever etter en beregningsregel, i hjemmelen. */
-const OPPGJOERSFORM_I_HJEMMELEN = {
-  '34.2.2': null,
-  '34.3': 'enhetspriser',
-  '34.4': 'regningsarbeid',
-} as const;
-
-/**
- * Postene uten fast beløp i svaret, etter `postenIStandpunktet`: tilbudet er ikke akseptert
+ * Kravpostene uten fast beløp i svaret: tilbudet er ikke akseptert
  * (KA-U72), eller posten følger en beregningsregel (OV-U115 punkt 5, OV-U106).
  */
 export const utenFastBeloep = (ut: readonly Standpunkt[]): Set<string> =>
   new Set(
     ut.flatMap((s) =>
-      s.art === 'oppgjoersform' && (!s.aksepterer || s.hjemmel !== '34.2.2')
-        ? [postenIStandpunktet(s)]
-        : []
+      s.art === 'oppgjoersform' && (!s.aksepterer || s.hjemmel !== '34.2.2') ? [s.gjelder] : []
     )
   );
 
-/**
- * En innsigelse i vederlagssvaret, som et senere lag gjelder hvis den ikke fører frem (LV-U34,
- * OV-U32): et varsel byggherren påberoper kom for sent, unntatt etter § 34.4, en beregningsregel byggherren ikke godtar
- * og en justering av enhetsprisene byggherren ikke godtar. Brevteksten leser den, og visningen
- * skal lese den (#2242). Om innsigelsen har virkning og et lag, for eksempel etter § 34.1.2 når
- * varslingsplikten ikke gjelder, står i virkningene (`vederlagsvirkninger`), ikke her.
- */
+/** En innsigelse mot et varsel, oppgjørsformen eller justeringen (VS-U146, VS-U158). */
 export function erInnsigelseIVederlaget(s: Standpunkt): boolean {
   return (
     // KA-U64: standpunktet til varselet etter § 34.4 har ingen virkning.
@@ -892,47 +813,128 @@ export function erInnsigelseIVederlaget(s: Standpunkt): boolean {
 }
 
 /**
- * En innsigelse i vederlaget som kan ramme et senere lag (OV-U32). Varselet etter § 34.3.3 og
- * beregningsregelen gjelder kravposten `gjelder` (OV-U117).
+ * Standpunktene til én kravpost, eller til ett varsel som står alene, avslår at enhetsprisene justeres
+ * (`avslaarJusteringen`). Svaret på varselet har ikke oppgjørsformen.
  */
-export type InnsigelseIVederlaget =
-  | { innsigelse: '34.1.2' | '34.1.3' }
-  | { innsigelse: '34.3.3'; gjelder: string }
-  | { oppgjoersform: string };
+export function avslaarJusteringenISvaret(iPosten: readonly Standpunkt[]): boolean {
+  const form = iPosten.find((s) => s.art === 'oppgjoersform');
+  const justeringen = iPosten.find((s) => s.art === 'justering');
+  return avslaarJusteringen({
+    ...form,
+    justert: form ? form.kravetsForm === 'justerte_enhetspriser' : justeringen !== undefined,
+    godtar: justeringen?.godtar,
+  });
+}
+
+/** Totalentreprenøren krever justerte enhetspriser, og byggherren mener at enhetsprisene gjelder uten justering. */
+export const menerUtenJustering = (x: Extract<Standpunkt, { art: 'oppgjoersform' }>): boolean =>
+  !x.aksepterer && x.kravetsForm === 'justerte_enhetspriser' && x.oensket === 'enhetspriser';
+
+export type Standpunktsvilkaar = {
+  vilkaar: Vederlagsvilkaar;
+  standpunkt: Extract<Standpunkt, { art: 'rettidighet' | 'oppgjoersform' | 'justering' }>;
+};
 
 /**
- * Det standpunktet `s` i et tidligere lag kan ramme et senere lag i vederlaget med (OV-U32), etter
- * sporets predikat (`erInnsigelseIVederlaget`). Skjemaet (`lagIVederlaget` i `kommando.ts`) og brevet
- * (`svarlagene.ts` i visningen) leser det samme. Justeringen rammer ikke noe senere lag: den står i
- * samme lag som beløpet for kravposten (`lagIKravposten`).
+ * MM-U79, OV-U155, LV-U107. Les vilkårene foran standpunktet fra postens ledd.
+ * Et eget svar på et varsel har ingen utregning. Der står standpunktene i brevets rekkefølge.
  */
-export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | null {
-  if (!erInnsigelseIVederlaget(s)) return null;
-  if (s.art === 'oppgjoersform') return { oppgjoersform: postenIStandpunktet(s) };
+export function standpunkteneMedVilkaar(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  rader: Utregningsrad[] = svarenePaaKravpostene(svar)
+) {
+  const poster = new Map(rader.map((p) => [p.gjelder, p.ledd]));
+  const hoved = svar.standpunkter.find(erHovedvarselet);
+  const egne = new Map<string, Standpunktsvilkaar[]>();
+  return svar.standpunkter.map((x) => {
+    const gjelder = postenSomStandpunktetGjelder(x);
+    const foran: Standpunktsvilkaar[] = [];
+    if (!gjelder || erHovedvarselet(x)) return { x, foran };
+    const tidligere = egne.get(gjelder) ?? [];
+    const ledd = poster.get(gjelder);
+    const form = formvilkaaret(x);
+    const eget = form && vilkaarForForm(form);
+    const innsigelse = eget && erInnsigelseIVederlaget(x);
+    if (
+      innsigelse &&
+      (x.art === 'rettidighet' || x.art === 'oppgjoersform' || x.art === 'justering')
+    ) {
+      // VS-U158: oppgjørsformen kan være selve avslaget på justeringen.
+      const vilkaar = x.art === 'oppgjoersform' && menerUtenJustering(x) ? 'avslag' : eget;
+      egne.set(gjelder, [...tidligere, { vilkaar, standpunkt: x }]);
+    }
+    if (x.art === 'rettidighet' && (!innsigelse || x.hjemmel === '34.4')) return { x, foran };
+    if (!ledd) {
+      if (x.art === 'justering' || eget === '34.3.3')
+        foran.push(...tidligere.filter((i) => i.vilkaar === 'avslag' || i.vilkaar === '34.3.3'));
+      return { x, foran };
+    }
+    const foerste = ledd[0]!;
+    if (hoved?.art === 'rettidighet' && foerste.foererFram.includes('34.1.2'))
+      foran.push({ vilkaar: '34.1.2', standpunkt: hoved });
+    // VS-U153 og VS-U160: uten fast sum gjelder begrensningen etter 34.1.3
+    // uavhengig av beregningsregelen og justeringen.
+    const fast = ledd.at(-1)!.beloep !== undefined;
+    if (!fast && (x.art === 'oppgjoersform' || eget === '34.1.3')) return { x, foran };
+    const egetLedd = innsigelse && ledd.find((l) => l.foererFram[0] === eget);
+    // Også uten eget ledd gjelder 34.3.3 bare hvis enhetspriser legges til grunn.
+    if (eget === '34.3.3' && !egetLedd) {
+      foran.push(...tidligere.filter((i) => i.vilkaar === 'annen' || i.vilkaar === 'avslag'));
+      return { x, foran };
+    }
+    const rad = egetLedd || ledd.at(-1)!;
+    for (const v of rad.foererIkkeFram) {
+      if (v === '34.1.2' || (!fast && v === '34.1.3')) continue;
+      const i = tidligere.find((i) =>
+        v === 'annen' ? i.standpunkt.art === 'oppgjoersform' : i.vilkaar === v
+      );
+      if (i && !foran.includes(i)) foran.push(i);
+    }
+    return { x, foran };
+  });
+}
+
+/** Vilkåret i `formrekkefolgen` standpunktet er, eller `null` for beløpet og merknaden etter § 34.4. */
+function formvilkaaret(s: Standpunkt): Formvilkaar | null {
+  if (s.art === 'oppgjoersform') return 'annen';
+  if (s.art === 'justering') return 'avslag';
   if (s.art !== 'rettidighet') return null;
-  if (s.hjemmel === '34.1.2' || s.hjemmel === '34.1.3') return { innsigelse: s.hjemmel };
-  if (s.hjemmel === '34.3.3') return { innsigelse: '34.3.3', gjelder: s.gjelder };
-  return null;
+  return s.hjemmel === '34.1.3' ? 'V6' : s.hjemmel === '34.3.3' ? 'V7' : null;
 }
 
 /**
- * Om innsigelsen `i` rammer standpunktene til kravposten `post` (OV-U22, VS-U5, OV-U117). Posten
- * etter § 34.1.3 annet ledd er ikke en kravpost.
+ * MM-U79: Les vilkårene i sendt rekkefølge etter kontrollen av den faste lagringsrekkefølgen.
  */
-export function rammerKravposten(i: InnsigelseIVederlaget, post: string): boolean {
-  if ('oppgjoersform' in i) return i.oppgjoersform === post;
-  return i.innsigelse === '34.3.3' ? i.gjelder === post : i.innsigelse === '34.1.2';
-}
-
-/**
- * Om innsigelsen `i` rammer standpunktene til posten `post`: kravposten med id-en, eller den
- * særskilte justeringen etter § 34.1.3 annet ledd (`null`), som varselet etter § 34.1.2 og
- * § 34.1.3 og standpunktet til oppgjørsformen for posten rammer (OV-U22, OV-U117, OV-U106).
- */
-export function rammerPosten(i: InnsigelseIVederlaget, post: string | null): boolean {
-  if (post !== null) return rammerKravposten(i, post);
-  if ('oppgjoersform' in i) return i.oppgjoersform === 'produktivitet';
-  return i.innsigelse === '34.1.2' || i.innsigelse === '34.1.3';
+function iRekkefolgen(standpunkter: Standpunkt[]): Standpunkt[] {
+  const postene = new Map<string | null, Standpunkt[]>();
+  for (const s of standpunkter) {
+    const post = erHovedvarselet(s) || !('gjelder' in s) ? null : s.gjelder;
+    postene.set(post, [...(postene.get(post) ?? []), s]);
+  }
+  return [...postene.values()].flatMap((sine) => {
+    // MM-U79: mangler rekkefølgen på beløpet, har posten ingen vilkår.
+    const bel = sine.find((s) => s.art === 'beloep');
+    if (!bel) return sine; // Et eget varselsvar står allerede i brevets rekkefølge.
+    const rekke = bel.rekkefolge ?? [];
+    if (!avslaarJusteringenISvaret(sine)) {
+      // Standpunkter uten eget vilkår beholder plassen sin.
+      const ordnet = [...new Set(rekke)].flatMap((v) =>
+        sine.filter((s) => {
+          const form = formvilkaaret(s);
+          return form !== null && vilkaarForForm(form) === v;
+        })
+      );
+      let i = 0;
+      return sine.map((s) => (ordnet.includes(s) ? ordnet[i++]! : s));
+    }
+    const plassen = (s: Standpunkt) => {
+      const v = formvilkaaret(s);
+      if (v === null) return rekke.length + 1;
+      const i = rekke.indexOf(vilkaarForForm(v));
+      return i < 0 && v !== 'annen' ? rekke.length : i;
+    };
+    return [...sine].sort((a, b) => plassen(a) - plassen(b));
+  });
 }
 
 /** Det som er vederlagets eget i lesingen av svaret (`SVARLESING` i `format/leser.ts`). */
@@ -945,21 +947,22 @@ export const LESING_I_VEDERLAGET = {
   rettidighet: ['34.1.3', '34.3.3', '34.4'],
   subsidiaertVerdi: 'subsidiaert_godkjent_beloep',
   kontrollerStandpunktene: kontrollerVederlagsstandpunktene,
-  kontrollerUtregningen: (
-    ut: Standpunkt[],
-    utregning: Record<string, unknown>,
-    virkninger: Standpunktsvirkning[],
-    sti: string,
-    lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
-  ) =>
-    svaretGjelderEtVarsel({ standpunkter: ut })
-      ? undefined
-      : kontrollerUtregningenPerPost(ut, utregningIVederlaget(utregning), virkninger, sti, lestMed),
-  // OV-U32, OV-U33: en beregningsregel byggherren ikke godtar og et tilbud byggherren ikke
-  // aksepterer, er innsigelser som rammer bare posten (arbeidsvalg 1 punkt 2 i spørsmålsfila
-  // 09.11 for #1663, #1760).
-  innsigelserMotPosten: (standpunkter: Standpunkt[]) =>
-    new Set(
-      standpunkter.flatMap((s) => (s.art === 'oppgjoersform' && !s.aksepterer ? [s.id] : []))
-    ),
+  iRekkefolgen,
 } satisfies Svarlesing;
+
+/** Byggherren har krevd tilbud for kravposten (OV-U115 punkt 5a), også når den er tapt. */
+export const harKrevdTilbud = (svar: Pick<Svar, 'standpunkter'>, gjelder: string): boolean =>
+  svar.standpunkter.some(
+    (s) => s.art === 'oppgjoersform' && s.kreverTilbud === true && s.gjelder === gjelder
+  );
+
+/**
+ * OV-U115 punkt 5a og 25: godtakelsen avgjør ikke en post byggherren krever tilbud for, med mindre
+ * første ledd er at posten er tapt.
+ */
+export function venterPaaTilbud(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  gjelder?: string
+): boolean {
+  return svarenePaaKravpostene(svar, gjelder).some((p) => p.venter);
+}

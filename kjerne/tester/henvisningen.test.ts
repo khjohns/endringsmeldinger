@@ -1,40 +1,31 @@
-/**
- * Henvisningen til et svar på forholdet byggherren har gitt utenfor løsningen (GR-U34 punkt 1 og
- * 6–7, OV-U45, GR-U43, D-10 i BF-08, #1306, #3141). Svarer byggherren på vederlag eller frist mens
- * gjeldende versjon av påberopelsen er ubesvart, gir et dokument i kommandoen henvisningen i punkt
- * 6. Uten dokumentet har brevet forbeholdet i punkt 3. Forbeholdet står først i svaret (GR-U45).
- */
-
+/** GR-U47, OV-U150 punkt 3, GR-U34 punkt 1–5 og GR-U45. Historiske brev etter MM-U60 punkt 1–2. */
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { lesJournal } from '../format/leser.ts';
+import { brevtekstI, lesJournal } from '../format/leser.ts';
+import { gjengi } from '../frosset/brevtekst.ts';
+import { utledJournal } from '../kommandoer/skriving.ts';
 import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
 import {
+  FRIST_FULLT,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
   laast,
   sakMedKrav,
   svar,
-  tilbud,
+  tekst,
   type Data,
 } from './brevsak.ts';
+import { forloepeneI } from './journalsett.ts';
 
 type Sak = ReturnType<typeof sakMedKrav>;
-
-const vederlag = (s: Sak) =>
-  svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
-const forhold = (s: Sak, resultat: string) =>
+const forhold = (s: Sak, resultat = 'godkjent') =>
   svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: true });
-/** `null` er et brev uten henvisningen. */
-const brev = (s: Sak, svart: unknown) => ({
-  type: 'brev',
-  svar: [vederlag(s)],
-  ...(svart === null ? {} : { svart_utenfor_loesningen: svart }),
-});
-/** GR-U34 punkt 6 med GR-U33, med påberopelsen i brev 1 og dokumentet byggherren viser til. */
-const henvisningen = (dokumentet: string, paaberopelsen = 'brev 1 av 2. oktober 2026') =>
-  `1 Forholdet\n\nFor byggherrens standpunkt til totalentreprenørens påberopelse av irregulær endring i ${paaberopelsen} vises det til ${dokumentet}.\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.\n\nHenvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.`;
-/** GR-U34 punkt 3 og GR-U45: forbeholdet uten henvisningen, først i svaret. */
+const FRITEKST = 'Vi viser til vårt svar i e-posten 28. september.';
+const kravsvar = (s: Sak, spor: 'vederlag' | 'frist') =>
+  spor === 'vederlag'
+    ? svar(spor, s.krav(spor), ...VEDERLAG_DELVIS, FRITEKST)
+    : svar(spor, s.krav(spor), ...FRIST_FULLT, FRITEKST);
 const FORBEHOLDET =
   '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
 const EPOSTEN = {
@@ -42,187 +33,170 @@ const EPOSTEN = {
   dato: '2026-09-28',
   identifikasjon: 'Svar fra prosjektleder',
 };
-/** Utsagnene i det siste brevet i journalen. */
-const utsagnene = (s: Sak) => {
-  const h = lesJournal(s.journal, KJERNE.leserformat).at(-1)!;
-  return h.art === 'dokument' ? h.dokument.utsagn : [];
+const utenHenvisning = {
+  regel: 'UGYLDIG_FORM',
+  melding: expect.stringContaining('$.svart_utenfor_loesningen: ukjent felt'),
 };
-/** Byggherren legger til korrespondanse sendt utenfor løsningen (OV-U4). */
-const korrespondanse = (s: Sak, part: 'BH' | 'TE') =>
-  s.send(part, {
-    type: 'registrert_brev',
-    sendt: '2026-09-28',
-    korrespondansetype: 'e_post',
-    beskrivelse: 'Svar om forholdet',
-    dokumentasjon: [randomUUID()],
-  }).event_id;
 
-describe('forbeholdet og når henvisningen kan stå (GR-U34 punkt 1 og 3, GR-U43)', () => {
-  it('svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen', () => {
+describe.each(['vederlag', 'frist'] as const)('%s (GR-U47, OV-U150 punkt 3)', (spor) => {
+  it('svaret med eget forbehold godtas mens forholdet er ubesvart', () => {
     const s = sakMedKrav();
-    expect(s.avvist('BH', brev(s, null))).toBeNull();
-    expect(s.vis('BH', brev(s, null))?.[0]).toBe(FORBEHOLDET);
+    const brev = { type: 'brev', svar: [kravsvar(s, spor)] };
+    expect(s.avvisning('BH', brev)).toBeNull();
+    expect(s.vis('BH', brev)?.[0]).toBe(FORBEHOLDET);
   });
 
-  it('«nei» er ikke lenger en verdi i kommandoen (GR-U43)', () => {
+  it.each(['brev', 'revisjon'])('%s avviser det utgåtte feltet som ukjent', (type) => {
     const s = sakMedKrav();
-    expect(s.avvist('BH', brev(s, false))).toBe('UGYLDIG_FORM');
+    const svaret = kravsvar(s, spor);
+    const foerste = { type: 'brev', svar: [svaret] };
+    if (type === 'revisjon') s.send('BH', foerste);
+    const k =
+      type === 'brev'
+        ? foerste
+        : { type, erstatter: s.u().spor[spor].gjeldendeSvar!.id, svar: svaret };
+    expect(s.avvisning('BH', k)).toBeNull();
+    const medFeltet = { ...k, svart_utenfor_loesningen: EPOSTEN };
+    expect(s.avvisning('BH', medFeltet)).toMatchObject(utenHenvisning);
+    expect(s.visRad('BH', medFeltet)).toBeNull();
+    const vist = s.visRad('BH', k)!;
+    const sendt = s.send('BH', k);
+    for (const rad of [vist, sendt]) {
+      expect(laast(rad)[0]).toBe(FORBEHOLDET);
+      expect(laast(rad).at(-1)).toMatch(/^\d+ Forbehold\n\nByggherrens forbehold$/);
+      expect(gjengi(brevtekstI(rad)!)).toContain(FRITEKST);
+      expect(rad.data.utsagn).toBeUndefined();
+    }
+    expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
+    expect(s.u().spor[spor].gjeldendeSvar?.dokument).toBe(sendt.event_id);
   });
 
-  it('uten henvisning har brevet forbeholdet foran standpunktene og beløpene (GR-U45) og lagrer ingen henvisning', () => {
+  it.each(['før', 'i samme brev'])('forholdet besvart %s gir bare eget forbehold', (naar) => {
     const s = sakMedKrav();
-    const rad = s.send('BH', brev(s, null));
-    expect(laast(rad)).toEqual([
-      FORBEHOLDET,
-      expect.stringMatching(/^2 Vederlagsjustering\n/),
-      '3 Forbehold\n\nByggherrens forbehold',
-    ]);
-    expect(utsagnene(s)).toEqual([]);
-  });
-
-  it('svaret avvises når forholdet er besvart i et tidligere brev', () => {
-    const s = sakMedKrav();
-    s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent')] });
-    expect(s.avvist('BH', brev(s, EPOSTEN))).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
-    expect(s.avvist('BH', brev(s, null)), 'kontrollsak: uten feltet').toBeNull();
-  });
-
-  it('svaret avvises når brevet svarer på forholdet (GR-U34 punkt 2)', () => {
-    const s = sakMedKrav();
-    expect(
-      s.avvist('BH', {
-        type: 'brev',
-        svar: [forhold(s, 'godkjent'), vederlag(s)],
-        svart_utenfor_loesningen: EPOSTEN,
-      })
-    ).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
-  });
-
-  it('svaret avvises når forholdet er avklart ved frafall (GR-U23)', () => {
-    const s = sakMedKrav();
-    s.send('BH', { type: 'brev', svar: [forhold(s, 'paalegg_frafalt')] });
-    s.send('TE', PAABEROPELSE);
-    expect(s.avvist('BH', brev(s, EPOSTEN))).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
-  });
-
-  it('et svar lagt til har ikke henvisningen, fordi det ikke har noen brevtekst (OV-U80)', () => {
-    const s = sakMedKrav();
-    expect(
-      s.avvisning('BH', {
-        ...brev(s, EPOSTEN),
-        sendt: '2026-10-05',
-        korrespondansetype: 'brev',
-        dokumentasjon: [randomUUID()],
-      })
-    ).toMatchObject({
-      regel: 'UGYLDIG_FORM',
-      melding: expect.stringContaining(
-        '$.svart_utenfor_loesningen: en registrering har ikke feltet'
-      ),
-    });
+    const f = forhold(s);
+    if (naar === 'før') s.send('BH', { type: 'brev', svar: [f] });
+    const k = { type: 'brev', svar: [...(naar === 'før' ? [] : [f]), kravsvar(s, spor)] };
+    expect(s.avvisning('BH', { ...k, svart_utenfor_loesningen: EPOSTEN })).toMatchObject(
+      utenHenvisning
+    );
+    const rad = s.send('BH', k);
+    expect(gjengi(brevtekstI(rad)!)).toContain(FRITEKST);
+    expect(laast(rad)).not.toContain(FORBEHOLDET);
+    expect(s.u().spor.forhold.gjeldendeSvar).not.toBeNull();
   });
 });
 
-describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i BF-08)', () => {
-  it('dokumenttypen, datoen og identifikasjonen gir henvisningssetningen først i svaret, i delen «Forholdet» (GR-U45)', () => {
-    const s = sakMedKrav();
-    const rad = s.send('BH', brev(s, EPOSTEN));
-    expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
-    expect(utsagnene(s)).toEqual([
+it('etter frafall står en ny påberopelse uten automatisk forbehold (GR-U23)', () => {
+  const s = sakMedKrav();
+  s.send('BH', { type: 'brev', svar: [forhold(s, 'paalegg_frafalt')] });
+  s.send('TE', PAABEROPELSE);
+  const rad = s.send('BH', { type: 'brev', svar: [kravsvar(s, 'vederlag')] });
+  expect(laast(rad)).not.toContain(FORBEHOLDET);
+});
+
+it('et dokument godtar heller ikke det utgåtte feltet (OV-U150 punkt 2)', () => {
+  const s = sakMedKrav();
+  const k = {
+    type: 'registrert_brev',
+    innhold: [{ avsender: 'BH', art: 'svar', spor: 'vederlag' }],
+    ...SOM_BREV,
+    sendt: '2026-10-05',
+    dokumentasjon: [randomUUID()],
+  };
+  expect(s.avvisning('BH', k)).toBeNull();
+  expect(s.avvisning('BH', { ...k, svart_utenfor_loesningen: EPOSTEN })).toMatchObject(
+    utenHenvisning
+  );
+});
+
+describe('historiske henvisninger (MM-U60 punkt 1–2, MM-U2)', () => {
+  const lagret = forloepeneI(3629).find((f) => f.forloep === 'F-1306a')!.saker['KOE-17'];
+  it('det sendte vederlagssvaret beholder ordlyden og henvisningen uten å besvare forholdet', () => {
+    const u = utledJournal(lagret, KJERNE);
+    expect(u.begrensninger).toEqual([]);
+    expect(u.spor.forhold.gjeldendeSvar).toBeNull();
+    const h = u.journal.at(-1)!;
+    if (h.art !== 'dokument') expect.fail('Mangler brevet');
+    expect(h.dokument.utsagn).toMatchObject([
       {
-        id: expect.any(String),
         art: 'henvisning_til_svar',
-        gjelder: s.krav('forhold'),
+        gjelder: u.spor.forhold.gjeldendeKrav!.id,
         ...EPOSTEN,
+        dato: '2026-01-15',
       },
     ]);
-  });
-
-  it('annet dokument omtales som byggherrens dokument (GR-U34 punkt 6)', () => {
-    const s = sakMedKrav();
-    const rad = s.send('BH', brev(s, { ...EPOSTEN, dokumenttype: 'annet_dokument' }));
-    expect(laast(rad)[0]).toBe(henvisningen('byggherrens dokument av 28. september 2026'));
-  });
-
-  it('en registrert korrespondanse fra byggherren omtales med typen og datoen den ble sendt (LV-U42)', () => {
-    const s = sakMedKrav();
-    const id = korrespondanse(s, 'BH');
-    const rad = s.send('BH', brev(s, { korrespondanse: id }));
-    expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
-    expect(utsagnene(s)).toMatchObject([{ art: 'henvisning_til_svar', korrespondanse: id }]);
-  });
-
-  it('korrespondanse fra totalentreprenøren kan ikke være byggherrens svar', () => {
-    const s = sakMedKrav();
-    const id = korrespondanse(s, 'TE');
-    expect(s.avvist('BH', brev(s, { korrespondanse: id }))).toBe('INGEN_KORRESPONDANSE');
-    expect(s.avvist('BH', brev(s, { korrespondanse: 'finnes-ikke' }))).toBe('INGEN_KORRESPONDANSE');
-  });
-
-  it('en identifikasjon med bare blanktegn avvises (GR-U34 punkt 6)', () => {
-    const s = sakMedKrav();
-    expect(s.avvist('BH', brev(s, { ...EPOSTEN, identifikasjon: '  ' }))).toBe('UGYLDIG_FORM');
-  });
-
-  it('en dato etter brevet avvises', () => {
-    const s = sakMedKrav();
-    expect(s.avvist('BH', brev(s, { ...EPOSTEN, dato: '2027-01-01' }))).toBe('UGYLDIG_DATO');
-    expect(s.avvist('BH', brev(s, { ...EPOSTEN, dato: '2026-02-30' }))).toBe('UGYLDIG_DATO');
-  });
-
-  it('henvisningen gir ikke noe svar på forholdet, og vederlaget er fortsatt betinget (punkt 7 og 9)', () => {
-    const s = sakMedKrav();
-    s.send('BH', brev(s, EPOSTEN));
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.forhold.gjeldendeSvar).toBeNull();
-    expect(u.spor.forhold.svar).toEqual([]);
-  });
-
-  it('henvisningen følger ikke med en ny versjon av påberopelsen: det neste svaret har forbeholdet uten den (punkt 7)', () => {
-    const s = sakMedKrav();
-    s.send('BH', brev(s, EPOSTEN));
-    s.send('TE', PAABEROPELSE); // Brev 5: forholdet i versjon 2.
-    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
-    expect(s.vis('BH', brev(s, null))?.[0]).toBe(FORBEHOLDET);
-    const rad = s.send('BH', brev(s, EPOSTEN));
-    expect(laast(rad)[0]).toBe(
-      henvisningen('byggherrens e-post av 28. september 2026', 'brev 5 av 6. oktober 2026')
+    expect(gjengi(h.dokument.brevtekst!)).toContain(
+      '1 Forholdet\n\nFor byggherrens standpunkt til totalentreprenørens påberopelse av irregulær endring i brev 1 av 20. september 2026 vises det til byggherrens e-post av 15. januar 2026.\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.\n\nHenvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.'
     );
-    expect(utsagnene(s)).toMatchObject([{ gjelder: s.krav('forhold') }]);
   });
 
-  it('en revisjon av vederlagssvaret mens forholdet er ubesvart kan også ha henvisningen', () => {
+  // Den lagrede delen «Forholdet» med kilden i denne saken.
+  function historisk(s: Sak, dokument: Data = EPOSTEN) {
+    const f = s.u().spor.forhold.gjeldendeKrav!;
+    const rad = s.send('BH', { type: 'brev', svar: [kravsvar(s, 'frist')] });
+    const del = structuredClone(tekst(lagret.at(-1)!)[0]);
+    const form = del.oppbygning;
+    if (form?.art !== 'blankett' || form.ruter[0].art !== 'felt')
+      expect.fail('Mangler henvisningen');
+    const kilde = form.ruter[0].tekst[1];
+    if (kilde.art !== 'brevhenvisning') expect.fail('Mangler kilden');
+    kilde.kilde = { dokument: f.dokument, element: f.id };
+    kilde.tekst = 'brev 1 av 2. oktober 2026';
+    const omtale = 'byggherrens e-post av 28. september 2026';
+    form.ruter[0].tekst[3] =
+      typeof dokument.korrespondanse === 'string'
+        ? { art: 'brevhenvisning', tekst: omtale, kilde: { dokument: dokument.korrespondanse } }
+        : { art: 'tekst', tekst: omtale };
+    del.laast = del.laast
+      .replace('20. september', '2. oktober')
+      .replace('15. januar', '28. september');
+    tekst(rad)[0] = del;
+    rad.data.utsagn = [{ id: del.gjelder, art: 'henvisning_til_svar', gjelder: f.id, ...dokument }];
+    return rad;
+  }
+
+  const epostFra = (s: Sak, avsender: 'BH' | 'TE') =>
+    s.send(avsender, {
+      type: 'registrert_brev',
+      innhold: [{ avsender, art: 'annet' }],
+      sendt: EPOSTEN.dato,
+      korrespondansetype: 'e_post',
+      beskrivelse: 'Svar om forholdet',
+      dokumentasjon: [randomUUID()],
+    }).event_id;
+
+  it('et historisk svar kan ikke vise til totalentreprenørens e-post som byggherrens svar', () => {
     const s = sakMedKrav();
-    s.send('BH', brev(s, null));
-    const revisjon = (svart: unknown) => ({
-      type: 'revisjon',
-      erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
-      svar: vederlag(s),
-      ...(svart === null ? {} : { svart_utenfor_loesningen: svart }),
-    });
-    expect(s.vis('BH', revisjon(null))?.[0]).toBe(FORBEHOLDET);
-    const rad = s.send('BH', revisjon(EPOSTEN));
-    expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
+    const korrespondanse = epostFra(s, 'TE');
+    historisk(s, { korrespondanse });
+    expect(s.u().begrensninger).toContainEqual(
+      expect.objectContaining({
+        grunn: 'henvisningen viser ikke til et dokument byggherren har sagt noe i, før den',
+      })
+    );
   });
-});
 
-describe('leseren og utledningen av henvisningen (MM-U2)', () => {
-  /** Det siste brevet med henvisningen, endret med `endre`, som en rad skrevet utenfor kommandoene. */
+  it('en senere besvarelse endrer ikke det historiske fristsvaret eller dokumentet det viser til', () => {
+    const s = sakMedKrav();
+    const korrespondanse = epostFra(s, 'BH');
+    const rad = historisk(s, { korrespondanse });
+    const foer = structuredClone(rad.data);
+    expect(s.u().begrensninger).toEqual([]);
+    expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
+    s.send('BH', { type: 'brev', svar: [forhold(s)] });
+    expect(s.u().begrensninger).toEqual([]);
+    const h = lesJournal(s.journal, KJERNE.leserformat).at(-2)!;
+    if (h.art !== 'dokument') expect.fail('Mangler fristsvaret');
+    expect(h.dokument.utsagn).toEqual(foer.utsagn);
+    expect(h.dokument.brevtekst).toEqual(foer.brevtekst);
+  });
+
   const medEndretHenvisning = (endre: (henvisning: Data, data: Data) => void) => {
-    const s = sakMedKrav();
-    const rad = s.send('BH', brev(s, EPOSTEN));
-    s.journal.pop();
-    const data = structuredClone(rad.data) as Data;
+    const journal = structuredClone(lagret);
+    const data = journal.at(-1)!.data;
     endre((data.utsagn as Data[])[0], data);
-    s.journal.push({ ...rad, data });
-    return s.u();
+    return utledJournal(journal, KJERNE);
   };
-
-  it('kontrollsak: brevet med henvisningen forstås', () => {
-    expect(medEndretHenvisning(() => {}).forstaatt).toBe(true);
-  });
-
   it('en henvisning som gjelder noe annet enn en påberopelse, gjør saken ikke forstått', () => {
     const u = medEndretHenvisning((h, data) => {
       h.gjelder = (data.svar as Data[])[0].gjelder;
@@ -241,17 +215,16 @@ describe('leseren og utledningen av henvisningen (MM-U2)', () => {
     const s = sakMedKrav();
     const eldre = s.krav('forhold');
     s.send('TE', PAABEROPELSE);
-    const rad = s.send('BH', brev(s, EPOSTEN));
-    s.journal.pop();
-    const data = structuredClone(rad.data) as Data;
-    (data.utsagn as Data[])[0].gjelder = eldre;
-    s.journal.push({ ...rad, data });
+    const rad = historisk(s);
+    expect(s.u().begrensninger).toEqual([]);
+    (rad.data.utsagn as Data[])[0].gjelder = eldre;
     expect(s.u().forstaatt).toBe(false);
   });
 
   it('en henvisning etter at påberopelsen er besvart, gjør saken ikke forstått', () => {
     const s = sakMedKrav();
-    const rad = s.send('BH', brev(s, EPOSTEN));
+    const rad = historisk(s);
+    expect(s.u().begrensninger).toEqual([]);
     s.journal.pop();
     s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent')] });
     const svaret = s.journal.pop()!;

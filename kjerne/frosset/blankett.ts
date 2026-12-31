@@ -15,6 +15,7 @@ import {
   forholdetFraTotalentreprenoeren,
   forutsetningenEtterSvaret,
   forutsetningeneFraForholdet,
+  fastholdtOmForholdet,
 } from '../spor/forhold/tekst.ts';
 import {
   erKravspor,
@@ -62,7 +63,10 @@ export interface Partsforbehold {
  * standpunktet eller svaret den står i, med varselet den gjelder eller hva svaret avslo.
  */
 export type Fastholdelse = { standpunkt: string } & (
-  | { varsel: { id: string; hjemmel: '32.2' | '33.4' }; avslaget?: undefined }
+  | {
+      varsel: { id: string; hjemmel: '33.4' } | { id: string; hjemmel: '32.2'; svar: string };
+      avslaget?: undefined;
+    }
   | { avslaget: 'endringsordren' | 'risikoen' | 'forholdet'; varsel?: undefined }
 );
 
@@ -86,7 +90,7 @@ export function lagBlankett(
   blankettene: Blankettene
 ): Avsnitt[] | null {
   const { nytt } = t;
-  if (nytt.opplysninger.length || (nytt.svar.length && nytt.krav.length)) return null;
+  if (nytt.svar.length && nytt.krav.length) return null;
   const b = new Blankettbygger(t, regler, utdypninger);
   const deler = nytt.svar.length ? svarene(b, blankettene) : kravene(b, blankettene);
   if (!deler?.length) return null;
@@ -139,7 +143,7 @@ function forholdetForan(krav: readonly Krav[], b: Blankettbygger, blankettene: B
 /** Byggherrens svar, forholdet først (LV-U34, BL-10, BL-11). */
 function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | null {
   const { j, nytt } = b.t;
-  if (nytt.utsagn.some((u) => u.art !== 'henvisning_til_svar')) return null;
+  if (nytt.utsagn.length) return null;
   const svar = iBrevetsRekkefoelge(nytt.svar);
   const paaKrav = svar.filter((s) => erKravspor(s.spor));
   const iBrevet = svar.find((s) => s.spor === 'forhold');
@@ -157,7 +161,13 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
   const betingede = neste.filter((d) => !d.ubetinget);
-  const felles = iBrevet !== undefined || paaKrav.length > 1;
+  const felles =
+    iBrevet !== undefined ||
+    paaKrav.length > 1 ||
+    iSporene.some(
+      ({ s, deler }) =>
+        s.spor === 'frist' && 'frister' in s.utregning && deler.some((d) => d.innsigelse)
+    );
   const forholdet = iBrevet ? null : forholdetFraByggherren(paaKrav, neste, b);
   const foran = forholdet
     ? medSist(
@@ -172,7 +182,12 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
     ...iSporene.flatMap(({ s, deler }) => [
       ...(s === iBrevet
         ? medSist(deler, forutsetningenEtterSvaret(s, forholdsdelen, betingede, b))
-        : medForutsetningen(deler, felles, b)),
+        : medForutsetningen(deler, felles, b)
+      ).map((del, i) =>
+        s.beslutningsgrunnlag.maa_godtas_paa_nytt && i === deler.length - 1
+          ? { ...del, ruter: [...del.ruter, felt(ledd(ORD.maaGodtasPaaNytt))] }
+          : del
+      ),
       ...akseptfristen(s),
     ]),
   ];
@@ -196,8 +211,7 @@ const medForrigeSvar = (
 /**
  * BL-4, BL-27, LV-U107: etter innsigelsene mot hele kravet står det hvilke forutsetninger de neste
  * delene i svaret har, med innsigelsene i rekkefølgen. Er forutsetningen fra svaret på forholdet
- * `felles` for flere svar, står den alene ved forholdet, og gjentas her bare sammen med en
- * innsigelse i sporet.
+ * `felles`, står den alene ved forholdet (VS-U169).
  */
 function medForutsetningen(
   deler: readonly Blankettdel[],
@@ -205,10 +219,16 @@ function medForutsetningen(
   b: Blankettbygger
 ): readonly Blankettdel[] {
   const innsigelser = deler.flatMap((d) => d.innsigelse ?? []);
-  const vilkaarene = [...b.forholdet, ...innsigelser];
+  const grunnlag = deler.find((d) => d.vilkaarForBeloep)?.vilkaarForBeloep;
+  const fraForholdet = felles
+    ? []
+    : grunnlag && b.forholdet.length
+      ? [{ del: b.forholdet[0]!.del, foer: grunnlag, hvis: grunnlag }]
+      : b.forholdet;
+  const vilkaarene = [...fraForholdet, ...innsigelser];
   const siste = deler.map((d) => d.innsigelse !== undefined).lastIndexOf(true);
   const neste = deler.filter((d, i) => i > siste && !d.ubetinget);
-  if (!neste.length || !vilkaarene.length || (felles && !innsigelser.length)) return deler;
+  if (!neste.length || !vilkaarene.length) return deler;
   const forutsetningen = b.forutsetning(neste, vilkaarene);
   return deler.map((d) => (d === neste[0] ? { ...d, ruter: [forutsetningen, ...d.ruter] } : d));
 }
@@ -305,9 +325,11 @@ function fastholdelsen(fastholdt: readonly Fastholdelse[], b: Blankettbygger): B
           ...fastholdt.flatMap((f) => {
             const svaret = b.brevetMed(f.standpunkt, { erklaering: 'fastholder' });
             return ledd(
-              ...(f.varsel
-                ? ORD.fastholdt.sentVarsel(svaret, b.brevetMed(f.varsel.id), f.varsel.hjemmel)
-                : ORD.fastholdt.avslaget(svaret, f.avslaget)),
+              ...(!f.varsel
+                ? ORD.fastholdt.avslaget(svaret, f.avslaget)
+                : f.varsel.hjemmel === '33.4'
+                  ? ORD.fastholdt.sentVarsel(svaret, b.brevetMed(f.varsel.id))
+                  : fastholdtOmForholdet(svaret, b.t.j.svar(f.varsel.svar), b)),
               ' '
             );
           }),

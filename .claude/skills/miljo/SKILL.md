@@ -114,13 +114,18 @@ over 120 s, standardgrensen for Bash.
 ### Rask kjøring under arbeidet
 
 Testene mot SQL Server står for nesten all tiden i en hel kjøring (målingen står i
-#1714). Uten `KOE_SQLSERVER_TILKOBLING` hoppes de over, og resten går på sekunder:
+#1714). Uten `KOE_SQLSERVER_TILKOBLING` hoppes de over, og resten kjøres slik:
 
 ```bash
-env -u KOE_SQLSERVER_TILKOBLING npx vitest run --project node --project frontend --reporter=agent
+env -u KOE_SQLSERVER_TILKOBLING npx vitest run --project 'node*' --project frontend --reporter=agent
 ```
 
-Det dekker `kjerne/`, `sprakprove/` utenom lagringstestene, `verktoy/`, hookene og
+Bruk `--project 'node*'` for alle Node-prosjektene. Med `--project node` alene
+utelates V8, journalformene og de 1 184 forløpene om forholdet. Disse tre
+filene kjører én om gangen etter de andre. Hver av dem fordeler forløpene
+på tre arbeidere (#3638).
+
+Kommandoen dekker `kjerne/`, `sprakprove/` utenom lagringstestene, `verktoy/`, hookene og
 `src/` utenom komponentene. Er en komponent i `src/lib/components/` endret, legg til
 `--project frontend-komponenter`. Er `server/` eller grensene mot kjernen endret, legg
 til `--project server`, som uten variabelen kjører testene der som ikke trenger basen,

@@ -2,18 +2,17 @@
  * Linjene om det tidligere svaret når byggherren har sendt, eller skal sende, et nytt svar på
  * kravet: senkningen etter HF-U29 punkt 8 og HF-U33, og enighetene om eldre svar etter OV-U110
  * (S-1 og S-2 i #2014). Kjernen gir dataene (`Visning.spor[spor].senkning` og
- * `.enigheterOmEldreSvar`). Modulen setter navn på postene, fristene og lagene og avgjør ingenting.
+ * `.enigheterOmEldreSvar`). Modulen setter navn på postene, fristene og vilkårene og avgjør ingenting.
  */
-import { etikett } from '#kjerne/frosset/byggeklosser.ts';
-import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/format.ts';
-import { beloepeneILagene } from '#kjerne/spor/vederlag/format.ts';
+import { betegnelsen, utregningIFristen, innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import { VEDERLAGET_I_BLANKETTEN } from '#kjerne/innganger/blankett.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
-import type { Krav, Spor, Svar } from '#kjerne/typer.ts';
-import { forskyvningIBrevet, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Krav, Spor } from '#kjerne/typer.ts';
+import { bortfalletISporet, enighetenOm, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
 import { brevet, brevMedElement, type Brevet } from './lesing';
-import { TIDLIGERE_SVAR } from './tekster';
+import { FRISTEN, TIDLIGERE_SVAR } from './tekster';
 
 /** Navnet på hver post eller frist i kravet, når kravet har flere enn én. */
 function navnene(spor: Spor, krav: Krav): Map<string, string> {
@@ -24,19 +23,9 @@ function navnene(spor: Spor, krav: Krav): Map<string, string> {
   return navn.length > 1 ? new Map(navn) : new Map();
 }
 
-/** Antall lag i sporet i svaret, for den posten eller fristen som har flest. */
-const lageneI = (spor: Spor, svar: Svar) =>
-  Math.max(
-    0,
-    ...[
-      ...(spor === 'frist' ? dageneILagene(svar.utregning) : beloepeneILagene(svar.utregning)),
-    ].map(([, l]) => l.length)
-  );
-
 /**
  * Senkningen i byggherrens gjeldende svar i `u`, som linjer. `svaret` begynner setningene: «Svaret»
- * før sendingen, og brevet med svaret etter. Laget er det i brevet med det nye svaret, med lagene
- * svaret på forholdet opptar foran sporet (`forskyvningIBrevet`, OV-U32).
+ * før sendingen, og brevet med svaret etter.
  */
 export function senkningslinjer(
   u: Utledning,
@@ -49,8 +38,12 @@ export function senkningslinjer(
   const krav = slikDenVises(u).spor[spor].krav.find((k) => k.id === ny?.gjelder);
   if (!s || !ny || !tidligere || !krav) return [];
   const navn = navnene(spor, krav);
-  const forskyvning = forskyvningIBrevet(ny, u);
-  const ordnet = forskyvning > 0 || lageneI(spor, ny) > 1;
+  const frister = spor === 'frist' ? utregningIFristen(ny.utregning).frister : [];
+  const vilkaar = (x: Senkning['senket'][number]) => {
+    if ('foererFram' in x) return VEDERLAGET_I_BLANKETTEN.vilkaaret(x.foererIkkeFram, x.foererFram);
+    const rad = frister.find((f) => f.gjelder === x.gjelder);
+    return rad?.innsigelser.length ? FRISTEN.alternativ(x.ved, rad.innsigelser) : null;
+  };
   return [
     ...s.senket.map((x) =>
       TIDLIGERE_SVAR.senket(
@@ -58,7 +51,7 @@ export function senkningslinjer(
         svaret,
         {
           navn: navn.get(x.gjelder) ?? null,
-          lag: ordnet ? etikett(x.lag + forskyvning) : null,
+          vilkaar: vilkaar(x),
           foer: x.foer ?? 0,
           naa: x.naa,
         },
@@ -89,22 +82,56 @@ export function enighetslinjer(
   svaret: string | null,
   bare: (e: EnighetOmEldreSvar) => boolean = () => true
 ): string[][] {
-  return enigheter.filter(bare).flatMap((e) => {
+  return medBrevene(u, enigheter.filter(bare)).map(({ e, svarbrev, aksepten }) => [
+    TIDLIGERE_SVAR.enighet(svarbrev, aksepten, e.akseptertEtterFristen, spor === 'forhold'),
+    ...(svaret && e.gjeldendeSvar
+      ? [
+          e.gjeldendeSvar === 'avviker'
+            ? TIDLIGERE_SVAR.avviker(svaret)
+            : TIDLIGERE_SVAR.stemmer(svaret),
+        ]
+      : []),
+  ]);
+}
+
+/** Enighetene med brevet med svaret og med aksepten, uten dem brevene ikke finnes for. */
+const medBrevene = (u: Utledning, enigheter: readonly EnighetOmEldreSvar[]) =>
+  enigheter.flatMap((e) => {
     const svarbrev = brevMedElement(u, e.svar);
-    if (!svarbrev) return [];
     const aksepten = e.kilde === 'aksept' ? akseptbrevet(u, e.holder) : null;
-    if (e.kilde === 'aksept' && !aksepten) return [];
-    return [
-      [
-        TIDLIGERE_SVAR.enighet(svarbrev, aksepten, e.akseptertEtterFristen, spor === 'forhold'),
-        ...(svaret && e.gjeldendeSvar
-          ? [
-              e.gjeldendeSvar === 'avviker'
-                ? TIDLIGERE_SVAR.avviker(svaret)
-                : TIDLIGERE_SVAR.stemmer(svaret),
-            ]
-          : []),
-      ],
-    ];
+    return svarbrev && (aksepten || e.kilde !== 'aksept') ? [{ e, svarbrev, aksepten }] : [];
   });
+
+/** Setningen om avslaget på forholdet som er godtatt, eller `null`. */
+export function avslagetSomErGodtatt(u: Utledning): string | null {
+  const { forhold } = u.spor;
+  if (!u.forholdAvvist || !forhold.sisteSvar) return null;
+  const svarbrev = brevMedElement(u, forhold.sisteSvar.id);
+  const holder = enighetenOm(forhold, forhold.sisteSvar)?.holder;
+  const aksepten = holder ? akseptbrevet(u, holder) : null;
+  return svarbrev && aksepten && TIDLIGERE_SVAR.avslagetGodtatt(svarbrev, aksepten);
+}
+
+/**
+ * Linjene om de eldre svarene partene var enige om, etter sendingen. Er avslaget på forholdet godtatt, eller
+ * er kravet trukket eller falt bort, sier de bare det brevene sa (KA-U88 punkt 13).
+ */
+export function linjeneOmEldreSvar(
+  u: Utledning,
+  spor: Spor,
+  enigheter: readonly EnighetOmEldreSvar[],
+  svaret: string | null
+): string[][] {
+  const forholdet = spor === 'forhold';
+  if (forholdet ? !u.forholdAvvist : !bortfalletISporet(u, spor))
+    return enighetslinjer(u, spor, enigheter, svaret);
+  const sisteSvar = forholdet ? u.spor.forhold.sisteSvar?.id : null;
+  const linjer = medBrevene(
+    u,
+    enigheter.filter((e) => e.svar !== sisteSvar)
+  ).map(({ e, svarbrev, aksepten }) => [
+    TIDLIGERE_SVAR.sagtFoer(svarbrev, aksepten, e.akseptertEtterFristen, forholdet),
+  ]);
+  const avslaget = forholdet ? avslagetSomErGodtatt(u) : null;
+  return avslaget && linjer.length ? [...linjer, [avslaget]] : linjer;
 }

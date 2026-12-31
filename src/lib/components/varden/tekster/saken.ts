@@ -39,7 +39,7 @@ export const SAKEN = haerdet({
     kanVaereEndret: 'Saken kan være endret siden du åpnet den.',
     tidligere: 'Et brev du sendte eller la til tidligere, vises ikke her ennå.',
     sendt: 'Brevet er sendt',
-    lagtTil: 'Korrespondansen er lagt til',
+    lagtTil: 'Dokumentet er lagt til',
     vises: (hva: string) => `Siden er ikke oppdatert, så ${hva} vises ikke her ennå.`,
   },
   oppdater: 'Oppdater siden',
@@ -62,8 +62,6 @@ export const SAKEN = haerdet({
     return b.every((x) => x.nummer !== null) ? `brev ${liste}` : liste;
   },
   saksoversikt: (kode: string) => `Saksoversikt ${kode}`,
-  /** OV-U86. */
-  dokumentasjonIkkeSendt: 'Saken har dokumentasjon som er registrert, men ikke sendt herfra.',
   /** MM-U44, OV-U4. */
   ikkeForstaatt: `Saken har en hendelse som ikke kan leses. Kravene, svarene og fristene i saken vises derfor ikke. Brev kan ikke sendes herfra. Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «${LEGG_TIL.tittel}».`,
   /** DL-U17 punkt 10 og OV-U123, også i sakslisten. */

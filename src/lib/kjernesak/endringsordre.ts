@@ -117,9 +117,9 @@ export type KravISkjemaet = {
   | {
       spor: 'vederlag';
       saerskilt?: 'produktivitet';
-      /** Kravpostens betegnelse og beskrivelse, eller `null` for produktivitetsposten. */
-      betegnelse: string | null;
-      beskrivelse: string | null;
+      /** Kravpostens betegnelse og beskrivelse, også for en kravpost som er krevd særskilt (OV-U152). */
+      betegnelse: string;
+      beskrivelse: string;
       oppgjoersform: Oppgjoersform;
       justert: boolean;
       /** Det krevde beløpet med fast sum, eller kostnadsoverslaget ved regningsarbeid. */
@@ -136,8 +136,8 @@ export type KravISkjemaet = {
 
 /**
  * Kravene i KOE-saken byggherren tar stilling til i skjemaet, eller avvisningen kjernen gir for
- * saken (et krav om rigg og drift). En sak kjernen ikke forstår, har ingen krav her; utstedelsen
- * avviser den når brevet lages.
+ * saken (`kraveneISaken`). En sak kjernen ikke forstår, har ingen krav her; utstedelsen avviser
+ * den når brevet lages.
  */
 export function kraveneIKoeSaken(
   sakId: string,
@@ -148,9 +148,9 @@ export function kraveneIKoeSaken(
   if (!u.forstaatt) return [];
   const kravene = kraveneISaken(u, omtalt);
   if (!Array.isArray(kravene)) return kravene;
-  const vederlaget = u.spor.vederlag.gjeldendeKrav
-    ? innholdIVederlaget(u.spor.vederlag.gjeldendeKrav)
-    : null;
+  const kravposter = u.spor.vederlag.gjeldendeKrav
+    ? innholdIVederlaget(u.spor.vederlag.gjeldendeKrav).kravposter
+    : [];
   const enighet = enighetenOmDagene(u);
   return kravene.map((k): KravISkjemaet => {
     const felles = { noekkel: kravetsNoekkel(k.gjelder, k.saerskilt), sakId, gjelder: k.gjelder };
@@ -172,20 +172,18 @@ export function kraveneIKoeSaken(
         enighet: enighet ? Object.fromEntries(enighet.dager) : null,
       };
     }
-    const kravpost = k.saerskilt
-      ? undefined
-      : vederlaget?.kravposter.find((p) => p.id === k.gjelder);
-    const post = k.saerskilt ? vederlaget?.saerskilt.produktivitet : kravpost;
+    const post = kravposter.find((p) => p.id === k.gjelder);
+    if (!post) throw new Error(`Kravposten ${k.gjelder} er ikke i kravet som gjelder`);
     return {
       ...felles,
       spor: 'vederlag',
-      ...(k.saerskilt ? { saerskilt: k.saerskilt } : {}),
-      betegnelse: kravpost?.betegnelse ?? null,
-      beskrivelse: kravpost?.beskrivelse ?? null,
-      oppgjoersform: post?.oppgjoersform ?? 'tilbud',
-      justert: kravpost?.justert === true,
-      beloep: post?.beloep ?? null,
-      overslag: post?.kostnadsoverslag ?? null,
+      ...(k.saerskilt === 'produktivitet' ? { saerskilt: k.saerskilt } : {}),
+      betegnelse: post.betegnelse,
+      beskrivelse: post.beskrivelse,
+      oppgjoersform: post.oppgjoersform ?? 'tilbud',
+      justert: post.justert === true,
+      beloep: post.beloep ?? null,
+      overslag: post.kostnadsoverslag ?? null,
     };
   });
 }

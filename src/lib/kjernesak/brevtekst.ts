@@ -23,6 +23,7 @@ import type {
   Sakskode,
   Underskriver,
 } from '#kjerne/typer.ts';
+import { DOKUMENTET_I_NY_SAK, dokumentetINySak, medVarseletI } from '#lib/kontroll/nysak.ts';
 
 /**
  * Brevet kjernen lager for kommandoen mot journalen slik den er lastet (B-15):
@@ -263,7 +264,7 @@ export function gaarTilGodkjenning(
 
 /**
  * Saken utledet med raden kommandoen ville gitt, uten å lagre den, eller `null` når kjernen
- * avviser kommandoen. Skjemaet leser lagene i svaret herfra, som brevet gjør (#1261).
+ * avviser kommandoen. Skjemaet leser vilkårene i svaret herfra, som brevet gjør (#1261).
  * `vedlegg` er vedleggene kommandoen viser til, som i `brevFor`.
  */
 export function utledetMed(
@@ -284,7 +285,8 @@ export function utledetMed(
  * avvisningen. Kravet vurderes med `sendes` slik serveren vurderer det, med kravet til
  * beskrivelsen (GR-U15) og vedleggene kommandoen viser til, så en avvisning står ved
  * feltet før brevkontrollen og etterlater ingen sak uten krav (#711, #1271, KT-U11).
- * Teksten har sakens kode, så den gjelder bare for koden saken faktisk får (LV-U46).
+ * Teksten har sakens kode, så den gjelder bare for koden saken faktisk får (LV-U46). Med `varsel`
+ * bygger påberopelsen på varselet i dokumentet, som er lagt til i saken før den (VS-U146 punkt 10).
  */
 export function kravMotNySak(
   opprettelse: Record<string, unknown>,
@@ -292,12 +294,32 @@ export function kravMotNySak(
   part: Part,
   merking: Saksmerking,
   kjerne: Kjerne,
-  vedlegg?: Vedleggsoppslag,
-  sakId: string = crypto.randomUUID()
+  vedlegg: Vedleggsoppslag = new Map(),
+  sakId: string = crypto.randomUUID(),
+  varsel?: Record<string, unknown>
 ): Brev {
   const rad = opprettelsesrad(opprettelse, part, merking, sakId);
   if ('avvisning' in rad) return rad;
-  return brevFor(krav, sakId, part, merking, [rad], kjerne, vedlegg ?? new Map(), true);
+  if (!varsel) return brevFor(krav, sakId, part, merking, [rad], kjerne, vedlegg, true);
+  const vist = forhaandsvis(
+    dokumentetINySak(varsel),
+    stemplet(sakId, part, merking),
+    [rad],
+    kjerne,
+    vedlegg
+  );
+  if (!vist.godtatt) return { avvisning: vist.avvisning };
+  const dokumentet = { ...vist.hendelser[0], event_id: DOKUMENTET_I_NY_SAK };
+  return brevFor(
+    medVarseletI(krav, dokumentet),
+    sakId,
+    part,
+    merking,
+    [rad, dokumentet],
+    kjerne,
+    vedlegg,
+    true
+  );
 }
 
 /** Første rad i en midlertidig journal til brevkontrollen. */

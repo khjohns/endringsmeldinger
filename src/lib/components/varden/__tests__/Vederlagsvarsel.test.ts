@@ -174,45 +174,6 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     ]);
   });
 
-  it('«Hvordan varsler du?» er ikke et valg: lenken åpner feltene for korrespondansen, og «Send varselet nå» tømmer dem (#3082 punkt 3)', async () => {
-    await aapneSom('te-skal-varsle');
-    await bareVarsle();
-    expect(screen.queryByRole('group', { name: 'Hvordan varsler du?' })).toBeNull();
-    expect(screen.queryByLabelText('Datoen det ble sendt', { exact: true })).toBeNull();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    // Lenken står før feltene, så Tab går fra lenken inn i dem (WCAG 2.4.3).
-    expect(
-      screen
-        .getByRole('button', { name: 'Send varselet nå' })
-        .compareDocumentPosition(felt('Datoen det ble sendt'))
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    await skriv('Datoen det ble sendt', '2026-09-30');
-    await fireEvent.click(screen.getByRole('button', { name: 'Send varselet nå' }));
-    expect(screen.queryByLabelText('Datoen det ble sendt', { exact: true })).toBeNull();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    expect(felt('Datoen det ble sendt').value).toBe('');
-  });
-
-  it('TE registrerer et varsel sendt utenfor løsningen uten arbeidet, med «Registrer varslene» (U-3, U-5, D-4)', async () => {
-    await aapneSom('te-skal-varsle');
-    await bareVarsle();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    expect(screen.getByText(/Det lages ingen brevtekst/)).toBeTruthy();
-    expect(knapp('Registrer varslene')).toBeTruthy();
-    expect(screen.getAllByText('Arbeidet er ikke oppgitt').length).toBeGreaterThan(0);
-    await fireEvent.click(knapp('Registrer varslene'));
-    const oppsummering = within(
-      await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' })
-    );
-    expect(oppsummering.queryByText(/Mangler arbeidet/)).toBeNull();
-  });
-
   it('datoen etter punkt 34.1.3 står i raden for varselet og i tidslinja, og en dato etter brevet stoppes (U-1, U-2 og U-6 i BF-48)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
@@ -246,7 +207,8 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     await skriv('Beskrivelse av posten', 'Graving ved kum 4');
     await fireEvent.click(screen.getByRole('radio', { name: form }));
     if (valg) await fireEvent.click(screen.getByRole('radio', { name: valg }));
-    await fireEvent.click(knapp('Ferdig'));
+    // Posten står over varslene, som har sin egen «Ferdig» til varselet er valgt.
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Ferdig' })[0]!);
   }
 
   it('«Varslene» i det første kravet viser varslene saken har med datoen, og varselet uten kravpost med arbeidet (VS-U87 punkt 27, U-3 i BF-51)', async () => {
@@ -260,20 +222,21 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     expect(varslene.getAllByText(/^Sendt \d{1,2}\. \S+ \d{4}\.$/).length).toBeGreaterThan(1);
   });
 
-  it('med to varsler før regningsarbeidet uten kravpost spør «Varslene» hvilket varsel posten gjelder, med arbeidet, uten forhåndsvalg (U-7, D-5, VS-U87 punkt 23)', async () => {
+  /** Avkrysningene for varslene P1 bygger på. */
+  const varselvalget = () =>
+    within(screen.getByRole('group', { name: 'Hvilke varsler bygger P1 på?' }));
+  const kryss = (name: RegExp) =>
+    varselvalget().getByRole('checkbox', { name }) as HTMLInputElement;
+
+  it('med to varsler før regningsarbeidet uten kravpost spør «Varslene» hvilke varsler posten bygger på, med arbeidet, uten forhåndsvalg (U-7, VS-U146 punkt 9)', async () => {
     await aapneSom('te-har-varslet');
     await kravpost(/^Regningsarbeid/);
-    const valget = within(
-      screen.getByRole('group', { name: 'Hvilket varsel før regningsarbeidet gjelder P1?' })
-    );
-    const radio = (name: RegExp | string) =>
-      valget.getByRole('radio', { name }) as HTMLInputElement;
-    const graving = radio(/^Brev 3, .*: Ekstra graving i grøften ved kum 4$/);
-    const omlegging = radio(/^Brev 3, .*: Omlegging av fjernvarmerør langs fasade nord$/);
-    const ingen = radio(/^Ingen av dem\. Varselet før regningsarbeidet i P1 gis i dette brevet\.$/);
-    expect([graving, omlegging, ingen].map((r) => r.checked)).toEqual([false, false, false]);
-    expect(valget.queryByRole('radio', { name: /Økte mengder sprengstein/ })).toBeNull();
-    expect(screen.queryByText(/^Brevet sier/)).toBeNull();
+    const graving = () => kryss(/Ekstra graving i grøften ved kum 4/);
+    const omlegging = () => kryss(/Omlegging av fjernvarmerør langs fasade nord/);
+    const kravet = () => kryss(/^Dette brevet/);
+    const valgt = () => [graving(), omlegging(), kravet()].map((x) => x.checked);
+    expect(valgt()).toEqual([false, false, false]);
+    expect(varselvalget().queryByRole('checkbox', { name: /Økte mengder sprengstein/ })).toBeNull();
     // Raden sier ikke at varselet gis i dette brevet før TE har valgt (/design-review, F1).
     expect(screen.getByText('Ikke valgt ennå.')).toBeTruthy();
 
@@ -281,57 +244,33 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     const oppsummering = within(
       await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' })
     );
-    expect(
-      oppsummering.getByText(/Velg varselet posten gjelder, eller at varselet gis i dette brevet\./)
-    ).toBeTruthy();
+    expect(oppsummering.getByText(/Velg varselet etter punkt.34\.4\./)).toBeTruthy();
 
-    // Lenken fra «Dette mangler» åpner ikke det tredelte spørsmålet ved siden av (Gemini, funn 1).
-    await fireEvent.click(oppsummering.getByRole('link', { name: /Velg varselet posten gjelder/ }));
-    expect(screen.queryByRole('group', { name: 'Hvor står varselet for P1?' })).toBeNull();
-    expect(
-      screen.getAllByRole('group', { name: 'Hvilket varsel før regningsarbeidet gjelder P1?' })
-    ).toHaveLength(1);
-
-    await fireEvent.click(graving);
-    expect(
-      screen.getByText(
-        'Brevet sier at varselet for P1 ble gitt i brev 3. Gjør byggherren gjeldende i svaret på det varselet at totalentreprenøren ikke varslet før arbeidet ble igangsatt, står det bare mot kravpostene som gjelder varselet.'
-      )
-    ).toBeTruthy();
-    await fireEvent.click(ingen);
-    // Påminnelsen ved posten står ikke etter valget (Gemini, funn 2).
-    expect(
-      screen.queryByText(/^Saken har et varsel etter punkt.34\.4 som ingen kravpost/)
-    ).toBeNull();
-    expect(
-      screen.getByText(
-        'Brevet sier at varselet for P1 gis i dette brevet. Varslene i saken gjelder ikke P1.'
-      )
-    ).toBeTruthy();
+    const raden = () =>
+      screen
+        .getAllByRole('heading', { name: 'Varsel før regningsarbeidet settes i gang' })[0]!
+        .closest('li')!
+        .querySelector('.brevet')!.textContent;
+    await fireEvent.click(graving());
+    expect(valgt()).toEqual([true, false, false]);
+    expect(raden()).toContain('Gitt i brev 3.');
+    expect(raden()).not.toContain('Gis i dette brevet.');
+    // TE kan velge både varselet og kravet selv.
+    await fireEvent.click(kravet());
+    expect(valgt()).toEqual([true, false, true]);
+    await fireEvent.click(graving());
+    expect(raden()).toContain('Gis i dette brevet.');
+    expect(raden()).not.toContain('Gitt i brev 3.');
   });
 
-  it('med ett varsel om justering av enhetsprisene uten kravpost er det forhåndsvalgt (U-7, D-5)', async () => {
+  it('med ett varsel om justering av enhetsprisene uten kravpost må TE velge mellom det og kravet selv, uten forhåndsvalg (VS-U146 punkt 9)', async () => {
     await aapneSom('te-har-varslet');
     await kravpost(/^Enhetspriser/, /^Justerte$/);
-    const valget = within(
-      screen.getByRole('group', {
-        name: 'Hvilket varsel om justering av enhetsprisene gjelder P1?',
-      })
-    );
-    expect(
-      (
-        valget.getByRole('radio', {
-          name: /^Brev 3, .*: Økte mengder sprengstein i byggegropen, post 03\.21$/,
-        }) as HTMLInputElement
-      ).checked
-    ).toBe(true);
-    expect(screen.getByText(/^Brevet sier at varselet for P1 ble gitt i brev 3\./)).toBeTruthy();
-    // Ordlyden med ett varsel (oppdragsgiver 26.11 i PR #2461).
-    expect(
-      valget.getByRole('radio', {
-        name: 'Nei, varselet om justering av enhetsprisene i P1 gis i dette brevet.',
-      })
-    ).toBeTruthy();
+    const varselet = kryss(/Økte mengder sprengstein i byggegropen, post 03\.21/);
+    expect([varselet, kryss(/^Dette brevet/)].map((x) => x.checked)).toEqual([false, false]);
+    expect(varselvalget().queryByRole('checkbox', { name: /Ekstra graving/ })).toBeNull();
+    await fireEvent.click(varselet);
+    expect(screen.getAllByText('Gitt i brev 3.').length).toBeGreaterThan(0);
   });
 
   it('tidslinja kaller brevet med flere varsler i vederlaget «Varsel om vederlagsjustering» (oppdragsgiver 27.11 i #2500)', async () => {
@@ -343,7 +282,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     expect(screen.queryByText('3 varsler')).toBeNull();
   });
 
-  it('byggherren får svaret på varselet etter punkt 34.1.2 som står alene i samme svarskjema, og varslene i brev 3 besvares i ett svar (#2447, VS-U87 punkt 32, M-5 i BF-37)', async () => {
+  it('byggherren får svaret på varselet etter punkt 34.1.2 som står alene i samme svarskjema, og varslene i brev 3 besvares i ett svar (#2447, VS-U146 punkt 14 og 16, M-5 i BF-37)', async () => {
     const demosak = await aapneSom('te-har-varslet', 'BH');
     const u = utledJournal(demosak().journal(), KJERNE);
     const varselet = u.spor.vederlag.varsler['34.1.2']!.id;
@@ -364,36 +303,14 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     expect(
       skjema.getByRole('heading', { level: 2, name: /^Svar på varsel om vederlagsjustering/ })
     ).toBeTruthy();
-    expect(skjema.getByRole('radio', { name: 'Ja' })).toBeTruthy();
-    expect(skjema.queryByRole('radio', { name: 'Godtar justeringen' })).toBeNull();
-  });
-});
-
-describe('varselet sendt utenfor løsningen lagt til som korrespondanse (G-8 i BF-37, variant C i BF-48)', () => {
-  it('kategorien varsel i vederlaget legges til fra korrespondansen med varselet parten velger (#2455, U-5 i BF-49)', async () => {
-    const demosak = await aapneSom('te-skal-varsle');
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Brev' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Per post' }));
-    await skriv('Datoen det ble sendt', '2026-09-30');
-    const fil = new File(['%PDF-1.4'], 'varselet.pdf', { type: 'application/pdf' });
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [fil] },
-    });
-    await screen.findByText('varselet.pdf');
-    await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
-      target: { value: 'Brevet om gravingen' },
-    });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
-    // #3137: varslene i korrespondansen står som rader.
-    await fireEvent.click(knapp('Legg til et varsel'));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: /^Varsel før regningsarbeidet settes i gang/ })
-    );
-    await fireEvent.click(knapp('Legg til'));
-    await screen.findByText('Varselet er lagt til.');
-    expect(sisteVarsler(demosak().journal())).toEqual([{ hjemmel: '34.4', arbeid: undefined }]);
+    expect(
+      skjema.getAllByRole('radio').map((x) => x.closest('label')!.textContent!.trim())
+    ).toEqual([
+      'Ingen innsigelse',
+      'Varselet kom for sent',
+      'Varselet mangler',
+      'Varselet mangler, og kom uansett for sent',
+    ]);
   });
 });
 
@@ -421,17 +338,6 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
     expect(screen.getAllByText(/Graving ved kum 4/).length).toBeGreaterThan(0);
   });
 
-  it('etter kravet viser blokken veien til «Legg til korrespondanse» for varselet som bare kan legges til (svar 1 A i #2697, OV-U5)', async () => {
-    await aapneSom('te-har-mottatt-svaret', 'TE', 'BF-01');
-    const blokken = within(await screen.findByRole('region', { name: 'Varsler du kan sende' }));
-    expect(
-      blokken.getByText(
-        'Et varsel som er sendt på annen måte, legger du til med «Legg til korrespondanse» øverst i brevtråden.'
-      )
-    ).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Legg til korrespondanse' })).toHaveLength(1);
-  });
-
   it('brevkontrollen for et varsel etter kravet viser ikke kravet som forrige brev (BF-37)', async () => {
     await aapneSom('te-har-mottatt-svaret', 'TE', 'BF-01');
     await fireEvent.click(
@@ -446,65 +352,15 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
 });
 
 describe('valgene i varselutkastet står (Codex-reviewet)', () => {
-  it('registreringen står med datoen når TE går tilbake til siden og fortsetter utkastet («Ugyldig valg og avbrudd» i BF-37)', async () => {
+  it('arbeidet står når TE går tilbake til siden og fortsetter utkastet («Ugyldig valg og avbrudd» i BF-37)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    await skriv('Datoen det ble sendt', '2026-09-30');
+    await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
+    await skriv('Arbeidet varselet gjelder', 'Ekstra graving i grøften ved kum 4');
     await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
     await fireEvent.click(await screen.findByRole('button', { name: 'Fortsett utkastet' }));
     await screen.findByRole('heading', { name: 'Varslene i brevet' });
-    expect(screen.getByRole('button', { name: 'Send varselet nå' })).toBeInTheDocument();
-    expect(felt('Datoen det ble sendt').value).toBe('2026-09-30');
-  });
-
-  it('et krav lagt til som korrespondanse åpner kravskjemaet, også med varselutkastet påbegynt (BF-49 «Arbeidsmåten»)', async () => {
-    await aapneSom('te-skal-varsle');
-    await bareVarsle();
-    await fireEvent.click(screen.getAllByRole('button', { name: /^Vederlagsjustering/ })[0]!);
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Brev' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Per post' }));
-    await skriv('Datoen det ble sendt', '2026-09-30');
-    const fil = new File(['%PDF-1.4'], 'kravet.pdf', { type: 'application/pdf' });
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [fil] },
-    });
-    await screen.findByText('kravet.pdf');
-    await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
-      target: { value: 'Kravet om graving' },
-    });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Krav' }));
-    await fireEvent.click(knapp('Gå videre'));
-    expect(await screen.findByLabelText('Beskrivelse av posten')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Varslene i brevet' })).toBeNull();
-  });
-});
-
-describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i BF-48, Codex-reviewet)', () => {
-  it('er datoen alt oppgitt, kan varselet lagt til ha datoen brevet oppga, med den siste opplysningen ved feltet', async () => {
-    await aapneSom('datoen-er-oppgitt', 'TE', 'BF-48');
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Brev' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Per post' }));
-    await skriv('Datoen det ble sendt', '2026-10-20');
-    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
-    // #3137: varslene i korrespondansen står som rader.
-    await fireEvent.click(knapp('Legg til et varsel'));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
-    );
-    expect(
-      screen.getByLabelText(
-        'Når ble totalentreprenøren klar over at utgiftene ville påløpe?, Valgfri'
-      )
-    ).toBeTruthy();
-    expect(
-      screen.getByText(/^Klar over utgiftene ved produktivitetstap .*, oppgitt i/)
-    ).toBeTruthy();
+    await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
+    expect(felt('Arbeidet varselet gjelder').value).toBe('Ekstra graving i grøften ved kum 4');
   });
 });

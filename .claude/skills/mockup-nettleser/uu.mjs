@@ -54,7 +54,7 @@ const fane = (page, bred, smal) =>
   page.getByRole('button', { name: page.viewportSize().width < 768 ? smal : bred }).first();
 const bhSvarer = async (page) => {
   await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
-  await page.getByRole('radio', { name: 'Nei, kravet er tapt', exact: true }).check();
+  await page.getByRole('radio', { name: 'Varselet kom for sent', exact: true }).check();
   await page.getByRole('radio', { name: /^Fast sum/ }).check();
   await page.getByRole('radio', { name: 'Deler', exact: true }).check();
   await page.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60000');
@@ -121,7 +121,7 @@ const VARDEN = [
       async (page) => {
         await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
-        await page.getByRole('radio', { name: 'Nei', exact: true }).check();
+        await page.getByRole('radio', { name: 'Ingen innsigelse' }).check();
         await page.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }).check();
       },
       'BF-08'
@@ -134,7 +134,7 @@ const VARDEN = [
       async (page) => {
         await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
-        await page.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+        await page.getByRole('radio', { name: 'Varselet kom for sent' }).check();
         await page.getByRole('radio', { name: 'Avslår' }).check();
         await page.getByRole('button', { name: 'Se brevet før sending' }).first().click();
         await page.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }).waitFor();
@@ -164,10 +164,14 @@ const VARDEN = [
       'bh-har-mottatt-kravet',
       async (page) => {
         await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
-        await page.getByRole('radio', { name: 'Ja', exact: true }).first().check();
+        await page.getByRole('radio', { name: 'Ingen innsigelse', exact: true }).check();
         await page.getByRole('radio', { name: /^Fast sum/ }).first().check();
         await page.getByRole('radio', { name: 'Deler', exact: true }).first().check();
-        await page.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt', exact: true }).check();
+        await page.getByRole('button', { name: 'Svar på P2', exact: true }).click();
+        await page
+          .locator('fieldset[id$="-saerskilt-P2"]')
+          .getByRole('radio', { name: 'Varselet kom for sent', exact: true })
+          .check();
       },
       'BF-48'
     ),
@@ -176,7 +180,7 @@ const VARDEN = [
     // Tre kravposter, en åpen kravpost på innfelt flate og den særskilte justeringen (#3016).
     navn: 'Varden: vederlagssvaret med tre kravposter (BF-50, #3016)',
     vei: iVarden(
-      'byggherren-kan-svare-paa-vederlagskravet',
+      'byggherren-kan-svare-paa-tre-kravposter',
       async (page) => {
         await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
         await page.getByRole('radio', { name: /^Fast sum/ }).first().check();
@@ -209,15 +213,15 @@ const VARDEN = [
   },
   {
     // Svaret på varselet etter punkt 33.4 som står alene, med knapperaden (#3022).
-    navn: 'Varden: svaret på varselet om fristforlengelse (BF-50, #3022)',
+    navn: 'Varden: svaret på varselet om fristforlengelse (BF-47, #3022)',
     vei: iVarden(
-      'varseldatoen-er-rettet-to-ganger',
+      'bh-skal-be-om-dagene',
       async (page) => {
-        await page.getByRole('button', { name: 'Fristforlengelse' }).first().click();
+        await fane(page, /^Fristforlengelse/, /^Fristen/).click();
         await page.getByRole('button', { name: 'Svar på varselet om fristforlengelse' }).click();
-        await page.getByRole('radio', { name: 'Nei, kravet er tapt' }).check();
+        await page.getByRole('radio', { name: 'Varselet kom for sent' }).check();
       },
-      'BF-50'
+      'BF-47'
     ),
   },
   {
@@ -250,8 +254,16 @@ const ikkeKontrollert = [];
 try {
   browser = await startNettleser(chromium, start);
   console.log(`Nettleseren: Chromium ${browser.version()}`);
-  // Oppsettene går samtidig, så en feil som stopper alle tilstandene, koster 15 s per tilstand
-  // og ikke per tilstand og oppsett.
+  // Vite svarer med HTML før klientmodulene er bygget. Ved egen oppstart
+  // laster vi første side én gang før to vinduer henter den samtidig (#3638).
+  // Alle prøvene kjøres fortsatt i nye kontekster med samme tidsgrense.
+  if (vite) {
+    const side = await browser.newPage();
+    const starttid = Date.now();
+    await (arg.sti ? STIENE : VARDEN)[0].vei(side);
+    await side.close();
+    console.log(`Oppstart av demoen: ${Date.now() - starttid} ms`);
+  }
   const proevOppsettet = async (oppsett) => {
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
       const tittel = `${oppsett.navn} · ${tilstand.navn}`;
@@ -300,7 +312,8 @@ try {
         console.log(`  kontroller ${v.id} (${v.nodes.length} steder): ${v.help}`);
     }
   };
-  await Promise.all([...OPPSETT, ...MØRK].map(proevOppsettet));
+  // To vinduer om gangen. Fire samtidige innlastinger ved kald start kan gi tidsavbrudd (#3638).
+  for (const tema of [OPPSETT, MØRK]) await Promise.all(tema.map(proevOppsettet));
   console.log(`\nKontrollert ${kontrollert} av ${kontrollert + ikkeKontrollert.length} tilstander, summert over oppsettene.`);
   if (ikkeKontrollert.length)
     console.log(`AVVIK: ikke kontrollert:\n${ikkeKontrollert.sort().map((t) => `  ${t}`).join('\n')}`);

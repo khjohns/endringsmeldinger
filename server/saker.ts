@@ -12,7 +12,6 @@ import { sakensKode } from '../kjerne/format/brevet.ts';
 import {
   utledJournal,
   vurder,
-  vurderTrinnvis,
   type Kontekst as Brevkontekst,
   type Utfall,
 } from '../kjerne/kommandoer/skriving.ts';
@@ -25,7 +24,7 @@ import {
   type Sakskode as Kjernesakskode,
 } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
-import { visning } from '../kjerne/utledning/visning.ts';
+import { type Leveringskvittering, visning } from '../kjerne/utledning/visning.ts';
 import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, kontraktInaktiv, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
@@ -41,6 +40,7 @@ import {
   LaasIkkeGitt,
   lesNesteSakskode,
   LoepenummerTatt,
+  MidlertidigOpptatt,
   opprettSak,
   opprettSakMedPaaberopelse,
   SakFinnesIkke,
@@ -50,12 +50,21 @@ import {
   UgyldigKommando,
   utstedEndringsordre,
   Versjonskonflikt,
+  type Avvist,
+  type Godtatt,
   type Sakskode,
   type Skrivegrunnlag,
   type Skriveutfall,
 } from './kommandoer.ts';
-import { filnavn, KontraktsforkortelseMangler, lagOppdrag, type Oppdragsmaal } from './levering.ts';
-import { brevfeltINySak, feilINySak, vedleggIder } from '../src/lib/kontroll/nysak.ts';
+import { dageneStaar } from './forlengelser.ts';
+import { filnavn, KontraktsforkortelseMangler, lagOppdrag } from './levering.ts';
+import {
+  brevfeltINySak,
+  dokumentetINySak,
+  feilINySak,
+  medVarseletI,
+  vedleggIder,
+} from '../src/lib/kontroll/nysak.ts';
 import {
   finnesIkke,
   medSide,
@@ -114,6 +123,9 @@ function skriveavvisning(feil: unknown): Svar {
   if (feil instanceof KommandoIdBrukt)
     return feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for en annen kommando.');
   if (feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt) return utfallUsikkert();
+  // Totalentreprenøren får også meldingen, så den sier ikke hva brevet ventet på (#3635).
+  if (feil instanceof MidlertidigOpptatt)
+    return feilsvar(503, 'MIDLERTIDIG_OPPTATT', 'Brevet ble ikke sendt. Prøv igjen om litt.');
   loggFeil('Kommandoen ble ikke lagret', feil);
   return feilsvar(500, 'INTERNAL_ERROR', 'Kommandoen ble ikke lagret på grunn av en feil.');
 }
@@ -134,9 +146,13 @@ export function vekk(avh: Required<Avhengigheter>): void {
 }
 
 /** Visningen av journalen, med versjonen den er regnet fra. */
-function sakenSomVises(journal: Journalrad[], kjerne: Kjerne) {
+function sakenSomVises(
+  journal: Journalrad[],
+  kjerne: Kjerne,
+  oppdrag: readonly Leveringskvittering[]
+) {
   const u = utledJournal(journal, kjerne);
-  return { versjon: u.versjon, visning: visning(u, kjerne.regler) };
+  return { versjon: u.versjon, visning: visning(u, kjerne.regler, oppdrag) };
 }
 
 /** Statusen brevet leveres med, og om saken er åpen, etter den siste raden i `journal`. */
@@ -199,7 +215,7 @@ export async function sakssvar(
       brevhode,
       klokka_i_basen: klokkaIBasen,
       kan_foreslaa_sakskode: sakskode === null && kanForeslaaSakskode,
-      ...sakenSomVises(journal, avh.kjerne),
+      ...sakenSomVises(journal, avh.kjerne, oppdrag),
       journal: journal.map((r) => ({
         event_id: r.event_id,
         versjon: r.versjon,
@@ -270,15 +286,22 @@ export function saksavvisning(feil: unknown): Svar {
 
 /**
  * Konteksten kjernen lager et brev i saken med: aktøren, siden og teamet fra konteksten basen
- * stempler, og resten fra det skrivingen har lest. `tidspunkt` og `kode` er de for raden.
+ * stempler, og resten fra det skrivingen har lest.
  */
 export const kjernekontekst = (
-  { kontraktsforkortelse, brevhode, kontraktsfrister }: Skrivegrunnlag,
+  {
+    tidspunkt,
+    sakskode,
+    kontraktsforkortelse,
+    brevhode,
+    kontraktsfrister,
+  }: Pick<
+    Skrivegrunnlag,
+    'tidspunkt' | 'sakskode' | 'kontraktsforkortelse' | 'brevhode' | 'kontraktsfrister'
+  >,
   kontekst: Kontekst & { side: Part },
   sakId: string,
-  nyId: () => string,
-  tidspunkt: Date,
-  kode: Sakskode
+  nyId: () => string
 ): Brevkontekst => ({
   sakId,
   aktoerId: kontekst.aktor,
@@ -286,7 +309,7 @@ export const kjernekontekst = (
   teamId: kontekst.team ?? null,
   tidspunkt: () => tidspunkt,
   nyId,
-  sakskode: tilKjernen(kode),
+  sakskode: tilKjernen(sakskode),
   kontraktsforkortelse,
   brevhode,
   kontraktsfrister,
@@ -294,38 +317,34 @@ export const kjernekontekst = (
 
 type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;
 
-/**
- * Radene kjernen lager for `kommando`. VS-U53: et dokument fra kravskjemaet skrives som et
- * registrert varsel før kravet, og kravet er neste rad, med basens klokke for sin skriving.
- */
+/** Raden kjernen lager for `kommando`, med oppdraget for den. */
 export function skriveutfall(
-  konteksten: (tidspunkt: Date, kode: Sakskode) => Brevkontekst,
-  { journal, tidspunkt, sakskode, vedlegg }: Skrivegrunnlag,
+  konteksten: Brevkontekst,
+  { journal, vedlegg }: Skrivegrunnlag,
   kommando: unknown,
   { kjerne, nyId }: Pick<Required<Avhengigheter>, 'kjerne' | 'nyId'>
 ): Skriveutfall<AvvistAvKjernen> {
-  const skrives = (vurdert: Utfall, foer: Journalrad[]): Skriveutfall<AvvistAvKjernen> => {
-    if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
-    const [rad] = vurdert.hendelser;
-    const { status, aapen } = etterRaden([...foer, rad], kjerne);
-    const { neste } = vurdert;
-    return {
-      skriv: true,
-      rad,
-      aapen,
-      oppdrag: (m) => lagOppdrag(rad, m, status, kjerne, nyId),
-      ...(neste
-        ? {
-            neste: ({ tidspunkt: t, journal: j, sakskode: kode }) =>
-              skrives(neste(konteksten(t, kode), j), j),
-          }
-        : {}),
-    };
+  return somGodtatt(vurder(kommando, konteksten, journal, kjerne, vedlegg), journal, {
+    kjerne,
+    nyId,
+  });
+}
+
+/** Raden etter `journal` i utfallet fra kjernen, med oppdraget for den, eller avvisningen. */
+function somGodtatt(
+  vurdert: Utfall,
+  journal: Journalrad[],
+  { kjerne, nyId }: Pick<Required<Avhengigheter>, 'kjerne' | 'nyId'>
+): Godtatt | Avvist<AvvistAvKjernen> {
+  if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
+  const [rad] = vurdert.hendelser;
+  const { status, aapen } = etterRaden([...journal, rad], kjerne);
+  return {
+    skriv: true,
+    rad,
+    aapen,
+    oppdrag: (maal) => lagOppdrag(rad, maal, status, kjerne, nyId),
   };
-  return skrives(
-    vurderTrinnvis(kommando, konteksten(tidspunkt, sakskode), journal, kjerne, vedlegg),
-    journal
-  );
 }
 
 const KOMMANDOKROPP = new Set(['expected_version', 'kommando', 'kommando_id']);
@@ -354,17 +373,25 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
   let utfall;
   try {
-    utfall = await skrivHendelse(avh.datalag, kontekst, sakId, forventet, kommando, (grunnlag) => {
-      const vurdert = skriveutfall(
-        (t, kode) => kjernekontekst(grunnlag, kontekst, sakId, avh.nyId, t, kode),
-        grunnlag,
-        kropp.kommando,
-        avh
-      );
-      // Etter kjernens vurdering, så en kommando kjernen avviser, beholder regelen sin.
-      if (vurdert.skriv && maaGodkjennes(vurdert.rad)) throw new MaaGodkjennes();
-      return vurdert;
-    });
+    utfall = await skrivHendelse(
+      avh.datalag,
+      kontekst,
+      sakId,
+      forventet,
+      kommando,
+      (grunnlag) => {
+        const vurdert = skriveutfall(
+          kjernekontekst(grunnlag, kontekst, sakId, avh.nyId),
+          grunnlag,
+          kropp.kommando,
+          avh
+        );
+        // Etter kjernens vurdering, så en kommando kjernen avviser, beholder regelen sin.
+        if (vurdert.skriv && maaGodkjennes(vurdert.rad)) throw new MaaGodkjennes();
+        return vurdert;
+      },
+      { dageneStaar: dageneStaar(kropp.kommando) }
+    );
   } catch (feil) {
     if (feil instanceof MaaGodkjennes)
       return feilsvar(
@@ -390,10 +417,9 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
  * påberopelsen mot `sak_opprettet` i minnet, med basens klokke, før noe skrives.
  *
  * Vedleggene i `paaberopelse.dokumentasjon` er lastet opp før saken fantes (#1037). Har TE
- * alt sendt varselet etter punkt 32.2, står det i `varsel` med datoen og dokumentet, som
- * også ligger ved påberopelsen (VS-U38, D-8). Kjernen prøver varselet mot påberopelsen før
- * noe skrives, så datoen ikke kan være senere enn påberopelsen (`oppgittDatoEtterBrevet`),
- * og det skrives som versjon 3 i samme transaksjon.
+ * alt varslet etter punkt 32.2 utenfor løsningen, står det i `varsel` med datoen og filen, som
+ * også ligger ved påberopelsen. Dokumentet legges til som versjon 2, og påberopelsen er versjon 3 og
+ * bygger på varselet i det (VS-U146 punkt 10).
  */
 async function opprettMedPaaberopelse(
   { bruker, prosjekt, side, kropp }: Opprettelsesforespoersel,
@@ -446,7 +472,8 @@ async function opprettMedPaaberopelse(
       sakId,
       kommando,
       vedleggider,
-      ({ tidspunkt, vedlegg, sakskode, kontraktsforkortelse, brevhode, kontraktsfrister }) => {
+      (grunnlag) => {
+        const { tidspunkt, vedlegg } = grunnlag;
         const nySak = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, side.rolle);
         if (!nySak.godtatt) return { skriv: false, avvisning: nySak };
         const opprettet: Journalrad = {
@@ -462,53 +489,29 @@ async function opprettMedPaaberopelse(
           format: nySak.format,
           data: nySak.data,
         };
-        // Uten kode (BH) avviser `opprettSakMedPaaberopelse` kommandoen etter `lag`.
-        const kjernekontekst = (t: Date) => ({
-          sakId,
-          aktoerId: kontekst.aktor,
-          part: kontekst.side,
-          teamId: kontekst.team ?? null,
-          tidspunkt: () => t,
-          nyId: avh.nyId,
-          sakskode: tilKjernen(sakskode),
-          kontraktsforkortelse,
-          brevhode,
-          kontraktsfrister,
-        });
-        const vurdert = vurder(krav, kjernekontekst(tidspunkt), [opprettet], avh.kjerne, vedlegg);
-        if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
-        const [rad] = vurdert.hendelser;
-        const { status, aapen } = etterRaden([opprettet, rad], avh.kjerne);
-        const varselet =
-          varsel === undefined
-            ? null
-            : { type: 'varsel', varsler: [{ hjemmel: '32.2' }], ...varsel };
-        const lagVarsel = (t: Date) => {
-          const v = vurder(varselet, kjernekontekst(t), [opprettet, rad], avh.kjerne, vedlegg);
-          if (!v.godtatt) return { skriv: false as const, avvisning: v };
-          const [varselrad] = v.hendelser;
-          const etter = etterRaden([opprettet, rad, varselrad], avh.kjerne);
-          return {
-            skriv: true as const,
-            rad: varselrad,
-            aapen: etter.aapen,
-            oppdrag: (maal: Oppdragsmaal) =>
-              lagOppdrag(varselrad, maal, etter.status, avh.kjerne, avh.nyId),
-          };
-        };
-        // Varselet prøves med påberopelsens klokke før noe skrives, så datoen ikke kan være
-        // senere enn påberopelsen (VS-U38); det skrives med basens klokke for sin skriving.
-        if (varselet) {
-          const proeve = lagVarsel(tidspunkt);
-          if (!proeve.skriv) return proeve;
+        const skriv = (kommandoen: unknown, t: Date, journal: Journalrad[]) =>
+          somGodtatt(
+            vurder(
+              kommandoen,
+              kjernekontekst({ ...grunnlag, tidspunkt: t }, kontekst, sakId, avh.nyId),
+              journal,
+              avh.kjerne,
+              vedlegg
+            ),
+            journal,
+            avh
+          );
+        if (varsel === undefined) {
+          const paaberopelsen = skriv(krav, tidspunkt, [opprettet]);
+          return paaberopelsen.skriv ? { ...paaberopelsen, opprettet } : paaberopelsen;
         }
+        const dokumentet = skriv(dokumentetINySak(varsel), tidspunkt, [opprettet]);
+        if (!dokumentet.skriv) return dokumentet;
+        const { rad } = dokumentet;
         return {
-          skriv: true,
+          ...dokumentet,
           opprettet,
-          rad,
-          aapen,
-          oppdrag: (maal) => lagOppdrag(rad, maal, status, avh.kjerne, avh.nyId),
-          varsel: varselet ? ({ tidspunkt: t }) => lagVarsel(t) : null,
+          paaberopelse: (t) => skriv(medVarseletI(krav, rad), t, [opprettet, rad]),
         };
       }
     );
@@ -525,13 +528,10 @@ async function opprettMedPaaberopelse(
   }
   if (utfall.skriv === false) return regelavvisning(utfall.avvisning);
   vekk(avh);
-  // `versjon` er sakens, så klienten kan sende den som `expected_version` (#1507). Varselet
-  // er skrevet etter påberopelsen i samme transaksjon, og kommandosummen omfatter det, så
-  // også et gjentak fra kvitteringen har det. `event_id` er påberopelsens, som kvitteringen.
+  // Påberopelsen er den siste raden, så `versjon` er sakens (#1507).
   const { rad } = utfall;
-  const versjon = rad.versjon + (varsel === undefined ? 0 : 1);
   return lagret(
-    [201, { success: true, sak_id: rad.sak_id, event_id: rad.event_id, versjon }],
+    [201, { success: true, sak_id: rad.sak_id, event_id: rad.event_id, versjon: rad.versjon }],
     utfallUsikkert
   );
 }

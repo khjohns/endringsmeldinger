@@ -384,13 +384,16 @@ id = "EB-27"
 regel = "En endringsordre kan ennå ikke omfatte en sak der vederlagskravet har en post om rigg og drift i forlenget byggetid."
 sted = ["kjerne/kommandoer/poster.ts:kraveneISaken"]
 belegg = ["MM-U2", "EO-U49 punkt 23"]
+tester = [
+  "kjerne/tester/riggogdrift.test.ts: en sak med en kravpost for rigg og drift avvises når byggherren velger den, og ikke når kravposten er trukket",
+]
 utfall = "med videre"
-endring = "Stoppet faller når posten er bygget. EO-U49 punkt 23 har rigg og drift som egen post (FM-67)."
-grunn = "Et midlertidig stopp (arbeidsvalg 18.12, #2999). Et slikt krav kan heller ikke sendes i dag."
+endring = "EO-U49 punkt 23 har rigg og drift som egen post (FM-67)."
+grunn = "Sperren gjelder endringsordren. Kravposten kan sendes og besvares i vederlagssporet (VK-15)."
 dekning = "mangler"
 i_det_nye = "Rigg og drift: Prøven har verdien rigg_og_drift i formatet, men verken varselkrav, svar eller post i endringsordren."
 tema = ["oppgjørsformene og kravpostene"]
-dekker = ["K:kjerne/kommandoer/poster.ts:kraveneISaken:IKKE_I_FOERSTE_VERSJON"]
+dekker = ["K:kjerne/kommandoer/poster.ts:kraveneISaken:RIGG_OG_DRIFT_I_ENDRINGSORDREN"]
 
 [[regel]]
 id = "EB-28"
@@ -1000,7 +1003,6 @@ belegg = ["OV-U150 punkt 1 og 2"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 2: Et dokument endrer ikke utfallet, og en ny sak begynner med at påberopelsen sendes som brev. En påberopelse kan da ikke legges til, så sperren har ikke noe å gjelde for."
 tema = ["bestridelse og fradrag"]
-dekker = ["K:kjerne/kommandoer/bestridelse.ts:bestridelsen:BESTRIDELSE_LAGT_TIL"]
 
 [[regel]]
 id = "EB-74"
@@ -1275,7 +1277,6 @@ belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument endrer ikke utfallet, så unntaket fra OV-U143 har ikke noe å gjelde for. Sendes kravet som brev, gjelder bekreftelsen."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3280k"]
 
 [[regel]]
 id = "EB-94"
@@ -1548,7 +1549,7 @@ endring = "Gjelder bare når vederlagskravet er trukket for seg. Er saken avslut
 dekning = "delvis"
 i_det_nye = "Kravpostenes versjoner: Modellen: Et nytt krav kan bruke samme Navn etter trekket. Betegnelsen i en ny sak mangler."
 tema = ["oppgjørsformene og kravpostene"]
-dekker = ["M:F549"]
+dekker = ["M:F549", "M:F2011d"]
 
 [[regel]]
 id = "EB-113"
@@ -1585,7 +1586,6 @@ sted = ["kjerne/spor/poster/utledning.ts:posteneStrider"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1, som samler OV-U119: Et krav i et dokument er ikke et krav i sporet, så det finnes ingen kravversjoner utenfor rekken."
-dekker = ["M:F2011d"]
 
 [[regel]]
 id = "EB-116"
@@ -2006,7 +2006,6 @@ sted = ["kjerne/utledning/rapport.ts:utenSvar"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et krav sendt fra løsningen er et krav som kan være ubesvart, og det har én sendedato. Begge datoene for et dokument vises fortsatt i saken (DO-74). Kilden for regelen er opplysningen som faller etter DO-18."
-dekker = ["M:F3098e"]
 
 [[regel]]
 id = "EB-149"

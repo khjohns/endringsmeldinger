@@ -51,6 +51,16 @@
       "dato": "2026-12-23",
       "forhold": "#3324",
       "hva": "Saken i variant E er avsluttet uten å være sperret (OV-U144)."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "OV-U150 punkt 1 og 2, VS-U146 punkt 17, #3552",
+      "hva": "Kontrollene er endret: Rettingen er et nytt dokument i stedet for det forrige, og verken dokumentet eller rettingen endrer utfallet. En dato før påberopelsen avvises ikke. Avvisningen av den samme datoen er tatt ut, for den gjelder datoen i et brev (MM-U59). Beskrivelsene, forståelsen og BF-50.md er ikke endret og må tas når varselet i et dokument er bygget for fristen og vederlaget (#3562)."
+    },
+    {
+      "dato": "2026-12-27",
+      "forhold": "OV-U150 punkt 1, #3561",
+      "hva": "Et krav i et dokument kan ikke besvares. Forløpet har derfor fått et vederlagskrav fra løsningen, med tre kravposter, og et kontrollpunkt der byggherren kan svare på det."
     }
   ],
   "steg": [
@@ -230,6 +240,27 @@
       "dato": "2026-10-25"
     },
     {
+      "handling": "krav",
+      "spor": "vederlag",
+      "navn": "K-v3",
+      "produktivitet": 40000,
+      "kravposter": [
+        {
+          "belop": 100000
+        },
+        {
+          "oppgjoersform": "enhetspriser",
+          "justert": true,
+          "varsel": "kravet"
+        },
+        {
+          "oppgjoersform": "regningsarbeid",
+          "varsel": "kravet"
+        }
+      ],
+      "utdypning": "Kravet i dokumentet er sendt som brev."
+    },
+    {
       "handling": "brev",
       "navn": "D11",
       "svar": [
@@ -263,25 +294,19 @@
         {
           "rolle": "forutsetning",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.V1#varsel": "2026-10-14",
-            "dato_som_gjelder.K-v1": "2026-10-20",
-            "handlinger.TE": {
-              "inneholder": [
-                "rette_datoen:V1#varsel",
-                "rette_datoen:K-v1"
-              ]
-            }
+            "visning.rettet.V1": null,
+            "visning.rettet.K-v1": null,
+            "gjeldende_krav.vederlag": null,
+            "varsel.frist": null
           }
         },
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "VS-U58"
+            "VS-U146"
           ],
           "prov": {
             "handling": "retting",
@@ -289,14 +314,13 @@
             "dato": "2026-09-28"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "VARSEL_FOER_GRUNNLAGSDATOEN"
+            "avvist": false
           }
         },
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
+            "OV-U150",
             "VS-U122"
           ],
           "prov": {
@@ -305,24 +329,7 @@
             "dato": "2026-09-28"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "KRAV_FOER_GRUNNLAGSDATOEN"
-          }
-        },
-        {
-          "rolle": "mal",
-          "kilde": [
-            "MM-U59",
-            "MM-U63"
-          ],
-          "prov": {
-            "handling": "retting",
-            "gjelder": "V1#varsel",
-            "dato": "2026-10-14"
-          },
-          "forventet": {
-            "avvist": true,
-            "regel": "DATOEN_ER_UENDRET"
+            "avvist": false
           }
         }
       ],
@@ -364,11 +371,11 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.V1#varsel": "2026-10-16"
+            "visning.rettet.V1": "R1",
+            "varsel.frist": null
           }
         }
       ],
@@ -413,11 +420,11 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.V1#varsel": "2026-10-10"
+            "visning.rettet.V1": "R1",
+            "visning.rettet.R1": "R2"
           }
         }
       ],
@@ -451,12 +458,13 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.K-v1": "2026-10-17",
-            "dato_som_gjelder.V1#varsel": "2026-10-10"
+            "visning.rettet.K-v1": "R3",
+            "visning.rettet.R2": null,
+            "gjeldende_krav.vederlag": null,
+            "gjeldende_krav.frist": "K-f1"
           }
         }
       ],
@@ -494,11 +502,10 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.V1#varsel": "2026-10-08"
+            "visning.rettet.R2": "R4"
           }
         }
       ],
@@ -521,13 +528,12 @@
         {
           "rolle": "mal",
           "kilde": [
-            "EO-U49",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
             "handlinger.TE": {
               "inneholder": [
-                "rette_datoen:V1#varsel"
+                "registrere_brev"
               ]
             }
           }
@@ -551,12 +557,12 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U50",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.V1#varsel": "2026-10-08",
-            "dato_ved_svar.S-f1.V1#varsel": null
+            "gjeldende_svar.frist": "S-f1",
+            "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
+            "visning.rettet.R4": null
           }
         }
       ],
@@ -579,12 +585,12 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U50",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
-            "dato_som_gjelder.V1#varsel": "2026-10-07",
-            "dato_ved_svar.S-f1.V1#varsel": "2026-10-08"
+            "gjeldende_svar.frist": "S-f1",
+            "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
+            "visning.rettet.R4": "R6"
           }
         }
       ],
@@ -607,8 +613,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
             "handlinger.BH": {
@@ -616,7 +621,8 @@
                 "svare:forhold"
               ]
             },
-            "dato_som_gjelder.K-g2": "2026-10-23"
+            "gjeldende_krav.forhold": "K-g1",
+            "visning.rettet.K-g2": "R7"
           }
         }
       ],
@@ -639,18 +645,16 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
             "handlinger.BH": {
               "inneholder": [
-                "svare:V2#varsel1",
-                "svare:V2#varsel2"
+                "sende_innlegg"
               ]
             },
-            "dato_som_gjelder.V2#varsel1": "2026-10-16",
-            "dato_som_gjelder.V2#varsel2": "2026-10-17"
+            "visning.rettet.V2": "R8",
+            "visning.rettet.R8": "R9"
           }
         }
       ],
@@ -673,17 +677,19 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
             "handlinger.BH": {
               "inneholder": [
+                "sende_innlegg"
+              ],
+              "mangler": [
                 "svare:vederlag"
               ]
             },
-            "dato_som_gjelder.V3#varsel": "2026-10-15",
-            "dato_som_gjelder.V2#varsel1": "2026-10-16"
+            "gjeldende_krav.vederlag": null,
+            "visning.rettet.V3": "R10"
           }
         }
       ],
@@ -706,16 +712,20 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "MM-U63"
+            "OV-U150"
           ],
           "forventet": {
             "handlinger.BH": {
               "inneholder": [
+                "sende_innlegg"
+              ],
+              "mangler": [
+                "svare:vederlag",
                 "svare:K-v2"
               ]
             },
-            "dato_som_gjelder.K-v2": "2026-10-25"
+            "gjeldende_krav.vederlag": null,
+            "visning.rettet.K-v2": "R11"
           }
         }
       ],
@@ -730,20 +740,50 @@
       ]
     },
     {
+      "id": "byggherren-kan-svare-paa-tre-kravposter",
+      "part": "BH",
+      "etter": 23,
+      "beskrivelse": "TE har sendt vederlagskravet fra løsningen, med tre kravposter og en særskilt justering.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U150"
+          ],
+          "forventet": {
+            "handlinger.BH": {
+              "inneholder": [
+                "svare:vederlag"
+              ]
+            },
+            "gjeldende_krav.vederlag": "K-v3"
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "BH åpner svaret på vederlagskravet, som er sendt som brev, og svarer på hver av de tre kravpostene.",
+          "kilde": [
+            "OV-U150"
+          ]
+        }
+      ]
+    },
+    {
       "id": "datoen-er-rettet-i-en-lukket-sak",
-      "etter": 25,
+      "etter": 26,
       "beskrivelse": "Variant E: saken er avsluttet etter OV-U144, og TE har rettet varseldatoen til 09.10.2026.",
       "kontroller": [
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "EO-U49",
+            "OV-U150",
+            "VS-U146",
             "OV-U144"
           ],
           "forventet": {
             "forhold_avvist": true,
-            "dato_som_gjelder.V1#varsel": "2026-10-09"
+            "visning.rettet.R6": "R5"
           }
         }
       ],

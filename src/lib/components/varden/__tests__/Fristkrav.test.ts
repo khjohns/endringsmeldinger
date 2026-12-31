@@ -36,13 +36,9 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
-import { utkastgrensen } from './utkastgrensen.ts';
 import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
-import {
-  tomKorrespondanse,
-  type Korrespondansevalg,
-} from '#lib/components/varden/korrespondansen.ts';
+import { sendtDen, varslet } from './skjemasak';
 import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 
@@ -67,12 +63,9 @@ async function kravskjemaet(
   /** Skjemaet for varselet alene, som åpnes fra blokken på siden for kravet (svar 1 A i #2697). */
   hva: 'krav' | 'varsel' = 'krav',
   /** Et utkast skjemaet åpnes med, i stedet for et nytt. */
-  utkast: ((u: Utledning) => Fristkravvalg) | null = null,
-  /** Korrespondansen kravet legges til fra (OV-U80). */
-  lagtTil: Korrespondansevalg | null = null
+  utkast: ((u: Utledning) => Fristkravvalg) | null = null
 ) {
   const sendtTilServeren: unknown[] = [];
-  let registrert = false;
   let tilSporet = false;
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -105,13 +98,10 @@ async function kravskjemaet(
   const sendt: TilBrevkontrollen[] = [];
   render(Fristkrav, {
     kjernesak,
-    grense: utkastgrensen(kjernesak),
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    onregistrert: () => (registrert = true),
     ontilSporet: () => (tilSporet = true),
-    lagtTil,
     valg: utkast
       ? reaktiv(utkast(kjernesak.utledning!))
       : hva === 'varsel'
@@ -120,7 +110,6 @@ async function kravskjemaet(
   });
   return Object.assign(sendt, {
     sendtTilServeren,
-    registrert: () => registrert,
     tilSporet: () => tilSporet,
   });
 }
@@ -138,20 +127,20 @@ const aapneForbeholdet = async () => {
   if (knappen.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
 };
 
-const leggVed = async () => {
-  const fil = new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' });
-  await fireEvent.change(document.querySelector('input[type=file]')!, {
-    target: { files: [fil] },
-  });
-  await screen.findByText('varsel.pdf');
-};
-
 /** Byggherren ber om dagene etter punkt 33.6.2 etter varselet (VS-U19). */
 const medForesporsel = skrevet(medFristvarsel, 'BH', {
   type: 'foresporsel',
   spor: 'frist',
   hjemmel: '33.6.2',
+  gjelder: 'Forsinket peling.',
 });
+
+const radMedForesporsel = medForesporsel.at(-1)!;
+const henvisning = {
+  hendelse: radMedForesporsel.event_id,
+  element: (radMedForesporsel.data.utsagn as { id: string }[])[0].id,
+  dato: '2026-10-16',
+};
 
 /** Datoradene ved varselet, med teksten i hver rad (#3019). */
 const datorader = () =>
@@ -225,6 +214,154 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       type: 'krav',
       spor: 'frist',
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+    });
+  });
+
+  describe('varslene etter punkt 33.4 i kravet 20. september (VS-U163 punkt 2, VS-U146 punkt 10, OV-U150 punkt 1 og 3)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    const medDokument = () => {
+      const grunnlag = sendtDen(
+        [{ ...opprettet, tidsstempel: '2026-09-17T08:00:00.000Z' }],
+        {
+          type: 'krav',
+          spor: 'forhold',
+          innhold: {
+            hovedkategori: 'endring',
+            underkategori: 'endringsordre',
+            endringsordre: 'EO-7',
+          },
+          utdypning: 'Byggherren påla ny peling.',
+        },
+        '2026-09-17'
+      );
+      return skrevet(
+        grunnlag,
+        'TE',
+        {
+          type: 'registrert_brev',
+          korrespondansetype: 'e_post',
+          sendt: '2026-09-02',
+          beskrivelse: 'Varsel om ny peling',
+          innhold: [{ avsender: 'TE', art: 'varsel', hjemmel: '33.4' }],
+          dokumentasjon: [BREVET.vedlegg_id],
+        },
+        new Map([[BREVET.vedlegg_id, BREVET]]),
+        [],
+        '2026-09-17'
+      );
+    };
+
+    async function krevTjueDager(journal: Journalrad[]) {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-20T08:00:00Z'));
+      const sendt = await kravskjemaet(journal);
+      await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+      await skriv(screen.getByLabelText('Antall dager du krever'), '20');
+      await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar 20 dager.');
+      return async () => {
+        await seBrevet();
+        expect(sendt).toHaveLength(1);
+        const { kommando, avsnitt } = sendt[0]!;
+        expect(kommando).toMatchObject({
+          type: 'krav',
+          spor: 'frist',
+          innhold: { frister: [{ dager: 20 }] },
+        });
+        const tekst = avsnitt
+          .map((a) => a.laast)
+          .join('\n')
+          .replaceAll('\u00a0', ' ');
+        expect(tekst).toContain('20 dager');
+        expect(tekst).toContain('33.4');
+        return { kommando, tekst };
+      };
+    }
+
+    it('uten henvisning er kravet selv varsel, selv om e-posten ligger i saken', async () => {
+      const vis = await krevTjueDager(medDokument());
+      const { tekst } = await vis();
+      expect(tekst).toContain('varsler krav om fristforlengelse');
+      expect(tekst).not.toContain('2. september 2026');
+      expect(tekst).not.toContain('e-post');
+    });
+
+    it.each([
+      { hva: 'bare til e-posten', nytt: false },
+      { hva: 'til e-posten og varsler på nytt', nytt: true },
+    ])('TE viser $hva', async ({ nytt }) => {
+      const journal = medDokument();
+      const dokument = journal.at(-1)!;
+      const [punkt] = dokument.data.innhold as { varsel_id: string }[];
+      const vis = await krevTjueDager(journal);
+      await fireEvent.click(screen.getByLabelText(/e-post.*2\. september 2026/i));
+      if (nytt) await fireEvent.click(screen.getByLabelText(/nytt varsel|dette brevet/i));
+      const { kommando, tekst } = await vis();
+      const valg = { varsel: punkt.varsel_id, dokument: dokument.event_id, dato: '2026-09-02' };
+      const forventet = nytt ? [valg, { kravet: true }] : [valg];
+      expect(kommando).toMatchObject({ innhold: { viser_til: expect.arrayContaining(forventet) } });
+      expect(kommando).toHaveProperty('innhold.viser_til.length', forventet.length);
+      expect(tekst).toMatch(/e-post.*2\. september 2026/i);
+      expect(tekst.includes('varsler krav om fristforlengelse')).toBe(nytt);
+    });
+
+    it('en ny versjon viser e-posten med rettet dato til TE velger den bort (#3629)', async () => {
+      const journal = medDokument();
+      const dokument = journal.at(-1)!;
+      const [{ varsel_id: varsel }] = dokument.data.innhold as { varsel_id: string }[];
+      const vis = await krevTjueDager(journal);
+      await fireEvent.click(screen.getByLabelText(/e-post.*2\. september 2026/i));
+      await skriv(screen.getByLabelText('Datoen varselet ble sendt'), '2026-09-03');
+      const { kommando, tekst } = await vis();
+      expect(tekst).toMatch(/e-post.*3\. september 2026/i);
+      const krav = skrevet(journal, 'TE', kommando, new Map(), FRISTTABELLEN, '2026-09-20');
+      const rettet = sendtDen(
+        krav,
+        { type: 'retting_av_varseldato', varsel, til: '2026-09-04' },
+        '2026-09-21'
+      );
+      cleanup();
+      vi.setSystemTime(new Date('2026-09-22T08:00:00Z'));
+      const sendt = await kravskjemaet(rettet);
+      const epost = screen.getByLabelText(/e-post.*4\. september 2026/i);
+      expect(epost).toBeChecked();
+      await skriv(
+        screen.getByRole('textbox', { name: 'Begrunnelse' }),
+        'Pelingen tar fortsatt 20 dager.'
+      );
+      await seBrevet();
+      expect(sendt[0]!.kommando).toMatchObject({
+        innhold: { viser_til: [{ varsel, dokument: dokument.event_id, dato: '2026-09-04' }] },
+      });
+      await fireEvent.click(epost);
+      await seBrevet();
+      expect(sendt[1]!.kommando).not.toHaveProperty('innhold.viser_til');
+      expect(
+        sendt[1]!.avsnitt.some((a) => a.laast.includes('varsler krav om fristforlengelse'))
+      ).toBe(true);
+    });
+
+    it('viser begge sendte brev i skjemaet og lar TE varsle på nytt (#3629)', async () => {
+      const journal = varslet(varslet(medDokument(), '33.4', '2026-09-18'), '33.4', '2026-09-19');
+      const vis = await krevTjueDager(journal);
+      expect(datorader()).toEqual([
+        'Varslet 18. september 2026 brev 2',
+        'Varslet 19. september 2026 brev 3',
+      ]);
+      await fireEvent.click(screen.getByLabelText(/nytt varsel/i));
+      const { kommando, tekst } = await vis();
+      expect(kommando).toMatchObject({ innhold: { viser_til: [{ kravet: true }] } });
+      expect(tekst).toContain('varsler krav om fristforlengelse');
+    });
+
+    it('kravet viser automatisk til begge varselsbrevene med hver sin dato', async () => {
+      const journal = varslet(varslet(medDokument(), '33.4', '2026-09-18'), '33.4', '2026-09-19');
+      const vis = await krevTjueDager(journal);
+      const { tekst } = await vis();
+      expect(tekst).toMatch(/brev 2 av 18\. september 2026/i);
+      expect(tekst).toMatch(/brev 3 av 19\. september 2026/i);
+      expect(tekst).not.toContain('varsler krav om fristforlengelse');
+      expect(tekst).not.toContain('2. september 2026');
     });
   });
 
@@ -522,7 +659,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt[0]!.virkninger[0]).toMatch(/^Varselet etter punkt\u00a033\.4 sendes i dag/);
   });
 
-  it('varselet alene har radene og virkningen og ingen regeltekst, og et varsel som legges til, har ikke virkningen (#3044)', async () => {
+  it('varselet alene har radene og virkningen og ingen regeltekst (#3044)', async () => {
     const klarOver = skrevet([opprettet], 'TE', {
       type: 'krav',
       spor: 'forhold',
@@ -546,105 +683,10 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       within(varselet).getByText('Kravet kan tapes hvis varselet kommer for sent.')
     ).toBeVisible();
     expect(varselet).not.toHaveTextContent(/punkt\s33\.6\.1|angi og begrunne/);
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    expect(
-      within(varselet).queryByText('Kravet kan tapes hvis varselet kommer for sent.')
-    ).toBeNull();
   });
 
-  it('et varsel som registreres, har stempelet «Utkast · ikke lagt til» i panelet, som ved tittelen, ikke «ikke sendt» (#2942 punkt 5)', async () => {
-    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
-    expect(screen.getByText('Utkast · ikke sendt')).toBeInTheDocument();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    expect(screen.getAllByText('Utkast · ikke lagt til')).toHaveLength(1);
-    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
-  });
-
-  it('«Hvordan varsler du?» er ikke et valg: lenken åpner feltene for korrespondansen, og «Send varselet nå» tømmer dem (#3082 punkt 3)', async () => {
-    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
-    expect(screen.queryByRole('group', { name: 'Hvordan varsler du?' })).toBeNull();
-    expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    // Lenken står før feltene, så Tab går fra lenken inn i dem (WCAG 2.4.3).
-    expect(
-      screen
-        .getByRole('button', { name: 'Send varselet nå' })
-        .compareDocumentPosition(screen.getByLabelText('Datoen det ble sendt'))
-    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await fireEvent.click(screen.getByRole('button', { name: 'Send varselet nå' }));
-    expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Se brevet før sending' })).toBeInTheDocument();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    expect(screen.getByLabelText<HTMLInputElement>('Datoen det ble sendt').value).toBe('');
-  });
-
-  it('et varsel sendt utenfor løsningen registreres med typen, sendemåten, datoen, dokumentet og beskrivelsen, uten brevkontroll (U-13, VS-U16, LV-U45, OV-U79)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    const registrer = () =>
-      fireEvent.click(screen.getByRole('button', { name: 'Registrer varselet' }));
-    await registrer();
-    const mangler = within(
-      screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
-    );
-    expect(mangler.getByText('Oppgi datoen varselet ble sendt.')).toBeInTheDocument();
-    expect(mangler.getByText('Legg ved dokumentet du varslet i.')).toBeInTheDocument();
-    expect(mangler.getByText('Beskriv varselet.')).toBeInTheDocument();
-    // VS-U72: opplysningen fra kapittel B står ved registreringen, som ved punkt 32.2 (VS-U39).
-    expect(
-      screen.getByText(/^Etter kapittel B i kontraktsgrunnlaget skal varsel om endring sendes/)
-    ).toBeInTheDocument();
-    // Skjermleseren leser opplysningen når spørsmålet om typen får fokus (uu-sjekk).
-    expect(
-      screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' })
-    ).toHaveAccessibleDescription(/^Etter kapittel B i kontraktsgrunnlaget/);
-    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
-    // Etiketten for vedlegget gjelder alle typene (#2056, oppdragsgiver 16.11).
-    expect(screen.getByText('Dokumentet du varslet i')).toBeInTheDocument();
-    await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
-    expect(screen.getByText('Dokumentet du varslet i')).toBeInTheDocument();
-    await fireEvent.click(gitt.getByRole('radio', { name: 'Brev' }));
-    expect(screen.getByText('Dokumentet du varslet i')).toBeInTheDocument();
-    // OV-U79: sendemåten oppgis for et brev.
-    await registrer();
-    expect(mangler.getByText('Velg hvordan brevet ble sendt.')).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('radio', { name: 'Per post' }));
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await leggVed();
-    await skriv(
-      screen.getByLabelText('Kort beskrivelse av varselet'),
-      'Varsel om forsinket tegning.'
-    );
-    await registrer();
-    expect(sendt).toHaveLength(0);
-    expect(sendt.sendtTilServeren).toEqual([
-      {
-        type: 'varsel',
-        varsler: [{ hjemmel: '33.4' }],
-        sendt: '2026-10-05',
-        korrespondansetype: 'brev',
-        sendemaate: 'post',
-        beskrivelse: 'Varsel om forsinket tegning.',
-        dokumentasjon: ['v-1'],
-      },
-    ]);
-    await vi.waitFor(() => expect(sendt.registrert()).toBe(true));
-  });
-
-  it('det som mangler, står i skjemaets rekkefølge: fristen før varselet gitt før og begrunnelsen (U-6 i BF-20, #2697)', async () => {
+  it('det som mangler, står i skjemaets rekkefølge: fristen før begrunnelsen (U-6 i BF-20, #2697)', async () => {
     await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const lenkene = within(
       screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
@@ -653,113 +695,10 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       .map((l) => l.textContent ?? '');
     const foerste = (m: RegExp) => lenkene.findIndex((t) => m.test(t));
     expect(foerste(/frist/i)).toBeGreaterThanOrEqual(0);
-    expect(foerste(/frist/i)).toBeLessThan(foerste(/dato/i));
-    expect(foerste(/dato/i)).toBeLessThan(foerste(/begrunnelse/i));
+    expect(foerste(/frist/i)).toBeLessThan(foerste(/begrunnelse/i));
   });
 
-  it('et varsel gitt før, utenfor løsningen, står i kravet med datoen og brevet som vedlegg (U-6, OV-U5)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
-    await skriv(screen.getByLabelText('Antall dager du krever'), '20');
-    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
-    await seBrevet();
-    expect(sendt).toHaveLength(0);
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await leggVed();
-    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
-    await fireEvent.click(gitt.getByRole('radio', { name: 'Brev' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Som PDF i e-post' }));
-    await skriv(
-      screen.getByLabelText('Kort beskrivelse av varselet'),
-      'Varsel om forsinket tegning.'
-    );
-    await seBrevet();
-    expect(sendt).toHaveLength(1);
-    expect(sendt[0]!.kommando).toMatchObject({
-      type: 'krav',
-      varsel: {
-        sendt: '2026-10-05',
-        korrespondansetype: 'brev',
-        sendemaate: 'pdf_e_post',
-        beskrivelse: 'Varsel om forsinket tegning.',
-        dokumentasjon: ['v-1'],
-      },
-    });
-    // Brevet sier når varselet ble gitt (OV-U5).
-    expect(JSON.stringify(sendt[0]!.avsnitt)).toMatch(/5\. oktober 2026/);
-  });
-
-  it('varselet gitt før kan oppgis som samme korrespondanse som byggherren har lagt til, og kravet sender henvisningen (OV-U131, #2609)', async () => {
-    const bhsBrev = skrevet(
-      medGrunnlag,
-      'BH',
-      {
-        type: 'registrert_brev',
-        spor: ['frist'],
-        sendt: '2026-10-06',
-        korrespondansetype: 'e_post',
-        beskrivelse: 'Varsel om fristforlengelse fra totalentreprenøren.',
-        dokumentasjon: ['v-1'],
-        avsender: 'TE',
-      },
-      new Map([['v-1', BREVET]])
-    );
-    const sendt = await kravskjemaet(bhsBrev);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
-    await skriv(screen.getByLabelText('Antall dager du krever'), '20');
-    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await leggVed();
-    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
-    await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
-    await skriv(screen.getByLabelText('Kort beskrivelse av varselet'), 'Varsel på e-post.');
-    const samme = within(
-      screen.getByRole('group', { name: /^Har byggherren lagt til varselet\?/ })
-    );
-    await fireEvent.click(
-      samme.getByRole('radio', { name: /Varsel om fristforlengelse fra totalentreprenøren\./ })
-    );
-    await seBrevet();
-    expect(sendt).toHaveLength(1);
-    const bh = bhsBrev.at(-1)!.event_id;
-    expect(sendt[0]!.kommando).toMatchObject({ varsel: { samme_korrespondanse: bh } });
-  });
-
-  it('kontrollsak: uten korrespondanse byggherren har lagt til, spør kravskjemaet ikke om den (OV-U131)', async () => {
-    await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(screen.queryByText(/^Har byggherren lagt til/)).toBeNull();
-  });
-
-  it('VS-U34, LV-U45: et varsel gitt før i kravet krever typen, og kravet sender den (C1 i #2056)', async () => {
-    const sendt = await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
-    await skriv(screen.getByLabelText('Antall dager du krever'), '20');
-    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Begrunnelse.');
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    await leggVed();
-    await skriv(screen.getByLabelText('Kort beskrivelse av varselet'), 'Varsel på e-post.');
-    await seBrevet();
-    expect(sendt, 'uten typen sendes ingenting').toHaveLength(0);
-    const mangler = within(
-      screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
-    );
-    expect(mangler.getByText('Velg hvordan varselet ble gitt.')).toBeInTheDocument();
-    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
-    await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
-    await seBrevet();
-    expect(sendt).toHaveLength(1);
-    expect(sendt[0]!.kommando).toMatchObject({
-      varsel: { korrespondansetype: 'e_post', beskrivelse: 'Varsel på e-post.' },
-    });
-    // OV-U79: bare et brev har sendemåten.
-    expect((sendt[0]!.kommando as { varsel: object }).varsel).not.toHaveProperty('sendemaate');
-  });
-
-  it('et varsel gitt før har raden for tiden fra datoen TE ble klar over forholdet først når datoen for varselet er oppgitt (U-6, #3019)', async () => {
+  it('varselet i kravet har tiden fra datoen TE ble klar over forholdet, som en rad og ikke som et spørsmål (#3019)', async () => {
     const klarOver = skrevet([opprettet], 'TE', {
       type: 'krav',
       spor: 'forhold',
@@ -777,14 +716,6 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
       expect.stringMatching(/^Varsles /),
       expect.stringMatching(/^Tid brukt \d+ kalenderdager$/),
-    ]);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(datorader()).toEqual(['Klar over forholdet 1. oktober 2026 oppgitt i brev 1']);
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    expect(datorader()).toEqual([
-      'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
-      'Varslet 5. oktober 2026',
-      'Tid brukt 4 kalenderdager',
     ]);
   });
 
@@ -821,6 +752,18 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
 
   it('byggherrens forespørsel etter punkt 33.6.2 vises, og bokstav b sender begrunnelsen som svar på den (U-11, VS-U17)', async () => {
     const sendt = await kravskjemaet(medForesporsel);
+    const svar = within(screen.getByRole('group', { name: /Svarer du på en forespørsel/ }));
+    expect(svar.queryByRole('radio', { checked: true })).toBeNull();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(svar.getByText('Velg om brevet svarer på en forespørsel.')).toBeVisible();
+    await fireEvent.click(svar.getByRole('radio', { name: 'Ja' }));
+    const kilde = screen.getByRole('checkbox', { name: /Forsinket peling/ });
+    expect(kilde).not.toBeChecked();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /Velg forespørselen/ })).toBeVisible();
+    await fireEvent.click(kilde);
     expect(
       screen.getByText(/^Byggherren ber deg angi og begrunne antall dager/)
     ).toBeInTheDocument();
@@ -871,7 +814,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.kommando).toEqual({
       type: 'foresporselssvar',
-      gjelder: expect.any(String),
+      svarer_paa: [henvisning],
       utdypning: 'Omfanget av omprosjekteringen er ikke kjent.',
     });
     expect(sendt[0]!.virkninger).toEqual([
@@ -883,6 +826,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await kravskjemaet(medForesporsel, [], [], FRISTTABELLEN, 'krav', (u) => ({
       ...startvalg(u),
       bokstav: 'b',
+      svarerPaa: [henvisning],
     }));
     const beregne = screen.getByRole('group', { name: /^Kan du beregne dagene nå\?/ });
     expect(within(beregne).getByRole('radio', { name: 'Nei, ikke ennå' })).toBeChecked();
@@ -1243,17 +1187,47 @@ describe('forbeholdet i fristkravet er foldet sammen, som i vederlagskravet (kom
       'Kravet forutsetter dagtid.'
     );
   });
+});
 
-  it('et krav lagt til fra korrespondansen har ikke noe forbehold, verken i skjemaet eller panelet (OV-U80)', async () => {
-    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'krav', null, {
-      ...tomKorrespondanse(),
-      type: 'brev',
-      dato: '2026-10-16',
+describe('Årsaken til et nytt varsel i fristkravet (VS-U163 punkt 1 og 2)', () => {
+  const samme = /er årsaken.*den samme/i;
+
+  it('spør bare ved et uttrykkelig nytt varsel og beholder svaret i utkastet', async () => {
+    let utkast: Fristkravvalg;
+    await kravskjemaet(medFristvarsel, [], [], FRISTTABELLEN, 'krav', (u) => {
+      utkast = reaktiv(startvalg(u));
+      return utkast;
     });
-    expect(screen.queryByRole('region', { name: /^Forbehold/ })).toBeNull();
-    const panelet = within(
-      screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!
+    const nytt = screen.getByLabelText(/gi et nytt varsel/i);
+    expect(screen.queryByRole('group', { name: samme })).not.toBeInTheDocument();
+    await fireEvent.click(nytt);
+    const gruppe = screen.getByRole('group', { name: samme });
+    await fireEvent.click(within(gruppe).getByRole('radio', { name: 'Nei' }));
+    expect(screen.getByText(/ny sak/i)).toBeVisible();
+    await fireEvent.click(nytt);
+    expect(screen.queryByText(/ny sak/i)).not.toBeInTheDocument();
+    await fireEvent.click(nytt);
+    cleanup();
+
+    const sendt = await kravskjemaet(medFristvarsel, [], [], FRISTTABELLEN, 'krav', () =>
+      JSON.parse(JSON.stringify(utkast))
     );
-    expect(panelet.queryByRole('link', { name: 'Forbehold' })).toBeNull();
+    const igjen = screen.getByRole('group', { name: samme });
+    expect(within(igjen).getByRole('radio', { name: 'Nei' })).toBeChecked();
+    expect(screen.getByText(/ny sak/i)).toBeVisible();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '14');
+    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar 14 dager.');
+    await seBrevet();
+    expect(sendt[0]?.kommando).toMatchObject({
+      type: 'krav',
+      spor: 'frist',
+      innhold: { viser_til: [{ kravet: true }] },
+    });
+  });
+
+  it('spør ikke når kravet er det første varselet', async () => {
+    await kravskjemaet(medGrunnlag);
+    expect(screen.queryByRole('group', { name: samme })).not.toBeInTheDocument();
   });
 });

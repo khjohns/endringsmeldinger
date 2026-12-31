@@ -5,17 +5,18 @@
 
 import {
   erKravpostvarselhjemmel,
+  erStandpunktTilVarsel,
   type Innsigelseshjemmel,
   type Spor,
   type Standpunkt,
 } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
-  innsigelsenSomHindrer,
+  endredeVarselstandpunkter,
+  innsigelsenVedSpoersmaalet,
   tidligereInnsigelser,
   type TidligereInnsigelse,
 } from '#lib/kjernesak/innsigelser.ts';
-import { innsigelsenGjelderIkke } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevet, type Brevref } from './lesing';
 import { oppgivelsestekst } from './tekster/standpunkt';
 
@@ -25,22 +26,21 @@ import { oppgivelsestekst } from './tekster/standpunkt';
  */
 export interface Innsigelsesvisning extends TidligereInnsigelse {
   brev: Brevref;
+  omtale?: NonNullable<TidligereInnsigelse['omtale']> & { brev: Brevref };
   mot: Brevref | null;
-  varselbrev: Brevref | null;
 }
 
-/** Innsigelsene i svarskjemaet, for et svar sendt `sendt` på kravet eller varselet `svaretGjelder`. */
+/** Innsigelsene i svarskjemaet, for et svar på kravet eller varselet `svaretGjelder`. */
 export const innsigelseneISkjemaet = (
   u: Utledning,
   spor: Spor,
-  sendt: string | null = null,
   svaretGjelder?: string
 ): Innsigelsesvisning[] =>
-  tidligereInnsigelser(u, spor, sendt, svaretGjelder).map((x) => ({
+  tidligereInnsigelser(u, spor, svaretGjelder).map(({ omtale, ...x }) => ({
     ...x,
+    ...(omtale ? { omtale: { ...omtale, brev: brevet(u, omtale.dokument)! } } : {}),
     brev: brevet(u, x.dokument)!,
     mot: x.motBrevet ? brevet(u, x.motBrevet) : null,
-    varselbrev: x.annetVarsel ? brevet(u, x.annetVarsel) : null,
   }));
 
 /** Innsigelsene ved varselet etter `hjemmel`, for kravposten eller varselet `gjelder` når den er oppgitt. */
@@ -53,29 +53,15 @@ export const innsigelseneVed = <T extends TidligereInnsigelse>(
     (x) => x.hjemmel === hjemmel && (gjelder === undefined || x.gjelder === gjelder)
   );
 
-/** Svaret gjentar innsigelsen som står, uten at byggherren velger noe (VS-U96 punkt 9 og 34). */
-export const gjentarInnsigelsen = (
-  innsigelsene: readonly TidligereInnsigelse[],
-  lagtTil: boolean
-): boolean => !lagtTil && innsigelsenSomHindrer(innsigelsene)?.utfall === 'staar';
-
-/** Standpunktet til varselet: det byggherren har valgt, og ellers innsigelsen svaret gjentar. */
-export const medInnsigelsen = (
-  valgt: boolean | null,
-  innsigelsene: readonly TidligereInnsigelse[],
-  lagtTil: boolean
-): boolean | null => valgt ?? (gjentarInnsigelsen(innsigelsene, lagtTil) ? false : null);
-
-/** Innsigelsen «i tide» gir opp (VS-U137 punkt 12). */
+/** Innsigelsen «i tide» gir opp (VS-U146 punkt 12). */
 export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
   iTide: boolean | null,
   innsigelsene: readonly T[]
 ): T | null {
-  const x = innsigelsenSomHindrer(innsigelsene);
-  return iTide === true && x?.iTideBetyr === 'gir_opp' ? x : null;
+  return iTide === true ? (innsigelsene.find((x) => x.utfall === 'staar') ?? null) : null;
 }
 
-/** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U137 punkt 12), ellers `null`. */
+/** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U146 punkt 12), ellers `null`. */
 export function oppgivelsen(
   s: Standpunkt,
   innsigelsene: readonly Innsigelsesvisning[]
@@ -83,46 +69,80 @@ export function oppgivelsen(
   if (s.art !== 'rettidighet') return null;
   const gjelder = erKravpostvarselhjemmel(s.hjemmel) ? s.gjelder : undefined;
   const x = innsigelsenSomGisOpp(s.iTide, innsigelseneVed(innsigelsene, s.hjemmel, gjelder));
-  return x && oppgivelsestekst(s.hjemmel, x.brev, true);
+  return (
+    x && oppgivelsestekst(s.hjemmel, x.omtale?.brev ?? x.brev, true, undefined, x.omtale?.mener)
+  );
 }
 
-/**
- * Spørsmålet om varselet etter `hjemmel` i svarskjemaet: innsigelsene ved det, standpunktet svaret har, og
- * teksten når svaret gir opp innsigelsen.
- */
+/** Tidligere innsigelser ved spørsmålet og teksten når byggherren gir opp innsigelsen. */
 export function varselsvalget(
   innsigelsene: readonly Innsigelsesvisning[],
   hjemmel: Innsigelseshjemmel,
-  valgt: boolean | null,
-  lagtTil: boolean
-): { innsigelsene: Innsigelsesvisning[]; iTide: boolean | null; oppgivelse: string | null } {
+  iTide: boolean | null
+): { innsigelsene: Innsigelsesvisning[]; oppgivelse: string | null } {
   const ved = innsigelseneVed(innsigelsene, hjemmel);
-  const iTide = medInnsigelsen(valgt, ved, lagtTil);
   const x = innsigelsenSomGisOpp(iTide, ved);
-  return { innsigelsene: ved, iTide, oppgivelse: x && oppgivelsestekst(hjemmel, x.brev, true) };
+  return {
+    innsigelsene: ved,
+    oppgivelse:
+      x && oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, undefined, x.omtale?.mener),
+  };
 }
 
+/** Varslene svaret i brevet `dokument` har en innsigelse mot, med kravposten når varselet er for en. */
+const innsigelseneIBrevet = (u: Utledning, spor: Spor, dokument: string) =>
+  u.spor[spor].svar
+    .filter((s) => s.dokument === dokument)
+    .flatMap((s) => s.standpunkter)
+    .flatMap((x) => {
+      if (!erStandpunktTilVarsel(x) || x.iTide) return [];
+      const forPosten = x.hjemmel === '34.1.3' || erKravpostvarselhjemmel(x.hjemmel);
+      return [{ hjemmel: x.hjemmel, post: forPosten ? x.gjelder : null }];
+    });
+
+/** Kravpostene i brevet `dokument` som bygger på et varsel det har en innsigelse mot for en annen kravpost. */
+function posteneUtenInnsigelsen(u: Utledning, spor: Spor, dokument: string) {
+  const medInnsigelse = innsigelseneIBrevet(u, spor, dokument);
+  const har = (v: { hjemmel: Innsigelseshjemmel; post: string | null }) =>
+    medInnsigelse.some((x) => x.hjemmel === v.hjemmel && x.post === v.post);
+  return u.spor[spor].svar
+    .filter((s) => s.dokument === dokument)
+    .flatMap((s) => {
+      const ved = (u.varsleneVedSvaret[s.id] ?? []).filter((v) => v.post !== null);
+      const varslene = new Set(ved.filter(har).map((v) => `${v.hjemmel} ${v.varsel}`));
+      return ved.filter((v) => !har(v) && varslene.has(`${v.hjemmel} ${v.varsel}`));
+    });
+}
+
+export const innsigelseForEnAnnen = (u: Utledning, dokument: string, post: string): boolean =>
+  posteneUtenInnsigelsen(u, 'vederlag', dokument).some((v) => v.post === post);
+
 /**
- * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: dem med en innsigelse
- * som står eller må tas stilling til (VS-U137 punkt 10 og 14), og kravpostene brevet sa at innsigelsen for en annen
- * ikke gjelder (punkt 12).
+ * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: der en innsigelse står,
+ * der brevet har en innsigelse mot varselet for en annen kravpost, og der varselet som kom i tide, er byttet
+ * (VS-U146 punkt 12). En innsigelse fylles aldri ut.
  */
 export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: string): Set<string> =>
   new Set([
-    ...(spor === 'vederlag' ? innsigelsenGjelderIkke(u, dokument).keys() : []),
+    ...[
+      ...endredeVarselstandpunkter(u, spor, dokument),
+      ...posteneUtenInnsigelsen(u, spor, dokument),
+    ].map(({ hjemmel, post }) =>
+      post === null ? hjemmel : hjemmel === '34.1.3' ? `34.1.3:${post}` : post
+    ),
     ...tidligereInnsigelser(u, spor)
-      .filter((x) => x.utfall !== 'vises')
+      .filter((x) => x.utfall === 'staar')
       .map((x) => (erKravpostvarselhjemmel(x.hjemmel) ? x.gjelder : x.hjemmel)),
   ]);
 
 /**
  * Spørsmålet om varselet `varsel` og innsigelsen byggherren svarer på, så et valg i utkastet ikke blir stående
- * når det er et annet (`foelgVarselspoersmaalet`, VS-U137 punkt 10).
+ * når det er et annet (`foelgVarselspoersmaalet`, VS-U146 punkt 12).
  */
 export function innsigelsespoersmaalet(
   varsel: string | undefined,
   innsigelsene: readonly TidligereInnsigelse[]
 ): string {
-  const x = innsigelsenSomHindrer(innsigelsene);
+  const x = innsigelsenVedSpoersmaalet(innsigelsene);
   return `${varsel} ${x ? `${x.utfall} ${x.dokument}` : 'i tide'}`;
 }

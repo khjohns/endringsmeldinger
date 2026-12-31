@@ -1,7 +1,9 @@
 import { brevrefStor, KRAVET } from './felles';
-import { dato, haerdet, kl } from './format';
+import { dato, haerdet, kl, oppramset } from './format';
+import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Brevref } from '../lesing';
-import type { Kravspor, Part, Spor } from '#kjerne/typer.ts';
+import type { Kravendring } from '#kjerne/utledning/kravendring.ts';
+import type { Kravspor, Part } from '#kjerne/typer.ts';
 
 const naar = (d: string) => `${dato(d)} ${kl(d)}`;
 const brevord = (n: number) => `${n} brev`;
@@ -91,10 +93,30 @@ export const GODKJENNINGEN = haerdet({
   dagmulkten: (dager: string, hverdager: number, sats: string) =>
     `${dager} gir ${hverdager} ${hverdager === 1 ? 'hverdag' : 'hverdager'} × ${sats} i dagmulkt`,
   sum: 'Sum',
-  avslaattMedSubsidiaert:
-    'Byggherren avslår kravene, men brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
-  subsidiaert:
-    'Brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
+  subsidiaertVederlag:
+    'For vederlaget teller beløpet byggherren godkjenner hvis avslaget ikke fører frem.',
+  subsidiaereDager: (
+    dager: string,
+    innsigelser: InnsigelseIFristen['innsigelse'][],
+    frist: string | null
+  ) => {
+    const grunner = innsigelser.map((i) =>
+      i === 'hindring'
+        ? 'innsigelsen om at fremdriften ikke er hindret'
+        : `innsigelsen etter punkt ${i}`
+    );
+    return `Byggherren godkjenner ${dager}${frist ? ` for «${frist}»` : ''} hvis ${oppramset(grunner)} ikke fører frem.`;
+  },
+  ubesvartForhold:
+    'Forholdet er uavklart. Fullmakten regnes av det byggherren godkjenner hvis forholdet gir grunnlag for kravet.',
+  avslaattForhold:
+    'Fullmakten regnes av det byggherren godkjenner hvis avslaget på forholdet ikke fører frem.',
+  innsigelseMotForholdet:
+    'Fullmakten regnes av det byggherren godkjenner hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem.',
+  innsigelseOgAvslag:
+    'Fullmakten regnes av det byggherren godkjenner hvis verken innsigelsen etter punkt 32.2 eller avslaget på forholdet fører frem.',
+  ubesvarteMedInnsigelse:
+    'Byggherren er enig i forholdet hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem. Derfor teller også kravene brevet ikke svarer på, med i fullmakten.',
   ubesvarteTeller:
     'I dette brevet tar byggherren på seg risikoen for forholdet. Kravene brevet ikke svarer på, teller derfor med slik totalentreprenøren har sendt dem.',
 
@@ -107,7 +129,7 @@ export const GODKJENNINGEN = haerdet({
     'Totalentreprenøren krever oppgjør uten fast beløp for en kravpost brevet ikke svarer på.',
   dagerUtenVerdi: 'Dagmulkten for fristforlengelsen kan ikke beregnes.',
   bareVarselet: (spor: Kravspor) =>
-    `Brevet svarer bare på varselet om ${KRAVET[spor]}, så kravet har ikke noe beløp ennå.`,
+    `Verdien av svaret på varselet om ${KRAVET[spor]} kan ikke beregnes.`,
 
   // Når du godkjenner
   naarDuGodkjenner: 'Når du godkjenner',
@@ -170,18 +192,15 @@ export const GODKJENNINGEN = haerdet({
   ikkeHosDeg: 'Brevet er ikke til godkjenning hos deg',
   venterPaa: (navn: string) => `Brevet venter på godkjenning fra ${navn}.`,
   endretSak: 'Brevet kan ikke sendes slik det er',
-  kravendring: (
-    {
-      spor,
-      varsel,
-      hva,
-    }: { spor: Spor; varsel: boolean; hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort' },
-    navn: string
-  ) => {
+  kravendring: ({ spor, varsel, hva }: Kravendring, navn: string) => {
     const kravet = spor === 'forhold' ? 'påberopelsen' : `kravet om ${KRAVET[spor]}`;
     const varselet = `varselet om ${KRAVET[spor]}`;
     const hvilket = varsel ? varselet : kravet;
     const etter = `etter at ${navn} la fram brevet.`;
+    if (hva === 'godtatt_svar')
+      return `Totalentreprenøren har godtatt det tidligere svaret på ${hvilket} ${etter}`;
+    if (varsel && hva === 'endret')
+      return `Totalentreprenøren har brukt varselet i et krav om ${KRAVET[spor]} ${etter}`;
     if (hva === 'falt_bort')
       return `${hvilket[0]!.toUpperCase()}${hvilket.slice(1)} er falt bort ${etter}`;
     return hva === 'ny_dato'

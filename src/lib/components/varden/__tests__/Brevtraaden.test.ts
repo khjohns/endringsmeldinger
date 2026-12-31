@@ -247,7 +247,6 @@ describe('raden i tråden (#2560)', () => {
       brev,
       spor: 'frist' as Spor,
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
       vist: vist(u, alle),
       ...(vedleggslevering ? { vedleggslevering } : {}),
@@ -281,35 +280,6 @@ describe('raden i tråden (#2560)', () => {
   });
 
   // Kilde: system.md, «Meldingene har tre former»: statusen står øverst og forklaringen under (#3386).
-  it('den stansede leveringen står over forklaringen av en rettet dato', async () => {
-    const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
-    const brev = brevene(u);
-    const { id } = brev[0]!;
-    const vedSvaret = [
-      {
-        det: { art: 'krav' as const, spor: 'frist' as Spor },
-        dato: '2026-10-08',
-        brev: brev[0]!,
-        rettetI: brev[1]!,
-      },
-    ];
-    render(Brevtraad, {
-      brev,
-      spor: 'frist' as Spor,
-      deler: brevtraaden(u),
-      dokumentasjon: [],
-      onles: () => {},
-      vist: null,
-      levering: new Map([[id, { levert: null, stanset: true }]]),
-      datoene: new Map([
-        [id, { lagtTil: [], flereVarslerEllerKrav: false, vedSvaret, retting: null }],
-      ]),
-    });
-    const stanset = screen.getByText('Leveringen til Catenda er stanset');
-    const forklaringen = screen.getByText(/^Da byggherren sendte svaret/);
-    expect(stanset.compareDocumentPosition(forklaringen)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-
   it('en rad viser antall vedlegg og ikke filnavnene, også når brevet er åpent (#2932, #3106)', async () => {
     const lukket = await traaden(() => null);
     expect(lukket.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
@@ -360,7 +330,6 @@ describe('raden i tråden (#2560)', () => {
         brev: brevene(u),
         spor: 'frist' as Spor,
         deler: brevtraaden(u),
-        dokumentasjon: [],
         onles: () => {},
         vist,
         smal: true,
@@ -539,8 +508,7 @@ describe('én radform for alle oppføringene (#2932)', () => {
       svarPaaVarselet: {},
       korrespondansetype: null,
       sendemaate: null,
-      kategori: null,
-      ikkeFyltUt: null,
+      punkter: [],
       retter: null,
       rettetAv: null,
       ogsaaLagtTil: [],
@@ -553,14 +521,13 @@ describe('én radform for alle oppføringene (#2932)', () => {
       korrespondansetype: 'e_post',
       sendt,
       beskrivelse,
-      kategori: 'varsel',
+      punkter: [{ id: `${id}-p`, avsender: 'TE', art: 'varsel', hjemmel: '34.3.3' }],
       omtale: 'totalentreprenørens e-post av 10. oktober 2026',
     });
   const vis = (brev: Brevet[]) =>
     render(Brevtraad, {
       brev,
       spor: 'vederlag' as Spor,
-      dokumentasjon: [],
       onles: () => {},
     });
   const datolinja = (id: string) =>
@@ -615,7 +582,7 @@ describe('én radform for alle oppføringene (#2932)', () => {
     const ny = epost('r2', '2026-10-10', 'Krav om justerte enhetspriser');
     const erstattet = {
       ...epost('r1', '2026-10-10', 'Dokumentasjon av kravet'),
-      rettetAv: { id: 'r2', registrert: ny.registrert, beskrivelse: ny.beskrivelse },
+      rettetAv: { id: 'r2', registrert: ny.registrert, beskrivelse: ny.beskrivelse! },
     };
     expect(TRAADEN.kortref(ny, [erstattet, ny])).toBe('e-post 10. okt.');
   });
@@ -634,7 +601,7 @@ describe('én radform for alle oppføringene (#2932)', () => {
   // Kilde: oppdragsgiver 13.12 i #2932 (#issuecomment-7680272403), alternativ A.
   it('«Lukk brevet» står ved tittelen når brevet står åpent i raden under 1181 px, og ikke ellers', () => {
     const brev = [rad('b1', 1, 'krav'), rad('b2', 2, 'svar')];
-    const props = { brev, spor: 'vederlag' as Spor, dokumentasjon: [] };
+    const props = { brev, spor: 'vederlag' as Spor };
     const synlig = () => [...document.querySelectorAll('.meta')].map((e) => e.textContent?.trim());
     render(Brevtraad, { ...props, onles: () => {}, vist: 'b1', smal: true });
     expect(synlig()).toEqual(['Lukk brevet']);
@@ -681,7 +648,6 @@ describe('den doble ringen og paret (#3086)', () => {
       brev: alle,
       spor,
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: (id: string) => lest.push(id),
       vist: alle.at(-1)!.id,
     });
@@ -866,7 +832,6 @@ describe('form og lesing (#3088)', () => {
       brev: brevene(u),
       spor: 'frist',
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(tittel(k1)).toBe('Krav om fristforlengelse');
@@ -955,7 +920,6 @@ describe('en ny påberopelse i tråden (#3096)', () => {
       render(Brevtraad, {
         brev: brevene(u),
         deler: brevtraaden(u),
-        dokumentasjon: [],
         onles: () => {},
         spor,
       });
@@ -974,7 +938,6 @@ describe('en ny påberopelse i tråden (#3096)', () => {
     render(Brevtraad, {
       brev: brevene(u),
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
       paaberopelse: u.spor.forhold.gjeldendeKrav?.dokument,
       spor: 'forhold',

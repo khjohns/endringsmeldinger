@@ -7,14 +7,18 @@
 
 import { KRAV_STRUKTUR_NS8407 } from '#lib/constants/categories.ts';
 import { getKontraktsregel, type Kontraktsregel } from '#lib/constants/kontraktsregler.ts';
-import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import type {
+  Avsnittsinndeling,
+  ForhaandsvistBrev,
+  Varselvalg,
+} from '#kjerne/kommandoer/kommando.ts';
 import { kravMotNySak, type Brev, type Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import {
   PROGRAMFEIL,
   type Programfeil,
   type Sendeavvisning,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { oppgittDato, type OppgittDato } from '#kjerne/spor/forhold/format.ts';
+import { datofeltene, type OppgittDato } from '#kjerne/spor/forhold/format.ts';
 import { FORHOLDSGRUPPER } from '#kjerne/spor/forhold/tekst.ts';
 import {
   kategoriFraKatalogen,
@@ -22,8 +26,17 @@ import {
   UNDERKATEGORI_FRA_KATALOGEN,
 } from '#kjerne/format/koder.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
+import { registreringen, type Korrespondansevalg } from './korrespondansen';
 import { NYSAK } from './tekster/nysak';
-import type { Avsnitt, Blankettramme, Brevhode, Part, Rammetekst, Vedlegg } from '#kjerne/typer.ts';
+import type {
+  Avsnitt,
+  Blankettramme,
+  Brevhode,
+  Korrespondansetype,
+  Part,
+  Rammetekst,
+  Vedlegg,
+} from '#kjerne/typer.ts';
 
 /** Brevet avsenderen kontrollerer i brevkontrollen. */
 export type Kontrollbrev = {
@@ -37,12 +50,20 @@ export type Kontrollbrev = {
   inndeling: Avsnittsinndeling[];
 };
 
+/** Varselet etter punkt 32.2 som er gitt før, slik serveren tar det (`VARSEL_I_NY_SAK`). */
+export type VarseletINySak = Pick<
+  ReturnType<typeof registreringen>,
+  'sendt' | 'sendemaate' | 'dokumentasjon'
+> & { korrespondansetype: Korrespondansetype; beskrivelse: string };
+
 /** Opprettelsen og påberopelsen, med brevteksten kjernen laget i brevkontrollen. */
 export interface NySak {
   /** ID-en saken får, bestemt før sendingen (LV-U4). */
   sakId: string;
   opprettelse: { type: 'opprett_sak'; sakstittel: string };
   paaberopelse: Paaberopelse;
+  /** Dokumentet med varselet, lagt til før påberopelsen (VS-U146 punkt 10). */
+  varsel?: VarseletINySak;
   brev: ForhaandsvistBrev;
   /** Brevet avsenderen så, når forsøket skal gjenopptas etter ny innlasting. */
   kontrollertBrev?: Kontrollbrev;
@@ -57,6 +78,8 @@ export type Paaberopelse = {
   utdypning?: string;
   /** Vedleggene lastet opp før saken finnes (#1037). */
   dokumentasjon?: string[];
+  /** Bare i en sak som finnes. En ny sak har dokumentet i `varsel`. */
+  varsler?: Varselvalg[];
 };
 
 /** Vedlegget i mellomlageret, med størrelsen, som `Kjernevedlegg` i `#lib/api/kjerne.ts`. */
@@ -141,6 +164,8 @@ const PAALEGG = (kode: string) =>
 
 export interface Feltene {
   dato: OppgittDato | null;
+  /** Den andre datoen kategorien kan ha i stedet (VS-U146 punkt 17). */
+  annenDato: OppgittDato | null;
   beskrivelse: string;
   datotekst: string | null;
   /** Feilmeldingen når datoen mangler, med samme hendelse som ledeteksten. */
@@ -156,6 +181,7 @@ export interface Feltene {
  */
 export const FELTENE_UTEN_FORHOLD: Feltene = {
   dato: null,
+  annenDato: null,
   beskrivelse: 'Beskrivelse av pålegget',
   datotekst: NYSAK.datoen(true),
   datoMangler: NYSAK.oppgiDatoen(true),
@@ -166,13 +192,20 @@ export const FELTENE_UTEN_FORHOLD: Feltene = {
 export const kategoriFor = (valg: Forholdsvalg) =>
   kategoriFraKatalogen({ hovedkategori: valg.gruppe, underkategori: valg.kode });
 
-/** Ledetekstene og feltene som følger forholdet (F-5, VS-U26, GR-U16). */
-export function feltene(valg: Forholdsvalg, kjerne: Kjerne): Feltene {
+/**
+ * Ledetekstene og feltene som følger forholdet (F-5, VS-U26, GR-U16), og datoen totalentreprenøren har valgt når
+ * kategorien kan ha begge (VS-U146 punkt 17).
+ */
+export function feltene(valg: Forholdsvalg, kjerne: Kjerne, valgtDato?: OppgittDato): Feltene {
   const { hovedkategori, underkategori } = kategoriFor(valg);
-  const dato = oppgittDato(hovedkategori, underkategori);
-  const paalegg = PAALEGG(valg.kode);
+  const datoene = datofeltene(hovedkategori, underkategori);
+  const vanlig = PAALEGG(valg.kode) ? 'paalegg_mottatt' : 'klar_over_forholdet';
+  const dato =
+    datoene.find((d) => d === valgtDato) ?? datoene.find((d) => d === vanlig) ?? datoene[0] ?? null;
+  const paalegg = datoene.length > 1 ? dato === 'paalegg_mottatt' : PAALEGG(valg.kode);
   return {
     dato,
+    annenDato: datoene.find((d) => d !== dato) ?? null,
     beskrivelse: paalegg ? 'Beskrivelse av pålegget' : 'Beskrivelse av forholdet',
     datotekst: dato === null ? null : NYSAK.datoen(paalegg),
     datoMangler: dato === null ? null : NYSAK.oppgiDatoen(paalegg),
@@ -190,8 +223,14 @@ export interface Utfylling {
   tittel: string;
   beskrivelse: string;
   dato: string;
+  /** Datoen totalentreprenøren har valgt når kategorien kan ha begge. */
+  datofelt?: OppgittDato;
   endringsordre: string;
   vedlegg: Kjernevedlegg[];
+  /** Varselet etter punkt 32.2 som er gitt før, i et dokument som legges ved. Bare i en ny sak. */
+  varsel?: Korrespondansevalg | null;
+  /** Varslene påberopelsen bygger på i en sak som finnes (`valgteVarsler`). */
+  varsler?: string[];
 }
 
 /** Skjemaet mens det fylles ut, også før forholdet er valgt. */
@@ -214,12 +253,26 @@ export const tomtPaaberopelsesskjema = (start: Partial<Utfylling> = {}): Paabero
 
 /** TE har ikke valgt, skrevet eller lagt ved noe. */
 export const erTomtPaaberopelsesskjema = (s: Paaberopelsesskjema) =>
-  !s.forhold && !s.vedlegg.length && !(s.beskrivelse + s.dato + s.endringsordre).trim();
+  !s.forhold &&
+  !s.varsel &&
+  !s.vedlegg.length &&
+  !(s.beskrivelse + s.dato + s.endringsordre).trim();
 
-/** Kommandoene for utfyllingen. Tittelen er sakstittelen (avgjørelse 2 i #666, G-3). */
-export function kommandoene(u: Utfylling, kjerne: Kjerne) {
+/** Vedleggene til påberopelsen. Dokumentet med varselet ligger også ved den. */
+const alleVedleggene = (u: Utfylling, varsel: Korrespondansevalg | null) => [
+  ...u.vedlegg,
+  ...(varsel?.vedlegg ?? []),
+];
+
+/**
+ * Kommandoene for utfyllingen. Tittelen er sakstittelen (avgjørelse 2 i #666, G-3). `varsler` er varslene i en
+ * sak som finnes.
+ */
+export function kommandoene(u: Utfylling, kjerne: Kjerne, varsler?: Varselvalg[]) {
   const kategori = kategoriFor(u.forhold);
-  const f = feltene(u.forhold, kjerne);
+  const f = feltene(u.forhold, kjerne, u.datofelt);
+  const gittFoer = u.varsel || null;
+  const vedlegg = alleVedleggene(u, gittFoer);
   const utdypning = u.beskrivelse.trim();
   const opprettelse = { type: 'opprett_sak' as const, sakstittel: u.tittel.trim() };
   const paaberopelse: Paaberopelse = {
@@ -234,9 +287,12 @@ export function kommandoene(u: Utfylling, kjerne: Kjerne) {
         : {}),
     },
     ...(utdypning ? { utdypning } : {}),
-    ...vedleggsfelt(u.vedlegg),
+    ...vedleggsfelt(vedlegg),
+    ...(varsler ? { varsler } : {}),
   };
-  return { opprettelse, paaberopelse };
+  // Skjemaet krever typen og beskrivelsen før brevet lages (`korrespondansefeilene`).
+  const varsel = gittFoer && (registreringen(gittFoer) as VarseletINySak);
+  return { opprettelse, paaberopelse, vedlegg, ...(varsel ? { varsel } : {}) };
 }
 
 /**
@@ -251,15 +307,17 @@ export function brevet(
   kjerne: Kjerne
 ): Brev | Programfeil {
   try {
-    const { opprettelse, paaberopelse } = kommandoene(u, kjerne);
-    // Oppslaget har bare feltene brevet binder (`Vedlegg` i kjernen), ikke størrelsen.
-    const vedlegg = new Map(
-      u.vedlegg.map(({ vedlegg_id, filnavn, innhold_sha256 }) => [
-        vedlegg_id,
-        { vedlegg_id, filnavn, innhold_sha256 },
-      ])
+    const { opprettelse, paaberopelse, vedlegg, varsel } = kommandoene(u, kjerne);
+    return kravMotNySak(
+      opprettelse,
+      paaberopelse,
+      'TE',
+      merking,
+      kjerne,
+      vedleggskart(vedlegg),
+      sakId,
+      varsel
     );
-    return kravMotNySak(opprettelse, paaberopelse, 'TE', merking, kjerne, vedlegg, sakId);
   } catch (e) {
     console.error(e);
     return { programfeil: PROGRAMFEIL };

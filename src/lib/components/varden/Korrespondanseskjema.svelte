@@ -1,58 +1,43 @@
 <!--
-  Korrespondanse en part har sendt utenfor løsningen, lagt til i saken (OV-U79, OV-U80, OV-U98),
-  som prototypen `grunnlagsoversikt.html#reg-skjema` (arbeidsvalget 16.11 i #807, BF-49). Først
-  korrespondansen med avsenderen, så «Hva er det etter kontrakten?», med kategoriene kjernen tilbyr
-  for datoen og avsenderen (G-1). Dokumentasjonen, varslene og aksepten legges til herfra, også
-  varsler i flere spor i ett brev (#2455). Et krav eller et svar åpner skjemaet for det i samme
-  forløp, som viser til korrespondansen. Kjernen avviser det den ikke godtar.
+  Et dokument lagt til i saken (OV-U150 punkt 2): filen, når det ble sendt eller sagt, og punktene med
+  hvem som har sagt noe, hva det er, hva det gjelder og hva det svarer på. Dokumentet endrer ikke
+  utfallet. Kjernen avviser det den ikke godtar.
 -->
 <script lang="ts">
+  import { Plus } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
-  import type { Part, Spor, Varselhjemmel } from '#kjerne/typer.ts';
+  import type { Part, Punktart, Spor, Varselhjemmel } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
+  import { parteneI } from './avsendere';
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Manglene from './Manglene.svelte';
   import { SMAL, medietreff } from './medie.svelte';
+  import Nedtrekk from './Nedtrekk.svelte';
   import Panelramme from './Panelramme.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
   import Knapperad from './Knapperad.svelte';
-  import Valg from './Valg.svelte';
   import { sendeflyt } from './sendeflyt.svelte';
-  import Valgfri from './Valgfri.svelte';
-  import { aksepten, nyVersjonAvPaaberopelsen } from './kommandoer';
+  import Valg from './Valg.svelte';
   import {
-    dokumentasjonen,
-    fyllesUtISkjemaet,
-    kategoriene,
-    lagtTil,
+    dokumentkommandoen,
+    henvisningen,
+    kanBesvares,
     lagttilmangler,
-    svareneSomGjaldt,
-    tilbudteVarsler,
+    nyttPunkt,
+    punktfeltet,
     tomtLagtTil,
-    VARSELREKKEFOELGEN,
-    varselet,
     type Lagttilvalg,
+    type Punktvalg,
   } from './korrespondansen';
-  import Lagttilmerknader from './Lagttilmerknader.svelte';
-  import Varselrader from './Varselrader.svelte';
-  import { manglerIRadene, type Varselrad } from './varselrader';
-  import { brevet, sisteKunnskapsdatoen } from './lesing';
-  import { fraLista, type Mangel } from './mangler';
+  import { brevene, brevet } from './lesing';
+  import { fokuser, fraLista, type Mangel } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
-  import {
-    dagensDato,
-    KORRESPONDANSEN,
-    KUNNSKAPSDATO,
-    LEGG_TIL,
-    SPORNAVN,
-    VEDERLAGSVARSEL,
-    type Korrespondansekategori,
-  } from './tekster';
+  import { INNLEGGET, LEGG_TIL } from './tekster';
 
   let {
     kjernesak,
@@ -60,9 +45,6 @@
     u,
     spor,
     valg = $bindable(tomtLagtTil(spor)),
-    iGang = null,
-    oniGang,
-    onneste,
     onlagttil,
     onavbryt,
   }: {
@@ -70,131 +52,59 @@
     /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
     grense: VedleggForNySak;
     u: Utledning;
-    /** Sporet skjemaet er åpnet fra, som kravet, svaret og aksepten gjelder. */
+    /** Sporet skjemaet er åpnet fra. */
     spor: Spor;
-    /** Valgene står når parten går videre til krav- eller svarskjemaet og tilbake. */
     valg?: Lagttilvalg;
-    /** Kravet eller svaret som alt legges til i sporet, til det er lagt til eller forkastet. */
-    iGang?: { kategori: 'krav' | 'svar'; omtale: string } | null;
-    /** Åpner utkastet i `iGang`. */
-    oniGang?: () => void;
-    /** Kravet eller svaret fylles ut i skjemaet for det (OV-U80). */
-    onneste: (kategori: 'krav' | 'svar') => void;
-    /** Dokumentasjonen, varslene, aksepten eller kravet om forholdet er lagt til. */
-    onlagttil: (kategori: 'dokumentasjon' | 'varsel' | 'krav' | 'aksept') => void;
+    /** Dokumentet er lagt til. */
+    onlagttil: () => void;
     onavbryt: () => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
 
-  const iDag = dagensDato();
-  // G-1: kjernen tilbyr kategoriene for datoen og avsenderen. Før datoen er oppgitt, leses tilbudet
-  // på dagen i dag, og før avsenderen er valgt, som parten selv (U-2); kjernen avviser ved sendingen.
-  // Bare datoen og avsenderen endrer tilbudet, så kjernen regner ikke på nytt for hvert tegn.
-  const dato = $derived(valg.korrespondanse.dato || iDag);
-  const avsender = $derived(valg.avsender);
-  const tilbudte = $derived(kjernesak.tilbudteLagtTil(dato, avsender));
-  // U-12: dokumentasjonen skjemaet legges til på nytt i stedet for.
+  // U-12: dokumentet dette legges til på nytt i stedet for.
   const retter = $derived(
     valg.korrespondanse.retter ? brevet(u, valg.korrespondanse.retter) : null
   );
-  const kategorier = $derived(kategoriene(kjernesak.part, valg.avsender, spor, u, tilbudte));
-  const motparten = $derived(
-    valg.avsender !== null && kjernesak.part !== null && valg.avsender !== kjernesak.part
+  const manglene = $derived(lagttilmangler(valg));
+  const mangler = $derived(
+    manglene.map(([felt, tekst]): Mangel => ({ felt: id(felt), post: null, tekst }))
   );
-  const varslene = $derived(tilbudteVarsler(tilbudte));
-  // U-11 i BF-48: datoen etter punkt 34.1.3 parten sist oppga, ved feltet.
-  const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
-  // Et valg som ikke lenger står, er ikke valgt.
-  const kategori = $derived(
-    valg.kategori !== null && kategorier.includes(valg.kategori) ? valg.kategori : null
-  );
-
-  // Byggherrens svar i sporet som gjaldt på dagen, med brevet hvert står i (arbeidsvalget 16.11,
-  // punkt 6, D-9 i BF-49).
-  const svarene = $derived(
-    svareneSomGjaldt(u, spor, valg.korrespondanse.dato).flatMap((s) => {
-      const b = brevet(u, s.dokument);
-      return b ? [{ verdi: s.id, tekst: LEGG_TIL.svaretValg(b) }] : [];
-    })
-  );
-
-  // Et svar som ikke lenger står i sporet, er ikke valgt.
-  const svaret = $derived(svarene.some((x) => x.verdi === valg.svar) ? valg.svar : null);
-  const vedlegg = $derived(vedleggskart(valg.korrespondanse.vedlegg));
-  const kommando = $derived(
-    kategori === 'dokumentasjon'
-      ? dokumentasjonen(valg, kjernesak.part)
-      : kategori === 'varsel'
-        ? varselet(valg)
-        : kategori === 'aksept' && svaret
-          ? lagtTil(aksepten(spor, svaret, kjernesak.regelversjon), valg.korrespondanse)
-          : kategori === 'krav' && spor === 'forhold'
-            ? lagtTil(nyVersjonAvPaaberopelsen(u), valg.korrespondanse)
-            : null
-  );
-  // Merknadene etter OV-U102–OV-U104 for det som legges til herfra (`Lagttilmerknader`).
-  const merknader = $derived(
-    (kategori === 'aksept' || kategori === 'krav') && kommando ? kommando : null
-  );
-
-  const feltene = $derived(lagttilmangler({ ...valg, kategori, svar: svaret }));
-  // U-5 i BF-49, #3137: varslene som rader, med kjernens predikat for datoen etter § 34.1.3 (VS-U83).
-  const varselmangler = $derived(
-    kategori === 'varsel'
-      ? manglerIRadene(
-          { ...valg.varsler, utenfor: valg.korrespondanse },
-          {
-            prefiks: uid,
-            navnet: (r: Varselrad<Varselhjemmel | null>) =>
-              r.hjemmel === null ? LEGG_TIL.varselIkkeValgt : LEGG_TIL.varselnavn[r.hjemmel],
-            sendes: valg.korrespondanse.dato || null,
-            tilbudt: varslene,
-            etterBrevet: kjernesak.kunnskapsdatoEtterBrevet,
-            tekstene: {
-              ingen: VEDERLAGSVARSEL.ingenVarsler,
-              velg: LEGG_TIL.velgVarselet,
-              kanIkke: VEDERLAGSVARSEL.kanIkkeRegistreres,
-              arbeidMangler: (h) => VEDERLAGSVARSEL.beskrivelse[h].mangler,
-              etterBrevet: KUNNSKAPSDATO.etterSendt,
-            },
-          }
-        )
-      : []
-  );
-  const mangler = $derived([
-    ...Object.entries(feltene).map(
-      ([felt, tekst]): Mangel => ({ felt: id(felt), post: null, tekst: tekst! })
-    ),
-    ...varselmangler,
-  ]);
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null =>
-    flyt.forsoekt
-      ? ((feltene as Record<string, string | undefined>)[felt] ??
-        flyt.feil(varselmangler.find((m) => m.felt === id(felt))))
-      : null;
-  let aapenRad = $state<string | null>(null);
-  let radene = $state<Varselrader<Varselhjemmel | null> | null>(null);
+    flyt.forsoekt ? (manglene.find(([f]) => f === felt)?.[1] ?? null) : null;
   let oppsummering = $state<HTMLElement | null>(null);
 
-  const viderekategori = (k: Korrespondansekategori | null): k is 'krav' | 'svar' =>
-    fyllesUtISkjemaet(k, spor);
-
-  const iGangTekst = $derived(iGang ? LEGG_TIL.iGang(iGang.kategori, iGang.omtale) : null);
   async function send() {
     if (!flyt.kontroller(mangler.length ? () => oppsummering : null)) return;
-    const k = kategori;
-    if (viderekategori(k)) return iGangTekst ? flyt.hindre(iGangTekst) : onneste(k);
-    if (!kommando || k === null) return;
     const ferdig = onlagttil;
-    if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) ferdig(k);
+    const kommando = dokumentkommandoen(valg);
+    const vedlegg = vedleggskart(valg.korrespondanse.vedlegg);
+    if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) ferdig();
+  }
+
+  const flere = $derived(valg.punkter.length > 1);
+  const alle = $derived(brevene(u));
+  // Nyeste først, som i tråden.
+  const svarvalgene = (p: Punktvalg) =>
+    kanBesvares(alle, p.avsender, {
+      retter: valg.korrespondanse.retter,
+      valgt: p.svarerPaa,
+    }).toReversed();
+
+  async function leggTilPunkt() {
+    const nytt = nyttPunkt(spor, valg.punkter);
+    valg.punkter = [...valg.punkter, nytt];
+    await fokuser(() => document.getElementById(id(punktfeltet('tittel', nytt.noekkel))));
+  }
+  async function fjernPunkt(p: Punktvalg) {
+    valg.punkter = valg.punkter.filter((x) => x.noekkel !== p.noekkel);
+    await fokuser(() => document.getElementById(id('legg-til-punkt')));
   }
 
   const smal = medietreff(SMAL);
 
-  async function gaaTil(m: Mangel, e: MouseEvent) {
-    if (await radene?.gaaTil(m, e)) return;
+  function gaaTil(m: Mangel, e: MouseEvent) {
     e.preventDefault();
     const felt = document.getElementById(m.felt);
     if (felt instanceof HTMLFieldSetElement) fraLista(felt);
@@ -202,12 +112,91 @@
   }
 </script>
 
-{#snippet fastDato()}
-  <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
+{#snippet punktet(p: Punktvalg, i: number)}
+  {@const felt = (f: Parameters<typeof punktfeltet>[0]) => punktfeltet(f, p.noekkel)}
+  {@const svarvalg = svarvalgene(p)}
+  <div
+    class="punkt"
+    class:flere
+    role={flere ? 'group' : undefined}
+    aria-labelledby={flere ? id(felt('tittel')) : undefined}
+  >
+    {#if flere}
+      <div class="punkthode">
+        <h3 id={id(felt('tittel'))} tabindex="-1">{LEGG_TIL.punkt(i + 1)}</h3>
+        <Knapp
+          variant="lenke"
+          kompakt
+          dempet
+          aria-label={LEGG_TIL.fjernPunktNavn(i + 1)}
+          onclick={() => fjernPunkt(p)}>{LEGG_TIL.fjernPunkt}</Knapp
+        >
+      </div>
+    {/if}
+    <Knapperad
+      navn={id(felt('avsender'))}
+      spoersmaal={LEGG_TIL.avsenderen}
+      valg={LEGG_TIL.avsendere}
+      bind:verdi={
+        () => p.avsender,
+        (v: Part | null) => {
+          // Det punktet svarer på, er sagt av den andre parten.
+          if (v !== p.avsender) p.svarerPaa = null;
+          p.avsender = v;
+        }
+      }
+      feil={feil(felt('avsender'))}
+    />
+    <Nedtrekk
+      id={id(felt('art'))}
+      etikett={LEGG_TIL.arten}
+      valg={LEGG_TIL.arter}
+      tomt={LEGG_TIL.velg}
+      paakrevd
+      bind:verdi={() => p.art ?? '', (v) => (p.art = (v || null) as Punktart | null)}
+      feil={feil(felt('art'))}
+    />
+    {#if p.art === 'varsel'}
+      <Valg
+        navn={id(felt('hjemmel'))}
+        spoersmaal={LEGG_TIL.varselet}
+        valg={LEGG_TIL.varsler}
+        stablet
+        lett
+        bind:verdi={() => p.hjemmel, (v: Varselhjemmel | null) => (p.hjemmel = v)}
+        feil={feil(felt('hjemmel'))}
+      />
+    {:else}
+      <Valg
+        navn={id(felt('spor'))}
+        spoersmaal={LEGG_TIL.gjelder}
+        valg={LEGG_TIL.gjelderValg}
+        stablet
+        lett
+        bind:verdi={() => p.spor, (v) => v && (p.spor = v)}
+      />
+    {/if}
+    {#if svarvalg.length}
+      <Nedtrekk
+        id={id(felt('svarer-paa'))}
+        etikett={LEGG_TIL.svarerPaa}
+        valgfri
+        valg={svarvalg.map((b) => ({ verdi: b.id, tekst: INNLEGGET.brevvalg(b) }))}
+        tomt={LEGG_TIL.ikkeOppgitt}
+        bind:verdi={
+          () => p.svarerPaa?.hendelse ?? '',
+          (v) => {
+            const b = svarvalg.find((x) => x.id === v);
+            if (v !== (p.svarerPaa?.hendelse ?? '')) p.svarerPaa = b ? henvisningen(b) : null;
+          }
+        }
+      />
+    {/if}
+  </div>
 {/snippet}
 
 <!-- Registrering er ikke sending: ingen stegviser og ingen hilsen, og stempelet sier at
-     korrespondansen ikke er lagt til (#2947). -->
+     dokumentet ikke er lagt til (#2947). -->
 <Arbeidsflate>
   {#snippet hoved()}
     <form
@@ -226,7 +215,7 @@
           </h2>
           {#if smal.treff}<Utkaststempel tekst={LEGG_TIL.utkast} />{/if}
         </div>
-        <p class="dempet">{retter ? LEGG_TIL.paaNytt(retter) : LEGG_TIL.vurderes}</p>
+        <p class="dempet">{retter ? LEGG_TIL.paaNytt(retter) : LEGG_TIL.dokumentasjon}</p>
       </header>
 
       {#if flyt.forsoekt && mangler.length}
@@ -235,98 +224,27 @@
 
       <div class="innhold">
         <Korrespondansen {id} bind:valg={valg.korrespondanse} {feil} {grense} hva="korrespondanse">
-          {#snippet etterTypen()}
-            <Knapperad
-              navn={id('avsender')}
-              spoersmaal={LEGG_TIL.avsenderen}
-              valg={LEGG_TIL.avsendere}
-              bind:verdi={() => valg.avsender, (p: Part | null) => (valg.avsender = p)}
-              feil={feil('avsender')}
-            />
+          {#snippet foerBeskrivelsen()}
+            <div class="punkter">
+              {#each valg.punkter as p, i (p.noekkel)}
+                {@render punktet(p, i)}
+              {/each}
+              <div>
+                <Knapp variant="lenke" kompakt id={id('legg-til-punkt')} onclick={leggTilPunkt}
+                  ><Plus size={16} aria-hidden="true" />{LEGG_TIL.leggTilPunkt}</Knapp
+                >
+                <p class="dempet">{LEGG_TIL.leggTilPunktHjelp}</p>
+              </div>
+            </div>
             <Sammekorrespondanse
               navn={id('samme')}
               {u}
               part={kjernesak.part}
-              avsender={valg.avsender}
+              avsendere={parteneI(valg.punkter)}
               bind:valg={valg.korrespondanse}
             />
           {/snippet}
-          {#snippet foerBeskrivelsen()}
-            <Valg
-              navn={id('kategori')}
-              spoersmaal={LEGG_TIL.kategorien}
-              valg={kategorier.map((k) => ({
-                verdi: k,
-                tekst: LEGG_TIL.merke[k],
-                ...(k === 'dokumentasjon' ? { forklaring: LEGG_TIL.dokumentasjonForklaring } : {}),
-              }))}
-              bind:verdi={() => kategori, (k) => (valg.kategori = k)}
-              feil={feil('kategori')}
-              hjelp={motparten ? LEGG_TIL.motparten : undefined}
-              stablet
-              lett
-            />
-
-            {#if kategori === 'dokumentasjon'}
-              <fieldset class="gruppe" aria-describedby={id('gjelder-hjelp')}>
-                <legend><Valgfri>{LEGG_TIL.gjelder}</Valgfri></legend>
-                <p class="dempet" id={id('gjelder-hjelp')}>{LEGG_TIL.gjelderHjelp}</p>
-                {#each ['forhold', 'vederlag', 'frist'] as const as s (s)}
-                  <label class:valgt={valg.spor.includes(s)}>
-                    <input type="checkbox" value={s} bind:group={valg.spor} />
-                    {SPORNAVN[s]}
-                  </label>
-                {/each}
-              </fieldset>
-            {:else if kategori === 'varsel'}
-              <fieldset
-                class="gruppe"
-                aria-describedby={`${id('varsler-hjelp')} ${id('kapittel-b')}`}
-              >
-                <legend>{LEGG_TIL.varslene}</legend>
-                <p class="dempet" id={id('varsler-hjelp')}>{LEGG_TIL.varsleneHjelp}</p>
-                <!-- U-5: opplysningen om kapittel B, som ved varselet etter punkt 32.2 (VS-U77 punkt 29). -->
-                <p class="dempet" id={id('kapittel-b')}>{KORRESPONDANSEN.kapittelB}</p>
-                <Varselrader
-                  bind:this={radene}
-                  {id}
-                  bind:valg={valg.varsler}
-                  bind:aapen={aapenRad}
-                  tilbudt={varslene}
-                  rekkefoelge={VARSELREKKEFOELGEN}
-                  registreres
-                  sendes={valg.korrespondanse.dato || null}
-                  sisteKunnskapsdato={!!sisteKunnskapsdato}
-                  {fastDato}
-                  klarOverHjelp={LEGG_TIL.klarOverHjelp}
-                  ikkeValgt={LEGG_TIL.varselIkkeValgt}
-                  overskrift="h3"
-                  {feil}
-                />
-              </fieldset>
-            {:else if kategori === 'aksept'}
-              <Valg
-                navn={id('svar')}
-                spoersmaal={LEGG_TIL.svaret}
-                valg={svarene}
-                bind:verdi={() => svaret, (x) => (valg.svar = x)}
-                feil={feil('svar')}
-                hjelp={LEGG_TIL.svaretHjelp}
-                stablet
-                lett
-              />
-            {:else if viderekategori(kategori)}
-              <p class="dempet">{LEGG_TIL.neste[kategori]}</p>
-              {#if kategori === 'krav'}
-                <p class="dempet">{LEGG_TIL.kravetErVarselet}</p>
-              {/if}
-            {/if}
-          {/snippet}
         </Korrespondansen>
-
-        {#if merknader}
-          <Lagttilmerknader {kjernesak} {u} {spor} kommando={merknader} {vedlegg} />
-        {/if}
       </div>
     </form>
   {/snippet}
@@ -340,18 +258,8 @@
             <Knapp variant="lenke" onclick={onavbryt}>{LEGG_TIL.avbryt}</Knapp>
           </div>
         {/snippet}
-        {#snippet tilUtkastet()}
-          {#if iGang}<Knapp variant="lenke" kompakt onclick={oniGang}
-              >{LEGG_TIL.tilIGang[iGang.kategori]}</Knapp
-            >{/if}
-        {/snippet}
-        <Sendeknapp
-          {flyt}
-          onclick={send}
-          opptatt={kjernesak.sender}
-          ramme={knapprad}
-          handling={iGang && flyt.hindring === iGangTekst ? tilUtkastet : undefined}
-          >{viderekategori(kategori) ? LEGG_TIL.gaaVidere : LEGG_TIL.leggTil}</Sendeknapp
+        <Sendeknapp {flyt} onclick={send} opptatt={kjernesak.sender} ramme={knapprad}
+          >{LEGG_TIL.leggTil}</Sendeknapp
         >
       </div>
     </Panelramme>
@@ -394,32 +302,31 @@
     gap: var(--spacing-5);
     padding: var(--spacing-6) 0;
   }
-  .gruppe {
+  .punkter,
+  .punkt {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
-    border: 0;
-    padding: 0;
-    margin: 0;
+    gap: var(--spacing-4);
   }
-  .gruppe legend {
-    width: 100%;
-    font-weight: 600;
-    margin-bottom: var(--spacing-1);
+  /* Flere punkter skilles med en linje, som postene i kravskjemaene. */
+  .punkt.flere:not(:first-child) {
+    padding-top: var(--spacing-4);
+    border-top: var(--rule);
   }
-  /* Samme høyde og flate som valgkortene i `Valg`, så målet er stort nok (WCAG 2.5.5). */
-  .gruppe label {
+  .punkthode {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-3);
-    width: fit-content;
-    min-height: 48px;
-    padding: 0 var(--spacing-4);
-    border-radius: var(--r-felt);
-    cursor: pointer;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-1) var(--spacing-4);
   }
-  .gruppe label.valgt {
-    background: var(--surface-selected);
+  h3 {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  h3:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   .dempet {
     color: var(--ink-3);

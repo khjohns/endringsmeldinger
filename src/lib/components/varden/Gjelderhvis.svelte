@@ -1,8 +1,8 @@
 <!--
   «Subsidiært» over et spørsmål i svaret, som dempet tekst (#3024). Ordet åpner det i et
-  foregående lag som rammer standpunktet, én forutsetning per linje i brevets rekkefølge
-  (#1391, #1400). Skjemaet skiller ikke lagene. Hva en forutsetning er, og hvordan den skrives,
-  er sporets eget (`Utkastlag<F>`, #1778).
+  tidligere svar som rammer standpunktet, én forutsetning per linje i brevets rekkefølge
+  (#1391, #1400). Hva en forutsetning er, og hvordan den skrives,
+  er sporets eget (`Svarskjema<F>`, #1778).
 -->
 <script lang="ts" generics="F">
   import type { Snippet } from 'svelte';
@@ -13,9 +13,11 @@
     id,
     liste,
     punkt,
+    tekst = SKJEMA.subsidiaert,
   }: {
     /** Spørsmålet viser til lista med `aria-describedby`, også når den er lukket. */
     id: string;
+    tekst?: string;
     liste: F[];
     punkt: Snippet<[F]>;
   } = $props();
@@ -32,8 +34,7 @@
       aria-expanded={aapen}
       aria-controls={id}
       onclick={() => (aapen = !aapen)}
-      >{SKJEMA.subsidiaert}<span class="pil" aria-hidden="true"><ChevronRight size={14} /></span
-      ></button
+      >{tekst}<span class="pil" aria-hidden="true"><ChevronRight size={14} /></span></button
     >
     <div class="forutsetninger" {id} hidden={!aapen}>
       <p>{SKJEMA.gjelderHvis}</p>

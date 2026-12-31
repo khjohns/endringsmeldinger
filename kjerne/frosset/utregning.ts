@@ -5,19 +5,11 @@
 
 import { beloep } from '../regler/beloep.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import {
-  iSporet,
-  type Svarsutregning,
-  type Svarvurdering,
-  type VarselIKravet,
-} from './byggeklosser.ts';
+import { iSporet, type Svarsutregning, type Svarvurdering } from './byggeklosser.ts';
 import { UTREGNING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
 import { SAMMENLIKNES_I_VEDERLAGET, UTREGNING_I_VEDERLAGET } from '../spor/vederlag/frysing.ts';
-import {
-  SAMMENLIKNES_I_FRISTEN,
-  UTREGNING_I_FRISTEN,
-  type Foresporselsrelasjon,
-} from '../spor/frist/frysing.ts';
+import { SAMMENLIKNES_I_FRISTEN, UTREGNING_I_FRISTEN } from '../spor/frist/frysing.ts';
+import type { Foresporselsrelasjon } from '../utledning/foresporsler.ts';
 import type { Krav, Spor } from '../typer.ts';
 
 /**
@@ -36,10 +28,7 @@ export function utenforOmfanget(spor: Spor, v: Record<string, unknown>): string 
  * Serverens utregning av svaret, med navnene i formatet (`UTREGNING` i
  * `format.ts`). Forholdet har ingen utregning, bare kontrollen av
  * vurderingene. Kaster `UgyldigVurdering`, og `UgyldigBeloep` for et beløp i
- * vurderingene som ikke er et tall. Et krevd beløp som ikke kan leses, kaster `Error`. `staar`
- * er innsigelsene fra svarene før (`Utregningsgrunnlag`). Uten dem regnes svaret bare med
- * standpunktene i vurderingene, som for et svar fra løsningen, som ikke kan være taust om et
- * varsel der innsigelsen står (VS-U80). `lagtTil` er et svar lagt til (VS-U119).
+ * vurderingene som ikke er et tall. Et krevd beløp som ikke kan leses, kaster `Error`.
  */
 export function regnUtSvar(
   spor: Spor,
@@ -48,18 +37,14 @@ export function regnUtSvar(
     krav,
     paaberopelse,
     foresporsel = null,
-    staar = [],
-    lagtTil = false,
   }: {
     krav: Krav;
     paaberopelse: Krav | null;
     foresporsel?: Foresporselsrelasjon | null;
-    staar?: readonly VarselIKravet[];
-    lagtTil?: boolean;
   },
   regler: Regelsett
 ): Record<string, unknown> {
-  return utregningI(spor).regnUt(v, { krav, paaberopelse, foresporsel, staar, lagtTil }, regler);
+  return utregningI(spor).regnUt(v, { krav, paaberopelse, foresporsel }, regler);
 }
 
 /** Utregningen i sporet (`iSporet`). */

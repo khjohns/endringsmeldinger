@@ -34,15 +34,13 @@ grunnlag = "B-17, LV-U2, DL-U6, EO-U49 punkt 1. Andre sakstyper enn `krav_om_end
 [[hendelse]]
 navn = "dokument_registrert"
 beskrivelse = """
-Ett dokument fra én part: kravene, svarene, utsagnene og opplysningene i det.
+Ett brev fra løsningen, fra én part: kravene, svarene og utsagnene i det.
 Et brev med flere svar er én rad, og saksversjonen øker med én. Dokumentet har
-minst ett krav, ett svar eller ett utsagn, eller er et brev registrert som
-dokumentasjon. Avsenderen er `aktor_rolle`, eller `avsender` når et brev registrert
-som dokumentasjon er sendt av motparten (OV-U79). Et brev appen sender, har brevteksten
-(`brevtekst`); et registrert brev har ingen. Et brev appen sender med krav, svar,
+minst ett krav, ett svar eller ett utsagn. Avsenderen er `aktor_rolle`. Et dokument en part
+legger til, er `dokument_lagt_til`. Et brev appen sender, har brevteksten (`brevtekst`). Et brev appen sender med krav, svar,
 aksept, trekk eller innlegg, har også tittelen på brevet, frosset med teksten
 (`brevtittel`, MM-U3, #1536), og hvert brev appen sender, har nummeret sitt i saken
-(`brevnummer`, LV-U44; korrespondanse lagt til har ikke noe nummer før LV-U45 bygges, G-15 i BF-49) og merkingen, frosset da brevet ble skrevet
+(`brevnummer`, LV-U44) og merkingen, frosset da brevet ble skrevet
 (`merking`, for eksempel K201-KOE-017-03, LV-U53, LV-U24). Med merkingen står Deres ref.:
 merkingen på hvert av motpartens brev som brevet svarer på, godtar, bestrider eller viser til i et innlegg,
 frosset da brevet ble skrevet (`deres_ref`, LV-U27, LV-U49, LV-U50, LV-U51); uten slike brev
@@ -62,28 +60,6 @@ stedet for `rammetekst` (#3164). Vedleggene står da der, og ikke i et eget avsn
 `blankettramme` har
 prosjektet og kontrakten, merknaden ved tittelen, saken, brevnummeret, datoen, partene, brevene
 det svarer på eller gjelder (`viser_til`), underskriften, vedleggene, kopilisten og bunnteksten.
-Registrert korrespondanse har typen: brev, e-post, møtereferat, eller notat
-og annet dokument (`korrespondansetype`, `brev`, `e_post`, `moetereferat` eller `notat`, OV-U79,
-LV-U42), og et brev fra appen har den ikke. Et registrert brev kan ha sendemåten
-(`sendemaate`, `post`, `pdf_e_post`, `prosjekthotell` eller `annen_maate`, OV-U79), og
-annen korrespondanse har den ikke. All registrert korrespondanse kan ha den korte beskrivelsen
-med egne ord (`beskrivelse`, OV-U79). Et brev registrert som
-dokumentasjon har beskrivelsen med egne ord (`beskrivelse`), sporene det hører
-til (`spor`, uten dem saken), datoen det ble sendt, brevet som vedlegg og
-eventuelt avsenderen, og ikke noe annet. En retting av en slik registrering fra samme side viser til den
-(`retter`): enten en fullstendig ny registrering, også som et krav, svar, aksept eller
-varsel lagt til (D-13 i BF-49, OV-U123 punkt 23), eller, når brevet ikke hører
-til saken, bare henvisningen og `ikke_i_saken`. Registreringen som rettes, står.
-Korrespondanse som legges til, kan vise til en registrering motparten har lagt til av samme
-korrespondanse, med samme avsender (`samme_korrespondanse`, OV-U130, OV-U131). Motpartens
-registrering står, og bare visningen leser henvisningen (OV-U132).
-Et krav, et svar eller en aksept i registrert korrespondanse har samme virkning
-som fra appen, med datoen avsenderen oppgir (`opplysninger` med `hva` = `sendt`).
-Det som ikke kunne gis på den datoen, et svar på en kravversjon som da ikke var
-gjeldende eller en aksept av et svar som da ikke var byggherrens gjeldende svar,
-står uten virkning. Et krav sendt før totalentreprenørens siste krav i sporet
-blir ikke gjeldende, men datoen regnes med for hvilket varsel som kom først
-(OV-U102).
 
 Fra format 2 skrives `tittelopplysninger` sammen med `brevtittel`: `sak` med `kode`
 (`koe` eller `eo`) og positivt heltall `loepenummer`, og `paaberopt_forhold`
@@ -91,8 +67,26 @@ med underkategorien når brevet har en påberopelse. En blankett med bare varsle
 `traadtittel` er brevets
 frosne betegnelse i brevtråden. Feltene hører til brev med tekst fra løsningen
 (MM-U57)."""
-felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "rammetekst", "blankettramme", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "samme_korrespondanse", "avsender", "ikke_fylt_ut"]
-grunnlag = "MM-U10, LV-U2, OV-U4, OV-U16, OV-U17, OV-U18, OV-U80, OV-U98, MM-U43 punkt 9, designnotatet 4.1. Navnene `retter` og `ikke_i_saken` er arbeidsvalget 22.10 i #1045. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `korrespondansetype` er D1 A i #1497, med `moetereferat` og `notat` fra kapittel D i kontraktsgrunnlaget (B i #2056). `sendemaate` er OV-U79, med verdiene fra skjemaet i Varden (#807). At sendemåten og beskrivelsen er valgfrie til skjemaet i Varden har dem, er arbeidsvalget 2 A 16.11 i #807. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497. `avsender` er OV-U79 og OV-U80 (#2069): parten som sendte et brev registrert som dokumentasjon, bare når det er motparten av den som la det til. `ikke_fylt_ut` er svaret 27.11 i #807 (D-12 i BF-49): skjemaet for kravet eller svaret parten avbrøt, `krav` eller `svar`, bare i et brev registrert som dokumentasjon og ikke i et brev motparten sendte. Ingen regel leser det. `samme_korrespondanse` er OV-U130 og OV-U131, med navnet fra arbeidsvalget 6 A i #2506. Ingen regel leser det (OV-U132)"
+felt = ["krav", "svar", "utsagn", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "rammetekst", "blankettramme", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref"]
+grunnlag = "MM-U10, LV-U2, OV-U150, designnotatet 4.1. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497."
+
+[[hendelse]]
+navn = "dokument_lagt_til"
+beskrivelse = """
+Et dokument en part har lagt til i saken (OV-U150 punkt 2). Det endrer ikke utfallet (punkt 1), og
+utledningen av utfallet leser det ikke. `innhold` er det partene har sagt i det, punkt for punkt, med
+hvem som har sagt det (`avsender`), arten, sporet, bestemmelsen for et varsel og eventuelt det punktet
+svarer på (`svarer_paa`). Punktet kan angi hva det gjelder (`gjelder`) og typen utgifter
+(`utgifter`). Et varsel har en egen ID (`varsel_id`) som et brev kan vise til. En henvisning
+til en forespørsel etter punkt 33.6.2 identifiserer både dokumentet og punktet i det.
+`dokumentasjon` er filen, som er påkrevd (OV-U153). `sendt` er dagen parten oppgir,
+`beskrivelse` beskrivelsen med egne ord, og `korrespondansetype` er `brev`, `e_post`, `moetereferat`
+eller `notat`. Bare et brev kan ha `sendemaate` (OV-U79). Parten som la det til, er `aktor_rolle`.
+`retter` viser til dokumentet det erstatter, fra samme side (OV-U17). Hører et dokument ikke til saken,
+har raden bare `retter` og `ikke_i_saken` (OV-U18). Raden som rettes, står. `samme_korrespondanse` viser
+til et dokument motparten har lagt til av samme korrespondanse (OV-U130, OV-U131)."""
+felt = ["innhold", "dokumentasjon", "sendt", "beskrivelse", "korrespondansetype", "sendemaate", "samme_korrespondanse", "retter", "ikke_i_saken"]
+grunnlag = "OV-U150, OV-U153, VS-U146, OV-U17, OV-U18, OV-U79, OV-U130, OV-U131"
 
 [[hendelse]]
 navn = "henvisning_fra_sak"
@@ -127,229 +121,239 @@ En kravversjon av grunnlaget. `erstatter` er forrige kravversjon i sporet.
 (`KATEGORIER` i `kjerne/format/koder.ts`), for eksempel `endring` og
 `irregulaer_endring`. Et ukjent par gjør raden ikke forstått. I underkategorien
 `endringsordre` oppgir TE endringsordrens dato eller nummer (`endringsordre`),
-og bare der. TE oppgir datoen varslingsplikten løper fra: i hovedkategorien
-`endring`, unntatt `endringsordre`, datoen pålegget ble mottatt
-(`paalegg_mottatt`), og i `svikt` og `andre_forhold` datoen TE ble klar over
-forholdet (`klar_over_forholdet`). Feltet finnes bare i kategorien det hører til.
-Et krav fra appen har det; et registrert krav kan mangle det. Kommandoen avviser
-en dato etter skrivetidspunktet i norsk tid (`DATO_ETTER_BREVET`); ingen regel
-vurderer rettidigheten. TEs beskrivelse av forholdet står i brevteksten, som
-utdypningen under kravet. `varsler` er varslene etter punkt 32.2 påberopelsen bygger på,
-med ID-en, brevet varselet står i, og datoen brevet hadde. Er brevet selv varselet, står
-det der. Feltet mangler når det første varselet er lagt til, og i et krav lagt til (#3524)."""
+og bare der. Ved andre endringer oppgir TE når pålegget ble mottatt
+(`paalegg_mottatt`) eller når TE ble klar over forholdet (`klar_over_forholdet`).
+Ved svikt og andre forhold brukes bare det siste feltet. Beskrivelsen står i brevteksten.
+`varsler` angir hvilke varsler etter punkt 32.2 påberopelsen bygger på. Hvert varsel har
+en ID og en henvisning med dato til et brev eller dokument. Påberopelsen kan selv være
+varselet. Et varsel i et dokument blir ikke valgt bare fordi dokumentet ligger i saken."""
 felt = ["id", "spor", "erstatter", "varsler", "hovedkategori", "underkategori", "endringsordre", "paalegg_mottatt", "klar_over_forholdet"]
-grunnlag = "KA-U2, GR-U16, VS-U26, VS-U146, designnotatet 4.2. Navnet på forholdet er sakstittelen (LV-U43), så kravet har ingen egen tittel"
+grunnlag = "KA-U2, GR-U16, VS-U26, VS-U146, VS-U170, designnotatet 4.2. Navnet på forholdet er sakstittelen (LV-U43), så kravet har ingen egen tittel"
 
 [[krav]]
 spor = "vederlag"
 beskrivelse = """
-En kravversjon av vederlaget, i kroner over 0. `kravposter` er justeringen ellers, én post per
-del av arbeidet, hver med `id`, betegnelsen P1, P2 … fra serveren, beskrivelse og
-oppgjørsform (`tilbud` etter punkt 34.2.1 med beløp, `enhetspriser` etter punkt 34.3 med
-eventuelt justerte enhetspriser og anslag, `regningsarbeid` etter punkt 34.4 med eventuelt
-kostnadsoverslag). En kravpost med regningsarbeid eller justerte enhetspriser kan ha `varsel`,
-valget av varselet for posten: `{ art: "gitt", varsel }` viser til et varsel i saken, og
-`{ art: "kravet" }` sier at kravet er varselet for posten. Valget er påkrevd når saken har et
-varsel etter samme bestemmelse som ingen kravpost viser til, og kravet ellers ville vært varselet
-for posten (VS-U87 punkt 23 og beslutningsdelen). I en KOE som bestrider en endringsordre, er
-`bestrider` det bestridte utsagnet kravposten gjelder (EO-U75). `saerskilt` er postene utenfor: kravet etter punkt 34.1.3 annet ledd
-(`produktivitet`) og rigg og drift (`rigg_og_drift`). Minst én kravpost eller én post utenfor
-står. `trekker` er kravpostene fra forrige versjon TE trekker; hver kravpost i forrige versjon
-er med eller trekkes. `trekker_saerskilt` er postene utenfor fra forrige versjon TE trekker
-(`produktivitet`); posten etter punkt 34.1.3 annet ledd i forrige versjon er med eller trekkes.
-Posten etter punkt 34.1.3 annet ledd har oppgjørsform som en kravpost (`oppgjoersform`, med
-`beloep`, `anslag` eller `kostnadsoverslag`), uten justerte enhetspriser og varsel ennå
-(OV-U106, OV-U107). Den kan ha datoen TE oppgir å ha blitt klar over at utgiftene
-ville påløpe (`klar_over_utgiftene`), bare i den første versjonen med posten, når kravet er det
-første varselet løsningen kjenner."""
-felt = ["id", "spor", "erstatter", "kravposter", "saerskilt", "trekker", "trekker_saerskilt"]
-grunnlag = "KA-U2, KA-U8, KA-U53, KA-U56, KA-U66, KA-U83, EO-U75, OV-U89 punkt 6 og 17, OV-U115 punkt 19–22, KA-U70, VS-U87 punkt 23, arbeidsvalget 07.11 i domenetabellen (#1663) og arbeidsvalg 3 og 4 26.11 i #2408"
+En versjon av vederlagskravet. `viser_til` angir varslene etter punkt 34.1.2
+som TE uttrykkelig viser til. Kravet kan selv være varselet.
+Hver post i `kravposter` har ID, betegnelse (P1, P2 …) og beskrivelse. Posten kan ha
+PNS-kode (`pns`) og vise til et bestridt utsagn i en endringsordre (`bestrider`).
+`oppgjoersform` er tilbud med beløp, enhetspriser med eventuell justering og anslag
+eller regningsarbeid med eventuelt kostnadsoverslag. `saerskilt` på posten angir
+produktivitet eller rigg og drift. Rigg og drift har beløp uten oppgjørsform.
+`varsler` på posten viser til varsler etter punkt 34.1.3, 34.3.3 eller 34.4.
+Hvert varsel har ID, hjemmel og henvisning med dato til et brev eller dokument.
+`trekker` angir postene TE trekker fra forrige versjon."""
+felt = ["id", "spor", "erstatter", "kravposter", "trekker", "viser_til"]
+grunnlag = "KA-U53, KA-U55, KA-U56, KA-U66, EO-U75, OV-U115 punkt 19–22, OV-U152, VS-U146 punkt 8–10, VS-U164"
 
 [[krav]]
 spor = "frist"
 beskrivelse = """
-En kravversjon av fristforlengelsen: `frister` har én rad per frist i kontrakten, med `id`,
-dagene over 0 og fristen, enten `frist_id` i fristtabellen for prosjektet med nummeret og navnet
-derfra, eller nummeret og navnet for en frist som ikke er registrert. Kravet har ingen sum.
-`trekker` er fristene fra forrige versjon TE trekker. `gjelder` er byggherrens forespørsel
-etter § 33.6.2 kravet svarer på, satt når kravet sendes mens forespørselen er ubesvart
-(HF-U1, LV-U18 punkt 3)."""
-felt = ["id", "spor", "erstatter", "gjelder", "frister", "trekker"]
-grunnlag = "KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23"
+En versjon av kravet om fristforlengelse. `frister` har én rad per frist TE krever
+forlenget, med `id`, navn, eventuelt nummer og et positivt antall dager. En registrert
+frist har også `frist_id` fra prosjektets fristtabell. Kravet har ingen sum.
+`trekker` angir fristene TE trekker fra forrige versjon. `viser_til` angir varslene
+etter punkt 33.4 med ID, hjemmel og henvisning til brevet eller dokumentet med dato.
+Kravet kan selv være varselet. `svarer_paa` angir forespørslene etter punkt 33.6.2
+som TE sier kravet besvarer, hver med `hendelse`, `element` og `dato`."""
+felt = ["id", "spor", "erstatter", "frister", "trekker", "svarer_paa", "viser_til"]
+grunnlag = "KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23, VS-U163 punkt 2 og 4, OV-U150"
 
 [[svar]]
 spor = "forhold"
 beskrivelse = """
-Byggherrens svar på en kravversjon av grunnlaget. `gjelder` er kravversjonen,
-`erstatter` svaret en revisjon erstatter. Grunnlaget har ingen utregning.
-Et brev fra løsningen har `godkjenner` med resultatet, `innsigelser` med det byggherren mener om
-varselet etter punkt 32.2, `varslingsplikt` når punktet gjaldt, og `regelversjon`. Uten
-`innsigelser` har byggherren ingen innsigelse. Et svar lagt til har `standpunkter` og
-`beslutningsgrunnlag` i stedet (#3524)."""
-felt = ["id", "spor", "gjelder", "erstatter", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner", "standpunkter", "beslutningsgrunnlag"]
-grunnlag = "KA-U1, MM-U9, VS-U146, designnotatet 4.2 og 4.3"
+Byggherrens svar på påberopelsen som `gjelder` viser til. En revisjon viser til forrige svar i `erstatter`.
+`godkjenner.resultat` er `godkjent`, `avslaatt` eller `frafalt`. Frafallet gjelder pålegget.
+`varslingsplikt` står når punkt 32.2 gjaldt ved sending. Uavhengig av dette kan
+`innsigelser` inneholde én samlet innsigelse etter punkt 32.2 med `mener`,
+`mot_varslene` og eventuelt `foerst_gitt`. Kjernen utleder standpunktene ved lesing."""
+felt = ["id", "spor", "gjelder", "erstatter", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner"]
+grunnlag = "GR-U9, GR-U10, VS-U146 punkt 13–14, VS-U166, VS-U167, MM-U79"
 
 [[svar]]
 spor = "vederlag"
 beskrivelse = """
-Byggherrens svar på en kravversjon av vederlaget, med serverens utregning.
-`grunnlagskrav` er grunnlagsversjonen svaret ble regnet mot. Om svaret er
-subsidiært til grunnlaget, leses av den og lagres ikke (#342). `akseptfrist` er
-akseptfristen byggherren satte, en kalenderdag uten virkning i løsningen (HF-U23).
-`bare_varselet: true` er svaret bare på varselet etter § 34.3.3 første ledd eller
-§ 34.4 for kravpostene der kravet selv er varselet. Det har kravversjonen i
-`gjelder`, standpunktene til varslene og justeringen for postene og ingen
-utregning, og er ikke et svar på kravet (VS-U96 punkt 38 og 39).
-`vurderinger.hovedkrav_varslet_i_tide` kan brukes i kommandoen for svar på
-det første kjente varselet etter § 34.1.2, også når kravet selv er varselet.
-Verdien lagres som standpunktet `rettidighet` etter § 34.1.2 og gjelder hele
-vederlagskravet (VS-U100)."""
-felt = ["id", "spor", "gjelder", "bare_varselet", "erstatter", "paaberopelse", "akseptfrist", "standpunkter", "utregning", "beslutningsgrunnlag"]
-grunnlag = "B-13, MM-U9, HF-U1, GR-U1, GR-U4, HF-U23, VS-U96"
+`gjelder` viser til kravversjonen eller et eget varsel. Svaret angir påberopelsen,
+standpunktene og regelversjonen. En revisjon viser til forrige svar i `erstatter`.
+Et svar på kravet angir også om byggherren måtte svare på varslingen etter punkt 34.1.2
+(`svarplikt_3412`) og om hele kravet godkjennes (`godkjenner_hele_kravet`).
+Det kan ha en `akseptfrist` og kreve ny godtakelse (`maa_godtas_paa_nytt`).
+Kjernen utleder oppgjøret fra kravversjonen og de lagrede standpunktene."""
+felt = ["id", "spor", "gjelder", "erstatter", "paaberopelse", "standpunkter", "regelversjon", "akseptfrist", "svarplikt_3412", "godkjenner_hele_kravet", "maa_godtas_paa_nytt"]
+grunnlag = "VS-U146 punkt 16, VS-U164, VS-U165, MM-U79, HF-U23, OV-U155"
 
 [[svar]]
 spor = "frist"
 beskrivelse = """
-Byggherrens svar på en kravversjon av fristen, med serverens utregning.
-`grunnlagskrav` er grunnlagsversjonen svaret ble regnet mot (#342). `akseptfrist` er
-akseptfristen byggherren satte, en kalenderdag uten virkning i løsningen (HF-U23).
-Svaret på varselet etter § 33.4 som står alene har varselet i `gjelder`, bare
-standpunktet til varselet og ingen utregning (VS-U96 punkt 32). Når kravet selv er
-varselet, har svaret bare på varselet kravversjonen i `gjelder` og `bare_varselet: true`,
-med det samme standpunktet, og er ikke et svar på kravet (punkt 38 og 39)."""
-felt = ["id", "spor", "gjelder", "bare_varselet", "erstatter", "paaberopelse", "akseptfrist", "standpunkter", "utregning", "beslutningsgrunnlag"]
-grunnlag = "B-13, MM-U9, HF-U1, GR-U1, GR-U4, HF-U23, VS-U96"
+Byggherrens svar på kravet eller på et varsel (`gjelder`), med påberopelsen,
+standpunktene og regelversjonen. En revisjon viser til forrige svar i `erstatter`.
+Svaret på kravet angir om hele kravet godkjennes (`godkjenner_hele_kravet`).
+Det kan ha en `akseptfrist` og kreve ny godtakelse (`maa_godtas_paa_nytt`).
+Leseren godtar også `uten_virkning` med ID-ene til innsigelsene som var uten
+virkning da brevet ble sendt.
+Et eget varselsvar har ett standpunkt etter punkt 33.4, 33.6.1 eller 33.6.2."""
+felt = ["id", "spor", "gjelder", "erstatter", "paaberopelse", "akseptfrist", "godkjenner_hele_kravet", "maa_godtas_paa_nytt", "standpunkter", "regelversjon", "uten_virkning"]
+grunnlag = "VS-U146 punkt 16, VS-U163, VS-U165, MM-U60, MM-U79, HF-U23"
 
-# Standpunktene i et svar, i rekkefølgen brevet setter dem. Arten avgjør
-# feltene. Et standpunkt byggherren ikke har tatt, utelates (KA-U4).
+# Standpunktene slik de står i brevet før kjernen leser dem.
 
 [[standpunkt]]
 art = "rettidighet"
-spor = ["forhold", "vederlag", "frist"]
+spor = ["vederlag", "frist"]
 beskrivelse = """
-Om varselet kom i tide: § 32.2 i grunnlaget, § 34.1.2, § 34.1.3, § 34.3.3 eller
-§ 34.4 i vederlaget, § 33.4 i fristen. `gjelder` er kravversjonen, eller TEs varsel
-etter § 33.4, § 34.1.2 eller § 34.1.3. Etter § 34.3.3 og § 34.4 er `gjelder`
-kravposten. Når varselet etter § 34.1.3 kom for sent og byggherren godkjenner fast sum
-for posten etter § 34.1.3 annet ledd, er `begrenset_beloep` det byggherren godkjenner for
-posten etter begrensningen. Ellers står begrensningen uten beløp (OV-U106)."""
-felt = ["id", "art", "gjelder", "hjemmel", "i_tide", "begrenset_beloep"]
-grunnlag = "KA-U4, MM-U1, MM-U8, VS-U3, VS-U5, OV-U22, KA-U64, VS-U56"
+`i_tide` er byggherrens vurdering etter `hjemmel`. `gjelder` viser til varselet
+eller kravposten. Ved punkt 33.6.2 viser `gjelder` til svaret, forespørselen eller
+fristkravet, og `foresporsler` angir hver forespørsel med hendelse, element og dato.
+Ved en innsigelse kan `mener`
+angi at varselet eller svaret mangler, kom for sent eller begge deler.
+I kravsvaret angir `mot_varslene` varslene innsigelsen gjelder etter punkt 33.4,
+34.1.2, 34.1.3 eller 34.3.3, eller `uten_varsel` når det ikke finnes noe varsel.
+`utpekt` markerer varsler byggherren selv har valgt ut for en kravpost.
+`foerst_gitt` viser hvor og når innsigelsen først ble gitt i vederlaget.
+`begrenset_beloep` er beløpet etter begrensningen i punkt 34.1.3.
+Punkt 34.4 bruker denne arten bare i et eget varselsvar."""
+felt = ["id", "art", "gjelder", "hjemmel", "foresporsler", "i_tide", "begrenset_beloep", "mener", "mot_varslene", "foerst_gitt", "utpekt"]
+grunnlag = "VS-U146 punkt 12–16, VS-U163 punkt 3–5, VS-U164, VS-U167, MM-U79, OV-U106"
+
+[[standpunkt]]
+art = "merknad"
+spor = ["vederlag"]
+beskrivelse = """
+Byggherrens vurdering etter punkt 34.4 i svaret på vederlagskravet. `gjelder` er
+kravposten. Uten `mener` har byggherren ingen merknad. Ellers angir `mot_varslene`
+varslene merknaden gjelder, eventuelt `uten_varsel`. `utpekt` og `foerst_gitt`
+brukes som ved rettidighet. Leseren gir standpunktet arten `rettidighet`."""
+felt = ["id", "art", "gjelder", "mener", "mot_varslene", "foerst_gitt", "utpekt"]
+grunnlag = "VS-U146 punkt 13–16 og V8, VS-U167, MM-U79"
 
 [[standpunkt]]
 art = "oppgjoersform"
 spor = ["vederlag"]
 beskrivelse = """
-Standpunktet til TEs oppgjørsform for kravposten `gjelder`, eller for den særskilte
-posten (`saerskilt`, `produktivitet`), med TEs oppgjørsform som `hjemmel`: § 34.2.2 for tilbudet, § 34.3 eller § 34.4 for en beregningsregel.
-`aksepterer` er om byggherren aksepterer tilbudet eller godtar beregningsregelen.
-Uten aksept står oppgjørsformen byggherren mener (`oensket_oppgjoersform`), som kan
-mangle når byggherren krever et spesifisert tilbud (`krever_tilbud`) for en
-beregningsregel. Appen avgjør ikke om § 34.3 eller § 34.4 gjelder."""
-felt = ["id", "art", "gjelder", "saerskilt", "hjemmel", "aksepterer", "oensket_oppgjoersform", "krever_tilbud"]
-grunnlag = "VS-U3, KA-U4, KA-U57, KA-U69, KA-U71, OV-U106, arbeidsvalget i #479, navnene 09.11 og 10.11 i #1663, svaret 04.12 i #1294"
+Oppgjørsformen TE krever for posten `gjelder` (`kravets_form`) og den byggherren
+godkjenner, eller `oppgjoersform_avslaatt` (`godkjenner`). `hvis_kravets_oppgjoersform`
+angir om enhetsprisene skal justeres dersom kravets oppgjørsform likevel gjelder.
+`krever_tilbud` angir at byggherren krever et spesifisert tilbud."""
+felt = ["id", "art", "gjelder", "kravets_form", "godkjenner", "hvis_kravets_oppgjoersform", "krever_tilbud"]
+grunnlag = "KA-U57, KA-U69, KA-U71, VS-U158, VS-U160, OV-U155, MM-U79"
 
 [[standpunkt]]
 art = "justering"
 spor = ["vederlag"]
 beskrivelse = """
-§ 34.3.2: om byggherren godtar justeringen av enhetsprisene for kravposten
-`gjelder` med justerte enhetspriser. Godkjenner ingen priser, mengder eller beløp."""
+Om byggherren godtar justeringen av enhetsprisene etter punkt 34.3.2.
+`gjelder` viser til kravposten eller til varselet i et eget varselsvar.
+Standpunktet godkjenner ingen priser, mengder eller beløp."""
 felt = ["id", "art", "gjelder", "hjemmel", "godtar"]
-grunnlag = "KA-U68, OV-U115 punkt 5, navnene 09.11 i #1663"
+grunnlag = "KA-U68, OV-U115 punkt 5, VS-U146 punkt 16, VS-U158"
 
 [[standpunkt]]
 art = "spesifisering"
 spor = ["frist"]
 beskrivelse = """
-§ 33.6.1: om TE spesifiserte kravet i tide, én gang for hele kravet. `gjelder` er
-kravversjonen. Ved «nei» har `maatte_forstaa` dagene byggherren mener at byggherren måtte
-forstå at TE hadde krav på, for hver frist i kravet (`frist` er fristens `id`), og de står
-prinsipalt. Et svar lagt til som ikke oppgir dagene, har bare `frist`."""
-felt = ["id", "art", "gjelder", "hjemmel", "i_tide", "maatte_forstaa"]
-grunnlag = "VS-U3, VS-U4, VS-U88 punkt 11, KA-U4, KA-U74, D-5 i BF-20, arbeidsvalget i #479"
-
-[[standpunkt]]
-art = "forhold"
-spor = ["forhold"]
-beskrivelse = """
-Byggherrens standpunkt til grunnlaget: `godkjent`, `avslaatt` eller
-`paalegg_frafalt`. Frafallet gjelder pålegget (§ 32.3 c), ikke TEs krav, og er
-ikke en vurdering av ansvaret."""
-felt = ["id", "art", "resultat"]
-grunnlag = "§ 32.3 a–c, GR-U9, GR-U10"
+Om TE spesifiserte kravet i tide etter punkt 33.6.1. `gjelder` er kravversjonen.
+Dagene byggherren måtte forstå at TE hadde krav på, står per frist i `dager`."""
+felt = ["id", "art", "gjelder", "hjemmel", "i_tide"]
+grunnlag = "VS-U154, VS-U163 punkt 6, VS-U167, KA-U74"
 
 [[standpunkt]]
 art = "beloep"
 spor = ["vederlag"]
 beskrivelse = """
-Beløpet byggherren godkjenner for én post uten begrensningen etter § 34.1.3, ett
-standpunkt for hver post. Posten er kravposten `gjelder` eller den særskilte
-`saerskilt` (`produktivitet` eller `rigg_og_drift`). Rigg og drift er ikke i
-kjernens svar ennå, og leseren forstår ikke et slikt standpunkt. `beloep` mangler
-når, og bare når, tilbudet for kravposten ikke er akseptert: svaret tar da ikke
-stilling til beløpet. Resultatet og totalene står i svarets utregning. `blir_null` står
-når byggherren mener at posten kravet gjelder, skal bli 0 kr, og ikke avslår kravet."""
-felt = ["id", "art", "beloep", "gjelder", "saerskilt", "blir_null"]
-grunnlag = "B-13, OV-U26, OV-U31, KA-U57, KA-U72, EO-U73 ledd 2, arbeidsvalget i #1047 (6362745637), navnene 09.11 i #1663"
+Ett standpunkt per kravpost (`gjelder`). `beloep` er det godkjente beløpet når
+byggherren oppgir en fast sum. `blir_null` skiller en justering til 0 kr fra avslag.
+`rekkefolge` bevarer rekkefølgen på vilkårene i svaret. `hvis_for_sent` er beløpet
+hvis innsigelsen etter punkt 34.1.2 fører fram, eller `gjelder_ikke` når innsigelsen
+ikke gjelder posten. For en post uten fast sum kan `staar_igjen` beskrive resten."""
+felt = ["id", "art", "gjelder", "beloep", "rekkefolge", "blir_null", "staar_igjen", "hvis_for_sent"]
+grunnlag = "VS-U164, VS-U165, VS-U169, OV-U155, MM-U79, EO-U73 ledd 2"
 
 [[standpunkt]]
 art = "ikke_svar"
 spor = ["frist"]
-beskrivelse = "Byggherren gjør gjeldende at totalentreprenørens begrunnelse `gjelder` etter § 33.6.2 annet ledd b ikke er et svar etter annet ledd. Står i stedet for rettidigheten etter § 33.6.2 i svaret på det første fristkravet etter begrunnelsen, og har ingen virkning."
-felt = ["id", "art", "gjelder", "hjemmel"]
-grunnlag = "VS-U95, VS-U88 punkt 8 og 9"
+beskrivelse = """
+Byggherren mener at TEs begrunnelse ikke er et svar etter punkt 33.6.2 annet ledd.
+`gjelder` viser til begrunnelsen eller, ved flere selvstendige begrunnelser, til
+fristkravet. `foresporsler` viser til forespørslene med hendelse, element og dato.
+Standpunktet står i stedet for rettidigheten etter samme bestemmelse og har ingen virkning."""
+felt = ["id", "art", "foresporsler", "gjelder", "hjemmel"]
+grunnlag = "VS-U95, VS-U146 V4, VS-U163 punkt 4–5"
 
 [[standpunkt]]
 art = "hindring"
 spor = ["frist"]
-beskrivelse = "Om byggherren godtar at fremdriften hindres som følge av forholdet saken gjelder (§ 33.1)."
+beskrivelse = "Om byggherren godtar at fremdriften hindres som følge av forholdet saken gjelder (punkt 33.1 eller 33.3 ved force majeure)."
 felt = ["id", "art", "oppfylt"]
-grunnlag = "§ 33.1, vedtaket 05.10 (#211)"
+grunnlag = "Punkt 33.1 og 33.3, vedtaket 05.10 (#211)"
 
 [[standpunkt]]
 art = "dager"
 spor = ["frist"]
-beskrivelse = "Dagene for fristen `gjelder` i kravet, ett standpunkt per frist. Resultatet og dagene, også de subsidiære, står i raden for fristen i svarets utregning. `blir_null` står når byggherren mener at fristen skal bli 0 dager, og ikke avslår kravet."
-felt = ["id", "art", "gjelder", "blir_null"]
-grunnlag = "B-13, KA-U74, EO-U73 ledd 2, designnotatet 4.3"
+beskrivelse = """
+Ett standpunkt per frist (`gjelder`). `dager` er dagene byggherren godkjenner uten
+innsigelsene. `hvis_tapt` er felles for innsigelsene etter punkt 33.4 og 33.6.2.
+Mangler tallet ved tap, regner kjernen med 0 og skiller det fra et uttrykkelig 0.
+`dager_maatte_forstaa` angir dagene ved begrensning etter punkt 33.6.1.
+`gjelder_ikke` angir hvilke av disse innsigelsene som ikke gjelder fristen.
+`blir_null` skiller en endring til 0 dager fra avslag."""
+felt = ["id", "art", "gjelder", "dager", "hvis_tapt", "dager_maatte_forstaa", "gjelder_ikke", "blir_null"]
+grunnlag = "KA-U74, VS-U163 punkt 3, 5 og 6, VS-U165, VS-U169, MM-U79, EO-U73 ledd 2"
 
 # Utsagnene i et dokument som ikke er krav eller svar.
 
 [[utsagn]]
 art = "varsel"
 avsender = "TE"
-beskrivelse = "Varsel etter § 33.4 i fristen, § 34.1.2, § 34.1.3 tredje ledd, § 34.3.3 første ledd eller § 34.4 i vederlaget, eller § 32.2 i grunnlaget. Saken har høyst ett varsel per hjemmel, utenom § 34.3.3 og § 34.4, som gjelder kravpostene. Datoen det ble sendt, er en opplysning i samme dokument. I et brev fra appen uten den opplysningen er brevet varselet, og datoen er dokumentets tidspunkt fra serveren. Varselet etter § 32.2 er alltid registrert: fra appen er påberopelsen varselet. Varselet etter § 34.1.3 kan ha datoen TE oppgir å ha blitt klar over at utgiftene ville påløpe (`klar_over_utgiftene`); andre varsler har ikke feltet. Varselet etter § 34.3.3 eller § 34.4 kan ha beskrivelsen av arbeidet det gjelder (`arbeid`), påkrevd i et varsel sendt fra appen; andre varsler har ikke feltet. Et brev kan ha flere varsler, ett utsagn per varsel, men et brev fra appen har varsler i ett spor."
-felt = ["id", "art", "hjemmel", "klar_over_utgiftene", "arbeid"]
-grunnlag = "MM-U1, SK-12, VS-U15, OV-U25, VS-U34, VS-U38, VS-U48, VS-U52, VS-U82, VS-U86, VS-U87"
+beskrivelse = """
+Eget varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 eller 34.4. Brevet er varselet.
+Flere varsler kan ha samme hjemmel. Etter punkt 34.1.3 angir `utgifter` typen utgifter.
+Varselet kan angi hva det gjelder (`gjelder`) og når TE ble klar over at utgiftene
+ville påløpe (`klar_over_utgiftene`). Etter punkt 34.3.3 og 34.4 beskriver `arbeid`
+arbeidet varselet gjelder. Varslene etter punkt 32.2 står i påberopelsens `varsler`."""
+felt = ["id", "art", "hjemmel", "klar_over_utgiftene", "arbeid", "gjelder", "utgifter"]
+grunnlag = "VS-U146 punkt 8–10 og 17, VS-U163 punkt 1–2, VS-U164, VS-U170"
 
 [[utsagn]]
 art = "trekk"
 avsender = "TE"
-beskrivelse = "TE trekker kravet. `gjelder` er gjeldende kravversjon i sporet."
-felt = ["id", "art", "gjelder"]
-grunnlag = "KA-U6, GR-U5"
+beskrivelse = """
+TE trekker kravversjonen `gjelder`. I kravsporene har `utfall` verdien `trukket` i
+`kravet`. Ved trekk av påberopelsen viser `utfall` hva som skjer med saken og hvilke
+krav som faller bort. Bare brevteksten leser utfallet."""
+felt = ["id", "art", "gjelder", "utfall"]
+grunnlag = "KA-U6, GR-U5, OV-U151, LV-U123"
 
 [[utsagn]]
 art = "aksept"
 avsender = "TE"
-beskrivelse = "TE godtar ett svar. `regelversjon` er den TE fikk se. Innholdet står i brevet."
-felt = ["id", "art", "gjelder", "regelversjon"]
-grunnlag = "KA-U1, KA-U10"
+beskrivelse = """
+TE godtar svaret `gjelder`. `regelversjon` er den TE fikk se. I kravsporene viser
+`utfall` hva som er krevd og godtatt per post eller frist, eventuelle innsigelser og om
+godtakelsen er betinget. I forholdet viser det hva som skjer med forholdet eller saken
+og hvilke krav som faller bort. Bare brevteksten leser utfallet."""
+felt = ["id", "art", "gjelder", "regelversjon", "utfall"]
+grunnlag = "KA-U1, MM-U60, MM-U79, VS-U168, LV-U124"
 
 [[utsagn]]
 art = "foresporsel"
 avsender = "BH"
-beskrivelse = "Byggherrens forespørsel etter § 33.6.2 første ledd, sendt fra appen før TE har krevd dager. Brevet er forespørselen. Ikke en kravversjon."
-felt = ["id", "art", "hjemmel"]
-grunnlag = "VS-U19, KA-U2, KA-16, LV-U18"
+beskrivelse = """
+Byggherren ber TE angi og begrunne antall dager etter punkt 33.6.2 første ledd.
+`gjelder` er byggherrens beskrivelse av hva forespørselen gjelder. Forespørselen
+kan også sendes etter at TE har krevd dager."""
+felt = ["id", "art", "hjemmel", "gjelder"]
+grunnlag = "VS-U163 punkt 4"
 
 [[utsagn]]
 art = "foresporselssvar"
 avsender = "TE"
-beskrivelse = "TEs begrunnelse etter § 33.6.2 annet ledd b for at grunnlaget for å beregne kravet ikke foreligger. `gjelder` er forespørselen fra appen. Uten dager, ikke en kravversjon. Teksten står i brevteksten."
-felt = ["id", "art", "gjelder"]
-grunnlag = "VS-U17, VS-U27, KA-U1, LV-U18"
+beskrivelse = """
+TE begrunner etter punkt 33.6.2 annet ledd bokstav b hvorfor grunnlaget for å
+beregne kravet mangler. `svarer_paa` viser til én eller flere forespørsler med
+`hendelse`, `element` og `dato`. Begrunnelsen står i brevteksten. Svarer TE med
+dager, står henvisningene i fristkravet."""
+felt = ["id", "art", "svarer_paa"]
+grunnlag = "VS-U163 punkt 4–5, VS-U156, OV-U150"
 
 [[utsagn]]
 art = "korrigering"
@@ -370,6 +374,34 @@ felt = ["id", "art", "gjelder", "paalegg_mottatt", "klar_over_forholdet"]
 grunnlag = "MM-U41, MM-U51, VS-U26, VS-U9, OV-U4, MM-U53, LV-U55"
 
 [[utsagn]]
+art = "bytte_av_varsel"
+avsender = "TE"
+beskrivelse = """
+TE bytter varsel for en påberopelse eller for kravposter i vederlaget. `poster` angir
+hvilke det gjelder, `fra` varselet som byttes ut, og `til` varslene som trer i stedet.
+Et sendt svar gjelder fortsatt det gamle varselet."""
+felt = ["id", "art", "poster", "fra", "til"]
+grunnlag = "VS-U146 punkt 11, MM-U79"
+
+[[utsagn]]
+art = "viser_til_varsel"
+avsender = "TE"
+beskrivelse = """
+TE viser i et eget brev til ytterligere varsler for kravversjonen `gjelder`.
+`til` angir ett eller flere varsler etter punkt 33.4 i dokumenter eller etter
+punkt 34.1.2 i brev eller dokumenter, med ID, hjemmel og datert henvisning.
+Kravversjonen og et tidligere svar står ved lag."""
+felt = ["id", "art", "gjelder", "til"]
+grunnlag = "VS-U163 punkt 2, VS-U164, MM-U79"
+
+[[utsagn]]
+art = "retting_av_varseldato"
+avsender = "TE"
+beskrivelse = "TE retter datoen de har oppgitt for et varsel i et dokument, i et eget brev. `varsel` er varselet, `fra` datoen som sto, og `til` den nye. Brevet tas imot også når saken er avsluttet eller stengt."
+felt = ["id", "art", "varsel", "fra", "til"]
+grunnlag = "VS-U146 punkt 7, 11 og 20"
+
+[[utsagn]]
 art = "kunnskapsdato"
 avsender = "TE"
 beskrivelse = """
@@ -383,21 +415,6 @@ i en lukket sak. Et slikt brev sendt utenfor løsningen står som korrespondanse
 valgfrie forklaring står som utdypningen under den faste teksten."""
 felt = ["id", "art", "gjelder", "klar_over_utgiftene"]
 grunnlag = "VS-U82, VS-U83, VS-U84, VS-U85, VS-U86, MM-U59, MM-U53"
-
-[[utsagn]]
-art = "retting"
-avsender = "TE"
-beskrivelse = """
-TEs retting av datoen for et varsel eller et krav TE har sendt utenfor løsningen og lagt til
-som korrespondanse, i et eget brev fra løsningen. `gjelder` er varselet eller kravet, og
-`dato` den nye datoen. Opplysningen i brevet med varselet eller kravet står uendret. Ikke en
-kravversjon, og den endrer ikke hvilket krav eller svar som er gjeldende. Den nye datoen gjelder
-straks som TEs siste opplysning, også når den er tidligere, uten byggherrens aksept, og er premiss
-for nye svar og for det første varselet løsningen kjenner. Et svar byggherren alt har gitt, står
-med virkningen det hadde. Godtas også i en lukket sak og i en sak en endringsordre omfatter, og
-endrer ikke utfallet. En retting sendt utenfor løsningen står som dokumentasjon."""
-felt = ["id", "art", "gjelder", "dato"]
-grunnlag = "MM-U59 punkt 8 og 18, MM-U63, VS-U58, VS-U86, OV-U123 punkt 17, EO-U49 punkt 68"
 
 [[utsagn]]
 art = "innlegg"
@@ -422,18 +439,13 @@ grunnlag = "OV-U97, MM-U47, MM-U48, MM-U44, MM-U56, GR-U27, LV-U53, LV-U27, KA-U
 art = "henvisning_til_svar"
 avsender = "BH"
 beskrivelse = """
-Byggherrens henvisning til et svar på forholdet byggherren har gitt utenfor løsningen, i et
-brev fra løsningen med svar på vederlag eller frist mens gjeldende versjon av påberopelsen
-ikke er besvart og forholdet ikke er avklart ved frafall. `gjelder` er versjonen av
-påberopelsen. Dokumentet er en registrert korrespondanse fra byggherren (`korrespondanse`),
-eller `dokumenttype` (brev, e-post eller annet dokument), `dato` og en kort `identifikasjon`.
-Brevet har henvisningen i punktet «Forbehold» i stedet for forbeholdet. Opplysningen er
-byggherrens egen, og løsningen kontrollerer ikke at byggherren har svart. Henvisningen gir
-ikke noe svar på forholdet og følger ikke med en ny versjon av påberopelsen. Høyst én i
-brevet, ikke sammen med et svar på forholdet, og et registrert brev med den gjør saken ikke
-forstått."""
+Kun i eldre brev. Henvisningen gjelder versjonen av påberopelsen i `gjelder`. Den viser til et
+dokument i saken (`korrespondanse`) eller oppgir `dokumenttype`, `dato` og `identifikasjon`.
+Et brev kan ha én slik henvisning sammen med svar på vederlag eller frist, uten svar på
+forholdet. Leseren bevarer utsagnet og brevteksten fra sendingen. Henvisningen gir ikke i
+seg selv et svar på forholdet. Nye brev og revisjoner har ikke dette utsagnet."""
 felt = ["id", "art", "gjelder", "korrespondanse", "dokumenttype", "dato", "identifikasjon"]
-grunnlag = "GR-U34 punkt 1, 6 og 7, OV-U45, LV-U53, B-17"
+grunnlag = "MM-U60 punkt 1 og 2, GR-U47, OV-U150 punkt 3"
 
 [[utsagn]]
 art = "endringsordre"
@@ -506,31 +518,10 @@ grunnlag = "EO-U54, EO-U55, EO-U59 regel 6, EO-U73 ledd 1, K-T1 og K-T2 i #3175,
 # ---------------------------------------------------------------------------
 
 [[del]]
-navn = "beslutningsgrunnlag"
-beskrivelse = """
-Appens vurdering da brevet ble sendt, atskilt fra det byggherren sa, og ikke
-en rettslig avgjørelse (MM-U9): regelversjonen, laget hvert standpunkt står i
-(`virkninger` med `lag`, et heltall fra 1, OV-U32), standpunktene ingen av
-byggherrens innsigelser rammer (`upaavirket`), standpunktene uten virkning
-(`uten_virkning`), brevlinjen, om svaret godkjenner hele kravet (`sammenfall`)
-og, i grunnlaget, om § 32.2 gjaldt etter reglene og underkategorien da
-(`varslingsplikt`). Hvert standpunkt står i `virkninger`, `upaavirket` eller
-`uten_virkning`. Byggherrens innsigelser fra svarene før som svaret ble lest
-med fordi det ikke sier noe om varselet, står også
-(`innsigelser_lest_med`, med `gjelder` og `hjemmel`, MM-U69): i vederlaget for
-kravpostene, og i et svar lagt til også for varselet for hele kravet i hvert spor
-og for antall dager etter § 33.6.1, der `gjelder` er kravversjonen (VS-U119). Feltet står ikke
-når svaret ikke ble lest med noen, og et svar lagret før feltet leses slik.
-Et registrert svar har appens vurdering ved registreringen
-(OV-U6, OV-U80). Utfallet og vilkåret utledes og lagres ikke."""
-felt = ["regelversjon", "virkninger", "upaavirket", "uten_virkning", "linje", "sammenfall", "varslingsplikt", "innsigelser_lest_med"]
-grunnlag = "MM-U9, MM-U11, GR-U12, KA-U10, OV-U6, OV-U80, OV-U32, MM-U69, VS-U119"
-
-[[del]]
 navn = "brevtekst"
 beskrivelse = """
 Teksten i et brev appen sender, frosset da brevet ble skrevet: ett avsnitt per
-krav, svar, utsagn og opplysning parten sier i brevet (`gjelder`), og ett for
+krav, svar og utsagn parten sier i brevet (`gjelder`), og ett for
 vedleggene, som gjelder dokumentet, med den låste delen appen lager av valgene
 (`laast`) og partens utdypning (`utdypning`) hver for seg. Har elementet punkter, står
 det ett avsnitt per punkt etter hverandre, med punktet i elementet (`punkt`) og
@@ -558,8 +549,7 @@ rekkefølge. Avsnittet har da verken `utdypning`, `ledetekst` eller `poster`. Et
 dager står med verdien ved siden av teksten, så 0 skilles fra en celle uten tall, og et tall under
 vilkår har vilkåret i samme rute eller kolonne (`vilkaar`). En henvisning til et annet brev i saken
 har `kilde` med dokumentet og elementet i det (BL-20, #3168), og `erklaering` når parten uttrykkelig
-fastholder eller endrer standpunktet sitt (BL-19). Ingen brevtype skrives i denne formen
-ennå (#3161 til #3163)."""
+fastholder eller endrer standpunktet sitt (BL-19)."""
 felt = ["gjelder", "punkt", "overskrift", "laast", "utdypning", "poster", "oppbygning", "ledetekst"]
 grunnlag = "LV-U2, LV-U3, LV-U4, B-13 om begrunnelsestekst, KA-U22, KA-U25, OV-U73, MM-U50"
 
@@ -569,54 +559,6 @@ beskrivelse = """
 Vedleggene brevet binder, ett per vedlegg: ID-en i mellomlageret (`vedlegg_id`),
 filnavnet (`filnavn`) og SHA-256 av innholdet (`innhold_sha256`). Klienten oppgir
 ID-en, og serveren fyller inn filnavnet og summen fra mellomlageret i samme
-transaksjon som brevet skrives og vedlegget bindes. Et registrert brev har brevet
-som vedlegg."""
+transaksjon som brevet skrives og vedlegget bindes. Et dokument lagt til har filen som vedlegg."""
 felt = ["vedlegg_id", "filnavn", "innhold_sha256"]
 grunnlag = "LV-U14, LV-U1, OV-U4, KT-U5, arbeidsvalg 3, 4 og 10 i #790"
-
-[[del]]
-navn = "utregning"
-spor = "vederlag"
-beskrivelse = "Serverens utregning: resultatet (`godkjent`, `delvis_godkjent` eller `avslaatt`) og det godkjente beløpet prinsipalt, det subsidiære standpunktet når svaret har mer enn ett lag, og `poster`: én rad per post med `gjelder` eller `saerskilt` og beløpet i hvert lag (`lag` og `beloep`). `beloep` mangler når posten ikke har et fast beløp i laget. Totalene er summen av det første og det siste laget."
-felt = ["resultat", "godkjent_beloep", "subsidiaert_resultat", "subsidiaert_godkjent_beloep", "poster"]
-grunnlag = "B-13, VS-U3, OV-U31, KA-U57 (e), KA-U58, KA-U60"
-
-[[del]]
-navn = "utregning"
-spor = "frist"
-beskrivelse = "Serverens utregning: én rad per frist i kravet (`frister`), med fristen (`gjelder`), resultatet (`godkjent`, `delvis_godkjent` eller `avslaatt`), de godkjente dagene og det subsidiære standpunktet når det finnes. Et lag uten tall for dagene byggherren måtte forstå (§ 33.6.1) har ikke `dager` i `lag`, og er det det første laget, mangler `resultat` og `godkjent_dager` (VS-U88 punkt 11). Dagene legges ikke sammen."
-felt = ["frister"]
-grunnlag = "B-13, KA-U74, vedtaket 05.10 (#211)"
-
-# Opplysningene om dokumentet, oppgitt av avsenderen. Et brev sendt i appen har
-# ingen: sendt er registrert. Motparten bestrider en opplysning i et innlegg (MM-U48).
-
-[[opplysning]]
-hva = "sendt"
-beskrivelse = """
-Når dokumentet ble sendt utenfor appen. Et dokument med `sendt` eller `mottatt`
-uten `gjelder` er registrert korrespondanse. Med `gjelder` gjelder datoen et
-varsel i dokumentet, for eksempel et varsel sendt før kravet det står i (HF-U1)."""
-felt = ["id", "hva", "dato", "gjelder"]
-grunnlag = "Modellforslaget 2.4, MM-U1"
-
-[[opplysning]]
-hva = "mottatt"
-beskrivelse = "Når dokumentet ble mottatt, eller med `gjelder`, varselet i dokumentet."
-felt = ["id", "hva", "dato", "gjelder"]
-grunnlag = "Modellforslaget 2.4, MM-U7"
-
-[[opplysning]]
-hva = "endringsordre"
-beskrivelse = """
-Om registrert korrespondanse med et svar på grunnlaget var en endringsordre
-etter § 31.3, oppgitt av den som registrerer, med vedlegget i `dokumentasjon`.
-Registratorens vurdering, ikke en rettslig avgjørelse. Uten `gjelder` står den i
-brevet selv. En senere avklaring er et nytt dokument med bare opplysningen, der
-`gjelder` er det registrerte brevet, som ikke skrives om. Det står høyst én slik
-opplysning per brev. Med opplysningen i brevet selv er byggherrens registrerte
-godkjenning byggherrens endringsordre som svar på grunnlaget (OV-U6), uten egen
-virkning etter § 31.3; uten opplysningen er det et registrert svar som andre
-(OV-U80, OV-U98). Opplysningen sperrer ikke trekket av grunnlaget."""
-felt = ["id", "hva", "oppfylt", "gjelder"]
-grunnlag = "§ 31.3, § 32.3 a, GR-U13, KA-U14, MM-U12, OV-U6, OV-U80, OV-U98"

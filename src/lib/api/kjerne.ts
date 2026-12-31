@@ -10,6 +10,7 @@ import type {
   Brevhode,
   Journalrad,
   Korrespondansetype,
+  Sendemaate,
   Part,
   Sakskode,
   Vedlegg,
@@ -250,10 +251,16 @@ export type NySakTilServeren = {
     dokumentasjon?: string[];
   };
   /**
-   * Varselet etter punkt 32.2 TE alt har sendt, med datoen og dokumentet (VS-U38). Dokumentet
+   * Varselet etter punkt 32.2 TE alt har gitt, med datoen og dokumentet (VS-U146 punkt 10). Dokumentet
    * står også i `paaberopelse.dokumentasjon`; ellers avviser serveren kallet (svar 2 i #1487).
    */
-  varsel?: { sendt: string; korrespondansetype: Korrespondansetype; dokumentasjon: string[] };
+  varsel?: {
+    sendt: string;
+    korrespondansetype: Korrespondansetype;
+    sendemaate?: Sendemaate;
+    beskrivelse: string;
+    dokumentasjon: string[];
+  };
 } & ({ brev: ForhaandsvistBrev } | { tekst: string[] });
 
 /**

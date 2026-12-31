@@ -166,8 +166,10 @@ describe('verdien av brevet (GFK-06, presiseringen 24.09)', () => {
     const krav = {
       ...KRAV_VEDERLAG,
       innhold: {
-        kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 0.1 }],
-        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 0.2 } },
+        kravposter: [
+          { beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 0.1 },
+          { beskrivelse: 'Ventetid', oppgjoersform: 'tilbud', beloep: 0.2 },
+        ],
       },
     };
     // Fristkravet er ikke sendt, så bare gulvet er verdsatt.
@@ -266,58 +268,88 @@ describe('verdien av brevet (GFK-06, presiseringen 24.09)', () => {
   });
 });
 
-// Det særskilte kravet etter § 34.1.3 annet ledd (OV-U23, #1047 B2b).
-describe('verdien av et vederlagskrav med posten etter § 34.1.3 annet ledd', () => {
-  const medPost = ({ beloep, ...innhold }: { beloep?: number; saerskilt?: object }) => ({
-    ...KRAV_VEDERLAG,
-    innhold: {
-      ...(beloep === undefined
-        ? {}
-        : { kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep }] }),
-      ...innhold,
+// Kravpostene etter § 34.1.3 annet ledd (OV-U152).
+describe('verdien av et vederlagskrav med særskilte kravposter', () => {
+  const P1 = { beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 100000 };
+  const PRODUKTIVITET = {
+    beskrivelse: 'Forstyrrelser på annet arbeid',
+    saerskilt: 'produktivitet',
+    oppgjoersform: 'tilbud',
+    beloep: 40000,
+  };
+  const RIGG = { beskrivelse: 'Forlenget byggetid', saerskilt: 'rigg_og_drift', beloep: 40000 };
+  const medPoster = (...kravposter: object[]) => ({ ...KRAV_VEDERLAG, innhold: { kravposter } });
+  const svaretPaa = (u: Utledning, ...svarene: Record<string, unknown>[]): Svarutkast => ({
+    spor: 'vederlag',
+    gjelder: u.spor.vederlag.gjeldendeKrav!.id,
+    regelversjon: regler.versjon,
+    vurderinger: {
+      kravposter: kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p, i) => ({
+        gjelder: p.id,
+        ...svarene[i],
+      })),
     },
+    resultat: {},
   });
-  const post = { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } };
+  const GODTATT = { vurdering: 'godkjent', aksepterer: true };
 
-  it('et ubesvart krav med bare posten har verdien i posten, og med begge beløpene summen (#1189 punkt 1)', async () => {
-    expect((await verdi([KRAV_PAABEROPELSE, medPost(post)], [FORHOLD_GODKJENT], SATS)).gulv).toBe(
-      40000
-    );
-    expect(
-      (
-        await verdi(
-          [KRAV_PAABEROPELSE, medPost({ beloep: 100000, ...post })],
-          [FORHOLD_GODKJENT],
-          SATS
-        )
-      ).gulv
-    ).toBe(140000);
-  });
+  it.each([
+    ['nedsatt produktivitet', PRODUKTIVITET],
+    ['rigg og drift', RIGG],
+  ])(
+    'et ubesvart krav med bare kravposten for %s har verdien i den, og ellers summen (#1189 punkt 1)',
+    async (_navn, post) => {
+      const gulv = async (...poster: object[]) =>
+        (await verdi([KRAV_PAABEROPELSE, medPoster(...poster)], [FORHOLD_GODKJENT], SATS)).gulv;
+      expect(await gulv(post)).toBe(40000);
+      expect(await gulv(P1, post)).toBe(140000);
+    }
+  );
 
-  it('med begrensningen etter § 34.1.3 gjelder det subsidiære beløpet, som er det høyeste (GFK-06, VS-U5)', async () => {
-    const u = utledning([KRAV_PAABEROPELSE, medPost({ beloep: 100000, ...post })]);
-    const svar: Svarutkast = {
-      spor: 'vederlag',
-      gjelder: u.spor.vederlag.gjeldendeKrav!.id,
-      regelversjon: regler.versjon,
-      vurderinger: {
-        kravposter: [
-          {
-            gjelder: kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id,
-            vurdering: 'godkjent',
-            aksepterer: true,
-          },
+  it.each([
+    ['nedsatt produktivitet', PRODUKTIVITET, { aksepterer: true }],
+    ['rigg og drift', RIGG, {}],
+  ])(
+    'med innsigelsen etter § 34.1.3 for %s gjelder det subsidiære beløpet, som er det høyeste (GFK-06, VS-U5)',
+    (_navn, post, aksepten) => {
+      const u = utledning([KRAV_PAABEROPELSE, medPoster(P1, post)]);
+      const svar = svaretPaa(u, GODTATT, {
+        ...aksepten,
+        vurdering: 'delvis',
+        godkjent_beloep: 30000,
+        saerskilt_varslet_i_tide: false,
+        begrenset_beloep: 10000,
+      });
+      // Prinsipalt 110 000 kr, subsidiært 130 000 kr (`subsidiaert_godkjent_beloep`).
+      expect(brevverdi([svar], u, medSats(SATS), regler)).toEqual({ beloep: 130000, gulv: 130000 });
+    }
+  );
+
+  it('godtar byggherren regningsarbeid for den særskilte kravposten, er verdien ukjent, og 0 når kravposten venter på tilbud (GFK-U36)', () => {
+    const { beskrivelse, saerskilt } = PRODUKTIVITET;
+    const u = utledning([
+      KRAV_PAABEROPELSE,
+      medPoster(P1, { beskrivelse, saerskilt, oppgjoersform: 'regningsarbeid' }),
+    ]);
+    const v = (svaret: Record<string, unknown>) =>
+      brevverdi(
+        [
+          svaretPaa(u, GODTATT, {
+            saerskilt_varslet_i_tide: true,
+            varslet_i_tide: true,
+            ...svaret,
+          }),
         ],
-        produktivitet_aksepterer: true,
-        produktivitet_vurdering: 'delvis',
-        produktivitet_godkjent_beloep: 30000,
-        produktivitet_varslet_i_tide: false,
-        produktivitet_begrenset_beloep: 10000,
-      },
-      resultat: {},
-    };
-    // Prinsipalt 110 000 kr, subsidiært 130 000 kr (`subsidiaert_godkjent_beloep`).
-    expect(brevverdi([svar], u, medSats(SATS), regler)).toEqual({ beloep: 130000, gulv: 130000 });
+        u,
+        medSats(SATS),
+        regler
+      );
+    expect(v({ aksepterer: true })).toEqual({ beloep: null, gulv: 100000 });
+    for (const mener of [{}, { oensket_oppgjoersform: 'enhetspriser' }])
+      expect(v({ aksepterer: false, krever_tilbud: true, ...mener })).toEqual({
+        beloep: 100000,
+        gulv: 100000,
+      });
   });
 });
 
@@ -399,7 +431,12 @@ describe('verdien av regningsarbeid og enhetspriser', () => {
       regelversjon: regler.versjon,
       vurderinger: {
         kravposter: [
-          { gjelder: kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id, aksepterer, ...tillegg },
+          {
+            gjelder: kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id,
+            aksepterer,
+            varslet_i_tide: true,
+            ...tillegg,
+          },
         ],
       },
       resultat: {},
@@ -410,6 +447,45 @@ describe('verdien av regningsarbeid og enhetspriser', () => {
       deler: [{ spor: 'vederlag', kilde: 'svaret', beloep: null, ukjent: 'uten_fast_beloep' }],
     });
     expect(v(svaret(false, { krever_tilbud: true }))).toMatchObject({ beloep: 0 });
+  });
+
+  it('bare subsidiære enhetspriser og krav om tilbud gir begge 0 kr (GFK-U36)', () => {
+    const u = utledning([
+      KRAV_PAABEROPELSE,
+      medPoster({
+        beskrivelse: 'Graving',
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+        enhetspris: '120 kr per m³',
+      }),
+    ]);
+    const v = (tillegg: Record<string, unknown>) =>
+      fullmaktsverdi(
+        [
+          {
+            spor: 'vederlag',
+            gjelder: u.spor.vederlag.gjeldendeKrav!.id,
+            regelversjon: regler.versjon,
+            vurderinger: {
+              kravposter: [
+                {
+                  gjelder: kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id,
+                  aksepterer: false,
+                  varslet_i_tide: true,
+                  ...tillegg,
+                },
+              ],
+            },
+            resultat: {},
+          },
+        ],
+        u,
+        medSats(SATS),
+        regler
+      ).beloep;
+    expect(v({ hvis_kravets_form: true, godtar_justering: true })).toBe(0);
+    expect(v({}), 'kontroll: bare avslått').toBe(0);
+    expect(v({ krever_tilbud: true })).toBe(0);
   });
 });
 
@@ -596,7 +672,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: null,
       gulv: 17 * SATS,
-      lag: 'prinsipalt',
+      forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         { fristId: 1, dager: 20, hverdager: 17, sats: SATS, verdi: 17 * SATS, ikkeVerdsatt: null },
@@ -656,12 +732,31 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: 13 * SATS,
       gulv: 13 * SATS,
-      lag: 'subsidiaert',
+      forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: 13 * SATS, ukjent: null }],
       frister: [
-        { fristId: 1, dager: 15, hverdager: 13, sats: SATS, verdi: 13 * SATS, ikkeVerdsatt: null },
+        {
+          fristId: 1,
+          dager: 15,
+          innsigelser: ['33.6.1'],
+          hverdager: 13,
+          sats: SATS,
+          verdi: 13 * SATS,
+          ikkeVerdsatt: null,
+        },
       ],
     });
+  });
+
+  it('ved lik verdi viser fullmakten også søndagen i den subsidiære fristforlengelsen', () => {
+    // Fra 30. september er 1.–3. oktober hverdager. Søndag 4. oktober gir ingen dagmulkt.
+    const v = linjene(
+      KRAV_FRIST,
+      { ...FRISTSVAR, spesifisering_i_tide: false, maatte_forstaa: 3, dager: 4 },
+      new Map([[1, grunnlag(true, SATS)]])
+    );
+    expect(v.beloep).toBe(3 * SATS);
+    expect(v.frister).toMatchObject([{ dager: 4, hverdager: 3, innsigelser: ['33.6.1'] }]);
   });
 
   it('GFK-U4: har bare det subsidiære laget dager som ikke kan verdsettes, er linjene fra det, så grunnen står', () => {
@@ -678,12 +773,13 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: null,
       gulv: 0,
-      lag: 'subsidiaert',
+      forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         {
           fristId: null,
           dager: 15,
+          innsigelser: ['33.6.1'],
           hverdager: null,
           sats: null,
           verdi: null,
@@ -705,7 +801,6 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: null,
       gulv: 17 * SATS,
-      lag: 'prinsipalt',
       deler: [
         { spor: 'vederlag', kilde: 'kravet', beloep: null, ukjent: 'krav_ikke_sendt' },
         { spor: 'frist', kilde: 'kravet', beloep: 17 * SATS, ukjent: null },
