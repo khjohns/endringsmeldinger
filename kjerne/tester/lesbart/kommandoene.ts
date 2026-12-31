@@ -2338,13 +2338,18 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/varslene.ts',
     'predikat',
     'varsleneForNyttVederlagskrav',
-    ['kommandoer/skriving.ts:varsletFoer', 'spor/vederlag/kommando.ts:varsleneSomKanVelgesEtter'],
+    [
+      'kommandoer/skriving.ts:varsletFoer',
+      'spor/vederlag/kommando.ts:varsleneSomKanVelgesEtter',
+      'utledning/dokumentene.ts:vederlagsvarsleneIDokumenter',
+    ],
   ],
   [
     'utledning/dokumentene.ts',
     'predikat',
     'iDetRettedeDokumentet',
     [
+      'kommandoer/skriving.ts:varsletFoer',
       'kommandoer/varselendring.ts:valgtVarsel',
       'spor/frist/kommando.ts:fristvarselIDokument',
       'spor/vederlag/kommando.ts:valgtVederlagsvarsel',

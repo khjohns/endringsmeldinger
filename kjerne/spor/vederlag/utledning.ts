@@ -249,11 +249,9 @@ export function avvikIVederlagsvarslene(
       return `vederlagskravet viser til varselet ${v.id} med et annet sted eller en annen dato enn før`;
     kjente.set(v.id, v);
     const { henvisning: h } = v;
-    if ('dokument' in h) {
-      if (kravbrevet && varselEtterKravet(h.dato, registrertDato(kravbrevet)))
-        return `varselet ${v.id} er datert etter vederlagskravet`;
-      continue;
-    }
+    if (kravbrevet && varselEtterKravet(h.dato, registrertDato(kravbrevet)))
+      return `varselet ${v.id} er datert etter vederlagskravet`;
+    if ('dokument' in h) continue;
     const brevet = h.hendelse === d.id ? d : brevene.find((x) => x.id === h.hendelse);
     const staarDer =
       h.hendelse === d.id

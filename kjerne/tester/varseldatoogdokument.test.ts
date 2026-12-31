@@ -46,7 +46,8 @@ function dokument(
   s: Sak,
   hjemmel: string,
   filnavn: string,
-  rettet?: { hendelse: string; punkt: string }
+  rettet?: { hendelse: string; punkt: string },
+  korrespondansetype: 'brev' | 'e_post' = 'brev'
 ) {
   const rad = s.send('TE', {
     type: 'registrert_brev',
@@ -61,7 +62,9 @@ function dokument(
       },
     ],
     sendt: SENDT,
-    ...SOM_BREV,
+    ...(korrespondansetype === 'brev'
+      ? SOM_BREV
+      : { korrespondansetype, beskrivelse: SOM_BREV.beskrivelse }),
     dokumentasjon: [randomUUID()],
     ...(rettet ? { retter: rettet.hendelse } : {}),
   });
@@ -221,7 +224,27 @@ describe('varselet i et trukket krav (VS-U173, VS-U163 punkt 2)', () => {
 
 describe('dokumentet med varselet er rettet med riktig fil (VS-U174, OV-U150 punkt 2)', () => {
   const vedlegg = (rad: { data: Data }) =>
-    (rad.data.dokumentasjon as { filnavn: string }[]).map((v) => v.filnavn);
+    ((rad.data.dokumentasjon ?? []) as { filnavn: string }[]).map((v) => v.filnavn);
+
+  it.each([true, false])(
+    'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila (VS-U125, rettet: %s)',
+    (rettet) => {
+      const s = nySak();
+      const feil = dokument(s, '34.1.2', 'feil-fil.pdf');
+      s.send('TE', kravMed('34.1.2', feil.valg));
+      const post = { ...POST['34.1.2']!, id: posten(s), beloep: 60000 };
+      if (rettet) dokument(s, '34.1.2', 'riktig-fil.pdf', feil, 'e_post');
+      const krav2 = s.send('TE', vederlagskrav([post]));
+      expect(vedlegg(krav2)).toEqual([rettet ? 'riktig-fil.pdf' : 'feil-fil.pdf']);
+      expect(tekst(krav2)).toMatch(
+        rettet ? /e-post av 20\. september 2026/ : /brev av 20\. september 2026/
+      );
+      expect(s.u().begrensninger).toEqual([]);
+
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      expect(vedlegg(s.send('TE', VEDERLAG))).toEqual([]);
+    }
+  );
 
   it.each(['34.4', '34.1.3', '34.1.2', '33.4'])(
     'punkt %s: et nytt krav legger ved den rettede fila, og varselet og datoen er de samme',

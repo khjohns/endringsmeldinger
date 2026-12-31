@@ -88,7 +88,7 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
-import { vedleggTilBrevet } from '../utledning/dokumentene.ts';
+import { iDetRettedeDokumentet, vedleggTilBrevet } from '../utledning/dokumentene.ts';
 import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
 import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
@@ -363,19 +363,23 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
       ? varsleneForNyttVederlagskrav(u, [d])
       : undefined;
   if (varsler)
-    ut['34.1.2'] = varsler.map((v) => ({
-      id: varselIdEtter3412(v),
-      hjemmel: '34.1.2',
-      henvisning: {
-        ...(v.kilde === 'dokument'
-          ? { dokument: v.dokument, element: v.varsel }
-          : {
-              hendelse: v.dokument,
-              element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
-            }),
-        dato: v.dato,
-      },
-    }));
+    ut['34.1.2'] = varsler.map((v) => {
+      const varselet = {
+        id: varselIdEtter3412(v),
+        hjemmel: '34.1.2' as const,
+        henvisning: {
+          ...(v.kilde === 'dokument'
+            ? { dokument: v.dokument, element: v.varsel }
+            : {
+                hendelse: v.dokument,
+                element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
+              }),
+          dato: v.dato,
+        },
+      };
+      // VS-U174. Et nytt krav viser til den rettede fila. Et svar gjelder kravet slik det er sendt.
+      return krav ? varselet : iDetRettedeDokumentet(u, varselet);
+    });
   return ut;
 }
 

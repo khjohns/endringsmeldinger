@@ -668,7 +668,7 @@ endring = "Står bare når innsigelsen gjaldt det samme varselet. Er det nye kra
 dekning = "mangler"
 i_det_nye = "Frafall av innsigelse: Brevet sier ikke at innsigelsen er frafalt"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F133", "M:F2409c", "M:F3646c", "M:F3646f"]
+dekker = ["M:F133", "M:F2409c", "M:F3646c", "M:F3646f", "M:F3646n", "M:F3646o", "M:F3646p"]
 
 [[regel]]
 id = "TK-56"

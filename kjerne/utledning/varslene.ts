@@ -127,11 +127,13 @@ export const varselIdEtter3412 = (v: VarseletEtter3412): string =>
 /**
  * Varslene etter § 34.1.2 et vederlagskrav etter `brevene` bygger på uten å vise til dem: varslene og kravene som er
  * sendt, og varslene totalentreprenøren har vist til i et krav eller et kort brev (VS-U163 punkt 2, VS-U164). `grunnlag`
- * sier om et varsel, et krav eller et kort brev er med. Et trukket krav teller bare når det selv varslet (VS-U173).
+ * sier om et varsel, et krav eller et kort brev er med. Et trukket krav teller bare når det selv varslet (VS-U173). Det
+ * gjorde det ikke når påberopelsen da var i `utenVarselplikt`, uten et uttrykkelig valg (OV-U15, VS-U164).
  */
 function varsleneEtter3412(
   brevene: readonly Dokument[],
   grunnlag: Kravgrunnlag,
+  utenVarselplikt: readonly string[],
   krav?: string
 ): VarseletEtter3412[] {
   const ut: VarseletEtter3412[] = [];
@@ -140,7 +142,9 @@ function varsleneEtter3412(
   const haddeVarsel = new Set<string>();
   const egne = new Map<string, string>();
   let etterKravet = false;
+  let paaberopelse: string | undefined;
   for (const d of brevene) {
+    paaberopelse = d.krav.find((k) => k.spor === 'forhold')?.id ?? paaberopelse;
     const her = { kilde: 'brev' as const, dokument: d.id, dato: registrertDato(d) };
     const viserTil = (til: readonly VarselOmVederlaget[] | undefined) => {
       for (const { id, henvisning: h } of til ?? [])
@@ -175,6 +179,8 @@ function varsleneEtter3412(
       if (eget) egne.set(eget.id, k.id);
       const status = grunnlag(k.id);
       if (!status) continue;
+      if (status !== 'staar' && !eget && paaberopelse && utenVarselplikt.includes(paaberopelse))
+        continue;
       etterKravet = k.id === krav;
       const til = innholdIVederlaget(k).viser_til;
       // Varselet kravet viser til, går foran kravet selv samme dag (VS-U163 punkt 2, VS-U164).
@@ -218,9 +224,10 @@ export function gjelderAlle(mot: readonly string[] | undefined, alle: readonly s
 export function varsleneEtter3412VedSvaret(
   brevene: readonly Dokument[],
   s: Svar,
-  grunnlag: Kravgrunnlag
+  grunnlag: Kravgrunnlag,
+  utenVarselplikt: readonly string[]
 ) {
-  const alle = varsleneEtter3412(brevene, grunnlag, s.gjelder);
+  const alle = varsleneEtter3412(brevene, grunnlag, utenVarselplikt, s.gjelder);
   const varselet = s.standpunkter.find((p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2');
   const gjelder = (varsler: readonly VarseletEtter3412[]) =>
     varselet?.art === 'rettidighet' &&
@@ -230,6 +237,7 @@ export function varsleneEtter3412VedSvaret(
   const utenTrukne = varsleneEtter3412(
     brevene,
     (id) => (grunnlag(id) === 'staar' ? 'staar' : null),
+    utenVarselplikt,
     s.gjelder
   );
   return gjelder(utenTrukne) ? utenTrukne : alle;
@@ -237,10 +245,19 @@ export function varsleneEtter3412VedSvaret(
 
 /** Varslene etter § 34.1.2 et nytt vederlagskrav bygger på. `brevet` er kravbrevet når det skrives. */
 export const varsleneForNyttVederlagskrav = (u: Utledning, brevet: readonly Dokument[] = []) =>
-  varsleneEtter3412([...dokumenterI(u.journal), ...brevet], kravgrunnlag(u));
+  varsleneEtter3412(
+    [...dokumenterI(u.journal), ...brevet],
+    kravgrunnlag(u),
+    u.paaberopelserUtenVarsel3412
+  );
 
 export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
-  return varsleneEtter3412([...dokumenterI(u.journal)], kravgrunnlag(u, krav), krav.id);
+  return varsleneEtter3412(
+    [...dokumenterI(u.journal)],
+    kravgrunnlag(u, krav),
+    u.paaberopelserUtenVarsel3412,
+    krav.id
+  );
 }
 
 /**

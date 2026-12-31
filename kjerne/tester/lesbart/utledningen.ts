@@ -255,7 +255,11 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Utledning',
     'predikat',
     'paaberopelserUtenVarsel3412',
-    ['utledning/gjeldende.ts:varselEtter3412KrevesIkke'],
+    [
+      'utledning/gjeldende.ts:varselEtter3412KrevesIkke',
+      'utledning/varslene.ts:varsleneForNyttVederlagskrav',
+      'utledning/varslene.ts:varsleneForVederlagskravet',
+    ],
   ],
   ['utledning/predikater.ts:paaberopelseFor', 'relasjon', 'paaberopelse'],
   // Plassen hvert element har i journalen: dokumentet og saksversjonen (4.2 i designnotatet).
@@ -1724,6 +1728,13 @@ export const UTLEDNINGEN: Lesbar[] = [
     ],
   ],
   ['VarseletEtter3412', 'relasjon', 'kilde varsel', ['utledning/varslene.ts:varselIdEtter3412']],
+  // VS-U125 og VS-U174: fila med varselet følger med i en ny versjon av kravet.
+  [
+    'VarseletEtter3412',
+    'relasjon',
+    'id kilde varsel dokument',
+    ['utledning/dokumentene.ts:vederlagsvarsleneIDokumenter'],
+  ],
   [
     'VarseletEtter3412',
     'utsagn',
@@ -1731,6 +1742,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       VARSLENE_SVARET_GJELDER,
       KONTROLLER_STANDPUNKTET,
+      'utledning/dokumentene.ts:vederlagsvarsleneIDokumenter',
       'utledning/varslene.ts:varseletEtter3412',
       'utledning/varslene.ts:varsleneEtter3412VedSvaret.gjelder',
     ],
@@ -2047,7 +2059,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/frist/format.ts',
     'predikat',
     'svaretGjelderFristvarselet',
-    ['utledning/innsigelser.ts:omtalen', STANDPUNKTET_TIL, ALLE_FOR_POSTEN],
+    [STANDPUNKTET_TIL, ALLE_FOR_POSTEN],
   ],
   [
     'spor/frist/format.ts',

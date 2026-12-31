@@ -9608,7 +9608,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '  const { id, dokument, dato } = foerst;',
-        '  if (!erKrav && krav) return utsagnetMedDatoen(u, krav);\n  const { id, dokument, dato } = foerst;',
+        '  if (krav && !erBareKrav(foerst.id)) return utsagnetMedDatoen(u, krav);\n  const { id, dokument, dato } = foerst;',
       ],
     ],
     mal: ['har varselet som ble sendt først, og kravet'],
@@ -9617,7 +9617,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3375d',
     feilklasse: 'kravet vises som varselet etter punkt 34.1.2 i en sak om en endring (OV-U15)',
     fil: `${K}/utledning/varselsdatoene.ts`,
-    endringer: [['erKrav && varselEtter3412KrevesIkke(u)', 'false']],
+    endringer: [['!varselEtter3412KrevesIkke(u) || !erBareKrav(v.id)', 'true']],
     mal: ['er bare et eget varsel når saken gjelder en endring'],
   },
   {
@@ -10554,7 +10554,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet sier to ganger at innsigelsen for posten og i et eget svar er frafalt (VS-U146 punkt 12 og 16)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['      hoved ||\n      gitt.post ||', '      hoved ||\n      !!gitt ||']],
+    endringer: [
+      [
+        'return gitt.post || !kildene.some((k) => k.gitt.post &&',
+        'return !!gitt || !kildene.some((k) => k.gitt.post &&',
+      ],
+    ],
     mal: ['punkt 34.3.3: frafallet står én gang når innsigelsen er gitt både for posten'],
   },
   {
@@ -10610,6 +10615,98 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['plassen(x.varsel) > plassen(krav.id)', 'false']],
     mal: ['svaret på det eldre kravet gjelder ikke et senere fritt varsel'],
+  },
+  {
+    id: 'F3646m',
+    feilklasse:
+      'skjemaet og svarplikten regner en innsigelse mot et annet varsel etter punkt 32.2 som gitt opp (VS-U146 punkt 12)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "innsigelseneFoer(p, 'forhold', gjelder).length > 0",
+        "innsigelseneFoer(p, 'forhold', gjelder).length > 0 || detSomErSagt(p, 'forhold').some(erInnsigelse)",
+      ],
+    ],
+    mal: ['«Ingen innsigelse» mot B: brevet sier ikke at innsigelsen mot A er frafalt'],
+  },
+  {
+    id: 'F3646n',
+    feilklasse:
+      'brevet mangler frafallet etter punkt 34.1.2 når kravpostene er byttet ut (VS-U146 punkt 12, VS-U164)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['    return !kildene.some(\n', '    return hoved === null && !kildene.some(\n']],
+    mal: [
+      'kravet er trukket og sendt på nytt med en ny post',
+      'posten er byttet ut i en ny versjon av kravet',
+    ],
+  },
+  {
+    id: 'F3646o',
+    feilklasse:
+      'brevet sier at innsigelsen etter punkt 34.1.2 er gitt opp når den gjentas for en ny kravpost (VS-U164)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['(hoved && !iKravet(gitt.post))', '(!hoved && !iKravet(gitt.post))']],
+    mal: ['gjentas innsigelsen mot den nye posten, er den ikke også gitt opp'],
+  },
+  {
+    id: 'F3646p',
+    feilklasse:
+      'brevet gir opp to innsigelser for kravposten når det egne svaret viser til en annen (VS-U146 punkt 13 og 16)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        'k.gitt.post && k.gitt.varsel === gitt.varsel)',
+        'k.gitt.post && k.gitt.varsel === gitt.varsel && k.gitt.hendelse === gitt.hendelse)',
+      ],
+    ],
+    mal: ['står én gang og viser til innsigelsen for posten: P1 med igjen'],
+  },
+  {
+    id: 'F3646q',
+    feilklasse:
+      'opplysningen om innsigelsen i svaret på fristkravet mister grunnen «mangler» (VS-U146 punkt 14)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'return mener ? {',
+        "return mener && (s.spor !== 'frist' || svaretGjelderFristvarselet(s)) ? {",
+      ],
+    ],
+    mal: [
+      '4: opplysningen om innsigelsen i svaret på fristkravet har grunnen byggherren ga (VS-U146 punkt 13 og 14) > mangler',
+    ],
+  },
+  {
+    id: 'F3646r',
+    feilklasse:
+      'en ny versjon av vederlagskravet mangler fila med varselet etter punkt 34.1.2 (VS-U125, VS-U174)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [['    ...vederlagsvarsleneIDokumenter(d, u),\n', '']],
+    mal: [
+      'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
+    ],
+  },
+  {
+    id: 'F3646s',
+    feilklasse:
+      'et lagret kort brev godtar et varsel i et brev sendt etter vederlagskravet (VS-U146 punkt 17)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['kravbrevet && varselEtterKravet(', "'dokument' in h && kravbrevet && varselEtterKravet("],
+    ],
+    mal: ['er ikke forstått når varselet er sendt dagen etter kravet'],
+  },
+  {
+    id: 'F3646t',
+    feilklasse:
+      'et trukket krav er et varsel etter punkt 34.1.2 i en sak om en endring (OV-U15, VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      ['utenVarselplikt.includes(paaberopelse)', 'utenVarselplikt.includes(paaberopelse) && false'],
+    ],
+    mal: [
+      'endring: innsigelsen gjelder det egne varselet, og ellers det nye kravet, ikke det trukne',
+    ],
   },
   {
     id: 'F3647a',

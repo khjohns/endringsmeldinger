@@ -16,9 +16,11 @@ import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Datoopplysning, Enkeltvarselhjemmel, Utledning } from './typer.ts';
 import {
+  egetVarselEtter3412,
   foersteFristvarsel,
+  foerstSendt,
   varsleneForFristkravet,
-  varseletEtter3412,
+  varsleneForNyttVederlagskrav,
   varseletFoerBrevet,
 } from './varslene.ts';
 
@@ -50,7 +52,7 @@ export function utsagnetMedDatoen(u: Utledning, id: string): DatertUtsagn | null
 
 /**
  * Det første varselet kan stå i et dokument (VS-U163, VS-U164). OV-U15: krever
- * ikke § 34.1.2 varsel, er et krav ikke varselet, bare et eget varsel.
+ * ikke § 34.1.2 varsel, er et krav varselet bare når totalentreprenøren har valgt det.
  */
 function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): DatertUtsagn | null {
   const fristkrav =
@@ -69,10 +71,15 @@ function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): Da
     const id = varseletFoerBrevet(u, hjemmel);
     return id === undefined ? null : utsagnetMedDatoen(u, id);
   }
-  const foerst = varseletEtter3412(u);
+  const erBareKrav = (id: string) => {
+    const krav = alleKravene(u, 'vederlag').find((k) => k.id === id);
+    return !!krav && !egetVarselEtter3412(krav);
+  };
+  const varslene = varsleneForNyttVederlagskrav(u).filter(
+    (v) => !varselEtter3412KrevesIkke(u) || !erBareKrav(v.id)
+  );
+  const foerst = foerstSendt(varslene, (v) => v.dato);
   if (!foerst) return null;
-  const erKrav = alleKravene(u, 'vederlag').some((k) => k.id === foerst.id);
-  if (erKrav && varselEtter3412KrevesIkke(u)) return null;
   const { id, dokument, dato } = foerst;
   return { id, dokument, dato };
 }

@@ -180,11 +180,13 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
     const { varslede } = til.at(-1)!;
     // Svaret leses mot det som sto før det, også for flere kravposter i samme svar.
     const nye = svar.uttalelser.map((u): Standpunkt => {
-      const q = varslede.find(
+      const mulige = varslede.filter(
         (x) =>
           x.hjemmel === u.hjemmel &&
           (u.post === undefined ? x.emne === (u.gjelder ?? u.hjemmel) : x.emne === u.post)
       );
+      // En kravpost kan bygge på flere varsler (OV-U152). Da skiller varselet dem.
+      const q = mulige.length > 1 ? mulige.find((x) => x.varsel === u.varsel) : mulige[0];
       if (!q) throw new Error(`Kravet har ikke et varsel etter ${u.hjemmel} for ${u.post}`);
       return { ...q, innsigelse: u.iTide ? null : (foerste(q) ?? { brev: svar.brev, plass }) };
     });

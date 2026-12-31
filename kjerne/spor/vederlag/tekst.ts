@@ -683,28 +683,21 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
     varsler.some((v) => v.id === id || v.henvisning.element === id);
   const om = (id?: string) =>
     omVarselet(id ? { ...x, motVarslene: [id] } : x, 'varselet', sammenhengen);
-  const kildene = b
-    .kilder(x)
-    .filter(
-      ({ gitt }) =>
-        !gitt.post ||
-        (hoved
-          ? !gjelder(gitt.varsel) || poster.some((p) => p.id === gitt.post)
-          : gitt.post === x.gjelder)
+  const kildene = b.kilder(x).filter(({ gitt }) => !gitt.post || hoved || gitt.post === x.gjelder);
+  const iKravet = (id?: string) => poster.some((p) => p.id === id);
+  const kilder = kildene.filter(({ gitt }, i) => {
+    // VS-U146 punkt 13 og 16. Det som er sagt for kravposten, går foran det egne svaret på varselet.
+    if (!hoved)
+      return gitt.post || !kildene.some((k) => k.gitt.post && k.gitt.varsel === gitt.varsel);
+    // VS-U164. Svaret er samlet, så innsigelsen gis også opp når kravpostene den gjaldt, er byttet ut.
+    if (!gitt.post || iKravet(gitt.post) || !gjelder(gitt.varsel)) return true;
+    return !kildene.some(
+      (k, j) =>
+        k.gitt.varsel === gitt.varsel &&
+        k.gitt.hendelse === gitt.hendelse &&
+        (iKravet(k.gitt.post) || j < i)
     );
-  // Innsigelsen for posten og den samme innsigelsen i et eget svar på varselet er én innsigelse (VS-U146 punkt 12 og 16).
-  const kilder = kildene.filter(
-    ({ gitt }) =>
-      hoved ||
-      gitt.post ||
-      !kildene.some(
-        (k) =>
-          k.gitt.post &&
-          k.gitt.varsel === gitt.varsel &&
-          k.gitt.hendelse === gitt.hendelse &&
-          k.gitt.element === gitt.element
-      )
-  );
+  });
   const steder = x.foerstGitt ?? [];
   const tidligere = steder.filter((v) => v.hendelse !== b.t.nytt.id);
   const ulike = new Set(steder.map((v) => [v.hendelse, v.element].join('/'))).size > 1;
@@ -766,7 +759,11 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
     }
     if (
       !x.iTide &&
-      steder.some((v) => v.varsel === gitt.varsel && (!gitt.post || v.post === gitt.post))
+      steder.some(
+        (v) =>
+          v.varsel === gitt.varsel &&
+          (!gitt.post || v.post === gitt.post || (hoved && !iKravet(gitt.post)))
+      )
     )
       continue;
     if (!x.iTide && !hoved && !x.motVarslene) continue;

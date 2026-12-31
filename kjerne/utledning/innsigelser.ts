@@ -645,16 +645,9 @@ export const innsigelseneFoer = (
   valgte?: Foresporselshenvisning[]
 ): InnsigelseFoer[] => staarFoer(lest(p, spor, gjelder, valgte));
 
-/**
- * VS-U146 punkt 12. Et svar uten innsigelse etter punkt 32.2 frafaller den byggherren har, også når påberopelsen har
- * byttet varsel uten at det nye er besvart.
- */
-export function harInnsigelseEtter322(p: Utledning, gjelder: string): boolean {
-  const { sagt, standpunktene } = lest(p, 'forhold', gjelder);
-  return standpunktene
-    .flatMap((s) => s.varslene)
-    .some((v) => (v.sagt ? erInnsigelse(v.sagt) : sagt.some(erInnsigelse)));
-}
+/** VS-U146 punkt 12. Et svar uten innsigelse etter punkt 32.2 frafaller den som gjaldt det samme varselet. */
+export const harInnsigelseEtter322 = (p: Utledning, gjelder: string): boolean =>
+  innsigelseneFoer(p, 'forhold', gjelder).length > 0;
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends InnsigelseFoer {
@@ -692,9 +685,7 @@ function omtalen(x: Uttalelsen): TidligereInnsigelse['omtale'] {
   const { s, dag } =
     x.hjemmel === '33.4' && grunnenISvaret(x.foerst.s, x) === siste ? x.foerst : x.sist;
   const mener = grunnenISvaret(s, x);
-  return mener && (s.spor !== 'frist' || svaretGjelderFristvarselet(s))
-    ? { dokument: s.dokument, sendt: dag, mener }
-    : undefined;
+  return mener ? { dokument: s.dokument, sendt: dag, mener } : undefined;
 }
 
 /**
