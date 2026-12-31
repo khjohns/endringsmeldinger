@@ -716,7 +716,7 @@ it('34.1.2 med to krav som selv er varsler skiller A og B (#3462 JA C punkt 3)',
   expect(igjen).toContain(
     'Innsigelsen mot varselet i brev 2 av 3. oktober 2026 ble først gjort gjeldende i brev 3 av 4. oktober 2026. Innsigelsen i brev 6 av 7. oktober 2026 gjaldt varselet i brev 5 av 6. oktober 2026.'
   );
-  kontroller(s, [{ hendelse: b.event_id }]);
+  kontroller(s, [{ hendelse: a.event_id }, { hendelse: b.event_id }]);
   expect(historikk()).toMatchObject([
     { utfall: 'staar', dokument: a.event_id },
     { utfall: 'staar', dokument: b.event_id },
