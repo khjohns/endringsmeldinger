@@ -4,7 +4,11 @@ import { kravMedVarselendringer, type Varseloppslag } from '../../format/varsele
 import { erFristvarsler } from '../../typer.ts';
 import { beloep } from '../../regler/beloep.ts';
 import { justerteEnhetspriser, resultatAvBeloep } from '../../regler/vederlag.ts';
-import { varseloppslagVedSvaret, varseloppslag } from '../../format/varselendringer.ts';
+import {
+  varselEtterKravet,
+  varseloppslagVedSvaret,
+  varseloppslag,
+} from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -184,7 +188,7 @@ export const varseletVedKravposten = (p: Kravpost, hjemmel: Kravpostvarsel['hjem
 /**
  * Hvorfor varslene brevet `d` viser til i vederlaget, ikke henger sammen med saken før det (`foer`), eller `null`: hvert
  * varsel står i brevet selv eller et tidligere brev, med datoen brevet har, og er det samme alle steder. Et varsel i
- * et dokument prøves av `avvikIHenvisningene`.
+ * et dokument prøves også av `avvikIHenvisningene`.
  */
 export function avvikIVederlagsvarslene(
   d: Dokument,
@@ -229,15 +233,27 @@ export function avvikIVederlagsvarslene(
           return 'Byttet oppgir en ny kunnskapsdato for varselet.';
       }
     }
+  // Om dokumentet er det samme eller en retting, prøves av `avvikIHenvisningene` (VS-U174).
   const likt = (v: Vederlagsvarsel) =>
-    JSON.stringify([v.hjemmel, stedetForVarselet(v), v.henvisning.element]);
+    JSON.stringify([
+      v.hjemmel,
+      'dokument' in v.henvisning ? null : stedetForVarselet(v),
+      v.henvisning.element,
+    ]);
+  const kravbrevet = d.krav.some((k) => k.spor === 'vederlag')
+    ? d
+    : brevene.find((b) => b.id === foer.spor.vederlag.gjeldendeKrav?.dokument);
   for (const v of vederlagsvarsleneI(d)) {
     const kjent = kjente.get(v.id);
     if (kjent && (likt(kjent) !== likt(v) || kjent.henvisning.dato !== v.henvisning.dato))
       return `vederlagskravet viser til varselet ${v.id} med et annet sted eller en annen dato enn før`;
     kjente.set(v.id, v);
     const { henvisning: h } = v;
-    if ('dokument' in h) continue;
+    if ('dokument' in h) {
+      if (kravbrevet && varselEtterKravet(h.dato, registrertDato(kravbrevet)))
+        return `varselet ${v.id} er datert etter vederlagskravet`;
+      continue;
+    }
     const brevet = h.hendelse === d.id ? d : brevene.find((x) => x.id === h.hendelse);
     const staarDer =
       h.hendelse === d.id

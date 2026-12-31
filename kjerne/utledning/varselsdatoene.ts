@@ -4,7 +4,6 @@
  * Modulen sier ikke om varselet kom i tide.
  */
 
-import { dokumenterI } from '../format/leser.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import {
   sisteDatoopplysning,
@@ -12,6 +11,7 @@ import {
   varsleneEtterDato,
 } from '../spor/forhold/utledning.ts';
 import type { OppgittDatofelt } from '../typer.ts';
+import { alleKravene } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Datoopplysning, Enkeltvarselhjemmel, Utledning } from './typer.ts';
@@ -69,9 +69,9 @@ function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): Da
     const id = varseletFoerBrevet(u, hjemmel);
     return id === undefined ? null : utsagnetMedDatoen(u, id);
   }
-  const foerst = varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]);
+  const foerst = varseletEtter3412(u);
   if (!foerst) return null;
-  const erKrav = u.spor.vederlag.krav.some((k) => k.id === foerst.id);
+  const erKrav = alleKravene(u, 'vederlag').some((k) => k.id === foerst.id);
   if (erKrav && varselEtter3412KrevesIkke(u)) return null;
   const { id, dokument, dato } = foerst;
   return { id, dokument, dato };

@@ -52,7 +52,7 @@ import {
   kravSomVarsler,
   varseletFoerSvaret,
   varselIdEtter3412,
-  type varsleneEtter3412,
+  type varsleneEtter3412VedSvaret,
 } from './varslene.ts';
 
 /**
@@ -110,7 +110,7 @@ export type VarsleneVedSvaret = (s: Svar) => readonly VarselIPaaberopelsen[];
 type VarsleneEtter334VedSvaret = (s: Svar) => readonly VarselOmFristen[] | undefined;
 
 /** Varslene etter § 34.1.2 kravet bygget på da svaret ble sendt. */
-export type VarsleneEtter3412VedSvaret = (s: Svar) => ReturnType<typeof varsleneEtter3412>;
+export type VarsleneEtter3412VedSvaret = (s: Svar) => ReturnType<typeof varsleneEtter3412VedSvaret>;
 
 /** VS-U164 og VS-U166. En samlet innsigelse omfatter hvert varsel én gang. */
 function gjelderAlle(mot: readonly string[] | undefined, alle: readonly string[]): boolean {

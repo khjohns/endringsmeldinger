@@ -1669,6 +1669,8 @@ dekker = [
   "K:kjerne/spor/vederlag/kommando.ts:IKKE_I_DOKUMENTET:UKJENT_VARSEL",
   "K:kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel:REGISTRERINGEN_ER_RETTET",
   "K:kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel:VARSELDATOEN_KAN_IKKE_ENDRES",
+  "M:F3647f",
+  "M:F3647g",
 ]
 
 [[regel]]
@@ -1729,6 +1731,10 @@ dekker = [
   "X:kjerne/spor/vederlag/kommando.ts:STANDPUNKTER_I_VEDERLAGET",
   "X:kjerne/regler/vederlag.ts:kontrollerVarseletForKravposten",
   "X:kjerne/spor/vederlag/frysing.ts:utregningenFraStandpunktene",
+  "M:F3647c",
+  "M:F3647d",
+  "M:F3647e",
+  "M:F3647h",
 ]
 
 [[regel]]

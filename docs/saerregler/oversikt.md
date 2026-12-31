@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1512 | 1200 | 21 | 291 | 252 |
+| **Kjernen** | 1512 | 1200 | 21 | 291 | 250 |
 | **Serveren og basen** | 481 | 218 | 247 | 16 | 80 |
 
 ## Per del
@@ -15,10 +15,10 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | --- | --- | --- | --- | --- | --- |
 | [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 137 | 103 | 4 | 30 | 19 |
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 128 | 107 | 1 | 20 | 23 |
-| [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 142 | 120 | 1 | 21 | 34 |
+| [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 142 | 120 | 1 | 21 | 33 |
 | [Fristen (FT)](#ft) | 128 | 103 | 1 | 24 | 7 |
 | [Hva partene kan sende (KO)](#ko) | 187 | 125 | 4 | 58 | 49 |
-| [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 189 | 137 | 3 | 49 | 21 |
+| [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 189 | 137 | 3 | 49 | 20 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 134 | 3 | 19 | 32 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 91 | 3 | 44 | 9 |
@@ -42,7 +42,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Fristberegning | 101 | 84 | 12 | 5 | 18 |
 | Endringsordren og flere saker | 76 | 76 | 0 | 0 | 22 |
 | Dokumenter, innlegg og vedlegg | 75 | 71 | 4 | 0 | 15 |
-| Journalen og formatet | 60 | 59 | 1 | 0 | 11 |
+| Journalen og formatet | 60 | 59 | 1 | 0 | 10 |
 | Skjemaene og hva som tilbys | 55 | 54 | 1 | 0 | 8 |
 | Negative beløp | 55 | 53 | 0 | 2 | 9 |
 | Papirordre | 56 | 43 | 1 | 12 | 14 |
@@ -50,7 +50,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Fullmakt | 56 | 38 | 17 | 1 | 14 |
 | Godkjenning | 59 | 29 | 24 | 6 | 18 |
 | Fristdatoen og fullmakten | 26 | 26 | 0 | 0 | 4 |
-| Samme dag | 52 | 20 | 3 | 29 | 9 |
+| Samme dag | 52 | 20 | 3 | 29 | 7 |
 | Oppgjørsformene og kravpostene | 16 | 16 | 0 | 0 | 7 |
 | Akseptfristen | 16 | 15 | 1 | 0 | 4 |
 | Forholdslista | 13 | 13 | 0 | 0 | 2 |
@@ -389,7 +389,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | VT-39 | Er resultatet eller det godkjente beløpet klienten sender, et annet enn det serveren regner, avvises svaret. | gjenstår, **uten test** |  |
 | VT-40 | En ny kravversjon må ha med eller trekke hver kravpost i forrige versjon, og betegnelsene følger kravpostene. Det prøves både når kravet sendes, og når et lagret krav leses. | gjenstår, **uten test** |  |
 | VT-45 | Den særskilte vederlagsjusteringen sammenlignes bare med forrige versjon. Er den trukket før, kan den tas med igjen. | gjenstår, **uten test** |  |
-| VT-57 | Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det. Samme dag er nok. Regelen prøves også når et lagret krav leses, og kravet er da ikke forstått. | gjenstår, **uten test** |  |
 | VT-59 | Et lagret svar må ha nøyaktig ett beløp eller ett svar uten beløp for hver kravpost i kravet. Ellers er saken ikke forstått. | gjenstår, **uten test** |  |
 | VT-60 | Et lagret standpunkt må passe til kravposten: Svaret på oppgjørsformen gjelder formen totalentreprenøren krevde, innsigelsen gjelder en kravpost som trenger varselet, og svaret på justeringen gjelder en kravpost med justerte enhetspriser. | gjenstår, **uten test** |  |
 | VT-66 | Datoen da totalentreprenøren ble klar over utgiftene, må gjelde et varsel etter punkt 34.1.3 eller et krav med den særskilte vederlagsjusteringen, sendt før opplysningen. Ellers er saken ikke forstått. | gjenstår, **uten test** |  |
@@ -442,6 +441,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | VT-52 | Totalentreprenøren kan endre valget av varsel i en ny kravversjon. Et nytt valg gjelder for den versjonen, også når det nye valget er at kravet selv er varselet. | gjenstår |  |
 | VT-54 | En kravpost i en ny versjon kan vise til det samme varselet som før. | gjenstår |  |
 | VT-56 | En kravpost kan bare vise til et varsel etter den bestemmelsen den trenger, punkt 34.3.3 eller 34.4. Trenger oppgjørsformen ikke noe varsel, kan kravposten ikke ha noe valg. | gjenstår |  |
+| VT-57 | Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det. Samme dag er nok. Regelen prøves også når et lagret krav leses, og kravet er da ikke forstått. | gjenstår |  |
 | VT-64 | Har byggherren én gang bedt om tilbud for en kravpost, kan totalentreprenøren kreve fast sum for den mot et fradrag uten beløp. Det gjelder også når et senere svar ikke ber om det. | gjenstår |  |
 | VT-65 | Kravet om tilbud gjelder bare den kravposten byggherren nevnte, ikke andre og ikke nye. Et krav om tilbud for den særskilte vederlagsjusteringen åpner heller ikke for de andre. | gjenstår |  |
 | VT-67 | Datoen da totalentreprenøren ble klar over utgiftene, kan i et krav bare stå i den første versjonen med den særskilte vederlagsjusteringen. | gjenstår |  |
@@ -869,7 +869,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SK-125 | Kravversjonene i et spor er én rekke, der hver erstatter den forrige og den første ikke erstatter noe. Ellers er saken ikke forstått. | gjenstår, **uten test** |  |
 | SK-128 | Et nytt svar må erstatte et svar på det samme kravet eller varselet som står før det. | gjenstår, **uten test** |  |
 | SK-133 | Et svar bare på et varsel gjør ikke kravet besvart. | gjenstår, **uten test** |  |
-| SK-151 | Kravet kan ikke bygge på et varsel som ble sendt en senere dag. Samme dag godtas. Bare rettingene fra før kravet regnes med, så en senere retting gjør ikke et sendt krav ugyldig. | gjenstår, **uten test** |  |
 | SK-153 | Viser et svar til en påberopelse som var falt bort da svaret ble sendt, er saken ikke forstått. | gjenstår, **uten test** |  |
 | SK-155 | Trekket må gjelde kravet som var gjeldende i sporet da det ble sendt. Ellers er saken ikke forstått. | gjenstår, **uten test** |  |
 | SK-165 | Et utsagn i et dokument som verken er et krav, et svar, et varsel eller en godtakelse, som et trekk, har ingen virkning. | gjenstår, **uten test** |  |
@@ -974,6 +973,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SK-144 | Innsigelsen mot et varsel må gjelde et varsel, eller et krav som er varselet, fra før svaret. Den kan ikke gjelde en senere kravversjon eller et senere varsel. | gjenstår |  |
 | SK-148 | Gjelder saken en endring, trengs ikke varsel etter punkt 34.1.2. Byggherren får ikke svare på et slikt varsel, og visningen sier at det ikke kreves. | gjenstår |  |
 | SK-150 | Saken kan ha flere varsler etter punkt 34.3.3 og 34.4. | gjenstår |  |
+| SK-151 | Kravet kan ikke bygge på et varsel som ble sendt en senere dag. Samme dag godtas. Bare rettingene fra før kravet regnes med, så en senere retting gjør ikke et sendt krav ugyldig. | gjenstår |  |
 | SK-152 | Et brev kontrolleres mot det som sto i saken da det ble skrevet. At et varsel eller krav falt bort senere, gjør ikke brevet uforstått. | gjenstår |  |
 | SK-157 | Totalentreprenøren kan gi én begrunnelse for hver forespørsel etter punkt 33.6.2, og ikke etter at et krav har svart på den. | gjenstår |  |
 | SK-158 | Totalentreprenøren kan bare rette datoen for et varsel eller et krav de selv har lagt til, ikke for et brev sendt fra løsningen. | gjenstår |  |

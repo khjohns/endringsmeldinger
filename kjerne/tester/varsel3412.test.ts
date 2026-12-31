@@ -209,7 +209,6 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     const utfall = tidligereInnsigelser(s.u(), 'vederlag').map((x) => x.utfall);
     return {
       foerste,
-      nytt: s.krav('vederlag'),
       varselet: varseletFoerBrevet(s.u(), '34.1.2'),
       utfall,
     };
@@ -240,10 +239,10 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       },
     ])
   )(
-    'kontrollsak: kravet er selv varselet når totalentreprenøren sender det på nytt $dagen og $valget (VS-U163 punkt 2, VS-U164)',
+    'innsigelsen gjelder varselet i det trukne kravet når totalentreprenøren sender kravet på nytt $dagen og $valget (VS-U173)',
     ({ sammeDag, innhold }) => {
-      const { nytt, varselet, utfall } = sendtPaaNytt(sammeDag, () => innhold);
-      expect({ varselet, utfall }).toEqual({ varselet: nytt, utfall: ['ta_stilling'] });
+      const { foerste, varselet, utfall } = sendtPaaNytt(sammeDag, () => innhold);
+      expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: ['staar'] });
     }
   );
 

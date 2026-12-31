@@ -704,20 +704,21 @@ it('34.1.2 med to krav som selv er varsler skiller A og B (#3462 JA C punkt 3)',
   s.send('TE', vederlagskrav([FAST]));
   const a = med('P1');
   s.send('TE', { type: 'trekk', spor: 'vederlag' });
-  s.send('TE', vederlagskrav([FAST]));
+  s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
   expect(s.u().spor.vederlag.gjeldendeSvar).toBeNull();
   const historikk = () =>
     tidligereInnsigelser(s.u(), 'vederlag').filter((x) => x.hjemmel === '34.1.2');
   expect(historikk()).toMatchObject([
-    { utfall: 'ta_stilling', dokument: a.event_id, iTideBetyr: 'gjelder_ikke' },
+    { utfall: 'staar', dokument: a.event_id, iTideBetyr: 'gir_opp' },
   ]);
   const b = med('P2');
   const igjen = tekst(med('P2'));
-  expect(igjen).toMatch(/Innsigelsen i brev 3 [^\n]*gjaldt varselet i brev 2 /);
-  expect(igjen).toContain('jf. innsigelsen i brev 6 ');
+  expect(igjen).toContain(
+    'Innsigelsen mot varselet i brev 2 av 3. oktober 2026 ble først gjort gjeldende i brev 3 av 4. oktober 2026. Innsigelsen i brev 6 av 7. oktober 2026 gjaldt varselet i brev 5 av 6. oktober 2026.'
+  );
   kontroller(s, [{ hendelse: b.event_id }]);
   expect(historikk()).toMatchObject([
-    { utfall: 'vises', dokument: a.event_id },
+    { utfall: 'staar', dokument: a.event_id },
     { utfall: 'staar', dokument: b.event_id },
   ]);
 });

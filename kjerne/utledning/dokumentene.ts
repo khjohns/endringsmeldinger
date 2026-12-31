@@ -62,6 +62,38 @@ export function varseletIDokumentet(
   return punkt.hjemmel === hjemmel ? henvisning.element === undefined : id !== kilde;
 }
 
+/** Dokumentet med ID-en `id` og rettingene av det, den siste sist. */
+function* medRettingene(
+  { dokumentene }: Pick<Utledning, 'dokumentene'>,
+  id: string
+): Generator<DokumentISaken> {
+  let d = dokumentene.find((x) => x.id === id);
+  while (d) {
+    yield d;
+    const neste: string | null = d.rettetAv;
+    d = dokumentene.find((x) => x.id === neste);
+  }
+}
+
+/** VS-U174. Varselet i det siste av de rettede dokumentene som har det. ID-en og datoen er de samme. */
+export function iDetRettedeDokumentet<V extends VarselMedSted>(
+  u: Pick<Utledning, 'dokumentene'>,
+  v: V
+): V {
+  if (!('dokument' in v.henvisning)) return v;
+  const siste = [...medRettingene(u, v.henvisning.dokument)]
+    .filter((d) => varseletIDokumentet(v, d))
+    .at(-1);
+  return siste ? { ...v, henvisning: { ...v.henvisning, dokument: siste.id } } : v;
+}
+
+/** VS-U174. Dokumentet `id` er det samme som `fra`, eller en retting av det. */
+export const erSammeEllerRettet = (
+  u: Pick<Utledning, 'dokumentene'>,
+  fra: string,
+  id: string
+): boolean => fra === id || [...medRettingene(u, fra)].some((d) => d.id === id);
+
 /** Samme punkt kan ha ulik tekst i de to dokumentversjonene. */
 export function foresporselIDokumentet(u: Utledning, hendelse: string, element: string) {
   const d = u.dokumentene.find((d) => d.id === hendelse);
@@ -185,12 +217,19 @@ export function avvikIHenvisningene(
   const rettet = new Set<string>();
   const brukte = { '32.2': new Map<string, string>(), '33.4': new Map<string, string>() };
   const dokumentpunkter = new Set<string>();
+  const vistTil = new Map<string, string>();
+  const lagtTil: LagtTil[] = [];
+  const retter = (id: string, fra: string): boolean => {
+    const forrige = lagtTil.find((d) => d.id === id)?.retter;
+    return !!forrige && (forrige === fra || retter(forrige, fra));
+  };
   const brukteForesporsler = new Map<string, string>();
   const feil: Utledning['begrensninger'] = [];
   for (const h of journal) {
     if (h.art === 'ikke_i_saken') rettet.add(h.retter);
     if (h.art === 'lagt_til') {
       foer.set(h.id, h.lagtTil);
+      lagtTil.push(h.lagtTil);
       for (const p of h.lagtTil.innhold) if (p.varsel_id) dokumentpunkter.add(p.varsel_id);
       if (h.lagtTil.retter) rettet.add(h.lagtTil.retter);
     }
@@ -231,7 +270,15 @@ export function avvikIHenvisningene(
     );
     for (const v of [...varsler, ...bytter, ...vederlagsvarsleneI(h.dokument)]) {
       if (!('dokument' in v.henvisning)) continue;
-      const dokument = foer.get(v.henvisning.dokument);
+      const { dokument: stedet } = v.henvisning;
+      const dokument = foer.get(stedet);
+      const forrige = vistTil.get(v.id);
+      if (forrige !== undefined && forrige !== stedet && !retter(stedet, forrige))
+        feil.push({
+          hendelse: h.id,
+          grunn: `brevet viser til varselet ${v.id} i et annet dokument enn før`,
+        });
+      vistTil.set(v.id, stedet);
       if (v.hjemmel === '33.4' || v.hjemmel === '32.2') {
         const varsler = brukte[v.hjemmel];
         const hva = v.hjemmel === '33.4' ? 'fristvarselet' : 'varselet etter punkt 32.2';

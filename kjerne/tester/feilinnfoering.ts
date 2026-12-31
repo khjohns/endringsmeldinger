@@ -9392,7 +9392,7 @@ const MUTASJONER: Mutasjon[] = [
       'en ny versjon av kravet etter et trekk er et nytt varsel byggherren ikke blir spurt om (VS-U137 punkt 2 og 5)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [["'34.1.2': 'saken',", "'34.1.2': 'varselet',"]],
-    mal: ['IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes'],
+    mal: ['IM-10, IM-11 og IM-49: det nye kravet viser ikke til dokumentet igjen'],
   },
 
   {
@@ -10142,8 +10142,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        'return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;',
-        'return varsleneEtterHjemmelen(u.spor.vederlag, hjemmel)[0]?.id ?? varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;',
+        'return varseletEtter3412(u)?.id;',
+        'return varsleneEtterHjemmelen(u.spor.vederlag, hjemmel)[0]?.id ?? varseletEtter3412(u)?.id;',
       ],
     ],
     mal: ['et eget varsel etter punkt 34.1.2 sendt senere erstatter ikke kravet som varsel'],
@@ -10181,8 +10181,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        'if (!ut.length || eget) ut.push({ id: k.id, varsel: eget?.id, ...her });',
-        'if (!ut.length || eget) ut.unshift({ id: k.id, varsel: eget?.id, ...her });',
+        'if (eget || !(ut.length || viste)) ut.push(',
+        'if (eget || !(ut.length || viste)) ut.unshift(',
       ],
     ],
     mal: ['varselet kravet viser til går foran kravet selv samme dag'],
@@ -10702,6 +10702,87 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'skjemaet for svaret på et varsel har innsigelsen etter punkt 32.2 bare når brevet har den, godtatt: true',
     ],
+  },
+  {
+    id: 'F3647a',
+    feilklasse:
+      'et lagret vederlagskrav godtar et varsel i et dokument som er datert etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['kravbrevet && varselEtterKravet(', 'kravbrevet && !kravbrevet && varselEtterKravet('],
+    ],
+    mal: [
+      'datoen kan være samme dag som kravet, men ikke dagen etter',
+      'i et kort brev etter punkt 34.1.2 gjelder datoen for kravet, ikke for brevet',
+    ],
+  },
+  {
+    id: 'F3647b',
+    feilklasse:
+      'datoen i et kort brev etter punkt 34.1.2 prøves mot brevet, ikke mot kravet (VS-U146 punkt 17)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "const kravbrevet = d.krav.some((k) => k.spor === 'vederlag')",
+        "const kravbrevet = d.krav.some((k) => k.spor === 'vederlag') || d.utsagn.some((x) => x.art === 'viser_til_varsel')",
+      ],
+    ],
+    mal: ['i et kort brev etter punkt 34.1.2 gjelder datoen for kravet, ikke for brevet'],
+  },
+  {
+    id: 'F3647c',
+    feilklasse: 'varselet i et trukket vederlagskrav er ikke med i det nye kravet (VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [["falt?.spor === 'vederlag' ?", "falt?.spor === 'forhold' ?"]],
+    mal: ['vederlag: et nytt krav viser til varselet i det trukne kravet og det senere varselet'],
+  },
+  {
+    id: 'F3647d',
+    feilklasse:
+      'et trukket krav som viste til et varsel i et dokument, regnes som et varsel (VS-U163 punkt 2, VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['if (eget || !(ut.length || viste))', 'if (eget || !ut.length)']],
+    mal: ['versjoner som viste til et dokument, var ikke selv varselet'],
+  },
+  {
+    id: 'F3647h',
+    feilklasse:
+      'en ny versjon av et krav som viste til et dokument, regnes som et varsel når kravet er trukket (VS-U163 punkt 2, VS-U173)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['(!!til?.length || haddeVarsel.has(status.trekk))', '!!til?.length']],
+    mal: ['et trukket krav i 2 versjoner som viste til et dokument, var ikke selv varselet'],
+  },
+  {
+    id: 'F3647e',
+    feilklasse: 'et svar sendt før VS-U173 er ikke forstått når saken har et trukket krav (MM-U50)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['return gjelder(utenTrukne) ? utenTrukne : alle;', 'return alle;']],
+    mal: ['et svar sendt før VS-U173 leses med varselet det gjaldt'],
+  },
+  {
+    id: 'F3647f',
+    feilklasse: 'et nytt krav legger ved den feile fila etter at dokumentet er rettet (VS-U174)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [
+      [
+        '    .filter((d) => varseletIDokumentet(v, d))\n    .at(-1);',
+        '    .filter((d) => varseletIDokumentet(v, d))\n    .at(0);',
+      ],
+    ],
+    mal: ['et nytt krav legger ved den rettede fila, og varselet og datoen er de samme'],
+  },
+  {
+    id: 'F3647g',
+    feilklasse:
+      'et lagret krav kan flytte et kjent varsel til et dokument som ikke er en retting (VS-U174, MM-U2)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [
+      [
+        'forrige !== stedet && !retter(stedet, forrige)',
+        'forrige !== stedet && retter(stedet, forrige)',
+      ],
+    ],
+    mal: ['et lagret krav som viser til det kjente varselet i et annet dokument, er ikke forstått'],
   },
 ];
 /** En kopi av arbeidstreet. */

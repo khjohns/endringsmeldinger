@@ -80,7 +80,6 @@ import {
   rammetekstI,
   registrertDato,
   standpunkterISvaret,
-  dokumenterI,
 } from '../format/leser.ts';
 import {
   kommandoenHarTegnSomIkkeKanVises,
@@ -96,7 +95,7 @@ import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import {
   varselIdEtter3412,
-  varsleneEtter3412,
+  varsleneForNyttVederlagskrav,
   varsleneForVederlagskravet,
 } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -361,7 +360,7 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
   const varsler = krav
     ? varsleneForVederlagskravet(u, krav)
     : har('vederlag')
-      ? varsleneEtter3412([...dokumenterI(u.journal), d], (id) => !u.bortfall[id])
+      ? varsleneForNyttVederlagskrav(u, [d])
       : undefined;
   if (varsler)
     ut['34.1.2'] = varsler.map((v) => ({

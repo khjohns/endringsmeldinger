@@ -240,18 +240,17 @@ it('svaret på varselet i et trukket krav faller bort med påberopelsen, og ikke
 });
 
 it.each(['står', 'trekkes'])(
-  'et nytt krav som %s, viser til varselet i det trukne kravet (VS-U146 punkt 16, #3631)',
+  'et nytt krav som %s, bygger på varselet i det trukne kravet (VS-U173, VS-U146 punkt 16)',
   (utfall) => {
     const s = svikt();
     const trukket = trekkKravet(s);
     const foerKravet = leggFram(s, svarPaaVarselet(trukket));
-    s.send('TE', vederlagskrav([FAST]));
     expect(foerKravet()).toBeNull();
-    const endring = leggFram(s, svarPaaVarselet(trukket));
-    expect(endring()).toBeNull();
-    s.send('TE', { type: 'viser_til_varsel', til: [{ varsel: trukket }] });
+    s.send('TE', vederlagskrav([FAST]));
+    expect(s.avvist('TE', { type: 'viser_til_varsel', til: [{ varsel: trukket }] })).toBe(
+      'SAMME_VARSEL'
+    );
     if (utfall === 'trekkes') s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
     expect(foerKravet()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
     if (utfall === 'trekkes') expect(leggFram(s, svarPaaVarselet(trukket))()).toBeNull();
   }

@@ -44,6 +44,8 @@ import {
   FORESPORSELEN,
   forSent,
   fristen,
+  kravetMedDokumentet,
+  medVarselIDokumentet,
   fristkrav,
   svarer,
   svaret,
@@ -293,11 +295,25 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
     expect(utfallet(s, 'frist', '33.4')).toEqual({ maaTaStilling: dokument });
   });
 
-  it('IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes, og det nye er selv varselet etter § 34.1.2. Byggherren må ta stilling', () => {
-    const f = forSent('34.1.2');
-    f.s.send('TE', trekk('vederlag'));
-    f.s.send('TE', FELLES['34.1.2'].krav);
-    expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
+  it.each([false, true])(
+    'IM-10: innsigelsen mot varselet etter § 34.1.2 i det første kravet står etter trekk, også nytt varsel = %s (VS-U173)',
+    (nytt) => {
+      const f = forSent('34.1.2');
+      f.s.send('TE', trekk('vederlag'));
+      const { krav } = FELLES['34.1.2'];
+      f.s.send(
+        'TE',
+        nytt
+          ? { ...krav, innhold: { ...(krav.innhold as Data), viser_til: [{ kravet: true }] } }
+          : krav
+      );
+      expect(f.gir()).toEqual({ staar: f.dokument });
+    }
+  );
+
+  it('IM-10, IM-11 og IM-49: det nye kravet viser ikke til dokumentet igjen, og er selv varselet etter § 34.1.2. Byggherren må ta stilling', () => {
+    const { s, dokument } = TILFELLENE['34.1.2'].ta_stilling!();
+    expect(utfallet(s, 'vederlag', '34.1.2')).toEqual({ maaTaStilling: dokument });
   });
 
   it('IM-10 og IM-49: en ny særskilt kravpost som selv er et nytt varsel har ingen stående innsigelse (VS-U146 punkt 8, 9 og 13)', () => {
@@ -308,15 +324,15 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
   });
 
   it('IM-10 og IM-49: svaret om B etter § 34.1.2 frafaller ikke innsigelsen mot A (#3631 resultat 3, VS-U146 punkt 12–13)', () => {
-    const f = forSent('34.1.2');
-    f.s.send('TE', trekk('vederlag'));
-    f.s.send('TE', fastSum(80000));
-    f.svarer(true);
-    expect(f.gir()).toBe('gjelder ikke');
-    expect(f.s.u().spor.vederlag.enighet, 'byggherren godkjenner alt').not.toBeNull();
-    f.s.send('TE', trekk('vederlag'));
-    f.s.send('TE', fastSum(80000));
-    expect(f.gir(), 'et tredje varsel').toEqual({ maaTaStilling: f.dokument });
+    const { s, dokument, varsel } = medVarselIDokumentet('34.1.2');
+    s.send('TE', trekk('vederlag'));
+    s.send('TE', fastSum(80000));
+    svarer(s, 'vederlag', vederlaget(s, {}, true));
+    expect(utfallet(s, 'vederlag', '34.1.2')).toBe('gjelder ikke');
+    expect(s.u().spor.vederlag.enighet, 'byggherren godkjenner alt').not.toBeNull();
+    s.send('TE', trekk('vederlag'));
+    s.send('TE', kravetMedDokumentet('34.1.2', varsel));
+    expect(utfallet(s, 'vederlag', '34.1.2'), 'A igjen').toEqual({ staar: dokument });
   });
 
   /** 10 dager er krevd, og byggherren mente at dagene kom for sent og at 4 dager måtte forstås. */
