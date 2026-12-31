@@ -128,7 +128,7 @@ it('viser risikoen etter 33.4 også når TE fjerner vederlagsvarselet (#3638)', 
   await knapp('Fjern varsel om vederlagsjustering');
   await knapp('Se brevet før sending');
   await screen.findByRole('article', {
-    name: 'Varsel om vederlagsjustering og fristforlengelse i sak KOE-17',
+    name: 'Varsel om fristforlengelse i sak KOE-17',
   });
   expect(tekst(document.body)).not.toContain('Hvert varsel står som et eget avsnitt i brevet.');
   expect(tekst(document.body)).toContain('Varselet etter punkt 33.4 sendes i dag.');
