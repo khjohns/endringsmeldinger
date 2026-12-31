@@ -154,7 +154,7 @@ describe('regelen (IM-01 til IM-09)', () => {
     const nytt = f.svar({ P1: 'for sent' });
     f.krav({ P1: 'uendret', P2: 'annet varsel' });
     f.gir({ P1: { staar: nytt }, P2: IKKE });
-    expect(gjortGjeldendeFor(f, 'P2')).toEqual([['P1']]);
+    expect(gjortGjeldendeFor(f, 'P2'), 'innsigelsen mot A og mot B').toEqual([['P1'], ['P1']]);
     f.svar({ P1: 'for sent', P2: 'for sent' });
     f.gir({ P1: { staar: nytt }, P2: { staar: nytt } });
   });
