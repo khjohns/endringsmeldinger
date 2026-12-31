@@ -18,7 +18,7 @@
   import { foresporselsvalg, fristpunktForSpoersmaal } from '#lib/kjernesak/fristsvar.ts';
   import { endreValg, valgliste, vedSpesifiseringen, veiledning } from './foresporsler';
   import Avkrysninger from './Avkrysninger.svelte';
-  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Svarhistorikk from './Svarhistorikk.svelte';
   import Valg from './Valg.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -351,7 +351,7 @@
   stoettekort={svareneFoer}
   skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse)}
+  {#snippet spoersmaal(feil, begrunnelse, feltet)}
     {#snippet vilkaaret(i: Innsigelsen)}
       {#if i.art === 'grunn'}
         <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
@@ -380,7 +380,7 @@
       <Subsidiaersetning
         vis={!!innsigelsenI(valg.omVarselet) && varseletRammer([justeringenGjelderHvis], hjemmel)}
       />
-      {@render begrunnelse(hjemmel)}
+      {@render begrunnelse(hjemmel, tidligere.length > 0)}
     {/snippet}
     <!-- Punktene i brevet, med samme nummer, og blekkstreken ved punktet som venter på svar
        (`system.md`, «Utkastet er brevet mens det skrives»). -->
@@ -419,7 +419,12 @@
           {/each}
         {/if}
         {@render foranVarselet()}
-        <TidligereInnsigelse id={`${uid}-foer`} {tidligere} />
+        <Svarhistorikk
+          id={`${uid}-foer`}
+          {tidligere}
+          felt={feltet(varselpunkt)}
+          innsigelse={valg.omSvaret != null && valg.omSvaret !== 'ingen'}
+        />
         <Valg
           navn={`${uid}-varsel`}
           spoersmaal={hjemmel === '33.6.1'
@@ -450,7 +455,7 @@
           stablet
         />
         {#if valg.omSvaret === 'ikke_svar'}<p class="dempet">{FRISTSVAR.utenVirkning}</p>{/if}
-        {@render begrunnelse(varselpunkt)}
+        {@render begrunnelse(varselpunkt, tidligere.length > 0)}
       {:else}
         <Varselspoersmaal
           navn={`${uid}-varsel`}
@@ -461,6 +466,7 @@
           valgfriHjelp={null}
           aapen
           {tidligere}
+          felt={feltet(hjemmel)}
           feil={feil(`${uid}-varsel`)}
           overskrift={`${uid}-sp-varselet`}
           beskrevetAv={varseletGjelderHvis.length ? `${uid}-varsel-forutsetninger` : undefined}

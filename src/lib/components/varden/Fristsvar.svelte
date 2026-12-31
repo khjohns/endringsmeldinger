@@ -40,7 +40,7 @@
   import { endretSidenSvaret } from './oppdatertsvar';
   import Knapperad from './Knapperad.svelte';
   import Kortsvar from './Kortsvar.svelte';
-  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Svarhistorikk from './Svarhistorikk.svelte';
   import { svarISkjemaet, svarEtter, innsigelsespoersmaalet } from './innsigelser';
   import { fokuser } from './mangler';
   import Postliste from './Postliste.svelte';
@@ -715,7 +715,7 @@
   {onbrevkontroll}
   {onforkast}
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift, plassIBrevet)}
+  {#snippet spoersmaal(feil, begrunnelse, feltet, overskrift, plassIBrevet)}
     {#snippet fristvalgene(f: Fristpost)}
       {@const v = valg.frister[f.id]}
       {#if v}
@@ -865,6 +865,7 @@
           valg={SVAR_OM_VARSELET}
           bind:verdi={valg.varselITide}
           tidligere={varslene['33.4']}
+          felt={feltet('33.4')}
           feil={feil(`${uid}-varsel`)}
         />
         {#if varselITide === false}
@@ -881,7 +882,7 @@
           />
         {/if}
         <Subsidiaersetning vis={varselITide === false && svareneUnderErSubsidiaere('33.4')} />
-        {@render begrunnelse('33.4')}
+        {@render begrunnelse('33.4', varslene['33.4'].length > 0)}
       </Spoersmaal>
     {/snippet}
     {#snippet foresporselsseksjonen()}
@@ -920,9 +921,11 @@
           {@const foresporselBeskrevetAv = forForesporselen.length
             ? `${uid}-foresporsel-forutsetninger`
             : undefined}
-          <TidligereInnsigelse
+          <Svarhistorikk
             id={`${uid}-foresporsel-standpunkt`}
             tidligere={varslene['33.6.2']}
+            felt={feltet('33.6.2')}
+            innsigelse={foresporselITide === false || valg.begrunnelseIkkeSvar}
           />
           {@const beskrivelse =
             [
@@ -961,7 +964,7 @@
           <Subsidiaersetning
             vis={foresporselITide === false && svareneUnderErSubsidiaere('33.6.2')}
           />
-          {@render begrunnelse('33.6.2')}
+          {@render begrunnelse('33.6.2', varslene['33.6.2'].length > 0)}
         </Spoersmaal>
       {/if}
     {/snippet}
@@ -1015,12 +1018,13 @@
             valg={svarOmSpesifiseringen}
             bind:verdi={valg.spesifisertITide}
             tidligere={varslene['33.6.1']}
+            felt={feltet('spesifisering')}
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning
             vis={spesifisertITide === false && svareneUnderErSubsidiaere('33.6.1')}
           />
-          {@render begrunnelse('spesifisering')}
+          {@render begrunnelse('spesifisering', varslene['33.6.1'].length > 0)}
         </Spoersmaal>
       {/if}
     {/snippet}

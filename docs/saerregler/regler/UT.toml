@@ -209,7 +209,7 @@ tester = [
   "kjerne/tester/oppslag.test.ts: eget oppslag i %s blir avvist selv med andre navn",
 ]
 utfall = "med videre"
-endring = "Ved to varsler etter 34.1.3 i samme dokument følger punktnummeret med i historikken (VS-U180)."
+endring = "Ved to varsler etter 34.1.3 i samme dokument følger punktnummeret med i historikken (VS-U178 vilkår 1)."
 dekning = "mangler"
 i_det_nye = "Skjemaene: Skjemaet og de tidligere innsigelsene er ikke med. innsagt husker bare varslene."
 tema = ["skjemaene og hva som tilbys"]

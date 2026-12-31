@@ -17,13 +17,12 @@ import type {
   Part,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
-import type { SvarISkjemaet } from '../innsigelser';
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
+import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
 import { dato, kl, haerdet, samlet } from './format';
 
-export { FEILET_VED_VARSELET };
+export { FEILET_VED_VARSELET, stor, unntatteFristerISvaret, varseltema };
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
@@ -131,76 +130,7 @@ export const SKJEMA = haerdet({
   menerForm: (m: Exclude<Formen, 'tilbud'>) => `Mener ${formnavnet(m)}`,
   godkjennerIkkeRegel: (m: Exclude<Formen, 'tilbud'>) => `Godtar ikke ${formnavnet(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
-  // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
-  varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
   ingenInnsigelse: 'Ingen innsigelse.',
-  varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
-  /** Bare det som er meddelt, med den daværende kravposten (VS-U178, MM-U60 punkt 7). */
-  tidligereSvar: ({
-    standpunkt: s,
-    brev,
-    dato,
-    postnavn,
-    unntatteFrister,
-    begrunnelsesbrev,
-    varsler,
-    poster,
-    utenInnsigelse,
-  }: SvarISkjemaet) => {
-    const i = `i ${brevrefMedDatoen(brev, dato)}`;
-    const tema = varsler
-      .map((v) => {
-        const navn = varseltema(v.om, v.utgifter);
-        return v.punkt ? [navn, `punkt ${v.punkt}`].filter(Boolean).join(', ') : navn;
-      })
-      .filter(Boolean);
-    const om =
-      postnavn && tema.length
-        ? ' ' + (varsler.length > 1 ? 'Varslene' : 'Varselet') + ' gjaldt ' + opplistet(tema) + '.'
-        : '';
-    const post = postnavn
-      ? postnavn
-      : s.hjemmel === '34.1.2' && poster.length
-        ? opplistet([...poster])
-        : tema.length
-          ? opplistet(tema)
-          : undefined;
-    if (s.art === 'ikke_svar') {
-      const brev = begrunnelsesbrev?.length ? ' i ' + opplistet(begrunnelsesbrev.map(brevref)) : '';
-      if (begrunnelsesbrev && begrunnelsesbrev.length > 1)
-        return `Du har gjort gjeldende ${i} at begrunnelsene${brev} ikke er svar etter punkt 33.6.2 annet ledd.`;
-      return `Du har gjort gjeldende ${i} at begrunnelsen${brev} ikke er et svar etter punkt 33.6.2 annet ledd.`;
-    }
-    if (s.iTide) {
-      const mot =
-        s.art === 'spesifisering'
-          ? 'når kravet om antall dager ble spesifisert'
-          : s.hjemmel === '33.6.2'
-            ? 'svaret på forespørselen'
-            : `varselet${post ? ` for ${post}` : ''}`;
-      return `Du hadde ingen innsigelse mot ${mot} ${i}.${om}`;
-    }
-    const ordene = innsigelsesordene(s.hjemmel, {
-      post,
-      mener: s.art === 'rettidighet' ? s.mener : undefined,
-    });
-    const resten = utenInnsigelse.length
-      ? ` Du hadde ingen innsigelse mot varselet for ${opplistet([...utenInnsigelse])}.`
-      : '';
-    const unntak = unntatteFristerISvaret(unntatteFrister);
-    return `Du har gjort gjeldende ${i} at ${ordene}.${om}${resten}${unntak}`;
-  },
-  omVarselbrev: ({ varselbrev: brev, standpunkt }: SvarISkjemaet) => {
-    const kilder = [...new Set(brev.map((b) => brevref(b)))];
-    if (standpunkt.hjemmel === '33.6.2')
-      return (
-        (brev.length === 1 ? 'Forespørselen' : 'Forespørslene') +
-        ' står i ' +
-        opplistet(kilder) +
-        '.'
-      );
-    return `${brev.length === 1 ? 'Varselet' : 'Varslene'} står i ${opplistet(kilder)}.`;
-  },
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',
@@ -253,8 +183,6 @@ export const SKJEMA = haerdet({
   /** Overskriften over datoene for varselet etter punkt 34.1.3 i kravposten. */
   datoeneSaerskilt: (flere: boolean) =>
     `${flere ? 'Varslene' : 'Varselet'} om ${VARSELET_FOR_POSTEN['34.1.3']}`,
-  /** Navnet på varselet foran den tidligere innsigelsen, når spørsmålet ikke har en egen overskrift. */
-  varselSaerskilt: 'Varselet om særskilt vederlagsjustering (punkt 34.1.3).',
   // VS-U167: innsigelsen kan alltid legges til der skjemaet ikke spør.
   leggTilInnsigelse: (hjemmel: string) => `Legg til innsigelse mot varselet etter punkt ${hjemmel}`,
   innsigelsenIkkeVentet: (hjemmel: string) =>

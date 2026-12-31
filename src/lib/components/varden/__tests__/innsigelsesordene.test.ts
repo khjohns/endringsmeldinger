@@ -18,8 +18,8 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { paaberopteVarsler } from '#lib/components/varden/lesing.ts';
 import { STILLING } from '#lib/components/varden/tekster/handlingene.ts';
-import { SKJEMA } from '../tekster';
 import { svarISkjemaet } from '../innsigelser';
+import { linjenFor } from './svarhistorikken';
 
 const medP1 = (oppgjoersform: string, ekstra: Record<string, unknown> = {}): Handling => ({
   handling: 'krav',
@@ -111,9 +111,7 @@ describe.each([
     expect(brevteksten(etter, iBrevet)).toBe(brevteksten(medInnsigelsen, iBrevet));
     const tidligere = svarISkjemaet(etter).filter((x) => x.standpunkt.hjemmel === '34.4');
     expect(tidligere.map((x) => x.dokument)).toEqual([iBrevet, nytt]);
-    expect(SKJEMA.tidligereSvar(tidligere[0]!)).toMatch(
-      /totalentreprenøren ikke varslet før arbeidet med P1 .*ble igangsatt/
-    );
-    expect(SKJEMA.tidligereSvar(tidligere[1]!)).toContain('ingen innsigelse');
+    expect(linjenFor(tidligere[0]!)).toMatch(/: For sent\. Kravet i brev \d+, P1 /);
+    expect(linjenFor(tidligere[1]!)).toMatch(/: Ingen innsigelse\. Kravet i brev \d+, P1 /);
   });
 });

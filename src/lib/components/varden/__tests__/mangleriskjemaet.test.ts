@@ -7,10 +7,10 @@ import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 import { somSvar } from '#kjerne/tester/brevsak.ts';
 import { FELLES, fristen, svarer } from '#kjerne/tester/innsigelsestilfeller.ts';
 import Fristsvar from '../Fristsvar.svelte';
+import { historikklinjene } from './svarhistorikken';
 
 afterEach(cleanup);
 type Sak = ReturnType<typeof sak>;
-const ren = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 async function skjemaet(s: Sak) {
   const kjernesak = lagKjernesak({
@@ -40,7 +40,7 @@ async function skjemaet(s: Sak) {
       onforkast: () => {},
     } as never
   );
-  return [...document.querySelectorAll('.innsigelsen')].map((x) => ren(x.textContent!));
+  return historikklinjene();
 }
 it.each(['mangler', 'for_sent_og_mangler', 'for_sent'])(
   '33.4 i svaret på kravet: %s',
@@ -51,8 +51,8 @@ it.each(['mangler', 'for_sent_og_mangler', 'for_sent'])(
     s.send('TE', FELLES['33.4'].krav);
     svarer(s, 'frist', fristen({ frist_varsel_ok: false, mener_om_varselet: mener }));
     const vist = await skjemaet(s);
-    if (mener !== 'for_sent') expect(vist.join()).toMatch(/mangler/);
-    if (mener !== 'mangler') expect(vist.join()).toMatch(/kom .*for sent/);
+    if (mener !== 'for_sent') expect(vist.join()).toMatch(/: Mangler/);
+    if (mener !== 'mangler') expect(vist.join()).toMatch(/: .*for sent\./i);
   }
 );
 
@@ -62,5 +62,5 @@ it.each(['mangler', 'for_sent'])('33.6.2 i svaret på kravet: %s', async (mener)
   s.send('TE', somSvar(s, FELLES['33.6.2'].krav));
   svarer(s, 'frist', { ...FELLES['33.6.2'].svar(s, false), mener_om_svaret: mener });
   const vist = await skjemaet(s);
-  expect(vist.join()).toMatch(mener === 'mangler' ? /mangler/ : /kom for sent/);
+  expect(vist.join()).toMatch(mener === 'mangler' ? /: Mangler\./ : /: For sent\./);
 });

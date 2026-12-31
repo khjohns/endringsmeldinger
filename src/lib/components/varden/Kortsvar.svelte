@@ -1,8 +1,8 @@
 <!-- Spørsmålet om varselet med de tidligere svarene over. -->
 <script lang="ts">
-  import type { SvarISkjemaet } from './innsigelser';
+  import type { Begrunnelsesfeltet, SvarISkjemaet } from './innsigelser';
   import Knapperad from './Knapperad.svelte';
-  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Svarhistorikk from './Svarhistorikk.svelte';
 
   let {
     navn,
@@ -10,7 +10,7 @@
     valg,
     verdi = $bindable(null),
     tidligere = [],
-    tittel = null,
+    felt = null,
     valgfri = false,
     hjelp,
     feil = null,
@@ -22,8 +22,8 @@
     valg: { verdi: boolean; tekst: string }[];
     verdi: boolean | null;
     tidligere?: readonly SvarISkjemaet[];
-    /** Navnet på varselet foran innsigelsen, når spørsmålet ikke har en egen overskrift. */
-    tittel?: string | null;
+    /** Feltet «Vis til» setter inn i. */
+    felt?: Begrunnelsesfeltet | null;
     valgfri?: boolean;
     hjelp?: string;
     feil?: string | null;
@@ -37,7 +37,7 @@
   );
 </script>
 
-<TidligereInnsigelse id={standpunktet} {tidligere} {tittel} />
+<Svarhistorikk id={standpunktet} {tidligere} {felt} innsigelse={verdi === false} />
 <Knapperad
   {navn}
   {spoersmaal}

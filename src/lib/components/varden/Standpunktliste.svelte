@@ -2,6 +2,8 @@
   Standpunktene i kortet «Kravet og svaret» (BF-44 U-2 og BF-45 U-3).
 -->
 <script lang="ts">
+  import { fordelSvarene, type SvarISkjemaet } from './innsigelser';
+  import Svarutfelling from './Svarutfelling.svelte';
   import type { Standpunktliste } from './svarvilkaar';
   import type { Posten } from './vederlagsoversikt';
   import { BYGGHERRENS_STANDPUNKT, standpunktlisten } from './tekster/standpunktliste';
@@ -11,15 +13,24 @@
     nivaa,
     poster = [],
     leder = false,
+    tidligere = [],
   }: {
     liste: Standpunktliste;
     nivaa: 'h3' | 'h4';
     poster?: readonly Posten[];
     /** Hovedlisten står i fullt blekk (skissen standpunktlisten.html). */
     leder?: boolean;
+    /** Byggherrens svar om varslene før svaret i lista (VS-U178). */
+    tidligere?: readonly SvarISkjemaet[];
   } = $props();
 
   const rader = $derived(standpunktlisten(liste, poster));
+  const svarene = $derived(
+    fordelSvarene(
+      rader.map((r) => r.varselet),
+      tidligere
+    )
+  );
 </script>
 
 <svelte:element this={nivaa} class="vilkaar">{BYGGHERRENS_STANDPUNKT}</svelte:element>
@@ -33,10 +44,16 @@
           <strong>{rad.standpunkt}</strong>
         </dd>
         {#if rad.merknad}<dd class="merknad">{rad.merknad}</dd>{/if}
+        {#if svarene.ved[i]!.length}
+          <dd class="svarene"><Svarutfelling svar={svarene.ved[i]!} vedStandpunktet /></dd>
+        {/if}
       </div>
     {/each}
   </dl>
 {/if}
+{#each svarene.resten as svar (svar[0]!.standpunkt.id)}
+  <Svarutfelling {svar} />
+{/each}
 
 <style>
   .vilkaar {
@@ -84,6 +101,12 @@
     grid-column: 1 / -1;
     max-width: none;
     justify-self: start;
+    text-align: start;
+  }
+  dl .svarene {
+    grid-column: 1 / -1;
+    max-width: none;
+    justify-self: stretch;
     text-align: start;
   }
   @media (max-width: 560px) {

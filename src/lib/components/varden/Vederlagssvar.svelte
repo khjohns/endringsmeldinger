@@ -416,7 +416,16 @@
       return {
         punkt: innsigelsesnoekkel(p.betegnelse, '34.1.3'),
         navn: [navnet(p), SKJEMA.datoeneSaerskilt(false)].filter(Boolean).join(': '),
-        besvart: !!innsigelsenI(v.omSaerskiltVarsel) && harBeloep(v, p),
+        besvart:
+          harBeloep(v, p) &&
+          !!skjemaet?.standpunkter.some(
+            (s) =>
+              s.art === 'rettidighet' &&
+              s.hjemmel === '34.1.3' &&
+              s.gjelder === p.id &&
+              s.besvart &&
+              s.iBrevet
+          ),
       };
     })
   );
@@ -647,7 +656,7 @@
   {onforkast}
   skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse)}
+  {#snippet spoersmaal(feil, begrunnelse, feltet)}
     <!-- Det byggherren godkjenner for kravposten hvis innsigelsen etter punkt 34.1.2 fører frem. -->
     {#snippet hvisForSentfeltet(p: Kravpost, v: Postvalg)}
       {@const id = foersteFeltet(p)}
@@ -709,10 +718,10 @@
         navn={id}
         hjemmel="34.1.3"
         spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
-        tittel={SKJEMA.varselSaerskilt}
         bind:svaret={v.omSaerskiltVarsel}
         valgfri={valgfri(skjemaet, 'saerskilt_varslet_i_tide', p.id)}
         tidligere={tidligere('34.1.3')}
+        felt={feltet(harBeloep(v, p) ? innsigelsesnoekkel(p.betegnelse, '34.1.3') : p.betegnelse)}
         varslene={varselvalgene(p, '34.1.3')}
         bind:mot={v.motSaerskilteVarsler}
         lett
@@ -754,8 +763,12 @@
           {:else}
             <p class="dempet">{SKJEMA.paaloepteUtgifter}</p>
           {/if}
-          {@render begrunnelse(innsigelsesnoekkel(p.betegnelse, '34.1.3'))}
         {/if}
+        <!-- Feltet står når brevet har punktet, også uten innsigelse (#3661). -->
+        {@render begrunnelse(
+          innsigelsesnoekkel(p.betegnelse, '34.1.3'),
+          tidligere('34.1.3').length > 0
+        )}
       </Varselspoersmaal>
     {/snippet}
 
@@ -804,10 +817,10 @@
         navn={id}
         {hjemmel}
         spoersmaal={SKJEMA.innsigelsenMot(hjemmel, varslene.length > 1)}
-        tittel={hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering}
         bind:svaret={v.omVarselet}
         valgfri={valgfri(skjemaet, 'varslet_i_tide', p.id)}
         tidligere={tidligere(hjemmel)}
+        felt={feltet(p.betegnelse)}
         {varslene}
         bind:mot={v.motVarslene}
         lett
@@ -893,6 +906,7 @@
         valgfri={!varseletVentes}
         aapen
         tidligere={tidligere('34.1.2')}
+        felt={feltet('34.1.2')}
         feil={feil(`${uid}-itide`)}
         overskrift={`${uid}-sp-varsel`}
         beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
@@ -906,7 +920,7 @@
             punkt={forutsetning}
           />
         {/snippet}
-        {@render begrunnelse('34.1.2')}
+        {@render begrunnelse('34.1.2', tidligere('34.1.2').length > 0)}
       </Varselspoersmaal>
     {/snippet}
     {#if varseletVentes || varseletStaar}
@@ -937,7 +951,10 @@
         {#if hjemmel}{@render varseletVedFormen(p, v, hjemmel)}{/if}
         {#if stilt(skjemaet, 'vurdering', p.id)}{@render beloepsvalgene(p, v)}{/if}
       {/if}
-      {@render begrunnelse(p.betegnelse)}
+      {@render begrunnelse(
+        p.betegnelse,
+        tidligere(hjemmel).length > 0 || (tidligere('34.1.3').length > 0 && !!v && !harBeloep(v, p))
+      )}
     {/snippet}
 
     {#if flere}
