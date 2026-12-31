@@ -10967,6 +10967,20 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['et svar på et trukket krav teller ikke; et svar på kravet som gjelder, teller'],
   },
+  {
+    id: 'F3672b',
+    feilklasse: 'et krav som er trukket for seg, får trekket av påberopelsen som trekk (OV-U144)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "[bortfalletISporet(u, spor), bortfalletISporet(u, 'forhold')].find",
+        "[bortfalletISporet(u, 'forhold'), bortfalletISporet(u, spor)].find",
+      ],
+    ],
+    mal: [
+      'trekket som gjelder sporet, er det kravet falt bort ved, også når påberopelsen trekkes etterpå',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

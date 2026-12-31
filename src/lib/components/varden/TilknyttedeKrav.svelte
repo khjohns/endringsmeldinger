@@ -60,7 +60,7 @@
   const kravene = $derived(
     (['vederlag', 'frist'] as const).flatMap((spor) => {
       const b = betegnelser[spor];
-      const siste = brevForLinja(brev, spor, b === 'trukket');
+      const siste = brevForLinja(u, brev, spor);
       // Et spor uten varsel eller krav står også, uten brev (U-6 i BF-51, OV-U125).
       const tomt = b === 'ingen_varsel_eller_krav';
       const sier = dokumentetSier(u, spor, b);

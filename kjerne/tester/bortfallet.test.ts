@@ -20,6 +20,7 @@ import {
   slikDenVises,
   varseletStaar,
   visning,
+  trekketISporet,
 } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -133,6 +134,18 @@ const medVarselet = () => {
   s.send('TE', FRISTKRAV);
   return s;
 };
+
+it('trekket som gjelder sporet, er det kravet falt bort ved, også når påberopelsen trekkes etterpå (OV-U144)', () => {
+  const s = sakMedKrav();
+  const trekkene = () =>
+    (['vederlag', 'frist'] as const).map((spor) => trekketISporet(s.u(), spor)?.dokument ?? null);
+  const trekk = (spor: Spor) => s.send('TE', { type: 'trekk', spor }).event_id;
+  expect(trekkene()).toEqual([null, null]);
+  const vederlaget = trekk('vederlag');
+  expect(trekkene()).toEqual([vederlaget, null]);
+  const paaberopelsen = trekk('forhold');
+  expect(trekkene()).toEqual([vederlaget, paaberopelsen]);
+});
 
 describe('den avsluttede saken (VS-U146 punkt 20)', () => {
   const enNySak =

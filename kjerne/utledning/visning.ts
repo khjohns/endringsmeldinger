@@ -76,7 +76,7 @@ import {
   venterPaaSvar,
 } from './predikater.ts';
 import { gjeldendeDokumenter } from './dokumentene.ts';
-import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
+import type { Avslutning, DokumentISaken, Enighet, Utledning } from './typer.ts';
 import { varseloppslag } from '../format/varselendringer.ts';
 import {
   egetVarselEtter3412,
@@ -280,11 +280,20 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   ingen_varsel_eller_krav: (u, spor) => ingenVarselEllerKrav(u, spor) && !avsluttetAvTe(u),
 };
 
-/** Kravet i sporet, eller påberopelsen som bærer det, er trukket, og det er ikke sendt noe nytt. */
-export function erTrukket(u: Utledning, spor: Spor): boolean {
-  if (!visesSomBortfalt(u, spor)) return false;
-  return paaberopelsenErTrukket(u) || bortfalletISporet(u, spor)?.art === 'trekk';
+/**
+ * Trekket av kravet i sporet, eller av påberopelsen som bærer det, når det ikke er sendt noe nytt.
+ * Et krav som er trukket for seg, falt bort da, også når påberopelsen er trukket etterpå (OV-U144).
+ */
+export function trekketISporet(u: Utledning, spor: Spor): Avslutning | null {
+  if (!visesSomBortfalt(u, spor)) return null;
+  return (
+    [bortfalletISporet(u, spor), bortfalletISporet(u, 'forhold')].find((a) => a?.art === 'trekk') ??
+    null
+  );
 }
+
+/** Kravet i sporet, eller påberopelsen som bærer det, er trukket, og det er ikke sendt noe nytt. */
+export const erTrukket = (u: Utledning, spor: Spor): boolean => trekketISporet(u, spor) !== null;
 
 /** Om TE hadde avsluttet saken før dokumentet i journalen (MM-U50, GR-U27). */
 export function avsluttetAvTeFoer(
