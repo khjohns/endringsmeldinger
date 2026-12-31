@@ -10694,8 +10694,29 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'opplysningen for kravposten viser grunnen fra før det egne svaret (VS-U146 punkt 14 og 16)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['x.gjentatt ?? x.sist', 'x.sist ?? x.gjentatt']],
+    endringer: [
+      [
+        "(utfall === 'staar' && x.gjentatt) || x.sist",
+        "(utfall === 'vises' && x.gjentatt) || x.sist",
+      ],
+    ],
     mal: ['mangler, P2 med igjen'],
+  },
+  {
+    id: 'F3646ac',
+    feilklasse:
+      'skjemaet sier at innsigelsen i et eget svar på varselet ikke gjelder en kravpost som bygger på det (VS-U146 punkt 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['!(svaretGjelderEtVarsel(x.sist.s) && varslene', '!(x.sist === null && varslene']],
+    mal: ['mangler, P2 med igjen'],
+  },
+  {
+    id: 'F3646ab',
+    feilklasse:
+      'opplysningen om en annen kravpost får grunnen og brevet fra det egne svaret på varselet (VS-U146 punkt 12, 14 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [["(utfall === 'staar' && x.gjentatt) || x.sist", 'x.gjentatt || x.sist']],
+    mal: ['mangler, P1 med igjen'],
   },
   {
     id: 'F3646n',

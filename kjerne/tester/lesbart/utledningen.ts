@@ -2160,6 +2160,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'svaretGjelderEtVarsel',
     [
+      'utledning/innsigelser.ts:tidligereInnsigelser',
       'utledning/innsigelser.ts:innsigelseneISporene',
       STANDPUNKTET_TIL,
       'utledning/utled.ts:utledSporene.varsleneISvaret',

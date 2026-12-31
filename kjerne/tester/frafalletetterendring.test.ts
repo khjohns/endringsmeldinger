@@ -297,7 +297,7 @@ describe('grunnen i et eget svar på varselet står i opplysningen for kravposte
       s.send('TE', vederlagskrav([post('Tak'), post('Betong')]));
       const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
       const vurder = vurderingen[hjemmel];
-      svarVederlag(s, { P1: vurder(true), P2: vurder(false) });
+      const svaret = svarVederlag(s, { P1: vurder(true), P2: vurder(false) });
       s.send('TE', { type: 'trekk', spor: 'vederlag' });
       const verdier = {
         varslet_i_tide: false,
@@ -311,9 +311,17 @@ describe('grunnen i et eget svar på varselet står i opplysningen for kravposte
       const med =
         igjen === 'P1' ? { ...post('Tak'), id: p1!.id } : { ...post('Betong'), id: p2!.id };
       s.send('TE', vederlagskrav([med]));
-      expect(
-        tidligereInnsigelser(s.u(), 'vederlag').filter((x) => x.utfall === 'staar')
-      ).toMatchObject([{ hjemmel, omtale: { mener, dokument: eget.event_id } }]);
+      const staar = { hjemmel, utfall: 'staar', omtale: { mener, dokument: eget.event_id } };
+      // Opplysningen om P2 har grunnen, brevet og kravposten fra det samme svaret.
+      const foer = {
+        hjemmel,
+        utfall: 'vises',
+        gjortGjeldendeFor: [p2!.id],
+        omtale: { mener: 'for_sent', dokument: svaret.event_id },
+      };
+      const rader = tidligereInnsigelser(s.u(), 'vederlag');
+      expect(rader).toHaveLength(igjen === 'P1' ? 2 : 1);
+      expect(rader).toMatchObject(igjen === 'P1' ? [foer, staar] : [staar]);
     });
   });
 });

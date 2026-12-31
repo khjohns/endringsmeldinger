@@ -699,8 +699,12 @@ function grunnenISvaret(s: Svar, om: Varselet): MenerOmVarselet | null {
 }
 
 /** Brevet innsigelsen omtales med: det første når grunnen etter punkt 33.4 er den samme, ellers det siste. */
-function omtalen(x: Uttalelsen): TidligereInnsigelse['omtale'] {
-  const sist = x.gjentatt ?? x.sist;
+function omtalen(
+  x: Uttalelsen,
+  utfall: TidligereInnsigelse['utfall']
+): TidligereInnsigelse['omtale'] {
+  // Det egne svaret gjelder varselet samlet. En opplysning om en annen kravpost har grunnen fra svaret om den.
+  const sist = (utfall === 'staar' && x.gjentatt) || x.sist;
   const siste = grunnenISvaret(sist.s, x);
   const { s, dag } =
     x.hjemmel === '33.4' && grunnenISvaret(x.foerst.s, x) === siste ? x.foerst : sist;
@@ -739,7 +743,7 @@ export function tidligereInnsigelser(
   ): TidligereInnsigelse => ({
     ...innsigelsen(v, gjort),
     varsel: v.varsel,
-    omtale: omtalen(gjort),
+    omtale: omtalen(gjort, utfall),
     utfall,
     dag: gjort.gitt?.dato ?? gjort.foerst.dag,
     motBrevet: motBrevet(gjort),
@@ -767,6 +771,8 @@ export function tidligereInnsigelser(
         !etterKravet(x) &&
         // VS-U164. Et samlet svar uten innsigelse mot varselet gir den også opp for en kravpost som er trukket.
         !(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y))) &&
+        // VS-U146 punkt 16. Et eget svar på varselet gjelder også denne kravposten.
+        !(svaretGjelderEtVarsel(x.sist.s) && varslene.some((y) => y.sagt && sammeVarsel(x, y))) &&
         ((post !== null && x.post === post && !iBruk.includes(x)) ||
           varslene.some((y) => !y.sagt && sammeVarsel(x, y)) ||
           !iBruk.some((y) => sammeInnsigelse(x, y)))
