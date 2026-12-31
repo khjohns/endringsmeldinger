@@ -50,6 +50,8 @@ const UTLED_SPORENE = 'utledning/utled.ts:utledSporene';
 const ALLE_FOR_POSTEN = 'utledning/utled.ts:utledSporene.varsleneISvaret.alleForPosten';
 const AVVIK_I_VARSLENE = 'utledning/varselendringer.ts:avvikIVarslene';
 const BYGGER_PAA_VARSELET = 'utledning/varslene.ts:byggerPaaVarselet';
+const DOKUMENTENE_VED_SVARET = 'utledning/varslene.ts:settDokumenteneVedSvaret';
+const VARSLENE_I_SVARET = 'utledning/utled.ts:utledSporene.varsleneISvaret';
 const VARSLER_TIL_BREVET = 'utledning/varslene.ts:varslerTilBrevet';
 const VARSLER_FOR_KRAVET = 'utledning/varslene.ts:varsleneForVederlagskravet';
 const VARSLENE_ETTER3412 = 'utledning/varslene.ts:varsleneEtter3412';
@@ -1719,6 +1721,31 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['VarseletEtter3412', 'relasjon', 'id varsel', ['utledning/varslene.ts:varslenesIderEtter3412']],
   ['VarseletEtter3412', 'relasjon', 'kilde varsel', ['utledning/varslene.ts:varselIdEtter3412']],
+  // VS-U174 og MM-U50. Brevet og dokumentpunktet da svaret ble sendt.
+  ['spor/forhold/format.ts', 'relasjon', 'stedet', [VARSLENE_I_SVARET]],
+  ['VarselIPaaberopelsen.henvisning', 'utsagn', 'element', [VARSLENE_I_SVARET]],
+  ['VarselOmFristen', 'relasjon', 'henvisning', [ALLE_FOR_POSTEN]],
+  ['Kravpostvarsel', 'relasjon', 'henvisning', [ALLE_FOR_POSTEN]],
+  [ALLE_FOR_POSTEN, 'relasjon', 'sted', [VARSLENE_I_SVARET]],
+  [`${VARSLENE_I_SVARET}(?)`, 'relasjon', 'v', [VARSLENE_I_SVARET]],
+  ['Varselsted', 'relasjon', 'dokument hendelse', [VARSLENE_I_SVARET]],
+  ['Dokument', 'relasjon', 'id', [VARSLENE_I_SVARET]],
+  [
+    'utledning/varslene.ts',
+    'relasjon',
+    'settDokumenteneVedSvaret',
+    ['utledning/utled.ts:utledKravOmEndringsordre'],
+  ],
+  ['Utledning', 'relasjon', 'dokumentene varsleneVedSvaret svar', [DOKUMENTENE_VED_SVARET]],
+  ['DokumentISaken', 'relasjon', 'rettetAv', [DOKUMENTENE_VED_SVARET]],
+  ['Utledning.svar', 'relasjon', '*', [DOKUMENTENE_VED_SVARET]],
+  ['Utledning.elementer', 'relasjon', '*', [DOKUMENTENE_VED_SVARET]],
+  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [DOKUMENTENE_VED_SVARET]],
+  ['Varselet', 'relasjon', 'hjemmel varsel', [DOKUMENTENE_VED_SVARET]],
+  ['VarseletVedSvaret', 'relasjon', 'kilde dokument element', [DOKUMENTENE_VED_SVARET]],
+  ['VarseletVedSvaret', 'utsagn', 'sendt', [DOKUMENTENE_VED_SVARET]],
+  ['FellesSvar', 'relasjon', 'gjelder', [DOKUMENTENE_VED_SVARET]],
+  ['utledning/dokumentene.ts', 'predikat', 'iDetRettedeDokumentet', [DOKUMENTENE_VED_SVARET]],
   // VS-U125 og VS-U174: fila med varselet følger med i en ny versjon av kravet.
   ['Kravpostvarsel', 'utsagn', 'hjemmel', ['utledning/dokumentene.ts:vedleggTilBrevet']],
   ['utledning/dokumentene.ts', 'predikat', 'iDetRettedeDokumentet', [VARSLER_FOR_KRAVET]],

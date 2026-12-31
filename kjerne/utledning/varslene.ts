@@ -281,6 +281,32 @@ export function varsleneForVederlagskravet(u: Utledning, grunnlag?: Krav | Dokum
   );
 }
 
+/**
+ * OV-U150 og VS-U174. Dokumentene er kjent først etter at utfallet er utledet. Et varsel etter
+ * punkt 34.1.2 kan følge en ny kravversjon uten en ny henvisning. Svaret bruker samme dokument
+ * som denne kravversjonen, også når fila er rettet igjen etter kravet.
+ */
+export function settDokumenteneVedSvaret(u: Utledning) {
+  if (!u.dokumentene.some((d) => d.rettetAv)) return;
+  for (const [id, varsler] of Object.entries(u.varsleneVedSvaret)) {
+    for (const v of varsler) {
+      if (v.hjemmel !== '34.1.2' || v.kilde !== 'dokument' || !v.dokument || !v.sendt) continue;
+      const gjelder = u.svar[id]?.svar.gjelder;
+      const kravbrev = gjelder && u.elementer[gjelder]?.hendelse;
+      if (!kravbrev) continue;
+      v.dokument = iDetRettedeDokumentet(
+        u,
+        {
+          id: v.varsel,
+          hjemmel: '34.1.2',
+          henvisning: { dokument: v.dokument, element: v.element, dato: v.sendt },
+        },
+        kravbrev
+      ).henvisning.dokument;
+    }
+  }
+}
+
 /** VS-U164. Et valg kan peke både på varselet og på elementet i brevet der det står. */
 export const varslenesIderEtter3412 = (u: Utledning, krav?: Krav): ReadonlySet<string> =>
   new Set(

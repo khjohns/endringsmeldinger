@@ -168,6 +168,20 @@ it('R2: svaret 5. oktober bruker e-posten som lå til grunn 4. oktober. Kravet 2
     brev.dokument
   );
   expect(datoeneVedVarselet(u, '34.1.2').varselet?.dokument).toBe(rettet.dokument);
+  const id = u.spor.vederlag.gjeldendeSvar!.id;
+  const historisk = u.varsleneVedSvaret[id];
+  expect(historisk).toContainEqual(
+    expect.objectContaining({
+      hjemmel: '34.1.2',
+      kilde: 'dokument',
+      dokument: rettet.dokument,
+      element: brev.valg.varsel,
+      sendt: SENDT,
+    })
+  );
+  const etterSvaret = leggTil(s, rettet);
+  expect(s.u().varsleneVedSvaret[id]).toEqual(historisk);
+  expect(datoeneVedVarselet(s.u(), '34.1.2').varselet?.dokument).toBe(etterSvaret.dokument);
 });
 
 it('to dokumenter med samme dato og filnavn følger hver sin henvisning, også etter retting', () => {
