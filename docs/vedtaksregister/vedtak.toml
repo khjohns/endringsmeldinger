@@ -21428,6 +21428,37 @@ anbefalt = true
 tekst = '''
 Totalentreprenøren krever 10 dager 3. oktober. Byggherren skriver 4. oktober at antallet dager kom for sent. Totalentreprenøren sender versjon 2 5. oktober, og byggherren svarer 6. oktober at dagene kom i tide. Totalentreprenøren sender versjon 3 7. oktober, og byggherren skriver 8. oktober at dagene kom for sent. Hva skal brevet 8. oktober si om når innsigelsen først ble gitt? Vis til 4. oktober, og si at innsigelsen gjaldt kravet i brev 2.'''
 
+[[gruppe.vedtak]]
+id = "VS-U177"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "beslutning"
+bindende_i = ["ov-u150"]
+sporsmal = '''
+Oppfølgingsspørsmål til svar 4 (VS-U174) i [8252220710](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8252220710), ordrett: «VS-U174 gjelder et nytt krav. Skal påberopelsen følge samme regel? Totalentreprenøren legger 1. oktober til et dokument med varsel etter punkt 32.2, men med feil fil. Påberopelsen sendes 2. oktober og viser til dokumentet. Dokumentet rettes med riktig fil 3. oktober, og en ny versjon av påberopelsen sendes 4. oktober. Hvilken fil følger med 4. oktober?»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «A» ([8252220710](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8252220710)).'''
+forhold = [
+  { art = "utvider", vedtak = "vs-u174" },
+  { art = "presiserer", vedtak = "ov-u150" },
+]
+folge = '''
+Utvider VS-U174 fra et nytt krav til en ny versjon av påberopelsen. Presiserer OV-U150 punkt 2 og 3. **Lesning, og ikke oppdragsgivers ord:** Regelen gjelder dokumentet med varselet påberopelsen viser til, for begge alternativene forutsetter at det følger med. Andre vedlegg fra den forrige versjonen følger fortsatt ikke med ([BF-10 U-8](../domenetabell/brukerforlop/BF-10.md#u-8)). Bygges i #3647.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Totalentreprenøren legger 1. oktober til et dokument med varsel etter punkt 32.2, men med feil fil. Påberopelsen sendes 2. oktober og viser til dokumentet. Dokumentet rettes med riktig fil 3. oktober, og en ny versjon av påberopelsen sendes 4. oktober. Hvilken fil følger med 4. oktober? Den rettede fila, som for vederlaget og fristen. Varselet og datoen er de samme, og påberopelsen 2. oktober endres ikke.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Den feile fila, som i dag.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
