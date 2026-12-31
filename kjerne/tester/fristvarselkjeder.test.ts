@@ -287,14 +287,15 @@ it('trekk av påberopelsen stenger også egne svar på trukket krav', () => {
   expect(s.avvist('BH', brev(id, mot(f)))).toBe('SAK_AVSLUTTET');
 });
 
-it('en gjentatt innsigelse viser til det første brevet også når kravet kommer og trekkes', () => {
+it('etter at kravet kommer og trekkes bevares alle svarene uten automatisk henvisning', () => {
   const s = paaberopt();
   const f = spoer(s, 'Tegninger.');
   const id = begrunn(s, f);
   const foerste = s.send('BH', brev(id, mot(f)));
   const neste = s.send('BH', revider(id, punkt(foerste).id, mot(f)));
   const opprinnelig = 'brev 4 av 5. oktober 2026';
-  expect(tekst(neste)).not.toContain(opprinnelig);
+  expect(tekst(neste)).toContain('forrige svar står i ' + opprinnelig);
+  expect(tekst(neste)).not.toContain('jf. innsigelsen');
   s.send('TE', FRISTKRAV);
   const samlet = s.send('BH', {
     type: 'brev',

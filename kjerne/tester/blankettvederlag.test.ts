@@ -526,23 +526,19 @@ describe('byggherren mener at varselet etter punkt 34.4 mangler (VS-U146 punkt 1
   });
 
   it.each([
-    [
-      'for_sent',
-      'mangler',
-      /^Byggherren gjør gjeldende at varselet mangler, jf\. innsigelsen i .+ om at varselet kom for sent\.$/,
-    ],
+    ['for_sent', 'mangler', 'Byggherren gjør gjeldende at varselet mangler.'],
     [
       'mangler',
       'for_sent',
-      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i .+ om at varselet mangler\.$/,
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
     ],
     [
       'for_sent',
       'for_sent',
-      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i [^,]+ av [^,]+ 2026\.$/,
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
     ],
   ])(
-    'gikk innsigelsen først ut på «%s» og nå på «%s», sier brevet hva den gikk ut på (VS-U146 punkt 13)',
+    'etter «%s» og nå «%s» står bare nåværende standpunkt i brevet uten valgt henvisning (VS-U179)',
     (foer, naa, setningen) => {
       const { s } = medKravet([REGNING], {}, PAABEROPELSE);
       svarer(s, { P1: medInnsigelsen(foer) });
@@ -551,7 +547,7 @@ describe('byggherren mener at varselet etter punkt 34.4 mangler (VS-U146 punkt 1
         erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
         svar: vederlagssvar(s, { P1: medInnsigelsen(naa) }, {}, null),
       });
-      expect(ruten(r)).toMatch(setningen);
+      expect(ruten(r)).toBe(setningen);
     }
   );
 });

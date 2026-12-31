@@ -327,7 +327,7 @@ it.each([
   }
 );
 
-it('gjaldt innsigelsen bare en annen kravpost, er den ikke frafalt (kontrollsak til VS-U146 punkt 12)', () => {
+it('standpunktet for en ny kravpost medfører ingen påstand om frafall (VS-U179)', () => {
   const s = medSak();
   const rad = s.send('TE', {
     type: 'send_varsel',

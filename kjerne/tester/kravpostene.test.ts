@@ -1014,24 +1014,24 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
   });
 
-  it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
+  it('VS-U179: etter en innsigelse etter punkt 34.4 meddeler brevet uttrykkelig ingen innsigelse', () => {
     const s = sakMed(regning);
     s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    const oppgivelse = () => ({
+    const nyttSvar = () => ({
       type: 'revisjon',
       erstatter: gjeldende(s).id,
       svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
     });
-    const rad = s.send('BH', oppgivelse());
-    // VS-U77 punkt 10: brevet sier hvilken innsigelse som gis opp.
+    const rad = s.send('BH', nyttSvar());
+    // VS-U179 gjelder også når byggherren svarer på en enkelt kravpost.
     expect(brevet(rad)).toContain(
       'Varsel før oppstart punkt 34.4 Byggherren har ingen innsigelse mot varselet.'
     );
     // VS-U146 punkt 12: også neste svar må si om BH har en innsigelse.
-    expect(s.avvisning('BH', oppgivelse()), 'etter oppgivelsen').toBeNull();
+    expect(s.avvisning('BH', nyttSvar()), 'enda en revisjon').toBeNull();
   });
 
-  it('oppgivelsen viser til innsigelsen i brevet, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, LV-U109)', () => {
+  it('svaret meddeler ingen innsigelse, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, LV-U109)', () => {
     const s = sakMed({
       ...regning,
       beskrivelse: 'Avklaring av om varselet for P2 ikke ble gitt eller kom for sent',
@@ -1352,7 +1352,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       }));
     };
 
-    it('innsigelsen hindrer sammenfall til den er gitt opp (OV-U115 punkt 25, #2316)', () => {
+    it('siste svar uten innsigelse gir sammenfall (OV-U115 punkt 25, #2316)', () => {
       const s = sakMed(justert);
       s.send(
         'BH',
@@ -1364,7 +1364,9 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         revisjon(s, { P2: { aksepterer: true, varslet_i_tide: true, godtar_justering: true } })
       );
       s.send('BH', revisjon(s, { P2: { aksepterer: true, godtar_justering: true } }));
-      expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'innsigelsen er gitt opp').toBe(true);
+      expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'siste svar er uten innsigelse').toBe(
+        true
+      );
       expect(s.u().forstaatt).toBe(true);
     });
 

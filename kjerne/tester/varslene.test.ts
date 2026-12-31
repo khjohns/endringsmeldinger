@@ -1373,7 +1373,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ['et annet varsel', true],
     ['det samme varselet', false],
   ])(
-    'viser kravposten i en ny versjon til %s, viser brevet første dato for hvert varsel (VS-U146 punkt 13, #3631)',
+    'viser kravposten i en ny versjon til %s, har hvert svar eget varsel (VS-U178, #3631)',
     (_, annet) => {
       const s = paaberopt();
       s.send('TE', sendVarsel('34.4'));

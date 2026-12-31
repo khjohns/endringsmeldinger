@@ -193,13 +193,13 @@ export const JOURNALRADEN: Lesbar[] = [
   [
     'format/leser.ts:lesForholdssvar(v)',
     'rad',
-    'erstatter gjelder id regelversjon varslingsplikt',
+    'erstatter gjelder henvisninger id regelversjon varslingsplikt',
     ['format/leser.ts:lesForholdssvar'],
   ],
   [
     "format/leser.ts:lesSvar(muligVarselsvar ? v : element(v, SVAR, 'spor', sti))",
     'rad',
-    'akseptfrist erstatter gjelder godkjenner_hele_kravet id maa_godtas_paa_nytt paaberopelse regelversjon spor svarplikt_3412 uten_virkning',
+    'akseptfrist erstatter gjelder godkjenner_hele_kravet henvisninger id maa_godtas_paa_nytt paaberopelse regelversjon spor svarplikt_3412 uten_virkning',
     ['format/leser.ts:lesSvar'],
   ],
   ['format/leser.ts:lesSvar(v)', 'rad', 'standpunkter', ['format/leser.ts:lesSvar']],
@@ -207,13 +207,13 @@ export const JOURNALRADEN: Lesbar[] = [
   [
     'format/leser.ts:standpunkterISvaret(e)',
     'rad',
-    'foerst_gitt foresporsler',
+    'foresporsler',
     ['format/leser.ts:standpunkterISvaret'],
   ],
   [
     'format/leser.ts:standpunkterISvaret(v)',
     'rad',
-    'art foerst_gitt gjelder id mener',
+    'art gjelder id mener',
     ['format/leser.ts:standpunkterISvaret'],
   ],
   [

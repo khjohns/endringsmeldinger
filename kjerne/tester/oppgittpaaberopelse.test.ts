@@ -64,7 +64,7 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
     expect(innsigelsenMotFristvarselet(s.u())?.dokument ?? null).toBe(brev === null ? null : brev4);
   });
 
-  it('neste svar fra løsningen gjentar ikke påberopelsen som er gitt opp, og en ny påberopelse viser ikke til brev 4 (punkt 6 og 12)', () => {
+  it('etter et svar uten innsigelse henviser ikke en ny innsigelse automatisk til brev 4 (VS-U178)', () => {
     const s = medPaaberopelsen();
     s.send('BH', { type: 'brev', svar: [fristsvar(s, true)] });
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });

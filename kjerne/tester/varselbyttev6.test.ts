@@ -68,10 +68,10 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   const foer = les();
   const bytt = (dato: string) => ({ type: 'bytte_av_varsel', fra, til: [{ ...b, dato }] });
   expect(s.avvist('TE', bytt('2026-12-01'))).toBe('VARSEL_ETTER_KRAVET');
-  const rad = s.send(
-    'TE',
-    bytt(s.journal.find((r) => r.event_id === krav.dokument)!.tidsstempel.slice(0, 10))
-  );
+  const datoVedByttet = s.journal
+    .find((r) => r.event_id === krav.dokument)!
+    .tidsstempel.slice(0, 10);
+  const rad = s.send('TE', bytt(datoVedByttet));
   expect(laast(rad).join(' ')).toContain('34.4');
   expect(s.u().forstaatt).toBe(true);
   const naa = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!;
@@ -134,7 +134,16 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   expect(s.u().forstaatt).toBe(true);
   s.send('TE', { type: 'bytte_av_varsel', fra: naa.id, til: [a] });
   expect(tidligereSvar(s.u())).toMatchObject([
-    { dokument: svaret.dokument, standpunkt: { hjemmel: '34.4' }, varsler: [{ varsel: fra }] },
+    {
+      dokument: svaret.dokument,
+      standpunkt: { hjemmel: '34.4', iTide: false },
+      varsler: [{ varsel: fra, dokument: a.dokument, sendt: a.dato }],
+    },
+    {
+      dokument: nySvar.dokument,
+      standpunkt: { hjemmel: '34.4', iTide: true },
+      varsler: [{ varsel: b.varsel, dokument: b.dokument, sendt: datoVedByttet }],
+    },
   ]);
   expect(s.u().forstaatt).toBe(true);
 });

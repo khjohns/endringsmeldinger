@@ -631,7 +631,7 @@ export const FORMATET: Lesbar[] = [
   [
     'SvarPaaForholdet.innsigelser',
     'relasjon',
-    'foerst_gitt mot_varslene',
+    'mot_varslene',
     ['spor/forhold/format.ts:rettidighetEtter322'],
   ],
   [
@@ -721,8 +721,14 @@ export const FORMATET: Lesbar[] = [
   [
     'format/skjema.ts',
     'skjema',
-    'FOERST_GITT MOT_VARSLENE',
+    'MOT_VARSLENE',
     ['format/format.ts:?', 'spor/forhold/format.ts:?', 'spor/vederlag/format.ts:?'],
+  ],
+  [
+    'format/skjema.ts',
+    'skjema',
+    'SVARHENVISNINGER',
+    ['format/format.ts:?', 'spor/forhold/format.ts:?'],
   ],
   ['format/skjema.ts', 'skjema', 'ID artfelt liste objekt', ['format/varselendringer.ts:?']],
   [

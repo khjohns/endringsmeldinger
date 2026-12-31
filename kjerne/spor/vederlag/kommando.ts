@@ -42,7 +42,6 @@ import {
   erKravetSelv,
   kravposterI,
   varsleneMedHjemmel,
-  varselhjemmel,
   varslenePostenTrenger,
   vederlagsinnhold,
   utregningIVederlaget,
@@ -182,6 +181,14 @@ function innsigelse(iTide: boolean, mener: unknown, varsler?: string[], utpekt?:
   };
 }
 
+// VS-U167 og VS-U178. Også ved ordinære enhetspriser kan byggherren ha svart om 34.3.3.
+const svarhjemmel = (p: Kravpost) =>
+  p.oppgjoersform === 'regningsarbeid'
+    ? '34.4'
+    : p.oppgjoersform === 'enhetspriser'
+      ? '34.3.3'
+      : null;
+
 /**
  * Standpunktene for én kravpost foran beløpet: varselet etter § 34.1.3 med beløpet etter
  * begrensningen, som er det byggherren oppgir (VS-U5), oppgjørsformen med kravet om tilbud (KA-U69,
@@ -214,8 +221,7 @@ function kravpoststandpunkter(
         : { begrenset_beloep: tilTall(beloep(svar.begrenset_beloep as number)!) }),
     });
   ut.push(...oppgjoersformstandpunkt(kravpost, svar, nyId));
-  const hjemmel =
-    varselhjemmel(kravpost) ?? (kravpost.oppgjoersform === 'enhetspriser' ? '34.3.3' : null);
+  const hjemmel = svarhjemmel(kravpost);
   if (hjemmel === '34.4' && typeof svar.varslet_i_tide === 'boolean')
     ut.push({
       id: nyId(),
@@ -1202,7 +1208,7 @@ const iKravpost = (
 ): x is Extract<UbesvartIVederlaget, { post: { gjelder: string } }> =>
   x.post !== null && 'gjelder' in x.post;
 /**
- * Svarene på en kravpost som aldri er påkrevd, med en verdi kontrollene godtar når spørsmålet stilles
+ * Svarene på en kravpost som kan være valgfrie, med en verdi kontrollene godtar når spørsmålet stilles
  * (VS-U146 punkt 13 til 15, VS-U164, VS-U165, VS-U167).
  */
 const VALGFRIE_SVAR = [
@@ -1447,7 +1453,7 @@ function paakrevdeVarselsvar(u: Utledning, krav: Krav, v: Svarvurdering) {
       besvart: typeof v.hovedkrav_varslet_i_tide === 'boolean',
     });
   for (const { post, svar } of kravpostvurderinger(v, krav)) {
-    const hjemmel = varselhjemmel(post);
+    const hjemmel = svarhjemmel(post);
     if (hjemmel && harHattInnsigelse(tidligere, hjemmel))
       valg.push({
         spoersmaal: 'varslet_i_tide',
@@ -1455,7 +1461,7 @@ function paakrevdeVarselsvar(u: Utledning, krav: Krav, v: Svarvurdering) {
         hjemmel,
         besvart: typeof svar.varslet_i_tide === 'boolean',
       });
-    if (post.saerskilt && harHattInnsigelse(tidligere, '34.1.3'))
+    if (harHattInnsigelse(tidligere, '34.1.3'))
       valg.push({
         spoersmaal: 'saerskilt_varslet_i_tide',
         gjelder: post.id,

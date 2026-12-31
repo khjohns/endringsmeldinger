@@ -8,6 +8,9 @@ import type { Lesbar } from './klasse.ts';
 const ELEMENTENES_SPOR = 'kommandoer/handlinger.ts:elementenesSpor';
 const KANDIDATER = 'kommandoer/handlinger.ts:kandidater';
 const BREVTEKST_FOR = 'kommandoer/skriving.ts:brevtekstFor';
+const SKRIV = 'kommandoer/skriving.ts:skriv';
+const PAAKREVDE_VARSELSVAR = 'spor/vederlag/kommando.ts:paakrevdeVarselsvar';
+const VEDERLAGSUTKASTET = 'spor/vederlag/kommando.ts:vederlagsutkastet';
 const LAGRE_SVARENE = 'kommandoer/skriving.ts:lagreSvarene';
 const SPOERSMAAL_I_VARSELSVARET = 'kommandoer/svarskjema.ts:spoersmaalIVarselsvaret';
 const KONTROLLER_RETTINGEN = 'kommandoer/varselendring.ts:kontrollerRettingen';
@@ -167,15 +170,38 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/kommando.ts', 'kommandoer/skriving.ts:skriv'],
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
+  // VS-U178 og VS-U179.
+  ['Svarutkast', 'kommando', 'henvisninger', [LAGRE_SVARENE]],
+  ['FellesSvar', 'relasjon', 'henvisninger', [SKRIV]],
   [
     'utledning/innsigelser.ts',
-    'relasjon',
-    'innsigelseneFoer',
-    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
+    'predikat',
+    'tidligereSvar harHattInnsigelse',
+    [
+      'spor/forhold/kommando.ts:?',
+      FORHOLDSSKJEMA,
+      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
+      PAAKREVDE_VARSELSVAR,
+    ],
   ],
-  ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel', ['spor/vederlag/kommando.ts']],
+  [
+    'utledning/innsigelser.ts',
+    'predikat',
+    'tidligereSvar meddeles',
+    ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'kommandoer/svarutkast.ts:iBrevet'],
+  ],
+  [
+    'utledning/innsigelser.ts',
+    'predikat',
+    'tidligereSvar kildeneTilSvaret',
+    [SKRIV, BREVTEKST_FOR],
+  ],
+  ['format/skjema.ts', 'skjema', 'SVARHENVISNINGER', ['kommandoer/kommando.ts:?']],
+  ['Kravpost', 'utsagn', 'saerskilt', [PAAKREVDE_VARSELSVAR]],
+  [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart hjemmel', ['spor/vederlag/kommando.ts:svarsperre']],
+  [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart spoersmaal gjelder', [VEDERLAGSUTKASTET]],
+  ['SpoersmaalIUtkastet', 'kommando', 'spoersmaal gjelder', [VEDERLAGSUTKASTET]],
   ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter'],
-  ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'relasjon', 'spor'],
   [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',
@@ -934,7 +960,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'standpunkter',
     [
       'kommandoer/handlinger.ts:veienEtterSvaret',
-      BREVTEKST_FOR,
       'kommandoer/svarutkast.ts:iBrevet',
       VARSEL_FOR_KRAVPOSTENE_I_SVARET,
     ],
@@ -1166,7 +1191,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'saerskilt_varslet_i_tide',
     [
       'spor/vederlag/kommando.ts:kravpoststandpunkter',
-      'spor/vederlag/kommando.ts:medFrafallet',
+      PAAKREVDE_VARSELSVAR,
       STANDPUNKTENE_I_UTKASTET,
     ],
   ],
@@ -1240,7 +1265,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Sporsskriving', 'kommando', 'foerLagring', [LAGRE_SVARENE]],
   ['Sporutledning', 'predikat', 'subsidiaer', [FRISTSKJEMA, STANDPUNKTENE_I_UTKASTET]],
-  ['Standpunkt', 'relasjon', 'foerstGitt', [LAGRE_SVARENE]],
   ['Standpunkt', 'relasjon', 'motVarslene', [VARSEL_FOR_KRAVPOSTENE_I_SVARET]],
   [
     'Standpunktsvilkaar',
@@ -1251,7 +1275,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Standpunktsvilkaar', 'regelsett', 'vilkaar', ['spor/vederlag/kommando.ts:viserTil']],
   ['SvarPaaForholdet', 'utsagn', 'innsigelser', [FORHOLDSSKJEMA]],
   ['SvarPaaForholdet.innsigelser', 'utsagn', 'hjemmel', [FORHOLDSSKJEMA]],
-  ['Svarutkast', 'kommando', 'foerst_gitt', [LAGRE_SVARENE]],
   [
     'Svarvurdering',
     'regelsett',
@@ -1459,15 +1482,13 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Vederlagsledd', 'frosset svar', 'foererFram', ['spor/vederlag/kommando.ts:foerLagring']],
   ['Vederlagsutregning', 'frosset svar', 'poster', ['spor/vederlag/kommando.ts:foerLagring']],
-  ['format/leser.ts', 'rad', 'lesValgeneIForholdet', [LAGRE_SVARENE]],
   [
     'format/leser.ts',
     'rad',
     'registrertDato',
-    ['kommandoer/skriving.ts:frysBrev', 'kommandoer/varselendring.ts:varselEtterPaaberopelsen'],
+    [BREVTEKST_FOR, 'kommandoer/varselendring.ts:varselEtterPaaberopelsen'],
   ],
   ['format/leser.ts', 'rad', 'standpunkterISvaret', [SPOERSMAAL_I_VARSELSVARET]],
-  ['format/skjema.ts', 'skjema', 'OPPGITTE_INNSIGELSER', ['kommandoer/kommando.ts:?']],
   [
     'format/skjema.ts',
     'skjema',
@@ -1539,12 +1560,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'varselnoekkelen', [VARSEL_FOR_KRAVPOSTENE_I_SVARET]],
   [
-    'frosset/brevtekst.ts',
-    'brevtekst',
-    'rettidighetenStaarIBrevet',
-    ['kommandoer/svarutkast.ts:iBrevet'],
-  ],
-  [
     'frosset/byggeklosser.ts',
     'regelsett',
     'gjelderVarslingsplikten',
@@ -1570,8 +1585,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'gjelder',
     ['kommandoer/skriving.ts:frysSvarene'],
   ],
-  ['kommandoer/skriving.ts:lagreSvarene(s)', 'rad', 'id standpunkter utregning', [LAGRE_SVARENE]],
-  ['kommandoer/skriving.ts:lagreSvarene(x)', 'rad', 'id', [LAGRE_SVARENE]],
+  ['kommandoer/skriving.ts:lagreSvarene(s)', 'rad', 'utregning', [LAGRE_SVARENE]],
   [
     'kommandoer/standpunkter.ts',
     'kommando',
@@ -1768,7 +1782,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/frist/kommando.ts:fristpunkter',
     ],
   ],
-  ['spor/forhold/utledning.ts', 'predikat', 'frafallerInnsigelsen', [FORHOLDSSKJEMA]],
   ['spor/forhold/utledning.ts', 'predikat', 'kildeIBrev', [VARSELET_I_BREVET]],
   ['spor/forhold/utledning.ts', 'predikat', 'kildeIDokument', [VALGT_VEDERLAGSVARSEL]],
   [
@@ -1928,7 +1941,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'predikat',
     'varslenePostenTrenger',
     [
-      'spor/vederlag/kommando.ts:medFrafallet',
       VARSEL_FOR_KRAVPOSTENE_I_SVARET,
       'spor/vederlag/kommando.ts:varselvalgetForKravposten',
       VARSLENE_I_KRAVET,
@@ -2017,12 +2029,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommando',
     'p',
     ['spor/vederlag/kommando.ts:godkjentVederlagskrav.somValg'],
-  ],
-  [
-    'spor/vederlag/kommando.ts:medFrafallet',
-    'kommando',
-    'gjelder svar',
-    ['spor/vederlag/kommando.ts:medFrafallet'],
   ],
   [
     'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget(avvisteFelt(() => kontrollerVarseletForVederlag({ ...v, ...MENER })))',
@@ -2199,27 +2205,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:harForbeholdOmForholdet',
       BREVTEKST_FOR,
     ],
-  ],
-  ['utledning/gjeldende.ts', 'predikat', 'varselEtter3412KrevesIkke', [STANDPUNKTER_I_VEDERLAGET]],
-  ['utledning/innsigelser.ts', 'predikat', 'frysInnsigelsene', [LAGRE_SVARENE]],
-  [
-    'utledning/innsigelser.ts',
-    'predikat',
-    'harHattInnsigelse',
-    ['kommandoer/nyttelast.ts:sierNoeOmVarselet', BREVTEKST_FOR],
-  ],
-  [
-    'utledning/innsigelser.ts',
-    'predikat',
-    'harHattInnsigelseMotVarselet',
-    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
-  ],
-  ['utledning/innsigelser.ts', 'predikat', 'innsigelseneFoer', [STANDPUNKTER_I_VEDERLAGET]],
-  [
-    'utledning/innsigelser.ts',
-    'predikat',
-    'innsigelseneISporene',
-    [BREVTEKST_FOR, 'kommandoer/svarutkast.ts:iBrevet'],
   ],
   [
     'utledning/kravsutfall.ts',

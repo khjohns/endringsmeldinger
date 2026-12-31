@@ -65,7 +65,7 @@ describe('2: nytt standpunkt etter punkt 34.1.2 når kravpostene er byttet ut', 
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }], { trekker: [p1!.id] }));
     expect(iTide(s)).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
-  it('gjentas innsigelsen mot den nye posten, er den ikke også gitt opp', () => {
+  it('gjentatt innsigelse mot den nye posten omtales uten påstand om frafall', () => {
     const s = start();
     const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }], { trekker: [p1!.id] }));
@@ -129,7 +129,7 @@ describe('2: nytt standpunkt etter punkt 34.1.2 når kravpostene er byttet ut', 
     expect(brev).not.toContain('gir opp');
   });
   it.each(['P1', 'P2'])(
-    'opplysningen fra kjernen har det første brevet med innsigelsen, uansett rekkefølgen på kravpostene (ikke for %s)',
+    'begge brev beholdes uansett rekkefølgen på kravpostene (ikke for %s)',
     (unntatt) => {
       const s = svikt();
       s.send('TE', vederlagskrav([FAST, { ...FAST, beskrivelse: 'Tak' }]));

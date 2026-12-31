@@ -219,7 +219,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
   ] as const;
 
   it.each(dagene)(
-    'innsigelsen står når kravet sendes på nytt %s og viser til det første kravet (VS-U163 punkt 2, VS-U164, #3600)',
+    'innsigelsen kan leses når kravet sendes på nytt %s og viser til det første kravet (VS-U163 punkt 2, VS-U164, #3600)',
     (_, sammeDag) => {
       const { foerste, varselet, utfall } = sendtPaaNytt(sammeDag, (varsel) => ({
         viser_til: [{ varsel }],

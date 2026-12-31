@@ -7,6 +7,7 @@ import type { Lesbar } from './klasse.ts';
 
 const VARSEL_I_DOKUMENT = 'frosset/brevdeler.ts:varselIDokument';
 const BREVET_VISER_TIL = 'frosset/brevtekst.ts:brevetViserTil';
+const UTELATES = 'frosset/brevdeler.ts:utelates';
 const DET_DEN_FOERER_TIL = 'frosset/brevtekst.ts:detDenFoererTil';
 const UTSAGNSTEKST = 'frosset/brevtekst.ts:utsagnstekst';
 const MED_ARBEIDET = 'frosset/varselendringstekst.ts:varselendringstekst.medArbeidet';
@@ -613,13 +614,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Forholdet', 'brevtekst', 'navn hjemmel', ['spor/forhold/tekst.ts']],
   ['Forholdet', 'brevtekst', 'navn', ['frosset/brevtittel.ts']],
   ['spor/forhold/tekst.ts.LEDD_I_33_1', 'brevtekst', '*', ['spor/forhold/tekst.ts']],
-  // LV-U76, LV-U77, LV-U49: innsigelsene forespørselen fastholder, og varslene de gjelder.
-  [
-    'frosset/brevtekst.ts:innsigelseneIForesporselen',
-    'relasjon',
-    'gjelder',
-    ['frosset/brevtekst.ts'],
-  ],
   // Teksten sier det brevet sier: § 32.2 for kravet og endringsordren etter GR-U12.
   ['frosset/byggeklosser.ts', 'brevtekst', 'gjelderVarslingsplikten', ['spor/forhold/tekst.ts']],
   // Den felles ordlyden i tekstlaget (#2297, MM-U58): ordene brevteksten, titlene og linjen
@@ -670,9 +664,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'forhold vederlag frist',
     ['frosset/brevtittel.ts'],
   ],
-  ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
-  ['frosset/standpunkt.ts', 'relasjon', 'INGEN_INNSIGELSER', ['kommandoer/skriving.ts']],
-  ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel', ['frosset/brevdeler.ts:innsigelsenFoer']],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   // EO-U49 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
   ['Utsagn', 'utsagn', 'beskrivelse konsekvenser', ['frosset/brevtekst.ts:endringsordretekst']],
@@ -867,7 +858,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['spor/forhold/tekst.ts', 'brevtekst', 'endringsordrenISaken', ['frosset/brevtekst.ts']],
   ['Forholdsordene', 'frosset', 'endringsordrenStaar', ['spor/forhold/tekst.ts']],
   ['FORHOLDET_I_BLANKETTEN', 'brevtekst', 'endringsordrenStaar', ['spor/forhold/tekst.ts']],
-  // VS-U146 punkt 14 og VS-U167: ordene for innsigelsen om varselet, frafallet av den og fastholdelsen.
+  ['Saken', 'relasjon', 'tidligereSvar', [UTELATES]],
+  ['utledning/innsigelser.ts', 'predikat', 'meddeles', [UTELATES]],
+  ['spor/vederlag/format.ts', 'predikat', 'svaretGjelderEtVarsel', [UTELATES]],
+  ['frosset/brevdeler.ts', 'brevtekst', 'utelates', [OM_VARSELET_I_SVARET]],
+  ['Standpunkt', 'relasjon', 'motVarslene', [DET_DEN_FOERER_TIL]],
+  ['Standpunkt', 'utsagn', 'alleVarslene', [DET_DEN_FOERER_TIL]],
   [
     'frosset/ordlyd.ts',
     'brevtekst',
@@ -876,7 +872,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'feiletVedVarselet', ['spor/forhold/ordlyd.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD', ['spor/forhold/tekst.ts']],
-  ['spor/forhold/ordlyd.ts:?', 'brevtekst', 'gjelder mente', ['spor/forhold/ordlyd.ts']],
+  ['spor/forhold/ordlyd.ts:?', 'brevtekst', 'gjelder', ['spor/forhold/ordlyd.ts']],
   ['BLANKETTENS_ORDLYD', 'brevtekst', 'fastholdt', ['spor/forhold/tekst.ts']],
   ['BLANKETTENS_ORDLYD.fastholdt', 'brevtekst', 'varsel322', ['spor/forhold/tekst.ts']],
   ['spor/forhold/tekst.ts', 'brevtekst', 'fastholdtOmForholdet', ['frosset/blankett.ts']],
@@ -884,7 +880,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'FORHOLDET_I_BLANKETTEN',
     'brevtekst',
-    'girOppInnsigelsen innsigelsen forutsetterInnsigelsen',
+    'innsigelsen forutsetterInnsigelsen',
     ['spor/forhold/tekst.ts'],
   ],
   [
@@ -900,13 +896,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['spor/forhold/tekst.ts'],
   ],
   ['Journalen', 'brevtekst', 'svar', ['frosset/blankett.ts']],
-  ['Journalen', 'brevtekst', 'dokumentMed', ['spor/forhold/tekst.ts']],
-  [
-    'frosset/brevtekst.ts:innsigelseneIForesporselen',
-    'brevtekst',
-    'svar',
-    ['frosset/brevtekst.ts'],
-  ],
   // Omtalen av et dokument og vedleggene i brevet (OV-U150, LV-U42), og datoene i meldingene.
   ['LagtTil', 'utsagn', 'dokumentasjon', ['frosset/brevdeler.ts:fileneTil']],
   ['Journalen', 'brevtekst', 'fileneTil', ['frosset/brevdeler.ts:varseletErVedlagt']],
@@ -920,14 +909,11 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['frosset/blankettdeler.ts:brevet', 'brevtekst', 'sendt', ['frosset/blankettdeler.ts']],
 
-  // Brevet viser til varselet og det første stedet innsigelsen sto (OV-U150, VS-U146).
   ['BREVTEKSTENS_ORDLYD.aksept', 'brevtekst', 'forutsetterForholdet', [UTSAGNSTEKST]],
-  ['Blankettbygger', 'brevtekst', 'foerstGitt kilder', [OM_VARSELET_I_SVARET]],
   ['Blankettledd', 'brevtekst', 'tekst', [OMTALT]],
   ['Dokument', 'relasjon', 'id', ['frosset/varselendringstekst.ts:varselendringstekst']],
   ['Dokumentpunkt', 'relasjon', 'varsel_id', ['frosset/brevdeler.ts:utgifteneIDokumentet']],
   ['Dokumentpunkt', 'utsagn', 'utgifter', ['frosset/brevdeler.ts:utgifteneIDokumentet']],
-  ['FORHOLDET_I_BLANKETTEN', 'brevtekst', 'tidligereInnsigelse', [OM_VARSELET_I_SVARET]],
   [
     'FellesSvar',
     'frosset',
@@ -938,7 +924,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/forhold/tekst.ts:varselet',
     ],
   ],
-  ['FellesSvar', 'relasjon', 'dokument', [DET_DEN_FOERER_TIL, UTSAGNSTEKST]],
+  ['FellesSvar', 'relasjon', 'dokument', [UTSAGNSTEKST]],
   ['FellesSvar', 'relasjon', 'erstatter', ['frosset/brevtekst.ts:sisteSvarPaa']],
   [
     'FellesSvar',
@@ -974,7 +960,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevtekst.ts:typenAv',
       'spor/forhold/tekst.ts:fastholdtOmForholdet',
       'spor/forhold/tekst.ts:forholdetFraByggherren',
-      OM_VARSELET_I_SVARET,
       'spor/forhold/tekst.ts:standpunktssetningen',
       'spor/forhold/tekst.ts:svareneFoer',
       'spor/forhold/tekst.ts:svaretsDeler',
@@ -988,25 +973,14 @@ export const BREVTEKSTEN: Lesbar[] = [
     'utsagn',
     'standpunkter',
     [
-      'frosset/brevdeler.ts:innsigelsenFoer',
       'frosset/brevdeler.ts:legg',
       'frosset/brevdeler.ts:utelates',
       BREVET_VISER_TIL,
-      'frosset/brevtekst.ts:innsigelseneIForesporselen',
       'frosset/brevtittel.ts:varseletsHjemmel',
     ],
   ],
-  ['FoerstGitt', 'relasjon', 'hendelse varsel', [DET_DEN_FOERER_TIL, OM_VARSELET_I_SVARET]],
-  ['FoerstGitt', 'utsagn', 'dato', [DET_DEN_FOERER_TIL]],
   ['Fristinnhold', 'relasjon', 'svarer_paa', [BREVET_VISER_TIL]],
-  [
-    'HenvisningTilHendelse',
-    'relasjon',
-    'element',
-    ['frosset/brevdeler.ts:innsigelsenFoer', BREVET_VISER_TIL],
-  ],
-  ['Innsigelseskilde', 'relasjon', 'gitt svar', [OM_VARSELET_I_SVARET]],
-  ['Innsigelseskilde', 'utsagn', 'foerst ment', [OM_VARSELET_I_SVARET]],
+  ['HenvisningTilHendelse', 'relasjon', 'element', [BREVET_VISER_TIL]],
   [
     'Journalen',
     'brevtekst',
@@ -1078,17 +1052,10 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Kravsutfall.poster', 'frosset svar', 'innsigelser', [UTSAGNSTEKST]],
   ['LagtTil', 'relasjon', 'id', [VARSEL_I_DOKUMENT]],
   ['OMTALEN', 'brevtekst', 'punktIDokument', [VARSEL_I_DOKUMENT]],
-  ['Saken', 'predikat', 'harHattInnsigelse', ['frosset/brevdeler.ts:utelates']],
   ['Saken', 'predikat', 'kunnskapsdatoer', [UTSAGNSTEKST]],
   ['Saken.kunnskapsdatoer', 'predikat', '* dato', [UTSAGNSTEKST]],
   ['Saken.kunnskapsdatoer', 'relasjon', 'dokument', [UTSAGNSTEKST]],
-  ['Standpunkt', 'relasjon', 'foerstGitt', [DET_DEN_FOERER_TIL, OM_VARSELET_I_SVARET]],
-  [
-    'Standpunkt',
-    'utsagn',
-    'foresporsler',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevtekst.ts:detRettidighetenGjelder'],
-  ],
+  ['Standpunkt', 'utsagn', 'foresporsler', ['frosset/brevtekst.ts:detRettidighetenGjelder']],
   ['Standpunkt', 'utsagn', 'mener', [DET_DEN_FOERER_TIL]],
   ['Tittelsoppslag', 'brevtekst', 'varselhjemmel', ['frosset/brevtittel.ts:tittelen']],
   [
@@ -1208,7 +1175,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/varselendringstekst.ts:varselendringstekst', MED_ARBEIDET],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'punktnavn', [VARSEL_I_DOKUMENT]],
-  ['frosset/ordlyd.ts:?', 'brevtekst', 'dato gjelder sted', ['frosset/ordlyd.ts:?']],
+  ['frosset/ordlyd.ts:?', 'brevtekst', 'gjelder sted', ['frosset/ordlyd.ts:?']],
   ['frosset/varselendringstekst.ts', 'brevtekst', 'varselendringstekst', [UTSAGNSTEKST]],
   [
     'frosset/varselendringstekst.ts:varselendringstekst',

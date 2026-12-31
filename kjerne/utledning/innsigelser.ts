@@ -1,4 +1,5 @@
 /** VS-U178 og MM-U60 punkt 7. Bare det som er meddelt i sendte brev. */
+import { henvisningene } from '../format/blanketten.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import {
   erStandpunktTilVarsel,
@@ -87,7 +88,9 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
           dokument: d.id,
           dato: registrertDato(d),
           svar,
-          standpunkt: p,
+          // Uten et særskilt valg er innsigelsen at varselet kom for sent (VS-U146 punkt 14).
+          standpunkt:
+            p.art === 'rettidighet' && !p.iTide && !p.mener ? { ...p, mener: 'for_sent' } : p,
           varsler: varsler.filter(
             (v) =>
               v.hjemmel === p.hjemmel &&
@@ -188,9 +191,20 @@ export function ugyldigeSvarhenvisninger(u: Utledning) {
   let tidligere: TidligereSvar[] | undefined;
   for (const d of dokumenterI(u.journal))
     for (const s of d.svar) {
+      if (!s.henvisninger) continue;
+      const valg = kildeneTilSvaret(u, (tidligere ??= tidligereSvar(u)), s, registrertDato(d));
+      // Ved skriving utledes svaret før det har fått brevtekst. Etter sending skal
+      // også et ellers gyldig valg vise til samme punkt som står i brevet (MM-U50).
+      const skrevet = d.brevtekst && henvisningene(d.brevtekst);
       if (
-        s.henvisninger &&
-        !kildeneTilSvaret(u, (tidligere ??= tidligereSvar(u)), s, registrertDato(d))
+        !valg ||
+        (skrevet &&
+          valg.some(
+            (x) =>
+              !skrevet.some(
+                ({ kilde }) => kilde.dokument === x.hendelse && kilde.element === x.element
+              )
+          ))
       )
         feil.push({
           hendelse: d.id,

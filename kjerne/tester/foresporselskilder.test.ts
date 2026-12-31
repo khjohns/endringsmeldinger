@@ -78,7 +78,7 @@ describe('Henvisningene etter punkt 33.6.2', () => {
     }
   });
 
-  it('RS-44: en innsigelse mot manglende svar kan gjentas og gis opp i en revisjon', () => {
+  it('RS-44: en innsigelse mot manglende svar kan gjentas og etterfølges av svar uten innsigelse', () => {
     const { s, a, b } = medToForesporsler();
     s.send('TE', FRISTKRAV);
     const vurder = (valg: unknown, ok: boolean) =>
@@ -331,7 +331,7 @@ it('to ulike begrunnelser gir ikke et automatisk valg av den første eller den s
   expect(s.u().begrensninger).toEqual([]);
 });
 
-it('et felles standpunkt viser til det første brevet for hver forespørsel', () => {
+it('et felles standpunkt viser ikke automatisk til tidligere svar på forespørslene', () => {
   const { s, a, b, somSvar } = medToForesporsler();
   s.send('TE', somSvar([a, b]));
   const mot = (foresporsler: Valg[]) => fristsvar(s, { foresporsel_svar_ok: false, foresporsler });

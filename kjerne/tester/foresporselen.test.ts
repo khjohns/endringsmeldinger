@@ -196,7 +196,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     it('brev med nytt standpunkt etter 33.6.2 viser ikke automatisk til tidligere svar', () => {
       const { s } = medNyttKrav();
       const rad = s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: true }));
-      expect(laast(rad).join(' ')).toContain('Byggherren har ingen innsigelse etter punkt 33.6.2');
+      expect(laast(rad).join(' ')).toContain(
+        'Byggherren har ingen innsigelse etter punkt\u00a033.6.2'
+      );
+      expect(laast(rad).join(' ')).not.toContain('brev 4 av');
       expect(tidligereSvar(s.u())).toMatchObject([
         { standpunkt: { hjemmel: '33.6.2', iTide: false } },
         { standpunkt: { hjemmel: '33.6.2', iTide: true } },

@@ -11,7 +11,6 @@ const ORDLYDEN = ['spor/vederlag/ordlyd.ts'];
 const GODTAKELSEN_I_VEDERLAGET = 'spor/vederlag/tekst.ts:godtakelsenIVederlaget';
 const HOVEDVARSELETS_DEL = 'spor/vederlag/tekst.ts:hovedvarseletsDel';
 const INNSIGELSENE_I_GODTAKELSEN = 'spor/vederlag/tekst.ts:innsigelseneIGodtakelsen';
-const INNSIGELSESHISTORIKK = 'spor/vederlag/tekst.ts:innsigelseshistorikk';
 const OM_VARSELET_FOER = 'spor/vederlag/tekst.ts:omVarseletFoer';
 const OPPGJOERSTEKST = 'spor/vederlag/tekst.ts:oppgjoerstekst';
 const UTGIFTSTYPE_FOER = 'spor/vederlag/tekst.ts:utgiftstypeFoer';
@@ -30,7 +29,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   [
     'VEDERLAGET_I_BLANKETTEN',
     'brevtekst',
-    'aksepterIkkeTilbudet anslag bestriderJusteringen foelgen formen girOppIkkeVarslet godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen iTillegg ikkeTilbud ikkeVarslet innsigelser justering kolonner kostnadsoverslag kravpostene krever kreverITillegg ledd oppgjoer oppgjoeretFor overskrift pns saerskiltITillegg saerskiltTillegg saerskiltVarsel sum sumKrevd svarerPaaVarselet trekker utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletGjelder varselnavn varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
+    'aksepterIkkeTilbudet anslag bestriderJusteringen foelgen formen godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen iTillegg ikkeTilbud ikkeVarslet innsigelser justering kolonner kostnadsoverslag kravpostene krever kreverITillegg ledd oppgjoer oppgjoeretFor overskrift pns saerskiltITillegg saerskiltTillegg saerskiltVarsel sum sumKrevd svarerPaaVarselet trekker utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletGjelder varselnavn varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
     ['spor/vederlag/tekst.ts'],
   ],
   ['VEDERLAGET_I_BLANKETTEN.foelgen', 'brevtekst', '34.1.2 34.1.3 34.3.3', TEKSTEN],
@@ -84,19 +83,14 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'aksept', [GODTAKELSEN_I_VEDERLAGET]],
   ['BREVTEKSTENS_ORDLYD.aksept', 'brevtekst', 'innsigelsen', [GODTAKELSEN_I_VEDERLAGET]],
   ['BeloepIPosten', 'utsagn', 'gjelder', ['spor/vederlag/tekst.ts:godkjentPrinsipalt']],
-  ['Blankettbygger', 'brevtekst', 'foerstGitt', [INNSIGELSESHISTORIKK]],
-  ['Blankettbygger', 'brevtekst', 'kilder', [INNSIGELSESHISTORIKK]],
   ['Blankettbygger', 'brevtekst', 'kravetSvaretIkkeGjelder', [HOVEDVARSELETS_DEL]],
-  ['Blankettbygger', 'brevtekst', 'mente', [VARSELRUTEN]],
   ['Blankettradrute', 'brevtekst', 'art tekst', ['spor/vederlag/tekst.ts:standpunktsrutene']],
-  ['Dokument', 'relasjon', 'id', [INNSIGELSESHISTORIKK, OM_VARSELET_FOER]],
-  ['FellesSvar', 'relasjon', 'dokument', [GODTAKELSEN_I_VEDERLAGET]],
+  ['Dokument', 'relasjon', 'id', [OM_VARSELET_FOER]],
   [
     'FellesSvar',
     'relasjon',
     'gjelder',
     [
-      INNSIGELSESHISTORIKK,
       'spor/vederlag/tekst.ts:svaretPaaVarseletsDeler',
       'spor/vederlag/tekst.ts:svaretsDeler',
       'spor/vederlag/tekst.ts:utgifteneVarseletGjelder',
@@ -108,7 +102,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'id',
     [
       HOVEDVARSELETS_DEL,
-      INNSIGELSESHISTORIKK,
       'spor/vederlag/tekst.ts:rutenePaaPosten',
       'spor/vederlag/tekst.ts:standpunktsrutene',
       'spor/vederlag/tekst.ts:svaretISammendraget',
@@ -129,16 +122,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
       VEDERLAGSDELENE,
     ],
   ],
-  ['FoerstGitt', 'relasjon', 'hendelse', [GODTAKELSEN_I_VEDERLAGET, INNSIGELSESHISTORIKK]],
-  ['FoerstGitt', 'relasjon', 'post', [INNSIGELSENE_I_GODTAKELSEN, INNSIGELSESHISTORIKK]],
-  [
-    'FoerstGitt',
-    'relasjon',
-    'varsel',
-    [GODTAKELSEN_I_VEDERLAGET, INNSIGELSENE_I_GODTAKELSEN, INNSIGELSESHISTORIKK],
-  ],
-  ['FoerstGitt', 'utsagn', 'dato', [GODTAKELSEN_I_VEDERLAGET]],
-  ['FoerstGitt', 'utsagn', 'element', [INNSIGELSESHISTORIKK]],
   ['Formutfall', 'frosset svar', 'begrenset_av', [OPPGJOERSTEKST]],
   [
     'Formutfall',
@@ -163,26 +146,14 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     ],
   ],
   ['GodtattOppgjoer', 'frosset svar', 'beloep', [OPPGJOERSTEKST]],
-  ['Innsigelseskilde', 'relasjon', 'gitt svar', [INNSIGELSESHISTORIKK]],
-  ['Innsigelseskilde', 'relasjon', 'svar', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['Innsigelseskilde', 'relasjon', 'svar', ['spor/frist/tekst.ts:omFristvarslene.om']],
-  ['Innsigelseskilde', 'utsagn', 'ment', [INNSIGELSESHISTORIKK]],
-  ['Innsigelseskilde', 'utsagn', 'ment', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['Innsigelseskilde', 'utsagn', 'ment', ['spor/frist/tekst.ts:omFristvarslene.brevene']],
-  ['Innsigelseskilde', 'utsagn', 'ment', ['frosset/blankettdeler.ts:rettidigheten']],
   [
     'Journalen',
     'brevtekst',
     'kravVedSvaret',
-    [GODTAKELSEN_I_VEDERLAGET, INNSIGELSESHISTORIKK, 'spor/vederlag/tekst.ts:svaretsDeler'],
+    [GODTAKELSEN_I_VEDERLAGET, 'spor/vederlag/tekst.ts:svaretsDeler'],
   ],
   ['Journalen', 'brevtekst', 'utgifteneIDokumentet', [UTGIFTSTYPE_FOER]],
-  [
-    'Journalen',
-    'brevtekst',
-    'varselsted',
-    [INNSIGELSESHISTORIKK, 'spor/vederlag/tekst.ts:stedetForVarsel'],
-  ],
+  ['Journalen', 'brevtekst', 'varselsted', ['spor/vederlag/tekst.ts:stedetForVarsel']],
   [
     'Kravpost',
     'utsagn',
@@ -232,12 +203,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'Kravpostvarsel',
     'relasjon',
     'henvisning',
-    [
-      'spor/vederlag/tekst.ts:innsigelseshistorikk.gjelder',
-      'spor/vederlag/tekst.ts:omVarselet',
-      OM_VARSELET_FOER,
-      UTGIFTSTYPE_FOER,
-    ],
+    ['spor/vederlag/tekst.ts:omVarselet', OM_VARSELET_FOER, UTGIFTSTYPE_FOER],
   ],
   [
     'Kravpostvarsel',
@@ -246,8 +212,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     [
       'spor/vederlag/tekst.ts:bareNoenAvVarslene',
       INNSIGELSENE_I_GODTAKELSEN,
-      INNSIGELSESHISTORIKK,
-      'spor/vederlag/tekst.ts:innsigelseshistorikk.gjelder',
       'spor/vederlag/tekst.ts:omVarselet',
       OM_VARSELET_FOER,
       'spor/vederlag/tekst.ts:postsvaret',
@@ -301,16 +265,19 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'oppgjoer',
     ['spor/vederlag/tekst.ts:svaretISammendraget', 'spor/vederlag/tekst.ts:svartabellen'],
   ],
+  ['Saken', 'relasjon', 'tidligereSvar', [HOVEDVARSELETS_DEL]],
+  ['utledning/innsigelser.ts', 'predikat', 'harHattInnsigelse', [HOVEDVARSELETS_DEL]],
+  ['Standpunkt', 'utsagn', 'hvisForSent', [HOVEDVARSELETS_DEL]],
+  ['Standpunkt', 'utsagn', 'alleVarslene', [INNSIGELSENE_I_GODTAKELSEN]],
   ['Saken', 'predikat', 'kunnskapsdatoer', [VARSELRUTEN]],
   ['Saken.kunnskapsdatoer', 'predikat', '* dato', [VARSELRUTEN]],
-  ['Standpunkt', 'relasjon', 'foerstGitt', [INNSIGELSENE_I_GODTAKELSEN, INNSIGELSESHISTORIKK]],
   [
     'Standpunkt',
     'relasjon',
     'motVarslene',
     [
+      INNSIGELSENE_I_GODTAKELSEN,
       'spor/vederlag/tekst.ts:bareNoenAvVarslene',
-      INNSIGELSESHISTORIKK,
       'spor/vederlag/tekst.ts:omVarselet',
       'spor/vederlag/tekst.ts:postsvaret',
       VARSELRUTEN,
@@ -382,8 +349,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'foererIkkeFrem',
     ['spor/vederlag/tekst.ts:varselsvaretISammendraget.ordene'],
   ],
-  ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'foerstGitt frafall', [INNSIGELSESHISTORIKK]],
-  ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'innsigelsenGjaldt', [INNSIGELSESHISTORIKK]],
   [
     'VEDERLAGET_I_BLANKETTEN',
     'brevtekst',
@@ -506,7 +471,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'utsagn',
     'dato',
     [
-      INNSIGELSESHISTORIKK,
       'spor/vederlag/tekst.ts:omVarselet',
       OM_VARSELET_FOER,
       'spor/vederlag/tekst.ts:stedetForVarsel',
@@ -516,13 +480,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'VarselIPaaberopelsen.henvisning',
     'utsagn',
     'element',
-    [
-      INNSIGELSESHISTORIKK,
-      'spor/vederlag/tekst.ts:innsigelseshistorikk.gjelder',
-      'spor/vederlag/tekst.ts:omVarselet',
-      OM_VARSELET_FOER,
-      UTGIFTSTYPE_FOER,
-    ],
+    ['spor/vederlag/tekst.ts:omVarselet', OM_VARSELET_FOER, UTGIFTSTYPE_FOER],
   ],
   ['VarselOmFristen', 'relasjon', 'id', ['spor/vederlag/tekst.ts:henvisningstekst']],
   [
@@ -530,7 +488,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'relasjon',
     'dokument',
     [
-      INNSIGELSESHISTORIKK,
       'spor/vederlag/tekst.ts:omVarselet',
       OM_VARSELET_FOER,
       'spor/vederlag/tekst.ts:stedetForVarsel',
@@ -542,7 +499,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'relasjon',
     'hendelse',
     [
-      INNSIGELSESHISTORIKK,
       'spor/vederlag/tekst.ts:omVarselet',
       OM_VARSELET_FOER,
       'spor/vederlag/tekst.ts:stedetForVarsel',
@@ -606,12 +562,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'spor/vederlag/format.ts',
     'predikat',
     'erKravetSelv',
-    [
-      INNSIGELSESHISTORIKK,
-      'spor/vederlag/tekst.ts:omVarselet',
-      VARSELLEDDENE_I_KRAVET,
-      VARSELRUTEN,
-    ],
+    ['spor/vederlag/tekst.ts:omVarselet', VARSELLEDDENE_I_KRAVET, VARSELRUTEN],
   ],
   [
     'spor/vederlag/format.ts',
@@ -677,10 +628,9 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   [
     INNSIGELSENE_I_GODTAKELSEN,
     'brevtekst',
-    'gjelder hjemmel kilder mener',
+    'gjelder hjemmel kilder mener varsel',
     [GODTAKELSEN_I_VEDERLAGET],
   ],
-  [INNSIGELSESHISTORIKK, 'brevtekst', 'datoer foer frafall', [HOVEDVARSELETS_DEL, VARSELRUTEN]],
   [OM_VARSELET_FOER, 'brevtekst', 'gjelder hjemmel', [OM_VARSELET_FOER]],
   [VARSELLEDDENE_I_KRAVET, 'brevtekst', 'naa', [VARSELLEDDENE_I_KRAVET]],
   [

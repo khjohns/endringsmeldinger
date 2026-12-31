@@ -107,6 +107,17 @@ it('32.2 et meddelt svar uten innsigelse kan velges uten å påvirke nytt standp
     { standpunkt: { iTide: false } },
   ]);
 });
+it('leseren avviser å bytte til et annet gyldig svar enn det sendte brevet viser til', () => {
+  const s = paaberopt();
+  const a = forhold(s, avslag);
+  const b = forhold(s, uten);
+  s.send('BH', revisjon(s, [sted(a)]));
+  les(s);
+  const endret = structuredClone(s.journal);
+  svaret(endret.at(-1)!).henvisninger = [sted(b)];
+  expect(utledJournal(endret, KJERNE).forstaatt).toBe(false);
+});
+
 it('34.1.2 samlet skiller eget varsel fra kravet som varsler om noe nytt (VS-U164)', () => {
   const s = svikt();
   const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });

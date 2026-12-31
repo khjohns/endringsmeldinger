@@ -524,7 +524,7 @@ describe('datoen for varslingen ved irregulær endring (MM-U59 punkt 10, #3631)'
   }
 
   it.each(['ubesvart', 'null', 'ingen'])(
-    'revisjon etter innsigelse, valg %s (#3631, VS-U146 punkt 12)',
+    'revisjon etter innsigelse, valg %s (#3631, VS-U178)',
     (valg) => {
       const s = endring();
       krev(s);
@@ -532,12 +532,18 @@ describe('datoen for varslingen ved irregulær endring (MM-U59 punkt 10, #3631)'
       const erstatter = s.u().spor.vederlag.gjeldendeSvar!.id;
       const nytt = utkast(s, valg);
       const revisjon = { type: 'revisjon', erstatter, svar: nytt };
-      expect(s.avvist('BH', revisjon)).toBeNull();
+      const avvisning = valg === 'ingen' ? null : 'UGYLDIG_VURDERING';
+      expect(s.avvist('BH', revisjon)).toBe(avvisning);
       const versjon = s.journal.length;
       rett(s, mottatt);
       expect(kravendringen(s.u(), versjon, [{ ...nytt, spor: 'vederlag' }])).toEqual(
         valg === 'ingen' ? { spor: 'vederlag', varsel: false, hva: 'ny_dato' } : null
       );
+      if (valg !== 'ingen') {
+        expect(s.avvist('BH', revisjon)).toBe('UGYLDIG_VURDERING');
+        expect(s.u().spor.vederlag.gjeldendeSvar!.id).toBe(erstatter);
+        return;
+      }
       s.send('BH', revisjon);
       expect(s.u().spor.vederlag.gjeldendeSvar!.standpunkter).toContainEqual(
         expect.objectContaining({ art: 'rettidighet', hjemmel: '34.1.2', iTide: true })

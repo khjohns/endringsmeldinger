@@ -243,12 +243,12 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
 });
 
 describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31, VS-U79)', () => {
-  it('byggherren kan gjøre gjeldende at varselet kom for sent, men ikke si at det kom i tide uten en innsigelse å gi opp', () => {
+  it('et eget svar uten innsigelse krever en tidligere innsigelse etter 34.4 (VS-U179)', () => {
     const { s, varsel } = medVarsel('34.4');
     expect(
       s.avvisning('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: true }, {}, null)]))
         ?.melding ?? ''
-    ).toContain('ingen innsigelse å gi opp');
+    ).toContain('byggherren har ikke hatt noen innsigelse etter punkt 34.4 i saken');
     expect(
       s.avvisning('BH', svarbrev([svar('vederlag', varsel, { godtar_justering: true }, {}, null)]))
         ?.melding ?? ''
@@ -388,7 +388,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
     ]);
   });
 
-  it('etter punkt 34.3.3 kan et nytt svar gi opp innsigelsen og godta justeringen, uten vilkår (punkt 30, 33 og svar 3 A)', () => {
+  it('etter punkt 34.3.3 kan et nytt svar meddele ingen innsigelse og godta justeringen, uten vilkår (punkt 30, 33 og svar 3 A)', () => {
     const { s, varsel } = medVarsel('34.3.3');
     s.send('BH', brev(varsel, { varslet_i_tide: false, godtar_justering: false }));
     s.send('BH', {
@@ -875,7 +875,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
   });
 });
 
-describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 står mot svaret på kravet (VS-U87 punkt 9, 10, 12 og 34, #2429)', () => {
+describe('tidligere svar på varsel etter punkt 34.1.2 eller 34.1.3 og svaret på kravet (VS-U178, #2429)', () => {
   /** Forholdet (svikt) i brev 1 og varselet i brev 2, med svaret på varselet i brev 3 når `forSent`. */
   function medInnsigelsen(hjemmel: '34.1.2' | '34.1.3', forSent: boolean) {
     const s = sak();

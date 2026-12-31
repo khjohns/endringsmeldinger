@@ -351,7 +351,6 @@ export const DOKUMENTENE: Lesbar[] = [
     [
       'kommandoer/handlinger.ts:kandidater',
       'spor/forhold/format.ts',
-      'spor/forhold/tekst.ts',
       'utledning/dokumentene.ts:avvikIHenvisningene',
     ],
   ],

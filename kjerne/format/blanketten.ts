@@ -316,7 +316,10 @@ export function avvikMellomDelene(brevtekst: readonly Avsnitt[]): string | null 
 
 type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
 
-const henvisningene = (brevtekst: readonly Avsnitt[], ramme?: Blankettramme): Brevhenvisning[] =>
+export const henvisningene = (
+  brevtekst: readonly Avsnitt[],
+  ramme?: Blankettramme
+): Brevhenvisning[] =>
   [
     ...brevtekst.filter(iBlankettform).flatMap((a) => a.oppbygning.ruter.flatMap(leddene)),
     ...(ramme?.viser_til ?? []).flatMap((f) => f.linjer.flat()),

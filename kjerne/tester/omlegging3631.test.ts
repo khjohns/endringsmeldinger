@@ -1349,7 +1349,7 @@ describe('svarbrev med to tidligere innsigelser etter punkt 34.1.2 (VS-U178, VS-
       return { varsel: id };
     });
     s.send('TE', vederlagskrav([FAST], henviser ? { viser_til: tidligere } : {}));
-    const brev = tekst(svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: frafall }));
+    const brev = tekst(svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: uten }));
     for (const [varsel, innsigelse] of [
       [3, 4],
       [5, 6],

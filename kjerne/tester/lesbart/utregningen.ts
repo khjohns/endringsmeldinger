@@ -189,18 +189,24 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:feilIOppgjoersformen',
     ],
   ],
-  ['regler/vederlag.ts:kontrollerOppgivelsenEtter344', 'utsagn', 'varslet_i_tide oppgjoersform'],
-  // VS-U80: et svar fra løsningen gjentar innsigelsen som står, eller gir den opp.
+  // VS-U178 og VS-U179.
   [
     'regler/vederlag.ts',
     'regelsett',
-    'kontrollerInnsigelsenSomStaar',
+    'krevStandpunkt',
     ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
   ],
   [
-    'regler/vederlag.ts:kontrollerInnsigelsenSomStaar',
-    'utsagn',
+    'regler/vederlag.ts:krevStandpunkt',
+    'regelsett',
     'varslet_i_tide hovedkrav_varslet_i_tide',
+    ['regler/vederlag.ts:krevStandpunkt'],
+  ],
+  [
+    'regler/vederlag.ts:kontrollerStandpunktEtter344',
+    'regelsett',
+    'varslet_i_tide oppgjoersform',
+    ['regler/vederlag.ts:kontrollerStandpunktEtter344'],
   ],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [

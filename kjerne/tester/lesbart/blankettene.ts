@@ -5,6 +5,7 @@
 
 import type { Lesbar } from './klasse.ts';
 
+const VALGTE_SVAR = 'frosset/blankett.ts:valgteSvar';
 const BLANKETTEN = ['format/blanketten.ts'];
 
 const AVVIK_I_KILDENE = 'format/blanketten.ts:avvikIKildene';
@@ -14,37 +15,26 @@ const GODTAKELSEN_I_FRISTEN = 'spor/frist/tekst.ts:godtakelsenIFristen';
 const OM_FORESPORSLENE = 'spor/frist/tekst.ts:omForesporslene';
 
 export const BLANKETTENE: Lesbar[] = [
+  // VS-U178.
+  ['Saken', 'relasjon', 'henvisninger', [VALGTE_SVAR]],
+  ['ValgtHenvisning', 'relasjon', 'svarId punkt tidligere', [VALGTE_SVAR]],
+  ['ValgtHenvisning', 'utsagn', 'dato registrert', [VALGTE_SVAR]],
+  ['Svarhenvisning', 'relasjon', 'hendelse element', [VALGTE_SVAR]],
+  ['TidligereSvar', 'relasjon', 'svar', [VALGTE_SVAR]],
+  ['TidligereSvar', 'utsagn', 'standpunkt', [VALGTE_SVAR]],
+  ['Tekst', 'brevtekst', 'saken', [VALGTE_SVAR]],
+  ['FellesSvar', 'relasjon', 'id gjelder', [VALGTE_SVAR]],
+  ['Standpunkt', 'utsagn', 'mener', [VALGTE_SVAR]],
+  ['frosset/ordlyd.ts', 'brevtekst', 'FEILET_VED_VARSELET liste', [VALGTE_SVAR]],
   // Fristen i blankettform (#3163).
   ['frosset/blankettdeler.ts:Blankettdel', 'brevtekst', 'ubetinget', ['frosset/blankett.ts']],
   ['ForhaandsvistBrev', 'kommando', 'inndeling', ['kommandoer/skriving.ts']],
   ['OmtaltFrist', 'brevtekst', 'medNummer navn', ['spor/frist/ordlyd.ts']],
   ['Blankettbygger', 'brevtekst', 'erstatter hvis', ['spor/frist/tekst.ts']],
   [
-    'Blankettbygger',
-    'brevtekst',
-    'innsigelsenI',
-    [
-      'frosset/blankettdeler.ts:innsigelsen',
-      'spor/frist/tekst.ts:omFristvarslene.kilden',
-      'spor/frist/tekst.ts:vilkaarene',
-    ],
-  ],
-  [
-    'Blankettbygger',
-    'brevtekst',
-    'kilden',
-    ['frosset/blankettdeler.ts:mente', 'frosset/blankettdeler.ts:rettidigheten'],
-  ],
-  [
-    'BLANKETTENS_ORDLYD',
-    'brevtekst',
-    'foerstGjort',
-    ['spor/forhold/ordlyd.ts', 'spor/frist/tekst.ts:omFristvarslene'],
-  ],
-  [
     'FRISTEN_I_BLANKETTEN',
     'brevtekst',
-    'aarsakssammenheng avslaarKravet dageneForSent erstattetFrist foresporsel foresporselen forutsetninger girOppInnsigelsen godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varsler varslet vilkaar',
+    'aarsakssammenheng avslaarKravet dageneForSent erstattetFrist foresporsel foresporselen forutsetninger godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varsler varslet vilkaar',
     ['spor/frist/tekst.ts'],
   ],
   [
@@ -66,10 +56,7 @@ export const BLANKETTENE: Lesbar[] = [
   ['frosset/ordlyd.ts', 'brevtekst', 'dager stor', ['spor/frist/tekst.ts']],
   ['spor/frist/ordlyd.ts', 'brevtekst', 'FRISTEN_I_BLANKETTEN', ['spor/frist/tekst.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD', ['spor/frist/ordlyd.ts']],
-  ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD', ['spor/forhold/ordlyd.ts']],
-  ['BLANKETTENS_ORDLYD', 'brevtekst', 'forSent girOpp', ['spor/frist/ordlyd.ts']],
-  ['BLANKETTENS_ORDLYD', 'brevtekst', 'girOpp', ['spor/frist/tekst.ts:omFristvarslene']],
+  ['BLANKETTENS_ORDLYD', 'brevtekst', 'forSent', ['spor/frist/ordlyd.ts']],
   [
     'spor/frist/ordlyd.ts:?',
     'brevtekst',
@@ -191,7 +178,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'Blankettbygger',
     'brevtekst',
-    'avsnittene begrunnelse begrunnelser brevet brevetMed del delen deler delhenvisninger forholdet forutsetning forutsetningMedOrdene forutsetninger gjelderBareDersom hele heleBegrunnelsen innsigelsen kontrollerBegrunnelsene ledd ledeteksten leggTil perPunkt regler rettidigheten rute ruteMedDeler t ta tekst varseloverskrift',
+    'avsnittene begrunnelse begrunnelser brevet brevetMed del delen deler delhenvisninger forholdet forutsetning forutsetningMedOrdene forutsetninger gjelderBareDersom hele heleBegrunnelsen kontrollerBegrunnelsene ledd ledeteksten leggTil perPunkt regler rettidigheten rute ruteMedDeler t ta tekst varseloverskrift',
   ],
   ['Delnavn', 'brevtekst', 'gjelder punkt'],
   ['frosset/blankettdeler.ts', 'brevtekst', 'Blankettbygger felt ledd standpunktsledd'],
@@ -202,7 +189,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD',
     'brevtekst',
-    'akseptfrist fastholdt forbehold forbeholdet forrigeSvar sammendrag',
+    'akseptfrist fastholdt forbehold forbeholdet sammendrag',
     ['frosset/blankett.ts'],
   ],
   [
@@ -251,7 +238,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD',
     'brevtekst',
-    'begrunnelsen brevet del erstatter forSent girOpp gjelderBareDersom gjoerIkkeGjeldende hvis varslene',
+    'begrunnelsen brevet del erstatter forSent gjelderBareDersom hvis varslene',
     ['frosset/blankettdeler.ts'],
   ],
   ['BLANKETTENS_ORDLYD.begrunnelsen', 'brevtekst', 'BH TE', ['frosset/blankettdeler.ts']],
@@ -280,7 +267,6 @@ export const BLANKETTENE: Lesbar[] = [
     'KanIkkeUttrykkes UtdypningUtenPunkt norskDato utelates',
     ['frosset/blankettdeler.ts'],
   ],
-  ['frosset/brevdeler.ts', 'relasjon', 'innsigelsenFoer', ['frosset/blankettdeler.ts']],
   [
     'frosset/ordlyd.ts',
     'brevtekst',
@@ -312,7 +298,6 @@ export const BLANKETTENE: Lesbar[] = [
     'perPunkt tekst',
     ['frosset/brevtekst.ts'],
   ],
-  ['frosset/brevtekst.ts:innsigelseneIForesporselen', 'brevtekst', 'id', ['frosset/brevtekst.ts']],
   ['spor/forhold/frysing.ts', 'predikat', 'grunnerFraForholdet', ['spor/forhold/tekst.ts']],
   ['spor/forhold/tekst.ts', 'brevtekst', 'avslaget', ['frosset/brevtekst.ts']],
   ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'foresporselen', ['frosset/ordlyd.ts']],
@@ -462,7 +447,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD',
     'brevtekst',
-    'girOppMot ingenInnsigelse',
+    'ingenInnsigelse',
     ['frosset/blankettdeler.ts:rettidigheten'],
   ],
   ['BLANKETTENS_ORDLYD', 'brevtekst', 'maaGodtasPaaNytt', ['frosset/blankett.ts:svarene']],
@@ -470,21 +455,12 @@ export const BLANKETTENE: Lesbar[] = [
   ['BREVTEKSTENS_ORDLYD.aksept', 'brevtekst', 'innsigelsen', [GODTAKELSEN_I_FRISTEN]],
   ['Beslutningsgrunnlag', 'frosset', 'maa_godtas_paa_nytt', ['frosset/blankett.ts:svarene']],
   ['Beslutningsgrunnlag', 'frosset', 'uten_virkning', ['spor/frist/tekst.ts:vilkaarene']],
-  ['Blankettbygger', 'brevtekst', 'foerstGitt', ['frosset/blankettdeler.ts:innsigelsen']],
-  ['Blankettbygger', 'brevtekst', 'innsigelseneI', ['frosset/blankettdeler.ts:mente']],
-  ['Blankettbygger', 'brevtekst', 'innsigelseneI', ['frosset/blankettdeler.ts:innsigelsenI']],
-  ['Blankettbygger', 'brevtekst', 'kilder', ['spor/frist/tekst.ts:vilkaarene']],
-  ['Blankettbygger', 'brevtekst', 'kilder', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['Blankettbygger', 'brevtekst', 'kilder', ['frosset/blankettdeler.ts:kilden']],
   [
     'Blankettbygger',
     'brevtekst',
     'kravetSvaretIkkeGjelder',
     ['spor/frist/tekst.ts:omRettidigheten'],
   ],
-  ['Blankettbygger', 'brevtekst', 'mente', ['frosset/blankettdeler.ts:rettidigheten']],
-  ['Blankettledd', 'brevtekst', 'kilde', ['frosset/blankettdeler.ts:mente']],
-  ['Blankettledd', 'brevtekst', 'kilde', ['frosset/blankettdeler.ts:kilden']],
   ['Blankettledd', 'brevtekst', 'tekst', ['spor/frist/tekst.ts:fristhenvisningstekst']],
   ['Dokument', 'relasjon', 'id', ['format/blanketten.ts:harElementet']],
   ['FRISTEN_I_BLANKETTEN', 'brevtekst', 'alleredeKrevd', ['spor/frist/tekst.ts:utsagnetsDel']],
@@ -549,7 +525,6 @@ export const BLANKETTENE: Lesbar[] = [
       'spor/frist/tekst.ts:vilkaarene',
     ],
   ],
-  ['FellesSvar', 'relasjon', 'erstatter', ['frosset/blankett.ts:svarene']],
   [
     'FellesSvar',
     'relasjon',
@@ -568,7 +543,6 @@ export const BLANKETTENE: Lesbar[] = [
       'frosset/blankett.ts:akseptfristen',
       'frosset/blankett.ts:svarene',
       'frosset/blankettdeler.ts:brevetMed',
-      'frosset/blankettdeler.ts:foerstGitt',
       'spor/frist/tekst.ts:fristraden',
       'spor/frist/tekst.ts:omRettidigheten',
       'spor/frist/tekst.ts:svaretsDeler',
@@ -585,25 +559,9 @@ export const BLANKETTENE: Lesbar[] = [
     [
       'format/blanketten.ts:harElementet',
       'frosset/blankettdeler.ts:brevetMed',
-      'frosset/blankettdeler.ts:foerstGitt',
-      'frosset/blankettdeler.ts:innsigelseneI',
       'spor/frist/tekst.ts:vilkaarene',
     ],
   ],
-  [
-    'FoerstGitt',
-    'relasjon',
-    'hendelse',
-    ['frosset/blankettdeler.ts:foerstGitt', 'frosset/blankettdeler.ts:innsigelsen'],
-  ],
-  ['FoerstGitt', 'relasjon', 'hendelse', ['spor/frist/tekst.ts:omFristvarslene.kilden']],
-  ['FoerstGitt', 'relasjon', 'hendelse', ['spor/frist/tekst.ts:omFristvarslene.brevene']],
-  ['FoerstGitt', 'relasjon', 'hendelse post varsel', ['frosset/blankettdeler.ts:kilden']],
-  ['FoerstGitt', 'relasjon', 'post varsel', ['frosset/blankettdeler.ts:foerstGitt']],
-  ['FoerstGitt', 'relasjon', 'hendelse varsel', ['spor/frist/tekst.ts:vilkaarene']],
-  ['FoerstGitt', 'relasjon', 'varsel', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['FoerstGitt', 'relasjon', 'varsel', ['spor/frist/tekst.ts:omFristvarslene.om']],
-  ['FoerstGitt', 'utsagn', 'dato element', ['frosset/blankettdeler.ts:foerstGitt']],
   [
     'Fristinnhold',
     'relasjon',
@@ -616,7 +574,6 @@ export const BLANKETTENE: Lesbar[] = [
     'viser_til',
     ['spor/frist/tekst.ts:kravetsDeler', 'spor/frist/tekst.ts:varselsdelen'],
   ],
-  ['Fristinnhold', 'relasjon', 'viser_til', ['spor/frist/tekst.ts:omFristvarslene.om']],
   ['Fristinnhold', 'relasjon', 'viser_til', ['spor/frist/tekst.ts:omFristvarslene']],
   ['Fristrad', 'frosset svar', 'alternativer', [FRISTSVARENE]],
   [
@@ -664,24 +621,6 @@ export const BLANKETTENE: Lesbar[] = [
     'dato element hendelse',
     ['spor/frist/tekst.ts:foresporslerIDokument', OM_FORESPORSLENE],
   ],
-  ['HenvisningTilHendelse', 'relasjon', 'element', ['frosset/blankettdeler.ts:kilden']],
-  [
-    'InnsigelseFoer',
-    'relasjon',
-    'dokument',
-    ['frosset/blankettdeler.ts:innsigelsen', OM_FORESPORSLENE],
-  ],
-  ['InnsigelseneISporene', 'relasjon', 'kilder', ['frosset/blankettdeler.ts:kilder']],
-  ['Innsigelseskilde', 'relasjon', 'gitt', ['spor/frist/tekst.ts:vilkaarene']],
-  ['Innsigelseskilde', 'relasjon', 'gitt', ['spor/frist/tekst.ts:omFristvarslene.kilden']],
-  ['Innsigelseskilde', 'relasjon', 'gitt', ['spor/frist/tekst.ts:omFristvarslene.brevene']],
-  ['Innsigelseskilde', 'relasjon', 'gitt', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['Innsigelseskilde', 'relasjon', 'gitt', ['spor/frist/tekst.ts:omFristvarslene.om']],
-  ['Innsigelseskilde', 'relasjon', 'gitt', ['frosset/blankettdeler.ts:kilden']],
-  ['Innsigelseskilde', 'utsagn', 'foerst', ['frosset/blankettdeler.ts:mente']],
-  ['Innsigelseskilde', 'utsagn', 'foerst', ['spor/frist/tekst.ts:omFristvarslene']],
-  ['Innsigelseskilde', 'utsagn', 'foerst', ['spor/frist/tekst.ts:omFristvarslene.brevene']],
-  ['Innsigelseskilde', 'utsagn', 'hjemmel', ['frosset/blankettdeler.ts:kilder']],
   ['Journalen', 'brevtekst', 'foresporsler', ['spor/frist/tekst.ts:vilkaarene']],
   [
     'Journalen',
@@ -689,7 +628,6 @@ export const BLANKETTENE: Lesbar[] = [
     'kravVedSvaret',
     [GODTAKELSEN_I_FRISTEN, 'spor/frist/tekst.ts:omRettidigheten'],
   ],
-  ['Journalen', 'brevtekst', 'kravVedSvaret', ['spor/frist/tekst.ts:omFristvarslene.om']],
   ['Journalen', 'brevtekst', 'kravVedSvaret', ['spor/frist/tekst.ts:omFristvarslene']],
   [
     'Journalen',
@@ -697,8 +635,6 @@ export const BLANKETTENE: Lesbar[] = [
     'varselIDokument',
     ['spor/frist/tekst.ts:brevetMedFristvarselet', 'spor/frist/tekst.ts:fristhenvisningstekst'],
   ],
-  ['Kilde', 'relasjon', 'dokument', ['frosset/blankettdeler.ts:mente']],
-  ['Kilde', 'relasjon', 'dokument', ['frosset/blankettdeler.ts:kilden']],
   ['Krav', 'utsagn', 'varsler', [AVVIK_I_KILDENE]],
   ['Kravpostvarsel', 'relasjon', 'id', ['format/blanketten.ts:harElementet']],
   ['Kravsutfall', 'frosset svar', 'poster', [GODTAKELSEN_I_FRISTEN]],
@@ -709,34 +645,19 @@ export const BLANKETTENE: Lesbar[] = [
     'gjeldendeKrav',
     ['frosset/blankettdeler.ts:kravetSvaretIkkeGjelder', 'spor/frist/tekst.ts:utsagnetsDel'],
   ],
-  ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/blankettdeler.ts:kilder']],
-  [
-    'Standpunkt',
-    'relasjon',
-    'foerstGitt',
-    ['frosset/blankettdeler.ts:foerstGitt', 'frosset/blankettdeler.ts:innsigelsen'],
-  ],
-  ['Standpunkt', 'relasjon', 'foerstGitt motVarslene', ['frosset/blankettdeler.ts:kilden']],
   ['Standpunkt', 'utsagn', 'foresporsler', [OM_FORESPORSLENE, 'spor/frist/tekst.ts:vilkaarene']],
-  ['Standpunkt', 'utsagn', 'foresporsler', ['frosset/blankettdeler.ts:kilden']],
   [
     'Standpunkt',
     'utsagn',
     'mener',
     [
-      'frosset/blankettdeler.ts:mente',
       'frosset/blankettdeler.ts:rettidigheten',
       GODTAKELSEN_I_FRISTEN,
       OM_FORESPORSLENE,
       'spor/frist/tekst.ts:omRettidigheten',
     ],
   ],
-  [
-    'Tekst',
-    'brevtekst',
-    'saken',
-    ['frosset/blankettdeler.ts:kilder', 'frosset/blankettdeler.ts:kravetSvaretIkkeGjelder'],
-  ],
+  ['Tekst', 'brevtekst', 'saken', ['frosset/blankettdeler.ts:kravetSvaretIkkeGjelder']],
   ['Utsagn', 'relasjon', 'svarer_paa', ['spor/frist/tekst.ts:utsagnetsDel']],
   ['VarselIPaaberopelsen', 'relasjon', 'henvisning id', [AVVIK_I_KILDENE]],
   ['VarselIPaaberopelsen.henvisning', 'utsagn', 'element', [AVVIK_I_KILDENE]],
@@ -756,8 +677,6 @@ export const BLANKETTENE: Lesbar[] = [
       'spor/frist/tekst.ts:varselsdelen',
     ],
   ],
-  ['VarselOmFristen', 'relasjon', 'id', ['spor/frist/tekst.ts:omFristvarslene.om']],
-  ['VarselOmFristen', 'relasjon', 'id', ['spor/frist/tekst.ts:omFristvarslene.iSvaret']],
   ['Varselsted', 'relasjon', 'dokument', [AVVIK_I_KILDENE]],
   [
     'Vilkaarsdel',
@@ -785,7 +704,6 @@ export const BLANKETTENE: Lesbar[] = [
     'vilkaarForBeloep',
     ['frosset/blankett.ts:medForutsetningen'],
   ],
-  ['frosset/brevdeler.ts', 'brevtekst', 'innsigelsenFoer', [OM_FORESPORSLENE]],
   ['frosset/ordlyd.ts', 'brevtekst', 'BREVTEKSTENS_ORDLYD', [GODTAKELSEN_I_FRISTEN]],
   [
     'spor/frist/format.ts',

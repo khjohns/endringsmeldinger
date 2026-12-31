@@ -224,7 +224,7 @@ describe('svaret når varselet er byttet eller datoen rettet etterpå (VS-U146 p
     expect(tekst(s.send('TE', aksepten(s)))).toContain('godtar også byggherrens innsigelse');
   });
 
-  // VS-U146 punkt 13: gjaldt innsigelsen da et annet varsel, sier brevet det.
+  // VS-U178. Brevet omtaler nytt standpunkt uten automatisk henvisning.
   it('nytt svar gjelder nytt varsel uten automatisk historikk og er ikke merket', () => {
     const { s, d } = medDokumentet();
     const foer = besvar(s, INNSIGELSE);

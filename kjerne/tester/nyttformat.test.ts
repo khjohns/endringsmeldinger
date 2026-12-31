@@ -534,7 +534,7 @@ describe('varselkilde og sammenfall ved gjenlesing (#3541)', () => {
     });
   });
 
-  it('VS-U167. Innsigelse uten varslingsplikt er lovlig og faller ved nytt svar', () => {
+  it('VS-U167. Innsigelse uten varslingsplikt er lovlig og bevares ved nytt svar', () => {
     const { s, journal } = besvart('godkjent', false, SVIKT);
     const u = utledJournal(journal, KJERNE);
     expect(u.begrensninger).toEqual([]);

@@ -502,10 +502,24 @@ it.each([
   (hjemmel, post, resten, felt) => {
     const s = medKrav(post);
     const svar = (v: Data) => brev(s, { P1: { aksepterer: true, ...resten, ...v } });
+    const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    const spoersmaal = { spoersmaal: felt, gjelder: p1.id };
+    const utkast = () =>
+      vederlagsutkastet(
+        vederlagssvar(s, { P1: { aksepterer: true, ...resten } }) as Parameters<
+          typeof vederlagsutkastet
+        >[0],
+        s.u(),
+        KJERNE.regler
+      );
+    expect(utkast().valgfri).toContainEqual(spoersmaal);
     expect(teksten(s, svar({}))).not.toContain('gir opp');
     s.send('BH', svar({ [felt]: false }));
     expect(teksten(s, svar({ [felt]: false }))).not.toContain('gir opp');
-    expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
+    expect.soft(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
+    const etter = utkast();
+    expect.soft(etter.valgfri).not.toContainEqual(spoersmaal);
+    expect.soft(etter.ubesvart).toContainEqual(spoersmaal);
     expect(teksten(s, svar({ [felt]: true }))).toContain(
       'Byggherren har ingen innsigelse mot varselet.'
     );

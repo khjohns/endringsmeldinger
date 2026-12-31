@@ -221,10 +221,12 @@ function ordinaertBrev(t: Tekst, utdypninger: Utdypninger): Avsnitt[] {
 function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
   const { j, saken } = t;
   const siste = (hjemmel: '32.2' | '33.4') => {
-    const x = saken.tidligereSvar.findLast(
-      ({ svar, standpunkt: p }) =>
-        p.hjemmel === hjemmel && (hjemmel === '32.2' || erSvarPaaVarselet(svar, j))
-    );
+    const x = [...saken.tidligereSvar]
+      .reverse()
+      .find(
+        ({ svar, standpunkt: p }) =>
+          p.hjemmel === hjemmel && (hjemmel === '32.2' || erSvarPaaVarselet(svar, j))
+      );
     const p = x?.standpunkt;
     return x && p?.art === 'rettidighet' && !p.iTide
       ? { id: p.id, gjelder: p.gjelder, svar: x.svar.id }

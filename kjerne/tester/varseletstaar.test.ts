@@ -1,6 +1,6 @@
 /**
  * Varselet etter punkt 32.2 påberopelsen bygger på, står når kravet det viser til trekkes eller faller bort,
- * innsigelsen beholder brevet den først ble gjort i, og varselet kan brukes i alle kategoriene (VS-U146
+ * hver innsigelse beholder brevet den ble gjort i, og varselet kan brukes i alle kategoriene (VS-U146
  * punkt 9 til 14 og VS-U167). Ordlyden i brevene er et arbeidsvalg, og testene fastholder den.
  */
 
@@ -105,7 +105,7 @@ describe.each(KRAVSPORENE)('påberopelsen bygger på et krav om %s (VS-U146 punk
     expect(brevet).toContain(`Byggherren gjør gjeldende at ${iKravet}.`);
   });
 
-  it('innsigelsen mot det er den samme når kravet trekkes mellom to svar, og kan gis opp', () => {
+  it('etter trekk kan byggherren gjenta innsigelsen og senere svare uten innsigelse', () => {
     const { s, kravet } = byggetPaaKravet(spor);
     gjoerInnsigelse(s);
     s.send('TE', { type: 'trekk', spor });
@@ -303,7 +303,7 @@ describe('valget av varsel når forholdet ikke krever et (VS-U146 punkt 9)', () 
   });
 
   // VS-U146 punkt 13: innsigelsen gjaldt ikke varselet i dokumentet.
-  it('kan gjøres i en ny versjon, og svaret sier hva innsigelsen gikk ut på før', () => {
+  it('kan gjøres i en ny versjon uten automatisk omtale av tidligere svar', () => {
     const s = sak();
     s.send('TE', paaberop());
     gjoerInnsigelse(s);
