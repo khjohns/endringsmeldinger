@@ -1412,7 +1412,9 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       expect(tidligereSvar(s.u())).toMatchObject([
         { standpunkt: { hjemmel: '34.3.3', gjelder: p2, iTide: false } },
       ]);
-      s.send('BH', svaret(s, { P2: { aksepterer: true } }));
+      // VS-U178 vilkår 2: etter innsigelsen må byggherren ta stilling også her.
+      expect(s.avvist('BH', svaret(s, { P2: { aksepterer: true } }))).toBe('UGYLDIG_VURDERING');
+      s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }));
       expect(gjeldende(s).utregning.resultat).toBe('godkjent');
       expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     });

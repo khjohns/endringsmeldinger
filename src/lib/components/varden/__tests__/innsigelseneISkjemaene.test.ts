@@ -192,6 +192,12 @@ const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
   '34.3.3': 'Varselet om justering av enhetsprisene (punkt 34.3.3). ',
   '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4). ',
 };
+/** VS-U178 vilkår 1, slik VS-U180 endrer det: skjemaet viser også hva varselet gjaldt. */
+const GJALDT: Partial<Record<Innsigelseshjemmel, string>> = {
+  '34.1.3': ' Varselet gjaldt nedsatt produktivitet eller forstyrrelser på annet arbeid.',
+  '34.3.3': ' Varselet gjaldt «Arbeid 1».',
+  '34.4': ' Varselet gjaldt «Arbeid 1».',
+};
 describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
   it.each([...samme, ...andre])(
     '§ $hjemmel, $tilfelle: skjemaet viser brevet, datoen og hva innsigelsen gjaldt, én gang',
@@ -200,7 +206,7 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
       const u = await svarskjemaet(f, hjemmel);
       expect(innsigelsene().map(tekst)).toEqual([
         `${TITTELEN[hjemmel] ?? ''}Du har gjort gjeldende i brev ${brevet(u, f.dokument)!.nummer} av ` +
-          `${Number(f.dag.slice(8))}. oktober 2026 at ${ORDENE[hjemmel]}.`,
+          `${Number(f.dag.slice(8))}. oktober 2026 at ${ORDENE[hjemmel]}.${GJALDT[hjemmel] ?? ''}`,
       ]);
     }
   );
@@ -281,8 +287,8 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
       const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
       const du = `Du har gjort gjeldende i brev ${brevet(u, dokument)!.nummer} av ${Number(dag.slice(8))}. oktober 2026 at`;
       expect(linjene).toEqual([
-        `${TITTELEN[hjemmel]}${du} ${ORDENE[hjemmel]}. Varselet står i brev 2.`,
-        `${du} ${ORDENE[hjemmel].replace('P1 Arbeid 1', 'P2 Arbeid 2')}. Varselet står i brev 3.`,
+        `${TITTELEN[hjemmel]}${du} ${ORDENE[hjemmel]}.${GJALDT[hjemmel]} Varselet står i brev 2.`,
+        `${du} ${ORDENE[hjemmel].replace('P1 Arbeid 1', 'P2 Arbeid 2')}. Varselet gjaldt «Arbeid 2». Varselet står i brev 3.`,
       ]);
     }
   );
@@ -301,12 +307,13 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
     const brevene = [dokument, nytt].map((d) => brevet(u, d)!.nummer);
     const mot = linjene.map((x) =>
       x.match(
-        /i brev (\d+) av .* at varselet for P\d+ Arbeid \d+ kom for sent\. Varselet står i brev (\d+)\./
+        /i brev (\d+) av .* at varselet for P\d+ Arbeid \d+ kom for sent\. Varselet gjaldt «([^»]+)»\. Varselet står i brev (\d+)\./
       )
     );
     expect(mot.map((m) => Number(m?.[1]))).toEqual(brevene);
-    expect(Number(mot[0]![2])).toBeLessThan(brevene[0]!);
-    expect(Number(mot[1]![2])).toBeGreaterThan(brevene[0]!);
+    expect(mot.map((m) => m![2])).toEqual(['Arbeid 1', 'Arbeid 3']);
+    expect(Number(mot[0]![3])).toBeLessThan(brevene[0]!);
+    expect(Number(mot[1]![3])).toBeGreaterThan(brevene[0]!);
   });
 
   // Der svaret på forespørselen var en begrunnelse, har spørsmålet et svar til (VS-U95), så det står under innsigelsen.

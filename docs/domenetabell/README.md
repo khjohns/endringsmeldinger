@@ -598,7 +598,6 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `TEKST_KAN_IKKE_LAGRES` | — | Formkontroll av teksten i kommandoen (#373), ikke en regel i domenet. |
 | `UGYLDIG_FORM` | KA-28 | — |
 | `UGYLDIG_HENVISNING` | — | Kontrollen av kommandoen: brevet som supplerer eller endrer kunnskapsdatoen etter § 34.1.3, viser til det første varselet etter § 34.1.3 (VS-U86 punkt 14, D-6 i BF-48). Rettingen av datoen viser til et varsel eller et krav TE har lagt til som korrespondanse (MM-U59 punkt 8 og 18, D-2 i BF-50). Ingen rad sier avvisningen; den prøves i `kjerne/tester/kunnskapsdatoen.test.ts` (#2012) og `kjerne/tester/rettingen.test.ts`, og for rettingen i bevis-saken F-MM-RETT1 for GR-38. |
-| `UGYLDIG_INNSIGELSESHENVISNING` | — | Ingen rad prøver henvisningen til hvor innsigelsen først ble gitt (VS-U146 punkt 13). Etter frafall kan byggherren bare vise til en senere innsigelse for den aktuelle kravposten. `kjerne/tester/foerstGitt.test.ts` prøver både avvisningen og en gyldig ny kilde. `kjerne/tester/innsigelsenmotvarselet.test.ts` prøver henvisninger til rettede dokumenter (OV-U150 punkt 2). |
 | `UGYLDIG_KORRIGERING` | GR-36 | — |
 | `UGYLDIG_KRAV` | — | Formkontrollen av kommandoen som bytter varsel i påberopelsen: påberopelsen har ingen kravposter. Ingen rad sier avvisningen, og ingen test prøver den. |
 | `UGYLDIG_VURDERING` | GR-18, KA-56 | — |

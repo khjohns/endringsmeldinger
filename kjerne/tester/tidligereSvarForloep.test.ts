@@ -112,25 +112,25 @@ function dagtall(s: Sak) {
 }
 
 it('F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd', () => {
-// Uendret journal fra 4631475. Samme forløp som nedenfor, med ulikt brev 6. oktober.
-const s = sak(undefined, undefined, undefined, undefined, [], 7);
-const fil = new URL('./historikk/F1-uten-meddelelse.jsonl', import.meta.url);
-s.journal.splice(
-  0,
-  1,
-  ...readFileSync(fil, 'utf8')
-    .trim()
-    .split('\n')
-    .map((r) => JSON.parse(r))
-);
-const sjette = s.journal.at(-1)!;
-expect(tekst(sjette)).not.toMatch(/33\.6\.1|ingen innsigelse/);
-expect(dagtall(s)).toEqual([[10]]);
-expect.soft(tidligereSvar(s.u()).map((x) => x.dato)).toEqual(['2026-10-04']);
-s.send('TE', fristkrav(14));
-const aattende = s.send('BH', fristsvar(s, '33.6.1'));
-expect(tekst(aattende)).not.toContain('6. oktober');
-expect(dagtall(s)).toEqual([[4, 10]]);
+  // Uendret journal fra 4631475. Samme forløp som nedenfor, med ulikt brev 6. oktober.
+  const s = sak(undefined, undefined, undefined, undefined, [], 7);
+  const fil = new URL('./historikk/F1-uten-meddelelse.jsonl', import.meta.url);
+  s.journal.splice(
+    0,
+    1,
+    ...readFileSync(fil, 'utf8')
+      .trim()
+      .split('\n')
+      .map((r) => JSON.parse(r))
+  );
+  const sjette = s.journal.at(-1)!;
+  expect(tekst(sjette)).not.toMatch(/33\.6\.1|ingen innsigelse/);
+  expect(dagtall(s)).toEqual([[10]]);
+  expect.soft(tidligereSvar(s.u()).map((x) => x.dato)).toEqual(['2026-10-04']);
+  s.send('TE', fristkrav(14));
+  const aattende = s.send('BH', fristsvar(s, '33.6.1'));
+  expect(tekst(aattende)).not.toContain('6. oktober');
+  expect(dagtall(s)).toEqual([[4, 10]]);
 });
 
 it('F1 · 8. oktober gjentar brevet ingen tidligere svar om når dagene ble krevd', () => {
@@ -337,9 +337,7 @@ it('F7 · begge fristvarsler følger neste krav (VS-U163 punkt 2)', () => {
   const krav = s.send('TE', fristkrav(10));
   expect(tekst(krav)).toContain('brev 2 av 3. oktober 2026');
   expect(tekst(krav)).toContain('brev 6 av 6. oktober 2026');
-  const niende = tekst(
-    sendVed(s, '2026-10-09T10:00:00Z', 'BH', fristsvar(s, '33.4'))
-  );
+  const niende = tekst(sendVed(s, '2026-10-09T10:00:00Z', 'BH', fristsvar(s, '33.4')));
   expect(niende).toContain(
     'varslene i brev 2 av 3. oktober 2026 og brev 6 av 6. oktober 2026 kom for sent.'
   );

@@ -1256,9 +1256,30 @@ function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boole
   );
 }
 
-/** VS-U168. Modellen avviser det nye kravet, mens løsningen skal ta det imot. */
+/** Et svar på et varsel uten innsigelse, etter en innsigelse mot et annet varsel etter samme bestemmelse. */
+function ingenInnsigelseEtterEnAnnen({ brev, utfall }: Vederlagskjede): boolean {
+  const siste = brev.at(-1)!;
+  const harHatt = (punkt: string) =>
+    brev.slice(0, -1).some(({ vederlaget: v, omVarsler }) => {
+      if (omVarsler.some((x) => x.innsigelse && x.varsel.punkt === punkt)) return true;
+      if (v === null || typeof v === 'string' || !('poster' in v)) return false;
+      if (punkt === 'p34_1_2') return v.forSent;
+      return v.poster.some(
+        (p) => ({ p34_1_3: p.mot34_1_3, p34_3_3: p.mot34_3_3, p34_4: p.merknad344 })[punkt] != null
+      );
+    });
+  return (
+    utfall === null &&
+    siste.forholdet === null &&
+    siste.vederlaget === null &&
+    siste.omVarsler.length > 0 &&
+    siste.omVarsler.every((x) => !x.innsigelse && harHatt(x.varsel.punkt))
+  );
+}
+
+/** VS-U168 og VS-U178 vilkår 2. Modellen avviser brevet, mens løsningen skal ta det imot. */
 const forventetAvvik = (kjede: Vederlagskjede) =>
-  nyttKravEtterGodtattInnsigelse(kjede) ? 'tatt imot' : null;
+  nyttKravEtterGodtattInnsigelse(kjede) || ingenInnsigelseEtterEnAnnen(kjede) ? 'tatt imot' : null;
 
 /**
  * Modellen har ett brev der løsningen har ett for varslene og ett for kravet. Den avviser et eget varsel ved siden av et

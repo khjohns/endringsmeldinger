@@ -15,7 +15,7 @@ import { tilbudsforloep, TILBUDSTILFELLER } from './omleggingsforloep.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
-import { P1, medP1IkkeAkseptert } from './klient.ts';
+import { P1, medP1, medP1IkkeAkseptert } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { varsleneEtterHjemmelen, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
@@ -748,7 +748,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     const rad = s.send('BH', {
       type: 'revisjon',
       erstatter: lagret(foer).id,
-      svar: vederlagssvar(s, vurderinger, resultat),
+      // VS-U178 vilkår 2: den første innsigelsen gjør at også P1 må ha et svar.
+      svar: vederlagssvar(s, medP1(vurderinger, { saerskilt_varslet_i_tide: true }), resultat),
     });
     expect(s.u().forstaatt, 'kontrollsak: uendret revisjon').toBe(true);
     return lagret(rad).standpunkter as Data[];
@@ -1065,7 +1066,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
       svar: vederlagssvar(
         s,
-        { ...postene, ...begrenset, ...v },
+        medP1({ ...postene, ...begrenset, ...v }, { saerskilt_varslet_i_tide: true }),
         {
           resultat: 'delvis_godkjent',
           godkjent_beloep: godkjent,

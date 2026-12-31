@@ -537,3 +537,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U177](../../plans/vedtak.md#vs-u177) | — | BF-49 kravet-retter-dokumentasjonen | BF-10 |
 | [VS-U178](../../plans/vedtak.md#vs-u178) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-37 te-har-varslet | BF-14, BF-20 |
 | [VS-U179](../../plans/vedtak.md#vs-u179) | — | — | BF-14 |
+| [VS-U180](../../plans/vedtak.md#vs-u180) | — | — | BF-20 |

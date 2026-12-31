@@ -289,12 +289,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'lagBrevtekst lagDeresRef forbeholdetBestrider',
     ['kommandoer/skriving.ts:brevtekstFor'],
   ],
-  [
-    'frosset/brevdeler.ts',
-    'brevtekst',
-    'BrevetAvvises',
-    ['kommandoer/skriving.ts:skriv', 'kommandoer/skriving.ts:brevtekstFor'],
-  ],
+  ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['kommandoer/skriving.ts:skriv']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',

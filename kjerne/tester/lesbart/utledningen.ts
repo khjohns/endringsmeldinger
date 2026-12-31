@@ -265,12 +265,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Kravpost', 'utsagn', 'beskrivelse', [TIDLIGERE_SVAR]],
   ['Standpunkt', 'utsagn', 'mener', [TIDLIGERE_SVAR]],
   ['Utledning', 'relasjon', 'journal', [TIDLIGERE_SVAR]],
-  [
-    'TidligereSvar',
-    'utsagn',
-    'standpunkt',
-    ['utledning/innsigelser.ts:harHattInnsigelse'],
-  ],
+  ['TidligereSvar', 'utsagn', 'standpunkt', ['utledning/innsigelser.ts:harHattInnsigelse']],
   ['format/leser.ts', 'utsagn', 'dokumenterI', [TIDLIGERE_SVAR]],
   ['format/leser.ts', 'kontekst', 'registrertDato', [TIDLIGERE_SVAR]],
   ['Dokument', 'relasjon', 'id', [TIDLIGERE_SVAR]],

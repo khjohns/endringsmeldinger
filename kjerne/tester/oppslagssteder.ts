@@ -33,7 +33,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     },
     'kjerne/frosset/brevtittel.ts': { lagBrevetsTitler: 2, blankettittelen: 3, tittelen: 2 },
     'kjerne/kommandoer/endringsordre.ts': { hindrer: 1 },
-    'kjerne/kommandoer/skriving.ts': { skriv: 1, brevtekstFor: 4 },
+    'kjerne/kommandoer/skriving.ts': { skriv: 1, brevtekstFor: 3 },
     'kjerne/spor/forhold/format.ts': { paaberoptForholdskode: 1 },
     'kjerne/spor/forhold/tekst.ts': { utenPaalegg: 1, forholdssvarene: 1, svaretsDeler: 2 },
     'kjerne/spor/frist/tekst.ts': { medForutsetningeneForan: 1 },

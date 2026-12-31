@@ -632,10 +632,7 @@ export const BLANKETTENE: Lesbar[] = [
     'Journalen',
     'brevtekst',
     'varselIDokument',
-    [
-      'spor/frist/tekst.ts:brevetMedFristvarselet',
-      'spor/frist/tekst.ts:fristhenvisningstekst',
-    ],
+    ['spor/frist/tekst.ts:brevetMedFristvarselet', 'spor/frist/tekst.ts:fristhenvisningstekst'],
   ],
   ['Krav', 'utsagn', 'varsler', [AVVIK_I_KILDENE]],
   ['Kravpostvarsel', 'relasjon', 'id', ['format/blanketten.ts:harElementet']],

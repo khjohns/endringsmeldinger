@@ -262,7 +262,7 @@ export function toEnhetsprisvarsler(bytt: boolean) {
   const fra = postene(s)[0]!.varsler![0]!.id;
   if (bytt) {
     svarVederlag(s, {
-      P1: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid', varslet_i_tide: true },
+      P1: { aksepterer: true, godtar_justering: true, varslet_i_tide: false },
     });
   }
   return { s, a, b, fra };

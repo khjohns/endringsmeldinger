@@ -220,7 +220,7 @@ it('historikken skiller punktene når to varsler etter 34.1.3 har samme tema', (
     SKJEMA.tidligereSvar({
       ...x,
       varsler: [{ ...x.varsler[0]!, kilde: 'dokument', punkt }],
-    });
+    }).replaceAll('\u00a0', ' ');
   expect(linje(1)).toContain('punkt 1');
   expect(linje(2)).toContain('punkt 2');
 });

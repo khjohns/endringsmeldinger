@@ -193,14 +193,28 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
       ])
     );
 
+  /** VS-U178 vilkår 2: etter innsigelsen må også den vanlige kravposten ha et svar. */
+  const medSvaret = { aksepterer: true, vurdering: 'godkjent', saerskilt_varslet_i_tide: true };
+
+  it('avvises når bare den vanlige kravposten mangler et svar om varselet etter punkt 34.1.3 (VS-U178)', () => {
+    const s = vederlagssak(true);
+    const saerskilt = { saerskilt_varslet_i_tide: true };
+    expect(s.avvist('BH', vederlagssvaret(s, saerskilt))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', vederlagssvaret(s, saerskilt, medSvaret)), 'kontrollsak').toBeNull();
+  });
+
   it('står med beløpet etter begrensningen prinsipalt', () => {
     const s = vederlagssak(true);
     s.send(
       'BH',
-      vederlagssvaret(s, {
-        saerskilt_varslet_i_tide: false,
-        begrenset_beloep: 10000,
-      })
+      vederlagssvaret(
+        s,
+        {
+          saerskilt_varslet_i_tide: false,
+          begrenset_beloep: 10000,
+        },
+        medSvaret
+      )
     );
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag).not.toHaveProperty(
       'innsigelser_lest_med'
@@ -210,16 +224,20 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
 
   it('avvises når det ikke sier noe om varselet, men oppgir beløpet etter begrensningen, og godtas når det gjentar innsigelsen', () => {
     const s = vederlagssak(true);
-    expect(s.avvist('BH', vederlagssvaret(s, { begrenset_beloep: 10000 }))).toBe(
+    expect(s.avvist('BH', vederlagssvaret(s, { begrenset_beloep: 10000 }, medSvaret))).toBe(
       'UGYLDIG_VURDERING'
     );
     expect(
       s.avvist(
         'BH',
-        vederlagssvaret(s, {
-          saerskilt_varslet_i_tide: false,
-          begrenset_beloep: 10000,
-        })
+        vederlagssvaret(
+          s,
+          {
+            saerskilt_varslet_i_tide: false,
+            begrenset_beloep: 10000,
+          },
+          medSvaret
+        )
       ),
       'kontrollsak'
     ).toBeNull();
@@ -227,9 +245,9 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
 
   it('avvises når det ikke sier noe om varselet etter punkt 34.1.3, og godtas når det sier at varselet kom i tide', () => {
     const s = vederlagssak(true);
-    expect(s.avvist('BH', vederlagssvaret(s, {}))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', vederlagssvaret(s, {}, medSvaret))).toBe('UGYLDIG_VURDERING');
     expect(
-      s.avvist('BH', vederlagssvaret(s, { saerskilt_varslet_i_tide: true })),
+      s.avvist('BH', vederlagssvaret(s, { saerskilt_varslet_i_tide: true }, medSvaret)),
       'kontrollsak'
     ).toBeNull();
   });
