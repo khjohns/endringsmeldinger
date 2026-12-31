@@ -134,10 +134,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
       kommando = ny(),
       k = bh,
       henvisninger = berorte.map((x) => ({ sakId: x.sakId, art: ART })),
+      dageneStaar = false,
     }: {
       kommando?: Kommando;
       k?: Kontekst;
       henvisninger?: { sakId: string; art: typeof ART }[];
+      dageneStaar?: boolean;
     } = {}
   ) {
     return skrivHendelse(
@@ -150,7 +152,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
         const rad = brev(g, k);
         return { skriv: true, rad, aapen: true, oppdrag: () => oppdragFor(rad), henvisninger };
       },
-      { berorte }
+      { berorte, dageneStaar }
     );
   }
 
@@ -382,9 +384,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
       for (let runde = 0; runde < 3; runde++) {
         const [a, c] = [await nySak(), await nySak()];
         const laas = await holdJournalene([a, c]);
+        // Uten låsen på godkjenningene (#3635): den ville alene ha hindret vranglåsen.
         const begge = Promise.allSettled([
-          handling(a, 2, [{ sakId: c, forventet: 2 }]),
-          handling(c, 2, [{ sakId: a, forventet: 2 }]),
+          handling(a, 2, [{ sakId: c, forventet: 2 }], { dageneStaar: true }),
+          handling(c, 2, [{ sakId: a, forventet: 2 }], { dageneStaar: true }),
         ]);
         // Begge venter på låsen før den slippes.
         await new Promise((ok) => setTimeout(ok, 300));
