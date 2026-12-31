@@ -77,6 +77,8 @@ interface Uttalelsen extends Grunnlag {
   foerst: SvaretIRekken;
   /** Svaret det sist ble sagt i. */
   sist: SvaretIRekken;
+  /** Det egne svaret på varselet som gjentok innsigelsen etterpå (VS-U146 punkt 16). */
+  gjentatt?: SvaretIRekken;
 }
 
 const sammeVarsel = (a: Grunnlag, b: Grunnlag): boolean =>
@@ -211,9 +213,14 @@ function uttalelsen(
 const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
   sammeVarsel(ny, x) && (ny.post === x.post || x.post === null);
 
-/** VS-U164. Svaret etter punkt 34.1.2 er samlet, og erstatter også det som er sagt for kravposter som ikke er med lenger. */
-const erstatterSamlet = (ny: Uttalelsen, x: Uttalelsen): boolean =>
-  ny.hjemmel === '34.1.2' && ny.post !== null && sammeVarsel(ny, x);
+/**
+ * VS-U164. Svaret etter punkt 34.1.2 er samlet. Har det ingen innsigelse mot varselet, er innsigelsen også gitt opp for
+ * kravposter som ikke er med lenger.
+ */
+function erGittOppSamlet(x: Uttalelsen, nye: readonly Uttalelsen[]): boolean {
+  const om = nye.filter((ny) => sammeVarsel(ny, x));
+  return x.hjemmel === '34.1.2' && erInnsigelse(x) && om.length > 0 && !om.some(erInnsigelse);
+}
 
 // VS-U146 punkt 12 og 16. Et svar bare på varselet omfatter alle postene som viser til det.
 function erGittOpp(x: Uttalelsen, ny: Uttalelsen): boolean {
@@ -260,16 +267,16 @@ function detSomErSagt(
           x.hjemmel !== '33.6.2' ||
           (hjemmel !== null && !erstattede.some((f) => f.foresporsel === x.varsel))
       )
-      .filter((x) => !nye.some((ny) => erstatter(ny, x) || erstatterSamlet(ny, x)))
+      .filter((x) => !nye.some((ny) => erstatter(ny, x)))
       .map((x): Uttalelsen => {
-        const frafalt = nye.some((ny) => erGittOpp(x, ny));
+        const frafalt = nye.some((ny) => erGittOpp(x, ny)) || erGittOppSamlet(x, nye);
         const gjentatt = nye.some((ny) => fremsettesPaaNytt(ny, x));
         if (!frafalt && !gjentatt) {
           const eget = nye.find(
             (ny) => ny.post === null && ny.sier === 'for_sent' && sammeVarsel(ny, x)
           );
           return eget && x.sier === 'for_sent'
-            ? { ...x, ment: samletGrunn(x.ment, eget.ment ?? 'for_sent') }
+            ? { ...x, ment: samletGrunn(x.ment, eget.ment ?? 'for_sent'), gjentatt: svaret }
             : x;
         }
         return {
@@ -686,15 +693,17 @@ const sammeInnsigelse = (a: Uttalelsen, b: Uttalelsen): boolean =>
 
 /** Grunnen byggherren ga i svaret, eller `null` når det ikke har en innsigelse mot varselet. */
 function grunnenISvaret(s: Svar, om: Varselet): MenerOmVarselet | null {
-  const x = standpunktetTil(s, om);
+  // VS-U146 punkt 16. Et eget svar på varselet gjelder varselet, ikke kravposten.
+  const x = standpunktetTil(s, om) ?? standpunktetTil(s, { ...om, post: null });
   return x?.art === 'rettidighet' && !x.iTide ? (x.mener ?? 'for_sent') : null;
 }
 
 /** Brevet innsigelsen omtales med: det første når grunnen etter punkt 33.4 er den samme, ellers det siste. */
 function omtalen(x: Uttalelsen): TidligereInnsigelse['omtale'] {
-  const siste = grunnenISvaret(x.sist.s, x);
+  const sist = x.gjentatt ?? x.sist;
+  const siste = grunnenISvaret(sist.s, x);
   const { s, dag } =
-    x.hjemmel === '33.4' && grunnenISvaret(x.foerst.s, x) === siste ? x.foerst : x.sist;
+    x.hjemmel === '33.4' && grunnenISvaret(x.foerst.s, x) === siste ? x.foerst : sist;
   const mener = grunnenISvaret(s, x);
   return mener ? { dokument: s.dokument, sendt: dag, mener } : undefined;
 }

@@ -78,13 +78,19 @@ function* medRettingene(
   }
 }
 
-/** VS-U174. Varselet i det siste av de rettede dokumentene som har det. ID-en og datoen er de samme. */
+/**
+ * VS-U174. Varselet i det siste av de rettede dokumentene som har det. ID-en og datoen er de samme. Et svar gir `kravet`,
+ * brevet med kravet det gjelder, og en retting etter det er ikke med.
+ */
 export function iDetRettedeDokumentet<V extends VarselMedSted>(
-  u: Pick<Utledning, 'dokumentene'>,
-  v: V
+  u: Pick<Utledning, 'dokumentene' | 'journal'>,
+  v: V,
+  kravet?: string
 ): V {
   if (!('dokument' in v.henvisning)) return v;
+  const plassen = (id: string) => u.journal.findIndex((h) => h.id === id);
   const siste = [...medRettingene(u, v.henvisning.dokument)]
+    .filter((d) => !kravet || plassen(d.id) < plassen(kravet))
     .filter((d) => varseletIDokumentet(v, d))
     .at(-1);
   return siste ? { ...v, henvisning: { ...v.henvisning, dokument: siste.id } } : v;

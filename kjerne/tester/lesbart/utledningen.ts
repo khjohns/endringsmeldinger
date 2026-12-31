@@ -202,6 +202,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utsagn',
     'journal',
     [
+      'utledning/dokumentene.ts:iDetRettedeDokumentet.plassen',
       'utledning/innsigelser.ts:tidligereInnsigelser.plassen',
       'utledning/dagene.ts:datoenDetBleSendt',
       'utledning/aksepten.ts:akseptenStrider',
@@ -269,7 +270,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   // VS-U146 punkt 12 til 16: det byggherren har sagt om et varsel, og svarene det først og sist ble sagt i.
   ['Varselet', 'relasjon', 'hjemmel', [INNSIGELSENE]],
   ['Varselet', 'relasjon', 'post varsel', ['utledning/innsigelser.ts']],
-  ['Uttalelsen', 'relasjon', 'sier foerst sist', [INNSIGELSENE]],
+  ['Uttalelsen', 'relasjon', 'sier foerst sist gjentatt', [INNSIGELSENE]],
   ['SvaretIRekken', 'relasjon', 'nr', [INNSIGELSENE]],
   ['SvaretFoer', 'relasjon', 's'],
   ['SvaretFoer', 'relasjon', 'dag', [INNSIGELSENE]],

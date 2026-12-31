@@ -241,6 +241,14 @@ describe('dokumentet med varselet er rettet med riktig fil (VS-U174, OV-U150 pun
       );
       expect(s.u().begrensninger).toEqual([]);
 
+      // Svaret omtaler dokumentet slik kravet gjør, også når dokumentet er rettet etter kravet.
+      if (!rettet) dokument(s, '34.1.2', 'riktig-fil.pdf', feil, 'e_post');
+      svarer(s, 'vederlag', vederlaget(s, {}, false));
+      expect(tekst(s.journal.at(-1)!)).toMatch(
+        rettet ? /e-post av 20\. september 2026/ : /brev av 20\. september 2026/
+      );
+      expect(s.u().begrensninger).toEqual([]);
+
       s.send('TE', { type: 'trekk', spor: 'vederlag' });
       expect(vedlegg(s.send('TE', VEDERLAG))).toEqual([]);
     }
