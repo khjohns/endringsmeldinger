@@ -1954,6 +1954,10 @@ FEILINNFOERINGER = [
      "sendt(h.eventId, h.fullmakt)",
      "sendt(h.eventId, fullmakt)",
      "godkjennes to svar samtidig, regnes verdien"),
+    ("S3647a", "enigheten i en sak som er tatt ut for fullmakten, flytter fristen fullmakten regnes fra (EO-U50, #3647)", "server/fullmakt.ts",
+     "alleTattMed.filter((f) => !f.ikkeForFullmakten)",
+     "alleTattMed.filter(() => true)",
+     "i en sak som er tatt ut for fullmakten, flytter ikke fristen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
