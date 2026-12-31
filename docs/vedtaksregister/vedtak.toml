@@ -21414,7 +21414,7 @@ forhold = [
   { art = "bygger på", vedtak = "mm-u60" },
 ]
 folge = '''
-Presiserer VS-U146 punkt 12 og 13 for innsigelsen etter punkt 33.6.1. Bygger på MM-U60 punkt 6. **Orkestratorens begrunnelse, og ikke oppdragsgivers ord ([8250374026](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8250374026)):** Svaret 6. oktober gjaldt dagene i versjon 2. Innsigelsen fra 4. oktober er derfor ikke frafalt etter punkt 12, og regnes med etter punkt 13. For et frafall av innsigelsen mot det samme varselet gjelder punkt 13 som før. Den prinsipielle setningen i svaret er ikke ført som en egen regel. Bygges i #3646.'''
+Presiserer VS-U146 punkt 12 og 13 for innsigelsen etter punkt 33.6.1. Bygger på MM-U60 punkt 6, som alt har prinsippet i svaret. **Orkestratorens begrunnelse, og ikke oppdragsgivers ord ([8250374026](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8250374026)):** Svaret 6. oktober gjaldt dagene i versjon 2. Løsningen regner derfor ikke innsigelsen fra 4. oktober som frafalt etter punkt 12. Om den er gitt opp, avgjør partene. Den regnes med etter punkt 13. For et frafall av innsigelsen mot det samme varselet gjelder punkt 13 som før. Bygges i #3646.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
