@@ -5,10 +5,15 @@
 
 import type { Lesbar } from './klasse.ts';
 
+const UTGIFTER_I_VARSELBREV = 'format/varselendringer.ts:utgifterIVarselbrev';
 const VARSELOPPSLAG = 'format/varselendringer.ts:varseloppslag';
 const STANDPUNKTENE_MED_VILKAAR = 'spor/vederlag/format.ts:standpunkteneMedVilkaar';
 
 export const FORMATET: Lesbar[] = [
+  ['Utsagn', 'utsagn', 'utgifter', [UTGIFTER_I_VARSELBREV]],
+  ['spor/vederlag/format.ts', 'utsagn', 'vederlagsvarsleneI', [UTGIFTER_I_VARSELBREV]],
+  ['Kravpostvarsel', 'relasjon', 'id', [UTGIFTER_I_VARSELBREV]],
+  ['Kravpostvarsel', 'utsagn', 'utgifter', [UTGIFTER_I_VARSELBREV]],
   // Formatet (format.ts): skjemaene radene leses og kommandoene kontrolleres mot.
   [
     'format/format.ts',
@@ -482,7 +487,7 @@ export const FORMATET: Lesbar[] = [
     'avsender id spor varsel_id',
     ['format/varselendringer.ts:varselpunkt'],
   ],
-  ['Dokumentpunkt', 'utsagn', 'art hjemmel', ['format/varselendringer.ts:varselpunkt']],
+  ['Dokumentpunkt', 'utsagn', 'art hjemmel utgifter', ['format/varselendringer.ts:varselpunkt']],
   ['FORHOLDSUTFALL', 'skjema', 'anyOf', ['format/format.ts:?']],
   [
     'FellesSvar',

@@ -15,6 +15,7 @@ import {
   VARSEL_OM_VEDERLAGET,
   kravposterI,
   innholdIVederlaget,
+  vederlagsvarsleneI,
   type Vederlagsvarsel,
 } from '../spor/vederlag/format.ts';
 import { erFristvarsler, VARSELSPOR } from '../typer.ts';
@@ -35,7 +36,20 @@ export function varselpunkt(d: LagtTil, varsel: string) {
     (p.spor !== undefined && p.spor !== VARSELSPOR[p.hjemmel])
   )
     return null;
-  return { id: p.id, hjemmel: p.hjemmel, nummer: d.innhold.length > 1 ? i + 1 : null };
+  return {
+    id: p.id,
+    hjemmel: p.hjemmel,
+    ...(p.utgifter && { utgifter: p.utgifter }),
+    nummer: d.innhold.length > 1 ? i + 1 : null,
+  };
+}
+
+/** VS-U146 punkt 9. En senere kravpost kan gjelde andre utgifter enn varselet. */
+export function utgifterIVarselbrev(d: Dokument | undefined, id: string) {
+  const utsagn = d?.utsagn.find((x) => x.id === id && x.art === 'varsel');
+  if (utsagn?.art === 'varsel') return utsagn.utgifter;
+  const varsel = d && vederlagsvarsleneI(d).find((x) => x.id === id);
+  return varsel && 'utgifter' in varsel ? varsel.utgifter : undefined;
 }
 
 export function varsleneEtter(

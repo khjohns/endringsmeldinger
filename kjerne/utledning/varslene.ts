@@ -7,7 +7,7 @@ import { iDetRettedeDokumentet } from './dokumentene.ts';
 import { svarplikt3412, type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { fristvarseletsHjemmel, innholdIFristen } from '../spor/frist/format.ts';
 import { varselkilder } from '../spor/forhold/format.ts';
-import { varseloppslag } from '../format/varselendringer.ts';
+import { varseloppslag, varselpunkt } from '../format/varselendringer.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import {
   erKravetSelv,
@@ -287,10 +287,16 @@ export function varsleneForVederlagskravet(u: Utledning, grunnlag?: Krav | Dokum
  * som denne kravversjonen, også når fila er rettet igjen etter kravet.
  */
 export function settDokumenteneVedSvaret(u: Utledning) {
-  if (!u.dokumentene.some((d) => d.rettetAv)) return;
+  if (!u.dokumentene.length) return;
   for (const [id, varsler] of Object.entries(u.varsleneVedSvaret)) {
     for (const v of varsler) {
-      if (v.hjemmel !== '34.1.2' || v.kilde !== 'dokument' || !v.dokument || !v.sendt) continue;
+      if (v.kilde !== 'dokument' || !v.dokument || !v.sendt) continue;
+      if (v.hjemmel === '34.1.3') {
+        const d = u.dokumentene.find((d) => d.id === v.dokument);
+        const utgifter = d && varselpunkt(d, v.element ?? v.varsel)?.utgifter;
+        if (utgifter) v.utgifter = utgifter;
+      }
+      if (v.hjemmel !== '34.1.2') continue;
       const gjelder = u.svar[id]?.svar.gjelder;
       const kravbrev = gjelder && u.elementer[gjelder]?.hendelse;
       if (!kravbrev) continue;

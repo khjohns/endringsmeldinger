@@ -5,6 +5,7 @@
 
 import type { Lesbar } from './klasse.ts';
 
+const UTGIFTENE_I_DOKUMENTET = 'frosset/brevdeler.ts:utgifteneIDokumentet';
 const VARSEL_I_DOKUMENT = 'frosset/brevdeler.ts:varselIDokument';
 const BREVET_VISER_TIL = 'frosset/brevtekst.ts:brevetViserTil';
 const UTELATES = 'frosset/brevdeler.ts:utelates';
@@ -926,8 +927,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['BREVTEKSTENS_ORDLYD.aksept', 'brevtekst', 'forutsetterForholdet', [UTSAGNSTEKST]],
   ['Blankettledd', 'brevtekst', 'tekst', [OMTALT]],
   ['Dokument', 'relasjon', 'id', ['frosset/varselendringstekst.ts:varselendringstekst']],
-  ['Dokumentpunkt', 'relasjon', 'varsel_id', ['frosset/brevdeler.ts:utgifteneIDokumentet']],
-  ['Dokumentpunkt', 'utsagn', 'utgifter', ['frosset/brevdeler.ts:utgifteneIDokumentet']],
   [
     'FellesSvar',
     'frosset',
@@ -1132,7 +1131,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/varselendringstekst.ts:varselendringstekst'],
   ],
   ['format/varselendringer.ts', 'predikat', 'oppslagIBrevene', ['frosset/brevdeler.ts:?']],
-  ['format/varselendringer.ts', 'predikat', 'varselpunkt', [VARSEL_I_DOKUMENT]],
+  [
+    'format/varselendringer.ts',
+    'predikat',
+    'varselpunkt',
+    [VARSEL_I_DOKUMENT, UTGIFTENE_I_DOKUMENTET],
+  ],
+  ['format/varselendringer.ts:varselpunkt', 'utsagn', 'utgifter', [UTGIFTENE_I_DOKUMENTET]],
   [
     'format/varselendringer.ts:varseloppslag',
     'predikat',

@@ -191,7 +191,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
   'Dokumentpunkt.varsel_id': {
     'kjerne/format/leser.ts': { lesLagtTil: 2 },
     'kjerne/format/varselendringer.ts': { varselpunkt: 1 },
-    'kjerne/frosset/brevdeler.ts': { utgifteneIDokumentet: 1 },
     'kjerne/kommandoer/skriving.ts': { lagtTil: 1 },
     'kjerne/spor/forhold/utledning.ts': { kildeIDokument: 1, varsleneIDokumentet: 2 },
     'kjerne/spor/vederlag/kommando.ts': { staarIEtDokument: 1, bestemmelseneMedVarsel: 1 },
@@ -258,7 +257,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
   vederlagsvarsleneI: {
     'kjerne/format/blanketten.ts': { harElementet: 1 },
     'kjerne/frosset/brevdeler.ts': { legg: 1 },
-    'kjerne/spor/vederlag/tekst.ts': { utgiftstypeFoer: 1 },
+    'kjerne/format/varselendringer.ts': { utgifterIVarselbrev: 1 },
     'kjerne/spor/vederlag/utledning.ts': { avvikIVederlagsvarslene: 1 },
     'kjerne/utledning/dokumentene.ts': { vedleggTilBrevet: 1, avvikIHenvisningene: 1 },
     'kjerne/utledning/utled.ts': { 'utledSporene.registrerVederlagsvarslene': 1 },
@@ -269,7 +268,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
   'Utsagn.art': {
     'kjerne/format/brevet.ts': { avvikITittelen: 1 },
     'kjerne/format/leser.ts': { kontrollerPunktet: 1 },
-    'kjerne/format/varselendringer.ts': { varseloppslag: 3 },
+    'kjerne/format/varselendringer.ts': { varseloppslag: 3, utgifterIVarselbrev: 2 },
     'kjerne/frosset/blankett.ts': { forholdetForan: 1 },
     'kjerne/frosset/blankettdeler.ts': { varseloverskrift: 2 },
     'kjerne/frosset/brevdeler.ts': { erVarselet: 1 },
@@ -283,7 +282,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/spor/vederlag/kommando.ts': { varseletIBrevet: 2 },
     'kjerne/spor/vederlag/tekst.ts': {
       omVarseletFoer: 1,
-      utgiftstypeFoer: 2,
       varseletsDel: 1,
       utgifteneVarseletGjelder: 1,
       svaretPaaVarseletsDeler: 1,

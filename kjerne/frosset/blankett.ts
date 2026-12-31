@@ -260,6 +260,14 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
         if (!v.sendt || v.varsel === svar.gjelder) return om ? [om] : [];
         if (!v.dokument) return [om + ', ' + kilde + ' av ' + norskDato(v.sendt)];
         // Flere forespørsler eller varsler kan ha samme dato. Behold brev og punkt.
+        if (v.kilde === 'dokument' && (v.hjemmel === '32.2' || v.hjemmel === '33.4')) {
+          const dokumentpunkt = b.t.j.varselIDokument({
+            id: v.element ?? v.varsel,
+            hjemmel: v.hjemmel,
+            henvisning: { dokument: v.dokument, dato: v.sendt },
+          });
+          return [om + ', varsel i ', dokumentpunkt];
+        }
         const punkt = p.hjemmel === '33.6.2' ? v.element : undefined;
         return [om + ', ' + kilde + ' i ', b.brevet(v.dokument, punkt, { sendt: v.sendt })];
       });

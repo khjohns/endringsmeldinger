@@ -10,6 +10,7 @@ import {
   type Forutsetning,
   type Setning,
 } from '../../frosset/blankettdeler.ts';
+import { utgifterIVarselbrev } from '../../format/varselendringer.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
 import {
   BLANKETTENS_ORDLYD,
@@ -56,7 +57,6 @@ import {
   harTapsledd,
   erKravetSelv,
   innholdIVederlaget,
-  vederlagsvarsleneI,
   type Vederlagsvarsel,
   fasteBeloepIKravet,
   postenSomStandpunktetGjelder,
@@ -341,11 +341,7 @@ export function utgiftstypeFoer(v: Kravpostvarsel, j: Journalen): Kravpost['saer
   const id = v.henvisning.element;
   if (!id) return v.utgifter;
   if ('dokument' in v.henvisning) return j.utgifteneIDokumentet(v.henvisning.dokument, id);
-  const d = j.dokumentMed(id);
-  const utsagn = d?.utsagn.find((x) => x.id === id && x.art === 'varsel');
-  if (utsagn?.art === 'varsel') return utsagn.utgifter;
-  const varsel = d && vederlagsvarsleneI(d).find((x) => x.id === id);
-  return varsel && 'utgifter' in varsel ? varsel.utgifter : undefined;
+  return utgifterIVarselbrev(j.dokumentMed(id), id);
 }
 
 /**

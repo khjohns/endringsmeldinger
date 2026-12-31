@@ -391,6 +391,9 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
   });
 });
 
+const INNSIGELSEN_MOT_GRAVING =
+  'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet med «Graving ved kum 4» ble igangsatt.';
+
 describe('svaret på varselet etter punkt 34.4 som står alene (VS-U146 punkt 16)', () => {
   it('uten innsigelse er det ikke noe å sende, og skjemaet sier at byggherren ikke trenger å svare (VS-U146 punkt 16)', async () => {
     const sendt = await svarskjemaet(medVarsel('34.4'));
@@ -427,11 +430,7 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U146 punkt 16
     });
     const forrige = utledJournal(journal, KJERNE).spor.vederlag.svarPaaVarsler[0]!.id;
     const sendt = await svarskjemaet(journal);
-    expect(
-      screen.getByText(
-        /^Du har gjort gjeldende i brev .+ at totalentreprenøren ikke varslet før arbeidet ble igangsatt\./
-      )
-    ).toBeInTheDocument();
+    expect(screen.getByText(INNSIGELSEN_MOT_GRAVING)).toBeInTheDocument();
     await radio('Ingen innsigelse');
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -440,6 +439,11 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U146 punkt 16
       erstatter: forrige,
       svar: { gjelder: varsel, vurderinger: { varslet_i_tide: true } },
     });
+    const brevet = brevteksten(sendt[0]!).replace(/\s+/g, ' ');
+    expect(brevet).toContain('Byggherrens forrige svar står i brev 3 av 16. oktober 2026.');
+    expect(brevet.match(/brev 3 av/g)).toHaveLength(1);
+    expect(brevet).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(brevet).not.toMatch(/ikke varslet|kom i tide|gir opp|frafall/);
   });
 });
 
@@ -504,9 +508,8 @@ describe('innsigelsen fra svaret på varselet i svaret på kravposten (VS-U146 p
       onbrevkontroll: () => {},
       onforkast: () => {},
     });
-    expect(await screen.findByText(/^Du har gjort gjeldende i brev/)).toHaveTextContent(
-      /at totalentreprenøren ikke varslet før arbeidet ble igangsatt\.$/
-    );
+    // Brev 3 gjaldt graving selv om den nye kravposten heter «Pumping» (MM-U50).
+    expect(await screen.findByText(INNSIGELSEN_MOT_GRAVING)).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: /^Har du en innsigelse mot varselet .+34\.4\)\?/ })
     ).toBeInTheDocument();

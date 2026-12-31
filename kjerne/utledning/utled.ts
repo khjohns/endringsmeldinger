@@ -19,7 +19,7 @@
  */
 
 import { innholdIFristen, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { oppslagIBrevene } from '../format/varselendringer.ts';
+import { oppslagIBrevene, utgifterIVarselbrev } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { gjelderBareVarselet, registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
@@ -642,9 +642,13 @@ function utledSporene(
       .map(({ sted, ...v }): VarseletVedSvaret => {
         const h = sted ?? oppslag.kjente.get(v.varselId ?? v.varsel)?.varsel.henvisning;
         const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-        const fritt = frieVarsler.get(v.varsel);
+        const fritt = frieVarsler.get(h?.element ?? v.varsel);
         const om = v.om ?? fritt?.arbeid ?? fritt?.gjelder;
-        const utgifter = v.utgifter ?? fritt?.utgifter;
+        const opprinnelig =
+          !fritt && v.hjemmel === '34.1.3' && h && 'hendelse' in h && h.element
+            ? utgifterIVarselbrev(dokumenter.get(h.hendelse), h.element)
+            : fritt?.utgifter;
+        const utgifter = opprinnelig ?? v.utgifter;
         return {
           ...v,
           ...(om && { om }),

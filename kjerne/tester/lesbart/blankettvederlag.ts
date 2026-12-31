@@ -215,7 +215,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
       'spor/vederlag/tekst.ts:omVarselet',
       OM_VARSELET_FOER,
       'spor/vederlag/tekst.ts:postsvaret',
-      UTGIFTSTYPE_FOER,
       VARSELRUTEN,
       'spor/vederlag/tekst.ts:vederlagsdelene.kilder',
     ],
@@ -323,7 +322,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     [
       'spor/vederlag/tekst.ts:svaretPaaVarseletsDeler',
       'spor/vederlag/tekst.ts:utgifteneVarseletGjelder',
-      UTGIFTSTYPE_FOER,
       'spor/vederlag/tekst.ts:varseletsDel',
     ],
   ],
@@ -574,7 +572,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'menerUtenJustering',
     ['spor/vederlag/tekst.ts:oppgjoersruten', 'spor/vederlag/tekst.ts:staarIOppgjoersformen'],
   ],
-  ['spor/vederlag/format.ts', 'utsagn', 'vederlagsvarsleneI', [UTGIFTSTYPE_FOER]],
+  ['format/varselendringer.ts', 'utsagn', 'utgifterIVarselbrev', [UTGIFTSTYPE_FOER]],
   [
     'spor/vederlag/format.ts:hovedleddet',
     'frosset svar',

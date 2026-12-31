@@ -10530,8 +10530,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        "svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)",
-        'regler !== undefined',
+        "!svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)",
+        'false',
       ],
     ],
     mal: ['i en sak om en endring følger fila bare med når brevet viser til varselet'],
@@ -10963,24 +10963,14 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3661l',
     feilklasse: 'leseren godtar en henvisning til et senere brev samme dag (VS-U178)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'const h = u.journal.find((x) => x.id === hendelse);',
-        'const h = u.journal.find((x) => x.id === hendelse);\n    if (h && h.versjon > grense) continue;',
-      ],
-    ],
+    endringer: [['h.versjon >= grense ||', 'h.versjon === grense ||']],
     mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
   },
   {
     id: 'F3661m',
     feilklasse: 'leseren godtar at svaret viser til sitt eget standpunkt (VS-U178)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'const h = u.journal.find((x) => x.id === hendelse);',
-        'const h = u.journal.find((x) => x.id === hendelse);\n    if (hendelse === svar.dokument) continue;',
-      ],
-    ],
+    endringer: [['h.versjon >= grense ||', 'h.versjon > grense ||']],
     mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
   },
   {
@@ -11290,6 +11280,33 @@ const MUTASJONER: Mutasjon[] = [
       ['if (!v.dokument) return [om +', "if (p.hjemmel === '33.6.2' || !v.dokument) return [om +"],
     ],
     mal: ['valgt svar om fristen for å besvare forespørsler samme dag'],
+  },
+  {
+    id: 'F3661ap',
+    feilklasse: 'kravpostens utgifter erstatter utgiftene i varselet (VS-U178 og VS-U146 punkt 9)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'const utgifter = opprinnelig ?? v.utgifter;',
+        'const utgifter = v.utgifter ?? opprinnelig;',
+      ],
+    ],
+    mal: [
+      '34.1.3 beholder varselets opprinnelige utgiftstype produktivitet når posten gjelder rigg_og_drift (nedsatt produktivitet i brev)',
+    ],
+  },
+  {
+    id: 'F3661aq',
+    feilklasse:
+      'en henvisning til et tidligere svar viser bare dokumentet og mister punktnummeret (VS-U178)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [
+      [
+        "return [om + ', varsel i ', dokumentpunkt];",
+        "return [om + ', varsel i ', b.brevet(v.dokument, undefined, { sendt: v.sendt })];",
+      ],
+    ],
+    mal: ['henvisningen til svaret om forhold beholder opprinnelig dokumentpunkt'],
   },
 ];
 /** En kopi av arbeidstreet. */

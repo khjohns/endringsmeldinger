@@ -3,7 +3,13 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { expect, it } from 'vitest';
-import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
+import {
+  forhaandsvis,
+  forhaandsvistBrev,
+  Skrivefeil,
+  utledJournal,
+  vurder,
+} from '../kommandoer/skriving.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
 import type { Part } from '../typer.ts';
 import { kravendringen } from '../utledning/kravendring.ts';
@@ -49,13 +55,19 @@ type Sted = { hjemmel: string; hendelse: string; element: string };
 function sendVed(s: Sak, tid: string, part: Part, kommando: Data) {
   const k = { ...s.kontekst(part), tidspunkt: () => new Date(tid) };
   const vedlegg = mellomlager(kommando);
-  const vist = forhaandsvis(structuredClone(kommando), k, s.journal, KJERNE, vedlegg);
-  if (!vist.godtatt) expect.fail(JSON.stringify(vist.avvisning));
-  const brev = forhaandsvistBrev(vist.hendelser.at(-1)!);
-  const sendt = vurder({ ...brev, ...kommando }, k, s.journal, KJERNE, vedlegg);
-  if (!sendt.godtatt) expect.fail(JSON.stringify(sendt.avvisning));
-  s.journal.push(...sendt.hendelser);
-  return sendt.hendelser.at(-1)!;
+  try {
+    const vist = forhaandsvis(structuredClone(kommando), k, s.journal, KJERNE, vedlegg);
+    if (!vist.godtatt) expect.fail(JSON.stringify(vist.avvisning));
+    const brev = forhaandsvistBrev(vist.hendelser.at(-1)!);
+    const sendt = vurder({ ...brev, ...kommando }, k, s.journal, KJERNE, vedlegg);
+    if (!sendt.godtatt) expect.fail(JSON.stringify(sendt.avvisning));
+    s.journal.push(...sendt.hendelser);
+    return sendt.hendelser.at(-1)!;
+  } catch (feil) {
+    // MM-U2. Som i sak().send skal kjernen forstå brevet den selv skriver.
+    if (feil instanceof Skrivefeil) expect.fail(feil.message);
+    throw feil;
+  }
 }
 
 function les(s: Sak) {

@@ -240,7 +240,8 @@ export class Journalen {
 
   /** Utgiftene i varselet i et dokument parten har lagt til. */
   utgifteneIDokumentet(dokument: string, varsel: string) {
-    return this.lagtTil.get(dokument)?.innhold.find((p) => p.varsel_id === varsel)?.utgifter;
+    const d = this.lagtTil.get(dokument);
+    return d && varselpunkt(d, varsel)?.utgifter;
   }
 
   /** Samme punkt i krav, svar, kortbrev og retting. Blanketten lenker til punktets egen ID. */

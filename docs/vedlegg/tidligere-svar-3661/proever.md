@@ -146,3 +146,27 @@ F2409b, F2456c, F2766e, F3411a, F3411d og F3411f bruker to oppslag som ikke leng
 | `varselvalgISvaret.test.ts`, «viser forespørslene i to brev samme dag som forespørsler etter 33.6.2» og «skiller to svar om samme arbeid og ulike utgifter etter 34.1.3» | Nye prøver av opplysningene i den eksisterende visningen. | Kontrollerer dokumenttype, brevnummer og utgiftstype etter VS-U178. |
 | `Varselsvar.test.ts`, «BF-50: et nytt svar uten innsigelse etter «$valg» i brev 3 (VS-U178)» | Prøven avviste også en obligatorisk henvisning til brevet som rettes. | HF-U36 punkt 5 og avklaringen i #3661. Krever akkurat én identifikasjon av brev 3 av 16. oktober. Avviser gjengivelse av forrige standpunkt, frafall og påstand om rettidighet. |
 | `nykravpost.test.ts`, «i neste svar spør skjemaet på nytt om varselet for P2» og «et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse mot varselet for P1 og P2» | P2 og brev 6 skulle være synlige og leses opp. | Krever også datoen 7. oktober og at det står at varselet gjaldt «Arbeid 1», selv om posten er P2 Arbeid 2. Fortsatt eget standpunkt etter VS-U146 punkt 12 og VS-U178. |
+
+### Varselet som ble besvart
+
+I `kjerne/tester/svarhenvisninger.test.ts` verner disse prøvene det opprinnelige svaret etter VS-U178, VS-U146 punkt 8 og 9 og MM-U50.
+
+| Prøve | Tidligere vern og endring | Vern nå |
+| --- | --- | --- |
+| «34.1.3 beholder varselets opprinnelige utgiftstype %s når posten gjelder %s (%s i %s)» | Ny. To frie varsler var allerede skilt, men kravposten kunne endre omtalen av et tidligere varsel. | Utgiftstypen i varselet følger opprinnelig brev, oppslag og henvisning, også ved registrert dokument. Kontrollpar i motsatt retning. F3661ap. |
+| «henvisningen til svaret om %s beholder opprinnelig dokumentpunkt» | Ny. Punktnummeret kunne forsvinne i en henvisning til svaret. | Både nummer og ID for punkt 1 ved 32.2 og 33.4. Ved bytte gjelder nåværende svar punkt 2. F3661aq. |
+| «32.2 bare et meddelt punkt fra riktig brev kan velges og leses, også samme dag» | Utvidet. Leseren avviste allerede et senere og et samtidig brev, også ved avvik i blanketten. | Krever særskilt avvisning av selve tidsrekkefølgen. F3661l og F3661m endrer bare versjonsgrensen. |
+
+### Valgte kilder ved angitt sendetid
+
+I `kjerne/tester/tidligereSvarForloep.test.ts` bruker disse prøvene `sendVed`. De prøver fortsatt dato, brev, meddelelse og dagtall. MM-U2 og VS-U178 krever også at kjernen forstår brevet med de valgte kildene. Forhåndsvisning og sending prøver nå dette når tidspunktet er angitt, slik `sak().send` gjør ellers.
+
+| Prøve | Feilinnføring | Hva som skal oppdages |
+| --- | --- | --- |
+| F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14 | F3661a, F3661b, F3661w | Begge brevene 6. oktober skal med, også svaret uten innsigelse. |
+| F7 · begge fristvarsler følger neste krav | F3661g | Valget av svaret 5. oktober gjelder fortsatt ved nytt krav. |
+| F8 · 15. november viser byggherren til begge | F3661a | Både innlegget og e-posten skal med. |
+
+I første kjøring av F3661a, b og g oppdaget kjernen at svaret og brevteksten viste til ulike tidligere svar. Feilen stoppet prøven før den kunne sammenligne teksten. `sendVed` gjør nå en slik `Skrivefeil` til et brudd på prøvekravet og beholder meldingen. Andre unntak kastes videre. Ingen endring i produktet, feilinnføringsverktøyet, målene eller tekstforventningene. Åtte ordinære prøver i F2, F7, F8 og VS-U179 var grønne i avgrenset kontroll. Faktisk feilinnføring etter rettingen føres i samlet kontroll.
+
+I F3646v sto negasjonen igjen da feilinnføringen erstattet kallet til `svarplikt3412`. Det gjorde at andre prøver ble røde mens «i en sak om en endring følger fila bare med når brevet viser til varselet» forble grønn. Feilinnføringen slår nå av hele vilkåret for å begrense henvisningene til dem som er valgt. Den samme prøven skal fortsatt avsløre at varsel og fil følger med uten nytt valg (VS-U164).

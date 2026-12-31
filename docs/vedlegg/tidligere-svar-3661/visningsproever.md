@@ -63,6 +63,13 @@ Egne svar, ordlyd, hvilke kravposter som omfattes og erstatning av svar beholdes
 | Omdøpt | 1466 · et nytt svar erstatter det forrige, viser innsigelsen og gir den opp når byggherren svarer uten den (VS-U146 punkt 12 og 16) | 1460 · et nytt svar uten innsigelse erstatter det forrige, som fremdeles vises (VS-U178) |
 | Endret | 1495 · en innsigelse som også står i et nytt svar, står med brevet den først ble gjort gjeldende i (VS-U146 punkt 13, rettidighetIVarselet) | 1489 · gjentas samme innsigelse, viser skjemaet begge meddelte svar (VS-U178) |
 
+Ved etterkontrollen av punkt 34.4 var to forventninger i [Varselsvar.test.ts](../../../src/lib/components/varden/__tests__/Varselsvar.test.ts) fra før visningen oppga arbeidet som varselet gjaldt. Begge prøvene beholder ordlyden etter LV-U109 og krever nå også rett brev, dato og arbeid.
+
+| Status | Prøve | Tillegg til kontrollen |
+| --- | --- | --- |
+| Endret | et nytt svar uten innsigelse erstatter det forrige, som fremdeles vises (VS-U178), under punkt 34.4 | Skjemaet viser hva byggherren sa om «Graving ved kum 4» i brev 3 av 16. oktober 2026. Det nye brevet identifiserer brev 3 én gang og sier uttrykkelig at byggherren ikke har noen innsigelse. Det gjentar ikke det gamle standpunktet og sier ingenting om rettidighet eller frafall (HF-U36 punkt 5, VS-U178 og VS-U179). |
+| Endret | svaret på kravposten gjengir innsigelsen etter punkt 34.4 slik brevet dekker den, uten å skille mellom ikke gitt og for sent (LV-U109) | Svaret i brev 3 gjaldt «Graving ved kum 4» selv om den nye kravposten heter «Pumping» (MM-U50). |
+
 ### `src/lib/components/varden/__tests__/Vederlagsoversikt.test.ts`
 
 [Før](https://github.com/khjohns/endringsmeldinger/blob/4631475c2345327deace6c512aeec67ac1eb538f/src/lib/components/varden/__tests__/Vederlagsoversikt.test.ts) · [Etter](https://github.com/khjohns/endringsmeldinger/blob/ef86e0c4208c9c1c52bbade005d13ee1cee378ab/src/lib/components/varden/__tests__/Vederlagsoversikt.test.ts)

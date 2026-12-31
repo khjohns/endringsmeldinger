@@ -11,6 +11,7 @@ import type { Journalrad } from '../typer.ts';
 import {
   type Data,
   FRISTKRAV,
+  FRIST_FULLT,
   sak,
   justert,
   INNLEGGET,
@@ -94,7 +95,13 @@ it('32.2 bare et meddelt punkt fra riktig brev kan velges og leses, også samme 
   ] as const) {
     const j = structuredClone(s.journal);
     svaret(j.at(-2)!).henvisninger = kilder;
-    expect(utledJournal(j, KJERNE).forstaatt, grunn).toBe(false);
+    const lest = utledJournal(j, KJERNE);
+    expect(lest.forstaatt, grunn).toBe(false);
+    if (grunn === 'samme brev' || grunn === 'senere samme dag')
+      expect(lest.begrensninger, grunn).toContainEqual({
+        hendelse: nytt.event_id,
+        grunn: 'Ugyldig henvisning til et tidligere svar, innlegg eller dokumentpunkt.',
+      });
   }
 });
 
@@ -751,3 +758,137 @@ it('to frie varsler om Graving etter 34.1.3 skiller rigg fra nedsatt produktivit
   for (const l of linjer) expect(l).toContain('«Graving»');
   expect(les(s)).toHaveLength(3);
 });
+
+it.each([
+  ['produktivitet', 'rigg_og_drift', 'nedsatt produktivitet', 'brev'],
+  ['produktivitet', 'rigg_og_drift', 'nedsatt produktivitet', 'dokument'],
+  ['rigg_og_drift', 'produktivitet', 'rigg og drift', 'brev'],
+] as const)(
+  '34.1.3 beholder varselets opprinnelige utgiftstype %s når posten gjelder %s (%s i %s)',
+  (utgifter, saerskilt, tema, kilde) => {
+    const s = paaberopt();
+    const hjemmel = '34.1.3';
+    const dato = '2026-10-01';
+    const d =
+      kilde === 'brev'
+        ? s.send('TE', {
+            type: 'send_varsel',
+            varsler: [{ hjemmel, utgifter, gjelder: 'Forstyrrelser' }],
+          })
+        : s.send('TE', {
+            type: 'registrert_brev',
+            ...SOM_BREV,
+            sendt: dato,
+            dokumentasjon: [randomUUID()],
+            innhold: [
+              {
+                art: 'varsel',
+                avsender: 'TE',
+                spor: 'vederlag',
+                hjemmel,
+                utgifter,
+                gjelder: 'Forstyrrelser',
+              },
+            ],
+          });
+    const sted =
+      kilde === 'brev'
+        ? { varsel: (d.data.utsagn as Data[])[0]!.id }
+        : { varsel: (d.data.innhold as Data[])[0]!.varsel_id, dokument: d.event_id, dato };
+    const post =
+      saerskilt === 'produktivitet'
+        ? { beskrivelse: 'Forstyrrelser', oppgjoersform: 'tilbud' }
+        : { beskrivelse: 'Forlenget byggetid' };
+    s.send(
+      'TE',
+      vederlagskrav([{ ...post, saerskilt, beloep: 200000, varsler: [{ hjemmel, ...sted }] }])
+    );
+    const p = {
+      P1: {
+        ...(saerskilt === 'produktivitet' && { aksepterer: true }),
+        vurdering: 'godkjent',
+        saerskilt_varslet_i_tide: false,
+        begrenset_beloep: 40000,
+      },
+    };
+    const foer = svarVederlag(s, p);
+    const x = les(s).find((t) => t.standpunkt.hjemmel === hjemmel)!;
+    const valgt = { hendelse: x.dokument, element: x.standpunkt.id, hjemmel };
+    const ny = s.send('BH', {
+      type: 'revisjon',
+      erstatter: x.svar.id,
+      svar: { ...vederlagssvar(s, p), henvisninger: [valgt] },
+    });
+    expect(
+      tekst(foer)
+        .split('\n')
+        .find((l) => l.includes('kom for sent'))
+    ).toContain(tema);
+    expect(x.varsler).toMatchObject([{ utgifter }]);
+    const omtale = tekst(ny)
+      .split('\n')
+      .find((l) => l.includes('Der skrev byggherren'));
+    expect(omtale).toContain(tema);
+    expect(omtale).not.toContain(
+      utgifter === 'produktivitet' ? 'rigg og drift' : 'nedsatt produktivitet'
+    );
+    expect(les(s)[0]!.varsler).toEqual(x.varsler);
+  }
+);
+
+it.each(['forhold', 'frist'] as const)(
+  'henvisningen til svaret om %s beholder opprinnelig dokumentpunkt',
+  (spor) => {
+    const s = sak();
+    const dato = '2026-09-20';
+    const hjemmel = spor === 'forhold' ? '32.2' : '33.4';
+    if (spor === 'frist') s.send('TE', PAABEROPELSE);
+    const d = s.send('TE', {
+      type: 'registrert_brev',
+      ...SOM_BREV,
+      sendt: dato,
+      dokumentasjon: [randomUUID()],
+      innhold: [0, 1].map(() => ({ art: 'varsel', avsender: 'TE', spor, hjemmel })),
+    });
+    const punkter = d.data.innhold as Data[];
+    const h = { dokument: d.event_id, varsel: punkter[0]!.varsel_id, dato };
+    s.send(
+      'TE',
+      spor === 'forhold'
+        ? { ...PAABEROPELSE, varsler: [h] }
+        : { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [h] } }
+    );
+    const v =
+      spor === 'forhold'
+        ? svar(spor, s.krav(spor), avslag)
+        : svar(
+            spor,
+            s.krav(spor),
+            { ...FRIST_FULLT[0], frist_varsel_ok: false },
+            { resultat: 'avslaatt', godkjent_dager: 0 }
+          );
+    const foer = s.send('BH', { type: 'brev', svar: [v] });
+    const x = les(s).find((t) => t.standpunkt.hjemmel === hjemmel)!;
+    if (spor === 'forhold')
+      s.send('TE', {
+        type: 'bytte_av_varsel',
+        fra: h.varsel,
+        til: [{ ...h, varsel: punkter[1]!.varsel_id }],
+      });
+    const valgt = { hendelse: x.dokument, element: x.standpunkt.id, hjemmel };
+    const ny = s.send('BH', {
+      type: 'revisjon',
+      erstatter: x.svar.id,
+      svar: { ...v, henvisninger: [valgt] },
+    });
+    expect(tekst(foer)).toContain('punkt 1 i ');
+    const omtale = tekst(ny)
+      .split('\n')
+      .find((l) => l.includes('Der skrev byggherren'));
+    expect(omtale).toContain('punkt 1 i ');
+    expect(omtale).not.toContain('punkt 2 i ');
+    expect(JSON.stringify(ny.data.brevtekst)).toContain(punkter[0]!.id);
+    if (spor === 'forhold') expect(tekst(ny)).toContain('punkt 2 i ');
+    les(s);
+  }
+);
