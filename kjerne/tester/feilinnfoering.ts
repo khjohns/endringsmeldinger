@@ -857,11 +857,11 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F133',
     feilklasse: 'innsigelsen som gis opp, nevner ikke varselet etter § 33.4 (LV-U5)',
-    fil: `${K}/frosset/blankettdeler.ts`,
+    fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
-        'ORD.girOpp(foer, om, post, this.mente(p, foer))',
-        "ORD.girOpp(foer, ['varselet'], post, this.mente(p, foer))",
+        'BLANKETTENS_ORDLYD.girOpp(kilden(g), om(g), undefined, g[0]!.ment)',
+        "BLANKETTENS_ORDLYD.girOpp(kilden(g), ['varselet'], undefined, g[0]!.ment)",
       ],
     ],
     mal: ['en innsigelse byggherren gir opp, står uten forutsetning med brevet den sto i'],
@@ -7516,7 +7516,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        "  const hjemler = alle.some((h) => h !== '34.1.2') ? alle.filter((h) => h !== '34.1.2') : alle;",
+        "  const hjemler = andre.every((h) => h === '33.4') ? [...om3412, ...andre] : andre;",
         '  const hjemler = alle;',
       ],
     ],
@@ -9504,20 +9504,6 @@ const MUTASJONER: Mutasjon[] = [
   },
 
   {
-    id: 'F3294o',
-    feilklasse:
-      'innsigelsen mot et varsel gitt etter den får datoen til den første (VS-U137 punkt 11)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        "const nyInnsigelse = vurdert?.utfall === 'ta_stilling' && foerst && gittEtter(p, v, foerst);",
-        'const nyInnsigelse = false;',
-      ],
-    ],
-    mal: ['IM-12 og IM-47'],
-  },
-
-  {
     id: 'F3294p',
     feilklasse: 'innsigelsen som gjentas, får ny dato (VS-U137 punkt 11)',
     fil: `${K}/utledning/innsigelser.ts`,
@@ -9642,14 +9628,6 @@ const MUTASJONER: Mutasjon[] = [
       'byggherren ga opp innsigelsen mot varselet etter § 34.3.3',
       'byggherren ga opp innsigelsen mot varselet etter § 34.4',
     ],
-  },
-  {
-    id: 'F3294ab',
-    feilklasse:
-      'innsigelsen mot et varsel sendt fra løsningen senere samme dag får datoen til den forrige (VS-U137 punkt 11 og 13)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['? sendtEtter(u, svaret.s.dokument, u.elementer[varsel].hendelse)', '? false']],
-    mal: ['IM-47: er svaret sendt fra løsningen samme dag'],
   },
   {
     id: 'F3294ac',
@@ -10640,6 +10618,91 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/leser.ts`,
     endringer: [['listen[i] !== vedleggslinje(v.filnavn, i)', 'false']],
     mal: ['leseren avviser bytte av filnavn i journalen'],
+  },
+  {
+    id: 'F3646a',
+    feilklasse:
+      'svaret på et nytt krav viser til den siste innsigelsen etter punkt 33.6.1, ikke den første (VS-U146 punkt 13, #3649)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const foerste = p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0];',
+        'const foerste = egen ?? (p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0]);',
+      ],
+    ],
+    mal: ['alle senere svar viser til den første innsigelsen og kravet den gjaldt'],
+  },
+  {
+    id: 'F3646b',
+    feilklasse:
+      'brevet sier ikke at innsigelsen etter punkt 33.6.1 gjaldt et tidligere krav (VS-U146 punkt 13, #3649)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['foerste && foerste !== egen', 'foerste && !foerste']],
+    mal: ['alle senere svar viser til den første innsigelsen og kravet den gjaldt'],
+  },
+  {
+    id: 'F3646c',
+    feilklasse:
+      '«i tide» til det nye kravet gir opp den første innsigelsen, som gjaldt et tidligere krav (VS-U146 punkt 12, #3649)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const foerste = p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0];',
+        'const foerste = svaretGjelderFristvarselet(s) ? egen : kilder[0];',
+      ],
+    ],
+    mal: ['frafallet nevner bare innsigelsen mot det samme kravet'],
+  },
+  {
+    id: 'F3646d',
+    feilklasse:
+      'brevet sier ikke hvilket varsel etter punkt 33.4 den første innsigelsen gjaldt (VS-U146 punkt 13)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const felles = grupper.length === 1 && mot.length === (varsler?.length ?? 1) ? mot : null;',
+        'const felles = grupper.length ? grupper[0]! : null;',
+      ],
+    ],
+    mal: ['brevet sier hvilket varsel den første innsigelsen gjaldt, også når svaret gjentas'],
+  },
+  {
+    id: 'F3646e',
+    feilklasse: 'innsigelsen i fristsvaret får ny dato når den gjentas (VS-U146 punkt 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "      ? sist?.sier === 'for_sent'\n        ? sist\n        : undefined",
+        '      ? undefined',
+      ],
+    ],
+    mal: ['punkt 33.4: gjentatt to ganger, frafalt og gitt på nytt'],
+  },
+  {
+    id: 'F3646f',
+    feilklasse:
+      'brevet sier to ganger at innsigelsen for posten og i et eget svar er frafalt (VS-U146 punkt 12 og 16)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['      hoved ||\n      gitt.post ||', '      hoved ||\n      !!gitt ||']],
+    mal: ['punkt 34.3.3: frafallet står én gang når innsigelsen er gitt både for posten'],
+  },
+  {
+    id: 'F3646g',
+    feilklasse:
+      'tittelen på et brev med varsel om vederlag og frist nevner bare fristen (#3649, spørsmål 5)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [["andre.every((h) => h === '33.4')", '!andre.length']],
+    mal: ['varselet etter punkt 34.1.2 og fristvarselet står begge i tittelen'],
+  },
+  {
+    id: 'F3646h',
+    feilklasse:
+      'skjemaet for svaret på et varsel bruker innsigelsen etter punkt 32.2 som totalentreprenøren har godtatt (VS-U168)',
+    fil: 'src/lib/components/varden/Varselsvar.svelte',
+    endringer: [['svaretPaaForholdet(etter)', 'etter.spor.forhold.gjeldendeSvar']],
+    mal: [
+      'skjemaet for svaret på et varsel har innsigelsen etter punkt 32.2 bare når brevet har den, godtatt: true',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */

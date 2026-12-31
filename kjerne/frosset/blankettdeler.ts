@@ -32,6 +32,7 @@ import {
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
 import { BLANKETTENS_ORDLYD as ORD, liste, medHardeMellomrom, skillet, stor } from './ordlyd.ts';
+import type { Innsigelseskilde } from './standpunkt.ts';
 import { AKSEPTFRISTEN } from './tekst.ts';
 
 /** En setning der ordene står mellom leddene som ikke er ren tekst. */
@@ -254,7 +255,7 @@ export class Blankettbygger {
     return this.brevet(sted.hendelse, punkt?.id ?? sted.element, { sendt: sted.dato });
   }
 
-  kilder(p: Rettidighet) {
+  kilder(p: Pick<Innsigelse, 'hjemmel'>) {
     return this.t.saken.innsigelseneFoer.kilder.filter((x) => x.hjemmel === p.hjemmel);
   }
 
@@ -268,7 +269,11 @@ export class Blankettbygger {
       return sted ? this.foerstGitt(sted) : null;
     }
     const dokument = innsigelsenFoer(p, this.t)?.dokument;
-    if (!dokument) return null;
+    return dokument ? this.innsigelsenI(dokument, p) : null;
+  }
+
+  /** `dokument` med innsigelsen som svarer til `p`, når brevet har bare én. */
+  innsigelsenI(dokument: string, p: Innsigelse): Brevhenvisning {
     const kilden = this.innsigelseneI(dokument, p);
     return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
   }
@@ -286,14 +291,7 @@ export class Blankettbygger {
   /** Det innsigelsen `p` gikk ut på i `brevet` den først ble gjort i, eller `undefined` når den er lik eller uavklart. */
   mente(p: Rettidighet, brevet: Brevhenvisning | null): MenerOmVarselet | undefined {
     if (!brevet) return undefined;
-    const kilden = this.kilder(p).find(
-      (x) =>
-        x.gitt.hendelse === brevet.kilde.dokument &&
-        (x.gitt.post === p.gjelder || !x.gitt.post || p.hjemmel === '34.1.2') &&
-        (!p.foerstGitt ||
-          p.foerstGitt.some((v) => v.varsel === x.gitt.varsel && v.hendelse === x.gitt.hendelse)) &&
-        (!p.motVarslene || (x.gitt.varsel && p.motVarslene.includes(x.gitt.varsel)))
-    );
+    const kilden = this.kilden(p, brevet);
     if (kilden) return kilden.foerst;
     if (!this.t.j.dokumentMed(brevet.kilde.dokument)) return undefined;
     const ment = new Set(
@@ -302,6 +300,18 @@ export class Blankettbygger {
       )
     );
     return ment.size === 1 ? [...ment][0] : undefined;
+  }
+
+  private kilden(p: Rettidighet, brevet: Brevhenvisning): Innsigelseskilde | undefined {
+    return this.kilder(p).find(
+      (x) =>
+        x.gitt.hendelse === brevet.kilde.dokument &&
+        (x.gitt.post === p.gjelder || !x.gitt.post || p.hjemmel === '34.1.2') &&
+        (!p.foerstGitt ||
+          p.foerstGitt.some((v) => v.varsel === x.gitt.varsel && v.hendelse === x.gitt.hendelse)) &&
+        (!p.foresporsler || p.foresporsler.some((h) => h.element === x.gitt.varsel)) &&
+        (!p.motVarslene || (x.gitt.varsel && p.motVarslene.includes(x.gitt.varsel)))
+    );
   }
 
   /**
@@ -323,12 +333,7 @@ export class Blankettbygger {
         ...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer), p.hjemmel === '33.6.2')
       );
     if (foer && p.hjemmel === '33.6.2')
-      return standpunktsledd(...ORD.girOpp(foer, om, post, this.mente(p, foer), true));
-    if (foer && p.hjemmel === '33.4')
-      return standpunktsledd(
-        ...ORD.girOpp(foer, om, post, this.mente(p, foer)),
-        ...(innsigelsenFoer(p, this.t)?.endretGrunn ? [' ', ...ORD.ingenInnsigelse(p.hjemmel)] : [])
-      );
+      return standpunktsledd(...ORD.girOpp(foer, om, post, this.kilden(p, foer)?.ment, true));
     return standpunktsledd(
       ...(foer
         ? p.hjemmel.startsWith('34.')

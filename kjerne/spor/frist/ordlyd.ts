@@ -184,8 +184,17 @@ export const FRISTEN_I_BLANKETTEN = {
     BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager']),
   ingenInnsigelseMotDagene:
     'Byggherren har ingen innsigelse mot når kravet om antall dager ble spesifisert.',
-  dageneForSent: (foer: Blankettledd | null): Setning =>
-    BLANKETTENS_ORDLYD.forSent(['kravet om antall dager'], foer),
+  /** `kravet` er brevet med det tidligere kravet innsigelsen i `foer` gjaldt (VS-U146 punkt 13). */
+  dageneForSent: (foer: Blankettledd | null, kravet: Blankettledd | null): Setning =>
+    BLANKETTENS_ORDLYD.forSent(
+      ['kravet om antall dager'],
+      foer,
+      undefined,
+      undefined,
+      undefined,
+      false,
+      kravet ? ['kravet i ', kravet] : undefined
+    ),
   maatteForstaa:
     ' Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.',
 

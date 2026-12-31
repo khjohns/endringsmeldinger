@@ -110,14 +110,15 @@ endring = "Løsningen kan foreslå brevet, og byggherren sier hvor og når innsi
 dekning = "delvis"
 i_det_nye = "Først gitt: Modellen: Brev.foerstGitt. Prøven bare for godtakelsen. Forslaget og regelen om frafall mangler."
 tema = ["brevet"]
-dekker = ["M:F3294k", "M:F3294p", "M:F3454c", "M:F3454i"]
+dekker = ["M:F3294k", "M:F3294p", "M:F3454c", "M:F3454i", "M:F3646e"]
 
 [[regel]]
 id = "UT-10"
 regel = "Er varselet gitt etter den forrige innsigelsen, får innsigelsen mot det nye varselet sin egen dato og ikke datoen til den forrige. Det gjelder også et varsel sendt fra løsningen senere samme dag."
 sted = [
-  "kjerne/utledning/innsigelser.ts:gittEtter",
   "kjerne/utledning/innsigelser.ts:uttalelsen",
+  "kjerne/spor/frist/tekst.ts:omFristvarslene",
+  "kjerne/spor/frist/tekst.ts:vilkaarene",
 ]
 belegg = ["VS-U146 punkt 13"]
 utfall = "med videre"
@@ -125,7 +126,7 @@ endring = "Følger av at byggherren tar stilling til hvert varsel. Gjaldt den ti
 dekning = "delvis"
 i_det_nye = "Først gitt: Innsigelsen gjelder det enkelte varselet. At den tidligere gjaldt et annet, sies ikke."
 tema = ["samme dag", "brevet"]
-dekker = ["M:F3294o", "M:F3294ab"]
+dekker = ["M:F3646a", "M:F3646b", "M:F3646d"]
 
 [[regel]]
 id = "UT-11"

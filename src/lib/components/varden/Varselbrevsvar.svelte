@@ -7,7 +7,7 @@
 <script lang="ts">
   import { lagBrevtittel } from '#kjerne/frosset/brevtittel.ts';
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
-  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { svaretPaaForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { iKjedenTil, svarsporet, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -114,8 +114,8 @@
     const linjene = new Map(
       svarene.map((s) => [
         s.gjelder,
-        // Svaret sendes fra løsningen, så det fryses med det gjeldende svaret på forholdet (OV-U32).
-        standpunktene(s, etter!, etter!.spor.forhold.gjeldendeSvar),
+        // Svaret sendes fra løsningen, så det fryses med svaret på forholdet slik brevet leser det (OV-U32).
+        standpunktene(s, etter!, svaretPaaForholdet(etter!)),
       ])
     );
     return { svarene, get: (id: string) => linjene.get(id) };

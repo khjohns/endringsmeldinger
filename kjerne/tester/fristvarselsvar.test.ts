@@ -233,7 +233,7 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
   });
 
   it.each([true, false])(
-    'frafallet beskriver innsigelsen i brevet det viser til (først mangler: %s, VS-U146 nr. 12–14)',
+    'frafallet omfatter begge grunnene og viser til det første brevet (først mangler: %s, VS-U146 nr. 12–14)',
     (mangler) => {
       const { s, varsel } = medVarselet();
       const innsigelse = (mangler: boolean) =>
@@ -250,9 +250,8 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       revider(innsigelse(!mangler));
       const foer = structuredClone(s.journal);
       revider({ varslet_i_tide: true });
-      const grunn = mangler ? 'varselet mangler' : `varselet i ${brev2} kom for sent`;
       expect(brevet(s)).toContain(
-        `gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at ${grunn}.`
+        `gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at varselet mangler, eller at varselet i ${brev2} kom for sent.`
       );
       expect(s.journal.slice(0, -1)).toEqual(foer);
       expect(s.u().forstaatt).toBe(true);
@@ -317,10 +316,12 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       expect(
         varsleneForFristkravet(s.u(), s.u().spor.frist.gjeldendeKrav!).map((x) => x.id)
       ).toEqual([varsel, andre]);
+      const varselet = { første: 'brev 2 av 3. oktober 2026', andre: 'brev 3 av 4. oktober 2026' };
+      const foersteDato = `Byggherren gjorde først gjeldende i ${brev4} at varselet i ${varselet[mot as 'første' | 'andre']} kom for sent.`;
       s.send('BH', svarPaaKravet(s, false));
-      expect(brevet(s)).toContain(`jf. innsigelsen i ${brev4}`);
+      expect(brevet(s)).toContain(foersteDato);
       expect
-        .soft(tidligereInnsigelser(s.u(), 'frist', k))
+        .soft(tidligereInnsigelser(s.u(), 'frist', k).filter((x) => x.dag === '2026-10-05'))
         .toMatchObject([
           { hjemmel: '33.4', utfall: 'staar', dokument: foerst.event_id, dag: '2026-10-05' },
         ]);
@@ -333,7 +334,9 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       expect(s.journal.slice(0, -1)).toEqual(foer);
       expect(s.u().forstaatt).toBe(true);
       expect(brevet(s)).toContain(
-        iTide ? `gir opp innsigelsen i ${brev4}` : `jf. innsigelsen i ${brev4}`
+        iTide
+          ? `gir opp innsigelsen i ${brev4} og gjør ikke gjeldende at varselet i ${varselet[mot as 'første' | 'andre']} kom for sent.`
+          : foersteDato
       );
     }
   );
@@ -351,9 +354,9 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
     s.send('TE', FRISTKRAVET);
     const nytt = s.send('BH', svarPaaKravet(s, false));
     expect(brevet(s)).not.toContain('jf. innsigelsen');
-    expect(tidligereInnsigelser(s.u(), 'frist', s.krav('frist'))).toMatchObject([
-      { dokument: nytt.event_id, dag: '2026-10-08' },
-    ]);
+    expect(tidligereInnsigelser(s.u(), 'frist', s.krav('frist'))).toMatchObject(
+      [1, 2].map(() => ({ dokument: nytt.event_id, dag: '2026-10-08' }))
+    );
     s.send('BH', {
       type: 'revisjon',
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,

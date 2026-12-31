@@ -1628,7 +1628,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-121 | Tittelen på brevet med et trekk skiller mellom trekk av hele påberopelsen og trekk av et krav om vederlag eller frist. | gjenstår |  |
 | TK-122 | Brevet med en rettet dato i påberopelsen har en tittel som sier hvilken dato som er rettet. | gjenstår |  |
 | TK-124 | Et brev med bare varsler har en kort tittel i tråden etter det varslene gjelder: én eller to typer nevnes, og ved tre eller flere nevnes vederlag og frist. Tittelen står i flertall når det er flere varsler av samme type. | gjenstår |  |
-| TK-125 | Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel. | gjenstår |  |
+| TK-125 | Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel om vederlaget. Med bare varselet etter punkt 33.4 nevnes begge. | gjenstår |  |
 | TK-126 | Brevet har avsenderens og mottakerens organisasjon, navn og part, prosjektet, datoen, merkingen og kopimottakerne i hodet. Mangler organisasjonen, står bare parten. Hodet fryses med brevet, og en endring av representantene gjelder bare nye brev. | gjenstår |  |
 | TK-127 | Saksnummeret i byggherrens arkiv står under Vår ref. i byggherrens brev og under Deres ref. i totalentreprenørens brev. I en blankett står det i bunnteksten. | gjenstår |  |
 | TK-128 | Hilsenen og underskriften står bare når avsenderens navn er kjent. Brevet har i dag alltid én underskriver uten stilling. | gjenstår |  |

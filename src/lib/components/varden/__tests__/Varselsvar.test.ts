@@ -13,6 +13,9 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import {
+  FAST,
+  forhold,
+  godta,
   paaberopt,
   postene,
   REGNING,
@@ -1592,3 +1595,21 @@ describe('valgfri og mangler leses fra kjernen (#2821)', () => {
     expect(screen.queryByText(INGENTING)).toBeNull();
   });
 });
+
+it.each([true, false])(
+  'skjemaet for svaret på et varsel har innsigelsen etter punkt 32.2 bare når brevet har den, godtatt: %s (VS-U168)',
+  async (godtatt) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+    if (godtatt) godta(s, 'forhold');
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Graving' }] });
+    const sendt = await svarskjemaet(s.journal as Journalrad[]);
+    await radio(/^Varselet kom for sent$/);
+    const skjemaet = document.body.textContent!.replace(/\s+/g, ' ');
+    await seBrevet();
+    const brevet = sendt.map(brevteksten).join(' ').replace(/\s+/g, ' ');
+    expect(skjemaet.includes('Du har en innsigelse mot varselet om forholdet')).toBe(!godtatt);
+    expect(brevet.includes('etter punkt 32.2')).toBe(!godtatt);
+  }
+);

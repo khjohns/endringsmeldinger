@@ -567,6 +567,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Forholdet i svaret: Brevet viser ikke forutsetningen fra forholdet"
 tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F3646h"]
 
 [[regel]]
 id = "TK-48"
@@ -667,7 +668,7 @@ endring = "Står bare når innsigelsen gjaldt det samme varselet. Er det nye kra
 dekning = "mangler"
 i_det_nye = "Frafall av innsigelse: Brevet sier ikke at innsigelsen er frafalt"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F133", "M:F2409c"]
+dekker = ["M:F133", "M:F2409c", "M:F3646c", "M:F3646f"]
 
 [[regel]]
 id = "TK-56"
@@ -1552,14 +1553,14 @@ dekker = ["M:F3092a", "M:F3092c"]
 
 [[regel]]
 id = "TK-125"
-regel = "Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel."
+regel = "Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel om vederlaget. Med bare varselet etter punkt 33.4 nevnes begge."
 sted = ["kjerne/frosset/brevtittel.ts:tittelUtenBrevtittel"]
 utfall = "med videre"
 grunn = "Særregel for tittelen, avgjort av oppdragsgiver 18.12 i #3092 som design og ikke ført som vedtak."
 dekning = "mangler"
 i_det_nye = "Titler: titlene tar det første varselet, også når det er etter punkt 34.1.2"
 tema = ["brevet"]
-dekker = ["M:F3092b"]
+dekker = ["M:F3092b", "M:F3646g"]
 
 [[regel]]
 id = "TK-126"

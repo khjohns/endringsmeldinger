@@ -39,7 +39,7 @@ it('KO-40 gir ett brev med begge varsler og ett svar fra hvert spor (#3638, VS-U
   expect(screen.queryByText(/^Er årsaken til at fremdriften hindres/)).toBeNull();
   await knapp('Se brevet før sending');
   const brev = await screen.findByRole('article', {
-    name: 'Varsel om fristforlengelse i sak KOE-17',
+    name: 'Varsel om vederlagsjustering og fristforlengelse i sak KOE-17',
   });
   expect(tekst(document.body)).toContain('Kravet kan tapes hvis varselet kommer for sent.');
   expect(tekst(document.body)).toContain('Hvert varsel står som et eget avsnitt i brevet.');
@@ -61,7 +61,7 @@ it('KO-40 gir ett brev med begge varsler og ett svar fra hvert spor (#3638, VS-U
     cleanup();
     const bh = await visSaken(journal, 'BH', spor);
     const traad = within(await screen.findByRole('list', { name: 'Brevene, nyeste først' }));
-    expect(traad.getByText('Varsel om fristforlengelse')).toBeInTheDocument();
+    expect(traad.getByText('Varsel om vederlagsjustering og fristforlengelse')).toBeInTheDocument();
     await knapp(`Svar på varselet om ${navn}`);
     await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     await knapp('Se brevet før sending');
@@ -127,7 +127,9 @@ it('viser risikoen etter 33.4 også når TE fjerner vederlagsvarselet (#3638)', 
   await knapp('Endre varsel om vederlagsjustering');
   await knapp('Fjern varsel om vederlagsjustering');
   await knapp('Se brevet før sending');
-  await screen.findByRole('article', { name: 'Varsel om fristforlengelse i sak KOE-17' });
+  await screen.findByRole('article', {
+    name: 'Varsel om vederlagsjustering og fristforlengelse i sak KOE-17',
+  });
   expect(tekst(document.body)).not.toContain('Hvert varsel står som et eget avsnitt i brevet.');
   expect(tekst(document.body)).toContain('Varselet etter punkt 33.4 sendes i dag.');
   expect(tekst(document.body)).toContain('Kravet kan tapes hvis varselet kommer for sent.');

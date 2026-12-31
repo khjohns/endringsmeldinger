@@ -166,7 +166,12 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel', [VARSELRUTEN]],
   ['InnsigelseneISporene.uavklart', 'relasjon', 'gitt', [VARSELRUTEN]],
   ['Innsigelseskilde', 'relasjon', 'gitt svar', [INNSIGELSESHISTORIKK]],
+  ['Innsigelseskilde', 'relasjon', 'svar', ['spor/frist/tekst.ts:omFristvarslene']],
+  ['Innsigelseskilde', 'relasjon', 'svar', ['spor/frist/tekst.ts:omFristvarslene.om']],
   ['Innsigelseskilde', 'utsagn', 'ment', [INNSIGELSESHISTORIKK]],
+  ['Innsigelseskilde', 'utsagn', 'ment', ['spor/frist/tekst.ts:omFristvarslene']],
+  ['Innsigelseskilde', 'utsagn', 'ment', ['spor/frist/tekst.ts:omFristvarslene.brevene']],
+  ['Innsigelseskilde', 'utsagn', 'ment', ['frosset/blankettdeler.ts:rettidigheten']],
   [
     'Journalen',
     'brevtekst',

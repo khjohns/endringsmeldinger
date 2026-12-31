@@ -172,11 +172,14 @@ function blankettittelen(
 /**
  * Tittelen i tråden på et brev med bare varsler (oppdragsgiver 18.12 i #3092 og #3120): én eller
  * to typer nevnes, i flertall når en type har flere varsler, og ellers sporene i flertall.
- * Varselet etter punkt 34.1.2 står i brevet, men ikke i tittelen, når et annet varsel følger med.
+ * Varselet etter punkt 34.1.2 står først i tittelen sammen med varselet etter punkt 33.4 (#3649), men ikke i
+ * den når et varsel som gjelder vederlaget ellers, følger med.
  */
 function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
   const alle = utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : []));
-  const hjemler = alle.some((h) => h !== '34.1.2') ? alle.filter((h) => h !== '34.1.2') : alle;
+  const om3412 = alle.filter((h) => h === '34.1.2');
+  const andre = alle.filter((h) => h !== '34.1.2');
+  const hjemler = andre.every((h) => h === '33.4') ? [...om3412, ...andre] : andre;
   const typene = [...new Set(hjemler)];
   if (!typene.length) return TITLENES_ORDLYD.utenTittel;
   const varslet = TITLENES_ORDLYD.VARSLET;

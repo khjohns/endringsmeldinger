@@ -165,10 +165,6 @@ function regnesFra(s: Standpunkt, q: Varslet): 'det samme' | 'noe nytt' | 'ukjen
 /** Innsigelsene mot varslene i kravene som står. */
 export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Innsigelse[] {
   const sendt = hendelser;
-  /** Når varselet ble gitt, som plass i rekkefølgen. */
-  const gitt = (varsel: string) =>
-    sendt.findIndex((h) => (h.art === 'varsel' || h.art === 'krav') && h.id === varsel);
-
   let versjoner: Versjon[] = [];
   let kravnummer = 0;
   const kravSomStaar = new Map<Spor, number>();
@@ -222,12 +218,8 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
     iTide: boolean,
     foer: Utfall | null
   ) => {
-    // #3462 JA C punkt 3. Fristen følger fortsatt VS-U137 punkt 11.
-    const beholder =
-      foer &&
-      (hjemmel.startsWith('33.')
-        ? !(foer.maa && gitt(varsel) > foer.innsigelse.plass)
-        : foer.varsel === varsel);
+    // VS-U146 punkt 13. Hvert varsel har sin egen første dato.
+    const beholder = foer?.varsel === varsel;
     const nytt: Standpunkt = {
       hjemmel,
       emne,
@@ -236,9 +228,6 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
       plass,
       innsigelse: iTide ? null : beholder ? foer.innsigelse : { brev: svar.brev, plass },
     };
-    // Fristen følger fortsatt VS-U137 punkt 12.
-    if (iTide && hjemmel.startsWith('33.'))
-      standpunkter = standpunkter.filter((s) => s.hjemmel !== hjemmel || s.emne !== emne);
     const forrige = eget(hjemmel, emne, varsel);
     standpunkter = [...standpunkter.filter((s) => s !== forrige), nytt];
   };

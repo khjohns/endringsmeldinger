@@ -684,7 +684,7 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
     varsler.some((v) => v.id === id || v.henvisning.element === id);
   const om = (id?: string) =>
     omVarselet(id ? { ...x, motVarslene: [id] } : x, 'varselet', sammenhengen);
-  const kilder = b
+  const kildene = b
     .kilder(x)
     .filter(
       ({ gitt }) =>
@@ -693,6 +693,19 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
           ? !gjelder(gitt.varsel) || poster.some((p) => p.id === gitt.post)
           : gitt.post === x.gjelder)
     );
+  // Innsigelsen for posten og den samme innsigelsen i et eget svar på varselet er én innsigelse (VS-U146 punkt 12 og 16).
+  const kilder = kildene.filter(
+    ({ gitt }) =>
+      hoved ||
+      gitt.post ||
+      !kildene.some(
+        (k) =>
+          k.gitt.post &&
+          k.gitt.varsel === gitt.varsel &&
+          k.gitt.hendelse === gitt.hendelse &&
+          k.gitt.element === gitt.element
+      )
+  );
   const steder = x.foerstGitt ?? [];
   const tidligere = steder.filter((v) => v.hendelse !== b.t.nytt.id);
   const ulike = new Set(steder.map((v) => [v.hendelse, v.element].join('/'))).size > 1;
