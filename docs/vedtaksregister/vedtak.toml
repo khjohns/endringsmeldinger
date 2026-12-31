@@ -5097,7 +5097,7 @@ forhold = [
   { art = "endrer", vedtak = "vs-u88" },
 ]
 folge = '''
-**Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** (a) HF-U35 punkt 1: Leddet om at totalentreprenøren gir avkall ved å trekke et krav, går ut. Punkt 2 gjelder ikke lenger trekket. Begge står for «ingen krav» og for et godtatt avslag. (b) KA-U51 punkt 1 går ut. I punkt 2 står det at trekket bare gjelder det kravet som er trukket, og at det ikke opphever et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale. Ordet «avkall» der følger punkt 1. (c) LV-U84 punkt 10: Trekket viser fortsatt til kravversjonen eller påberopelsen som trekkes, men brevet sier ikke at det er et avkall. Det brevet sier etter LV-U123 om at saken er avsluttet, og hvilke krav som faller bort, står. (d) KA-U22: «Trekket er avkall på …» går ut av brevet for påberopelsen og brevet for et krav. Brevet for «ingen krav» står. (e) OV-U115 punkt 21 og VS-U88 punkt 14: Setningene om at trekket av hele kravet fortsatt er et avkall, går ut. Regelen er da den samme som for en kravpost og en frist. **Ikke avgjort av svaret:** KA-U22 og beslutningsdelen i HF-U35 sier at trekket ikke har fritekst i første versjon. Bygges i #3670.'''
+**Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** (a) HF-U35 punkt 1: Leddet om at totalentreprenøren gir avkall ved å trekke et krav, går ut. Punkt 2 gjelder ikke lenger trekket. Begge står for «ingen krav» og for et godtatt avslag. Sperrene mot trekket står i KA-U51 punkt 9 og OV-U144 punkt 1, og ikke i HF-U35 punkt 3. (b) KA-U51 punkt 1 går ut. I punkt 2 står det at trekket bare gjelder det kravet som er trukket, og at det ikke opphever et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale. Ordet «avkall» der følger punkt 1. Resten av punktet står. (c) LV-U84 punkt 10: Trekket viser fortsatt til kravversjonen eller påberopelsen som trekkes, men brevet sier ikke at det er et avkall. Det brevet sier etter LV-U123 om at saken er avsluttet, og hvilke krav som faller bort, står. (d) KA-U22: «Trekket er avkall på …» går ut av brevet for påberopelsen og brevet for et krav. Brevet for «ingen krav» står. (e) OV-U115 punkt 21 og VS-U88 punkt 14: Setningene om at trekket av hele kravet fortsatt er et avkall, går ut. Regelen er da den samme som for en kravpost og en frist. **Ikke avgjort av svaret:** KA-U22 og beslutningsdelen i HF-U35 sier at trekket ikke har fritekst i første versjon, og at et avgrenset eller betinget avkall sendes utenfor løsningen. Bakgrunnen for spørsmålet forutsetter at totalentreprenøren kan skrive avkallet i en begrunnelse. Svaret sier ikke om trekket skal ha et felt for det. Bygges i #3670.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "2A"
@@ -21652,14 +21652,14 @@ sporsmal = '''
 Spørsmålet i [#3658](https://github.com/khjohns/endringsmeldinger/issues/3658), ordrett: «Hvilket dokument skal de korte brevene omtale når dokumentet med varselet er rettet?» I kommentaren med svaret står det slik: «Hvilket dokument skal et kort brev vise til når dokumentet er rettet? A er det rettede dokumentet, og B er dokumentet slik det var før rettingen.» De korte brevene er de om bytte av varsel og rettet dato etter VS-U146 punkt 11.'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 31.12, ordrett: «2 A» ([8265848826](https://github.com/khjohns/endringsmeldinger/issues/3658#issuecomment-8265848826)). 2 er nummeret på spørsmålet.'''
+Oppdragsgiver 31.12, ordrett: «2 A» ([8265848826](https://github.com/khjohns/endringsmeldinger/issues/3658#issuecomment-8265848826)).'''
 forhold = [
   { art = "presiserer", vedtak = "vs-u146" },
   { art = "utvider", vedtak = "vs-u174" },
   { art = "utvider", vedtak = "vs-u177" },
 ]
 folge = '''
-Presiserer VS-U146 punkt 11. Utvider VS-U174 og VS-U177 fra et nytt krav og en ny versjon av påberopelsen til de korte brevene. **Lesning, og ikke oppdragsgivers ord:** Regelen gjelder omtalen av varselet i brevet og i skjemaet for det. Et brev som er sendt før rettingen, endres ikke (MM-U50). Datoen for et varsel et krav alt viser til, endres fortsatt bare i et kort brev (OV-U150 punkt 2 og VS-U146 punkt 11). Bygges i #3658.'''
+Presiserer VS-U146 punkt 11. Utvider VS-U174 og VS-U177 fra et nytt krav og en ny versjon av påberopelsen til de korte brevene. **Lesning, og ikke oppdragsgivers ord:** 2 i svaret er nummeret på spørsmålet, og A er alternativet. Regelen gjelder omtalen av varselet i brevet og i skjemaet for det. Et brev som er sendt før rettingen, endres ikke (MM-U50). Datoen for et varsel et krav alt viser til, endres fortsatt bare i et kort brev (OV-U150 punkt 2 og VS-U146 punkt 11). Bygges i #3658.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
