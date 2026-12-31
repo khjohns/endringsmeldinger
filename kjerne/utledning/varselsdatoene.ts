@@ -109,16 +109,16 @@ function varseletEtter322(u: Utledning): DatertUtsagn | null {
 export function datoenForDokumentet(u: Utledning, dokument: string): string | null {
   const d = u.dokumentene.find((x) => x.id === dokument);
   if (!d) return null;
-  const oppgitt = new Map(
-    [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()].flatMap(
-      ({ varsel: { id, henvisning: h } }) =>
-        'dokument' in h ? [[h.element ?? id, h.dato] as const] : []
-    )
+  const oppgitt = [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()].flatMap(
+    ({ varsel: { id, henvisning: h } }) =>
+      'dokument' in h ? [{ punkt: h.element ?? id, dato: h.dato }] : []
   );
   const datoene = new Set(
-    d.innhold.flatMap((p) =>
-      p.avsender === 'TE' && p.varsel_id ? [oppgitt.get(p.varsel_id) ?? d.sendt] : []
-    )
+    d.innhold.flatMap((p) => {
+      if (p.avsender !== 'TE' || !p.varsel_id) return [];
+      const forPunktet = oppgitt.flatMap((o) => (o.punkt === p.varsel_id ? [o.dato] : []));
+      return forPunktet.length ? forPunktet : [d.sendt];
+    })
   );
   const [datoen] = datoene;
   return datoene.size === 1 ? datoen! : null;

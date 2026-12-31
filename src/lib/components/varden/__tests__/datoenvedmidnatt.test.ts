@@ -19,7 +19,7 @@ const I_MORGEN = '2026-11-03';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
-  vi.setSystemTime(new Date(`${I_DAG}T23:55:00+01:00`));
+  vi.setSystemTime(new Date(`${I_DAG}T23:59:50+01:00`));
 });
 afterEach(() => {
   cleanup();
@@ -68,8 +68,8 @@ it.each([
     expect(oppgittDatoEtterBrevet(kommando(gjelder), I_DAG)?.regel).toBe('DATO_ETTER_BREVET');
     expect([datoen.max, onbrevkontroll.mock.calls.length]).toEqual([I_DAG, 0]);
 
-    vi.setSystemTime(new Date(`${I_MORGEN}T00:04:00+01:00`));
-    vi.advanceTimersByTime(60_000);
+    vi.setSystemTime(new Date(`${I_MORGEN}T00:00:04+01:00`));
+    vi.advanceTimersByTime(1000);
     await tick();
     await gaaVidere();
     expect(oppgittDatoEtterBrevet(kommando(gjelder), I_MORGEN)).toBeNull();

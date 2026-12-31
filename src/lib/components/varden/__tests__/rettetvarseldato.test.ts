@@ -8,6 +8,8 @@ import { expect, it } from 'vitest';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { FRISTKRAV, PAABEROPELSE, sak, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import { FAST, REGNING, dokument } from '#kjerne/tester/omleggingsforloep.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { kravetOgSvaret, varsleneFoerArbeidet } from '#lib/components/varden/vederlagsoversikt.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { tidslinjelinjene } from '#lib/components/varden/tidslinjelinjene.ts';
 import { varsellinjeneISaken } from '#lib/components/varden/varsellinjene.ts';
@@ -171,3 +173,36 @@ it.each(['32.2', '33.4'] as const)(
     expect(linja.naar).toBe('2026-09-28');
   }
 );
+
+it('kortet omtaler dokumentet med den rettede datoen, også når kravet er trukket (VS-U146 punkt 11)', () => {
+  const s = sak();
+  const d = dokument(s, '34.4', '2026-09-30', 'Graving');
+  for (const kommandoen of TILFELLENE['34.4'].bygg(d)) s.send('TE', kommandoen);
+  s.send('TE', { type: 'retting_av_varseldato', varsel: d.varsel, til: '2026-09-28' });
+  const varselet = () => {
+    const u = s.u();
+    const alle = brevene(u);
+    return kravetOgSvaret(u, alle)!
+      .poster.flatMap((p) => varsleneFoerArbeidet(p, alle))
+      .map((v) => [v.dato, v.brev?.omtale]);
+  };
+  const ventet = [['2026-09-28', 'totalentreprenørens brev av 28. september 2026']];
+  expect(varselet()).toEqual(ventet);
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(varselet()).toEqual(ventet);
+});
+
+it('et dokument der samme punkt er varselet etter to bestemmelser, beholder datoen når bare den ene er rettet', () => {
+  const s = sak();
+  const d = dokument(s, '32.2', '2026-09-30');
+  s.send('TE', { ...PAABEROPELSE, varsler: [d] });
+  s.send(
+    'TE',
+    vederlagskrav([{ ...REGNING, varsler: [{ hjemmel: '34.4', ...d, gjelder: 'Graving' }] }])
+  );
+  const varselet = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id;
+  expect(varselet, 'forutsetning: varslene har ulik ID').not.toBe(d.varsel);
+  s.send('TE', { type: 'retting_av_varseldato', varsel: varselet, til: '2026-09-28' });
+  const linja = tidslinjelinjene(s.u(), 'vederlag').find((l) => l.noekkel === d.dokument)!;
+  expect(linja.naar).toBe('2026-09-30');
+});

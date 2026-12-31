@@ -32,6 +32,7 @@ import {
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
+  brevetMedDatoen,
   medForbehold,
   meddeltISaken,
   omOppgjoersformen,
@@ -256,17 +257,12 @@ export const varsleneFoerArbeidet = (
   { kravpost }: Pick<Posten, 'kravpost'>,
   alle: readonly Brevet[]
 ): { id: string; brev: Brevet | null; dato: string }[] =>
-  (kravpost.varsler ?? []).flatMap((v) =>
-    v.hjemmel === '34.4'
-      ? [
-          {
-            id: v.id,
-            brev: alle.find((b) => b.id === stedetForVarselet(v)) ?? null,
-            dato: v.henvisning.dato,
-          },
-        ]
-      : []
-  );
+  (kravpost.varsler ?? []).flatMap((v) => {
+    if (v.hjemmel !== '34.4') return [];
+    const { dato } = v.henvisning;
+    const b = alle.find((b) => b.id === stedetForVarselet(v));
+    return [{ id: v.id, brev: b ? brevetMedDatoen(b, dato) : null, dato }];
+  });
 
 /** Summen av de faste beløpene i hvert krav i vederlaget, etter brevet med kravet (U-12). */
 export function kravbeloepene(u: Utledning): Map<string, number> {

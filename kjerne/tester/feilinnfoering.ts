@@ -11032,10 +11032,7 @@ const MUTASJONER: Mutasjon[] = [
       'en sak som inngår i en endringsordre, regnes som åpen for et nytt svar (EO-U49 punkt 12)',
     fil: `${K}/utledning/predikater.ts`,
     endringer: [['!avsluttetAvTe(u) && u.inngaarIEndringsordre === null;', '!avsluttetAvTe(u);']],
-    mal: [
-      'en sak som inngår i en endringsordre, er lukket, og byggherren kan ikke svare på nytt',
-      'sier at saken står lukket når den inngår i en endringsordre: true',
-    ],
+    mal: ['en sak som inngår i en endringsordre, er lukket, og byggherren kan ikke svare på nytt'],
   },
   {
     id: 'F3672h',
@@ -11100,8 +11097,11 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varselsvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
+        'src/lib/components/varden/__tests__/byttetilbake.test.ts',
+        'src/lib/components/varden/__tests__/datoenvedmidnatt.test.ts',
         'src/lib/components/varden/__tests__/nykravpost.test.ts',
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
+        'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
