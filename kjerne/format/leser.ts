@@ -60,7 +60,12 @@ import {
   ulikSakIMerkingenOgTittelen,
   VARSELPUNKTET,
 } from './brevet.ts';
-import { avvikIBlankettdelen, avvikMellomDelene, SAMMENDRAGET } from './blanketten.ts';
+import {
+  avvikIBlankettdelen,
+  avvikMellomDelene,
+  SAMMENDRAGET,
+  vedleggslinje,
+} from './blanketten.ts';
 import {
   erKalenderdato,
   lesVarselIder,
@@ -724,8 +729,11 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
   if (data.blankettramme !== undefined) {
     if ((h.format ?? 0) < FORMAT_MED_BLANKETT)
       throw new Uforstaatt('ordene rundt blanketten krever format 5 (B-10)');
-    if ((data.blankettramme.vedlegg?.verdier.length ?? 0) !== dokument.dokumentasjon.length)
+    const listen = data.blankettramme.vedlegg?.verdier ?? [];
+    if (listen.length !== dokument.dokumentasjon.length)
       throw new Uforstaatt('antallet vedlegg stemmer ikke med den sendte blanketten (BL-16)');
+    if (dokument.dokumentasjon.some((v, i) => listen[i] !== vedleggslinje(v.filnavn, i)))
+      throw new Uforstaatt('vedleggslisten avviker fra den sendte blanketten (BL-16)');
     if (
       data.rammetekst !== undefined ||
       data.brevtekst?.some((a) => a.oppbygning?.art !== 'blankett')

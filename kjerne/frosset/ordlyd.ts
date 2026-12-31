@@ -518,7 +518,6 @@ export const BLANKETTENS_ORDLYD = {
     arkivsak: (saksnummer: string) => `Arkivsak ${saksnummer}`,
     avsenderlinje: (avsender: string, adresse: string[]) =>
       [avsender, ...(adresse.length ? [adresse.join(', ')] : [])].join(' · '),
-    vedlegget: (nummer: number, filnavn: string) => `${nummer} ${filnavn}`,
     paaberopelse: 'påberopelse',
     byggherrensSvar: (gjelder: string) => `byggherrens svar på ${gjelder}`,
     umerketBrev: (avsender: Part, dato: string) => `${PARTEN[avsender]}s brev av ${dato}`,

@@ -24,6 +24,9 @@ import type {
 /** Punktet med sammendraget, først i et samlet brev. Det gjelder brevet, ikke ett element (BL-11). */
 export const SAMMENDRAGET = 'sammendrag';
 
+/** En linje i vedleggslisten etter underskriften (BL-16). */
+export const vedleggslinje = (filnavn: string, indeks: number) => `${indeks + 1} ${filnavn}`;
+
 type Blankettavsnitt = Avsnitt & { oppbygning: Blankett };
 type Tabellen = Extract<Blankettrute, { art: 'tabell' }>;
 

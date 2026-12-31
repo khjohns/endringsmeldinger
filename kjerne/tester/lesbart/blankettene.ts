@@ -110,10 +110,16 @@ export const BLANKETTENE: Lesbar[] = [
     'tabelltekst',
     ['format/brevet.ts:laastMedOppbygning', 'frosset/brevtekst.ts:gjengi'],
   ],
-  // BL-20, #3168: henvisningene i brevet har en kilde i saken, ellers er saken ikke forstått.
-  // BL-16. Leseren sammenligner antall vedlegg med listen ved sending.
+  // BL-16. Leseren sammenligner vedleggene med listen ved sending.
   ['Blankettramme', 'brevtekst', 'vedlegg', ['format/leser.ts:kontrollerBrevfeltene']],
   ['Referansefelt', 'brevtekst', 'verdier', ['format/leser.ts:kontrollerBrevfeltene']],
+  [
+    'format/blanketten.ts',
+    'brevtekst',
+    'vedleggslinje',
+    ['format/leser.ts:kontrollerBrevfeltene', 'frosset/brevhode.ts:blankettramme'],
+  ],
+  // BL-20, #3168: henvisningene i brevet har en kilde i saken, ellers er saken ikke forstått.
   ['Blankettramme', 'brevtekst', 'viser_til', BLANKETTEN],
   ['Blankettramme.viser_til', 'brevtekst', 'linjer', BLANKETTEN],
   ['Dokument', 'brevtekst', 'brevtekst blankettramme', BLANKETTEN],
@@ -351,7 +357,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD.hode',
     'brevtekst',
-    'arkivsak avsenderlinje brev dato eksMva elektroniskGodkjent fra godkjentAv kontrakten kopi parten sak til underskriftFor underskriveren utarbeidetAv ved vedlegg vedlegget',
+    'arkivsak avsenderlinje brev dato eksMva elektroniskGodkjent fra godkjentAv kontrakten kopi parten sak til underskriftFor underskriveren utarbeidetAv ved vedlegg',
     ['frosset/brevhode.ts'],
   ],
   [
@@ -388,7 +394,12 @@ export const BLANKETTENE: Lesbar[] = [
     'aksept foresporsel foresporselssvar kunnskapsdato trekk',
     ['frosset/brevtekst.ts'],
   ],
-  ['Vedlegg', 'utsagn', 'filnavn', ['kommandoer/skriving.ts']],
+  [
+    'Vedlegg',
+    'utsagn',
+    'filnavn',
+    ['kommandoer/skriving.ts', 'format/leser.ts:kontrollerBrevfeltene'],
+  ],
   ['format/blanketten.ts', 'brevtekst', 'erBlankett harBeloep', ['kommandoer/skriving.ts']],
   ['format/brevet.ts', 'brevtekst', 'harUtsagnstittel', ['frosset/brevtekst.ts']],
   ['format/brevet.ts', 'brevtekst', 'sakensKode', ['frosset/brevhode.ts']],

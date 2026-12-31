@@ -12,7 +12,8 @@ import { KJERNE } from '../versjon.ts';
 import { varsleneSomKanVelgesEtter } from '../spor/vederlag/kommando.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { type Data, PAABEROPELSE, sak, vedlagt, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { mellomlager } from './klient.ts';
 
 const SVIKT: Data = {
   ...PAABEROPELSE,
@@ -190,6 +191,24 @@ describe('varselet i et dokument eller et annet brev (VS-U146 punkt 8 og 10)', (
       }
     }
   );
+
+  it('leseren avviser bytte av filnavn i journalen (LV-U14, MM-U60 punkt 1–2)', () => {
+    const s = paaberopt();
+    const d = dokument(s, '2026-09-20', { hjemmel: '34.4', gjelder: 'Graving' });
+    const filer = (filnavn: string) => [
+      ...mellomlager({ dokumentasjon: [randomUUID()] }, filnavn).values(),
+    ];
+    s.journal.at(-1)!.data.dokumentasjon = filer('A.pdf');
+    const rad = s.send('TE', krav(d()));
+    expect(vedlagt(rad)).toEqual(['1 A.pdf']);
+    expect(utledJournal(s.journal, KJERNE).begrensninger).toEqual([]);
+
+    rad.data.dokumentasjon = filer('B.pdf');
+    expect(utledJournal(s.journal, KJERNE).begrensninger).toContainEqual({
+      hendelse: rad.event_id,
+      grunn: 'vedleggslisten avviker fra den sendte blanketten (BL-16)',
+    });
+  });
 
   it('samme dokumentpunkt kan ikke ha ulik dato på to kravposter', () => {
     const s = paaberopt();

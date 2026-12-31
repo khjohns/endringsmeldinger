@@ -10628,11 +10628,18 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        '(data.blankettramme.vedlegg?.verdier.length ?? 0) !== dokument.dokumentasjon.length',
-        '(data.blankettramme.vedlegg?.verdier.length ?? 0) < dokument.dokumentasjon.length',
+        'listen.length !== dokument.dokumentasjon.length',
+        'listen.length < dokument.dokumentasjon.length',
       ],
     ],
     mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
+  {
+    id: 'F3638i',
+    feilklasse: 'antallet alene godtas når filnavnet avviker fra den sendte blanketten (BL-16)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['listen[i] !== vedleggslinje(v.filnavn, i)', 'false']],
+    mal: ['leseren avviser bytte av filnavn i journalen'],
   },
 ];
 /** En kopi av arbeidstreet. */

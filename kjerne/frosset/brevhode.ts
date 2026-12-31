@@ -4,6 +4,7 @@
  * gjengir det frosne. Et brev i format 2 har dem ikke, og de settes sammen her ved visningen.
  */
 
+import { vedleggslinje } from '../format/blanketten.ts';
 import { sakensKode } from '../format/brevet.ts';
 import { BLANKETTENS_ORDLYD, PARTEN, stor } from './ordlyd.ts';
 import type {
@@ -182,7 +183,7 @@ export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): 
       bekreftelse: g.godkjenning ? ord.elektroniskGodkjent : null,
     },
     vedlegg: g.vedlegg.length
-      ? { etikett: ord.vedlegg, verdier: g.vedlegg.map((v, i) => ord.vedlegget(i + 1, v)) }
+      ? { etikett: ord.vedlegg, verdier: g.vedlegg.map(vedleggslinje) }
       : null,
     kopi: kopimottakerne(hode, ord.kopi),
     bunntekst: [
