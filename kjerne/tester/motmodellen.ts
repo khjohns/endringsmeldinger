@@ -27,7 +27,6 @@ import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts'
 import { registrertDato } from '../format/leser.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
-import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { FULLT, godta, svarVederlag } from './omleggingsforloep.ts';
@@ -378,9 +377,8 @@ function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', 
     krav?.id ?? 'ingen',
     {
       resultat: om.ellers === 'frafalt' ? 'paalegg_frafalt' : om.ellers,
-      ...(om.hvis.length || krav?.innhold.hovedkategori === 'endring'
-        ? { grunnlag_varslet_i_tide: !om.hvis.length }
-        : {}),
+      // VS-U178. Uten et eget utfall ved for sen varsling har modellen ingen innsigelse.
+      grunnlag_varslet_i_tide: om.hvis.length === 0,
     },
     {}
   );
@@ -1069,9 +1067,8 @@ function vederlagskommandoene(
               : tall === 0
                 ? { vurdering: 'avslaatt' }
                 : { vurdering: 'delvis', godkjent_beloep: tall }),
-          ...(post?.saerskilt || p.mot34_1_3 != null
-            ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null }
-            : {}),
+          // VS-U178. Modellen tar stilling også for ordinære poster etter en tidligere innsigelse.
+          saerskilt_varslet_i_tide: p.mot34_1_3 == null,
           // En tom liste er at varselet mangler.
           ...(p.mot34_1_3?.length === 0 ? { saerskilt_mener_om_varselet: 'mangler' } : {}),
           ...(harOrd
@@ -1086,17 +1083,11 @@ function vederlagskommandoene(
       ];
     });
     const svaret = gjeldendeKrav
-      ? vederlagssvar(
-          s,
-          Object.fromEntries(vurderingene),
-          varselEtter3412KrevesIkke(u) && !v.forSent
-            ? {}
-            : {
-                hovedkrav_varslet_i_tide: !v.forSent,
-                ...(variant === 'begge' &&
-                  v.forSent && { mener_om_varselet: 'for_sent_og_mangler' }),
-              }
-        )
+      ? vederlagssvar(s, Object.fromEntries(vurderingene), {
+          // VS-U178. Bruk modellens valg også når varselet etter 34.1.2 ellers er valgfritt.
+          hovedkrav_varslet_i_tide: !v.forSent,
+          ...(variant === 'begge' && v.forSent && { mener_om_varselet: 'for_sent_og_mangler' }),
+        })
       : svar('vederlag', 'ingen', { kravposter: [] });
     ut.push(
       gjeldendeSvar
