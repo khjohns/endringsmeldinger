@@ -1556,7 +1556,6 @@ sted = ["kjerne/spor/forhold/tekst.ts:innsigelsenFoerSvaret"]
 belegg = ["VS-U178"]
 utfall = "faller"
 grunn = "VS-U178: Løsningen regner ikke ut når innsigelsen først ble gitt, eller om den er frafalt imellom. Byggherren velger hvilke tidligere svar brevet viser til."
-endring = "Leddet om et svar som er lagt til, faller (OV-U150 punkt 1). Rekken gjelder i stedet når brevet sier når innsigelsen først ble gitt, også i et innlegg eller et dokument (VS-U146 punkt 13)."
 dekning = "delvis"
 i_det_nye = "Først gitt: Brev.foerstGitt lagrer stedet. Regelen om rekken og frafallet imellom mangler."
 tema = ["brevet"]
