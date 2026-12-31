@@ -714,7 +714,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak med det gamle brevet (#3671)',
       const { vedlegg_id: vedlegg } = lastet.kropp.vedlegg as { vedlegg_id: string };
       const svar = await sendMedTekst(url, annet, sakId, {
         versjon: 2,
-        kommando: { ...varselIDokument([vedlegg]), innhold: PUNKTENE },
+        kommando: { ...varselIDokument([vedlegg]), sendt: VARSLET, innhold: PUNKTENE },
       });
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
       const { journal } = await lesSaken(
