@@ -21483,7 +21483,7 @@ forhold = [
   { art = "opphever", vedtak = "vs-u176" },
 ]
 folge = '''
-**Vilkårene** er orkestratorens anbefaling, som oppdragsgiver svarte ja til. **Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** (a) VS-U146 punkt 12: At utfallet følger det siste svaret, også når innsigelsen ikke er med i det, står. At brevet sier at innsigelsen er frafalt, går ut. (b) VS-U146 punkt 13: At brevet alltid sier når innsigelsen først ble gitt, og regelen for hvilken dato det er, går ut. At byggherren kan vise til et innlegg, et dokument eller et brev i en annen sak, står. (c) VS-U146 punkt 16, VS-U108 og VS-U110: Har byggherren hatt en innsigelse i et brev i saken etter samme bestemmelse, sier brevet at de ikke har noen, og de kan svare bare på varselet for å si det. Har de ikke hatt en før, sier brevet fortsatt ikke noe om varselet, unntatt etter punkt 34.3.3. (d) LV-U84 punkt 16, slik VS-U146 endret det: «frafaller den» erstattes av vilkår 2. (e) LV-U118 og LV-U119: Et nytt svar viser bare til et tidligere svar om innsigelsen når byggherren velger det, og innsigelsen beholder ikke en dato fra et tidligere brev. Resten av vedtakene står, også for påberopelsen. (f) VS-U171 og VS-U176 krevde at brevet viste til den første innsigelsen. Nå velger byggherren det selv, og brevet sier hva den gjaldt. At partene avgjør hva et tidligere svar betyr, står i MM-U60 punkt 6 og i «Felles for vedtakene» i VS-U146. **Åpent:** Hva brevet sier for punkt 34.4 når byggherren ikke lenger har innsigelsen. VS-U63 er ikke endret. Spørsmålet står i #3661. **Falt bort:** Spørsmål 3 og 4 i #3659 gjaldt en liste i brevet og er ikke besvart. Bygges i #3661, som også har kravet om én eier.'''
+**Vilkårene** er orkestratorens anbefaling, som oppdragsgiver svarte ja til. **Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** (a) VS-U146 punkt 12: At utfallet følger det siste svaret, også når innsigelsen ikke er med i det, står. At brevet sier at innsigelsen er frafalt, går ut. (b) VS-U146 punkt 13: At brevet alltid sier når innsigelsen først ble gitt, og regelen for hvilken dato det er, går ut. At byggherren kan vise til et innlegg, et dokument eller et brev i en annen sak, står. (c) VS-U146 punkt 16, VS-U108 og VS-U110: Har byggherren hatt en innsigelse i et brev i saken etter samme bestemmelse, sier brevet at de ikke har noen, og de kan svare bare på varselet for å si det. Har de ikke hatt en før, sier brevet fortsatt ikke noe om varselet, unntatt etter punkt 34.3.3. (d) LV-U84 punkt 16, slik VS-U146 endret det: «frafaller den» erstattes av vilkår 2. (e) LV-U118 og LV-U119: Et nytt svar viser bare til et tidligere svar om innsigelsen når byggherren velger det, og innsigelsen beholder ikke en dato fra et tidligere brev. Resten av vedtakene står, også for påberopelsen. (f) VS-U171 og VS-U176 krevde at brevet viste til den første innsigelsen. Nå velger byggherren det selv, og brevet sier hva den gjaldt. At partene avgjør hva et tidligere svar betyr, står i MM-U60 punkt 6 og i «Felles for vedtakene» i VS-U146. For punkt 34.4 står regelen i VS-U179. **Falt bort:** Spørsmål 3 og 4 i #3659 gjaldt en liste i brevet og er ikke besvart. Bygges i #3661, som også har kravet om én eier.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "1A"
@@ -21502,6 +21502,38 @@ navn = "1C"
 anbefalt = true
 tekst = '''
 Hva skal brevet si om det byggherren har skrevet før om et varsel? Bare det byggherren selv velger å vise til. Da kan totalentreprenøren gå glipp av svar som taler for dem. Vilkår 1: Skjemaet viser byggherren de tidligere svarene deres i saken, med dato og hva de gjaldt. Byggherren krysser av for dem de vil vise til. Ingenting er krysset av på forhånd. Brevet viser bare til dem som er valgt, og datoen og innholdet hentes fra det sendte brevet. Vilkår 2: Brevet sier uttrykkelig at byggherren ikke har noen innsigelse når de har hatt en før i saken etter samme bestemmelse. I spørsmål 2 står det slik: «Når de har hatt en før i saken etter samme bestemmelse, også mot et annet varsel eller krav. Skjemaet krever at de velger.»'''
+
+[[gruppe.vedtak]]
+id = "VS-U179"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3659"]
+klasse = "vedtak"
+designdel = '''
+Den konkrete ordlyden i brevet.'''
+sporsmal = '''
+Oppfølgingsspørsmål til VS-U178 i [8255973318](https://github.com/khjohns/endringsmeldinger/issues/3659#issuecomment-8255973318), ordrett: «Totalentreprenøren varsler om regningsarbeid 1. oktober og krever betaling for det 3. oktober. Byggherren svarer 5. oktober at varselet kom for sent, og svarer på nytt 7. oktober uten innsigelsen. Hva skal brevet 7. oktober si om varselet?» Det gjelder varselet etter punkt 34.4. Oppdragsgiver fikk vite at VS-U63 sier noe annet, og at totalentreprenøren kan lese svaret som at varselet kom i tide.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «A» ([8255973318](https://github.com/khjohns/endringsmeldinger/issues/3659#issuecomment-8255973318)).'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u63" },
+  { art = "presiserer", vedtak = "vs-u178" },
+]
+folge = '''
+**Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** I VS-U63 går det ut at byggherren gir opp innsigelsen uttrykkelig, og at brevet sier det. At løsningen ikke tilbyr et uttrykkelig standpunkt om at varselet kom i tide, står. Bygges i #3661.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Totalentreprenøren varsler om regningsarbeid 1. oktober og krever betaling for det 3. oktober. Byggherren svarer 5. oktober at varselet kom for sent, og svarer på nytt 7. oktober uten innsigelsen. Hva skal brevet 7. oktober si om varselet? «Byggherren har ingen innsigelse mot varselet.» Det samme som for de andre varslene. Brevet sier ikke at varselet kom i tide.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+«Byggherren gir opp innsigelsen fra 5. oktober.» Punkt 34.4 beholder sin egen regel (VS-U63).'''
+forkastet = true
 
 [[gruppe]]
 tittel = "Endringsordre og forsering"

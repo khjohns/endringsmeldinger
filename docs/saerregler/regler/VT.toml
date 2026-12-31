@@ -1618,7 +1618,7 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 12 og 16", "LV-U84", "VS-U178"]
 utfall = "med videre"
-endring = "Et svar sier ikke at varselet kom i tide. Linjen sier at byggherren ikke har en innsigelse, og ikke at den er frafalt (VS-U178). Hva som gjelder for punkt 34.4, er åpent (#3661)."
+endring = "Et svar sier ikke at varselet kom i tide. Linjen sier at byggherren ikke har en innsigelse, og ikke at den er frafalt (VS-U178). Det gjelder også punkt 34.4 (VS-U179)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Sammendraget og linjene: Finnes ikke."

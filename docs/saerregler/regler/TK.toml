@@ -658,7 +658,7 @@ sted = [
 ]
 belegg = ["VS-U178", "LV-U84 punkt 16", "LV-U5"]
 utfall = "med videre"
-endring = "Brevet sier ikke at innsigelsen er frafalt. Det sier at byggherren ikke har noen innsigelse når de har hatt en før i saken etter samme bestemmelse, og hvilken kravpost det gjelder. Det viser til det tidligere brevet bare når byggherren velger det (VS-U178). Hva brevet sier for punkt 34.4, er åpent (#3661)."
+endring = "Brevet sier ikke at innsigelsen er frafalt. Det sier at byggherren ikke har noen innsigelse når de har hatt en før i saken etter samme bestemmelse, og hvilken kravpost det gjelder. Det viser til det tidligere brevet bare når byggherren velger det (VS-U178). Det gjelder også punkt 34.4 (VS-U179)."
 dekning = "mangler"
 i_det_nye = "Frafall av innsigelse: Brevet sier ikke at innsigelsen er frafalt"
 tema = ["svaret, varslene og innsigelsene"]

@@ -158,7 +158,7 @@ regel = "Et svar som ikke sier noe om varselet etter punkt 34.4, gir ikke opp en
 sted = ["kjerne/utledning/innsigelser.ts:uttalelsen"]
 belegg = ["VS-U146 punkt 12", "LV-U118"]
 utfall = "faller"
-grunn = "VS-U146 punkt 12 snur regelen: Et nytt svar erstatter hele det forrige, og innsigelsen står ikke når den ikke er med. Hva brevet sier for punkt 34.4, er åpent (#3661)."
+grunn = "VS-U146 punkt 12 snur regelen: Et nytt svar erstatter hele det forrige, og innsigelsen står ikke når den ikke er med. Brevet sier at byggherren ikke har noen innsigelse mot varselet (VS-U179)."
 dekker = ["M:F777"]
 
 [[regel]]
