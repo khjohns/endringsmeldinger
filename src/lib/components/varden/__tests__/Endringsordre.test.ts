@@ -433,11 +433,14 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     for (const navn of ['Ja', 'Nei'])
       expect(screen.getByRole<HTMLInputElement>('radio', { name: navn }).checked).toBe(false);
     await seBrevet();
-    expect(
+    await fireEvent.click(
       await screen.findByRole('link', {
         name: 'Svar på om endringsordren også pålegger en endring.',
       })
-    ).toBeTruthy();
+    );
+    const spoersmaalet = screen.getByRole('group', { name: /Pålegger endringsordren/ });
+    expect(document.activeElement).toBe(spoersmaalet);
+    expect(spoersmaalet.dataset.fraLista).toBe('');
 
     await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
     expect(screen.getByLabelText('Byggherrens beskrivelse')).toBeTruthy();

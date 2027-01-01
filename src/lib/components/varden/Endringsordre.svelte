@@ -36,7 +36,7 @@
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import Valg from './Valg.svelte';
-  import { fokuser } from './mangler';
+  import { fokuser, fraLista, type Mangel } from './mangler';
   import { SMAL, medietreff } from './medie.svelte';
   import type { Kontrollbrev } from './nysak';
   import {
@@ -352,6 +352,15 @@
     await fokuser(() => oppsummering);
   }
 
+  /** Spørsmålet får fokus fra oppsummeringen med ringen synlig. De andre lenkene går som vanlig. */
+  function gaaTil(m: Mangel, e: MouseEvent) {
+    const felt = document.getElementById(m.felt);
+    if (!(felt instanceof HTMLFieldSetElement)) return;
+    e.preventDefault();
+    fraLista(felt);
+    felt.focus();
+  }
+
   /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
   function tilUtkastet() {
     kontroll = null;
@@ -435,6 +444,7 @@
           <Manglene
             tittel={ENDRINGSORDREN.mangler}
             mangler={synligeFeil.map((f) => ({ felt: id(f), tekst: feil[f], post: null }))}
+            ongaa={gaaTil}
             bind:element={oppsummering}
           />
         {/if}
@@ -538,27 +548,24 @@
             aktiv={venter === 'endringen'}
           >
             {#if spoerres}
-              <!-- Mål for lenken i oppsummeringen over feilene. -->
-              <div id={id('paalegget')} tabindex="-1" class="maal">
-                <Valg
-                  navn={id('paalegget-valg')}
-                  spoersmaal={ENDRINGSORDREN.paaleggerEndring}
-                  hjelp={ENDRINGSORDREN.paaleggerEndringHjelp}
-                  valg={[
-                    { verdi: true, tekst: ENDRINGSORDREN.ja },
-                    { verdi: false, tekst: ENDRINGSORDREN.nei },
-                  ]}
-                  bind:verdi={
-                    () => u.paaleggerEndring,
-                    (svar) => {
-                      u.paaleggerEndring = svar;
-                      delete feil.paalegget;
-                      delete feil.beskrivelse;
-                    }
+              <Valg
+                navn={id('paalegget')}
+                spoersmaal={ENDRINGSORDREN.paaleggerEndring}
+                hjelp={ENDRINGSORDREN.paaleggerEndringHjelp}
+                valg={[
+                  { verdi: true, tekst: ENDRINGSORDREN.ja },
+                  { verdi: false, tekst: ENDRINGSORDREN.nei },
+                ]}
+                bind:verdi={
+                  () => u.paaleggerEndring,
+                  (svar) => {
+                    u.paaleggerEndring = svar;
+                    delete feil.paalegget;
+                    delete feil.beskrivelse;
                   }
-                  feil={feil.paalegget ?? null}
-                />
-              </div>
+                }
+                feil={feil.paalegget ?? null}
+              />
             {/if}
             <Tekstomraade
               id={id('beskrivelse')}
