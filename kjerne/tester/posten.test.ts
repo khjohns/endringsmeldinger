@@ -33,6 +33,7 @@ import {
   nyttSvar,
   svaret,
   trekket,
+  utledningen,
   vederlagspost,
   type Data,
 } from './postforloep.ts';
@@ -417,6 +418,19 @@ describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
     ],
   ] as const)('%s', (_, bestridt, krav, gjelder) => {
     expect(utsagneneDetGjelder(bestridt, { krav }).map((b) => b.id)).toEqual(gjelder);
+  });
+
+  it('avslaget på en uendret frist gjelder ikke posten med den', async () => {
+    const k = await kjoert([
+      endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
+      bestridelsen(2, 1, ['F1', 'F2']),
+      fristkravet(2, [10, 6]),
+      svaret(2, [0, 0]),
+    ]);
+    const u = await utledningen(k, 'KOE-2');
+    const { gjeldendeKrav: krav, gjeldendeSvar: avslag } = u.spor.frist;
+    const gjelder = utsagneneDetGjelder(u.bestridelsen!.utsagn, { krav: krav!, avslag: avslag! });
+    expect(k.navn.navngi(gjelder.map((b) => b.id))).toEqual(['F2']);
   });
 });
 

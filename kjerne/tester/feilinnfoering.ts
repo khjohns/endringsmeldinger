@@ -7543,7 +7543,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'en post som er ute av kravet, er fortsatt bestridt (EO-U76 punkt 1, EO-U97)',
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [['gjelder: krevdI(tidligere)', 'gjelder: []']],
-    mal: ['F-3175-K1', 'F-3175-K2', 'TB-23'],
+    mal: ['TB-23', 'en ny kravversjon uten kravposten om V2'],
   },
   {
     id: 'F3175d',
@@ -9073,7 +9073,7 @@ const MUTASJONER: Mutasjon[] = [
       'bestridelsen varer til forholdet er avklart når avslaget på kravet er godtatt (EO-U93)',
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [['!avslaatt.includes(b)', '!u.forholdAvklart || !avslaatt.includes(b)']],
-    mal: ['BO-01', 'BO-02: avslår forholdet igjen'],
+    mal: ['F-3325-2'],
   },
   {
     id: 'F3280m',
@@ -11632,7 +11632,7 @@ const MUTASJONER: Mutasjon[] = [
         "u.bortfall[k.id]?.utsagn === utsagn && u.bortfall[k.id]?.art === 'trekk'",
       ],
     ],
-    mal: ['PI-01', 'PI-06'],
+    mal: ['PI-01'],
   },
   {
     id: 'F3325m',
@@ -11653,7 +11653,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'avslaget avslutter bestridelsen av en post kravet ikke gjelder (EO-U97)',
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['iKravet.filter((b) => avslaatt.includes(b))', 'avslaatt']],
-    mal: ['TB-19 og TB-24', 'TB-21', 'TB-22'],
+    mal: ['avslaget på en uendret frist gjelder ikke posten'],
   },
   {
     id: 'F3325p',
