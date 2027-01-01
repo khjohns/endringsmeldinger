@@ -125,7 +125,7 @@ export {
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 export { foresporslerVedSvaret } from '../spor/frist/visning.ts';
-export { enighetenErBetinget, svaretPaaForholdet } from './gjeldende.ts';
+export { enighetenErBetinget } from './gjeldende.ts';
 export { oversiktenISvaret, tilstandenIVederlaget } from '../spor/vederlag/visning.ts';
 export { forserbareDager };
 export { betingelsenVedVisning, forholdetVedVisning } from './slikdenvises.ts';
@@ -244,8 +244,8 @@ export type DokumentVedKravet = Pick<DokumentISaken, 'id' | 'innhold' | 'beskriv
  * foreligger; byggherrens resultat og enighetens virkning står i linja under (MM-U22).
  */
 export const BETEGNELSER = [
-  'trukket',
   'falt_bort',
+  'trukket',
   'spesifisert_krav_etterspurt',
   'venter_paa_svar',
   'paalegg_frafalt',
@@ -270,8 +270,8 @@ export const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).
   trukket: (u, spor) => erTrukket(u, spor) && sendt(u, spor),
-  // K-19 i målbildet for kjernen. Enigheten eller svaret om kravet sier ikke lenger noe.
-  falt_bort: faltBortIAapenSak,
+  // MM-U78 og MM-U80: kravet falt bort med forholdet, og var ikke trukket for seg.
+  falt_bort: (u, spor) => erKravspor(spor) && bortfalletISporet(u, spor)?.spor === 'forhold',
   // Mens saken ikke er avsluttet og ikke inngår i en endringsordre (MM-U31).
   spesifisert_krav_etterspurt: (u, spor) => visningI(spor).kravetErEtterspurt(u),
   venter_paa_svar: venterPaaSvar,
@@ -1130,11 +1130,7 @@ const INGENTING: Foreligger = {
 
 function foreligger(u: Utledning, spor: Spor): Foreligger {
   return {
-    // MM-U78: Kravet faller bort med forholdet, også når saken er avsluttet.
-    betegnelse:
-      erKravspor(spor) && bortfalletISporet(u, spor)?.spor === 'forhold'
-        ? 'falt_bort'
-        : betegnelse(u, spor),
+    betegnelse: betegnelse(u, spor),
     venter_paa_svar: venterPaaSvar(u, spor),
     svar_ikke_godtatt: svarIkkeGodtatt(u, spor),
     i_dokument: iDokument(u, spor),

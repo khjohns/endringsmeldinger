@@ -423,15 +423,10 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
   it('et nytt svar som endrer ett tall, erstatter bare det tallet i leddene', () => {
     const s = saken();
     s.send('BH', brev(s, poster(10000), FOR_SENT));
-    // VS-U178 vilkår 2: etter innsigelsen må også P2 ha et svar om varselet etter punkt 34.1.3.
-    const alle = (hvisForSent: number) => {
-      const p = poster(hvisForSent);
-      return { ...p, P2: { ...p.P2, saerskilt_varslet_i_tide: true } };
-    };
-    s.send('BH', brev(s, alle(20000), FOR_SENT));
+    s.send('BH', brev(s, poster(20000), FOR_SENT));
     expect(leddene(s)).toEqual([[20000, 60000, 100000], [80000], [0, null, null, null]]);
     expect(gjeldendeSvar(s).utregning.godkjent_beloep).toBe(100000);
-    s.send('BH', brev(s, alle(10000), FOR_SENT));
+    s.send('BH', brev(s, poster(10000), FOR_SENT));
     expect(senkningen(s.u(), 'vederlag')?.senket).toEqual([
       {
         gjelder: svarenePaaKravpostene(gjeldendeSvar(s))[0]!.gjelder,
@@ -446,20 +441,20 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
 
 it('et nytt svar gjentar innsigelsen etter punkt 34.1.3 mot en vanlig kravpost (VS-U146 punkt 13)', () => {
   const s = medKravposter(fast('Betong', 100000), fast('Armering', 80000));
-  const svaret = (begrenset: number, p2: Data = {}) =>
-    brev(s, {
-      P1: { ...godkjent, saerskilt_varslet_i_tide: false, begrenset_beloep: begrenset },
-      P2: { ...godkjent, ...p2 },
-    });
-  s.send('BH', svaret(40000));
+  const svaret = (p1: Data) => brev(s, { P1: { ...godkjent, ...p1 }, P2: godkjent });
+  const forSent = (begrenset: number) =>
+    svaret({ saerskilt_varslet_i_tide: false, begrenset_beloep: begrenset });
+  s.send('BH', forSent(40000));
   const { gjeldendeKrav, gjeldendeSvar: foerste } = s.u().spor.vederlag;
   const [betong] = kravposterI(gjeldendeKrav!);
   expect(tidligereSvar(s.u())).toMatchObject([
     { standpunkt: { gjelder: betong!.id, hjemmel: '34.1.3' }, dokument: foerste!.dokument },
   ]);
-  // VS-U178 vilkår 2: etter innsigelsen må også P2 ha et svar.
-  expect(s.avvist('BH', svaret(50000))).toBe('UGYLDIG_VURDERING');
-  s.send('BH', svaret(50000, { saerskilt_varslet_i_tide: true }));
+  // Byggherren har hatt innsigelsen mot P1 (VS-U178 vilkår 2), og ikke mot P2 (VS-U184).
+  expect(s.avvist('BH', svaret({}))).toBe('UGYLDIG_VURDERING');
+  const uten = s.vis('BH', svaret({ saerskilt_varslet_i_tide: true }))!.join(' ');
+  expect(uten.split('Byggherren har ingen innsigelse mot varselet.')).toHaveLength(2);
+  s.send('BH', forSent(50000));
   expect(leddene(s)).toEqual([[50000, 100000], [80000]]);
 });
 

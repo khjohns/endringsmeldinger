@@ -293,7 +293,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect(linja(k.ny_sak_id)).toMatchObject({ kode: 'eo', inngaar_i_endringsordre: null });
   });
 
-  it('A11, EO-U50: dagene i en post om fristen står i fristtabellen som godkjent i EO-saken, og datoen endres ikke', async () => {
+  it('EO-U77 punkt 1: dagene i en post om fristen i en sendt endringsordre flytter datoen i fristtabellen, også uten en enighet', async () => {
     await iTransaksjon(o.datalag.base.pool, null, (r) =>
       settInn(r, 'kontraktsfrist', {
         prosjekt_id: o.prosjekt.id,
@@ -328,12 +328,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect(tabell.status, JSON.stringify(tabell.kropp)).toBe(200);
     const frist = (
       tabell.kropp as {
-        frister: { frist_id: number; dato_etter_forlengelsene: string; ikke_tatt_med: unknown[] }[];
+        frister: { frist_id: number; dato_etter_forlengelsene: string; forlengelser: unknown[] }[];
       }
     ).frister.find((f) => f.frist_id === 7)!;
-    expect(frist.dato_etter_forlengelsene).toBe('2027-03-01');
-    expect(frist.ikke_tatt_med).toEqual([
-      expect.objectContaining({ sak_id: k.ny_sak_id, dager: 5, grunnlag: 'godkjent' }),
+    expect(frist.dato_etter_forlengelsene).toBe('2027-03-06');
+    expect(frist.forlengelser).toEqual([
+      expect.objectContaining({ sak_id: k.ny_sak_id, dager: 5 }),
     ]);
   });
 

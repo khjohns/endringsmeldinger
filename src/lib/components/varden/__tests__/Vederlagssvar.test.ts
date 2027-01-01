@@ -13,6 +13,7 @@ import {
   paaberopt,
   FAST,
   FULLT,
+  nyPaaberopelseEtterInnsigelsen,
   postene,
   REGNING,
   svarVederlag,
@@ -36,6 +37,7 @@ import {
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { UBESVART_FORHOLD } from '#lib/components/varden/tekster/svaret.ts';
 import { tomPost, tomtSvar, vederlagssvaret } from '#lib/components/varden/kommandoer.ts';
 
 const svikt = skrevet(
@@ -210,6 +212,15 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     const gjelderHvis = document.querySelector('[id$="-form-P1-forutsetninger"]');
     expect(gjelderHvis?.textContent).toMatch(/avslaget av forholdet i brev 2/);
   });
+
+  it.each([true, false])(
+    'etter en ny påberopelse har skjemaet forbeholdet og ikke den gamle innsigelsen, nytt krav = %s (GR-U34 punkt 14, #3706)',
+    async (nyttKrav) => {
+      await svarskjemaet(nyPaaberopelseEtterInnsigelsen(nyttKrav).journal);
+      expect(screen.getByText(UBESVART_FORHOLD.forbeholdet)).toBeVisible();
+      expect(document.body).not.toHaveTextContent('punkt 32.2');
+    }
+  );
 });
 
 describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)', () => {

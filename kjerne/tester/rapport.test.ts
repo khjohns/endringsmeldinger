@@ -426,6 +426,47 @@ describe('stillingen til kravene (MM-U45 punkt 2 og 8, EO-U59 regel 3)', () => {
     expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, varslet: 1 });
   });
 
+  it('et krav som er trukket for seg, er trukket også når forholdet avsluttes etterpå, og det andre kravet har avslutningen (MM-U80, MM-U81)', async () => {
+    const trekk = (kode: string, spor: string): Handling => ({
+      handling: 'trekk',
+      sak: kode,
+      spor,
+    });
+    const sakenMed = (kode: string, trukket: string): Handling[] => [
+      paaberopelsen(kode),
+      vederlagskravet(kode, [{ belop: 90_000 }]),
+      fristkravet(kode, 10),
+      trekk(kode, trukket),
+    ];
+    const r = await rapportFor([
+      ...sakenMed('KOE-17', 'vederlag'),
+      trekk('KOE-17', 'forhold'),
+      ...sakenMed('KOE-18', 'frist'),
+      svaret('KOE-18', [forholdet('avslaatt', true)]),
+      { handling: 'aksept', sak: 'KOE-18', spor: 'forhold', navn: 'A18' },
+    ]);
+    const stillingene = (kode: string) => {
+      const { vederlag, frist } = koen(r, kode);
+      return [vederlag.stilling, frist.stilling];
+    };
+    expect(stillingene('KOE-17')).toEqual(['trukket', 'paaberopelsen_trukket']);
+    expect(stillingene('KOE-18')).toEqual(['avslaget_paa_forholdet_godtatt', 'trukket']);
+  });
+
+  it('et nytt krav etter et trekk har avslutningen når påberopelsen trekkes (MM-U80)', async () => {
+    const r = await rapportFor([
+      paaberopelsen('KOE-17'),
+      vederlagskravet('KOE-17', [{ belop: 180_000 }]),
+      { handling: 'trekk', sak: 'KOE-17', spor: 'vederlag' },
+      { ...vederlagskravet('KOE-17', [{ belop: 90_000 }]), navn: 'KOE-17-v2' },
+      { handling: 'trekk', sak: 'KOE-17', spor: 'forhold' },
+    ]);
+    expect(koen(r, 'KOE-17').vederlag).toMatchObject({
+      stilling: 'paaberopelsen_trukket',
+      krav: { beloep: 90_000 },
+    });
+  });
+
   it('et varsel i en KOE som bestrider, står for seg og er ikke med i antallet varsler', async () => {
     const steg = bevissaken('F-3175-1');
     const bestridelsen = steg.findIndex((h) => h.bestrider !== undefined);

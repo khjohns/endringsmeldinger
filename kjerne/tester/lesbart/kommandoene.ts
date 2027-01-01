@@ -178,9 +178,9 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/forhold/kommando.ts:?',
       FORHOLDSSKJEMA,
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      PAAKREVDE_VARSELSVAR,
     ],
   ],
+  ['utledning/innsigelser.ts', 'predikat', 'tidligereSvar maaTaStilling', [PAAKREVDE_VARSELSVAR]],
   [
     'utledning/innsigelser.ts',
     'predikat',
@@ -488,8 +488,28 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Utstedelse',
     'kommando',
-    'sakstittel omfatter beskrivelse',
+    'sakstittel omfatter beskrivelse paalegger_endring',
     ['kommandoer/endringsordre.ts:utstedelse'],
+  ],
+  // EO-U71: pålegget når ingen av sakene gjelder en endring.
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'erFradrag',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
+  ],
+  [
+    'Utstedelse',
+    'kommando',
+    'paalegger_endring poster',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
+  ],
+  ['OmfattetSak', 'relasjon', 'ikkeEnEndring', ['kommandoer/endringsordre.ts:hindrerPaalegget']],
+  [
+    'Endringsordrepost',
+    'kommando',
+    'spor saerskilt',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
   ],
   ['LestAnnenSak', 'relasjon', 'journal sakskode'],
   [
@@ -547,10 +567,11 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning.begrensninger', 'predikat', 'grunn', ['kommandoer/endringsordre.ts:utstedelse']],
   // LV-U47: en KOE-sak uten kode omtales med tittelen i avvisningen.
   ['Domenehendelse', 'utsagn', 'sakstype tittel', ['kommandoer/endringsordre.ts:hindrer']],
-  ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts:hindrer']],
-  ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts:hindrer']],
-  // LV-U53, #3060: endringsordren viser til påberopelsen med merkingen og datoen.
-  ['frosset/brevdeler.ts', 'brevtekst', 'omtalen', ['kommandoer/endringsordre.ts:hindrer']],
+  ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts']],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts']],
+  ['Kravet', 'relasjon', 'spor', ['kommandoer/endringsordre.ts']],
+  // LV-U53, #3060: endringsordren viser til påberopelsen og kravene med merkingen og datoen.
+  ['frosset/brevdeler.ts', 'brevtekst', 'omtalen', ['kommandoer/endringsordre.ts']],
   ['Journalrad', 'rad', 'data', ['kommandoer/endringsordre.ts:utstedelse']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE KRAV_OM_ENDRINGSORDRE', ['kommandoer/endringsordre.ts']],
   // EO-U49 punkt 1: handlingene i en KOE-sak avvises i en EO-sak.
@@ -1260,7 +1281,6 @@ export const KOMMANDOENE: Lesbar[] = [
     [SPOERSMAAL_I_VARSELSVARET, 'kommandoer/svarutkast.ts:utenom.samme'],
   ],
   ['Sporsskriving', 'kommando', 'foerLagring', [LAGRE_SVARENE]],
-  ['Sporutledning', 'predikat', 'subsidiaer', [FRISTSKJEMA, STANDPUNKTENE_I_UTKASTET]],
   ['Standpunkt', 'relasjon', 'motVarslene', [VARSEL_FOR_KRAVPOSTENE_I_SVARET]],
   [
     'Standpunktsvilkaar',
@@ -1954,7 +1974,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'spor/vederlag/format.ts',
     'utsagn',
     'kravposterI',
-    [KANDIDATER, 'kommandoer/varselendring.ts:vederlagspostene'],
+    [
+      KANDIDATER,
+      'kommandoer/svarutkast.ts:iBrevet',
+      'kommandoer/varselendring.ts:vederlagspostene',
+    ],
   ],
   [
     'spor/vederlag/format.ts',
@@ -2202,12 +2226,14 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/gjeldende.ts',
     'predikat',
+    'grunneneForNyttSvar',
+    ['kommandoer/nyttelast.ts:forholdetISvarbrevet', FRISTSKJEMA, STANDPUNKTENE_I_UTKASTET],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'predikat',
     'svaretPaaForholdet',
-    [
-      'kommandoer/nyttelast.ts:forholdetISvarbrevet',
-      'kommandoer/nyttelast.ts:harForbeholdOmForholdet',
-      BREVTEKST_FOR,
-    ],
+    ['kommandoer/nyttelast.ts:harForbeholdOmForholdet', BREVTEKST_FOR],
   ],
   [
     'utledning/kravsutfall.ts',

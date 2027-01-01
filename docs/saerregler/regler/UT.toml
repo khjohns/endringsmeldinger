@@ -939,7 +939,7 @@ dekker = ["M:F2012h"]
 [[regel]]
 id = "UT-60"
 steg = 8
-regel = "Hvert spor har høyst én betegnelse. I sakslisten vises «Falt bort» når kravet faller bort med forholdet. Ellers brukes den første som passer av trukket, spesifisert krav etterspurt, venter på svar, pålegg frafalt, enige, byggherren har svart, varslet og ingen varsel eller krav. Ved siden av den kan sporet ha flere merker samtidig, for eksempel at det venter på svar, at sammenfallet er betinget eller uten virkning, at svaret er subsidiært, og at det ble godtatt etter akseptfristen."
+regel = "Hvert spor har høyst én betegnelse. «Falt bort» vises når kravet faller bort med forholdet, også på siden for saken. Ellers brukes den første som passer av trukket, spesifisert krav etterspurt, venter på svar, pålegg frafalt, enige, byggherren har svart, varslet og ingen varsel eller krav. Ved siden av den kan sporet ha flere merker samtidig, for eksempel at det venter på svar, at sammenfallet er betinget eller uten virkning, at svaret er subsidiært, og at det ble godtatt etter akseptfristen."
 sted = [
   "kjerne/utledning/visning.ts:BETEGNELSER",
   "kjerne/utledning/visning.ts:betegnelse",
@@ -955,7 +955,7 @@ i_det_nye = "Status og visning: Betegnelsene for sporene er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
 proeves = ["bortfall", "rekkefølge og merker"]
 bygget = { bortfall = ["kjerne/tester/bortfallet.test.ts: sakslisten merker begge kravene som falt bort først når saken avsluttes (MM-U78)"] }
-dekker = ["M:F687", "M:F3638b"]
+dekker = ["M:F687", "M:F3638b", "M:F3701a"]
 
 [[regel]]
 id = "UT-61"
@@ -1022,7 +1022,7 @@ i_det_nye = "spoerFoerKravet i kanSpoerres. Prøven: DAGENE_ER_KREVD."
 [[regel]]
 id = "UT-65"
 steg = 8
-regel = "«Byggherren har svart» vises når det gjeldende kravet er besvart, også når totalentreprenøren ikke kan godta svaret, og i en avsluttet sak."
+regel = "«Byggherren har svart» vises når det gjeldende kravet er besvart, også når totalentreprenøren ikke kan godta svaret, og i en stengt sak."
 sted = ["kjerne/utledning/visning.ts:FORELIGGER"]
 belegg = ["MM-U30", "MM-U31", "OV-U99 punkt 6"]
 utfall = "med videre"
@@ -1613,7 +1613,6 @@ sted = [
 belegg = ["EO-U59 regel 1", "EO-U49", "BF-53"]
 utfall = "med videre"
 endring = "Bestridelsen følger hver post og ikke gruppen (EO-U76)."
-grunn = "Feil i dag: Serveren skriver ikke henvisningsraden for en bestridelse (SV-74 og DO-88)."
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Kjedene er ikke med."
 tema = ["bestridelse og fradrag", "flere saker", "rapporten, sakslisten og visningen"]
@@ -2004,6 +2003,15 @@ sted = [
 belegg = ["VS-U137 punkt 4 og 5"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og 16: Innsigelsen er en del av hvert svar og følger ikke med fra et tidligere svar. Byggherren kan ikke svare bare på et varsel et krav som står, bygger på."
+
+[[regel]]
+id = "UT-139"
+regel = "Et nytt svar på vederlag eller frist er ikke subsidiært til svaret på den forrige påberopelsen når en ny venter på svar. Skjemaet og brevet leser det samme vilkåret."
+sted = ["kjerne/utledning/gjeldende.ts:grunneneForNyttSvar"]
+belegg = ["GR-U34 punkt 1 og 14", "VS-U168"]
+utfall = "med videre"
+tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F3706a", "M:F3706b"]
 
 [[ikke_regel]]
 grunn = "Teknisk vern: et svar som ikke står i et dokument i journalen, er en umulig tilstand."

@@ -6,6 +6,8 @@ import {
   sak,
   PAABEROPELSE,
   fastSum,
+  FRIST_FULLT,
+  FRISTKRAV,
   justert,
   vederlagskrav,
   vederlagssvar,
@@ -194,6 +196,27 @@ export function etterGodtattInnsigelse() {
   const svarbrev = svarVederlag(s, { [postene(s)[0]!.betegnelse]: DELVIS });
   s.send('TE', { ...PAABEROPELSE, utdypning: 'Utvidet begrunnelse for pålegget.' });
   return { s, svarbrev };
+}
+
+/** Begge kravene er besvart i brevet med innsigelsen etter punkt 32.2, og påberopelsen er sendt på nytt (#3706). */
+export function nyPaaberopelseEtterInnsigelsen(nyeKrav: boolean) {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([FAST]));
+  s.send('TE', FRISTKRAV);
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: false }),
+      vederlagssvar(s, { P1: DELVIS }),
+      svar('frist', s.krav('frist'), ...FRIST_FULLT),
+    ],
+  });
+  s.send('TE', { ...PAABEROPELSE, utdypning: 'Pålegget sto også i byggemøtereferatet.' });
+  if (nyeKrav) {
+    s.send('TE', vederlagskrav([{ ...FAST, id: postene(s)[0]!.id }]));
+    s.send('TE', FRISTKRAV);
+  }
+  return s;
 }
 
 /** To varsler etter samme bestemmelse, med en innsigelse for hver sin kravpost. */

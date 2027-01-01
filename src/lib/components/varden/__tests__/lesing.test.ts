@@ -412,6 +412,24 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
     ]);
   });
 
+  it('det samme vilkåret sier ikke «heller ikke» når et standpunkt uten vilkår står imellom (#3556)', () => {
+    const vilkaar = (): Innsigelsen[] => [{ art: 'varsel', hjemmel: '34.1.2' }];
+    const linjer: Standpunktet[] = [
+      { vilkaar: vilkaar(), heller: false, standpunkt: { ...justering('P1'), id: 'a' } },
+      { standpunkt: { ...justering('P1'), id: 'b' } },
+      { vilkaar: vilkaar(), heller: true, standpunkt: justering('P1') },
+    ];
+    const vilkaaret =
+      'Hvis innsigelsen om at varselet etter punkt\u00a034.1.2 kom for sent ikke fører frem';
+    expect(leselinjene(linjer, p1, VEDERLAGET.lagetVilkaar)).toEqual([
+      vilkaaret,
+      'Bestrider justeringen',
+      'Bestrider justeringen',
+      vilkaaret,
+      'Bestrider justeringen',
+    ]);
+  });
+
   it('kontrollsak: innsigelsen mot varselet for samme kravpost er vilkår for posten', () => {
     const linjer: Standpunktet[] = [
       {

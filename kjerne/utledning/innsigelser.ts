@@ -17,7 +17,12 @@ import {
   rammerFristen,
   utregningIFristen,
 } from '../spor/frist/format.ts';
-import { kravposterI, svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import {
+  kravposterI,
+  svaretGjelderEtVarsel,
+  varsleneMedHjemmel,
+  varslenePostenTrenger,
+} from '../spor/vederlag/format.ts';
 import type { Utledning, VarseletVedSvaret } from './typer.ts';
 
 type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
@@ -49,13 +54,43 @@ export function harHattInnsigelse(
   );
 }
 
-/** Også brevets og utkastets regel. Et internt ja uten tidligere protest er taust. */
-export function meddeles(p: Standpunkt, svar: readonly TidligereSvar[], forSeg = false) {
+/** VS-U178 vilkår 2 og VS-U184. Uten `post` gjelder svaret hele kravet, påberopelsen eller et varsel. */
+export function maaTaStilling(
+  svar: readonly TidligereSvar[],
+  hjemmel: Innsigelseshjemmel,
+  post?: Kravpost
+): boolean {
+  if (!harHattInnsigelse(svar, hjemmel)) return false;
+  return (
+    !post ||
+    varslenePostenTrenger(post).some((h) => h === hjemmel) ||
+    varsleneMedHjemmel(post, hjemmel).length > 0 ||
+    harHattInnsigelse(
+      svar.filter((x) => x.standpunkt.gjelder === post.id),
+      hjemmel
+    )
+  );
+}
+
+/**
+ * Også brevets og utkastets regel. Et internt ja uten tidligere protest er taust. `poster` er
+ * kravpostene i kravet svaret gjelder, og tom når det gjelder noe annet.
+ */
+export function meddeles(
+  p: Standpunkt,
+  svar: readonly TidligereSvar[],
+  poster: readonly Kravpost[],
+  forSeg = false
+) {
   return (
     !erStandpunktTilVarsel(p) ||
     !p.iTide ||
     (forSeg && p.hjemmel === '34.3.3') ||
-    harHattInnsigelse(svar, p.hjemmel)
+    maaTaStilling(
+      svar,
+      p.hjemmel,
+      poster.find((x) => x.id === p.gjelder)
+    )
   );
 }
 

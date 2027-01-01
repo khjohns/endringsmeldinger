@@ -11,6 +11,7 @@ import {
   dager,
   endringsordretittel,
   enighetenOmDagene,
+  forholdetErEnEndring,
   fristnoekkel,
   innholdIFristen,
   innholdIVederlaget,
@@ -19,6 +20,7 @@ import {
   kravetsNoekkel,
   kroner,
   lesJournal,
+  paaleggetErEtValg,
   sakensKode,
   sakstittelen,
   utled,
@@ -133,6 +135,18 @@ export type KravISkjemaet = {
       enighet: Readonly<Record<string, number>> | null;
     }
 );
+
+/**
+ * EO-U71: byggherren svarer på om endringsordren også pålegger en endring. En sak kjernen ikke
+ * forstår, avviser utstedelsen når brevet lages.
+ */
+export const spoerOmPaalegget = (sakene: readonly Pick<SakIProsjektet, 'journal'>[]): boolean =>
+  paaleggetErEtValg(
+    sakene.map(({ journal }) => {
+      const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
+      return !u.forstaatt || forholdetErEnEndring(u);
+    })
+  );
 
 /**
  * Kravene i KOE-saken byggherren tar stilling til i skjemaet, eller avvisningen kjernen gir for

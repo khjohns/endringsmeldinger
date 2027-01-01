@@ -377,14 +377,12 @@ export const erSvarPaaVarselet = (
   j: Journalen
 ): boolean => gjelderBareVarselet(s, erVarselet(s.gjelder, j));
 
-export const utelates = (p: Standpunkt, t: Pick<Tekst, 'saken' | 'nytt'>) =>
-  !meddeles(
-    p,
-    t.saken.tidligereSvar,
-    t.nytt.svar.some(
-      (s) => s.spor === 'vederlag' && s.standpunkter.includes(p) && svaretGjelderEtVarsel(s)
-    )
-  );
+export function utelates(p: Standpunkt, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
+  const svaret = t.nytt.svar.find((s) => s.spor === 'vederlag' && s.standpunkter.includes(p));
+  const forSeg = !!svaret && svaretGjelderEtVarsel(svaret);
+  const poster = svaret && !forSeg ? kravposterI(t.j.krav(svaret.gjelder)) : [];
+  return !meddeles(p, t.saken.tidligereSvar, poster, forSeg);
+}
 
 /**
  * Nøkkelen i `Saken.varseletISvaret`: kravposten, og for varselet etter § 34.1.3 også bestemmelsen, for

@@ -413,6 +413,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       })
     );
     await fyllUt();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ja' }));
     await seBrevet();
     await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
     expect(
@@ -420,6 +421,67 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
         /Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
       )
     ).toBeTruthy();
+  });
+
+  it('EO-U71: gjelder ingen av sakene en endring, må byggherren svare på om endringsordren pålegger en, og nei gir brevet uten pålegg', async () => {
+    const svikt = koeSak('koe-b', {
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    const { send } = aapne(svikt);
+    expect(screen.queryByRole('group', { name: /Pålegger endringsordren/ })).toBeNull();
+    await fyllUt();
+    for (const navn of ['Ja', 'Nei'])
+      expect(screen.getByRole<HTMLInputElement>('radio', { name: navn }).checked).toBe(false);
+    await seBrevet();
+    await fireEvent.click(
+      await screen.findByRole('link', {
+        name: 'Svar på om endringsordren også pålegger en endring.',
+      })
+    );
+    const spoersmaalet = screen.getByRole('group', { name: /Pålegger endringsordren/ });
+    expect(document.activeElement).toBe(spoersmaalet);
+    expect(spoersmaalet.dataset.fraLista).toBe('');
+
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    expect(screen.getByLabelText('Byggherrens beskrivelse')).toBeTruthy();
+    expect(screen.queryByText('pkt.')).toBeNull();
+    await seBrevet();
+    await fireEvent.click(await screen.findByRole('checkbox', { name: /kontrollert brevet/ }));
+    expect(screen.queryByText(/Byggherren pålegger/)).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: /Send til totalentreprenøren/ }));
+    await vi.waitFor(() => expect(send).toHaveBeenCalled());
+    const { kommando } = send.mock.calls[0][0];
+    expect(kommando).toMatchObject({ paalegger_endring: false });
+    expect(provdAvKjernen(kommando, svikt)).toMatchObject({ godtatt: true });
+  });
+
+  it('MM-U32: svaret om pålegget fjerner ikke at beskrivelsen mangler', async () => {
+    aapne(
+      koeSak('koe-b', {
+        innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+      })
+    );
+    await leggTil('KOE-18');
+    await seBrevet();
+    expect(await screen.findByRole('link', { name: 'Beskriv endringen.' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    expect(screen.getByRole('link', { name: 'Beskriv det endringsordren gjelder.' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Svar på om/ })).toBeNull();
+  });
+
+  it('EO-U71: spørsmålet og svaret forsvinner når en sak om en endring legges til', async () => {
+    aapne(
+      koeSak('koe-b', {
+        innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+      }),
+      koeSak('koe-c', { sakskode: KOE_19 })
+    );
+    await leggTil('KOE-18');
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    await leggTil('KOE-19');
+    expect(screen.queryByRole('radio', { name: 'Nei' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-19' }));
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Nei' }).checked).toBe(false);
   });
 });
 

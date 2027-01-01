@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { avsluttetAvTe, enighetensVirkning, kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Avslutning, Utledning } from '../utledning/typer.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import type { Forholdsutfall, Journalrad, Spor } from '../typer.ts';
@@ -93,7 +94,7 @@ function sakenMedSammenfall(omForholdet: Data): Sak {
 
 const kravene = (u: Utledning) => KRAVSPORENE.map((n) => u.spor[n].gjeldendeKrav);
 const enighetene = (u: Utledning) => KRAVSPORENE.map((n) => u.spor[n].enighet);
-const dagene = (u: Utledning) => forlengelseneISaken(u, new Set());
+const dagene = (u: Utledning) => forlengelseneISaken(u);
 const utfalletI = (rad: Journalrad) =>
   (rad.data.utsagn as { utfall?: Forholdsutfall }[])[0]!.utfall;
 const teksten = (rad: Journalrad) => laast(rad).join('\n').replaceAll('\u00a0', ' ');
@@ -277,12 +278,16 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(virkningene(s)).toEqual(['virksom', 'virksom']);
   });
 
-  // EO-U77 punkt 1 og 2 endrer GR-U39: Bare en endringsordre som er sendt, skal flytte fristen, og dagene skal
-  // vises for seg. Testen fastholder feilen (FO-17 og FO-18) til koden rettes i steg 6.
-  it('FO-17: dagene i en betinget enighet regnes med i fristen, uten at en endringsordre er sendt', () => {
-    const tjueDager = { tattMed: [{ dager: 20 }], ikkeTattMed: [] };
-    expect(dagene(medNyttSammenfall().u())).toMatchObject(tjueDager);
-    expect(dagene(sakenMedSammenfall(AVSLAG).u())).toMatchObject(tjueDager);
+  it('FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt, men teller for fullmakten (EO-U77 punkt 1, 2 og 4, GR-U39)', () => {
+    for (const s of [medNyttSammenfall(), sakenMedSammenfall(AVSLAG)]) {
+      const dager = [{ sakId: 'KOE-1', dager: 20, grunnlag: 'avtalt' }];
+      expect(forlengelseneISakene([{ sakId: 'KOE-1', u: s.u() }])).toMatchObject({
+        iEndringsordrene: [],
+        forFullmakten: dager,
+        ikkeIEndringsordre: dager,
+        ikkeTattMed: [],
+      });
+    }
   });
 
   it('enigheten er fortsatt betinget når byggherren gjør innsigelsen igjen, og kravet faller bort når den godtas', () => {

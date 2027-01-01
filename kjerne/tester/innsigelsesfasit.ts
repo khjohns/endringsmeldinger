@@ -57,15 +57,24 @@ export type Hendelse =
       uttalelser: readonly Uttalelse[];
     };
 
-/** VS-U178 og VS-U179. Bare brev sendt på forhånd kan utløse uttrykkelig svar. */
+/**
+ * VS-U178, VS-U179 og VS-U184. Bare brev sendt på forhånd kan utløse uttrykkelig svar, og for en
+ * kravpost bare når den trenger varselet eller byggherren har hatt innsigelsen mot den.
+ */
 export function meddelt(hendelser: readonly Hendelse[]) {
   const tidligere = new Set<Hjemmel>();
+  const motPostene = new Set<string>();
   return hendelser.flatMap((h) => {
     if (h.art !== 'svar') return [];
+    const krav = hendelser.find((x) => x.art === 'krav' && x.id === h.krav);
+    const poster = krav?.art === 'krav' ? krav.poster : [];
+    const maaSvare = (u: Uttalelse) =>
+      tidligere.has(u.hjemmel) &&
+      (!u.post ||
+        poster.some((q) => q.id === u.post && q.hjemmel === u.hjemmel) ||
+        motPostene.has(`${u.hjemmel} ${u.post}`));
     const sagt = h.uttalelser
-      .filter(
-        (u) => !u.iTide || (h.krav === null && u.hjemmel === '34.3.3') || tidligere.has(u.hjemmel)
-      )
+      .filter((u) => !u.iTide || (h.krav === null && u.hjemmel === '34.3.3') || maaSvare(u))
       .map((u) => ({
         brev: h.brev,
         dag: h.dag,
@@ -73,7 +82,11 @@ export function meddelt(hendelser: readonly Hendelse[]) {
         iTide: u.iTide,
         post: u.post ?? (u.hjemmel === '34.1.3' ? u.gjelder : undefined),
       }));
-    for (const u of h.uttalelser) if (!u.iTide) tidligere.add(u.hjemmel);
+    for (const u of h.uttalelser)
+      if (!u.iTide) {
+        tidligere.add(u.hjemmel);
+        if (u.post) motPostene.add(`${u.hjemmel} ${u.post}`);
+      }
     return sagt;
   });
 }

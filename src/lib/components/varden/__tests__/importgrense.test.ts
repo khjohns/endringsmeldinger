@@ -124,7 +124,7 @@ describe('grensen for Varden', () => {
         ts_,
         [
           `import { lagSaksbilde } from '../../kjernesak/saksbilde';`,
-          `export * from '#lib/kjernesak/vederlagssvar.ts';`,
+          `export * from '#lib/kjernesak/saksbilde.ts';`,
           `const d = await import('#lib/kjernesak/fristsvarvisning.ts');`,
           `import { kjoer } from '#kjerne/tester/kjoerer.ts';`,
           `import { handlinger } from '#kjerne/kommandoer/handlinger.ts';`,
@@ -137,7 +137,7 @@ describe('grensen for Varden', () => {
     expect(forbudte(kilder)).toEqual([
       'src/lib/components/varden/Eksempel.svelte → src/lib/kjernesak/journal.ts',
       'src/lib/components/varden/eksempel.ts → src/lib/kjernesak/saksbilde',
-      'src/lib/components/varden/eksempel.ts → src/lib/kjernesak/vederlagssvar.ts',
+      'src/lib/components/varden/eksempel.ts → src/lib/kjernesak/saksbilde.ts',
       'src/lib/components/varden/eksempel.ts → src/lib/kjernesak/fristsvarvisning.ts',
       'src/lib/components/varden/eksempel.ts → kjerne/tester/kjoerer.ts',
       'src/lib/components/varden/eksempel.ts → bits-ui',

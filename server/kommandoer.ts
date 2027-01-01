@@ -27,6 +27,12 @@ import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
 import { henvisningsrad } from '../kjerne/kommandoer/henvisning.ts';
 import type { LestKoeSak } from '../kjerne/kommandoer/endringsordre.ts';
+import type { LestAnnenSak, LestEndringsordre } from '../kjerne/kommandoer/bestridelse.ts';
+import { lesJournal as tolkJournal } from '../kjerne/format/leser.ts';
+import {
+  bestridelseneIEndringsordren,
+  endringsordrebrevet,
+} from '../kjerne/utledning/endringsordre.ts';
 import { KJERNE } from '../kjerne/versjon.ts';
 import { utledJournal } from '../kjerne/sakstyper/register.ts';
 import {
@@ -398,6 +404,8 @@ export interface Skrivegrunnlag extends Brevgrunnlag {
    * (punkt 4 i anbefalingen 12.12 i #1423, #2998). Tom når handlingen bare gjelder saken.
    */
   berorte: ReadonlyMap<string, Journalrad[]>;
+  /** EO-saken påberopelsen bestrider utsagn i, låst som sakene i `berorte` (EO-U55). */
+  endringsordren?: LestEndringsordre;
 }
 
 /** En annen sak handlingen berører, med versjonen klienten har lest (#2998). */
@@ -410,6 +418,8 @@ export interface Beroert {
 export interface Henvisningen {
   sakId: string;
   art: Relasjonsart;
+  /** De bestridte utsagnene, med arten `bestridt_i_krav_om_endringsordre`. */
+  utsagn?: string[];
 }
 
 /**
@@ -501,12 +511,7 @@ function loepenummerFor(rad: Journalrad, sakskode: Sakskode): number | null {
 export type Avvist<A> = { skriv: false; avvisning: A };
 
 /** Raden og oppdraget som skal lagres, eller en avvisning som avbryter uten å skrive. */
-export type Skriveutfall<A> =
-  | (Godtatt & {
-      /** Henvisningsradene etter raden, én per berørt sak (#2998). */
-      henvisninger?: readonly Henvisningen[];
-    })
-  | Avvist<A>;
+export type Skriveutfall<A> = Godtatt | Avvist<A>;
 
 /** Kommandoen er skrevet før; brevet fra kvitteringen. */
 export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
@@ -530,6 +535,9 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
  * raden, hver med basens klokke for sin skriving, og kvitteres under en ID avledet av
  * kommandoens og saken (`henvisningensKommandoId`).
  *
+ * `bestrider` er EO-saken påberopelsen bestrider utsagn i (EO-U55). Den låses med de andre, og `lag`
+ * får den, uansett hvilken versjon den har.
+ *
  * Skrivingen venter på godkjenningene og de andre brevene som kan endre dagene i prosjektet, unntatt når
  * `dageneStaar` er sann (`koe_api.laas_godkjenningene`, #3635).
  *
@@ -551,11 +559,13 @@ export async function skrivHendelse<A>(
   {
     vedlegg: vedleggider,
     berorte = [],
+    bestrider,
     godkjenning,
     dageneStaar = false,
   }: {
     vedlegg?: readonly string[];
     berorte?: readonly Beroert[];
+    bestrider?: string;
     godkjenning?: Godkjenningssteg;
     dageneStaar?: boolean;
   } = {}
@@ -571,8 +581,10 @@ export async function skrivHendelse<A>(
       for (const b of berorte)
         if (typeof b.sakId !== 'string' || !UUID.test(b.sakId))
           throw new SakFinnesIkke(`Saken ${b.sakId} finnes ikke i prosjektet.`);
-      const sakene = new Set([sakId, ...berorte.map((b) => b.sakId)]);
-      if (sakene.size !== berorte.length + 1)
+      if (bestrider !== undefined && !UUID.test(bestrider))
+        throw new SakFinnesIkke(`Saken ${bestrider} finnes ikke i prosjektet.`);
+      const andre = [...berorte.map((b) => b.sakId), ...(bestrider ? [bestrider] : [])];
+      if (new Set([sakId, ...andre]).size !== andre.length + 1)
         throw new UgyldigKommando('Samme sak er berørt to ganger.');
       // Kvitteringen låses før saken, i samme rekkefølge som opprettelsen.
       // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
@@ -584,7 +596,7 @@ export async function skrivHendelse<A>(
         kontekst,
         sakId,
         forventet,
-        { vedlegg: vedleggider, berorte, godkjenning },
+        { vedlegg: vedleggider, berorte, bestrider, godkjenning },
         () => skrivetidspunkt(foresp)
       );
       const utfall = lag(grunnlag);
@@ -632,8 +644,14 @@ async function lesSkrivegrunnlag(
   {
     vedlegg: vedleggider,
     berorte = [],
+    bestrider,
     godkjenning,
-  }: { vedlegg?: readonly string[]; berorte?: readonly Beroert[]; godkjenning?: Godkjenningssteg },
+  }: {
+    vedlegg?: readonly string[];
+    berorte?: readonly Beroert[];
+    bestrider?: string;
+    godkjenning?: Godkjenningssteg;
+  },
   lesTidspunktet: () => Promise<Date>
 ): Promise<{
   grunnlag: Skrivegrunnlag;
@@ -644,7 +662,10 @@ async function lesSkrivegrunnlag(
   // låse hver sin journal og vente på hverandre (vranglås, 1205).
   const sakskode = await lesSakskode(foresp, sakId, null);
   // Sakene låses i stigende `sak_id`: de berørte foran saken, saken, så de etter (#2998).
-  const [foer, etter] = iRekkefoelge(sakId, berorte);
+  const [foer, etter] = iRekkefoelge(sakId, [
+    ...berorte.map((b) => b.sakId),
+    ...(bestrider ? [bestrider] : []),
+  ]);
   const journaler = await lesJournalene(foresp, foer);
   // En sak uten journal er ikke skrevet av kjernen (#739, #597).
   const journal = await lesJournal(foresp, sakId, true);
@@ -667,6 +688,9 @@ async function lesSkrivegrunnlag(
   const vedlegg = await lesVedlegg(foresp, kontekst, sakId, vedleggider, pakkeId);
   const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
   const kontraktsfrister = await registrerteFrister(foresp);
+  const endringsordren = bestrider
+    ? await lesEndringsordren(foresp, bestrider, journaler.get(bestrider)!)
+    : undefined;
   await godkjenning?.foer(foresp, journal);
   return {
     grunnlag: {
@@ -678,6 +702,7 @@ async function lesSkrivegrunnlag(
       ...brevgrunnlag,
       kontraktsfrister,
       berorte: new Map(berorte.map((b) => [b.sakId, journaler.get(b.sakId)!])),
+      endringsordren,
     },
     journaler,
     maal,
@@ -726,6 +751,8 @@ export type Godtatt = {
   /** Om saken er åpen etter raden (`sakenErAapen`), for tallet drift ser (DL-U20). */
   aapen: boolean;
   oppdrag: (maal: Oppdragsmaal) => Oppdragsrad | null;
+  /** Henvisningsradene etter raden, én per berørt sak (#2998). */
+  henvisninger?: readonly Henvisningen[];
 };
 
 /**
@@ -757,7 +784,10 @@ export type Opprettelsesutfall<A> =
  * en henvisningsrad etter påberopelsen, uansett hvilken versjon den har. En sak utenfor prosjektet
  * finnes ikke (RV-07).
  *
- * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
+ * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`. Bare da venter
+ * opprettelsen på godkjenningene i prosjektet.
+ *
+ * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, MidlertidigOpptatt, UgyldigKontekst, UsikkertUtfall
  */
 export async function opprettSakMedPaaberopelse<A>(
   pool: Pool,
@@ -766,10 +796,16 @@ export async function opprettSakMedPaaberopelse<A>(
   kommando: Kommando,
   vedleggider: readonly string[],
   lag: (
-    grunnlag: Pick<Skrivegrunnlag, 'tidspunkt' | 'vedlegg' | 'sakskode' | 'kontraktsfrister'> &
+    grunnlag: Pick<
+      Skrivegrunnlag,
+      'tidspunkt' | 'vedlegg' | 'sakskode' | 'kontraktsfrister' | 'endringsordren'
+    > &
       Brevgrunnlag & { fraJournalen: Journalrad[] | null }
   ) => Opprettelsesutfall<A>,
-  { fraSakId = null }: { fraSakId?: string | null } = {}
+  {
+    fraSakId = null,
+    bestrider = null,
+  }: { fraSakId?: string | null; bestrider?: string | null } = {}
 ): Promise<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>> {
   const forsoek = () =>
     transaksjon<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>>(
@@ -778,17 +814,25 @@ export async function opprettSakMedPaaberopelse<A>(
       async (foresp) => {
         if (typeof sakId !== 'string' || !UUID.test(sakId))
           throw new UgyldigKommando('Saks-ID-en er ikke en UUID med små bokstaver.');
-        if (fraSakId !== null && !UUID.test(fraSakId))
-          throw new SakFinnesIkke(`Saken ${fraSakId} finnes ikke i prosjektet.`);
+        const andre = [...new Set([fraSakId, bestrider])].filter((id) => id !== null).sort();
+        for (const id of andre)
+          if (!UUID.test(id)) throw new SakFinnesIkke(`Saken ${id} finnes ikke i prosjektet.`);
         const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
+        // Bestridelsen endrer dagene fullmakten i andre saker regner med (GFK-U43). Før de andre
+        // låsene, som i `skrivHendelse`.
+        if (bestrider !== null) await laasGodkjenningene(foresp);
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
         const vedlegg = await lesVedleggUtenSak(foresp, kontekst, vedleggider);
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen
         // trenger koden for teksten også da (S3 i #1497).
         const sakskode = await lesSakskode(foresp, sakId, KRAV_OM_ENDRINGSORDRE);
         // Etter løpenumrene, som i `lesSkrivegrunnlag`.
-        const journaler = await lesJournalene(foresp, fraSakId === null ? [] : [fraSakId]);
+        const journaler = await lesJournalene(foresp, andre);
+        const endringsordren =
+          bestrider === null
+            ? undefined
+            : await lesEndringsordren(foresp, bestrider, journaler.get(bestrider)!);
         const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const kontraktsfrister = await registrerteFrister(foresp);
         const tidspunkt = await skrivetidspunkt(foresp);
@@ -799,6 +843,7 @@ export async function opprettSakMedPaaberopelse<A>(
           ...brevgrunnlag,
           kontraktsfrister,
           fraJournalen: fraSakId === null ? null : journaler.get(fraSakId)!,
+          endringsordren,
         });
         if (!utfall.skriv) return new Tilbakerulling(utfall);
         // Etter `lag`, så kjernens avvisning går foran avslaget her, som i `opprettSak`.
@@ -812,6 +857,18 @@ export async function opprettSakMedPaaberopelse<A>(
           throw new Error('Den første raden viser ikke til saken den nye kommer fra.');
         const henvisninger: Henvisningen[] =
           fraSakId === null ? [] : [{ sakId: fraSakId, art: 'ny_sak_opprettet' }];
+        // Koblingen til den gamle saken kommer fra opprettelsen, og bestridelsen fra påberopelsen.
+        const skrivHenvisningsradene = async (paaberopelsen: Godtatt) => {
+          await skrivHenvisningene(foresp, kontekst, kommando, opprettet, henvisninger, journaler);
+          await skrivHenvisningene(
+            foresp,
+            kontekst,
+            kommando,
+            paaberopelsen.rad,
+            paaberopelsen.henvisninger,
+            journaler
+          );
+        };
         await skrivSakOpprettet(foresp, kontekst, sakId, kommando, opprettet);
         if (vedleggider.length)
           await foresp()
@@ -832,7 +889,7 @@ export async function opprettSakMedPaaberopelse<A>(
             kommando,
             sakskode
           );
-          await skrivHenvisningene(foresp, kontekst, kommando, opprettet, henvisninger, journaler);
+          await skrivHenvisningsradene(utfall);
           return { skriv: true, rad };
         }
         await skrivOgBind(
@@ -852,7 +909,7 @@ export async function opprettSakMedPaaberopelse<A>(
         const paaberopelse = utfall.paaberopelse(tid);
         if (!paaberopelse.skriv) return new Tilbakerulling(paaberopelse);
         await skrivOgBind(foresp, kontekst, sakId, 2, tid, paaberopelse, maal, kommando, sakskode);
-        await skrivHenvisningene(foresp, kontekst, kommando, opprettet, henvisninger, journaler);
+        await skrivHenvisningsradene(paaberopelse);
         return { skriv: true, rad: paaberopelse.rad };
       }
     );
@@ -908,6 +965,8 @@ export interface Utstedelsesgrunnlag extends Brevgrunnlag {
   omfattet: ReadonlyMap<string, LestKoeSak>;
   /** Koden til EO-sakene en av KOE-sakene alt inngår i, til meldingen i avvisningen. */
   inngaarI: ReadonlyMap<string, Kjernesakskode>;
+  /** EO-sakene KOE-sakene bestrider utsagn i, etter `sak_id` (EO-U49 punkt 39). */
+  endringsordrene: ReadonlyMap<string, LestAnnenSak>;
   /** Fristene i fristtabellen, for postene om fristen (EO-U49 punkt 21, KA-U79). */
   kontraktsfrister: Registrertfrist[];
 }
@@ -960,11 +1019,16 @@ export async function utstedEndringsordre<A>(
         // kode, og låst løpenumrene etter sakene (LV-U47, vranglås mot `skrivHendelse`).
         const omfattet = new Map<string, LestKoeSak>();
         const inngaarI = new Map<string, Kjernesakskode>();
+        const endringsordrene = new Map<string, LestAnnenSak>();
         for (const [id, journal] of journaler) {
           omfattet.set(id, { journal, sakskode: await lesTildeltSakskode(foresp, id) });
-          const eo = utledJournal(journal, KJERNE).inngaarIEndringsordre?.sak;
+          const u = utledJournal(journal, KJERNE);
+          const eo = u.inngaarIEndringsordre?.sak;
           const kode = eo && !inngaarI.has(eo) ? await lesTildeltSakskode(foresp, eo) : null;
           if (eo && kode) inngaarI.set(eo, kode);
+          const bestridt = u.bestridelsen?.endringsordre;
+          if (bestridt && !endringsordrene.has(bestridt))
+            endringsordrene.set(bestridt, await lesAnnenSak(foresp, bestridt));
         }
         const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const tidspunkt = await skrivetidspunkt(foresp);
@@ -974,6 +1038,7 @@ export async function utstedEndringsordre<A>(
           sakskode,
           omfattet,
           inngaarI,
+          endringsordrene,
           kontraktsfrister,
           ...brevgrunnlag,
         });
@@ -1000,10 +1065,41 @@ export async function utstedEndringsordre<A>(
   return medNyttForsoek(forsoek, null);
 }
 
-/** De berørte sakene foran og etter saken, hver i stigende `sak_id` (#2998). */
-function iRekkefoelge(sakId: string, berorte: readonly Beroert[]): [string[], string[]] {
-  const ider = berorte.map((b) => b.sakId).sort();
+/** De andre sakene foran og etter saken, hver i stigende `sak_id` (#2998). */
+function iRekkefoelge(sakId: string, andre: readonly string[]): [string[], string[]] {
+  const ider = [...andre].sort();
   return [ider.filter((id) => id < sakId), ider.filter((id) => id > sakId)];
+}
+
+/** Journalen til en sak en annen sak i prosjektet viser til, uten lås, med koden den har fått. */
+async function lesAnnenSak(foresp: Foresp, sakId: string): Promise<LestAnnenSak> {
+  return {
+    journal: await lesJournal(foresp, sakId, false),
+    sakskode: await lesTildeltSakskode(foresp, sakId),
+  };
+}
+
+/**
+ * EO-saken med den låste `journal`, sakene endringsordren omfatter og KOE-ene som har bestridt
+ * utsagn i den. Låsen på EO-saken gjør at to bestridelser av samme utsagn kommer etter hverandre.
+ * `undefined` når saken ikke har en kode, og derfor ikke en sendt endringsordre.
+ */
+async function lesEndringsordren(
+  foresp: Foresp,
+  sakId: string,
+  journal: Journalrad[]
+): Promise<LestEndringsordre | undefined> {
+  const sakskode = await lesTildeltSakskode(foresp, sakId);
+  if (!sakskode) return undefined;
+  const lest = tolkJournal(journal, KJERNE.leserformat);
+  const utsagnet = endringsordrebrevet(lest)?.utsagn[0];
+  const ider = new Set([
+    ...(utsagnet?.art === 'endringsordre' ? utsagnet.omfatter : []),
+    ...bestridelseneIEndringsordren(lest).map((b) => b.sak),
+  ]);
+  const saker = new Map<string, LestAnnenSak>();
+  for (const id of ider) saker.set(id, await lesAnnenSak(foresp, id));
+  return { sakId, sakskode, journal, saker };
 }
 
 /**
@@ -1053,7 +1149,7 @@ async function skrivHenvisningene(
         part: kontekst.side!,
         teamId: kontekst.team ?? null,
       },
-      { art: h.art, fraSak: fra.sak_id, fraHendelse: fra.event_id },
+      { art: h.art, fraSak: fra.sak_id, fraHendelse: fra.event_id, utsagn: h.utsagn },
       KJERNE
     );
     kontrollerRad(rad, null, kontekst, h.sakId, forventet, tidspunkt);
