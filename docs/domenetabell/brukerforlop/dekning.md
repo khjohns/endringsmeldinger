@@ -123,6 +123,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U92](../../plans/vedtak.md#eo-u92) | — | — | BF-06 |
 | [EO-U93](../../plans/vedtak.md#eo-u93) | — | — | BF-06 |
 | [EO-U94](../../plans/vedtak.md#eo-u94) | — | — | BF-06 |
+| [EO-U95](../../plans/vedtak.md#eo-u95) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |

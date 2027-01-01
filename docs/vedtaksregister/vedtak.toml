@@ -27132,7 +27132,7 @@ forhold = [
   { art = "presiserer", vedtak = "vs-u146" },
 ]
 folge = '''
-**Alternativ A i [8283117469](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283117469), ordrett:** «Bestridelsen er over for post 1, som om kravet var trukket. Post 2 er fortsatt bestridt, til totalentreprenøren sier noe annet.» **Godkjent av oppdragsgiver 1.1** (svar 1, [8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714)): «Ja» på spørsmålet «Godkjenner du vedtakene i #3721?» Følgen av lesning c var lagt fram. **Lesning, og ikke oppdragsgivers ord:** (a) «Som om kravet var trukket» viser til EO-U76 punkt 1 a, som gjelder hver post for seg. Regelen i EO-U56 om at et trekk av hele vederlagskravet eller hele fristkravet opphever bestridelsen av alle postene i sporet, står for trekket. Den gjelder ikke når kravet faller bort på denne måten. (b) Har saken krav for begge postene, faller begge kravene bort, og bestridelsen er over for begge. (c) Bestridelsen av post 1 kommer ikke tilbake om byggherren svarer på nytt uten innsigelsen. Totalentreprenøren må kreve på nytt, som i [EO-U93](#eo-u93). Om kravet tas imot, følger EO-U76 punkt 4 og VS-U168. (d) Godtar totalentreprenøren også at forholdet er avslått, er saken avsluttet, og bestridelsen er over for begge postene (OV-U151). **Ikke avgjort av svaret:** Hvordan totalentreprenøren sier at post 2 ikke lenger er bestridt når saken ikke har noe krav. EO-U76 punkt 1 a sier at det står i en ny versjon av kravet. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#innsigelsen-er-godtatt) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+**Alternativ A i [8283117469](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283117469), ordrett:** «Bestridelsen er over for post 1, som om kravet var trukket. Post 2 er fortsatt bestridt, til totalentreprenøren sier noe annet.» **Godkjent av oppdragsgiver 1.1** (svar 1, [8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714)): «Ja» på spørsmålet «Godkjenner du vedtakene i #3721?» Følgen av lesning c var lagt fram. **Lesning, og ikke oppdragsgivers ord:** (a) «Som om kravet var trukket» viser til EO-U76 punkt 1 a, som gjelder hver post for seg. Et trekk av kravet gir samme utfall for post 2 ([EO-U95](#eo-u95)). (b) Har saken krav for begge postene, faller begge kravene bort, og bestridelsen er over for begge. (c) Bestridelsen av post 1 kommer ikke tilbake om byggherren svarer på nytt uten innsigelsen. Totalentreprenøren må kreve på nytt, som i [EO-U93](#eo-u93). Om kravet tas imot, følger EO-U76 punkt 4 og VS-U168. (d) Godtar totalentreprenøren også at forholdet er avslått, er saken avsluttet, og bestridelsen er over for begge postene (OV-U151). Totalentreprenøren kan trekke bestridelsen av post 2 for seg, også når saken ikke har noe krav (EO-U95). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#innsigelsen-er-godtatt) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -27150,6 +27150,43 @@ forkastet = true
 navn = "C"
 tekst = '''
 En sak bestrider to poster, men har bare krav for post 1. Totalentreprenøren godtar at varselet etter punkt 32.2 kom for sent, og kravet faller bort. Hva skjer med bestridelsen? Begge er fortsatt bestridt, uten krav.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U95"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3325"]
+klasse = "vedtak"
+designdel = '''
+At skjemaet spør om de andre bestridte postene, og hvordan det lister dem opp.'''
+sporsmal = '''
+Spørsmål 2 i [8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714), ordrett: «Hvordan sier totalentreprenøren at en post ikke lenger er bestridt, A eller B?» Spørsmålet med eksempelet og alternativene sto først i [8285469154](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8285469154), ordrett: «Hvordan avslutter totalentreprenøren bestridelsen av en post?» Eksempelet, ordrett: «Endringsordre EO-1 har post 1 på 180 000 kr og post 2 på 50 000 kr. Totalentreprenøren bestrider begge i KOE-2, men krever bare 300 000 kr for post 1.» B er ordrett derfra.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja, A, ja» ([8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714)). «A» er svaret på spørsmål 2. A var anbefalt.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u56" },
+  { art = "endrer", vedtak = "eo-u59" },
+  { art = "endrer", vedtak = "eo-u76" },
+  { art = "presiserer", vedtak = "eo-u94" },
+  { art = "presiserer", vedtak = "eo-u55" },
+  { art = "presiserer", vedtak = "eo-u92" },
+  { art = "utvider", vedtak = "ka-u51" },
+]
+folge = '''
+**Alternativ A i [8285469154](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8285469154), ordrett:** «De trekker den, på samme måte som de trekker et krav. Et trekk kan gjelde kravet, bestridelsen av en post eller et avslag, eller begge deler i samme brev. Trekkes bare kravet, er bestridelsen over for postene kravet gjelder, og de andre er fortsatt bestridt. Står det igjen bestridte poster uten krav, lister skjemaet dem opp, og totalentreprenøren svarer for hver om den også trekkes.» **Oppdragsgiver fikk også opplyst**, ordrett: «Ulempen med A er at en glemt post kan stå bestridt. Da kan den ikke gjøres opp i en annen sak. A endrer svaret ditt fra 21. desember (EO-U56), men gir én enkel regel: Et trekk gjelder bare det som trekkes.» **Hva svaret endrer:** I EO-U56 og EO-U59 regel 6 første kulepunkt opphever et trekk av kravet ikke lenger bestridelsen av poster kravet ikke gjelder. I EO-U76 punkt 1 a trekker totalentreprenøren bestridelsen i stedet for å si det i en ny versjon av kravet. **Lesning som fulgte spørsmålet** ([8285469154](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8285469154)), **og ikke oppdragsgivers ord:** (a) «Ingen krav» i et spor er et avkall for hele sporet og avslutter fortsatt bestridelsen av alle postene der (EO-U56, HF-U35 punkt 7). (b) En post med flere frister er bestridt til kravene om alle fristene er borte (EO-U76 punkt 1). (c) Brevet sier hva som trekkes, ikke at trekket er et avkall (KA-U97). **Annen lesning, og ikke oppdragsgivers ord:** (d) Har posten et krav, må også det trekkes, for et krav i en sak som bestrider, må gjelde noe saken bestrider (EO-U62). (e) Etter trekket starter bestridelsen igjen når totalentreprenøren krever noe for posten i samme sak, etter EO-U76 punkt 4. (f) En post som står bestridt uten krav, må få et utsagn som erstatter den i den neste endringsordren som omfatter saken (EO-U59 regel 6). (g) EO-U55 står: En ny versjon av påberopelsen kan fortsatt ikke ta bort en bestridelse. (h) Trekker totalentreprenøren påberopelsen, er saken avsluttet, og bestridelsen er over for alle postene (OV-U151). (i) Trekket av bestridelsen er en form av handlingen «trekk» og ikke en ny handling etter OV-U97. Det stenges av det samme som andre trekk, en endringsordre som omfatter saken, eller at saken er avsluttet (KA-U96, OV-U151). **Ikke avgjort av svaret:** Hvilke fristposter et fristkrav gjelder når alle fristene i en post står uendret (EO-U84), og om skjemaet spør når det siste kravet i sporet trekkes, eller først når det siste kravet i saken gjør det. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#trekket) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hvordan sier totalentreprenøren at en post ikke lenger er bestridt? De trekker bestridelsen av posten, slik de trekker et krav. Trekker de kravet for post 1, er post 2 fortsatt bestridt. Skjemaet spør da om post 2 også skal trekkes.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hvordan sier totalentreprenøren at en post ikke lenger er bestridt? Som i dag. Et trekk av hele vederlagskravet avslutter bestridelsen av alle vederlagspostene, og tilsvarende for fristen. Å gi opp én post krever en ny versjon av et krav.'''
 forkastet = true
 
 [[gruppe]]
@@ -52446,7 +52483,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u62" },
 ]
 folge = '''
-«Ledd» er punkt 1–4 i teksten. Endrer EO-U59 regel 4 og 6: bestridelsen og uenigheten følger posten og ikke vederlagsgruppen, og sperren i regel 6 annet kulepunkt gjelder ikke lenger for et nytt krav i samme sak, med unntakene i ledd 4. Endrer det EO-U74 og EO-U75 sier om gruppen, og presiserer EO-U74 for en aksept som legges til i ettertid. Endrer EO-U49 punkt 38 annen setning. Utvider EO-U56 med at totalentreprenøren kan si at en post ikke lenger bestrides. Presiserer EO-U55, der en ny versjon av påberopelsen fortsatt ikke kan endre bestridelsen, og EO-U62: et krav for en post som var bestridt i saken, hører til i den. Står: trekk av hele vederlagskravet eller hele fristkravet, hver for seg (EO-U56), trekk av påberopelsen og godtatt avslag på forholdet (EO-U59 regel 6), GR-U7 (for et godtatt avslag, se EO-U93), EO-U49 punkt 35, 39, 40, 56 og 57, EO-U58, EO-U64 og EO-U74 om uenigheten etter enighet. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Et avslag i en ny endringsordre har også gjort opp posten i ledd 4. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3314.'''
+«Ledd» er punkt 1–4 i teksten. Endrer EO-U59 regel 4 og 6: bestridelsen og uenigheten følger posten og ikke vederlagsgruppen, og sperren i regel 6 annet kulepunkt gjelder ikke lenger for et nytt krav i samme sak, med unntakene i ledd 4. Endrer det EO-U74 og EO-U75 sier om gruppen, og presiserer EO-U74 for en aksept som legges til i ettertid. Endrer EO-U49 punkt 38 annen setning. Utvider EO-U56 med at totalentreprenøren kan si at en post ikke lenger bestrides. Presiserer EO-U55, der en ny versjon av påberopelsen fortsatt ikke kan endre bestridelsen, og EO-U62: et krav for en post som var bestridt i saken, hører til i den. Står: trekk av påberopelsen og godtatt avslag på forholdet (EO-U59 regel 6), GR-U7 (for et godtatt avslag, se EO-U93), EO-U49 punkt 35, 39, 40, 56 og 57, EO-U58, EO-U64 og EO-U74 om uenigheten etter enighet. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Et avslag i en ny endringsordre har også gjort opp posten i ledd 4. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3314.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
