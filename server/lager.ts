@@ -143,17 +143,19 @@ export interface Sakrelasjon {
 /**
  * Relasjonene saken har til andre saker, i begge retninger, lest fra projeksjonen og aldri fra
  * det klienten oppgir. Prosjektet i konteksten avgrenser lesingen i tillegg til radsikkerheten,
- * så en sak i et annet prosjekt gir ingen rad (RV-07, kravet 12.11 i #1423).
+ * så en sak i et annet prosjekt gir ingen rad (RV-07, kravet 12.11 i #1423). Relasjonene til én sak
+ * står i rekkefølgen henvisningsradene har i den.
  */
 export async function lesRelasjoner(foresp: Foresp, sakId: string): Promise<Sakrelasjon[]> {
   const svar = await foresp()
     .input('sak_id', sql.NVarChar(36), sakId)
     .query<{ event_id: string; sak_id: string; art: Relasjonsart; fra_sak_id: string }>(
-      `SELECT event_id, sak_id, art, fra_sak_id
-         FROM koe.sakrelasjon
-        WHERE (sak_id = @sak_id OR fra_sak_id = @sak_id)
-          AND prosjekt_id = CAST(SESSION_CONTEXT(N'koe_prosjekt') AS nvarchar(100))
-        ORDER BY event_id`
+      `SELECT r.event_id, r.sak_id, r.art, r.fra_sak_id
+         FROM koe.sakrelasjon r
+         JOIN koe.hendelse h ON h.event_id = r.event_id AND h.sak_id = r.sak_id
+        WHERE (r.sak_id = @sak_id OR r.fra_sak_id = @sak_id)
+          AND r.prosjekt_id = CAST(SESSION_CONTEXT(N'koe_prosjekt') AS nvarchar(100))
+        ORDER BY h.versjon, r.event_id`
     );
   return svar.recordset.map((r) => ({
     eventId: r.event_id,
@@ -269,18 +271,10 @@ export interface KnyttedeSaker {
 }
 
 /** En sak leseren ikke når i konteksten, er ikke med (RV-07). */
-async function lesKnyttedeSaker(
-  foresp: Foresp,
-  sakId: string,
-  journalen: readonly Journalrad[]
-): Promise<KnyttedeSaker> {
+async function lesKnyttedeSaker(foresp: Foresp, sakId: string): Promise<KnyttedeSaker> {
   let opprettetFra: KnyttetSak | null = null;
   const nyeSaker: KnyttetSak[] = [];
-  const versjonen = new Map(journalen.map((h) => [h.event_id, h.versjon]));
-  const relasjoner = (await lesRelasjoner(foresp, sakId)).sort(
-    (a, b) => (versjonen.get(a.eventId) ?? 0) - (versjonen.get(b.eventId) ?? 0)
-  );
-  for (const r of relasjoner) {
+  for (const r of await lesRelasjoner(foresp, sakId)) {
     if (r.art !== 'ny_sak_opprettet') continue;
     // Henvisningsraden står i saken den nye kommer fra.
     const erNy = r.sakId === sakId;
@@ -358,7 +352,7 @@ export async function lesSaken(
       brevhode: brevgrunnlag?.brevhode ?? null,
       klokkaIBasen: merking ? await lesKlokkaIBasen(foresp) : null,
       navn: new Map<string, string>(),
-      ...(knyttede ? { knyttede: await lesKnyttedeSaker(foresp, sakId, journal) } : {}),
+      ...(knyttede ? { knyttede: await lesKnyttedeSaker(foresp, sakId) } : {}),
     };
     if (!navn) return lest;
     try {
