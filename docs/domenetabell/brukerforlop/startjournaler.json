@@ -14285,60 +14285,6 @@
                   ]
                 },
                 "laast": "1 Forespørselen\n\nByggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»).\n\nForsinket levering av tegninger.\n\nHar totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.\n\nTotalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse."
-              },
-              {
-                "gjelder": "a76c11fd-0000-4000-8000-000000000014",
-                "punkt": "forbehold",
-                "overskrift": "2 Forbehold",
-                "oppbygning": {
-                  "art": "blankett",
-                  "del": 2,
-                  "ruter": [
-                    {
-                      "art": "felt",
-                      "tekst": [
-                        {
-                          "art": "tekst",
-                          "tekst": "Byggherren fastholder innsigelsen i "
-                        },
-                        {
-                          "art": "brevhenvisning",
-                          "tekst": "brev 3 av 1. oktober 2026",
-                          "kilde": {
-                            "dokument": "a76c11fd-0000-4000-8000-00000000000f",
-                            "element": "a76c11fd-0000-4000-8000-00000000000e"
-                          },
-                          "erklaering": "fastholder"
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " om at varselet om fristforlengelse i "
-                        },
-                        {
-                          "art": "brevhenvisning",
-                          "tekst": "brev 2 av 1. oktober 2026",
-                          "kilde": {
-                            "dokument": "a76c11fd-0000-4000-8000-000000000009",
-                            "element": "a76c11fd-0000-4000-8000-00000000000a"
-                          }
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " kom for sent (punkt 33.4)."
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " "
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": "Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "laast": "2 Forbehold\n\nByggherren fastholder innsigelsen i brev 3 av 1. oktober 2026 om at varselet om fristforlengelse i brev 2 av 1. oktober 2026 kom for sent (punkt 33.4). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
               }
             ],
             "brevtittel": "Forespørsel om spesifisert krav i sak KOE-17",
@@ -14374,9 +14320,6 @@
             },
             "brevnummer": 4,
             "merking": "K201-KOE-017-04",
-            "deres_ref": [
-              "K201-KOE-017-02"
-            ],
             "blankettramme": {
               "prosjekt": null,
               "kontrakt": "K201",
@@ -14411,27 +14354,7 @@
                   "Totalentreprenøren"
                 ]
               },
-              "viser_til": [
-                {
-                  "etikett": "Gjelder",
-                  "linjer": [
-                    [
-                      {
-                        "art": "tekst",
-                        "tekst": "Varsel om fristforlengelse i "
-                      },
-                      {
-                        "art": "brevhenvisning",
-                        "tekst": "K201-KOE-017-02 av 1. oktober 2026",
-                        "kilde": {
-                          "dokument": "a76c11fd-0000-4000-8000-000000000009",
-                          "element": "a76c11fd-0000-4000-8000-00000000000a"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              ],
+              "viser_til": [],
               "underskrift": {
                 "overskrift": "For Byggherren",
                 "navn": [],

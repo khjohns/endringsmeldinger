@@ -30,7 +30,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/forhold/frysing.ts',
     'predikat',
     'grunnerFraForholdet',
-    ['utledning/utfylling.ts:settSubsidiaer', 'frosset/brevtekst.ts:innsigelseneIForesporselen'],
+    ['utledning/utfylling.ts:settSubsidiaer'],
   ],
   [
     'spor/forhold/frysing.ts',
@@ -312,7 +312,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'godkjenner_hele_kravet maa_godtas_paa_nytt',
     ['frosset/standpunkt.ts:sammenfallStemmer'],
   ],
-  ['Beslutningsgrunnlag', 'frosset', 'uten_virkning', ['spor/frist/frysing.ts:virksomInnsigelse']],
   ['Dagvurdering', 'regelsett', 'gjelder_ikke', ['spor/frist/frysing.ts:standpunkterIFristen']],
   [
     'Dagvurdering',
@@ -337,7 +336,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'frosset/standpunkt.ts:enighetsgrunnlag',
       'frosset/standpunkt.ts:sammenfallStemmer',
       'spor/forhold/frysing.ts:endringsordrenI',
-      'spor/frist/frysing.ts:virksomInnsigelse',
     ],
   ],
   [
@@ -525,17 +523,15 @@ export const UTREGNINGEN: Lesbar[] = [
     [
       'spor/frist/frysing.ts:dageneFraStandpunktene',
       'spor/frist/frysing.ts:kontrollerUnntak',
-      'spor/frist/frysing.ts:virksomInnsigelse',
+      'spor/frist/frysing.ts:standpunkteneGodkjennerFristen',
+      'spor/frist/kommando.ts:?',
     ],
   ],
   [
     'spor/frist/format.ts',
     'utsagn',
     'vilkaarForFriststandpunkt',
-    [
-      'spor/frist/frysing.ts:dageneFraStandpunktene',
-      'spor/frist/frysing.ts:dageneFraStandpunktene.faltBort',
-    ],
+    ['spor/frist/frysing.ts:dageneFraStandpunktene'],
   ],
   [
     'spor/frist/frysing.ts',
