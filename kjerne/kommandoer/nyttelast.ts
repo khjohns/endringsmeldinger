@@ -37,7 +37,11 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
 
-import { svaretPaaForholdet, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
+import {
+  grunneneForNyttSvar,
+  svaretPaaForholdet,
+  svaretSomKanGodtas,
+} from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
 import { beggeDelene } from '../utledning/bortfallet.ts';
 import { gjeldendeDokumenter, korrespondansefeil } from '../utledning/dokumentene.ts';
@@ -123,13 +127,12 @@ export function forholdetISvarbrevet(
   if (harForbeholdOmForholdet(u, svar))
     return { ubesvarteTeller: false, vilkaar: { art: 'ubesvart' } };
   const nytt = svar.find((s) => s.spor === 'forhold');
-  const grunnlag = nytt
-    ? {
-        spor: 'forhold' as const,
+  const grunner = nytt
+    ? grunnerFraForholdet({
+        spor: 'forhold',
         ...svarPaaForholdet(nytt.vurderinger, kravetUtkastetGjelder(u, nytt), u),
-      }
-    : svaretPaaForholdet(u);
-  const grunner = grunnlag ? grunnerFraForholdet(grunnlag) : [];
+      })
+    : grunneneForNyttSvar(u);
   return {
     ubesvarteTeller: nytt?.vurderinger.resultat === 'godkjent',
     vilkaar: grunner.length ? { art: 'avvist', grunner } : undefined,

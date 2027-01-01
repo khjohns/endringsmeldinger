@@ -1,16 +1,16 @@
 /**
- * Det brevet setter foran BHs svar på vederlaget (`grunnlagetForSvaret`), som Varden leser
- * for forbeholdet i skjemaet (`kjernesak.forbehold`). Forventningene sto i den fjernede
- * testen av lagene i vederlagssvaret (#1678).
+ * Grunnene og forbeholdet om forholdet i et nytt svar på vederlaget, som skjemaet og brevet leser.
  */
 
 import { describe, expect, it } from 'vitest';
+import { harForbeholdOmForholdet } from '#kjerne/kommandoer/nyttelast.ts';
+import { grunneneForNyttSvar } from '#kjerne/utledning/gjeldende.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { forhold, godta, paaberopt } from '#kjerne/tester/omleggingsforloep.ts';
 import { FRISTKRAV } from '#kjerne/tester/brevsak.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
-import { grunnlagetForSvaret } from '../vederlagssvar';
 import { medGrunnlag, skrevet } from './provejournal';
 
 const grunnlagssvar = (journal: Journalrad[], vurderinger: Record<string, unknown>) =>
@@ -28,6 +28,10 @@ const grunnlagssvar = (journal: Journalrad[], vurderinger: Record<string, unknow
     ],
   });
 
+const grunnlagetForSvaret = (u: Utledning) => ({
+  grunner: grunneneForNyttSvar(u),
+  forbehold: harForbeholdOmForholdet(u, [{ spor: 'vederlag' }]),
+});
 const grunnlaget = (journal: Journalrad[]) => grunnlagetForSvaret(utledJournal(journal, KJERNE));
 
 describe('grunnlaget foran svaret på vederlaget', () => {

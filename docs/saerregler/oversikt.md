@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1517 | 297 | 140 | 776 | 304 | 111 |
+| **Kjernen** | 1518 | 297 | 140 | 777 | 304 | 111 |
 | **Serveren og basen** | 481 | 173 | 0 | 290 | 18 | 64 |
 
 ## Per del
@@ -21,7 +21,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 192 | 27 | 1 | 115 | 49 | 6 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 46 | 1 | 90 | 19 | 17 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 64 | 78 | 4 | 7 | 39 |
-| [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 35 | 10 | 46 | 47 | 7 |
+| [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 139 | 35 | 10 | 47 | 47 | 7 |
 | [Brevet og blanketten (TK)](#tk) | 155 | 30 | 7 | 90 | 28 | 5 |
 | [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 78 | 0 | 118 | 9 | 49 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 12 | 0 | 51 | 1 | 0 |
@@ -56,7 +56,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Dokumenter, innlegg og vedlegg | 75 | 15 | 0 | 60 | 0 | 6 |
 | Brevet | 120 | 13 | 1 | 101 | 5 | 3 |
 | Journalen og formatet | 60 | 10 | 4 | 46 | 0 | 6 |
-| Svaret, varslene og innsigelsene | 97 | 10 | 0 | 82 | 5 | 3 |
+| Svaret, varslene og innsigelsene | 98 | 10 | 0 | 83 | 5 | 3 |
 | Datoene og rettingen av dem | 41 | 9 | 0 | 32 | 0 | 5 |
 | Fristdatoen og fullmakten | 27 | 9 | 12 | 6 | 0 | 4 |
 | Forsering | 13 | 8 | 0 | 5 | 0 | 4 |
@@ -1475,6 +1475,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | UT-129 | Totalentreprenøren kan rette datoen for et varsel eller krav som er lagt til, også når saken er stengt. | bygget | kjerne/tester/varselendringen.test.ts: avviser den samme datoen, og en etter påberopelsen<br>kjerne/tester/varselendringen.test.ts: gjelder bare en dato totalentreprenøren har oppgitt for et dokument<br>kjerne/tester/varselendringen.test.ts: saken inngår i en endringsordre: byttet avvises, og rettet dato tas imot (VS-U146 punkt 7) |
 | UT-133 | Begge parter kan sende et innlegg om et dokument når som helst. Det endrer ikke utfallet. | bygget | kjerne/tester/dokumentet.test.ts: innlegget fra totalentreprenøren viser til byggherrens e-post<br>kjerne/tester/innlegget.test.ts: sporene står likt før og etter innlegget, og TE kan fortsatt godta svaret<br>kjerne/tester/bortfallet.test.ts: godtas et dokument og et innlegg fra begge parter |
 | UT-134 | Ingen dato en part oppgir, kan være senere enn brevet som oppgir den. | bygget | kjerne/tester/varslene.test.ts: en dato etter brevets dato avvises; samme dag godtas (arbeidsvalg 1 i #664)<br>kjerne/tester/varseletipaaberopelsen.test.ts: kan være sendt før pålegget ble mottatt, og samme dag som påberopelsen, men ikke etter<br>kjerne/tester/kunnskapsdatoen.test.ts: datoen kan ikke være senere enn datoen brevet sendes, og samme dag godtas (VS-U83, U-6 i BF-48) |
+| UT-139 | Et nytt svar på vederlag eller frist er ikke subsidiært til svaret på den forrige påberopelsen når en ny venter på svar. Skjemaet og brevet leser det samme vilkåret. | bygget |  |
 | UT-03 | Fristen for et varsel etter punkt 32.2, 33.4, 33.6.1, 34.1.2 og 34.1.3 regnes som den samme i hele saken. Etter punkt 33.6.2 følger den varselet, og etter punkt 34.3.3 og 34.4 følger den kravposten. Er varselet besvart uten at noen kravpost er nevnt, følger den varselet. En innsigelse følger med til en ny versjon av kravet når fristen er den samme. | faller | VS-U146 punkt 8, 9 og 12: Hvert varsel gjelder én ting, og byggherren tar stilling i hvert svar. Hva fristen regnes fra, står i tabellen i vedtaket som opplysning (V1–V8). Koden er slettet (#3646). |
 | UT-04 | Er påberopelsen trukket, begynner fristen på nytt. Innsigelsen mot et varsel fra før trekket gjelder ikke det som sendes etterpå, heller ikke når kravet ble trukket for seg først. Trekkes bare kravet, begynner fristen ikke på nytt. | faller | VS-U146 punkt 20: Et trekk av påberopelsen avslutter saken. I den nye saken tar byggherren stilling til varslene på nytt, og svaret fra den gamle følger ikke med (punkt 10). |
 | UT-08 | Gjør byggherren innsigelse mot et varsel de før har sagt at er i orden for en kravpost, er innsigelsen uavklart for den kravposten til de har tatt stilling. | faller | VS-U146 punkt 12: Det siste svaret gjelder alene, og byggherren kan gjøre en innsigelse for første gang i et senere svar. Det finnes ikke noe uavklart. |
