@@ -59,7 +59,11 @@ const trykk = async (navn: string | RegExp) =>
 const GRUNNEN =
   'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Kravet kan ikke sendes så lenge posten er bestridt der.';
 
-const ENDRET_TEKST = 'Brevet er endret siden du kontrollerte det.';
+const GRUNNENE: Record<string, string> = {
+  UTSAGNET_ER_BESTRIDT: GRUNNEN,
+  ANNEN_BREVTEKST: 'Brevet er endret siden du kontrollerte det.',
+  KONTRAKT_INAKTIV: 'Kontrakten er ikke aktiv.',
+};
 
 it.each([
   ['sakene hentes på nytt', 'UTSAGNET_ER_BESTRIDT', null],
@@ -68,10 +72,11 @@ it.each([
   ['endringsordren ikke kan hentes på nytt', 'UTSAGNET_ER_BESTRIDT', 'EO-1'],
   ['teksten er endret, og saken selv ikke kan hentes på nytt', 'ANNEN_BREVTEKST', 'KOE-2'],
   ['teksten er endret, og endringsordren ikke kan hentes på nytt', 'ANNEN_BREVTEKST', 'EO-1'],
+  ['kontrakten er inaktiv, og saken har fått en ny versjon', 'KONTRAKT_INAKTIV', null],
 ])(
   'serverens grunn står i skjemaet, og brevkontrollen er lukket, når %s',
   async (_, rule, feiler) => {
-    const grunnen = rule === 'ANNEN_BREVTEKST' ? ENDRET_TEKST : GRUNNEN;
+    const grunnen = GRUNNENE[rule]!;
     const konsollen = vi.spyOn(console, 'error').mockImplementation(() => {});
     let avvist = false;
     const ellerFeil = (sakId: string) => {
@@ -124,12 +129,14 @@ it.each([
       send: async () => {
         // Den andre saken bestrider posten etter at brevet ble laget.
         await k.send(bestridelsen('KOE-3'));
+        const inaktiv = rule === 'KONTRAKT_INAKTIV';
+        if (inaktiv)
+          await k.send({ ...bestridelsen('KOE-2'), navn: 'K2-g2', bestrider: undefined });
         avvist = true;
         const message = grunnen;
-        throw new ApiError(400, message, {
+        throw new ApiError(inaktiv ? 409 : 400, message, {
           success: false,
-          error: 'REGELBRUDD',
-          rule,
+          ...(inaktiv ? { error: rule } : { error: 'REGELBRUDD', rule }),
           message,
         });
       },

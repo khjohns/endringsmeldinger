@@ -920,7 +920,7 @@
     if (brevet) return tilArbeid({ ...arbeid, ...brevet }, valgt, true);
     kjernesak.fjernFeil();
     tilArbeid(tilUtkastet(k.utkast), valgt, true);
-    const erEndret = !avvist || (nyVersjon && avvist.status === 409);
+    const erEndret = !avvist || (nyVersjon && avvist.versjonskonflikt);
     const avvisningen = avvist?.grunnen ? `${IKKE_SENDT} ${avvist.grunnen}` : IKKE_SENDT;
     const tekst = !erEndret ? avvisningen : usendt ? IKKE_SENDT : endret;
     melding = { tekst, art: 'endret' };

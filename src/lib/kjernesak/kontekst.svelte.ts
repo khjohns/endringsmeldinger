@@ -165,6 +165,8 @@ export interface Sendeavvisning {
   teamhindring?: string;
   /** Serverens grunn når brevet eller saken hindret sendingen, ikke tilgangen eller en serverfeil. */
   grunnen?: string;
+  /** Saken er endret siden den ble hentet. */
+  versjonskonflikt?: true;
 }
 
 export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
@@ -173,6 +175,8 @@ export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
         status: feil.status,
         teamhindring: teamhindring(feil) ?? undefined,
         grunnen: feil.status === 400 || feil.status === 409 ? feil.message : undefined,
+        versjonskonflikt:
+          (feil.data as { error?: unknown } | undefined)?.error === 'VERSJONSKONFLIKT' || undefined,
       }
     : null;
 }
