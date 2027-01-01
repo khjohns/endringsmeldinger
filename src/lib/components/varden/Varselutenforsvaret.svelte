@@ -38,14 +38,18 @@
     const sted = varslene.length > 1 ? brevet(u, v.sted) : null;
     if (v.besvares === 'innlegg')
       return oninnlegg && tilbudte.some((h) => h.type === 'sende_innlegg')
-        ? { tekst: T.lenkenTilInnlegget(INNLEGGET.send, sted), aapne: () => oninnlegg(v.sted) }
+        ? { tekst: T.lenken(INNLEGGET.send, 'om', sted), aapne: () => oninnlegg(v.sted) }
         : null;
     const h = tilbudte.find(
       (x) => (x.type === 'svare' || x.type === 'revidere') && x.gjelder === v.id
     );
     return h && onhandling
       ? {
-          tekst: T.lenken(VARSELSVARET[h.type === 'svare' ? 'svar' : 'nyttSvar'](v.hjemmel), sted),
+          tekst: T.lenken(
+            VARSELSVARET[h.type === 'svare' ? 'svar' : 'nyttSvar'](v.hjemmel),
+            'i',
+            sted
+          ),
           aapne: () => onhandling(h.noekkel),
         }
       : null;

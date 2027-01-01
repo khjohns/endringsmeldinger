@@ -547,9 +547,8 @@ export const VARSEL_UTENFOR_SVARET = haerdet({
   /** Overskriften når forklaringen har flere lenker. */
   flere: 'Svaret på kravet gjelder ikke disse varslene',
   /** Lenken sier hvilket brev den gjelder når det er flere. */
-  lenken: (tekst: string, sted: Brevref | null) => (sted ? `${tekst} i ${brevref(sted)}` : tekst),
-  lenkenTilInnlegget: (tekst: string, sted: Brevref | null) =>
-    sted ? `${tekst} om ${brevref(sted)}` : tekst,
+  lenken: (tekst: string, ord: 'i' | 'om', sted: Brevref | null) =>
+    sted ? `${tekst} ${ord} ${brevref(sted)}` : tekst,
 });
 
 /** GR-U43, GR-U47, U-9 i BF-08. */

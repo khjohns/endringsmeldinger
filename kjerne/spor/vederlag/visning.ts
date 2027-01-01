@@ -15,9 +15,8 @@ import { alleKravene, beggeDelene, falletVedEgetTrekk } from '../../utledning/bo
 import { iDetRettedeDokumentet } from '../../utledning/dokumentene.ts';
 import { tidligereSvar } from '../../utledning/innsigelser.ts';
 import { brukteVarsler, byggerPaaVarselet, varseletForSeg } from '../../utledning/varslene.ts';
-import { dokumenterI } from '../../format/leser.ts';
 import { varseloppslag } from '../../format/varselendringer.ts';
-import { muligeVarsler } from '../forhold/utledning.ts';
+import { brevene, muligeVarsler } from '../forhold/utledning.ts';
 import { beloepsresultatet, besvarteKravposter, sisteUtgaver } from './utledning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import {
@@ -524,7 +523,7 @@ export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
   if (!krav || !fasteSummer.length) return [];
   const plass = new Map(u.journal.map((h, i) => [h.id, i]));
   const plassen = (brev: string) => plass.get(brev) ?? -1;
-  const oppslag = varseloppslag([...dokumenterI(u.journal)]);
+  const oppslag = varseloppslag(brevene(u));
   const kravene = alleKravene(u, 'vederlag').sort(
     (a, b) => plassen(a.dokument) - plassen(b.dokument)
   );
