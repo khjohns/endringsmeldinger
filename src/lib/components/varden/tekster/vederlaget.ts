@@ -58,9 +58,23 @@ export const VEDERLAGET = haerdet({
 
   /** Navnet på beløpet i svaret. `tidligere`: endringsordren er det siste svaret (#3728). */
   godkjent: (vilkaar: readonly Innsigelsen[], tidligere: boolean): string =>
-    `Byggherren ${tidligere ? 'godkjente' : 'godkjenner'}${
-      vilkaar.length ? ` ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}` : ''
-    }`,
+    tidligere
+      ? 'Byggherren godkjente'
+      : `Byggherren godkjenner${
+          vilkaar.length ? ` ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}` : ''
+        }`,
+  /**
+   * Under beløpet i et tidligere svar, for innsigelsen mot varselet etter punkt 34.1.2, som er det
+   * eneste vilkåret summen kan ha (#3728). Mener byggherren at varselet mangler, sier teksten ikke
+   * at det er gitt.
+   */
+  gjaldtBareHvis: (vilkaar: readonly Innsigelsen[]): string | null => {
+    const [i] = vilkaar;
+    if (i?.art !== 'varsel') return null;
+    return !i.mener || i.mener === 'for_sent'
+      ? `Gjaldt bare hvis varselet etter ${punkt(i.hjemmel)} kom i tide.`
+      : `Gjaldt bare hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`;
+  },
 
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>

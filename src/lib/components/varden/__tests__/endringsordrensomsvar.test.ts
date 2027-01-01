@@ -273,15 +273,26 @@ describe('når byggherren svarte på kravet i et brev før endringsordren (#3728
     }
   );
 
-  it('står beløpet i fortid også når byggherren hadde en innsigelse mot varselet', async () => {
-    const s = medKravene(paaberopt());
-    svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
-    inngaarIEndringsordre(s);
-    await vis(s.journal, 'vederlag');
-    const k = await kortet('vederlag');
-    expect(tekst(k)).toMatch(/Tidligere svar i brev 4.*Byggherren godkjente hvis /);
-    expect(tekst(k)).not.toContain('Byggherren godkjenner');
-  });
+  it.each([
+    ['kom for sent', {}, 'Gjaldt bare hvis varselet etter punkt 34.1.2 kom i tide.'],
+    [
+      'mangler',
+      { mener_om_varselet: 'mangler' },
+      'Gjaldt bare hvis det ble varslet i tide etter punkt 34.1.2.',
+    ],
+  ])(
+    'står vilkåret under beløpet når byggherren innvendte at varselet: %s',
+    async (_, mener, linja) => {
+      const s = medKravene(paaberopt());
+      svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false, ...mener });
+      inngaarIEndringsordre(s);
+      await vis(s.journal, 'vederlag');
+      const k = await kortet('vederlag');
+      expect(tekst(k)).toMatch(/Tidligere svar i brev 4.*Byggherren godkjente 100 000 kr/);
+      expect(tekst(k)).toContain(linja);
+      expect(tekst(k)).not.toMatch(/Byggherren godkjenner|godkjente hvis/);
+    }
+  );
 
   it('sier datolinja både godkjenningen og endringsordren når byggherren godkjente hele kravet (EO-U49 punkt 70)', async () => {
     const s = medKravene(paaberopt());

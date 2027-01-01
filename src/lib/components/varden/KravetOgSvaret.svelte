@@ -144,6 +144,7 @@
       {#if k.godkjent !== null}
         <Maalrad
           navn={VEDERLAGET.godkjent(k.vilkaar, erErstattet)}
+          vilkaaret={erErstattet ? VEDERLAGET.gjaldtBareHvis(k.vilkaar) : null}
           verdi={kroner(k.godkjent)}
           poster={postfordeling('godkjent')}
           andel={andel(k.godkjent)}
