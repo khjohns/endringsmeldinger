@@ -14,7 +14,6 @@ import {
   endringsordretittel,
   enighetensVirkning,
   enighetenOmDagene,
-  forholdetErEnEndring,
   fristnoekkel,
   innholdIFristen,
   innholdIVederlaget,
@@ -26,6 +25,7 @@ import {
   lesJournal,
   paaleggetErEtValg,
   preklusjonPaaberopt,
+  sakenForPaalegget,
   sakensKode,
   sakstittelen,
   utled,
@@ -98,7 +98,7 @@ export function endringsordreMotNySak(
   sakId: string,
   merking: Saksmerking,
   omfattet: ReadonlyMap<string, LestKoeSak>,
-  endringsordrene: ReadonlyMap<string, LestKoeSak> = new Map()
+  endringsordrene: ReadonlyMap<string, LestKoeSak>
 ): Brev {
   const utfall = utstedelse(kommando, stemplet(sakId, 'BH', merking), omfattet, KJERNE, {
     sendes: false,
@@ -158,10 +158,9 @@ export type KravISkjemaet = {
  */
 export const spoerOmPaalegget = (sakene: readonly Pick<SakIProsjektet, 'journal'>[]): boolean =>
   paaleggetErEtValg(
-    sakene.map(({ journal }) => {
-      const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
-      return !u.forstaatt || forholdetErEnEndring(u);
-    })
+    sakene.map(({ journal }) =>
+      sakenForPaalegget(utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler))
+    )
   );
 
 /** EO-saken KOE-saken bestrider utsagn i, eller `null` (EO-U54). */

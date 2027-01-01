@@ -7,7 +7,7 @@
  * `kjerne/typer.ts`.
  */
 
-export { paaleggetErEtValg, utstedelse } from '../kommandoer/endringsordre.ts';
+export { paaleggetErEtValg, sakenForPaalegget, utstedelse } from '../kommandoer/endringsordre.ts';
 export { kraveneISaken, kravetsNoekkel } from '../kommandoer/poster.ts';
 export { sakensKode } from '../format/brevet.ts';
 export { lesJournal, sakstittelen } from '../format/leser.ts';
@@ -17,7 +17,7 @@ export { kroner } from '../frosset/tekst.ts';
 export { utled } from '../sakstyper/register.ts';
 export { betegnelsen, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 export { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
-export { endringsordrenGirEnighet, forholdetErEnEndring } from '../spor/forhold/utledning.ts';
+export { endringsordrenGirEnighet } from '../spor/forhold/utledning.ts';
 export { enighetenOmDagene } from '../spor/frist/utledning.ts';
 export { innholdIVederlaget, kravposterI, venterPaaTilbud } from '../spor/vederlag/format.ts';
 export { enighetensVirkning } from '../utledning/predikater.ts';

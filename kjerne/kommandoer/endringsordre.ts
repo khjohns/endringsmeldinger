@@ -336,7 +336,8 @@ function hindrer(
       enigheten,
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
       enigIForholdet: endringsordrenGirEnighet(u),
-      ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,
+      forholdet: krav,
+      gjelderEndring: forholdetErEnEndring(u),
       bestridt: erstattesMed(bestridt.map((x) => x.b)),
       bestridtEndringsordre:
         bestridtKode && ENDRINGSORDRENS_ORD.bestridt.endringsordre(bestridtKode),
@@ -346,17 +347,28 @@ function hindrer(
 
 /**
  * EO-U71: byggherren svarer på om endringsordren også pålegger en endring, når den omfatter saker og
- * ingen av dem gjelder en endring. `gjelderEndring` har én verdi per sak (`forholdetErEnEndring`).
+ * ingen av dem gjelder en endring. En sak kjernen ikke forstår, sier ikke hva forholdet er, og teller
+ * ikke med (MM-U2).
  */
-export const paaleggetErEtValg = (gjelderEndring: readonly boolean[]): boolean =>
-  gjelderEndring.length > 0 && !gjelderEndring.includes(true);
+export function paaleggetErEtValg(
+  sakene: readonly (Pick<OmfattetSak, 'gjelderEndring'> | 'ikke_forstaatt')[]
+): boolean {
+  const forstaatte = sakene.filter((s) => s !== 'ikke_forstaatt');
+  return forstaatte.length > 0 && !forstaatte.some((s) => s.gjelderEndring);
+}
+
+/** Saken slik `paaleggetErEtValg` tar den, lest av utledningen før utstedelsen. */
+export const sakenForPaalegget = (
+  u: Pick<Utledning, 'forstaatt' | 'spor' | 'bestridelsen'>
+): Pick<OmfattetSak, 'gjelderEndring'> | 'ikke_forstaatt' =>
+  u.forstaatt ? { gjelderEndring: forholdetErEnEndring(u) } : 'ikke_forstaatt';
 
 /** EO-U71: svaret mangler, er gitt uten at det er et valg, eller er nei når arbeid går ut. */
 function hindrerPaalegget(
   k: Pick<Utstedelse, 'paalegger_endring' | 'poster'>,
   sakene: readonly OmfattetSak[]
 ): Avvisning | null {
-  if (!paaleggetErEtValg(sakene.map((s) => s.ikkeEnEndring === null)))
+  if (!paaleggetErEtValg(sakene))
     return k.paalegger_endring === undefined
       ? null
       : avvis(

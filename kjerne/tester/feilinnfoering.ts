@@ -11472,6 +11472,16 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['...(eo ? { bestrider: await hentSak(eo) } : {})', '']],
     mal: ['for en sak som bestrider en endringsordre uten pålegg, svarer byggherren'],
   },
+  {
+    id: 'F3699e',
+    feilklasse:
+      'skjemaet regner en sak kjernen ikke forstår, som en sak om en endring (MM-U2, #3699)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [[": 'ikke_forstaatt';", ': { gjelderEndring: true };']],
+    mal: [
+      'en sak kjernen ikke forstår, teller ikke med når skjemaet har den sammen med en sak om svikt',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

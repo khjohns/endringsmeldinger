@@ -673,11 +673,10 @@ export interface OmfattetSak {
   kravbrevene: readonly Kravbrev[];
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
-  /**
-   * EO-U49 punkt 19 (EO-U47): påberopelsen når saken gjelder svikt eller et annet forhold som ikke
-   * er en endring, og ellers `null`.
-   */
-  ikkeEnEndring: Krav | null;
+  /** Den gjeldende påberopelsen. */
+  forholdet: Krav;
+  /** EO-U49 punkt 19 (EO-U47): forholdet er en endring. Ellers får saken den faste teksten. */
+  gjelderEndring: boolean;
   /** Utsagnene saken bestrider, med postene bak dem, som en post uten krav kan erstatte (EO-U49 punkt 39). */
   bestridt: readonly string[];
   /** Endringsordren saken bestrider, med koden, som «endringsordre EO-1». */
@@ -752,11 +751,11 @@ export function endringsordretekst(
           s.enigIForholdet ? [ord.sakene.enigIForholdet(omtalt[i])] : []
         ),
         ...sakene.flatMap((s, i) =>
-          s.ikkeEnEndring
+          !s.gjelderEndring
             ? [
                 ord.sakene.ikkeEnEndring(
                   omtalt[i],
-                  s.bestridtEndringsordre ?? navnetPaaForholdet(s.ikkeEnEndring).toLowerCase(),
+                  s.bestridtEndringsordre ?? navnetPaaForholdet(s.forholdet).toLowerCase(),
                   (['vederlag', 'frist'] as const).filter((spor) =>
                     poster.some(
                       (p) =>

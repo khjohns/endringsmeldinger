@@ -132,7 +132,7 @@ export const VEDERLAGET = haerdet({
           ? 'Justerte enhetspriser (pkt. 34.3.2)'
           : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
-  forbehold: (svar: Brevref, forholdssvar: Brevref | null, avklartVedEndringsordren = false) =>
+  forbehold: (svar: Brevref, forholdssvar: Brevref | null, avklartVedEndringsordren: boolean) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +
     (avklartVedEndringsordren
       ? 'Endringsordren er byggherrens svar på forholdet.'

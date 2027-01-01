@@ -504,7 +504,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'paalegger_endring poster',
     ['kommandoer/endringsordre.ts:hindrerPaalegget'],
   ],
-  ['OmfattetSak', 'relasjon', 'ikkeEnEndring', ['kommandoer/endringsordre.ts:hindrerPaalegget']],
+  ['OmfattetSak', 'relasjon', 'gjelderEndring', ['kommandoer/endringsordre.ts:paaleggetErEtValg']],
   [
     'Endringsordrepost',
     'kommando',
@@ -559,6 +559,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'predikat',
     'endringsordrenGirEnighet forholdetErEnEndring',
     ['kommandoer/endringsordre.ts:hindrer'],
+  ],
+  [
+    'spor/forhold/utledning.ts',
+    'predikat',
+    'forholdetErEnEndring',
+    ['kommandoer/endringsordre.ts:sakenForPaalegget'],
   ],
   ['utledning/predikater.ts', 'predikat', 'kanInngaaIEo', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', ['kommandoer/endringsordre.ts:hindrer']],

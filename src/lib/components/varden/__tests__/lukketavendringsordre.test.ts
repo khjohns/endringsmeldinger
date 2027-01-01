@@ -90,3 +90,22 @@ describe.each(['forhold', 'vederlag'] as const)('brevet om en dato i %s', (spor:
     }
   );
 });
+
+// EO-U49 punkt 15: endringsordren er byggherrens svar på forholdet.
+it.each([
+  [true, 'Endringsordren er byggherrens svar på forholdet.'],
+  [false, 'Svar på forholdet er ikke registrert.'],
+])(
+  'forbeholdet i svaret på vederlagskravet sier hva som er svaret på forholdet når saken inngår i en endringsordre: %s',
+  async (iEndringsordre, stillingen) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    svarVederlag(s, { P1: FULLT });
+    if (iEndringsordre) inngaarIEndringsordre(s);
+    await visSaken(s.journal, 'BH', 'vederlag');
+    const kortet = tekst(await screen.findByRole('region', { name: 'Kravet og svaret' }));
+    expect(kortet).toContain(
+      `gis under forutsetning av at forholdet gir grunnlag for kravet. ${stillingen}`
+    );
+  }
+);

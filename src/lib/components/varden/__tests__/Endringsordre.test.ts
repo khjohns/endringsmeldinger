@@ -24,6 +24,7 @@ import {
 } from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { sakskodeFra } from '#kjerne/tester/brukerforloep.ts';
 import { kjoer, MAALMODELL } from '#kjerne/tester/kjoerer.ts';
@@ -67,18 +68,23 @@ function koeSak(
     vederlag = false,
     frist = false,
     svaret,
+    venterPaaTilbud = [],
   }: {
     sakskode?: Sakskode;
     innhold?: object;
-    vederlag?: boolean;
+    /** P1 med fast sum, eller kravpostene. */
+    vederlag?: boolean | Parameters<typeof vederlagskrav>[0];
     frist?: boolean;
     /** Byggherrens svar på forholdet, og en full godkjenning av vederlagskravet når saken har det. */
     svaret?: { resultat: string; iTide: boolean };
+    /** Kravpostene byggherren krever tilbud for. Totalentreprenøren godtar svaret på de andre. */
+    venterPaaTilbud?: string[];
   } = {}
 ): SakIProsjektet {
   const s = sak(undefined, sakskode);
   s.send('TE', { ...PAABEROPELSE, innhold });
-  if (vederlag) s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+  if (Array.isArray(vederlag)) s.send('TE', vederlagskrav(vederlag));
+  else if (vederlag) s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
   if (frist) s.send('TE', FRISTKRAV);
   if (svaret) {
     const krav = s.u().spor.forhold.gjeldendeKrav!;
@@ -89,7 +95,26 @@ function koeSak(
     if (beloepet)
       s.send('BH', {
         type: 'brev',
-        svar: [vederlagssvar(s, { P1: { vurdering: 'godkjent', aksepterer: true } })],
+        svar: [
+          vederlagssvar(
+            s,
+            Object.fromEntries(
+              kravposterI(beloepet).map(({ betegnelse: p }) => [
+                p,
+                venterPaaTilbud.includes(p)
+                  ? { aksepterer: false, krever_tilbud: true, varslet_i_tide: true }
+                  : { vurdering: 'godkjent', aksepterer: true },
+              ])
+            )
+          ),
+        ],
+      });
+    if (venterPaaTilbud.length)
+      s.send('TE', {
+        type: 'aksept',
+        spor: 'vederlag',
+        svar: s.u().spor.vederlag.gjeldendeSvar!.id,
+        regelversjon: KJERNE.regler.versjon,
       });
   }
   return {
@@ -484,6 +509,76 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     }
   );
 
+  // OV-U115 punkt 25: en kravpost som venter på tilbud, er ikke med i enigheten.
+  it.each([
+    [['P1'], true],
+    [['P1', 'P2'], false],
+  ])(
+    'skjemaet nevner den betingede enigheten når %j venter på tilbud og P1 og P2 er krevd: %s',
+    async (venterPaaTilbud, nevnt) => {
+      aapne(
+        koeSak('koe-18', {
+          vederlag: [
+            { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' },
+            nevnt
+              ? fastSum('Betong', 100000)
+              : { beskrivelse: 'Betong', oppgjoersform: 'regningsarbeid' },
+          ],
+          svaret: { resultat: 'godkjent', iTide: false },
+          venterPaaTilbud,
+        })
+      );
+      await leggTil('KOE-18');
+      expect(
+        screen.getByText(/Endringsordren sier at byggherren er enig i forholdet\./)
+      ).toBeTruthy();
+      expect(screen.queryAllByText(/enigheten om vederlagsjusteringen er betinget/)).toHaveLength(
+        nevnt ? 1 : 0
+      );
+    }
+  );
+
+  // MM-U2: kjernen sier ikke hva forholdet er i en sak den ikke forstår.
+  it.each([
+    ['en sak om svikt', 'svikt', true],
+    ['en sak om en endring', 'endring', false],
+    ['ingen annen sak', null, false],
+  ])(
+    'en sak kjernen ikke forstår, teller ikke med når skjemaet har den sammen med %s, og brevet lages ikke',
+    async (_, kategori, spoerres) => {
+      const ukjent = koeSak('koe-c', { sakskode: KOE_19 });
+      ukjent.journal.push({
+        ...ukjent.journal.at(-1)!,
+        event_id: crypto.randomUUID(),
+        event_type: 'ukjent_type',
+        versjon: ukjent.journal.length + 1,
+      });
+      const andre = kategori
+        ? [
+            koeSak(
+              'koe-b',
+              kategori === 'svikt'
+                ? {
+                    innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+                  }
+                : {}
+            ),
+          ]
+        : [];
+      aapne(...andre, ukjent);
+      await fyllUt(...andre.map(() => 'KOE-18'), 'KOE-19');
+      const gruppen = screen.queryByRole('group', { name: /Pålegger endringsordren/ });
+      expect(gruppen !== null).toBe(spoerres);
+      if (spoerres) await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+      await seBrevet();
+      expect(
+        (await screen.findAllByText(/Sak KOE-19 har hendelser denne versjonen ikke kan tolke/))
+          .length
+      ).toBeGreaterThan(0);
+      expect(screen.queryByRole('checkbox', { name: /kontrollert brevet/ })).toBeNull();
+    }
+  );
+
   it('EO-U71: gjelder ingen av sakene en endring, må byggherren svare på om endringsordren pålegger en, og nei gir brevet uten pålegg', async () => {
     const svikt = koeSak('koe-b', {
       innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
@@ -706,7 +801,8 @@ describe('postene i kommandoen fra skjemaet for endringsordren (#3000)', () => {
       },
       EO_SAK,
       MERKING,
-      new Map([[lest.sakId, { journal: lest.journal, sakskode: lest.sakskode }]])
+      new Map([[lest.sakId, { journal: lest.journal, sakskode: lest.sakskode }]]),
+      new Map()
     );
     expect(brev).not.toHaveProperty('avvisning');
   });
