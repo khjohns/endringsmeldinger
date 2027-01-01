@@ -15,7 +15,6 @@ export const kraveneMedTrukne = (u: Utledning): Krav[] =>
   );
 
 export { varsleneForFristkravet } from './kontekst.svelte.ts';
-export { kraveneSomStaar } from '#kjerne/utledning/bestridelsen.ts';
 export {
   foerstSendt,
   punktnavnForFristvarsel,

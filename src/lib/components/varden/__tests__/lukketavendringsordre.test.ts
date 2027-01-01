@@ -154,7 +154,10 @@ describe.each(['vederlag', 'frist'] as const)('vilkåret i svaret i %s', (spor) 
       cleanup();
       inngaarIEndringsordre(s);
       const etter = await kortet();
-      expect(etter).toContain(VILKAARET);
+      // #3728: ved fristene står vilkåret utenfor det tidligere svaret, og sier hvilket brev det er.
+      expect(etter).toContain(
+        spor === 'frist' ? VILKAARET.replace('Svaret', 'Svaret i brev 4') : VILKAARET
+      );
       expect(etter.includes(SVARET)).toBe(erSvaret);
     }
   );

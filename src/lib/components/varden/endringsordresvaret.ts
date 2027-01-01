@@ -1,5 +1,5 @@
 /** Endringsordren som byggherrens svar i saken den omfatter (EO-U49 punkt 15, 19, 21, 23 og 69, #3720). */
-import { kraveneSomStaar } from '#lib/kjernesak/kravene.ts';
+import { kraveneISaken } from '#kjerne/innganger/endringsordre.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -17,5 +17,7 @@ export interface EndringsordrenISaken {
 export function endringsordrenFor(u: Utledning, spor: Spor): 'svaret' | 'omfatter' | null {
   if (!u.inngaarIEndringsordre || !u.spor[spor].gjeldendeKrav) return null;
   if (spor === 'forhold') return u.avklartVedEndringsordren ? 'svaret' : 'omfatter';
-  return kraveneSomStaar(u).some((k) => k.spor === spor) ? 'svaret' : null;
+  // Kjernen avviser en sak endringsordren ikke kan gjøre opp, så den inngår ikke i noen.
+  const kravene = kraveneISaken(u, 'saken');
+  return Array.isArray(kravene) && kravene.some((k) => k.spor === spor) ? 'svaret' : null;
 }
