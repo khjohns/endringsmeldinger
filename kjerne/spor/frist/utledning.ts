@@ -124,18 +124,30 @@ export interface Forlengelse {
 }
 
 /** Dagene i byggherrens gjeldende svar eller i enigheten om det, per frist i kravet. */
-function dageneISaken(u: Utledning): { frister: Dagsvaret[]; avtalt: boolean } | null {
+function dageneISaken(u: Utledning): {
+  frister: Dagsvaret[];
+  grunnlag: 'avtalt' | 'godkjent' | 'subsidiaert_til_forholdet';
+} | null {
   const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.frist;
   // EO-U49 beslutningsdelen og EO-U50: dagene i en sak i en sendt endringsordre telles fra postene.
   if (!krav || !svar || u.inngaarIEndringsordre) return null;
-  if (!enighet) return { frister: dagsvarene(krav, svar), avtalt: false };
+  const svarene = dagsvarene(krav, svar);
+  if (!enighet)
+    return {
+      frister: svarene,
+      grunnlag:
+        betingelsenFraForholdet(u, 'frist') === undefined
+          ? 'godkjent'
+          : 'subsidiaert_til_forholdet',
+    };
+  const fristene = innholdIFristen(krav).frister;
   const avtalt = new Map(enighet.grunnlag.utfall.frister!.map((f) => [f.gjelder, f.dager]));
   return {
-    frister: innholdIFristen(krav).frister.map((f) => {
-      const dager = avtalt.get(f.id) ?? 0;
-      return { ...f, dager, avslaatt: dager === 0 };
+    frister: svarene.map((f, i) => {
+      const dager = avtalt.get(fristene[i]!.id) ?? 0;
+      return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
     }),
-    avtalt: true,
+    grunnlag: 'avtalt',
   };
 }
 
@@ -161,8 +173,9 @@ export function forlengelseneISaken(u: Utledning): {
 } {
   const dagene = dageneISaken(u);
   if (!dagene) return { tattMed: [], ikkeTattMed: [] };
-  const { frister, avtalt } = dagene;
-  if (avtalt) return { tattMed: registrerte(frister, 'avtalt'), ikkeTattMed: [] };
+  const { frister, grunnlag } = dagene;
+  const dageneISvaret = registrerte(frister, grunnlag);
+  if (grunnlag === 'avtalt') return { tattMed: dageneISvaret, ikkeTattMed: [] };
   const { gjeldendeKrav, gjeldendeSvar } = u.spor.frist;
   const fristen = new Map(innholdIFristen(gjeldendeKrav!).frister.map((f) => [f.id, f.frist_id]));
   const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.map((r) => ({
@@ -170,12 +183,9 @@ export function forlengelseneISaken(u: Utledning): {
     dager: r.godkjent_dager > 0 ? 0 : (r.subsidiaert_godkjent_dager ?? 0),
   }));
   const bareSubsidiaert = registrerte(iFristen, 'subsidiaert_i_fristen');
-  return betingelsenFraForholdet(u, 'frist') === undefined
-    ? { tattMed: registrerte(frister, 'godkjent'), ikkeTattMed: bareSubsidiaert }
-    : {
-        tattMed: [],
-        ikkeTattMed: [...registrerte(frister, 'subsidiaert_til_forholdet'), ...bareSubsidiaert],
-      };
+  return grunnlag === 'godkjent'
+    ? { tattMed: dageneISvaret, ikkeTattMed: bareSubsidiaert }
+    : { tattMed: [], ikkeTattMed: [...dageneISvaret, ...bareSubsidiaert] };
 }
 
 /**
@@ -222,18 +232,18 @@ const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
  * dagene som gjelder i stedet. Uten en post som står bak bestridelsen, er det dagene i saken.
  */
 function oppgjoeretISaken(u: Utledning): { erstattet: string[]; dager: Forlengelse[] } {
-  const { tattMed } = forlengelseneISaken(u);
   const dagene = dageneISaken(u);
   const bestridt = bestridtOmFristen(u);
   const poster = somStaar(bestridt);
-  if (!dagene || !tattMed.length || !poster.length) return { erstattet: [], dager: tattMed };
+  if (!dagene || dagene.grunnlag === 'subsidiaert_til_forholdet' || !poster.length)
+    return { erstattet: [], dager: forlengelseneISaken(u).tattMed };
   const { staar, endringer } = dageneEtterSvaret(dagene.frister, bestridt);
   const staaende = new Set(staar.map((p) => p.id));
   return {
     erstattet: poster.flatMap((p) => (staaende.has(p.id) ? [] : [p.id])),
     dager: registrerte(
       endringer.flatMap((e) => (e.spor === 'frist' ? [{ ...e.frist, dager: e.blir }] : [])),
-      tattMed[0]!.grunnlag
+      dagene.grunnlag
     ),
   };
 }

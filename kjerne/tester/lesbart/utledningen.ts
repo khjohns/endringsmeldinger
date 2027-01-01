@@ -2152,7 +2152,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/gjeldende.ts',
     'predikat',
     'betingelsenFraForholdet',
-    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:forlengelseneISaken', UTFALLET_I_KRAVSPORET],
+    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:dageneISaken', UTFALLET_I_KRAVSPORET],
   ],
   [
     'utledning/gjeldende.ts',

@@ -4107,7 +4107,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F591',
     feilklasse: 'et subsidiært svar uten enighet forlenger fristen (GFK-U26, GFK-U27)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [["return betingelsenFraForholdet(u, 'frist') === undefined\n", 'return true\n']],
+    endringer: [
+      ["betingelsenFraForholdet(u, 'frist') === undefined\n          ?", 'true\n          ?'],
+    ],
     mal: [
       'subsidiært: et svar uten enighet',
       'ubesvart forhold: en delvis godkjenning uten enighet forlenger ikke fristen',
@@ -4129,8 +4131,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        'frister: dagsvarene(krav, svar), avtalt: false',
-        'frister: dagsvarene(krav, svar).map((f, i) => ({ ...f, dager: utregningIFristen(svar.utregning).frister[i]!.alternativer.at(-1)!.dager })), avtalt: false',
+        'const svarene = dagsvarene(krav, svar);',
+        'const svarene = dagsvarene(krav, svar).map((f, i) => ({ ...f, dager: utregningIFristen(svar.utregning).frister[i]!.alternativer.at(-1)!.dager }));',
       ],
     ],
     mal: ['første lag er null dager når varselet etter § 33.4 kom for sent'],
@@ -10582,8 +10584,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        'frister: dagsvarene(krav, svar), avtalt: false',
-        'frister: dagsvarene(krav, svar).map((f, i) => ({ ...f, dager: utregningIFristen(svar.utregning).frister[i]!.subsidiaert_godkjent_dager ?? f.dager })), avtalt: false',
+        'const svarene = dagsvarene(krav, svar);',
+        'const svarene = dagsvarene(krav, svar).map((f, i) => ({ ...f, dager: utregningIFristen(svar.utregning).frister[i]!.subsidiaert_godkjent_dager ?? f.dager }));',
       ],
     ],
     mal: [
@@ -11134,10 +11136,6 @@ const MUTASJONER: Mutasjon[] = [
       'posten tas ut av fullmakten når byggherren avslår hele kravet mot den (EO-U73 ledd 1)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
-      [
-        'if (!dagene || !tattMed.length || !poster.length) return { erstattet: [], dager: tattMed };',
-        'if (!dagene || !poster.length) return { erstattet: [], dager: tattMed };',
-      ],
       ['const staaende = new Set(staar.map((p) => p.id));', 'const staaende = new Set<string>();'],
     ],
     mal: ['byggherren avslår hele kravet'],
@@ -11145,14 +11143,28 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3505e',
     feilklasse: 'fristen i posten kjennes igjen på navnet og ikke på ID-en (CF-12)',
-    fil: `${K}/spor/frist/format.ts`,
+    fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [
-      [
-        'p.frist_id !== undefined ? `registrert ${p.frist_id}` :',
-        'p.frist_id === null ? `registrert ${p.frist_id}` :',
-      ],
+      ['    const noekkel = fristnoekkel(f);\n', '    const noekkel = f.navn;\n'],
+      ['foer.get(fristnoekkel(frist))', 'foer.get(frist.navn)'],
     ],
     mal: ['CF-12'],
+  },
+  {
+    id: 'F3505f',
+    feilklasse:
+      'et godtatt svar om at dagene blir 0, leses som et avslag, så dagene i posten står (EO-U73 ledd 2)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['avslaatt: f.avslaatt && dager === 0', 'avslaatt: dager === 0']],
+    mal: ['dagene skal bli 0'],
+  },
+  {
+    id: 'F3505g',
+    feilklasse:
+      'dagene i posten saken selv bestrider, er med i fristen fullmakten i saken regnes fra (EO-U73 ledd 2)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['of somStaar(bestridtOmFristen(u)))', 'of [] as { id: string }[])']],
+    mal: ['dagene posten hadde, er ikke med'],
   },
 ];
 /** En kopi av arbeidstreet. */

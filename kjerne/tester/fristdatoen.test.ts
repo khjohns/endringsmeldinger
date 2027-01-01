@@ -55,7 +55,8 @@ const bestridelsen = (sak: string, eo: string, utsagn: string[], f: Frister): Ha
   },
   { handling: 'krav', sak, spor: 'frist', frister: frister(f), navn: `${sak}-f` },
 ];
-const svaret = (sak: string, dager: number[], forholdet = 'godkjent'): Handling => ({
+/** `null` er svaret om at dagene skal bli 0, som ikke er et avslag (EO-U73 ledd 2). */
+const svaret = (sak: string, dager: (number | null)[], forholdet = 'godkjent'): Handling => ({
   handling: 'brev',
   sak,
   navn: `${sak}-D`,
@@ -67,7 +68,7 @@ const svaret = (sak: string, dager: number[], forholdet = 'godkjent'): Handling 
       varsel_i_tide: true,
       spesifisering_i_tide: true,
       hindring: true,
-      frister: dager.map((d) => ({ dager: d })),
+      frister: dager.map((d) => (d === null ? { dager: 0, blir_null: true } : { dager: d })),
     },
   ],
 });
@@ -232,6 +233,26 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
       ],
       forSeg: [['KOE-2', 1, 14]],
     });
+  });
+
+  it.each([
+    ['uten enighet', []],
+    ['med enighet', [{ handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' }]],
+  ])(
+    'byggherren svarer at dagene skal bli 0 for den ene fristen, %s: dagene i posten står ikke (EO-U73 ledd 2)',
+    async (_, aksept) => {
+      const steg = [
+        toFrister,
+        ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14, 2: 9 }),
+        svaret('KOE-2', [14, null]),
+        ...aksept,
+      ];
+      expect((await dagene(steg)).fullmakten).toEqual([['KOE-2', 1, 14]]);
+    }
+  );
+
+  it('byggherren svarer at dagene skal bli 0 for den eneste fristen: fullmakten regner med 0', async () => {
+    expect((await dagene([...BESTRIDT, svaret('KOE-2', [null])])).fullmakten).toEqual([]);
   });
 
   it('en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)', async () => {
