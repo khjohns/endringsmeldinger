@@ -4,7 +4,7 @@ Tabellene til [EO-U81](../plans/vedtak.md#eo-u81), [EO-U82](../plans/vedtak.md#e
 [EO-U83](../plans/vedtak.md#eo-u83), [EO-U84](../plans/vedtak.md#eo-u84),
 [EO-U85](../plans/vedtak.md#eo-u85), [EO-U88](../plans/vedtak.md#eo-u88), [EO-U89](../plans/vedtak.md#eo-u89),
 [EO-U90](../plans/vedtak.md#eo-u90), [EO-U91](../plans/vedtak.md#eo-u91), [EO-U92](../plans/vedtak.md#eo-u92), [EO-U93](../plans/vedtak.md#eo-u93),
-[EO-U94](../plans/vedtak.md#eo-u94), [EO-U95](../plans/vedtak.md#eo-u95), [EO-U96](../plans/vedtak.md#eo-u96), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189), [VS-U190](../plans/vedtak.md#vs-u190) og
+[EO-U94](../plans/vedtak.md#eo-u94), [EO-U95](../plans/vedtak.md#eo-u95), [EO-U96](../plans/vedtak.md#eo-u96), [EO-U97](../plans/vedtak.md#eo-u97), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189), [VS-U190](../plans/vedtak.md#vs-u190) og
 [KA-U98](../plans/vedtak.md#ka-u98), og til lesningen i [KA-U92](../plans/vedtak.md#ka-u92). Forløpene FF-01 til
 FF-12 er F1 til F12 i [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059)
 som fulgte spørsmålene, regnet på nytt etter svarene.
@@ -304,6 +304,22 @@ samlet skal bli 20 dager.
 | TB-16 | Som TB-15, men de oppgir 12 dager for post 1 | Bestridt. Kravet er 12 dager. Godkjennes det, blir det 12 + 5 = 17 dager til sammen. Uten et nytt antall ville det blitt 20 + 5 = 25 dager | Ikke bestridt. 5 dager står | EO-U96, lesning a, EO-U73 |
 | TB-17 | Som TB-14, men byggherren har alt svart 240 000 kr for post 1 og 20 000 kr for post 2 | Bestridt. Kravet på 300 000 kr venter på nytt svar. Svaret på 240 000 kr vises, men kan ikke godtas | Ikke bestridt. 50 000 kr står | EO-U96, lesning d, OV-U115 punkt 16 |
 | TB-18 | Byggherren har alt godkjent 18 dager samlet. Totalentreprenøren trekker bestridelsen av post 2 og oppgir 18 dager for post 1 | Bestridt. Kravet på 18 dager venter på nytt svar, selv om antallet er likt. Godkjennes det, blir det 18 + 5 = 23 dager til sammen. Svaret på 18 dager vises, men kan ikke godtas | Ikke bestridt. 5 dager står | EO-U96, lesning a og d, HF-U23 punkt 9 |
+
+## <a id="post-uten-krav"></a>En post uten krav når avslaget godtas (EO-U97)
+
+Endringsordre 1 gir 10 dager i post F1 og 5 dager i post F2, for hver sin frist. 1. mars bestrider totalentreprenøren
+begge i sak 2. De lar F1 stå på 10 dager og krever 12 dager for F2. Byggherren avslår kravet, og totalentreprenøren
+godtar avslaget 10. mars. Ingen annen sak bestrider postene. Raden sier fra når noe er annerledes.
+
+| ID | Det som skjer | Post F1 | Post F2 | Følger av |
+| --- | --- | --- | --- | --- |
+| TB-19 | Totalentreprenøren svarer nei på at F1 også skal trekkes | Bestridt uten krav. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, EO-U93 |
+| TB-20 | Totalentreprenøren svarer ja på at F1 også skal trekkes | Ikke bestridt. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, EO-U95 |
+| TB-21 | Som TB-19. Sak 3 vil bestride F1 11. mars. Totalentreprenøren trekker bestridelsen av F1 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | Ikke bestridt. Sak 3 kan bestride den fra 10. mars | EO-U97, EO-U95, EO-U49 punkt 38, EO-U76 punkt 4 |
+| TB-22 | Som TB-19. Endringsordre 2 omfatter sak 2 12. mars | Endringsordren må ha et utsagn som erstatter den. Da er F1 ikke lenger bestridt i sak 2 | 5 dager står. Den kan ikke erstattes | EO-U97, EO-U59 regel 6 |
+| TB-23 | Kravet 1. mars var 20 dager for F1 og 12 dager for F2. 3. mars, før byggherren svarer, sender totalentreprenøren en ny versjon der F1 er satt tilbake til 10 dager. Byggherren avslår, og avslaget godtas 10. mars | Ikke bestridt fra 3. mars. 10 dager står | Ikke bestridt fra 10. mars. 5 dager står | EO-U97, lesning e, EO-U76 punkt 1, VS-U88 punkt 14 |
+| TB-24 | Lagt til: Totalentreprenøren trekker fristkravet 10. mars i stedet for å godta avslaget, og trekker ikke bestridelsen av F1 | Bestridt uten krav. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, lesning c, EO-U95 |
+| TB-25 | Lagt til: F1 og F2 gjelder den samme fristen, og kravet er 20 dager for begge samlet. Byggherren avslår, og avslaget godtas 10. mars | Ikke bestridt. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, lesning a, EO-U73, EO-U76 punkt 1 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 
