@@ -5117,6 +5117,30 @@ tekst = '''
 Hva skal brevet si når totalentreprenøren trekker hele kravet eller påberopelsen? Totalentreprenøren velger om de bare trekker kravet, eller også gir avkall. Da får byggherren et klart brev når avkallet er ment. Men alle som trekker, får et spørsmål til, ingen regel bruker svaret, og et feil valg kan koste hele kravet.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "KA-U98"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425", "#3670"]
+klasse = "design"
+bindende_i = ["ka-u92"]
+sporsmal = '''
+Anbefaling 4 i lista som er gjengitt i [8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232). Kommentaren gjengir bare anbefalingen, ikke andre alternativer. Bakgrunnen, ordrett fra [8278172182](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8278172182): «**«Krev det byggherren godkjente» vises bare når resultatet blir nøyaktig det byggherren svarte for hver post** (ÅP-11 og ÅP-12). Er svaret 0 kr for én av postene, vises den ikke. Er svaret det som alt står, trekker totalentreprenøren kravet på posten.»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «1A og 2 ja til de andre anbefalingene» ([8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232)). «2 ja» er lest som Ja til anbefaling 4 i lista.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "ka-u92" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) Det har betydning når kravet gjelder noe i en endringsordre. Trekkes kravet på en slik post, blir posten stående som før. Har byggherren svart 0 kr for den, får ikke totalentreprenøren det byggherren svarte, og valget vises ikke. «Poster på 0 kr trekkes» i [KA-U92](#ka-u92) står for de andre kravpostene. (b) Et fradrag kan kreves til 0 kr ([EO-U81](#eo-u81)), så et svar på 0 kr for et fradrag hindrer ikke valget. (c) Er svaret det som alt står, trekker totalentreprenøren kravet på posten. Det står i bakgrunnen for spørsmålet. Har kravet andre poster som kan kreves, vises valget, og den nye versjonen trekker kravet på denne posten. Er det den eneste posten, trekker totalentreprenøren kravet, og valget vises ikke. (d) Totalentreprenøren kan fortsatt sende et nytt krav på vanlig måte. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#krev-det) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3305.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+«Krev det byggherren godkjente» vises bare når totalentreprenøren får nøyaktig det byggherren svarte for hver post.'''
+
 [[gruppe]]
 tittel = "Svar og standpunkt"
 etter = '''
@@ -21863,6 +21887,43 @@ tekst = '''
 Skal den nye saken vise at påberopelsen i den gamle er trukket, når totalentreprenøren ikke har valgt hvilken sak den kommer fra? Totalentreprenøren må velge saken når de legger til et brev fra en annen sak.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U189"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3710", "#3670"]
+klasse = "vedtak"
+designdel = '''
+At advarselen står i skjemaet, og lenken til svaret på varselet.'''
+sporsmal = '''
+Spørsmålet i [#3710](https://github.com/khjohns/endringsmeldinger/issues/3710), ordrett: «Hva skal skje når byggherren svarer på kravet om den faste summen, og varselet ikke er besvart etter at posten ble endret?» Det gjelder et varsel etter punkt 34.3.3 eller 34.4 når kravposten er endret til en fast sum. Eksempelet, ordrett: «Totalentreprenøren varsler justerte enhetspriser for P1 (punkt 34.3.3), og byggherren mener at varselet kom for sent. Totalentreprenøren sender så P1 som en fast sum på 180 000 kr.» Til A sto det også, ordrett: «Presiserer VS-U187: for en fast sum tas stillingen i svaret på varselet.» Til B sto det også, ordrett: «Følger «må» i VS-U187 etter ordlyden.» Til C sto det også, ordrett: «Om lag 150 til 300 linjer, mot 30 til 60 for A.» Om ulempen ved A står det i [8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232), ordrett: «Oppdragsgiver fikk opplyst at byggherren da kan glemme en innsigelse de har hatt før.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «1A og 2 ja til de andre anbefalingene» ([8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232)). «1A» er lest som A, som var anbefalt. Før spørsmålet ble stilt i denne formen, skrev oppdragsgiver 1.1, ordrett: «6 er jeg uenig i. Hvis det først er varslet, må det svares på hvis BH har innsigelser, og BH burde da kunne ta stilling til det i hvert fall på et eller annet tidspunkt. Evt at det kommer en advarsel om at BH må svare ut på annet vis? Hva er enklest i koden?» ([#3710](https://github.com/khjohns/endringsmeldinger/issues/3710)).'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u187" },
+]
+folge = '''
+**Kjent ulempe:** Byggherren kan glemme en innsigelse de har hatt før. **Lesning, og ikke oppdragsgivers ord:** (a) [VS-U187](#vs-u187) står for innsigelsen etter punkt 34.1.3, også for en fast sum, og for innsigelsen etter punkt 34.3.3 når kravposten fortsatt bygger på justerte enhetspriser. (b) Å sende svaret på kravet uten å svare på varselet er ikke et svar på varselet. Byggherren kan fortsatt svare på det for seg. (c) Advarselen trengs ikke når byggherren har svart på varselet etter at den faste summen ble krevd. Når den ellers vises, står i «Forventede resultater ved A» i [#3710](https://github.com/khjohns/endringsmeldinger/issues/3710). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#innsigelsen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3710.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva skal skje når byggherren svarer på kravet om den faste summen, og varselet ikke er besvart etter at posten ble endret? En advarsel. Skjemaet sier at svaret ikke gjelder varselet, med lenke til svaret på varselet. Byggherren kan sende uten å ta stilling.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva skal skje når byggherren svarer på kravet om den faste summen, og varselet ikke er besvart etter at posten ble endret? En sperre. Byggherren må svare på varselet før svaret på kravet kan sendes, når de har hatt innsigelsen før.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Hva skal skje når byggherren svarer på kravet om den faste summen, og varselet ikke er besvart etter at posten ble endret? Spørsmålet stilles i svaret på kravet. Da må leseregelen og brevteksten endres, og innsigelsen får ingen virkning på beløpet.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -26828,7 +26889,7 @@ forhold = [
   { art = "presiserer", vedtak = "gfk-u29" },
 ]
 folge = '''
-**Kjent hull:** Det som står om det i spørsmålet, er ikke løst. **Lesning, og ikke oppdragsgivers ord:** (a) EO-U49 «Fullmakt og verdi»: At en ny post teller med hele beløpet og alle dagene, også når den erstatter noe, står. (b) EO-U85: Erstatter den nye posten bare et fradrag, er verdien den samme som der. Er det et nytt fradrag, teller bare det fradraget blir mindre med. (c) Anslaget er av det som er ukjent. En ny post med kjent beløp teller fortsatt med beløpet. For enhetspriser og regningsarbeid er anslaget fortsatt over 0 kr (GFK-U35 og GFK-U36). (d) At byggherren sier at fradraget ikke blir mindre, trengs bare når det ikke kan regnes ut. Kjennes begge beløpene, regner løsningen det ut. (e) Anslaget står ikke i brevet og vises ikke for totalentreprenøren, som i GFK-U35 og GFK-U36. GFK-U37 og GFK-U38: Et fradrag som ikke erstatter noe, teller fortsatt 0 kr og trenger ikke anslag. (f) GFK-U36 og GFK-U29 punkt 2: I svaret i KOE-en gjelder dette for et krav mot et fradrag. For et krav mot en post eller dager er reglene som før, og en frist som står uendret, har ingen verdi der (EO-U84, lesning d). **Ikke avgjort av svaret:** om godkjenneren også skal bekrefte at fradraget ikke blir mindre, når byggherren sier det uten et anslag, og hva verdien er når to fradrag blir til ett. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687.'''
+**Kjent hull:** Det som står om det i spørsmålet, er ikke løst. **Lesning, og ikke oppdragsgivers ord:** (a) EO-U49 «Fullmakt og verdi»: At en ny post teller med hele beløpet og alle dagene, også når den erstatter noe, står. (b) EO-U85: Erstatter den nye posten bare et fradrag, er verdien den samme som der. Er det et nytt fradrag, teller bare det fradraget blir mindre med. (c) Anslaget er av det som er ukjent. En ny post med kjent beløp teller fortsatt med beløpet. For enhetspriser og regningsarbeid er anslaget fortsatt over 0 kr (GFK-U35 og GFK-U36). (d) At byggherren sier at fradraget ikke blir mindre, trengs bare når det ikke kan regnes ut. Kjennes begge beløpene, regner løsningen det ut. (e) Anslaget står ikke i brevet og vises ikke for totalentreprenøren, som i GFK-U35 og GFK-U36. GFK-U37 og GFK-U38: Et fradrag som ikke erstatter noe, teller fortsatt 0 kr og trenger ikke anslag. (f) GFK-U36 og GFK-U29 punkt 2: I svaret i KOE-en gjelder dette for et krav mot et fradrag. For et krav mot en post eller dager er reglene som før, og en frist som står uendret, har ingen verdi der (EO-U84, lesning d). At godkjenneren også bekrefter at et fradrag ikke blir mindre, står i [EO-U90](#eo-u90), og verdien når flere fradrag blir til ett, i [EO-U91](#eo-u91). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -26866,7 +26927,7 @@ forhold = [
   { art = "snevrer inn", vedtak = "vs-u146" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** (a) Spørsmålet gjelder svaret i KOE-en på et krav mot noe som står i en endringsordre. Den nye endringsordren følger EO-U83. (b) VS-U146 punkt 15: Regelen gjelder fortsatt mellom tallene byggherren selv skriver, og mot kravet. Et svar som er høyere enn kravet, tas fortsatt ikke imot (KA-U88 punkt 3), heller ikke om byggherren bekrefter det. (c) Byggherren bekrefter for hver frist, som i EO-U83. (d) Er svaret 0 kr eller 0 dager, er det også lavere enn posten eller dagene som står, og det er ikke et avslag (EO-U81). Avslår byggherren kravet, trengs ingen bekreftelse. **Ikke avgjort av svaret:** om byggherren må bekrefte svaret i KOE-en når et av beløpene er ukjent, så det ikke kan regnes ut om svaret er lavere. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#svaret-i-koe-en) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+**Lesning, og ikke oppdragsgivers ord:** (a) Spørsmålet gjelder svaret i KOE-en på et krav mot noe som står i en endringsordre. Den nye endringsordren følger EO-U83. (b) VS-U146 punkt 15: Regelen gjelder fortsatt mellom tallene byggherren selv skriver, og mot kravet. Et svar som er høyere enn kravet, tas fortsatt ikke imot (KA-U88 punkt 3), heller ikke om byggherren bekrefter det. (c) Byggherren bekrefter for hver frist, som i EO-U83. (d) Er svaret 0 kr eller 0 dager, er det også lavere enn posten eller dagene som står, og det er ikke et avslag (EO-U81). Avslår byggherren kravet, trengs ingen bekreftelse. Når byggherren må bekrefte et svar som ikke kan regnes ut, står i [EO-U90](#eo-u90). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#svaret-i-koe-en) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -26879,6 +26940,54 @@ navn = "B"
 tekst = '''
 Nei. Gjør byggherren innsigelsen gjeldende, kan svaret ikke være lavere enn det som står. Uten innsigelsen kan det være lavere, og byggherren må bekrefte det.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U90"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Anbefaling 2 i lista som er gjengitt i [8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232). Kommentaren gjengir bare anbefalingen, ikke andre alternativer. Bakgrunnen, ordrett fra [8278172182](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8278172182): «**Det løsningen ikke kan regne ut, oppgir byggherren, og godkjenneren bekrefter det, også når det er 0 kr** (ÅP-08). I svaret i KOE-en må byggherren selv bekrefte bare når et fradrag uten beløp faller helt bort, ikke når det fortsatt er et fradrag (ÅP-09).»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «1A og 2 ja til de andre anbefalingene» ([8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232)). «2 ja» er lest som Ja til anbefaling 2 i lista.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u88" },
+  { art = "presiserer", vedtak = "eo-u89" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) Første setning gjelder både en ny endringsordre og svaret i KOE-en, som reglene om fradrag i [EO-U88](#eo-u88). (b) Andre setning gjelder når løsningen ikke kan regne ut om svaret er lavere enn det som står. Kan den det, bekrefter byggherren som i [EO-U89](#eo-u89). (c) Et fradrag uten beløp faller helt bort når svaret er 0 kr eller et beløp til totalentreprenøren. Det er samme grense som for den nye endringsordren i [EO-U83](#eo-u83). (d) Byggherrens bekreftelse og godkjennerens bekreftelse er to forskjellige. Godkjenneren er en annen enn den som skrev brevet ([GFK-U34](#gfk-u34) punkt 1). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687 og #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+Godkjenneren bekrefter også når byggherren sier at et fradrag ikke blir mindre, og løsningen ikke kan regne det ut. I svaret i KOE-en må byggherren selv bekrefte bare når et fradrag uten beløp faller helt bort.'''
+
+[[gruppe.vedtak]]
+id = "EO-U91"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Anbefaling 3 i lista som er gjengitt i [8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232). Kommentaren gjengir bare anbefalingen, ikke andre alternativer. Bakgrunnen, ordrett fra [8278172182](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8278172182): «**Erstattes flere fradrag av det samme, regnes de samlet** (ÅP-10). Eksempel: 100 000 og 50 000 kr blir til 120 000 kr. Fullmakten regnes av 30 000 kr. Alternativet er hvert fradrag for seg, som gir 50 000 eller 100 000 kr etter hvilket av dem som regnes som borte. Dette følger av formålet med EO-U85, ikke av ordlyden.»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «1A og 2 ja til de andre anbefalingene» ([8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232)). «2 ja» er lest som Ja til anbefaling 3 i lista.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u88" },
+  { art = "presiserer", vedtak = "eo-u85" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) Det gamle er summen av fradragene som erstattes av det samme. Er det nye fradraget like stort eller større enn summen, er verdien 0 kr, som i [EO-U85](#eo-u85). (b) Er et av beløpene ukjent, kan ikke summen regnes ut. Da gjelder reglene i [EO-U88](#eo-u88) og [EO-U90](#eo-u90). (c) En ny post som erstatter noe i tillegg, teller fortsatt med hele beløpet (EO-U88). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+Flere fradrag som blir til ett, regnes samlet. Eksempel: 100 000 kr og 50 000 kr blir til 120 000 kr, og fullmakten regnes av 30 000 kr.'''
 
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
@@ -51680,7 +51789,7 @@ forhold = [
   { art = "endrer", vedtak = "gr-u40" },
 ]
 folge = '''
-Endrer KA-U52 punkt 3, HF-U23 punkt 9, KA-U88 punkt 7 og 8 og GR-U40 punkt 2 for forholdet. For vederlag og frist står de. KA-U90, GR-U41 og HF-U35 punkt 5 og 9 står. Svaret 06.11 om påberopelsen ([PR #1650](https://github.com/khjohns/endringsmeldinger/pull/1650)) er ikke ført som en egen post. [Tegningen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#tegningen) viser gangen. Teksten her gjelder ved motstrid. Bygges i #1651. **Lesning, og ikke oppdragsgivers ord:** «Krev det byggherren godkjente» vises bare når tallet kan kreves, lagt fram som lesning 1.1 i [8276933333](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276933333). Det har betydning når kravet gjelder en post, et fradrag eller dager i en endringsordre, for der er 0 kr i svaret ikke et avslag ([EO-U81](#eo-u81)). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#krev-det) viser eksempler. **Ikke avgjort av lesningen:** hva som skjer når kravet har flere poster og tallet bare kan kreves for noen av dem, og om totalentreprenøren kan kreve nøyaktig det som alt står, når byggherren har svart det.'''
+Endrer KA-U52 punkt 3, HF-U23 punkt 9, KA-U88 punkt 7 og 8 og GR-U40 punkt 2 for forholdet. For vederlag og frist står de. KA-U90, GR-U41 og HF-U35 punkt 5 og 9 står. Svaret 06.11 om påberopelsen ([PR #1650](https://github.com/khjohns/endringsmeldinger/pull/1650)) er ikke ført som en egen post. [Tegningen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#tegningen) viser gangen. Teksten her gjelder ved motstrid. Bygges i #1651. **Lesning, og ikke oppdragsgivers ord:** «Krev det byggherren godkjente» vises bare når tallet kan kreves, lagt fram som lesning 1.1 i [8276933333](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276933333). Det har betydning når kravet gjelder en post, et fradrag eller dager i en endringsordre, for der er 0 kr i svaret ikke et avslag ([EO-U81](#eo-u81)). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#krev-det) viser eksempler. Flere poster, og et svar som er det som alt står, følger [KA-U98](#ka-u98).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
