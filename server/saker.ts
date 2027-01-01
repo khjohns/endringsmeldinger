@@ -359,6 +359,12 @@ function endringsordrenSomBestrides(kommando: unknown): string | null {
   return typeof eo === 'string' ? eo : null;
 }
 
+/** Om totalentreprenøren krever noe eller godtar et svar, så kjernen trenger sakene om posten (#3325). */
+function erKravEllerAksept(kommando: unknown): boolean {
+  const { type } = (kommando ?? {}) as { type?: unknown };
+  return type === 'krav' || type === 'aksept';
+}
+
 type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;
 
 /** Raden kjernen lager for `kommando`, med oppdraget for den. */
@@ -451,6 +457,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
         dageneStaar: dageneStaar(kropp.kommando),
         // Viser saken til seg selv, avviser kjernen den som en sak uten endringsordre.
         bestrider: eo === null || eo === sakId ? undefined : eo,
+        kravEllerAksept: erKravEllerAksept(kropp.kommando),
       }
     );
   } catch (feil) {
