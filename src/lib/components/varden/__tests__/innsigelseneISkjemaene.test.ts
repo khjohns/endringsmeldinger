@@ -32,7 +32,7 @@ import { valgFraFristsvaret } from '../fristsvar';
 import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 import { valgFraSvaret } from '../kommandoer';
 import { brevet } from '../lesing';
-import { historikklinjene } from './svarhistorikken';
+import { historikklinjene, historikkradene } from './svarhistorikken';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import Vederlagssvar from '../Vederlagssvar.svelte';
@@ -253,6 +253,7 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
     s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
     await svarskjemaet({ s, dokument, dag: dagenTil(s) }, '32.2');
     expect(tekst(innsigelsene()[0]!)).toContain('e-post av 1. oktober 2026.');
+    expect(historikkradene()[0]!.join(' ')).toContain('e-post av 1. oktober 2026.');
   });
 
   describe.each([
