@@ -82,6 +82,33 @@ const FRISTKRAVET = (utdypning: string, dager: number): Handling[] => [
   },
 ];
 
+/** Versjon `nr` av fristkravet, og byggherrens svar på den. */
+const fristkravet = (nr: number, dager: number): Handling => ({
+  handling: 'krav',
+  spor: 'frist',
+  frister: [{ frist_id: 1, dager }],
+  navn: `K-f${nr}`,
+  utdypning: 'Arbeidet ligger på kritisk linje.',
+});
+const fristsvaret = (nr: number, dager: number, medForholdet = false): Handling => ({
+  handling: 'brev',
+  navn: `D${nr}`,
+  svar: [
+    ...(medForholdet
+      ? [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true }]
+      : []),
+    {
+      spor: 'frist',
+      navn: `S-f${nr}`,
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+      frister: [{ dager }],
+      utdypning: 'Deler av arbeidet kan utføres uten at fristen flyttes.',
+    },
+  ],
+});
+
 /** Avslutter saken fra siden for forholdet og viser den for begge parter (VS-U146 punkt 20). */
 async function avslutter({ te, bh, saksrute, ut }: Nettleseren, knappen: string | RegExp): Promise<void> {
   const vent = { timeout: 30_000 };
@@ -709,6 +736,44 @@ export const TESTSAKER: Record<string, Testsak> = {
         'De nye datoene er regnet uten 10 dager som endringsordren gir for kravet i denne saken.',
         'ny frist 31. august 2027'
       );
+    },
+  },
+  'veiledningen-ved-tre-krav': {
+    tittel: 'Ny plassering av teknisk rom',
+    formaal:
+      '#3417: tre versjoner av fristkravet med svar. Veiledningen om punkt 33.7 og punkt 5 står bare i det åpne brevet, ved det siste ubesvarte kravet og det siste svaret.',
+    spor: 'frist',
+    steg: [
+      ...FRISTKRAVET('Byggherren har pålagt ny plassering av teknisk rom.', 20),
+      fristsvaret(1, 5, true),
+      fristkravet(2, 18),
+      fristsvaret(2, 8),
+      fristkravet(3, 16),
+    ],
+    async iNettleseren({ te, bh, saksrute, ut, send }) {
+      const vent = { timeout: 30_000 };
+      const kravet = 'punkt 33.7';
+      const svaret = 'punkt 5';
+      /** Raden som er åpen, og hvor mange rader teksten står i. */
+      const kontroller = async (navn: string, ventet: Record<'te' | 'bh', string | null>) => {
+        for (const [hvem, side] of [['te', te], ['bh', bh]] as const) {
+          await side.goto(saksrute);
+          const rader = side.locator('li[data-brev-id]');
+          await rader.first().waitFor(vent);
+          const les = async () =>
+            (await rader.allInnerTexts()).map((r: string) => r.replace(/\s+/g, ' ')).flatMap((r: string) =>
+              [kravet, svaret].filter((v) => r.includes(`(${v})`))
+            );
+          const vist = await les();
+          const forventet = ventet[hvem] ? [ventet[hvem]] : [];
+          if (JSON.stringify(vist) !== JSON.stringify(forventet))
+            throw new Error(`${navn}, ${hvem}: veiledningen er ${JSON.stringify(vist)}, ikke ${JSON.stringify(forventet)}`);
+          await bildene(side, ut, `veiledningen-${navn}`)(hvem);
+        }
+      };
+      await kontroller('ubesvart', { te: kravet, bh: kravet });
+      await send(fristsvaret(3, 10));
+      await kontroller('besvart', { te: svaret, bh: null });
     },
   },
   'foresporsel-i-epost': {

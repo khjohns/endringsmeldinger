@@ -61,6 +61,7 @@ export * from './kravskjema';
 export { VEDERLAGSVARSEL } from './vederlagsvarsel';
 export { FRISTKRAV } from './fristkrav';
 export * from './vederlaget';
+export * from './veiledningen';
 export * from './fristen';
 export * from './tomtspor';
 export * from './varslene';

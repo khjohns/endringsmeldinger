@@ -1,12 +1,11 @@
-import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
 import { dager } from '#kjerne/frosset/tekst.ts';
-import type { Fristrad, Part, Standpunkt } from '#kjerne/typer.ts';
+import type { Fristrad, Standpunkt } from '#kjerne/typer.ts';
 import type { DagerUtenforDatoen } from '../fristoversikt';
 import type { Brevref } from '../lesing';
 import type { Innsigelsen } from '../svarvilkaar';
 import { VEDERLAGET } from './vederlaget';
 import { brevref } from './felles';
-import { dagensDato, dato, haerdet, kalenderdager } from './format';
+import { dato, haerdet } from './format';
 import { standpunkttekst } from './standpunkt';
 
 /** Siden for fristforlengelsen (BF-45, prototypen `fristoversikt.html` v2, oppsett B). */
@@ -110,20 +109,8 @@ export const FRISTEN = haerdet({
   forseringsdager: (f: { nummer?: string | null; navn: string }, antall: number) =>
     `${FRISTEN.fristnavn({ nummer: f.nummer ?? null, navn: f.navn })}: ${dager(antall)}`,
   forseringLinje: 'Forsering sendes som egen sak.',
-  utsagn: (hva: 'krav' | 'svar', d: string, oppgittAv?: Part) => {
-    const n = kalenderdager(d, dagensDato());
-    const siden = n < 0 ? '' : n === 0 ? ' (i dag)' : ` (for ${dager(n)} siden)`;
-    const navn = hva === 'krav' ? 'Kravet' : 'Svaret';
-    return oppgittAv
-      ? `${navn} er fra ${dato(d)}${siden} ifølge ${PARTEN[oppgittAv]}.`
-      : `${navn} ble sendt ${dato(d)}${siden}.`;
-  },
   svarfrist:
     'Byggherren skal svare uten ugrunnet opphold etter å ha mottatt et begrunnet krav som angir antall dager. Innsigelser mot kravet kan gå tapt hvis de kommer for sent (punkt 33.7).',
-  sentSvar:
-    'Mener totalentreprenøren at byggherren svarte for sent, må totalentreprenøren si fra skriftlig uten ugrunnet opphold etter å ha mottatt svaret. Ellers regnes svaret som gitt i tide (punkt 5).',
-  innleggOmSvaret: 'Skriv innlegg om svaret',
-  innleggOmKravet: 'Svar på kravet i et innlegg',
   /** Veiledningen under forespørselen etter punkt 33.6.2 (U-9, V-1 A). */
   foresporsel: (d: string, dagerSiden: number) =>
     `Byggherren ba om dagene ${dato(d)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}. Svarer totalentreprenøren ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,
