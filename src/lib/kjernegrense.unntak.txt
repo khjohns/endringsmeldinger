@@ -90,7 +90,6 @@ src/lib/components/varden/tekster/felles.ts → kjerne/spor/vederlag/format.ts
 src/lib/components/varden/tekster/forholdet.ts → kjerne/frosset/brevdeler.ts
 src/lib/components/varden/tekster/format.ts → kjerne/frosset/brevdeler.ts
 src/lib/components/varden/tekster/format.ts → kjerne/frosset/tekst.ts
-src/lib/components/varden/tekster/fristen.ts → kjerne/frosset/brevdeler.ts
 src/lib/components/varden/tekster/fristen.ts → kjerne/frosset/tekst.ts
 src/lib/components/varden/tekster/fristkrav.ts → kjerne/frosset/brevdeler.ts
 src/lib/components/varden/tekster/fristkrav.ts → kjerne/frosset/tekst.ts

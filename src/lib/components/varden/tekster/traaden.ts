@@ -1,6 +1,6 @@
 import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
-import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
+import { dager, KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Registreringen, Rettingen } from '../lesing';
 import { avsendereI } from '../avsendere';
@@ -9,7 +9,16 @@ import { KORRESPONDANSEN, LEGG_TIL, PUNKTART } from './korrespondansen';
 import { brevref, partene } from './felles';
 import { SKJEMA, VARSELTITLENE_I_TRAADEN } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
-import { dagerIgjen, dato, kl, kortDato, kortDatoMedAar, haerdet } from './format';
+import {
+  dagensDato,
+  dagerIgjen,
+  dato,
+  kalenderdager,
+  kl,
+  kortDato,
+  kortDatoMedAar,
+  haerdet,
+} from './format';
 
 /** Ett ledd i datolinja: tekst, «gjeldende …» med vekt, eller en lenke til et brev. */
 export type Ledd = { tekst: string; sterk?: boolean } | { brev: Brevref };
@@ -461,4 +470,20 @@ export const REGISTRERT = haerdet({
   stanset: (n: number, antall: number) =>
     `${n} av ${antall} vedlegg er lagt til her, men ikke levert til Catenda.`,
   utenTekst: 'Løsningen har ikke teksten i dokumentet. Den står i vedleggene.',
+});
+
+/** Veiledningen ved kravet og svaret i brevtråden, lik for sporene (#3417). */
+export const VEILEDNINGEN = haerdet({
+  utsagn: (hva: 'krav' | 'svar', d: string, oppgittAv?: Part) => {
+    const n = kalenderdager(d, dagensDato());
+    const siden = n < 0 ? '' : n === 0 ? ' (i dag)' : ` (for ${dager(n)} siden)`;
+    const navn = hva === 'krav' ? 'Kravet' : 'Svaret';
+    return oppgittAv
+      ? `${navn} er fra ${dato(d)}${siden} ifølge ${PARTEN[oppgittAv]}.`
+      : `${navn} ble sendt ${dato(d)}${siden}.`;
+  },
+  sentSvar:
+    'Mener totalentreprenøren at byggherren svarte for sent, må totalentreprenøren si fra skriftlig uten ugrunnet opphold etter å ha mottatt svaret. Ellers regnes svaret som gitt i tide (punkt 5).',
+  innleggOmSvaret: 'Skriv innlegg om svaret',
+  innleggOmKravet: 'Svar på kravet i et innlegg',
 });
