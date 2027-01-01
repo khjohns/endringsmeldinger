@@ -1,5 +1,9 @@
 import { OMTALEN } from '#kjerne/innganger/blankett.ts';
-import { innsigelsenIFristen, vilkaarForFriststandpunkt } from '#kjerne/spor/frist/format.ts';
+import {
+  innsigelsenIFristen,
+  svaretGjelderFristvarselet,
+  vilkaarForFriststandpunkt,
+} from '#kjerne/spor/frist/format.ts';
 import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Innsigelsen } from './svarvilkaar';
 import { kravetOgSvaretIFristen, type Dagene, type KravetOgSvaretIFristen } from './fristoversikt';
@@ -36,6 +40,8 @@ import {
   stedetForVarselet,
   vederlagsvarsleneI,
   fasteBeloepIKravet,
+  kravposterI,
+  svaretGjelderEtVarsel,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
@@ -69,6 +75,8 @@ import {
   beggeDelene,
   nesteIRekken,
   slikDenVises,
+  tidligereSvar,
+  type TidligereSvar,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
 import {
@@ -79,7 +87,6 @@ import {
 } from '#lib/kjernesak/vederlagskrav.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
-import { tidligereSvar, type TidligereSvar } from '#lib/kjernesak/tidligeresvar.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';
@@ -850,6 +857,37 @@ export function meddeltISaken(
   const meddelt = (s: Standpunkt) =>
     (!erStandpunktTilVarsel(s) && s.art !== 'ikke_svar') || perId.has(s.id);
   return { meddelt, perId };
+}
+
+/** Det et av byggherrens svar om et varsel gjaldt, og brevet det står i (VS-U178). */
+export interface Svargjenstand {
+  art: 'krav' | 'paaberopelse' | 'varsel' | 'spesifisering' | 'foresporselssvar' | 'begrunnelse';
+  brev: Brevet | null;
+  /** Kravet hadde flere kravposter. */
+  flerePoster: boolean;
+}
+
+export function svaretGjaldt(u: Utledning, { svar, standpunkt }: TidligereSvar): Svargjenstand {
+  const krav = alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder);
+  const brev = brevMedElement(u, svar.gjelder);
+  const flerePoster = krav?.spor === 'vederlag' && kravposterI(krav).length > 1;
+  // Et eget svar på et varsel i kravet har kravets ID (VS-U146 punkt 16).
+  const varselet =
+    (svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar)) ||
+    (svar.spor === 'frist' && svaretGjelderFristvarselet(svar));
+  const art =
+    standpunkt.art === 'ikke_svar'
+      ? 'begrunnelse'
+      : krav && !varselet
+        ? svar.spor === 'forhold'
+          ? 'paaberopelse'
+          : 'krav'
+        : standpunkt.hjemmel === '33.6.2'
+          ? 'foresporselssvar'
+          : standpunkt.hjemmel === '33.6.1'
+            ? 'spesifisering'
+            : 'varsel';
+  return { art, brev, flerePoster };
 }
 
 /** Et standpunkt eller en grunn fra svaret på forholdet slik det sto da brevet ble sendt. */

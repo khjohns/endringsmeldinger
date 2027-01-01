@@ -159,7 +159,7 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     svarVederlag(s, { P1: FULLT }, { hovedkrav_varslet_i_tide: false });
     const sendt = await svarskjemaet(s.journal, s.u().spor.vederlag.gjeldendeSvar!.id);
     const gruppe = spoersmaalet()!;
-    expect(gruppe).toHaveAccessibleDescription(/Du har gjort gjeldende i brev 3/);
+    expect(gruppe).toHaveAccessibleDescription(/Brev 3 av .+: For sent\./);
     for (const x of within(gruppe).getAllByRole('radio')) expect(x).not.toBeChecked();
     await godkjennHele();
     await seBrevet();
@@ -426,7 +426,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     expect(tidligere()).toContain(
-      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet med P1 Pumping ble igangsatt.'
+      'Brev 3 av 16. oktober 2026: For sent. Kravet i brev 2, P1 Pumping.'
     );
     for (const x of valgene()) expect(x).not.toBeChecked();
     await radio(/^Regningsarbeid, krevd/);
@@ -468,7 +468,9 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     );
     await radio('Ingen innsigelse');
     await radio(/^Justerte enhetspriser, krevd/);
-    expect.soft(tidligere()).toContain('at varselet for P1 Pumping mangler.');
+    expect
+      .soft(tidligere())
+      .toContain('Brev 3 av 16. oktober 2026: Mangler. Kravet i brev 2, P1 Pumping.');
     expect(punktene().replaceAll('\u00a0', ' ')).toContain(
       'Du har ingen innsigelse mot varselet etter punkt 34.3.3'
     );
@@ -483,7 +485,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
       })
     );
     expect(tidligere()).toContain(
-      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at varselet for P1 Pumping kom for sent.'
+      'Brev 3 av 16. oktober 2026: For sent. Kravet i brev 2, P1 Pumping.'
     );
     for (const x of valgene()) expect(x).not.toBeChecked();
     await radio('Ingen innsigelse');
@@ -525,7 +527,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
         godtar_justering: true,
       })
     );
-    expect(screen.queryByText(/Du hadde ingen innsigelse mot varselet/)).toBeNull();
+    expect(screen.queryByText('Byggherrens tidligere svar')).toBeNull();
     expect(tidligere()).toBeUndefined();
     expect(valgene()).toHaveLength(4);
     for (const x of valgene()) expect(x).not.toBeChecked();
@@ -622,17 +624,16 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U146 punkt 12)', ()
     expect(omVarselet('P2').closest('li')).not.toHaveTextContent('Du gir opp innsigelsen.');
   });
 
-  it.each([
-    ['34.4', 'totalentreprenøren ikke varslet før arbeidet med P1 Graving ble igangsatt'],
-    ['34.3.3', 'varselet for P1 Graving kom for sent'],
-  ] as const)(
+  it.each(['34.4', '34.3.3'] as const)(
     'etter punkt %s spør skjemaet om en innsigelse for P2 uten forhåndsvalg, og viser innsigelsen for P1',
-    async (hjemmel, ordene) => {
+    async (hjemmel) => {
       await svarskjemaet(medNyKravpost(hjemmel));
       await aapneP2();
       const gruppen = omVarselet('P2');
       expect(gruppen).toHaveAccessibleDescription(
-        expect.stringContaining(`Du har gjort gjeldende i brev 4 av 16. oktober 2026 at ${ordene}.`)
+        expect.stringMatching(
+          /Brev 4 av 16\. oktober 2026: For sent\. Kravet i brev \d, P1 Graving\./
+        )
       );
       expect(svarene(gruppen)).toEqual(FIRE_SVAR);
       for (const x of within(gruppen).getAllByRole('radio')) expect(x).not.toBeChecked();
@@ -1055,7 +1056,7 @@ describe('svaret etter en innsigelse mot varselet etter punkt 34.1.2 i et tidlig
     });
     await svarskjemaet(nyttKrav);
     expect(document.querySelector('[id$="-itide-foer"]')?.textContent).toMatch(
-      /Du har gjort gjeldende i brev \d+ av .+ at varselet/
+      /Brev \d+ av .+: For sent\. Kravet i brev \d+/
     );
   });
 });

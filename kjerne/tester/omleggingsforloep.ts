@@ -239,7 +239,7 @@ export function samletForholdsvarsel() {
   return { s, svarbrev };
 }
 
-export function toEnhetsprisvarsler(bytt: boolean) {
+export function toEnhetsprisvarsler(bytt: boolean, forSent = false) {
   const s = paaberopt();
   forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
   const a = dokument(s, '34.3.3', '2026-10-01', 'Transport');
@@ -262,7 +262,9 @@ export function toEnhetsprisvarsler(bytt: boolean) {
   const fra = postene(s)[0]!.varsler![0]!.id;
   if (bytt) {
     svarVederlag(s, {
-      P1: { aksepterer: true, godtar_justering: true, varslet_i_tide: false },
+      P1: forSent
+        ? { aksepterer: true, godtar_justering: true, varslet_i_tide: false }
+        : { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid', varslet_i_tide: true },
     });
   }
   return { s, a, b, fra };

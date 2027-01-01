@@ -23,6 +23,7 @@ import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import { valgFraForholdssvaret } from '../forholdssvar';
 import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 import { reaktiv } from './reaktiv.svelte.ts';
+import { historikklinjene } from './svarhistorikken';
 
 const vedGrunnen = skrevet(medGrunnlag.slice(0, 1), 'TE', {
   type: 'krav',
@@ -156,14 +157,14 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
   it('#2181: forutsetningene fra kjernen følger innsigelsen og beskriver spørsmålet om forholdet', async () => {
     await svarskjemaet(medGrunnlag);
     const gruppe = screen.getByRole('group', { name: 'Hva svarer du på påberopelsen?' });
-    expect(document.querySelector('.forutsetninger')).toBeNull();
+    expect(document.querySelector('.subsidiaert .innhold')).toBeNull();
     await radio('Varselet kom for sent');
-    const liste = document.querySelector('.forutsetninger')!;
+    const liste = document.querySelector('.subsidiaert .innhold')!;
     expect(liste.textContent).toContain('32.2');
     expect(gruppe).toHaveAttribute('aria-describedby', liste.id);
     expect(liste.querySelector('a')).toHaveAttribute('href', expect.stringMatching(/-varsel$/));
     await radio('Ingen innsigelse');
-    expect(document.querySelector('.forutsetninger')).toBeNull();
+    expect(document.querySelector('.subsidiaert .innhold')).toBeNull();
     expect(gruppe).not.toHaveAttribute('aria-describedby');
   });
 
@@ -197,7 +198,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('#2181: et forhold uten varslingsplikt har ingen forutsetning etter 32.2', async () => {
     await svarskjemaet(vedGrunnen);
-    expect(document.querySelector('.forutsetninger')).toBeNull();
+    expect(document.querySelector('.subsidiaert .innhold')).toBeNull();
   });
 
   it('irregulær endring har punktet om varselet med datoene, og ingenting er forhåndsvalgt (U-2, U-3)', async () => {
@@ -737,14 +738,10 @@ describe('et nytt svar etter en innsigelse (VS-U146 punkt 12)', () => {
       'Varselet mangler'
     );
     const sendt = await svarskjemaet(journal);
-    const tidligere = document.querySelectorAll('.innsigelsen p');
-    expect(tidligere).toHaveLength(2);
-    expect(tidligere[0]).toHaveTextContent(
-      /^Du har gjort gjeldende i brev 2 av .*at varselet kom for sent/
-    );
-    expect(tidligere[1]).toHaveTextContent(
-      /^Du har gjort gjeldende i brev 3 av \d+\. oktober 2026 at varselet mangler\.$/
-    );
+    expect(historikklinjene()).toEqual([
+      expect.stringMatching(/^Brev 2 av \d+\. oktober 2026: For sent\. Påberopelsen i brev 1\.$/),
+      expect.stringMatching(/^Brev 3 av \d+\. oktober 2026: Mangler\. Påberopelsen i brev 1\.$/),
+    ]);
     expect(screen.queryByText(FRAFALT)).toBeNull();
     for (const [navn] of SVARENE)
       expect(screen.getByRole('radio', { name: navn })).not.toBeChecked();

@@ -39,6 +39,7 @@ export {
   standpunkttekst,
 } from './standpunkt';
 export * from './svaret';
+export * from './svarhistorikk';
 export * from './hodet';
 export * from './handlingene';
 export * from './tidslinjen';

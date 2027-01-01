@@ -5,6 +5,8 @@
   import { dager } from '#kjerne/frosset/tekst.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
+  import { fordelSvarene, svareneFoer } from './innsigelser';
+  import Svarutfelling from './Svarutfelling.svelte';
   import { forholdetIKortet } from './svarvilkaar';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
@@ -38,6 +40,8 @@
   const uid = $props.id();
   const forhold = $derived(forholdetIKortet(u, 'frist', alle));
 
+  const tidligere = $derived(svareneFoer(u, 'frist', k.svarbrev?.id ?? null));
+
   const svart = $derived(k.svarbrev !== null);
   const stoerst = $derived(stoerstAntall(k));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
@@ -49,7 +53,7 @@
       <h3 id={`${uid}-alle`}>
         {k.frister.some((f) => f.gjelderIkke.length) ? FRISTEN.vurderingen : FRISTEN.forAlle}
       </h3>
-      <Standpunktliste liste={k.felles} nivaa="h4" leder />
+      <Standpunktliste liste={k.felles} nivaa="h4" leder {tidligere} />
     </section>
   {/if}
 
@@ -118,7 +122,11 @@
     {/each}
     {#if !svart}<p class="ikke-svart">
         <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} />
-      </p>{/if}
+      </p>
+      {#each fordelSvarene([], tidligere).resten as svar (svar[0]!.standpunkt.id)}
+        <Svarutfelling {svar} />
+      {/each}
+    {/if}
   </section>
 
   <Tidligeresvar {u} spor="frist" {sporvisning} svarbrev={k.svarbrev} />

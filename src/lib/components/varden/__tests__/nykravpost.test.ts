@@ -33,6 +33,7 @@ import Vardensak from '../Vardensak.svelte';
 import Varselsvar from '../Varselsvar.svelte';
 import VarslerOgDatoer from '../VarslerOgDatoer.svelte';
 import Vederlagssvar from '../Vederlagssvar.svelte';
+import { historikklinjene } from './svarhistorikken';
 
 afterEach(cleanup);
 
@@ -227,12 +228,11 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     krav(0);
     await svarskjemaet(s, hjemmel);
     expect(valgte(hjemmel)).toEqual([]);
-    expect(document.body).not.toHaveTextContent('Du hadde ingen innsigelse mot varselet i brev 6.');
-    expect(
-      screen.getByText(
-        /Du hadde ingen innsigelse mot varselet for P2 Arbeid 2 i brev 6 av 7\. oktober 2026\. Varselet gjaldt «Arbeid 1»\./
+    expect(historikklinjene()).toContainEqual(
+      expect.stringMatching(
+        /^Brev 6 av 7\. oktober 2026: Ingen innsigelse\. Kravet i brev \d, P2 Arbeid 2\. Varselet gjaldt «Arbeid 1»\./
       )
-    ).toBeInTheDocument();
+    );
   });
 
   it('et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse mot varselet for P1 og P2 (VS-U146 punkt 12)', async () => {
@@ -246,7 +246,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await aapne('P2');
     expect(valgte(hjemmel)).toEqual([]);
     expect(spoersmaalet(hjemmel)).toHaveAccessibleDescription(
-      /Du hadde ingen innsigelse mot varselet for P2 Arbeid 2 i brev 6 av 7\. oktober 2026\. Varselet gjaldt «Arbeid 1»\./
+      /Brev 6 av 7\. oktober 2026: Ingen innsigelse\. Kravet i brev \d, P2 Arbeid 2\. Varselet gjaldt «Arbeid 1»\./
     );
     await seBrevet();
     expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();
@@ -368,7 +368,7 @@ describe.each(HJEMLER)(
         const brev = foerst === 'bare varselet' ? [4, 6] : [5, 7, 7];
         expect(svarene).toHaveLength(brev.length);
         for (const [i, nr] of brev.entries())
-          expect(tekst(svarene[i]!)).toContain(`Du har gjort gjeldende i brev ${nr} av`);
+          expect(tekst(svarene[i]!)).toMatch(new RegExp(`^Brev ${nr} av .+: For sent\\.`));
         expect(tekst(document.getElementById(innsigelsen)!)).toContain('P1 Arbeid 1');
       }
     );

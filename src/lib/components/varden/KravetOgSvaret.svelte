@@ -7,6 +7,8 @@
 <script lang="ts">
   import { bortfalletISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Brevet, Sideprops } from './lesing';
+  import { fordelSvarene, svareneFoer } from './innsigelser';
+  import Svarutfelling from './Svarutfelling.svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import { forholdetIKortet } from './svarvilkaar';
   import Forbeholdet from './Forbeholdet.svelte';
@@ -37,6 +39,7 @@
   } = $props();
   const uid = $props.id();
   const forhold = $derived(forholdetIKortet(u, 'vederlag', alle));
+  const tidligere = $derived(svareneFoer(u, 'vederlag', k.svarbrev?.id ?? null));
   const faltBort = $derived(bortfalletISporet(u, 'vederlag') !== null);
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
@@ -100,7 +103,7 @@
       {:else if k.liste.grunner.length}
         <p>{VEDERLAGET.betinget}</p>
       {/if}
-      <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder />
+      <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder {tidligere} />
       {#if k.godkjent !== null}
         <Maalrad
           navn={k.vilkaar.length
@@ -118,6 +121,13 @@
       <p class="ikke-svart">
         <Dokumentsier {u} spor="vederlag" ikkeBesvart={VEDERLAGET.ikkeSvart} />
       </p>
+    {/if}
+    {#if !k.svarbrev && tidligere.length}
+      <div>
+        {#each fordelSvarene([], tidligere).resten as svar (svar[0]!.standpunkt.id)}
+          <Svarutfelling {svar} />
+        {/each}
+      </div>
     {/if}
   </div>
 
