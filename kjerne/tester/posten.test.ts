@@ -436,7 +436,7 @@ describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
               navn: id,
               endringsordre: 'EO-1',
               spor: 'frist',
-              frister: frister.map(([frist_id, dager]) => ({ frist_id, navn: 'Fristen', dager })),
+              frister: frister.map(([id, dager]) => ({ frist_id: id, navn: 'Fristen', dager })),
             },
           ],
         }
@@ -445,26 +445,26 @@ describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
   const kravet = (...frister: [number, number][]) => ({
     spor: 'frist' as const,
     innhold: {
-      frister: frister.map(([frist_id, dager]) => ({ frist_id, navn: 'Fristen', dager })),
+      frister: frister.map(([id, dager]) => ({ frist_id: id, navn: 'Fristen', dager })),
     },
   });
-  const F1 = utsagnet('F1', [1, 10]);
-  const F2 = utsagnet('F2', [2, 3]);
-  const A1 = utsagnet('A1');
+  const f1 = utsagnet('F1', [1, 10]);
+  const f2 = utsagnet('F2', [2, 3]);
+  const a1 = utsagnet('A1');
 
   it.each([
-    ['en endret frist gjelder posten med fristen', [F1, F2], kravet([1, 20], [2, 3]), ['F1']],
-    ['ingen endret frist gjelder ingen post', [F1, F2], kravet([1, 10], [2, 3]), []],
+    ['en endret frist gjelder posten med fristen', [f1, f2], kravet([1, 20], [2, 3]), ['F1']],
+    ['ingen endret frist gjelder ingen post', [f1, f2], kravet([1, 10], [2, 3]), []],
     [
       'en frist ingen av postene har, gjelder alle',
-      [F1, F2],
+      [f1, f2],
       kravet([1, 10], [2, 3], [3, 5]),
       ['F1', 'F2'],
     ],
-    ['et avslag uten post har ingen dager som står', [F1, A1], kravet([1, 20]), ['F1', 'A1']],
+    ['et avslag uten post har ingen dager som står', [f1, a1], kravet([1, 20]), ['F1', 'A1']],
     [
       'dagene i to poster for samme frist legges sammen',
-      [F1, utsagnet('F3', [1, 5])],
+      [f1, utsagnet('F3', [1, 5])],
       kravet([1, 15]),
       [],
     ],

@@ -18,6 +18,7 @@ import {
   utledetMed,
   type Brev,
   type GjeldendeFristdato,
+  type Saksmerking,
 } from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
 import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
