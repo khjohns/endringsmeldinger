@@ -176,6 +176,20 @@ function forloepet({ te, bh, godkjenner, saksrute, ut, leggFram, kall, iSaken }:
         inneholder(`${navn}, ${part}`, await teksten(side), ...ventet);
       }
     },
+    /** Merket og brevet ved vederlagskravet under «Tilknyttede krav» på siden for saken. */
+    async merketVedVederlaget(navn: string, ...ventet: string[]) {
+      for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+        await aapne(side);
+        await trykk(side, 'Tilknyttede krav');
+        const kravet = side
+          .getByRole('region', { name: 'Tilknyttede krav' })
+          .getByRole('listitem')
+          .filter({ has: side.getByRole('heading', { name: 'Vederlagsjustering' }) });
+        await kravet.first().waitFor(VENT);
+        await bilde(side, `${navn}-${part}`);
+        inneholder(`${navn}, ${part}`, await kravet.first().innerText(), ...ventet);
+      }
+    },
   };
 }
 
@@ -275,6 +289,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(VENT);
       await f.begge('avsluttet', 'Avslaget på forholdet er godtatt', 'saken er avsluttet', 'Avslaget i brev 5 er godtatt i brev 6, og saken er avsluttet.');
       await f.begge('avsluttet-vederlaget', 'Avslaget på forholdet er godtatt i brev 6, så kravet er falt bort.', 'P1 · Falt bort');
+      await f.merketVedVederlaget('avsluttet-kravene', 'Falt bort', 'brev 6');
       for (const side of [te, bh])
         if (await side.getByRole('button', { name: /^(Send nytt svar|Svar på|Oppdater påberopelse|Send krav|Godta|Trekk)/ }).count())
           throw new Error('Den avsluttede saken tilbyr en handling som ikke kan gjøres');
@@ -403,6 +418,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev', 'Saken er fortsatt åpen.', 'faller bort');
       await f.begge('godtatt', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4', 'falt bort');
       await f.begge('godtatt-vederlaget', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4, så kravet er falt bort.');
+      await f.merketVedVederlaget('godtatt-kravene', 'Falt bort', 'brev 4');
       await f.svar('svar-2', { varselet: 'Ingen innsigelse', svaret: ENIG });
       await f.begge('godkjent-etterpaa', 'Byggherren er enig', 'Totalentreprenøren godtok det i brev 4');
       // Retten er tapt også når byggherren godkjenner forholdet etterpå (SU-38b).
