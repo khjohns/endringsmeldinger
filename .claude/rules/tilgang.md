@@ -110,5 +110,5 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
 - **Interne notater.** Tabellen `koe.notat` og filteret `koe_sikkerhet.notat_synlig`
   finnes, men ingen inngang eller prosedyre leser, skriver eller sletter notater, og
   lesingen av saken fletter dem ikke inn. En ny sti skal lese og skrive under filteret.
-- **Saker det vises til.** `sakerDetVisesTil` i `server/autorisasjon.ts` kontrollerer
-  nøkler som ingen kommando i kjernen har i dag.
+- **Saker det vises til.** `sakerDetVisesTil` i `server/autorisasjon.ts` kjenner bare faste
+  feltnavn. Et nytt felt med en sak må føres opp der, som en streng eller en liste med strenger.

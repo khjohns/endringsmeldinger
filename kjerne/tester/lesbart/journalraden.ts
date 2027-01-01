@@ -22,6 +22,8 @@ export const JOURNALRADEN: Lesbar[] = [
   ['Journalrad.data', 'rad', 'sakstype', ['format/leser.ts:lesJournal']],
   // #2998: henvisningsraden, som ikke kan vise til saken den står i.
   ['Journalrad.data', 'rad', 'art fra_sak fra_hendelse', ['format/leser.ts:lesJournal']],
+  // GR-U40 punkt 9: saken den nye kommer fra. Bare formen kontrolleres.
+  ['Journalrad.data', 'rad', 'opprettet_fra_sak', ['format/leser.ts:lesJournal']],
   ['Journalrad', 'rad', 'sak_id', ['format/leser.ts:lesJournal']],
   ['format/leser.ts:element(verdi)', 'rad', 'art hva spor', ['format/leser.ts']],
   ['format/leser.ts:element(skjemaer)', 'rad', '*', ['format/leser.ts']],

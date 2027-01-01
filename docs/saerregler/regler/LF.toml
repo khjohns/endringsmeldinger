@@ -896,9 +896,9 @@ dekker = ["X:kjerne/format/leser.ts:kontrollerUtsagnene"]
 
 [[regel]]
 id = "LF-74"
-regel = "Byggherrens endringsordre sier hvilke saker den omfatter, og beskriver endringen. Den kan omfatte ingen, én eller flere saker, og kan si om endringen har konsekvenser for SHA, kvalitet eller annet."
-sted = ["kjerne/format/format.ts:UTSAGN", "kjerne/format/format.ts:KONSEKVENSER"]
-belegg = ["EO-U49 punkt 1, 5, 17, 19 og 20"]
+regel = "Byggherrens endringsordre sier hvilke saker den omfatter, og beskriver endringen. Den kan omfatte ingen, én eller flere saker. Følgene for SHA og kvalitet står i beskrivelsen."
+sted = ["kjerne/format/format.ts:UTSAGN"]
+belegg = ["EO-U79", "EO-U49 punkt 1, 5, 17, 19 og 20"]
 tester = ["kjerne/tester/endringsordre.test.ts"]
 utfall = "med videre"
 endring = "Endringsordren sier om den pålegger en endring når ingen av sakene gjelder en endring (EO-U71, FM-67). Rigg og drift kommer til på posten."

@@ -1243,7 +1243,7 @@ sted = ["kjerne/kommandoer/henvisning.ts:henvisningsrad"]
 belegg = ["EO-U49 punkt 7 og 12"]
 tester = ["kjerne/tester/henvisning.test.ts"]
 utfall = "med videre"
-endring = "Får en ny art når forholdet i en avsluttet sak tas opp i en ny (OV-U151, FM-74). Feilen om at raden ikke skrives ved en bestridelse, står i DO-88 og SV-67."
+endring = "Har fått en ny art når en ny sak opprettes fra saken (SK-190). Feilen om at raden ikke skrives ved en bestridelse, står i DO-88 og SV-67."
 dekning = "mangler"
 i_det_nye = "Rader på tvers av saker: Ingen rad i en annen sak"
 tema = ["flere saker", "endringsordren og flere saker"]
@@ -1276,7 +1276,6 @@ regel = "Viser en rad til en annen sak på en måte løsningen ikke kjenner virk
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U43 punkt 1"]
 utfall = "med videre"
-endring = "Den nye arten for en sak som er tatt opp igjen, må ha en virkning før den skrives (FM-74)."
 grunn = "Verken feilkode eller feilinnføring. Ingen test med meldingen er funnet i kjerne/tester"
 dekning = "mangler"
 i_det_nye = "Rader på tvers av saker: lesRad kjenner ingen rader fra andre saker"
@@ -2230,6 +2229,66 @@ tester = [
 utfall = "med videre"
 tema = ["journalen og formatet"]
 dekker = ["X:kjerne/utledning/utled.ts:utledBrevene"]
+
+[[regel]]
+id = "SK-190"
+regel = "Totalentreprenøren kan si hvilken sak i prosjektet en ny sak kommer fra. Den nye saken lagrer den, og den andre får en rad om den nye i samme transaksjon. Et nytt forsøk skriver ikke raden en gang til."
+sted = ["kjerne/kommandoer/opprettelse.ts:opprettelse", "server/kommandoer.ts:opprettSakMedPaaberopelse", "server/autorisasjon.ts:sakerDetVisesTil"]
+belegg = ["GR-U40 punkt 9", "VS-U146 punkt 20", "OV-U151"]
+utfall = "med videre"
+bygget = ["kjerne/tester/knyttetsak.test.ts: lagrer saken den nye kommer fra i `sak_opprettet`"]
+tester = [
+  "server/tester/ny_sak.test.ts: lagres i den nye saken, og den gamle får henvisningsraden med relasjonen i samme transaksjon",
+  "server/tester/ny_sak.test.ts: en ukjent sak og en sak i et annet prosjekt gir samme avslag, og ingenting skrives (RV-07)",
+]
+dekning = "mangler"
+tema = ["flere saker"]
+dekker = ["M:S3671d", "M:S3671e", "M:S3671f"]
+
+[[regel]]
+id = "SK-191"
+regel = "En ny sak kan bare komme fra en KOE-sak."
+sted = ["kjerne/kommandoer/opprettelse.ts:opprettelse"]
+belegg = ["GR-U40 punkt 9"]
+utfall = "med videre"
+grunn = "Arbeidsvalg i #3671: en EO-sak har ingen påberopelse, og bestridelsen av endringsordren har sin egen henvisning (EO-U54)."
+bygget = ["kjerne/tester/knyttetsak.test.ts: avviser en sak med sakstypen %s, som ikke har noen påberopelse"]
+dekning = "mangler"
+tema = ["flere saker"]
+dekker = ["K:kjerne/kommandoer/opprettelse.ts:opprettelse:FEIL_SAKSTYPE", "M:F3671b"]
+
+[[regel]]
+id = "SK-192"
+regel = "Raden om at en ny sak er opprettet fra denne, endrer ingenting i saken. Saken kan ha flere slike rader."
+sted = ["kjerne/utledning/utled.ts:utledSporene"]
+belegg = ["GR-U40 punkt 10"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/knyttetsak.test.ts: er saken %s, er utledningen, visningen og handlingene som før",
+  "kjerne/tester/knyttetsak.test.ts: kan ha flere nye saker",
+]
+dekning = "mangler"
+tema = ["flere saker"]
+dekker = ["M:F3671a"]
+
+[[regel]]
+id = "SK-193"
+regel = "Den nye og den gamle saken viser hverandre, og om påberopelsen er trukket eller avslaget på forholdet godtatt, med datoen. Det leses når saken vises."
+sted = ["kjerne/utledning/visning.ts:saksavslutningen", "server/lager.ts:lesKnyttedeSaker"]
+belegg = ["VS-U146 punkt 20", "OV-U151", "GR-U40 punkt 9"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/knyttetsak.test.ts: påberopelsen som er trukket, med dagen trekket ble sendt",
+  "kjerne/tester/knyttetsak.test.ts: avslaget på forholdet som er godtatt, med dagen godtakelsen ble sendt",
+]
+tester = ["server/tester/ny_sak.test.ts: begge partene ser den andre saken fra begge, og trekket i den gamle slik det er når saken leses"]
+dekning = "mangler"
+tema = ["flere saker"]
+dekker = ["M:F3671c", "M:S3671g"]
+
+[[ikke_regel]]
+grunn = "Teknisk vern mot en umulig tilstand. En sak som er avsluttet, har brevet som avsluttet den."
+dekker = ["X:kjerne/utledning/visning.ts:saksavslutningen"]
 
 [[ikke_regel]]
 grunn = "Typen til utfallet nevner feilkodene, men avgjør ikke noe."

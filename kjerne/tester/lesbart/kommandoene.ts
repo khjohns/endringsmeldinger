@@ -428,6 +428,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Avsnitt', 'brevtekst', 'laast', ['kommandoer/skriving.ts:skriv']],
   // Opprettelsen av saken (#664): kommandoen og raden `sak_opprettet` den gir.
   ['Opprettelse', 'kommando', 'sakstittel', ['kommandoer/opprettelse.ts:opprettelse']],
+  // GR-U40 punkt 9: saken den nye kommer fra, lest av serveren.
+  ['OpprettetFra', 'relasjon', 'sakId sakstype', ['kommandoer/opprettelse.ts:opprettelse']],
   ['format/skjema.ts', 'skjema', 'objekt TEKST', ['kommandoer/opprettelse.ts']],
   ['format/format.ts', 'rad', 'FORMAT SAK_OPPRETTET', ['kommandoer/opprettelse.ts:opprettelse']],
   // #2998: henvisningsraden, med det serveren stempler.
