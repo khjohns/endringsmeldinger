@@ -17,6 +17,7 @@ import {
   type Sak,
   svaretPaaKravet,
   svaretPaaVarselet,
+  TREKKET,
 } from './innsigelsessak.ts';
 import { PAABEROPELSE, sak } from './brevsak.ts';
 import { varselIDokument } from './rettetvarsel.ts';
@@ -170,6 +171,30 @@ describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#
     expect(varslerUtenforKravet(s.u())).toContainEqual(
       expect.objectContaining({ id: varsel, hjemmel, besvares: 'for_seg' })
     );
+  });
+
+  it.each(['varselet i et eget brev', 'kravet som selv var varselet'])(
+    'trekkes kravet og sendes på nytt med fast sum, er %s med (VS-U146 punkt 16)',
+    (navn) => {
+      const iEgetBrev = navn === 'varselet i et eget brev';
+      const { s, varsler } = medVarsler(hjemmel, iEgetBrev ? 1 : 0);
+      krev(s, hjemmel, [iEgetBrev ? { varsel: varsler[0] } : {}]);
+      s.send('TE', TREKKET);
+      krev(s, hjemmel, [FAST]);
+      const [varsel, ...flere] = varslerUtenforKravet(s.u());
+      expect(flere).toEqual([]);
+      expect(varsel).toMatchObject({ hjemmel, besvares: 'for_seg', poster: [] });
+      s.send('BH', svaretPaaVarselet(hjemmel, varsel!.id, 'for sent'));
+      expect(meldt(s)).toEqual([]);
+    }
+  );
+
+  it('varselet for en kravpost som er trukket for seg, er ikke med', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    krev(s, hjemmel, [{ varsel: varsler[0] }, FAST]);
+    const [p1, p2] = idene(s);
+    s.send('TE', kravet(hjemmel, [{ id: p2, ...FAST }], [p1!]));
+    expect(meldt(s)).toEqual([]);
   });
 });
 

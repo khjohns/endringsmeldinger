@@ -11447,6 +11447,21 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et varsel sendt etter at kravposten fikk fast sum, skjuler ikke innsigelsen'],
   },
   {
+    id: 'F3710k',
+    feilklasse:
+      'varselet i et trukket krav nevnes ikke når det nye kravet har fast sum (VS-U146 punkt 16)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['    ...trukne.flatMap(varsleneTil).map(medSted),\n', '']],
+    mal: ['er kravet som selv var varselet med (VS-U146 punkt 16)'],
+  },
+  {
+    id: 'F3710l',
+    feilklasse: 'varselet for en kravpost som er trukket for seg, nevnes (VS-U189)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [[' || brukte.has(id)', '']],
+    mal: ['varselet for en kravpost som er trukket for seg, er ikke med'],
+  },
+  {
     id: 'F3710g',
     feilklasse:
       'innsigelsen mot en kravpost uten et varsel nevnes ikke når kravposten får fast sum (VS-U189)',

@@ -14,7 +14,7 @@ import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { alleKravene, beggeDelene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
 import { iDetRettedeDokumentet, varseletIDokumentet } from '../../utledning/dokumentene.ts';
 import { tidligereSvar } from '../../utledning/innsigelser.ts';
-import { brukteVarsler, byggerPaaVarselet, varseletForSeg } from '../../utledning/varslene.ts';
+import { byggerPaaVarselet, varseletForSeg } from '../../utledning/varslene.ts';
 import { varseloppslag } from '../../format/varselendringer.ts';
 import { brevene, muligeVarsler } from '../forhold/utledning.ts';
 import { beloepsresultatet, besvarteKravposter, sisteUtgaver } from './utledning.ts';
@@ -513,8 +513,8 @@ export interface VarselUtenforKravet {
 
 /**
  * VS-U189: varslene byggherren ikke har svart på etter at kravposten fikk fast sum, og innsigelsene
- * mot kravposter uten et slikt varsel. Et varsel ingen kravpost har vist til, er med når det er sendt
- * før et krav med fast sum: saken sier da ikke hvilken kravpost det gjelder.
+ * mot kravposter uten et slikt varsel. Et varsel ingen av kravpostene har vist til, er med når det er
+ * sendt før et krav med fast sum: saken sier da ikke hvilken kravpost det gjelder.
  */
 export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
   const krav = u.spor.vederlag.gjeldendeKrav;
@@ -547,18 +547,34 @@ export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
     ta(id, { id, hjemmel, sted, besvares }, post);
   };
 
-  const brukte = new Set(brukteVarsler(u).map((v) => v.id));
-  const utenHenvisning = muligeVarsler(u).flatMap(({ art, hjemmel, valg: { varsel: id }, sted }) =>
-    art === 'varsel' &&
-    hjemmel &&
-    erKravpostvarselhjemmel(hjemmel) &&
-    !brukte.has(id) &&
-    !u.bortfall[id]
-      ? [{ id, hjemmel, sted: 'dokument' in sted ? sted.dokument : sted.hendelse }]
-      : []
-  );
+  const medSted = (v: Kravpostvarsel) => ({
+    id: v.id,
+    hjemmel: v.hjemmel,
+    sted: stedetForVarselet(iDetRettedeDokumentet(u, v)),
+  });
+  const varsleneTil = (k: Krav) =>
+    kravposterI(k).flatMap((p) => oppslag.historikkForPost(p, k.dokument));
+  const brukte = new Set(u.spor.vederlag.krav.flatMap(varsleneTil).map((v) => v.id));
+  // VS-U146 punkt 16: varslene i et krav som er trukket for seg, kan besvares for seg.
+  const trukne = u.bortfalt.vederlag.krav.filter((k) => falletVedEgetTrekk(u, 'vederlag', k.id));
+  const mulige = [
+    ...trukne.flatMap(varsleneTil).map(medSted),
+    ...muligeVarsler(u).flatMap(({ art, hjemmel, valg, sted }) =>
+      art === 'varsel' && hjemmel
+        ? [
+            {
+              id: valg.varsel,
+              hjemmel,
+              sted: 'dokument' in sted ? sted.dokument : sted.hendelse,
+            },
+          ]
+        : []
+    ),
+  ];
   const foerKravet = new Set<string>();
-  for (const v of utenHenvisning) {
+  for (const { id, hjemmel, sted } of mulige) {
+    if (!erKravpostvarselhjemmel(hjemmel) || brukte.has(id) || u.bortfall[id]) continue;
+    const v = { id, hjemmel, sted };
     // En retting av dokumentet etter kravet flytter ikke varselet til etter kravet.
     const sendtI =
       u.dokumentene.find((d) =>
@@ -584,17 +600,8 @@ export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
       varslene.push(...oppslag.historikkForPost(p, k.dokument));
       fikkFastSum = etterBeregningsregel(p) ? undefined : (fikkFastSum ?? k);
     }
-    for (const v of varslene)
-      if (erKravpostvarselhjemmel(v.hjemmel))
-        taVarselet(
-          {
-            id: v.id,
-            hjemmel: v.hjemmel,
-            sted: stedetForVarselet(iDetRettedeDokumentet(u, v)),
-          },
-          fikkFastSum!,
-          post
-        );
+    for (const { id, hjemmel, sted } of varslene.map(medSted))
+      if (erKravpostvarselhjemmel(hjemmel)) taVarselet({ id, hjemmel, sted }, fikkFastSum!, post);
     for (const hjemmel of ['34.3.3', '34.4'] as const) {
       const siste = tidligere
         .filter(({ standpunkt: p }) => p.gjelder === post.id && p.hjemmel === hjemmel)

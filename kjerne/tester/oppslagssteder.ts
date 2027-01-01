@@ -231,7 +231,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/spor/forhold/visning.ts': { varsleneSomKanVelges: 2 },
     'kjerne/spor/frist/kommando.ts': { fristvarselIDokument: 1 },
     'kjerne/spor/vederlag/kommando.ts': { valgtVederlagsvarsel: 1 },
-    'kjerne/spor/vederlag/visning.ts': { varslerUtenforKravet: 1 },
+    'kjerne/spor/vederlag/visning.ts': { 'varslerUtenforKravet.medSted': 1 },
     'src/lib/components/varden/varselbrevet.ts': { varselendringen: 1 },
   },
   varseloppslag: {
