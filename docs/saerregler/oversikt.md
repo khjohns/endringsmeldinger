@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1516 | 1190 | 24 | 302 | 244 |
+| **Kjernen** | 1516 | 1190 | 24 | 302 | 243 |
 | **Serveren og basen** | 481 | 216 | 247 | 18 | 75 |
 
 ## Per del
@@ -20,7 +20,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Hva partene kan sende (KO)](#ko) | 187 | 126 | 4 | 57 | 49 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 192 | 136 | 7 | 49 | 20 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 134 | 3 | 19 | 30 |
-| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
+| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 41 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 88 | 3 | 47 | 10 |
 | [Brevet og blanketten (TK)](#tk) | 155 | 128 | 1 | 26 | 15 |
 | [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 95 | 101 | 9 | 58 |
@@ -40,7 +40,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Flere saker | 114 | 101 | 6 | 7 | 23 |
 | Svaret, varslene og innsigelsene | 97 | 92 | 0 | 5 | 14 |
 | Fristberegning | 101 | 80 | 12 | 9 | 18 |
-| Endringsordren og flere saker | 76 | 75 | 0 | 1 | 22 |
+| Endringsordren og flere saker | 76 | 75 | 0 | 1 | 21 |
 | Dokumenter, innlegg og vedlegg | 75 | 71 | 4 | 0 | 15 |
 | Journalen og formatet | 60 | 59 | 1 | 0 | 12 |
 | Skjemaene og hva som tilbys | 55 | 54 | 1 | 0 | 8 |
@@ -1222,7 +1222,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-11 | En avsluttet sak kan ikke tas med i en endringsordre: Totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. | gjenstår, **uten test** |  |
 | EB-12 | Har totalentreprenøren bare godtatt at varselet etter punkt 32.2 kom for sent, eller har byggherren frafalt pålegget, kan saken likevel tas med i en endringsordre. | gjenstår, **uten test** |  |
 | EB-13 | En sak uten en påberopelse kan ikke tas med i en endringsordre. Den kan tas med uten krav og uten svar fra byggherren. | gjenstår, **uten test** |  |
-| EB-14 | Endringsordren viser til brevet med påberopelsen med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede. | gjenstår, **uten test** |  |
 | EB-15 | Er forholdet i saken ubesvart eller avslått, sier endringsordren at byggherren er enig i forholdet. Setningen er ikke med når forholdet er godkjent eller pålegget er frafalt. | gjenstår, **uten test** |  |
 | EB-17 | En endringsordre på papir kan ikke legges inn i skjemaet for ny endringsordre i dag. Endringsordren kan bare sendes fra løsningen. | gjenstår, **uten test** |  |
 | EB-18 | Nevner en endringsordre på papir ikke en post totalentreprenøren bestrider i en av sakene, står saken åpen til posten er gjort opp. | gjenstår, **uten test** |  |
@@ -1261,6 +1260,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-05 | Endringsordren sendes bare når brevet er likt det byggherren så i forhåndsvisningen. | gjenstår |  |
 | EB-06 | En endringsordre kan sendes uten å omfatte noen sak, og uten poster. | gjenstår |  |
 | EB-10 | En sak kan bare inngå i én endringsordre, også når totalentreprenøren bestrider noe i den. | gjenstår |  |
+| EB-14 | Endringsordren viser til brevet med påberopelsen og til brevene med de gjeldende kravene med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede. | gjenstår |  |
 | EB-16 | Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post. | gjenstår |  |
 | EB-19 | Byggherren må ta stilling til hvert krav i sakene endringsordren omfatter: Hver kravpost og hvert fristkrav inngår i en post eller avslås, også når det alt er sammenfall om kravet. Mangler noe, sendes ikke endringsordren, og løsningen sier hvilke krav som mangler. | gjenstår |  |
 | EB-20 | Det er de gjeldende kravene byggherren må ta stilling til, ikke eldre versjoner eller krav som er trukket. Kravet om særskilt vederlagsjustering regnes for seg, ved siden av kravpostene. En post eller et avslag viser til en kravpost med ID-en til kravposten, og til den særskilte vederlagsjusteringen med ID-en til kravversjonen og et eget merke. | gjenstår |  |
@@ -1604,7 +1604,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-97 | Et innlegg viser til ett brev eller dokument og har deretter partens egen tekst. | gjenstår |  |
 | TK-99 | Bestrider totalentreprenøren en post eller et avslag i en endringsordre, står det i brevet med påberopelsen av den nye saken. Brevet nevner hver post og hvert avslag, endringsordren og brevet den ble sendt i. | gjenstår |  |
 | TK-100 | En endringsordre etter punkt 31.3 sendes som sitt eget brev i sin egen sak, med tittelen endringsordre og sakens kode. | gjenstår |  |
-| TK-101 | Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, og viser til sakene den omfatter med koden, tittelen og brevet med gjeldende påberopelse. En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, vederlaget og fristen. Følgene for SHA og kvalitet skriver byggherren i beskrivelsen. | gjenstår |  |
+| TK-101 | Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, og viser til sakene den omfatter med koden, tittelen, brevet med gjeldende påberopelse og brevene med de gjeldende kravene (LV-U117). En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, vederlaget og fristen. Følgene for SHA og kvalitet skriver byggherren i beskrivelsen. | gjenstår |  |
 | TK-102 | Er forholdet i en omfattet sak ikke besvart eller avslått, sier endringsordren at byggherren er enig i forholdet, slik ordren beskriver og omfatter det. | gjenstår |  |
 | TK-103 | Gjelder en omfattet sak svikt eller et annet forhold som ikke er en endring, sier endringsordren at byggherren ikke dermed mener at forholdet er en endring. Den nevner vederlag og frist bare når en post for saken gjelder det. | gjenstår |  |
 | TK-104 | Hver post i endringsordren sier beløpet og oppgjørsformen, eller dagene for hver frist, og hvilke kravposter eller krav i hvilke saker den svarer på. Dagene summeres ikke. Et overslag nevnes som en opplysning og ikke et tilbud. | gjenstår |  |
