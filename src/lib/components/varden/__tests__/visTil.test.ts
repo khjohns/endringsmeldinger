@@ -12,12 +12,15 @@ import { fristkrav, forSent } from '#kjerne/tester/innsigelsestilfeller.ts';
 import { medFristen, medFristrad, sak, svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import {
   DELVIS,
+  dokument,
+  dokumentvarslet,
   FAST,
   paaberopt,
   postene,
   REGNING,
   svarVederlag,
   svikt,
+  tekst,
   type Sak,
 } from '#kjerne/tester/omleggingsforloep.ts';
 import type { Data } from '#kjerne/tester/brevsak.ts';
@@ -32,7 +35,7 @@ import Vederlagssvar from '../Vederlagssvar.svelte';
 import { kravetOgSvaretIFristen } from '../fristoversikt';
 import { medSetningen, svarISkjemaet } from '../innsigelser';
 import { brevene, brevinnholdene } from '../lesing';
-import { henvisningssetningen } from '../tekster';
+import { henvisningssetningen, SVARHISTORIKK } from '../tekster';
 import { kravetOgSvaret } from '../vederlagsoversikt';
 import { historikkradene } from './svarhistorikken';
 import { saken } from './skjemasak';
@@ -322,6 +325,53 @@ describe('begrunnelsen for innsigelsen etter punkt 34.1.3', () => {
     expect(feltet()!.value).toMatch(
       /^Byggherren viser til innsigelsen etter punkt 34\.1\.3 i brev \d av \d+\. oktober 2026 mot kravet i brev \d for P1 Nedsatt produktivitet\.$/
     );
+  });
+});
+
+describe('varselet i et dokument har datoen det hadde da byggherren svarte (VS-U146 punkt 10 og 11, MM-U50)', () => {
+  it('setningen har datoen totalentreprenøren oppga i kravet, som svarbrevet', () => {
+    const s = paaberopt();
+    const [a, b] = ['Transport', 'Bergkvalitet'].map((om) =>
+      dokument(s, '34.3.3', '2026-10-01', om)
+    );
+    s.send(
+      'TE',
+      vederlagskrav([
+        {
+          beskrivelse: 'Graving',
+          oppgjoersform: 'enhetspriser',
+          justert: true,
+          enhetspris: '100 kr per enhet',
+          anslag: 150000,
+          varsler: [{ ...a!, dato: '2026-09-28' }, b!].map((v) => ({ hjemmel: '34.3.3', ...v })),
+        },
+      ])
+    );
+    const svarbrev = svarVederlag(s, {
+      P1: {
+        aksepterer: true,
+        godtar_justering: true,
+        varslet_i_tide: false,
+        mot_varslene: [a!.varsel],
+      },
+    });
+    expect(ren(tekst(svarbrev)), 'kontrollsak').toContain('brev av 28. september 2026');
+    const setningen = henvisningssetningen(svarISkjemaet(s.u())[0]!, true);
+    expect(setningen).toMatch(
+      /Innsigelsen gjaldt varselet i .*brev av 28\. september 2026 om «Transport»\.$/
+    );
+  });
+
+  it('lista har datoen som var rettet før svaret', () => {
+    const [x] = svarISkjemaet(dokumentvarslet(true).s.u());
+    expect(ren(SVARHISTORIKK.linje(x!, true))).toContain('brev av 2. oktober 2026');
+  });
+
+  it('en retting etter svaret endrer ikke datoen', () => {
+    const { s, d } = dokumentvarslet(false);
+    s.send('TE', { type: 'retting_av_varseldato', varsel: d.varsel, til: '2026-10-02' });
+    const [x] = svarISkjemaet(s.u());
+    expect(ren(SVARHISTORIKK.linje(x!, true))).toContain('brev av 1. oktober 2026');
   });
 });
 

@@ -26,7 +26,7 @@ Formatet og arbeidsregelen står i [README](README.md).
 | [BF-44](BF-44.json) Partene ser stillingen i vederlaget | TE og BH åpner siden for vederlagsjusteringen og ser kravet som gjelder, byggherrens svar med vilkårene og beløpene for hver kravpost, forbeholdet om at forholdet ikke er besvart, brevene med vedlegg og datoene. TE ser hva det betyr å godta svaret før TE godtar det, og begge ser hva de kan gjøre nå og et påbegynt utkast. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | #502, #1627, #1434 | — | [BF-44.md](BF-44.md) |
 | [BF-45](BF-45.json) Partene ser stillingen i fristforlengelsen | TE og BH åpner siden for fristforlengelsen og ser kravet med dagene for hver frist, byggherrens svar med lagene som gjelder hele kravet og lagene per frist, gjeldende frist for hver frist, brevene med vedlegg og datoene, byggherrens forespørsel etter punkt 33.6.2, og hva de kan gjøre nå. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | #1436 | — | [BF-45.md](BF-45.md) |
 | [BF-46](BF-46.json) TE godtar byggherrens svar etter akseptfristen | Akseptfristen i byggherrens svar på kravet om fristforlengelse er ute. TE åpner saken, ser akseptfristen med datoen som før, og godtar svaret. I brevkontrollen ser TE at brevet sier at aksepten er sendt etter akseptfristen. Byggherren ser aksepten med setningen og kan sende et innlegg eller et nytt svar. Løsningen avgjør ikke virkningen av at aksepten kom etter fristen. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | [BF-46.md](BF-46.md) |
-| [BF-47](BF-47.json) Byggherren ber om antall dager i fristforlengelsen | BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den. | kjørbar | kjernen i minnet, testbasen, demoruta, varden | — | — | [BF-47.md](BF-47.md) |
+| [BF-47](BF-47.json) Byggherren ber om antall dager i fristforlengelsen | BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2, med byggherrens begrunnelse når den er skrevet, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den. | kjørbar | kjernen i minnet, testbasen, demoruta, varden | — | — | [BF-47.md](BF-47.md) |
 | [BF-48](BF-48.json) Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen | TE oppgir datoen TE ble klar over at økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser ville påløpe, i det særskilte varselet etter punkt 34.1.3 annet ledd, i vederlagskravet når det gir varselet, eller i et særskilt varsel lagt til som korrespondanse. Senere supplerer eller endrer TE datoen i et eget brev med henvisning til varselet. Begge partene ser den siste og de tidligere datoene ved varselet, og BH ser datoen når BH tar stilling til om varselet kom i tide. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | [BF-48.md](BF-48.md) |
 | [BF-48C](BF-48C.json) Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent | TE legger til e-posten med varselet etter punkt 34.1.3. Byggherren svarer i et innlegg. TE viser til varselet i vederlagskravet og oppgir kunnskapsdatoen fra e-posten. Begge ser datoen ved varselet. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | — |
 | [BF-48E](BF-48E.json) Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak | BH har avslått forholdet, og TE har godtatt svaret, så saken er avsluttet. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken er fortsatt avsluttet, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | — |
@@ -110,6 +110,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U74](../../plans/vedtak.md#eo-u74) | — | — | BF-53 |
 | [EO-U75](../../plans/vedtak.md#eo-u75) | — | — | BF-53 |
 | [EO-U76](../../plans/vedtak.md#eo-u76) | — | — | BF-06, BF-53 |
+| [EO-U79](../../plans/vedtak.md#eo-u79) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -246,6 +247,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U90](../../plans/vedtak.md#ka-u90) | — | — | BF-14 |
 | [KA-U91](../../plans/vedtak.md#ka-u91) | — | — | BF-06 |
 | [KA-U92](../../plans/vedtak.md#ka-u92) | — | — | BF-10, BF-14 |
+| [KA-U97](../../plans/vedtak.md#ka-u97) | — | BF-45 te-har-mottatt-svaret | BF-20, BF-57 |
 | [KT-U3](../../plans/vedtak.md#kt-u3) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U6](../../plans/vedtak.md#kt-u6) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
@@ -274,7 +276,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U34](../../plans/vedtak.md#lv-u34) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-01V |
 | [LV-U35](../../plans/vedtak.md#lv-u35) | — | BF-02A te-har-mottatt-svaret, BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | — |
 | [LV-U37](../../plans/vedtak.md#lv-u37) | — | BF-44 te-har-mottatt-svaret | — |
-| [LV-U39](../../plans/vedtak.md#lv-u39) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-47 te-har-mottatt-foresporselen | BF-01V |
+| [LV-U39](../../plans/vedtak.md#lv-u39) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-01V |
 | [LV-U41](../../plans/vedtak.md#lv-u41) | — | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-10, BF-53 |
 | [LV-U42](../../plans/vedtak.md#lv-u42) | — | BF-49 te-aapner-traaden, BF-49 bh-svarer-etter-det-eldre-kravet | BF-07, BF-14 |
 | [LV-U43](../../plans/vedtak.md#lv-u43) | — | BF-05 start | — |
@@ -287,7 +289,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U50](../../plans/vedtak.md#lv-u50) | — | — | BF-07, BF-10 |
 | [LV-U51](../../plans/vedtak.md#lv-u51) | — | — | BF-07 |
 | [LV-U52](../../plans/vedtak.md#lv-u52) | — | BF-03 te-har-mottatt-svaret | BF-07 |
-| [LV-U53](../../plans/vedtak.md#lv-u53) | — | BF-02A te-har-mottatt-svaret, BF-02C ny-versjon-etter-korrigeringen, BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen, BF-47 te-har-mottatt-foresporselen, BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-02B, BF-07, BF-10, BF-54 |
+| [LV-U53](../../plans/vedtak.md#lv-u53) | — | BF-02A te-har-mottatt-svaret, BF-02C ny-versjon-etter-korrigeringen, BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen, BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-02B, BF-07, BF-10, BF-54 |
 | [LV-U54](../../plans/vedtak.md#lv-u54) | — | — | BF-10 |
 | [LV-U55](../../plans/vedtak.md#lv-u55) | — | BF-50 varseldatoen-er-rettet-til-en-senere-dato | — |
 | [LV-U56](../../plans/vedtak.md#lv-u56) | — | BF-02A korrigeringen-er-sendt, BF-02C ny-versjon-etter-korrigeringen, BF-50 kravdatoen-er-rettet | BF-10 |
@@ -300,8 +302,8 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U71](../../plans/vedtak.md#lv-u71) | — | — | BF-01V, BF-14 |
 | [LV-U73](../../plans/vedtak.md#lv-u73) | — | BF-08 te-har-mottatt-svaret | — |
 | [LV-U75](../../plans/vedtak.md#lv-u75) | — | BF-03 te-har-mottatt-svaret | BF-02B, BF-07 |
-| [LV-U76](../../plans/vedtak.md#lv-u76) | — | BF-47 te-har-mottatt-foresporselen | BF-20 |
-| [LV-U77](../../plans/vedtak.md#lv-u77) | BF-47 bh-skal-be-om-dagene-etter-innsigelsen | BF-47 bh-skal-be-om-dagene-etter-innsigelsen, BF-47 te-har-mottatt-foresporselen | BF-20 |
+| [LV-U76](../../plans/vedtak.md#lv-u76) | — | — | BF-20 |
+| [LV-U77](../../plans/vedtak.md#lv-u77) | BF-47 bh-skal-be-om-dagene-etter-innsigelsen | BF-47 bh-skal-be-om-dagene-etter-innsigelsen | BF-20 |
 | [LV-U83](../../plans/vedtak.md#lv-u83) | — | BF-50 kravdatoen-er-rettet | — |
 | [LV-U84](../../plans/vedtak.md#lv-u84) | — | — | BF-06 |
 | [LV-U85](../../plans/vedtak.md#lv-u85) | — | BF-45 te-har-mottatt-svaret | — |
@@ -538,3 +540,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U178](../../plans/vedtak.md#vs-u178) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-37 te-har-varslet | BF-14, BF-20 |
 | [VS-U179](../../plans/vedtak.md#vs-u179) | — | — | BF-14 |
 | [VS-U180](../../plans/vedtak.md#vs-u180) | — | — | BF-20 |
+| [VS-U181](../../plans/vedtak.md#vs-u181) | — | BF-47 te-har-mottatt-foresporselen | BF-20 |

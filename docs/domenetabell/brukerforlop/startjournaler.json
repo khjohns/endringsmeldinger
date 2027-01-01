@@ -10774,7 +10774,7 @@
             "TE ser gjeldende frist for hver registrerte frist, og den nye fristen ved dagene i kravet og i hvert lag. Brevet angir bare dagene, så datoene er regnet av visningen.",
             "TE ser forbeholdet om at forholdet ikke er besvart én gang, med lenke til forholdet.",
             "TE ser akseptfristen ved byggherrens svar, og at løsningen ikke knytter noen virkning til den. Aksepten gjelder hele svaret, med alle lagene og alle fristene.",
-            "TE ser «Oppdater kravet» uten hjelpetekst, og at «Trekk kravet» er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
+            "TE ser «Oppdater kravet» uten hjelpetekst, og at trekket omfatter hele kravet, også det byggherren har godkjent. Brevet sier hva som trekkes, ikke at trekket er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
             "TE ser varselet om fristforlengelse i brev 2 og akseptfristen i tidslinja «Varsler og datoer» under tråden, uten blokken «Varsler du kan sende», fordi kjernen ikke tilbyr et nytt varsel etter kravet (U-8 i BF-52, D-3 i BF-20).",
             "TE ser kommentarene fra saken i Catenda på siden, skilt fra brevene, og forstår at en kommentar ikke er et brev i løsningen. Bygges i #1627."
           ],
@@ -13598,7 +13598,7 @@
     {
       "id": "BF-47",
       "tittel": "Byggherren ber om antall dager i fristforlengelsen",
-      "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
+      "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2, med byggherrens begrunnelse når den er skrevet, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -13641,15 +13641,14 @@
         },
         {
           "id": "te-har-mottatt-foresporselen",
-          "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 med forbeholdet for innsigelsen mot varselet.",
+          "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 uten begrunnelse.",
           "versjon": 5,
           "forstaaelse": [
             "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9).",
-            "Brevet sier at byggherren fastholder at varselet etter punkt 33.4 kom for sent, og at forespørselen sendes for det tilfellet at innsigelsen ikke fører frem (D-3).",
+            "Brevet nevner ikke innsigelsen mot varselet etter punkt 33.4, fordi byggherren ikke har skrevet om den i begrunnelsen (D-3).",
             "Forespørselen gir ingen virkning av seg selv; virkningen av at totalentreprenøren ikke svarer, står som veiledning (D-4).",
             "Byggherren kan fortsatt be om antall dager mens saken er åpen, og skriver hva forespørselen gjelder.",
             "TE ser «Svar på forespørselen» under forespørselen (BF-45 steg 7, M-5).",
-            "Brevet viser til varselet etter punkt 33.4 og innsigelsen med merkingen og datoen til brevene (D-3).",
             "Teksten i brevet er den byggherren godkjente i brevkontrollen, og den er frosset med brevet (D-3).",
             "Legges et krav om dager til senere med en dato før forespørselen, viser ikke visningen forespørselen som ubesvart, og sier at forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav. Er kravet sendt samme dag, sier visningen at rekkefølgen ikke er kjent (U-8, D-5). Tilstanden er ikke i denne journalen.",
             "Står et krav med dager når totalentreprenøren begrunner hvorfor dagene ikke kan beregnes, kan byggherren skrive et innlegg eller ta innsigelsen med i svaret på kravet, men ikke svare på begrunnelsen alene. Tilstanden er ikke i denne journalen."

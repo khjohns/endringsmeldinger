@@ -290,7 +290,8 @@
     "MM-U31",
     "KA-U22",
     "VS-U146",
-    "VS-U173"
+    "VS-U173",
+    "KA-U97"
   ],
   "venter_paa": [
     "#3324",
@@ -318,6 +319,11 @@
       "dato": "2026-12-31",
       "forhold": "VS-U173, #3649",
       "hva": "U-11 sier at det nye kravet også bygger på varselet i et trukket vederlagskrav."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "KA-U97, #3670",
+      "hva": "Brevet sier hva som trekkes, ikke at trekket er et avkall."
     }
   ]
 }

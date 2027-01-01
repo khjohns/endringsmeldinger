@@ -8,7 +8,14 @@ import {
   type TidligereSvar,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { partstekstene } from './blanketten';
-import { brevene, svaretGjaldt, type Brevet, type Brevref, type Svargjenstand } from './lesing';
+import {
+  brevene,
+  brevetMedDatoen,
+  svaretGjaldt,
+  type Brevet,
+  type Brevref,
+  type Svargjenstand,
+} from './lesing';
 
 export interface SvarISkjemaet extends TidligereSvar {
   brev: Brevref;
@@ -51,17 +58,19 @@ export function svarISkjemaet(u: Utledning): SvarISkjemaet[] {
   const alle = new Map(brevene(u).map((b) => [b.id, b]));
   return tidligere.map((x) => {
     const brev = alle.get(x.dokument)!;
+    // Et varsel i et dokument har datoen det hadde da byggherren svarte (MM-U50).
+    const varsler = x.varsler.map((v) => {
+      const b = v.dokument ? alle.get(v.dokument) : undefined;
+      return { ...v, brev: b && v.sendt ? brevetMedDatoen(b, v.sendt) : (b ?? null) };
+    });
     return {
       ...x,
       brev,
       gjaldt: svaretGjaldt(u, x),
       begrunnelse: begrunnelsen(brev, x),
       begrunnelsesbrev: x.begrunnelser?.flatMap((id) => alle.get(u.elementer[id]!.hendelse) ?? []),
-      varsler: x.varsler.map((v) => ({
-        ...v,
-        brev: (v.dokument && alle.get(v.dokument)) || null,
-      })),
-      varselbrev: x.varsler.flatMap((v) => (v.dokument && alle.get(v.dokument)) || []),
+      varsler,
+      varselbrev: varsler.flatMap((v) => v.brev ?? []),
     };
   });
 }

@@ -11060,6 +11060,17 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['viser til punkt 2 i det rettede dokumentet'],
   },
+  {
+    id: 'F3670a',
+    feilklasse:
+      'de tidligere svarene omtaler dokumentet med varselet med datoen det ble registrert med (VS-U180, VS-U146 punkt 10 og 11)',
+    fil: 'src/lib/components/varden/innsigelser.ts',
+    endringer: [['b && v.sendt ? brevetMedDatoen(b, v.sendt)', 'b && v.sendt ? b']],
+    mal: [
+      'setningen har datoen totalentreprenøren oppga i kravet, som svarbrevet',
+      'lista har datoen som var rettet før svaret',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
