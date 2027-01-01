@@ -849,13 +849,17 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet dageneBlir erFradrag erstattesMed gjelderFristen gruppen posteneBlir somStaar staarEtterAvslaget utsagnetKravpostenBestrider',
+    'bestridtAvKravet bestridtAvKravposten dageneBlir erFradrag fellesPoster gjelderFristen gjelderSammePost gruppen posteneBlir somStaar staarEtterAvslaget utsagneneDetGjelder utsagnetKravpostenBestrider',
     ['kommandoer/bestridelse.ts'],
   ],
   ['utledning/oppgjoeret.ts:Oppgjoeret', 'predikat', 'blir foer', ['kommandoer/poster.ts']],
   ['utledning/telling.ts', 'predikat', 'tilleggeneIEndringsordren', ['kommandoer/poster.ts']],
-  ['BeloepIPosten', 'utsagn', 'bestrider saerskilt', ['kommandoer/bestridelse.ts']],
-  ['utledning/oppgjoeret.ts', 'predikat', 'erstattesMed', ['kommandoer/endringsordre.ts']],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'erstattesMed gjelderSammePost',
+    ['kommandoer/endringsordre.ts'],
+  ],
   ['utledning/bestridelsen.ts', 'predikat', 'kraveneSomStaar', ['kommandoer/poster.ts']],
   // OV-U150: feltene i kommandoen som legger til eller retter et dokument.
   [
@@ -1075,7 +1079,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'saerskilt',
     [
       'kommandoer/bestridelse.ts:kravetIBestridelsen',
-      'kommandoer/bestridelse.ts:nulletISvaret',
       'kommandoer/varselendring.ts:utgifteneIByttet',
       'spor/vederlag/kommando.ts:kravetMotFradraget',
       'spor/vederlag/kommando.ts:varselvalgetForKravposten',
@@ -2390,7 +2393,12 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['kommandoer/poster.ts:posteneSomEmne']],
   ['StaaendePost', 'brevtekst', 'navn endringsordre', ['kommandoer/poster.ts:posteneSomEmne']],
-  ['utledning/posten.ts', 'predikat', 'fellesPoster', ['kommandoer/poster.ts:bestridtIFlereSaker']],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'fellesPoster',
+    ['kommandoer/poster.ts:bestridtIFlereSaker'],
+  ],
   [
     'utledning/bestridelsen.ts',
     'predikat',
@@ -2411,11 +2419,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'art poster sak',
     ['kommandoer/bestridelse.ts:sperrenForPosten'],
   ],
-  [
-    'utledning/posten.ts',
-    'predikat',
-    'fellesPoster gjelderSammePost postenISaken utsagneneAkseptenGjelder utsagneneKravetGjelder',
-    ['kommandoer/bestridelse.ts'],
-  ],
-  ['utledning/posten.ts', 'predikat', 'gjelderSammePost', ['kommandoer/poster.ts']],
+  ['utledning/bestridelsen.ts', 'predikat', 'postenISaken', ['kommandoer/bestridelse.ts']],
+  ['utledning/oppgjoeret.ts', 'predikat', 'gjelderSammePost', ['kommandoer/poster.ts']],
 ];

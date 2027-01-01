@@ -18,7 +18,7 @@ import { utledJournal } from '../sakstyper/register.ts';
 import type { BestridtUtsagn } from '../typer.ts';
 import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import { bestridelseneIEndringsordren } from '../utledning/endringsordre.ts';
-import { utsagneneKravetGjelder } from '../utledning/posten.ts';
+import { utsagneneDetGjelder } from '../utledning/oppgjoeret.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane, type Bane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
@@ -573,6 +573,78 @@ describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
       [],
     ],
   ] as const)('%s', (_, bestridt, krav, gjelder) => {
-    expect(utsagneneKravetGjelder(bestridt, krav).map((b) => b.id)).toEqual(gjelder);
+    expect(utsagneneDetGjelder(bestridt, { krav }).map((b) => b.id)).toEqual(gjelder);
+  });
+});
+
+describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
+  const krav = (n: number, kravposter: Data[], navn = `K${n}-v`): Handling => ({
+    handling: 'krav',
+    sak: `KOE-${n}`,
+    spor: 'vederlag',
+    navn,
+    kravposter,
+  });
+  const TO_POSTER = endringsordren(1, [], {
+    poster: [vederlagspost('V1', 180_000), vederlagspost('V2', 50_000)],
+  });
+  const enige = (kravposter: Data[]): Handling[] => [
+    {
+      handling: 'brev',
+      sak: 'KOE-2',
+      navn: 'S2',
+      svar: [
+        { spor: 'forhold', navn: 'S2-g', resultat: 'godkjent' },
+        { spor: 'vederlag', navn: 'S2-v', kravposter },
+      ],
+    },
+    { handling: 'aksept', sak: 'KOE-2', spor: 'vederlag', svar: 'S2-v' },
+  ];
+  const avslaget = (post: string): Data => ({ post, vurdering: 'avslaatt' });
+  const delvis = (post: string): Data => ({ post, vurdering: 'delvis', godkjent_belop: 70_000 });
+  const mot = (bestrider: string, belop: number, mer: Data = {}) => ({ bestrider, belop, ...mer });
+
+  it('gjelder bare posten det oppgir, og kan sendes når en annen sak bestrider den andre (EO-U76 punkt 4)', async () => {
+    const steg = [
+      TO_POSTER,
+      bestridelsen(2, 1, ['V1', 'V2']),
+      krav(2, [mot('V1', 300_000), mot('V2', 80_000)]),
+      ...enige([avslaget('P1'), delvis('P2')]),
+      bestridelsen(3, 1, ['V1']),
+    ];
+    const nytt = { ...krav(2, [mot('V2', 90_000, { post: 'P2' })], 'K2-v2'), trekker: ['P1'] };
+    expect(await avvisningen(steg, nytt)).toBeNull();
+  });
+
+  it.each([
+    ['begge kravpostene', avslaget('P2'), []],
+    ['bare den ene kravposten', delvis('P2'), ['V1']],
+  ])('avslaget på %s mot posten er godtatt (EO-U73, EO-U74)', async (_, andre, staar) => {
+    const steg = [
+      TO_POSTER,
+      bestridelsen(2, 1, ['V1']),
+      krav(2, [mot('V1', 200_000), mot('V1', 100_000)]),
+      ...enige([avslaget('P1'), andre]),
+    ];
+    expect(await bestrider(steg, 'KOE-2')).toEqual(staar);
+  });
+
+  it('et nytt krav avvises med postene avslaget er godtatt for, i rekkefølgen i kravet (EO-U74)', async () => {
+    const steg = [
+      TO_POSTER,
+      bestridelsen(2, 1, ['V1', 'V2']),
+      krav(2, [mot('V1', 300_000), mot('V2', 80_000)]),
+      ...enige([avslaget('P1'), avslaget('P2')]),
+    ];
+    const nytt = krav(
+      2,
+      [mot('V2', 90_000, { post: 'P2' }), mot('V1', 310_000, { post: 'P1' })],
+      'K2-v2'
+    );
+    expect(await avvisningen(steg, nytt)).toEqual({
+      regel: 'AVSLAGET_ER_GODTATT',
+      melding:
+        'Totalentreprenøren har godtatt at hele kravet mot V2 i endringsordre EO-1 og V1 i endringsordre EO-1 er avslått. Kravet kan ikke tas inn igjen i denne KOE-en.',
+    });
   });
 });
