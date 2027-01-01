@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 import { KATEGORIER, type Hovedkategori } from '../format/koder.ts';
 import { frysBrev } from '../kommandoer/skriving.ts';
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
-import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -34,7 +33,6 @@ const PAABEROPELSENE = Object.entries(KATEGORIER).flatMap(([h, under]) =>
   }))
 );
 const PAALEGG = PAABEROPELSENE.find((p) => p.underkategori === 'irregulaer_endring')!;
-const SVIKT = PAABEROPELSENE.find((p) => p.hovedkategori === 'svikt')!;
 
 function paaberopt(innhold: Data = PAALEGG): Sak {
   const s = sak();
@@ -150,62 +148,35 @@ describe('innsigelsen etter punkt 32.2 i svarbrevet (VS-U146 punkt 14)', () => {
       `I brev 2 av 3. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt 32.2 ${feil}.`
     );
   });
-
-  it.each([
-    [PAALEGG, 'for_sent', `${I_BREV_1} kom for sent (punkt 32.2).`],
-    [PAALEGG, 'mangler', `${VARSELET} mangler.`],
-    [
-      PAALEGG,
-      'for_sent_og_mangler',
-      `${VARSELET} mangler, og at ${I_BREV_1} uansett kom for sent.`,
-    ],
-    [SVIKT, 'for_sent', `${VARSELET} kom for sent.`],
-  ] as const)('fastholdes i forespørselen om dagene', (innhold, mener, feil) => {
-    const s = paaberopt(innhold);
-    besvar(s, 'godkjent', mener);
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    const brevet = tekst(
-      s.send('BH', {
-        type: 'foresporsel',
-        spor: 'frist',
-        hjemmel: '33.6.2',
-        gjelder: 'Forsinket levering av tegninger.',
-      })
-    );
-    expect(brevet).toContain(
-      `Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at ${feil}`
-    );
-  });
 });
 
-describe('innsigelsen i et nytt svar (VS-U146 punkt 12 og 13)', () => {
-  const jf = ', jf. innsigelsen i brev 2 av 3. oktober 2026';
-
-  it('viser til brevet den først ble gjort i', () => {
+describe('innsigelsen i et nytt svar (VS-U178)', () => {
+  it('viser hvilket brev som rettes uten å gjenta samme innsigelse', () => {
     const s = paaberopt();
     besvar(s, 'avslaatt', 'mangler');
-    expect(besvar(s, 'godkjent', 'mangler')).toContain(`${VARSELET} mangler${jf}.`);
+    const nytt = besvar(s, 'godkjent', 'mangler');
+    expect(nytt).toContain(`${VARSELET} mangler.`);
+    expect(nytt).toContain('Byggherrens forrige svar står i brev 2 av 3. oktober 2026.');
+    expect(nytt).not.toMatch(/viser til brev 2|Der skrev byggherren/);
   });
 
-  it('sier hva den først gikk ut på når byggherren nå mener noe annet', () => {
+  it('gjengir ikke det tidligere standpunktet når byggherren nå mener noe annet', () => {
     const s = paaberopt();
     besvar(s, 'avslaatt', 'for_sent');
-    expect(besvar(s, 'godkjent', 'mangler')).toContain(
-      `${VARSELET} mangler${jf} om at varselet kom for sent.`
-    );
+    const nytt = besvar(s, 'godkjent', 'mangler');
+    expect(nytt).toContain(`${VARSELET} mangler.`);
+    expect(nytt).toContain('brev 2 av 3. oktober 2026');
+    expect(nytt).not.toContain('kom for sent');
   });
 
-  it.each([
-    [['for_sent'], `${I_BREV_1} kom for sent.`],
-    [['mangler'], `${VARSELET} mangler.`],
-    [['for_sent_og_mangler'], `${VARSELET} mangler eller kom for sent.`],
-    [['for_sent', 'mangler'], `${VARSELET} mangler eller kom for sent.`],
-  ] as [MenerOmVarselet[], string][])('gis opp med alt byggherren har ment: %s', (ment, feil) => {
+  it.each([[['for_sent']], [['mangler']], [['for_sent_og_mangler']], [['for_sent', 'mangler']]] as [
+    MenerOmVarselet[],
+  ][])('uttrykker ingen innsigelse etter %s uten å beskrive et frafall', (ment) => {
     const s = paaberopt();
     for (const mener of ment) besvar(s, 'godkjent', mener);
-    expect(besvar(s, 'godkjent')).toContain(
-      `Byggherren gir opp innsigelsen i brev 2 av 3. oktober 2026 og gjør ikke gjeldende at ${feil}`
-    );
+    const nytt = besvar(s, 'godkjent');
+    expect(nytt).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(nytt).not.toMatch(/gir opp|frafal|kom i tide|jf. innsigelsen/);
   });
 
   it('er ikke nevnt når byggherren ikke har hatt noen', () => {
@@ -334,13 +305,7 @@ describe('et nytt svar etter endringsordren (GR-U46)', () => {
 
   it('varsler skjemaet bare før endringsordren er gitt', () => {
     const blir = (foer: string | null) =>
-      svaretBlirEndringsordre(
-        vurderingen('godkjent'),
-        PAALEGG,
-        KJERNE.regler,
-        INGEN_INNSIGELSER,
-        foer
-      );
+      svaretBlirEndringsordre(vurderingen('godkjent'), PAALEGG, KJERNE.regler, foer);
     expect(blir(null)).toBe(true);
     expect(blir(medEndringsordre().id)).toBe(false);
   });

@@ -20,12 +20,7 @@ import {
 import { erstattesMed } from '../utledning/oppgjoeret.ts';
 import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import {
-  KONSEKVENSER,
-  POSTFRIST_I_KOMMANDOEN,
-  SAK_OPPRETTET,
-  VEDERLAG_I_POSTEN,
-} from '../format/format.ts';
+import { POSTFRIST_I_KOMMANDOEN, SAK_OPPRETTET, VEDERLAG_I_POSTEN } from '../format/format.ts';
 import { lesJournal } from '../format/leser.ts';
 import {
   erObjekt,
@@ -60,7 +55,6 @@ import {
   type Avvisning,
   type Dokument,
   type Journalrad,
-  type Konsekvenser,
   type Sakskode,
   type Utsagn,
 } from '../typer.ts';
@@ -82,7 +76,6 @@ export interface Utstedelse {
   omfatter: string[];
   /** Byggherrens pålegg, som beskriver hele endringen (EO-U49 punkt 20). */
   beskrivelse: string;
-  konsekvenser?: Konsekvenser;
   /** Postene om vederlag og frist (EO-U49 punkt 21–24). */
   poster?: PostIKommandoen[];
   /** Kravene og kravpostene byggherren avslår (EO-U49 punkt 69 og 70). */
@@ -190,7 +183,6 @@ const SKJEMA = objekt(
     sakstittel: TEKST,
     omfatter: { type: 'array', items: TEKST },
     beskrivelse: TEKST,
-    konsekvenser: KONSEKVENSER,
     poster: { type: 'array', items: POST_I_KOMMANDOEN },
     avslag: {
       type: 'array',
@@ -415,7 +407,6 @@ export function utstedelse(
     art: 'endringsordre',
     omfatter: [...k.omfatter],
     beskrivelse: k.beskrivelse,
-    ...(k.konsekvenser ? { konsekvenser: { ...k.konsekvenser } } : {}),
   };
   let brevtekst;
   try {

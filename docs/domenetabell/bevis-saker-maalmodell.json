@@ -1047,7 +1047,7 @@
           "svar": [{ "spor": "forhold", "navn": "S-g1", "resultat": "avslaatt", "varslet_i_tide": false }]
         },
         { "handling": "regelendring", "regelsett": "n+1" },
-        { "handling": "revisjon", "spor": "forhold", "navn": "S-g2", "dokument": "D5", "resultat": "avslaatt" },
+        { "handling": "revisjon", "spor": "forhold", "navn": "S-g2", "dokument": "D5", "resultat": "avslaatt", "varslet_i_tide": true },
         { "handling": "aksept", "spor": "forhold", "navn": "D6" }
       ],
       "kontroller": [
@@ -1664,7 +1664,8 @@
           "spor": "forhold",
           "navn": "S-g2",
           "dokument": "D7",
-          "resultat": "godkjent"
+          "resultat": "godkjent",
+          "varslet_i_tide": true
         }
       ],
       "kontroller": [
@@ -1723,8 +1724,15 @@
         {
           "etter": 6,
           "rolle": "kontroll",
-          "kilde": ["GR-U4"],
+          "kilde": ["VS-U178"],
           "prov": { "handling": "revisjon", "spor": "forhold", "resultat": "godkjent" },
+          "forventet": { "avvist": true, "regel": "UGYLDIG_VURDERING" }
+        },
+        {
+          "etter": 6,
+          "rolle": "kontroll",
+          "kilde": ["GR-U4", "VS-U178"],
+          "prov": { "handling": "revisjon", "spor": "forhold", "resultat": "godkjent", "varslet_i_tide": true },
           "forventet": { "avvist": false }
         },
         {
@@ -5893,7 +5901,8 @@
             {
               "spor": "forhold",
               "navn": "S-g2",
-              "resultat": "godkjent"
+              "resultat": "godkjent",
+              "varslet_i_tide": true
             }
           ]
         }

@@ -1,6 +1,14 @@
 /** VS-U146 punkt 11–14. Det forrige svaret gjelder varslene slik de var da det ble sendt. */
 import { expect, it } from 'vitest';
-import { PAABEROPELSE, sak, vederlagskrav, justert } from '#kjerne/tester/brevsak.ts';
+import {
+  PAABEROPELSE,
+  sak,
+  vederlagskrav,
+  justert,
+  FRISTKRAV,
+  FRIST_FULLT,
+  svar,
+} from '#kjerne/tester/brevsak.ts';
 import {
   DELVIS,
   FAST,
@@ -13,8 +21,8 @@ import {
 } from '#kjerne/tester/omleggingsforloep.ts';
 import { valgFraSvaret } from '../kommandoer';
 import { valgFraForholdssvaret } from '../forholdssvar';
-import { innsigelseneISkjemaet, varsleneSomVelgesPaaNytt } from '../innsigelser';
-import { SKJEMA } from '../tekster';
+import { svarISkjemaet, varsleneSomVelgesPaaNytt } from '../innsigelser';
+import { linjenFor } from './svarhistorikken';
 
 function vederlaget(s: Sak) {
   const u = s.u(),
@@ -76,7 +84,7 @@ it.each(['tillegg', 'dato', 'kravet'])(
   }
 );
 it.each(['34.1.3', '34.3.3'] as const)(
-  '%s må velges på nytt når B kommer i tillegg til A, den andre innsigelsen står',
+  '%s må velges på nytt når B kommer i tillegg til A, det andre valget beholdes',
   (hjemmel) => {
     const s = paaberopt();
     const a = dokument(s, hjemmel, '2026-10-01', 'Betong'),
@@ -114,7 +122,7 @@ it.each(['34.1.3', '34.3.3'] as const)(
   }
 );
 it.each(['mangler', 'for_sent'] as const)(
-  '34.3.3 viser siste standpunkt i riktig brev, %s',
+  '34.3.3 viser begge standpunktene i riktig brev, %s',
   (sist) => {
     const s = paaberopt();
     s.send('TE', vederlagskrav([justert('Betong')]));
@@ -127,12 +135,87 @@ it.each(['mangler', 'for_sent'] as const)(
           godtar_justering: true,
         },
       });
-    const x = innsigelseneISkjemaet(s.u(), 'vederlag')[0]!;
-    const tekst = SKJEMA.tidligereInnsigelse(x, false).foer.replaceAll('\u00a0', ' ');
-    expect(tekst).toMatch(
-      sist === 'mangler'
-        ? /brev 4 .*at varselet mangler\.$/
-        : /brev 4 .*at varselet kom for sent\.$/
+    const tekster = svarISkjemaet(s.u()).map(linjenFor);
+    const forst = sist === 'mangler' ? 'For sent' : 'Mangler';
+    const sistSagt = sist === 'mangler' ? 'Mangler' : 'For sent';
+    expect(tekster).toHaveLength(2);
+    expect(tekster[0]).toMatch(new RegExp(`^Brev 3 .*: ${forst}\\. Kravet i brev 2, P1 Betong\\.`));
+    expect(tekster[1]).toMatch(
+      new RegExp(`^Brev 4 .*: ${sistSagt}\\. Kravet i brev 2, P1 Betong\\.`)
     );
   }
 );
+
+it('viser forespørslene i to brev samme dag som forespørsler etter 33.6.2', () => {
+  const s = paaberopt();
+  const foresporsler = ['Tegningene.', 'Pelingen.'].map((gjelder, i) => {
+    const rad = s.send(
+      'BH',
+      { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder },
+      i === 0
+    );
+    return {
+      hendelse: rad.event_id,
+      element: (rad.data.utsagn as { id: string }[])[0]!.id,
+      dato: rad.tidsstempel.slice(0, 10),
+    };
+  });
+  s.send('TE', {
+    type: 'foresporselssvar',
+    svarer_paa: foresporsler,
+    utdypning: 'Vi vet ennå ikke når tegningene kommer.',
+  });
+  s.send('TE', FRISTKRAV);
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      svar(
+        'frist',
+        s.krav('frist'),
+        { ...FRIST_FULLT[0], foresporsler, begrunnelse_ikke_svar: true },
+        FRIST_FULLT[1]
+      ),
+    ],
+  });
+  const [x] = svarISkjemaet(s.u());
+  expect(linjenFor(x!)).toContain('Forespørslene står i brev 2 og brev 3.');
+  expect(linjenFor(x!)).toContain('Begrunnelsen er ikke et svar. Begrunnelsen i brev 4.');
+});
+
+it('skiller to svar om samme arbeid og ulike utgifter etter 34.1.3', () => {
+  const s = paaberopt();
+  const d = s.send('TE', {
+    type: 'send_varsel',
+    varsler: ['rigg_og_drift', 'produktivitet'].map((utgifter) => ({
+      hjemmel: '34.1.3',
+      utgifter,
+      gjelder: 'Graving',
+    })),
+  });
+  const svarene = (d.data.utsagn as { id: string }[]).map((v) =>
+    svar('vederlag', v.id, { varslet_i_tide: false }, {}, null)
+  );
+  s.send('BH', { type: 'brev', svar: svarene });
+  const linjer = svarISkjemaet(s.u()).map(linjenFor);
+  expect(linjer).toHaveLength(2);
+  expect(linjer[0]).toMatch(/rigg og drift.*«Graving»/);
+  expect(linjer[1]).toMatch(/nedsatt produktivitet.*«Graving»/);
+});
+
+it('historikken skiller punktene når to varsler etter 34.1.3 har samme tema', () => {
+  const s = paaberopt();
+  const d = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [{ hjemmel: '34.1.3', utgifter: 'produktivitet', gjelder: 'Graving' }],
+  });
+  const [{ id }] = d.data.utsagn as [{ id: string }];
+  s.send('BH', {
+    type: 'brev',
+    svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+  });
+  const x = svarISkjemaet(s.u())[0]!;
+  const linje = (punkt: number) =>
+    linjenFor({ ...x, varsler: [{ ...x.varsler[0]!, kilde: 'dokument', punkt }] });
+  expect(linje(1)).toContain('punkt 1');
+  expect(linje(2)).toContain('punkt 2');
+});

@@ -1,4 +1,5 @@
 /** GR-U47, OV-U150 punkt 3, GR-U34 punkt 1–5 og GR-U45. Historiske brev etter MM-U60 punkt 1–2. */
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { brevtekstI, lesJournal } from '../format/leser.ts';
@@ -16,7 +17,7 @@ import {
   tekst,
   type Data,
 } from './brevsak.ts';
-import { forloepeneI } from './journalsett.ts';
+import type { FastForloep } from './journalsett.ts';
 
 type Sak = ReturnType<typeof sakMedKrav>;
 const forhold = (s: Sak, resultat = 'godkjent') =>
@@ -110,7 +111,12 @@ it('et dokument godtar heller ikke det utgåtte feltet (OV-U150 punkt 2)', () =>
 });
 
 describe('historiske henvisninger (MM-U60 punkt 1–2, MM-U2)', () => {
-  const lagret = forloepeneI(3629).find((f) => f.forloep === 'F-1306a')!.saker['KOE-17'];
+  // Den opprinnelige linjen i journalsettet fra #3629. Etter GR-U47 kan skriveren
+  // ikke lage dette brevet på nytt. Den faste kilden må derfor overleve en omstart (B-17).
+  const historiskForloep: FastForloep = JSON.parse(
+    readFileSync(new URL('./historikk/F-1306a.jsonl', import.meta.url), 'utf8')
+  );
+  const lagret = historiskForloep.saker['KOE-17']!;
   it('det sendte vederlagssvaret beholder ordlyden og henvisningen uten å besvare forholdet', () => {
     const u = utledJournal(lagret, KJERNE);
     expect(u.begrensninger).toEqual([]);

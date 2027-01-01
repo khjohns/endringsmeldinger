@@ -22,7 +22,6 @@
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
-  import { varseletFoer } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kravpost, Kravpostvarsel, Standpunkt } from '#kjerne/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -39,14 +38,9 @@
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { varselsdatoene } from './varselsdatoene';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
-  import { innsigelsenVedSpoersmaalet } from '#lib/kjernesak/innsigelser.ts';
-  import {
-    innsigelseneISkjemaet,
-    innsigelseneVed,
-    innsigelsespoersmaalet,
-    innsigelseForEnAnnen,
-  } from './innsigelser';
+  import { svarISkjemaet, svarEtter, innsigelsespoersmaalet } from './innsigelser';
   import {
     avslaarJusteringen,
     beloepet,
@@ -99,7 +93,6 @@
     innsigelsenOmVarselet,
     leselinjeneMedVilkaar,
     medInnsigelsene,
-    virkningenAvITide,
     VEDERLAGET,
     standpunkttekst,
     dato,
@@ -129,7 +122,7 @@
 
   const krav = $derived(u.spor.vederlag.gjeldendeKrav!);
   const endret = $derived(endretSidenSvaret(u, 'vederlag', valg, krav));
-  const innsigelseneVist = $derived(innsigelseneISkjemaet(u, 'vederlag'));
+  const meddelte = $derived(svarISkjemaet(u));
   const poster = $derived(kravposterI(krav));
   const flere = $derived(poster.length > 1);
   const navnet = (p: Kravpost) => (flere ? p.betegnelse : undefined);
@@ -164,15 +157,14 @@
   let aapneUnntak = $state<string[]>([]);
   let valgtPost = $state<string | null>(null);
   let postliste = $state<Postliste<Kravpost> | null>(null);
-  /** Innsigelsene byggherren har hatt mot varslene etter `hjemmel`, for hele kravet eller kravposten. */
-  const tidligere = (hjemmel: '34.1.2' | Kravpostvarsel['hjemmel'] | null, p?: Kravpost) =>
-    innsigelseneVed(innsigelseneVist, hjemmel, p?.id);
+  const tidligere = (hjemmel: '34.1.2' | Kravpostvarsel['hjemmel'] | null) =>
+    svarEtter(meddelte, hjemmel);
   const spoersmaaletOm = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel'] | null) =>
     `${hjemmel} ${innsigelsespoersmaalet(
       varsleneEtter(p, hjemmel)
         .map((v) => v.id + ' ' + v.henvisning.dato)
         .join(' '),
-      tidligere(hjemmel, p)
+      tidligere(hjemmel)
     )}`;
   // Valgene for hver kravpost i gjeldende krav finnes før skjemaet tegnes, også når kravet er nytt.
   $effect.pre(() => {
@@ -261,12 +253,7 @@
     const krevd = s.art === 'beloep' && post ? krevdI(post) : undefined;
     const tekst = standpunkttekst(s, true, krevd, navn);
     if (s.art !== 'rettidighet') return tekst;
-    const ved = !post
-      ? tidligere('34.1.2')
-      : s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3' || s.hjemmel === '34.4'
-        ? tidligere(s.hjemmel, post)
-        : [];
-    return medInnsigelsene(tekst, s, ved, post, navn);
+    return medInnsigelsene(tekst, s, post);
   };
   /** Det svaret sier om kravposten hvis innsigelsen etter § 34.1.2 fører frem (VS-U164, VS-U165). */
   const postutfall = $derived(nyttSvar ? svarenePaaKravpostene(nyttSvar) : []);
@@ -306,9 +293,7 @@
   // Leselinjen for en lukket kravpost: standpunktene slik kjernen skriver dem, eller valgene
   // til svaret er fullstendig.
   const leselinje = (p: Kravpost): Leselinje[] => {
-    const hjemmel = hjemmelenVedFormen(p);
-    const ved = tidligere(hjemmel, p);
-    const fra = leselinjeneMedVilkaar(nyeStandpunkter, p, VEDERLAGET.lagetVilkaar, ved);
+    const fra = leselinjeneMedVilkaar(nyeStandpunkter, p, VEDERLAGET.lagetVilkaar);
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
     const innsigelseslinje = (
@@ -432,16 +417,20 @@
       return {
         punkt: innsigelsesnoekkel(p.betegnelse, '34.1.3'),
         navn: [navnet(p), SKJEMA.datoeneSaerskilt(false)].filter(Boolean).join(': '),
-        besvart: !!innsigelsenI(v.omSaerskiltVarsel) && harBeloep(v, p),
+        besvart:
+          harBeloep(v, p) &&
+          !!skjemaet?.standpunkter.some(
+            (s) =>
+              s.art === 'rettidighet' &&
+              s.hjemmel === '34.1.3' &&
+              s.gjelder === p.id &&
+              s.besvart &&
+              s.iBrevet
+          ),
       };
     })
   );
-  const varsellinje = $derived(
-    valg.omVarselet === 'ingen' || (valg.omVarselet === null && !varseletVentes)
-      ? (virkningenAvITide(tidligere('34.1.2')) ??
-          (valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]))
-      : valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]
-  );
+  const varsellinje = $derived(valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]);
   const skjemapunkter = $derived([
     ...(grunnlagsbrev && grunnene.length
       ? [
@@ -601,24 +590,19 @@
         },
       ];
     });
+  const hovedvarselet = $derived.by(() => {
+    const { varselet, kravet } = varselsdatoene(u, '34.1.2', krav.id);
+    return varselet ?? kravet;
+  });
   // Skjemaet har punktet for varselet når innsigelsen er ventet, lagt til eller gjort gjeldende før.
   let lagtTil = $state(false);
   const varseletStaar = $derived(
-    lagtTil || valg.omVarselet !== null || !!innsigelsenVedSpoersmaalet(tidligere('34.1.2'))
+    lagtTil || valg.omVarselet !== null || tidligere('34.1.2').length > 0
   );
   async function leggTilInnsigelsen() {
     lagtTil = true;
     await fokuser(() => document.getElementById(`${uid}-itide`));
   }
-  /** Byggherrens svar på varselet etter § 34.3.3 i et tidligere brev, når de ikke hadde en innsigelse. */
-  const sagtFoer = (p: Kravpost): string | null => {
-    const foer = varseletFoer(u, p);
-    if (!foer?.iTide || hjemmelenVedFormen(p) !== '34.3.3') return null;
-    const brev = brevet(u, foer.dokument)!;
-    return innsigelseForEnAnnen(u, foer.dokument, p.id)
-      ? SKJEMA.ingenInnsigelseFor(p.betegnelse, brev)
-      : SKJEMA.varseletITideFoer(brev);
-  };
   const overskriften = (p: Kravpost) => (flere ? `${uid}-postnavn-${p.id}` : `${uid}-sp-post`);
   /** Det første feltet i kravposten. */
   const foersteFeltet = (p: Kravpost) => {
@@ -677,7 +661,7 @@
   {onforkast}
   skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse)}
+  {#snippet spoersmaal(feil, begrunnelse, feltet)}
     <!-- Det byggherren godkjenner for kravposten hvis innsigelsen etter punkt 34.1.2 fører frem. -->
     {#snippet hvisForSentfeltet(p: Kravpost, v: Postvalg)}
       {@const id = foersteFeltet(p)}
@@ -739,10 +723,10 @@
         navn={id}
         hjemmel="34.1.3"
         spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
-        tittel={SKJEMA.varselSaerskilt}
         bind:svaret={v.omSaerskiltVarsel}
         valgfri={valgfri(skjemaet, 'saerskilt_varslet_i_tide', p.id)}
-        innsigelsene={tidligere('34.1.3', p)}
+        tidligere={tidligere('34.1.3')}
+        felt={feltet(harBeloep(v, p) ? innsigelsesnoekkel(p.betegnelse, '34.1.3') : p.betegnelse)}
         varslene={varselvalgene(p, '34.1.3')}
         bind:mot={v.motSaerskilteVarsler}
         lett
@@ -784,8 +768,12 @@
           {:else}
             <p class="dempet">{SKJEMA.paaloepteUtgifter}</p>
           {/if}
-          {@render begrunnelse(innsigelsesnoekkel(p.betegnelse, '34.1.3'))}
         {/if}
+        <!-- Feltet står når brevet har punktet, også uten innsigelse (#3661). -->
+        {@render begrunnelse(
+          innsigelsesnoekkel(p.betegnelse, '34.1.3'),
+          tidligere('34.1.3').length > 0
+        )}
       </Varselspoersmaal>
     {/snippet}
 
@@ -834,13 +822,12 @@
         navn={id}
         {hjemmel}
         spoersmaal={SKJEMA.innsigelsenMot(hjemmel, varslene.length > 1)}
-        tittel={hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering}
         bind:svaret={v.omVarselet}
         valgfri={valgfri(skjemaet, 'varslet_i_tide', p.id)}
-        innsigelsene={tidligere(hjemmel, p)}
+        tidligere={tidligere(hjemmel)}
+        felt={feltet(p.betegnelse)}
         {varslene}
         bind:mot={v.motVarslene}
-        sagtFoer={sagtFoer(p)}
         lett
         feil={feil(id)}
         overskrift={overskriften(p)}
@@ -923,7 +910,9 @@
         bind:svaret={valg.omVarselet}
         valgfri={!varseletVentes}
         aapen
-        innsigelsene={tidligere('34.1.2')}
+        tidligere={tidligere('34.1.2')}
+        felt={feltet('34.1.2')}
+        naa={hovedvarselet ? [hovedvarselet.brev.id] : []}
         feil={feil(`${uid}-itide`)}
         overskrift={`${uid}-sp-varsel`}
         beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
@@ -937,7 +926,7 @@
             punkt={forutsetning}
           />
         {/snippet}
-        {@render begrunnelse('34.1.2')}
+        {@render begrunnelse('34.1.2', tidligere('34.1.2').length > 0)}
       </Varselspoersmaal>
     {/snippet}
     {#if varseletVentes || varseletStaar}
@@ -968,7 +957,10 @@
         {#if hjemmel}{@render varseletVedFormen(p, v, hjemmel)}{/if}
         {#if stilt(skjemaet, 'vurdering', p.id)}{@render beloepsvalgene(p, v)}{/if}
       {/if}
-      {@render begrunnelse(p.betegnelse)}
+      {@render begrunnelse(
+        p.betegnelse,
+        tidligere(hjemmel).length > 0 || (tidligere('34.1.3').length > 0 && !!v && !harBeloep(v, p))
+      )}
     {/snippet}
 
     {#if flere}

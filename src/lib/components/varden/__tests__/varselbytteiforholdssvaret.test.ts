@@ -1,4 +1,4 @@
-/** Opplysningen i skjemaet om frafall etter punkt 32.2 når totalentreprenøren har byttet varsel. */
+/** Standpunktet uten innsigelse etter punkt 32.2 når totalentreprenøren har byttet varsel. */
 import '@testing-library/jest-dom/vitest';
 import { expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
@@ -12,10 +12,8 @@ import { valgFraForholdssvaret } from '../forholdssvar';
 import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 import { reaktiv } from './reaktiv.svelte.ts';
 
-const FRAFALT = 'Du gir opp innsigelsen. Den er frafalt når svaret er sendt.';
-
 it.each([true, false])(
-  'skjemaet og brevet sier det samme om frafallet (byttet: %s)',
+  'skjemaet og brevet viser det nye standpunktet (VS-U178) (byttet: %s)',
   async (byttet) => {
     const s = sak();
     const a = dokument(s, '32.2', '2026-10-01');
@@ -55,12 +53,16 @@ it.each([true, false])(
     });
     const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
     await radio('Ingen innsigelse');
-    const lover = screen.queryByText(FRAFALT) !== null;
+    expect(screen.getByRole('region', { name: 'Punktene i brevet' })).toHaveTextContent(
+      'Du har ingen innsigelse mot varselet etter punkt 32.2'
+    );
+    expect(screen.queryByText(/gir opp innsigelsen/i)).toBeNull();
     await radio('Avslår');
     for (const felt of screen.queryAllByRole('textbox'))
       await fireEvent.input(felt, { target: { value: 'Begrunnelsen.' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const brev = laast(skrevet(s.journal, 'BH', sendt[0]!.kommando as never).at(-1)!).join('\n');
-    expect(lover).toBe(brev.includes('gir opp innsigelsen'));
+    expect(brev).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(brev).not.toMatch(/gir opp|frafalt|kom i tide/);
   }
 );

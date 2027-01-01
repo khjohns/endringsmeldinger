@@ -79,7 +79,7 @@ it.each(['for sent', 'ikke et svar'])(
     expect(s.u().spor.frist.gjeldendeSvar).toBeNull();
     expect(handlinger(s.u(), 'BH')).not.toContain('revidere:' + b);
     const svarbrev = s.send('BH', fulltSvar(s, { foresporsler: [f], foresporsel_svar_ok: true }));
-    if (grunn === 'for sent') expect(tekst(svarbrev)).toContain('gir opp innsigelsen');
+    expect(tekst(svarbrev)).toContain('ingen innsigelse etter punkt 33.6.2');
     expect(s.u().spor.frist.gjeldendeSvar?.utregning.frister).toMatchObject([
       { godkjent_dager: 20 },
     ]);

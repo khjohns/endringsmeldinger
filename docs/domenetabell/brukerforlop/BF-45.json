@@ -276,12 +276,13 @@
           ]
         },
         {
-          "tekst": "TE ser «Oppdater kravet» uten hjelpetekst, og at «Trekk kravet» er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
+          "tekst": "TE ser «Oppdater kravet» uten hjelpetekst, og at trekket omfatter hele kravet, også det byggherren har godkjent. Brevet sier hva som trekkes, ikke at trekket er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
           "kilde": [
             "HF-U5",
             "KA-U75",
             "KA-U76",
             "KA-U22",
+            "KA-U97",
             "OV-U2",
             "FO-U1",
             "FO-U5"
@@ -417,6 +418,11 @@
       "dato": "2026-12-29",
       "forhold": "#3541, #3629, VS-U163 punkt 6",
       "hva": "Kontrollen av brev 4 følger varselet fra brev 2 og prøver vilkårene og dagene for hver av de tre fristene. Lagnumrene er tatt ut."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "KA-U97, #3670",
+      "hva": "Brevet sier hva som trekkes, ikke at trekket av hele kravet er et avkall."
     }
   ],
   "prototype": {

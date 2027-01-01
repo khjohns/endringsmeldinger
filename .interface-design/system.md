@@ -128,6 +128,14 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
   lenker til feltet sitt. Grunnen fra svaret på forholdet har ikke noe felt i skjemaet, så den åpner
   siden for forholdet, og utkastet beholdes (#1412). Skjermleseren får lista med spørsmålet også når den er lukket.
   Lagene skal komme fra kjernen (#1400).
+- **Byggherrens tidligere svar står over spørsmålet om varselet** (`Svarhistorikk`): datoen, brevet,
+  standpunktet, kravet det gjaldt og begrunnelsen i brevet, på `--surface-inset`. «Vis til» setter en
+  setning inn i begrunnelsen én gang og flytter fokus dit
+  ([VS-U180](../docs/plans/vedtak.md#vs-u180)). Knappen står når brevet har feltet, og plassen er
+  satt av fra start. På siden for saken står de samme svarene bak «2 tidligere svar» ved
+  standpunktet, uten «Vis til». I forespørselen om dager står én liste for hver bestemmelse over
+  feltet «Begrunnelse», som kan stå tomt. Tittelen og setningen nevner punktet, for feltet er felles
+  ([VS-U181](../docs/plans/vedtak.md#vs-u181)).
 - **Demomerket** «Termino · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Geist** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og

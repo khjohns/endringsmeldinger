@@ -2,13 +2,13 @@
 import { expect, it } from 'vitest';
 import { utled } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { PAABEROPELSE } from './brevsak.ts';
 import { forhold, svikt, tekst } from './omleggingsforloep.ts';
 
-it('uten varsel kan byggherren gi opp innsigelsen ved neste sviktversjon og senere fremsette den på nytt', () => {
+it('uten varsel kan byggherren endre standpunkt ved neste sviktversjon og senere fremsette den på nytt', () => {
   const s = svikt();
   const avslag = {
     resultat: 'avslaatt',
@@ -28,13 +28,16 @@ it('uten varsel kan byggherren gi opp innsigelsen ved neste sviktversjon og sene
   const u = s.u();
   expect(varseletFoerBrevet(u, '32.2')).toBeUndefined();
   expect(datoeneVedVarselet(u, '32.2').varselet).toBeNull();
-  expect(tidligereInnsigelser(u, 'forhold')).toMatchObject([
-    { dokument: foerste.event_id, motBrevet: null, annetVarsel: null },
+  expect(tidligereSvar(u)).toMatchObject([
+    { dokument: foerste.event_id, varsler: [], standpunkt: { iTide: false } },
   ]);
-  const oppgitt = forhold(s, { resultat: 'avslaatt' });
-  expect(tekst(oppgitt)).toContain('gir opp innsigelsen');
+  const uten = forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+  expect(tekst(uten)).toContain('Byggherren har ingen innsigelse mot varselet.');
   const etter = s.u();
-  expect(tidligereInnsigelser(etter, 'forhold')).toEqual([]);
+  expect(tidligereSvar(etter)).toMatchObject([
+    { standpunkt: { iTide: false } },
+    { dokument: uten.event_id, standpunkt: { iTide: true } },
+  ]);
   expect(utled(etter.journal, KJERNE.regler).journal).toEqual(etter.journal);
   const nytt = forhold(s, avslag);
   const lest = s.u();
@@ -43,6 +46,10 @@ it('uten varsel kan byggherren gi opp innsigelsen ved neste sviktversjon og sene
   expect(lest.varsleneVedSvaret[g.id]).toEqual([]);
   expect(g).toMatchObject({
     godkjenner: { resultat: 'avslaatt' },
-    innsigelser: [{ mot_varslene: 'uten_varsel', foerst_gitt: [{ hendelse: nytt.event_id }] }],
+    innsigelser: [{ mot_varslene: 'uten_varsel' }],
+  });
+  expect(tidligereSvar(lest).at(-1)).toMatchObject({
+    dokument: nytt.event_id,
+    standpunkt: { iTide: false },
   });
 });

@@ -114,13 +114,7 @@ export function spoersmaalIVarselsvaret(
         utregning: {},
       })
     : [];
-  const utenInnsigelse =
-    lagrede.length > 0
-      ? utenInnsigelseAvvisning(
-          [{ spor: utkast.spor, gjelder: varselet.id, standpunkter: lagrede }],
-          p
-        )
-      : null;
+  const utenInnsigelse = lagrede.length > 0 ? utenInnsigelseAvvisning([lagrede], p) : null;
 
   const erUbesvart = (spoersmaal: Varselspoersmaal): boolean =>
     grunnFor(feil, spoersmaal)?.startsWith('mangler') ?? false;

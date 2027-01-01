@@ -400,6 +400,30 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
         });
     });
 
+    it.each(['sak_id', 'sakId', 'koe_sak_id', 'relatert_sak_id', 'opprettet_fra_sak'])(
+      '%s i nyttelasten kontrolleres på hvert nivå, og en ukjent sak får samme avslag som en i et annet prosjekt (RV-07)',
+      async (felt) => {
+        const p = await prosjekt();
+        const annet = await prosjekt();
+        const m = await medlem(p);
+        const egen = await sak(p, m);
+        const fremmed = await sak(annet, await medlem(annet));
+        const nivaaer = (id: string) => [
+          { [felt]: id },
+          { data: { [felt]: id } },
+          { data: { liste: [{ x: 1 }, { dypere: { [felt]: id } }] } },
+        ];
+        for (const nyttelast of nivaaer(egen))
+          expect(await tilgang(m, p.id, { nyttelast }), JSON.stringify(nyttelast)).toBeTruthy();
+        for (const id of [fremmed, randomUUID()])
+          for (const nyttelast of nivaaer(id))
+            expect(
+              await nektet(tilgang(m, p.id, { nyttelast })),
+              JSON.stringify(nyttelast)
+            ).toEqual({ status: 403, error: 'FORBIDDEN' });
+      }
+    );
+
     it('en saksreferanse som ikke er en streng, gir 400 for et medlem og 403 for en utenfor prosjektet (SV-2 i #2848)', async () => {
       const p = await prosjekt();
       const annet = await prosjekt();

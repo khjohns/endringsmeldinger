@@ -2,6 +2,7 @@ import type {
   Blankettledd,
   Hjemmel,
   Korrespondansetype,
+  Kravpost,
   MenerOmVarselet,
   Part,
   Spor,
@@ -21,9 +22,23 @@ export const opplistet = (a: string[]) =>
   a.length > 1 ? `${a.slice(0, -1).join(', ')} og ${a.at(-1)}` : a[0];
 
 /** Delene i rekkefølge, med «og» før den siste. */
-export function liste(deler: string[]): string {
+export function liste(deler: readonly string[]): string {
   return deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')} og ${deler.at(-1)}`;
 }
+
+/** Beskrivelsen i både det nye brevet og visningen av det tidligere svaret. */
+export function varseltema(om?: string, utgifter?: Kravpost['saerskilt']) {
+  const hva = om ? '«' + om + '»' : '';
+  if (!utgifter) return hva;
+  const art =
+    utgifter === 'rigg_og_drift'
+      ? 'rigg og drift i forlenget byggetid'
+      : 'nedsatt produktivitet eller forstyrrelser på annet arbeid';
+  return hva ? art + ' ved ' + hva : art;
+}
+
+export const unntatteFristerISvaret = (frister: readonly string[] = []) =>
+  frister.map((navn) => ' Innsigelsen gjaldt ikke fristen «' + navn + '».').join('');
 
 /** Skillet foran ledd `i` av `antall` i en oppramsing, som i `liste`. */
 export const skillet = (i: number, antall: number): string =>
@@ -283,11 +298,6 @@ export const BREVTEKSTENS_ORDLYD = {
   /** LV-U98 punkt 2: «derfor», og «derfor uansett» når en innsigelse foran gjør standpunktet subsidiært (V14). */
   derfor: (uansett: boolean) => (uansett ? 'derfor uansett' : 'derfor'),
 
-  /** LV-U76, LV-U77 og LV-U49: forbeholdet i forespørselen etter § 33.6.2. */
-  foresporselen: {
-    sendesForTilfellet: (flere: boolean) =>
-      `Forespørselen sendes for det tilfellet at ${flere ? 'innsigelsene' : 'innsigelsen'} ikke fører frem.`,
-  },
   /** EO-U54, EO-U55, LV-U84 punkt 1. Ordlyden er design. */
   bestridelse: (utsagn: string[], endringsordre: string, brevet: string) =>
     `Totalentreprenøren bestrider ${liste(utsagn)} i ${endringsordre}, sendt i ${brevet}.`,
@@ -302,7 +312,7 @@ export const BREVTEKSTENS_ORDLYD = {
     innsigelsen: (
       hjemmel: Hjemmel,
       mener: MenerOmVarselet,
-      kilder: { gjelder?: string; sted?: string; dato?: string }[]
+      kilder: { gjelder?: string; sted?: string }[]
     ) => {
       const hva =
         hjemmel === '34.4'
@@ -317,15 +327,12 @@ export const BREVTEKSTENS_ORDLYD = {
       return (
         `Totalentreprenøren godtar ${hva} etter punkt ${hjemmel} om at ${feil}.` +
         kilder
-          .map(({ gjelder, sted, dato }) => {
+          .map(({ gjelder, sted }) => {
             const navn = hjemmel === '34.4' ? 'Merknaden' : 'Innsigelsen';
             const varsel = sted
               ? ` ${navn} gjelder varselet${gjelder ? ` om «${gjelder}»` : ''} i ${sted}.`
               : '';
-            return (
-              varsel +
-              (dato ? ` Byggherren gjorde først ${navn.toLowerCase()} gjeldende ${dato}.` : '')
-            );
+            return varsel;
           })
           .join('')
       );
@@ -339,9 +346,9 @@ export const BREVTEKSTENS_ORDLYD = {
     bareForholdet: (sak: string) =>
       `Totalentreprenøren trekker påberopelsen av forholdet i ${sak}.`,
     forholdet: (sak: string) =>
-      `Totalentreprenøren trekker sitt krav i ${sak}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`,
+      `Totalentreprenøren trekker sitt krav i ${sak}. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`,
     kravet: (kravetOm: string, sak: string, brevet: string, verdi: string) =>
-      `Totalentreprenøren trekker kravet om ${kravetOm} i ${sak}, fremsatt i ${brevet} (${verdi}). Trekket er avkall på dette kravet, også det byggherren har godkjent.`,
+      `Totalentreprenøren trekker kravet om ${kravetOm} i ${sak}, fremsatt i ${brevet} (${verdi}).`,
   },
   /** Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med henvisningen etter LV-U44. */
   korrigering: (datoenGjelder: string, dato: string, brevet: string, tidligere: string) =>
@@ -379,9 +386,6 @@ export const OPPGJOERETS_ORD = {
 };
 
 // ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
-
-/** Konsekvensene endringen kan ha, i rekkefølgen i skjemaet (BF-06). */
-const KONSEKVENSENE = { sha: 'SHA', kvalitet: 'kvalitet', annet: 'annet' } as const;
 
 /** EO-U49 punkt 17, 19 og 20, og EO-U22. */
 export const ENDRINGSORDRENS_ORD = {
@@ -471,13 +475,6 @@ export const ENDRINGSORDRENS_ORD = {
       frist: (sak: string) => `Byggherren avslår kravet om fristforlengelse i ${sak}.`,
     },
   },
-  konsekvenser: {
-    overskrift: 'Konsekvenser',
-    ledetekst: 'Beskrivelse',
-    har: (hva: (keyof typeof KONSEKVENSENE)[]) =>
-      `Endringen har konsekvenser for ${liste(hva.map((k) => KONSEKVENSENE[k]))}.`,
-    ingen: 'Endringen har ingen konsekvenser for SHA, kvalitet eller annet.',
-  },
 };
 
 // ---------- Brevblanketten (`blankett.ts` og `blankettdeler.ts`, #3161) ----------
@@ -502,7 +499,6 @@ export const BLANKETTENS_ORDLYD = {
     fra: 'Fra',
     til: 'Til',
     svarerPaa: 'Svarer på',
-    gjelder: 'Gjelder',
     vedlegg: 'Vedlegg',
     kopi: 'Kopi',
     kontrakten: (deler: string[]) => deler.join(' · '),
@@ -540,15 +536,11 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
-  /** `mente` er det innsigelsen i `foer` gikk ut på, og `gjaldt` det tidligere kravet den var mot (VS-U146 punkt 13). */
   forSent: (
     om: Setning,
-    foer: Blankettledd | null,
     foelgen?: string,
     mener: MenerOmVarselet = 'for_sent',
-    mente: MenerOmVarselet = mener,
-    svar = false,
-    gjaldt?: Setning
+    svar = false
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...(mener === 'mangler'
@@ -562,65 +554,14 @@ export const BLANKETTENS_ORDLYD = {
             ' uansett kom for sent',
           ]
         : [...om, ' kom for sent']),
-    ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
-    ...(gjaldt ? [', som gjaldt ', ...gjaldt] : []),
-    ...(foer === null || mente === mener
-      ? []
-      : [` om at ${svar ? 'svaret' : 'varselet'} ${FEILET_VED_VARSELET[mente]}`]),
-    `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
+    foelgen ? ' og ' + foelgen + '.' : '.',
   ],
-  /** Når innsigelsen mot noen av varslene først ble gitt (VS-U146 punkt 13). */
-  foerstGjort: (om: Setning, foer: Blankettledd, mente: MenerOmVarselet): Setning => [
-    'Byggherren gjorde først gjeldende i ',
-    foer,
-    ' at ',
-    ...om,
-    ` ${FEILET_VED_VARSELET[mente]}.`,
-  ],
-  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U146 punkt 12). */
-  girOpp: (
-    foer: Blankettledd,
-    om: Setning,
-    post?: string,
-    mente: MenerOmVarselet = 'for_sent',
-    svar = false
-  ): Setning => [
-    'Byggherren gir opp innsigelsen i ',
-    foer,
-    `${post === undefined ? '' : ` for ${post}`} og gjør ikke gjeldende at `,
-    ...(mente === 'mangler'
-      ? [svar ? 'svaret mangler.' : 'varselet mangler.']
-      : mente === 'for_sent_og_mangler'
-        ? [
-            svar ? 'svaret mangler, eller at ' : 'varselet mangler, eller at ',
-            ...om,
-            ' kom for sent.',
-          ]
-        : [...om, ' kom for sent.']),
-  ],
-  /** Frafallet av en innsigelse mot et varsel i vederlaget (VS-U146 punkt 12). */
-  girOppMot: (foer: Blankettledd, om: Setning, post?: string): Setning => [
-    'Byggherren gir opp innsigelsen i ',
-    foer,
-    post === undefined ? ' mot ' : ` for ${post} mot `,
-    ...om,
-    '.',
-  ],
-  /** VS-U146 punkt 12 og 16. */
-  ingenInnsigelse: (hjemmel: string): Setning => [
-    `Byggherren har ingen innsigelse mot varselet etter punkt ${hjemmel}.`,
-  ],
-  gjoerIkkeGjeldende: (om: Setning): Setning => [
-    'Byggherren gjør ikke gjeldende at ',
-    ...om,
-    ' kom for sent.',
-  ],
+  ingenInnsigelse: (): Setning => ['Byggherren har ingen innsigelse mot varselet.'],
   erstatter: (brevet: Blankettledd): Setning => [
     'Kravet erstatter totalentreprenørens krav i ',
     brevet,
     '.',
   ],
-  /** LV-U73. */
   forrigeSvar: (brevet: Blankettledd): Setning => [
     'Dette er byggherrens nye svar. Byggherrens forrige svar står i ',
     brevet,
@@ -634,35 +575,6 @@ export const BLANKETTENS_ORDLYD = {
     kravISvaret: 'Totalentreprenørens krav',
     krav: 'Totalentreprenørens påberopelse og krav',
     svar: 'Byggherrens svar',
-  },
-
-  /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
-  fastholdt: {
-    /** Innsigelsen mot varselet etter punkt 32.2, der `om` er som i `feiletVedVarselet`. */
-    varsel322: (svaret: Blankettledd, mener: MenerOmVarselet, om: Setning | null): Setning => [
-      'Byggherren fastholder innsigelsen i ',
-      svaret,
-      ' om at ',
-      ...feiletVedVarselet(mener, om),
-      mener === 'for_sent' && om ? ' (punkt 32.2).' : '.',
-    ],
-    sentVarsel: (svaret: Blankettledd, varselbrevet: Blankettledd): Setning => [
-      'Byggherren fastholder innsigelsen i ',
-      svaret,
-      ' om at varselet om fristforlengelse i ',
-      varselbrevet,
-      ' kom for sent (punkt 33.4).',
-    ],
-    sendesFor: BREVTEKSTENS_ORDLYD.foresporselen.sendesForTilfellet,
-    avslaget: (svaret: Blankettledd, hva: 'endringsordren' | 'risikoen' | 'forholdet'): Setning => [
-      `Byggherren fastholder ${hva === 'risikoen' ? 'standpunktet' : 'avslaget'} i `,
-      svaret,
-      {
-        endringsordren: ' av kravet på endringsordre.',
-        risikoen: ' om at byggherren ikke har risikoen for forholdet.',
-        forholdet: ' av forholdet.',
-      }[hva],
-    ],
   },
 };
 

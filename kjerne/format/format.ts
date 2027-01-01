@@ -21,7 +21,6 @@ import {
   ID,
   KALENDERDAG,
   liste,
-  FOERST_GITT,
   MOT_VARSLENE,
   objekt,
   TEKST,
@@ -156,7 +155,6 @@ export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
       begrenset_beloep: { type: 'number', minimum: 0 },
       mener: { enum: [...MENER_OM_VARSELET] },
       mot_varslene: MOT_VARSLENE,
-      foerst_gitt: FOERST_GITT,
       utpekt: { const: true },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
@@ -176,7 +174,6 @@ export const FRISTSVAR = objekt(
     maa_godtas_paa_nytt: { const: true },
     standpunkter: { type: 'array', minItems: 1 },
     regelversjon: { type: 'integer', minimum: 1 },
-    uten_virkning: liste(ID),
   },
   ['id', 'spor', 'gjelder', 'standpunkter', 'regelversjon', 'paaberopelse']
 );
@@ -280,17 +277,6 @@ const STAAENDE_POST = {
     ),
   ],
 };
-
-/** Konsekvensene av endringen i endringsordren (BF-06), i utsagnet og i kommandoen. */
-export const KONSEKVENSER = objekt(
-  {
-    sha: { type: 'boolean' },
-    kvalitet: { type: 'boolean' },
-    annet: { type: 'boolean' },
-    beskrivelse: TEKST,
-  },
-  ['sha', 'kvalitet', 'annet']
-);
 
 const FALLER_BORT = { type: 'array', minItems: 1, items: ID };
 
@@ -459,7 +445,6 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       ...artfelt('endringsordre'),
       omfatter: { type: 'array', items: ID },
       beskrivelse: TEKST,
-      konsekvenser: KONSEKVENSER,
     },
     ['id', 'art', 'omfatter', 'beskrivelse']
   ),
@@ -889,9 +874,12 @@ export const IKKE_I_SAKEN: Skjema = objekt({ retter: ID, ikke_i_saken: { const: 
   'ikke_i_saken',
 ]);
 
-/** `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). */
+/**
+ * `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). `opprettet_fra_sak`
+ * er saken totalentreprenøren oppga at den nye kommer fra (GR-U40 punkt 9).
+ */
 export const SAK_OPPRETTET: Skjema = objekt(
-  { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] } },
+  { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] }, opprettet_fra_sak: ID },
   ['sakstittel', 'sakstype']
 );
 
@@ -907,5 +895,6 @@ export const HENVISNING_FRA_SAK: Skjema = objekt(
   [
     { required: ['utsagn'], properties: { art: { const: 'bestridt_i_krav_om_endringsordre' } } },
     { properties: { art: { const: 'inngaar_i_endringsordre' }, utsagn: { enum: [] } } },
+    { properties: { art: { const: 'ny_sak_opprettet' }, utsagn: { enum: [] } } },
   ]
 );

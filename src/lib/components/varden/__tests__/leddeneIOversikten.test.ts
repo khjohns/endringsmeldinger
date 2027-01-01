@@ -289,7 +289,7 @@ describe('vilkåret når innsigelsen gjelder én kravpost', () => {
         k.liste.standpunkter
           .filter((l) => l.standpunkt.art === 'rettidighet')
           .map((l) => l.vilkaar?.vilkaar)
-      ).toEqual([vilkaar]);
+      ).toEqual(iTide ? [] : [vilkaar]);
     }
   );
 
@@ -399,7 +399,8 @@ it.each(['godkjent', 'ubesvart', 'avslaatt', 'for_sent'])(
 );
 
 it('etter bytte står den gamle kilden ved det gamle svaret og e-posten ved det nye (#3628 nr. 12)', () => {
-  const { s, a, fra } = toEnhetsprisvarsler(true);
+  // Uten en innsigelse sier det første svaret ikke noe om varselet (MM-U60 punkt 7).
+  const { s, a, fra } = toEnhetsprisvarsler(true, true);
   const sted = () => {
     const u = s.u();
     const k = kravetOgSvaret(u, brevene(u))!;

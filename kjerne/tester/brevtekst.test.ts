@@ -65,12 +65,12 @@ import {
   TREKKET,
 } from './brevsak.ts';
 
-describe('de faste tekstene står ordrett (KA-U22, KA-U25, LV-U4 punkt 13)', () => {
+describe('de faste tekstene står ordrett (KA-U22, KA-U25, KA-U97, LV-U4 punkt 13)', () => {
   it('trekk av forholdet', () => {
     const s = sakMedKrav();
     const rad = s.send('TE', { type: 'trekk', spor: 'forhold' });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren trekker sitt krav ${I_SAKEN}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale. Kravet om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026 og kravet om fristforlengelse i brev K201-KOE-017-03 av 4. oktober 2026 faller bort. Saken er avsluttet.`,
+      `Totalentreprenøren trekker sitt krav ${I_SAKEN}. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale. Kravet om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026 og kravet om fristforlengelse i brev K201-KOE-017-03 av 4. oktober 2026 faller bort. Saken er avsluttet.`,
     ]);
   });
 
@@ -83,7 +83,7 @@ describe('de faste tekstene står ordrett (KA-U22, KA-U25, LV-U4 punkt 13)', () 
     expect(tekst(rad)).toEqual([
       {
         gjelder: (rad.data.utsagn as Data[])[0].id,
-        laast: `Totalentreprenøren trekker kravet om justering av vederlaget ${I_SAKEN}, fremsatt i brev K201-KOE-017-04 av 5. oktober 2026 (${KR('150 000')} i P1). Trekket er avkall på dette kravet, også det byggherren har godkjent.`,
+        laast: `Totalentreprenøren trekker kravet om justering av vederlaget ${I_SAKEN}, fremsatt i brev K201-KOE-017-04 av 5. oktober 2026 (${KR('150 000')} i P1).`,
       },
     ]);
   });
@@ -92,7 +92,7 @@ describe('de faste tekstene står ordrett (KA-U22, KA-U25, LV-U4 punkt 13)', () 
     const s = sakMedKrav();
     const rad = s.send('TE', { type: 'trekk', spor: 'frist' });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren trekker kravet om fristforlengelse ${I_SAKEN}, fremsatt i brev K201-KOE-017-03 av 4. oktober 2026 (20 dager for frist Sluttfristen). Trekket er avkall på dette kravet, også det byggherren har godkjent.`,
+      `Totalentreprenøren trekker kravet om fristforlengelse ${I_SAKEN}, fremsatt i brev K201-KOE-017-03 av 4. oktober 2026 (20 dager for frist Sluttfristen).`,
     ]);
   });
 });
@@ -878,10 +878,10 @@ describe('vedleggene står i teksten (A4)', () => {
     subsidiaer: { vederlag: [], frist: [] },
     avklartVedFrafall: false,
     gjeldendeKrav: { vederlag: null, frist: null },
-    harHattInnsigelse: [],
-    innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [] },
+    tidligereSvar: [],
+    endredeVarsler: {},
     varseletISvaret: {},
-    varsletFoer: {},
+    vederlagsvarsler: [],
     paaberopelse: null,
   };
 

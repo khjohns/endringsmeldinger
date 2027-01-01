@@ -1,10 +1,7 @@
-/**
- * VS-U146 punkt 12 og 13, og svaret på spørsmål 1 i #3649: brevet sier når innsigelsen først ble gitt, og hva
- * den gjaldt når det var et annet varsel. Prøvene leser datoene i brevteksten (#3646).
- */
+/** VS-U178 og VS-U179. Svarene har hver sin dato, og brevet viser bare til valgte svar. */
 
 import { describe, expect, it } from 'vitest';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   type Data,
@@ -42,7 +39,7 @@ const varselet334 = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
 const DAGENE_FOR_SENT = { spesifisert_krav_ok: false, dager_maatte_forstaa: 4, dager: 10 };
 const VARSELET_FOR_SENT = { frist_varsel_ok: false, dager: 10 };
 
-describe('alle brevene viser til den første innsigelsen (VS-U146 punkt 13)', () => {
+describe('datoen i hvert brev i saken (VS-U178)', () => {
   const arbeid = (hjemmel: string) => (s: Sak) => {
     const [v] = varsle(s, hjemmel, 'Betong');
     const post =
@@ -114,96 +111,26 @@ describe('alle brevene viser til den første innsigelsen (VS-U146 punkt 13)', ()
     ],
   };
   it.each(Object.keys(tilfeller))(
-    'punkt %s: gjentatt to ganger, frafalt og gitt på nytt',
+    'punkt %s: to gjentakelser, nytt standpunkt og to nye innsigelser',
     (hjemmel) => {
       const s = hjemmel === '34.1.2' ? svikt() : paaberopt();
       const [kravet, svaret] = tilfeller[hjemmel]!;
       if (hjemmel.startsWith('34') && hjemmel !== '34.1.2')
         forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
       kravet(s);
-      const brevet = (id: string) => {
-        const r = s.journal.find((x) => x.event_id === id)!;
-        return `brev ${r.data.brevnummer} av ${Number(r.tidsstempel.slice(8, 10))}. oktober 2026`;
-      };
-      const foerste = brevet(svaret(s, true));
-      expect(omTidligere(s), 'den første').toEqual([]);
-      for (const nr of [2, 3]) {
-        svaret(s, true);
-        expect(omTidligere(s), `svar ${nr}`).toHaveLength(1);
-        expect(omTidligere(s)[0], `svar ${nr}`).toContain(`innsigelsen i ${foerste}`);
-      }
-      svaret(s, false);
-      expect(omTidligere(s), 'frafallet').toHaveLength(1);
-      expect(omTidligere(s)[0], 'frafallet').toContain(`gir opp innsigelsen i ${foerste}`);
-      const ny = brevet(svaret(s, true));
-      expect(omTidligere(s), 'gitt på nytt').toEqual([]);
-      svaret(s, true);
-      expect(omTidligere(s)[0], 'etter frafallet').toContain(`innsigelsen i ${ny}`);
+      const ventet = [true, true, true, false, true, true].map((mot) => {
+        const dokument = svaret(s, mot);
+        expect(omTidligere(s)).toEqual([]);
+        if (!mot) expect(teksten(s)).toContain('ingen innsigelse');
+        return {
+          dokument,
+          dato: s.journal.at(-1)!.tidsstempel.slice(0, 10),
+          standpunkt: { hjemmel, iTide: !mot },
+        };
+      });
+      expect(tidligereSvar(s.u())).toMatchObject(ventet);
     }
   );
-});
-
-describe('punkt 33.6.1: hvert krav er et nytt varsel om dagene (VS-U171)', () => {
-  const tidligereKrav =
-    'jf. innsigelsen i brev 3 av 4. oktober 2026, som gjaldt kravet i brev 2 av 3. oktober 2026.';
-  function toKrav() {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', fristkrav(20));
-    svarer(s, 'frist', fristen(DAGENE_FOR_SENT));
-    expect(omTidligere(s)).toEqual([]);
-    s.send('TE', fristkrav(12));
-    return s;
-  }
-  const forSent = (s: Sak) => svarer(s, 'frist', fristen(DAGENE_FOR_SENT));
-
-  it('alle senere svar viser til den første innsigelsen og kravet den gjaldt', () => {
-    const s = toKrav();
-    for (let i = 0; i < 3; i++) {
-      forSent(s);
-      expect(omTidligere(s)).toEqual([
-        `Byggherren gjør gjeldende at kravet om antall dager kom for sent, ${tidligereKrav}`,
-      ]);
-    }
-    s.send('TE', fristkrav(15));
-    forSent(s);
-    expect(omTidligere(s)[0], 'det tredje kravet').toContain(tidligereKrav);
-  });
-
-  it('når de nye dagene kom i tide, sier brevet ikke at den første innsigelsen er gitt opp', () => {
-    const s = toKrav();
-    svarer(s, 'frist', fristen({ dager: 10 }));
-    expect(teksten(s)).not.toMatch(/innsigelse|for sent|33\.6\.1/);
-  });
-
-  it('en ny innsigelse etter at dagene i forrige versjon kom i tide, viser til den første (VS-U176)', () => {
-    const s = toKrav();
-    svarer(s, 'frist', fristen({ dager: 10 }));
-    expect(teksten(s), 'svaret 6. oktober').not.toMatch(/innsigelse|for sent|33\.6\.1/);
-    s.send('TE', fristkrav(15));
-    forSent(s);
-    expect(omTidligere(s), 'svaret 8. oktober').toEqual([
-      `Byggherren gjør gjeldende at kravet om antall dager kom for sent, ${tidligereKrav}`,
-    ]);
-  });
-
-  it('frafallet nevner bare innsigelsen mot det samme kravet', () => {
-    const s = toKrav();
-    forSent(s);
-    svarer(s, 'frist', fristen({ dager: 10 }));
-    expect(omTidligere(s)).toEqual([
-      'Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 og gjør ikke gjeldende at kravet om antall dager kom for sent.',
-    ]);
-  });
-
-  it('skjemaet for det nye kravet viser den første innsigelsen, med kravet den gjaldt', () => {
-    const s = toKrav();
-    const u = s.u();
-    const [foerste] = u.spor.frist.krav;
-    expect(tidligereInnsigelser(u, 'frist')).toMatchObject([
-      { hjemmel: '33.6.1', dag: '2026-10-04', motBrevet: foerste!.dokument },
-    ]);
-  });
 });
 
 describe('punkt 33.4: innsigelsen mot hvert varsel har sin egen dato', () => {
@@ -218,36 +145,20 @@ describe('punkt 33.4: innsigelsen mot hvert varsel har sin egen dato', () => {
     s.send('TE', fristkrav(12));
     return s;
   }
-  const varselA = 'varselet i brev 2 av 3. oktober 2026';
-  const varselB = 'varselet i brev 5 av 6. oktober 2026';
-  const foerst = (brev: string, varsel: string) =>
-    `Byggherren gjorde først gjeldende i ${brev} at ${varsel} kom for sent.`;
-
-  it('brevet sier hvilket varsel den første innsigelsen gjaldt, også når svaret gjentas', () => {
+  it('to varsler omtales med riktige datoer også ved gjentakelse', () => {
     const s = toVarsler();
-    svarer(s, 'frist', fristen(VARSELET_FOR_SENT));
-    expect(teksten(s)).toContain(
-      `Byggherren gjør gjeldende at varslene i brev 2 av 3. oktober 2026 og brev 5 av 6. oktober 2026 kom for sent. ${foerst('brev 4 av 5. oktober 2026', varselA)}`
-    );
-    expect(omTidligere(s)).toEqual([foerst('brev 4 av 5. oktober 2026', varselA)]);
-    svarer(s, 'frist', fristen(VARSELET_FOR_SENT));
-    expect(omTidligere(s)).toEqual([
-      foerst('brev 4 av 5. oktober 2026', varselA),
-      foerst('brev 7 av 8. oktober 2026', varselB),
-    ]);
-  });
-
-  it('frafallet nevner hver innsigelse med varselet den gjaldt', () => {
-    const s = toVarsler();
-    svarer(s, 'frist', fristen(VARSELET_FOR_SENT));
+    for (let i = 0; i < 2; i++) {
+      svarer(s, 'frist', fristen(VARSELET_FOR_SENT));
+      expect(teksten(s)).toContain(
+        'Byggherren gjør gjeldende at varslene i brev 2 av 3. oktober 2026 og brev 5 av 6. oktober 2026 kom for sent.'
+      );
+      expect(omTidligere(s)).toEqual([]);
+    }
     svarer(s, 'frist', fristen({ dager: 10 }));
-    expect(omTidligere(s)).toEqual([
-      `Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026 og gjør ikke gjeldende at ${varselA} kom for sent.`,
-      `Byggherren gir opp innsigelsen i brev 7 av 8. oktober 2026 og gjør ikke gjeldende at ${varselB} kom for sent.`,
-    ]);
+    expect(teksten(s)).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(omTidligere(s)).toEqual([]);
   });
-
-  it('et varsel kravet ikke bygger på nå, nevnes med datoen totalentreprenøren oppga', () => {
+  it('varselet i et tidligere dokument beholder datoen selv når nytt krav viser til et annet', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const d = dokument(s, '33.4', '2026-09-28');
@@ -256,9 +167,8 @@ describe('punkt 33.4: innsigelsen mot hvert varsel har sin egen dato', () => {
     s.send('TE', varselet334);
     s.send('TE', fristkrav(12));
     svarer(s, 'frist', fristen(VARSELET_FOR_SENT));
-    expect(omTidligere(s)[0]).toMatch(
-      /^Byggherren gjorde først gjeldende i brev 3 av 5\. oktober 2026 at varselet i .*28\. september 2026.* kom for sent\.$/
-    );
+    expect(omTidligere(s)).toEqual([]);
+    expect(tidligereSvar(s.u())[0]).toMatchObject({ varsler: [{ sendt: '2026-09-28' }] });
   });
 });
 
@@ -283,13 +193,14 @@ it('punkt 33.6.2: innsigelsen mot svaret på hver forespørsel har sin egen dato
     innhold: { frister: [{ navn: 'Sluttfristen', dager: 12 }], svarer_paa: [b] },
   });
   for (let i = 0; i < 2; i++) mot(a, b);
-  const [omA, omB] = omTidligere(s);
-  expect(omA).toMatch(
-    /forespørselen i brev 2 av 3\. oktober 2026 kom for sent, jf\. innsigelsen i brev 4 av 5\. oktober 2026\.$/
-  );
-  expect(omB).toMatch(
-    /forespørselen i brev 5 av 6\. oktober 2026 kom for sent, jf\. innsigelsen i brev 7 av 8\. oktober 2026\.$/
-  );
+  expect(omTidligere(s)).toEqual([]);
+  expect(teksten(s)).toContain('brev 2 av 3. oktober 2026');
+  expect(teksten(s)).toContain('brev 5 av 6. oktober 2026');
+  expect(tidligereSvar(s.u()).map((x) => x.dato)).toEqual([
+    '2026-10-05',
+    '2026-10-08',
+    '2026-10-09',
+  ]);
 });
 
 it.each(['34.1.2', '32.2'] as const)(
@@ -306,16 +217,14 @@ it.each(['34.1.2', '32.2'] as const)(
       s.send('TE', { ...PAABEROPELSE, varsler: [{ varsel: s.krav('forhold') }, 'paaberopelsen'] });
       forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
     }
-    const spor = hjemmel === '32.2' ? 'forhold' : 'vederlag';
-    expect(tidligereInnsigelser(s.u(), spor).map((x) => [x.hjemmel, x.utfall])).toEqual([
-      [hjemmel, 'staar'],
-      [hjemmel, 'staar'],
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { standpunkt: { hjemmel }, varsler: [{ hjemmel }, { hjemmel }] },
     ]);
   }
 );
 
 it.each(['for_sent', 'mangler'] as const)(
-  'punkt 34.3.3: frafallet står én gang når innsigelsen er gitt både for posten og i et eget svar på varselet (%s)',
+  'punkt 34.3.3: nytt standpunkt står én gang når innsigelsen er gitt både for posten og i et eget svar på varselet (%s)',
   (mener) => {
     const s = paaberopt();
     forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
@@ -355,8 +264,8 @@ it.each(['for_sent', 'mangler'] as const)(
     s.send('TE', vederlagskrav([{ ...post, id }]));
     const [krav] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     svarVederlag(s, { [krav!.betegnelse]: vurderingen(true) });
-    expect(teksten(s).match(/gir opp innsigelsen i brev/g)).toHaveLength(1);
-    expect(teksten(s)).toContain('gir opp innsigelsen i brev 5 av 6. oktober 2026');
+    expect(teksten(s).match(/Byggherren har ingen innsigelse mot varselet\./g)).toHaveLength(1);
+    expect(omTidligere(s)).toEqual([]);
   }
 );
 
@@ -384,8 +293,11 @@ it('punkt 34.1.3: skjemaet viser det samme uansett rekkefølgen på kravpostene'
       kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find((p) => p.beskrivelse === navn)!.id;
     const [vegg, tak] = [id('Vegg'), id('Tak')];
     s.send('TE', vederlagskrav([{ ...post('Vegg', b!), id: vegg }], { trekker: [tak] }));
-    return tidligereInnsigelser(s.u(), 'vederlag').map((x) => [x.utfall, x.dag]);
+    return tidligereSvar(s.u()).map((x) => [x.standpunkt.hjemmel, x.dato]);
   };
-  expect(vist(false)).toEqual([['vises', '2026-10-06']]);
+  expect(vist(false)).toEqual([
+    ['34.1.3', '2026-10-06'],
+    ['34.1.3', '2026-10-06'],
+  ]);
   expect(vist(true)).toEqual(vist(false));
 });

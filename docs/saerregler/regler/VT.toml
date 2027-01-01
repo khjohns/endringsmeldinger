@@ -235,9 +235,13 @@ sted = [
   "kjerne/spor/vederlag/frysing.ts:svaretFraVurderingene",
   "kjerne/spor/vederlag/frysing.ts:beregningsregelen",
 ]
-belegg = ["VS-U80", "VS-U81", "VS-U119", "VS-U120"]
+belegg = ["VS-U80", "VS-U81", "VS-U119", "VS-U120", "VS-U178"]
+tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: F4 · kravet gjelder %s, ny post P2 krever et uttrykkelig standpunkt etter 34.1.2",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
+]
 utfall = "faller"
-grunn = "VS-U146 punkt 12: Byggherren tar stilling til hvert varsel i hvert svar, og et nytt svar uten innsigelsen er et frafall. OV-U150 punkt 1: Et svar lagt til endrer ikke utfallet."
+grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Beløpene følger det siste svaret. Et dokument som legges til, endrer ikke utfallet."
 dekker = []
 
 [[regel]]
@@ -690,15 +694,26 @@ dekker = ["M:F534"]
 
 [[regel]]
 id = "VT-57"
-regel = "Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det. Samme dag er nok. Regelen prøves også når et lagret krav leses, og kravet er da ikke forstått."
-sted = ["kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene"]
-belegg = ["VS-U146 punkt 17"]
+regel = "Ved gjenlesing må varselet være sendt senest på kravdagen. Det gjelder også et dokumentvarsel og et varsel lagt til i et kort brev. En senere varseldato gjør saken ikke forstått."
+sted = [
+  "kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene",
+  "kjerne/utledning/varselendringer.ts:avvikIVarslene",
+]
+belegg = ["VS-U146 punkt 17", "MM-U43 punkt 8", "MM-U2"]
+tester = [
+  "kjerne/tester/varselgrunnlag3661.test.ts: D-F1: 34.1.2 i dokument, et lagret krav tåler samme dag, men ikke et senere varsel",
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt %s: datoen kan være samme dag som kravet, men ikke dagen etter",
+  "kjerne/tester/reglenesvern.test.ts: punkt %s: det nye varselet kan være datert samme dag som kravet, men ikke dagen etter",
+  "kjerne/tester/reglenesvern.test.ts: det nye varselet kan være et brev sendt samme dag som kravet, men ikke dagen etter",
+  "kjerne/tester/reglenesvern.test.ts: punkt %s: den rettede datoen kan være samme dag som kravet, men ikke dagen etter",
+  "kjerne/tester/varselgrunnlag3661.test.ts: V7: et kort brev om flere varsler kan ikke legge til et varsel sendt etter kravet",
+]
 utfall = "med videre"
 endring = "En rettet dato og et bytte av varsel avvises også når datoen er etter kravet (VS-U146 punkt 17)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: varselFoerKravet og VARSELET_ER_ETTER_KRAVET. Mangler prøvingen av lagrede krav."
 tema = ["samme dag", "journalen og formatet"]
-dekker = ["M:F3646s", "M:F3647a", "M:F3647p", "M:F3647t", "M:F3647q", "M:F3647w", "M:F3647x"]
+dekker = ["M:F3646s", "M:F3647a", "M:F3647p", "M:F3647t", "M:F3647q"]
 
 [[regel]]
 id = "VT-58"
@@ -1037,25 +1052,37 @@ dekker = ["X:kjerne/spor/vederlag/tekst.ts:kravetsDeler"]
 
 [[regel]]
 id = "VT-85"
-regel = "Kravet nevner ikke varselet etter punkt 34.1.2 når totalentreprenøren påberoper en endring, og varselet etter punkt 34.1.3 bare når kravet har den særskilte vederlagsjusteringen."
-sted = ["kjerne/spor/vederlag/tekst.ts:varsleneIKravet"]
-belegg = ["VS-U146 V5 og V6", "NS 8407 punkt 34.1.1", "VS-U164"]
+regel = "I en sak om en endring nevner kravet bare varsler etter punkt 34.1.2 som det viser til uttrykkelig. Fila følger bare med når brevet viser til dokumentet. Varselet etter punkt 34.1.3 gjelder den særskilte vederlagsjusteringen."
+sted = [
+  "kjerne/utledning/varslene.ts:varslerTilBrevet",
+  "kjerne/spor/vederlag/tekst.ts:varselleddeneIKravet",
+  "kjerne/utledning/dokumentene.ts:vedleggTilBrevet",
+]
+belegg = ["VS-U146 V5 og V6", "NS 8407 punkt 34.1.1", "VS-U164", "VS-U125", "OV-U15"]
+tester = [
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt 34.1.2: i en sak om en endring følger fila bare med når brevet viser til varselet (VS-U164)",
+  "kjerne/tester/kravpostene.test.ts: ved en endring nevner kravet ikke varselet etter punkt 34.1.2, der varslingsplikten ikke gjelder (VS-U3, OV-U15, § 34.1.1)",
+]
 utfall = "med videre"
 endring = "Kravet nevner varslene etter punkt 34.1.2 i saken når totalentreprenøren ikke påberoper en endring (VS-U164), og de andre varslene hver kravpost bygger på (VS-U146 punkt 9)."
 dekning = "prøven"
 i_det_nye = "varslingen viser bare varslene kravpostene bygger på."
-dekker = ["M:F555"]
+dekker = ["M:F555", "M:F3646v"]
 
 [[regel]]
 id = "VT-86"
 regel = "Er et varsel gitt før, sier kravet det i fortid med brevet det sto i. Er kravet selv varselet, varsler brevet nå. Det gjelder varslene etter punkt 34.1.2, 34.1.3, 34.3.3 og 34.4."
 sted = [
-  "kjerne/spor/vederlag/tekst.ts:varsleneIKravet",
+  "kjerne/utledning/varslene.ts:varslerTilBrevet",
+  "kjerne/spor/vederlag/tekst.ts:varselleddeneIKravet",
   "kjerne/spor/vederlag/tekst.ts:omVarseletFoer",
 ]
-belegg = ["VS-U146 punkt 9 og 10", "LV-U84"]
+belegg = ["VS-U146 punkt 9 og 10", "LV-U84", "VS-U164", "VS-U173"]
+tester = [
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila (VS-U125, rettet: %s)",
+]
 utfall = "med videre"
-endring = "Varslene er de totalentreprenøren velger for hver kravpost, ikke det første saken har. Brevet kan også stå i en annen sak, og brevet viser om påberopelsen det hørte til, er trukket (VS-U146 punkt 9 og 10)."
+endring = "Kravet viser samlet til varslene etter punkt 34.1.2 og ellers til varslene for hver kravpost. Et varsel kan også stå i et brev i en annen sak. Brevet viser om påberopelsen der er trukket (VS-U146 punkt 9 og 10)."
 dekning = "delvis"
 i_det_nye = "Dokument som varsel: varslingen skiller før og nå. Mangler dokument, annen sak og trukket påberopelse."
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -1093,11 +1120,19 @@ dekker = ["M:F3210d"]
 [[regel]]
 id = "VT-90"
 regel = "Er datoen for varselet rettet, sier kravet datoen etter rettingen og hvilket brev den er rettet i. Er varselet vedlagt, sier kravet det."
-sted = ["kjerne/spor/vederlag/tekst.ts:omVarseletFoer"]
-belegg = ["LV-U83", "VS-U146 punkt 11", "OV-U150 punkt 2 og 3", "VS-U174"]
+sted = [
+  "kjerne/spor/vederlag/tekst.ts:omVarseletFoer",
+  "kjerne/utledning/varslene.ts:varslerTilBrevet",
+  "kjerne/utledning/dokumentene.ts:iDetRettedeDokumentet",
+]
+belegg = ["LV-U83", "VS-U146 punkt 11", "OV-U150 punkt 2 og 3", "VS-U174", "VS-U125", "MM-U50"]
+tester = [
+  "kjerne/tester/varselgrunnlag3661.test.ts: V6: varselet som følger med uten nytt valg har samme fil i vedlegg og brev etter retting",
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt %s: et nytt krav legger ved den rettede fila, og varselet og datoen er de samme",
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila (VS-U125, rettet: %s)",
+]
 utfall = "med videre"
 endring = "Et dokument legges alltid ved og kalles et dokument, ikke et brev. Datoen er den totalentreprenøren oppga i kravet, eller rettet i et kort brev. At dokumentet rettes, endrer den ikke (OV-U150 punkt 2 og 3). Er fila i dokumentet rettet, legges den rettede fila ved et nytt krav. Krav som alt er sendt, endres ikke (VS-U174)."
-grunn = "Verken feilkode eller feilinnføring. i denne delen."
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil i modellen retter datoen. Brevet i prøven har ikke noe om det."
 tema = ["datoene og rettingen av dem"]
@@ -1281,11 +1316,8 @@ tema = ["brevet"]
 id = "VT-104"
 regel = "Godtar byggherren regningsarbeid, sier brevet også at byggherren er enig i at det ikke finnes anvendelige enhetspriser."
 sted = ["kjerne/spor/vederlag/ordlyd.ts:VEDERLAGET_I_BLANKETTEN"]
-tester = [
-  "kjerne/tester/blankettvederlag.test.ts: innsigelsen har ingen følge, og oppgjørsformen har ingen forutsetning",
-]
-utfall = "spørsmål"
-grunn = "Skal byggherrens brev alltid si det når de godtar regningsarbeid? Jeg fant ikke noe vedtak om setningen, bare vilkåret i NS 8407 punkt 34.4. Det er et standpunkt byggherren ikke har valgt i skjemaet. Verken feilkode eller feilinnføring."
+utfall = "faller"
+grunn = "MM-U62 punkt 1: Løsningen legger ikke inn et standpunkt byggherren ikke har tatt."
 dekning = "mangler"
 i_det_nye = "Brevtekst: oppgjørsformen: Teksten mangler."
 tema = ["brevet"]
@@ -1422,13 +1454,28 @@ dekker = ["M:F3162e"]
 [[regel]]
 id = "VT-114"
 regel = "Innsigelsen sier hvilket brev varselet sto i, når det er et annet enn kravet svaret gjelder. Er kravet selv varselet, står ikke brevet."
-sted = ["kjerne/spor/vederlag/tekst.ts:varselruten", "kjerne/spor/vederlag/tekst.ts:omVarselet"]
-belegg = ["VS-U146 punkt 9 og 13", "LV-U84"]
+sted = [
+  "kjerne/spor/vederlag/tekst.ts:varselruten",
+  "kjerne/spor/vederlag/tekst.ts:omVarselet",
+  "kjerne/utledning/varslene.ts:varslerTilBrevet",
+  "kjerne/utledning/varslene.ts:varsleneForVederlagskravet",
+  "kjerne/utledning/dokumentene.ts:iDetRettedeDokumentet",
+  "kjerne/spor/vederlag/tekst.ts:hovedvarseletsDel",
+  "kjerne/utledning/varslene.ts:settDokumenteneVedSvaret",
+  "kjerne/utledning/utled.ts:varsleneISvaret",
+  "kjerne/format/varselendringer.ts:varseloppslagVedSvaret",
+]
+belegg = ["VS-U146 punkt 9 og 13", "LV-U84", "VS-U164", "VS-U174", "OV-U150 punkt 2 og 3", "MM-U50"]
+tester = [
+  "kjerne/tester/varselgrunnlag3661.test.ts: R2: svaret 5. oktober bruker e-posten som lå til grunn 4. oktober. Kravet 2. oktober beholder brevet",
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila (VS-U125, rettet: %s)",
+]
 utfall = "med videre"
+endring = "Svaret om varselet etter punkt 34.1.2 omtaler dokumentet slik det forelå ved kravversjonen svaret gjelder. En retting etter kravet endrer ikke hvilken fil kravet bygde på."
 dekning = "delvis"
 i_det_nye = "Brevtekst: svaret: innsigelsen viser brevet, også når kravet selv er varselet, og det skal det ikke."
 tema = ["brevet"]
-dekker = ["M:F2737c", "M:F3209d", "M:F2766c"]
+dekker = ["M:F2737c", "M:F3209d", "M:F2766c", "M:F3646x", "M:F3646y"]
 
 [[regel]]
 id = "VT-115"
@@ -1448,7 +1495,7 @@ dekker = ["M:F1823e"]
 [[regel]]
 id = "VT-116"
 regel = "Gjør byggherren innsigelsen etter punkt 34.1.3 gjeldende, gjengir svaret datoen totalentreprenøren sist oppga for når de ble klar over utgiftene. Uten innsigelsen står datoen ikke."
-sted = ["kjerne/spor/vederlag/tekst.ts:varselruten"]
+sted = ["kjerne/spor/vederlag/tekst.ts:varselruten", "kjerne/utledning/utled.ts:varsleneISvaret"]
 belegg = ["VS-U146 punkt 17", "VS-U86 (designdelen)"]
 utfall = "med videre"
 endring = "Datoen er den som hører til varselet innsigelsen gjelder (VS-U146 punkt 17)."
@@ -1459,18 +1506,23 @@ dekker = ["M:F2012i"]
 
 [[regel]]
 id = "VT-117"
-regel = "Gir byggherren opp innsigelsen etter punkt 34.4, sier brevet det med brevet den sto i, og hvilken kravpost det gjelder."
+regel = "Etter en innsigelse i saken etter punkt 34.4 sier det nye brevet uttrykkelig når byggherren ikke har noen innsigelse mot varselet. Brevet sier ikke at det kom i tide eller at innsigelsen er gitt opp."
 sted = [
   "kjerne/spor/vederlag/tekst.ts:varselruten",
   "kjerne/spor/vederlag/ordlyd.ts:VEDERLAGET_I_BLANKETTEN",
+  "kjerne/utledning/innsigelser.ts:meddeles",
 ]
-belegg = ["VS-U146 punkt 12"]
+belegg = ["VS-U146 punkt 12", "VS-U178", "VS-U179"]
+tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: VS-U179 · etter innsigelse 5. oktober om regningsarbeid sier brevet 7. oktober uttrykkelig at byggherren ikke har noen innsigelse",
+  "kjerne/tester/vederlagsleddene.test.ts: brevet sier at byggherren ikke har innsigelse etter punkt 34.4 bare når de har hatt den (VS-U179)",
+  "kjerne/tester/varselsvar.test.ts: kravposten etter punkt 34.4 kan besvares uten innsigelse etter et tidligere svar med innsigelse (VS-U179)",
+]
 utfall = "med videre"
-endring = "Frafallet står når innsigelsen gjaldt det samme varselet. Byggherren kan si «ingen innsigelse» for hvert varsel uten at det må være en oppgivelse (VS-U146 punkt 12 og 16)."
-grunn = "Verken feilkode eller feilinnføring. i denne delen."
 dekning = "mangler"
 i_det_nye = "Frafalt innsigelse: innsagt i modellen husker innsigelsen. Teksten om frafallet mangler."
 tema = ["brevet"]
+dekker = ["M:F3661j"]
 
 [[regel]]
 id = "VT-118"
@@ -1480,9 +1532,13 @@ sted = [
   "kjerne/spor/vederlag/tekst.ts:leddISvaretPaaVarselet",
   "kjerne/spor/vederlag/tekst.ts:varselsvaretISammendraget",
 ]
-belegg = ["VS-U137 punkt 12"]
+belegg = ["VS-U137 punkt 12", "VS-U146 punkt 12, 15 og 16", "VS-U178", "VS-U179"]
+tester = [
+  "kjerne/tester/svarhenvisninger.test.ts: TK-57: ved bytte fra A til B og C samsvarer utkast og brev uten innsigelse (VS-U179)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
+]
 utfall = "faller"
-grunn = "VS-U146 punkt 12, 15 og 16: Har byggherren ingen innsigelse mot varselet, sier brevet ikke noe. Gjelder innsigelsen bare noen av kravpostene, sier brevet det i innsigelsen. Verken feilkode eller feilinnføring i denne delen."
+grunn = "VS-U178: Brevet sier hva byggherren mener nå. Etter en tidligere innsigelse i saken etter samme bestemmelse står også «ingen innsigelse» i brevet. En avgrensning til bestemte kravposter står i den nye innsigelsen."
 
 [[regel]]
 id = "VT-119"
@@ -1501,11 +1557,17 @@ regel = "Svaret på et varsel som står alene, sier hvilket varsel og hvilket br
 sted = [
   "kjerne/spor/vederlag/tekst.ts:svaretPaaVarseletsDeler",
   "kjerne/spor/vederlag/tekst.ts:medInnledningen",
+  "kjerne/utledning/innsigelser.ts:meddeles",
+  "kjerne/spor/vederlag/ordlyd.ts:VEDERLAGET_I_BLANKETTEN",
 ]
-belegg = ["VS-U146 punkt 16 og V7"]
+belegg = ["VS-U146 punkt 16 og V7", "VS-U178", "VS-U179"]
+tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, ny innsigelse = %s",
+  "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)",
+  "kjerne/tester/varselsvar.test.ts: byggherren kan si at varselet etter punkt %s kom for sent, og et nytt svar meddeler uttrykkelig ingen innsigelse (punkt 32 og 33)",
+]
 utfall = "med videre"
-endring = "Kan sendes uten en innsigelse når byggherren har hatt en i et brev i saken, og alltid etter V7. Brevet trenger en tekst for det (VS-U146 punkt 16)."
-grunn = "Verken feilkode eller feilinnføring. for selve teksten."
+endring = "Kan sendes uten en innsigelse når byggherren har hatt en i et brev i saken etter samme bestemmelse, og alltid etter V7. Brevet sier da at de ikke har noen innsigelse (VS-U178)."
 dekning = "mangler"
 i_det_nye = "Svar på varselet alene: Brevet finnes ikke."
 tema = ["svaret, varslene og innsigelsene"]
@@ -1609,18 +1671,24 @@ dekker = ["M:F3426a"]
 
 [[regel]]
 id = "VT-128"
-regel = "Linjen for svaret på et varsel sier at varselet kom i tide når byggherren ikke har en innsigelse, og for punkt 34.4 at innsigelsen er gitt opp."
+regel = "Ved eget svar på et varsel sier brevet at byggherren ikke har noen innsigelse når de har hatt en etter samme bestemmelse i saken. Ved eget svar etter punkt 34.3.3 kan det stå også første gang."
 sted = [
-  "kjerne/spor/vederlag/tekst.ts:leddISvaretPaaVarselet",
-  "kjerne/spor/vederlag/ordlyd.ts:VEDERLAGSLINJENS_ORDLYD",
+  "kjerne/spor/vederlag/tekst.ts:svaretPaaVarseletsDeler",
+  "kjerne/spor/vederlag/tekst.ts:varselsvaretISammendraget",
+  "kjerne/utledning/innsigelser.ts:meddeles",
+  "kjerne/frosset/blankettdeler.ts:rettidigheten",
 ]
-belegg = ["VS-U146 punkt 12 og 16", "LV-U84"]
+belegg = ["VS-U146 punkt 12 og 16", "LV-U84", "VS-U178", "VS-U179"]
+tester = [
+  "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)",
+  "kjerne/tester/varselsvar.test.ts: eget svar etter punkt 34.3.3 meddeler også ingen innsigelse med godtar_justering %s (VS-U178)",
+  "kjerne/tester/varselsvar.test.ts: etter punkt 34.4 sier brevet at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge, og et nytt svar meddeler uttrykkelig ingen innsigelse (LV-U109, punkt 31 og 33)",
+]
 utfall = "med videre"
-endring = "Et svar sier ikke at varselet kom i tide. Linjen sier at byggherren ikke har en innsigelse, eller at den er frafalt (endringen av LV-U84 punkt 16 og MM-U47 i VS-U146)."
-grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Sammendraget og linjene: Finnes ikke."
 tema = ["rapporten, sakslisten og visningen"]
+dekker = ["M:F3661y"]
 
 [[regel]]
 id = "VT-129"

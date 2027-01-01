@@ -1,5 +1,7 @@
 # Funnene fra Codex om formatet og byggemåten, prøvd
 
+> **Merknad 31.12.2026.** Punkt 1.6 om beregnet frafall og delen av punkt 7.2 om første dato for innsigelsen gjelder bare den historiske prøven. Se [avgrensningen etter VS-U178 og VS-U179](proeven/README.md).
+
 25.12.2026, til #3498. TE er totalentreprenøren, BH er byggherren. Funnene er [formatet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077180988) og [byggemåten](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077158576), etter [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077191096).
 
 **Rettelsene er ført inn** i typene, kontrollen, forløpene og [formatet.md](formatet.md), og kjørt (se «Prøvd som typer» i formatet). Byggemåten er rettet i [byggemaaten.md](byggemaaten.md), [byggestegene.md](byggestegene.md) og [kortversjon.md](kortversjon.md). Der de sier noe annet enn utfallene under, gjelder de. 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.

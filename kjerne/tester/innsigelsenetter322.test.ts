@@ -152,15 +152,16 @@ describe('frafallet av pålegget sammen med innsigelsen (VS-U167)', () => {
   });
 });
 
-describe('et nytt svar uten innsigelsen frafaller den (VS-U146 punkt 12)', () => {
+describe('nytt standpunkt etter en innsigelse i saken (VS-U178)', () => {
   it.each([
     [PAALEGG, { resultat: 'godkjent', grunnlag_varslet_i_tide: true }],
     [MYNDIGHET, { resultat: 'godkjent', grunnlag_varslet_i_tide: true }],
-    [SVIKT, { resultat: 'godkjent' }],
     [SVIKT, { resultat: 'godkjent', grunnlag_varslet_i_tide: true }],
   ])('for %s med %o', (kategori, uten) => {
     const s = paaberopt(kategori);
     s.send(...svaret(s, innsigelse('godkjent', 'mangler')));
+    expect(s.avvist(...svaret(s, { resultat: 'godkjent' }))).toBe('UGYLDIG_VURDERING');
+    expect(omVarselet(s)).toMatchObject({ iTide: false });
     s.send(...svaret(s, uten));
     expect(omVarselet(s)).toMatchObject({ iTide: true });
     expect(s.u().forholdAvklart).toBe(true);

@@ -352,15 +352,16 @@ type = ["grunndata"]
 status = "i bruk"
 beskrivelse = """
 Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er at saken
-inngår i endringsordren i den andre saken (EO-U49 punkt 6 og 7). Arten leses fra saken
+inngår i endringsordren i den andre saken (EO-U49 punkt 6 og 7), og `ny_sak_opprettet` at den
+andre saken er opprettet fra denne (GR-U40 punkt 9). Arten leses fra saken
 henvisningsraden står i. En ny art er en rad i en fil som bare legger til (DL-U16). En
 trigger avviser endring og sletting, og fremmednøkkelen fra `koe.sakrelasjon` stopper
 TRUNCATE. Kjøretiden har ingen rett på tabellen."""
-lagres_fra = "Migrasjonene: `20261216100000_henvisning_fra_sak.sql` legger inn raden."
+lagres_fra = "Migrasjonene: `20261216100000_henvisning_fra_sak.sql` og `20270101000000_ny_sak_opprettet.sql` legger inn hver sin rad."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "ja, fra migrasjonene."
 personopplysninger = "Nei."
-skrivere = ["database/migrasjoner/20261216100000_henvisning_fra_sak.sql (lager tabellen og raden)"]
+skrivere = ["database/migrasjoner/20261216100000_henvisning_fra_sak.sql (lager tabellen og den første raden)", "database/migrasjoner/20270101000000_ny_sak_opprettet.sql (legger inn den andre raden)"]
 funn = []
 belegg = "L 16.12: `database/migrasjoner/20261216100000_henvisning_fra_sak.sql`. K 16.12: `server/tester/henvisning.test.ts` mot testbasen."
 
@@ -979,7 +980,7 @@ beskrivelse = """
 Om saken er åpen, for antallet drift ser før en kontrakt gjøres inaktiv (DL-U20, #3233). Kjernen
 utleder det av journalen, og ingen regel leser det. En endringsordresak har ingen rad.
 `koe_drift.kontraktsstatus` gir bare antallet, og ingen rolle kan lese tabellen direkte."""
-lagres_fra = "Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `server/kontraktsstatus.ts` gir."
+lagres_fra = "Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `kjerne/utledning/predikater.ts` gir."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "ja, fra journalen med kjernen."
 personopplysninger = "Ingen kjente."

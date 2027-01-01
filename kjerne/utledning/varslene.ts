@@ -2,12 +2,20 @@
  * Varslene hver kravversjon bygger på, og varselet standpunktet peker på (VS-U86, VS-U163, VS-U164).
  */
 
-import type { Svarvurdering } from '../frosset/byggeklosser.ts';
+import type { Regelsett } from '../regler/regelsett.ts';
+import { iDetRettedeDokumentet } from './dokumentene.ts';
+import { svarplikt3412, type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { fristvarseletsHjemmel, innholdIFristen } from '../spor/frist/format.ts';
 import { varselkilder } from '../spor/forhold/format.ts';
-import { varseloppslag } from '../format/varselendringer.ts';
+import { varseloppslag, varselpunkt } from '../format/varselendringer.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
-import { erKravetSelv, innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
+import {
+  erKravetSelv,
+  innholdIVederlaget,
+  kravposterI,
+  svaretGjelderEtVarsel,
+  type Vederlagsvarsel,
+} from '../spor/vederlag/format.ts';
 import {
   avvis,
   type Avvisning,
@@ -22,7 +30,7 @@ import {
   type VarselOmFristen,
   VARSELSPOR,
 } from '../typer.ts';
-import { beggeDelene, varseletMedId } from './bortfallet.ts';
+import { alleKravene, beggeDelene, varseletMedId } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type {
   Avslutning,
@@ -104,6 +112,16 @@ export function varsleneForFristkravet(u: Utledning, krav: Krav): readonly Varse
 export const foersteFristvarsel = (alle: readonly VarselOmFristen[]) =>
   foerstSendt(alle, (v) => v.henvisning.dato);
 
+/**
+ * Varslene vederlagskravene og de korte brevene har vist til i saken.
+ * Et varsel beholder ID-en og den sist oppgitte datoen (VS-U146 punkt 9 og 11, VS-U164).
+ */
+export function brukteVarsler(u: Pick<Utledning, 'journal'>): Vederlagsvarsel[] {
+  return [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()]
+    .map((x) => x.varsel)
+    .filter((v): v is Vederlagsvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '33.4');
+}
+
 /** Et varsel etter § 34.1.2 med brevet eller dokumentet det står i, og datoen det ble sendt. */
 interface VarseletEtter3412 {
   kilde: 'brev' | 'dokument';
@@ -117,7 +135,7 @@ interface VarseletEtter3412 {
 export const egetVarselEtter3412 = (krav: Krav) =>
   innholdIVederlaget(krav).viser_til?.find((v) => erKravetSelv(v, krav.dokument));
 
-/** Ved et eget svar på et trukket krav peker standpunktet på kravet. Første innsigelse følger varsel-ID-en. */
+/** Ved et eget svar på et trukket krav peker standpunktet på kravet. */
 export const varselIdIKravet = (krav: Krav): string => egetVarselEtter3412(krav)?.id ?? krav.id;
 
 /** Et brev kan ha et eget varsel-ID for bestemmelsen. I et dokument er id allerede varselets ID (VS-U146 punkt 8). */
@@ -134,7 +152,8 @@ function varsleneEtter3412(
   brevene: readonly Dokument[],
   grunnlag: Kravgrunnlag,
   utenVarselplikt: readonly string[],
-  krav?: string
+  krav?: string,
+  medDokument?: (v: VarselOmVederlaget) => VarselOmVederlaget
 ): VarseletEtter3412[] {
   const ut: VarseletEtter3412[] = [];
   const staar = (id: string) => grunnlag(id) === 'staar';
@@ -147,7 +166,8 @@ function varsleneEtter3412(
     paaberopelse = d.krav.find((k) => k.spor === 'forhold')?.id ?? paaberopelse;
     const her = { kilde: 'brev' as const, dokument: d.id, dato: registrertDato(d) };
     const viserTil = (til: readonly VarselOmVederlaget[] | undefined) => {
-      for (const { id, henvisning: h } of til ?? [])
+      for (const v of til ?? []) {
+        const { id, henvisning: h } = medDokument ? medDokument(v) : v;
         if ('dokument' in h)
           ut.push({ kilde: 'dokument', id, varsel: h.element, dokument: h.dokument, dato: h.dato });
         else if (h.hendelse !== d.id)
@@ -158,6 +178,7 @@ function varsleneEtter3412(
             dokument: h.hendelse,
             dato: h.dato,
           });
+      }
     };
     for (const x of d.utsagn) {
       if (!staar(x.id)) continue;
@@ -243,21 +264,90 @@ export function varsleneEtter3412VedSvaret(
   return gjelder(utenTrukne) ? utenTrukne : alle;
 }
 
-/** Varslene etter § 34.1.2 et nytt vederlagskrav bygger på. `brevet` er kravbrevet når det skrives. */
-export const varsleneForNyttVederlagskrav = (u: Utledning, brevet: readonly Dokument[] = []) =>
-  varsleneEtter3412(
-    [...dokumenterI(u.journal), ...brevet],
-    kravgrunnlag(u),
-    u.paaberopelserUtenVarsel3412
-  );
-
-export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
+/**
+ * VS-U164 og VS-U174. Uten en kravversjon gjelder det et nytt krav. En versjon som er sendt,
+ * beholder dokumentet fra kravbrevet, også når byggherren svarer etter en retting.
+ */
+export function varsleneForVederlagskravet(u: Utledning, grunnlag?: Krav | Dokument) {
+  const krav = grunnlag && 'spor' in grunnlag ? grunnlag : undefined;
+  const brevene = [...dokumenterI(u.journal)];
+  if (grunnlag && 'krav' in grunnlag) brevene.push(grunnlag);
   return varsleneEtter3412(
-    [...dokumenterI(u.journal)],
+    brevene,
     kravgrunnlag(u, krav),
     u.paaberopelserUtenVarsel3412,
-    krav.id
+    krav?.id,
+    (v) => iDetRettedeDokumentet(u, v, krav?.dokument)
   );
+}
+
+/**
+ * OV-U150 og VS-U174. Dokumentene er kjent først etter at utfallet er utledet. Et varsel etter
+ * punkt 34.1.2 kan følge en ny kravversjon uten en ny henvisning. Svaret bruker samme dokument
+ * som denne kravversjonen, også når fila er rettet igjen etter kravet.
+ */
+export function settDokumenteneVedSvaret(u: Utledning) {
+  if (!u.dokumentene.length) return;
+  for (const [id, varsler] of Object.entries(u.varsleneVedSvaret)) {
+    for (const v of varsler) {
+      if (v.kilde !== 'dokument' || !v.dokument || !v.sendt) continue;
+      if (v.hjemmel === '34.1.3') {
+        const d = u.dokumentene.find((d) => d.id === v.dokument);
+        const punkt = d && varselpunkt(d, v.element ?? v.varsel);
+        if (punkt?.utgifter) v.utgifter = punkt.utgifter;
+        if (punkt?.nummer) v.punkt = punkt.nummer;
+      }
+      if (v.hjemmel !== '34.1.2') continue;
+      const gjelder = u.svar[id]?.svar.gjelder;
+      const kravbrev = gjelder && u.elementer[gjelder]?.hendelse;
+      if (!kravbrev) continue;
+      v.dokument = iDetRettedeDokumentet(
+        u,
+        {
+          id: v.varsel,
+          hjemmel: '34.1.2',
+          henvisning: { dokument: v.dokument, element: v.element, dato: v.sendt },
+        },
+        kravbrev
+      ).henvisning.dokument;
+    }
+  }
+}
+
+/** VS-U164. Et valg kan peke både på varselet og på elementet i brevet der det står. */
+export const varslenesIderEtter3412 = (u: Utledning, krav?: Krav): ReadonlySet<string> =>
+  new Set(
+    varsleneForVederlagskravet(u, krav).flatMap((v) => (v.varsel ? [v.id, v.varsel] : [v.id]))
+  );
+
+/** VS-U125 og VS-U164. Brevteksten og vedleggene bruker de samme henvisningene. */
+export function varslerTilBrevet(
+  u: Utledning,
+  d: Dokument,
+  regler: Regelsett
+): readonly VarselOmVederlaget[] {
+  const nytt = d.krav.find((k) => k.spor === 'vederlag');
+  const svar = d.svar.find((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s));
+  const krav = svar && alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder);
+  if (!krav && !nytt) return [];
+  if (
+    nytt &&
+    !svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)
+  )
+    return innholdIVederlaget(nytt).viser_til ?? [];
+  return varsleneForVederlagskravet(u, krav ?? d).map((v) => ({
+    id: varselIdEtter3412(v),
+    hjemmel: '34.1.2',
+    henvisning: {
+      ...(v.kilde === 'dokument'
+        ? { dokument: v.dokument, element: v.varsel }
+        : {
+            hendelse: v.dokument,
+            element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
+          }),
+      dato: v.dato,
+    },
+  }));
 }
 
 /**
@@ -266,7 +356,7 @@ export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
  * avgjør rekkefølgen i journalen (OV-U104).
  */
 export const varseletEtter3412 = (u: Utledning): VarseletEtter3412 | undefined =>
-  foerstSendt(varsleneForNyttVederlagskrav(u), (v) => v.dato);
+  foerstSendt(varsleneForVederlagskravet(u), (v) => v.dato);
 
 const trukketFristkrav = (u: Utledning, id: string) => u.bortfall[id]?.spor === 'frist';
 

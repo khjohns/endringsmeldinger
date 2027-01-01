@@ -15,6 +15,7 @@ import {
   VARSEL_OM_VEDERLAGET,
   kravposterI,
   innholdIVederlaget,
+  vederlagsvarsleneI,
   type Vederlagsvarsel,
 } from '../spor/vederlag/format.ts';
 import { erFristvarsler, VARSELSPOR } from '../typer.ts';
@@ -35,7 +36,20 @@ export function varselpunkt(d: LagtTil, varsel: string) {
     (p.spor !== undefined && p.spor !== VARSELSPOR[p.hjemmel])
   )
     return null;
-  return { id: p.id, hjemmel: p.hjemmel, nummer: d.innhold.length > 1 ? i + 1 : null };
+  return {
+    id: p.id,
+    hjemmel: p.hjemmel,
+    ...(p.utgifter && { utgifter: p.utgifter }),
+    nummer: d.innhold.length > 1 ? i + 1 : null,
+  };
+}
+
+/** VS-U146 punkt 9. En senere kravpost kan gjelde andre utgifter enn varselet. */
+export function utgifterIVarselbrev(d: Dokument | undefined, id: string) {
+  const utsagn = d?.utsagn.find((x) => x.id === id && x.art === 'varsel');
+  if (utsagn?.art === 'varsel') return utsagn.utgifter;
+  const varsel = d && vederlagsvarsleneI(d).find((x) => x.id === id);
+  return varsel && 'utgifter' in varsel ? varsel.utgifter : undefined;
 }
 
 export function varsleneEtter(
@@ -154,6 +168,22 @@ export function varseloppslag(brevene: Brevene) {
 export function varseloppslagVedSvaret(brevene: Brevene, svar: Pick<Svar, 'dokument'>) {
   const nr = brevene.findIndex((d) => d.id === svar.dokument);
   return varseloppslag(nr < 0 ? brevene : brevene.slice(0, nr));
+}
+
+/**
+ * Ett oppslag per svartidspunkt i denne gjennomgangen av brevene. Kontroll, utledning og brevtekst
+ * spør flere ganger om samme svar. Senere brev skal aldri endre grunnlaget (VS-U146 punkt 11, MM-U50).
+ */
+export function oppslagIBrevene(brevene: Brevene) {
+  const lest = new Map<string | undefined, Varseloppslag>();
+  return (svar?: Pick<Svar, 'dokument'>) => {
+    const id = svar?.dokument;
+    const kjent = lest.get(id);
+    if (kjent) return kjent;
+    const nytt = svar ? varseloppslagVedSvaret(brevene, svar) : varseloppslag(brevene);
+    lest.set(id, nytt);
+    return nytt;
+  };
 }
 
 export function kravMedVarselendringer(k: Krav, brevene: Brevene): Krav {

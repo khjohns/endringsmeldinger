@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, laast, vederlagskrav } from './brevsak.ts';
 import {
@@ -82,17 +82,22 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
   it('gjelder den nye innsigelsen bare P1, står den bare ved P1 i brevet', () => {
     const { s } = medNyKravpost();
     const brev = teksten(svarVederlag(s, { P1: forSent, P2: iTide }));
-    expect(delen(brev, 'P1', 'Vegg')).toMatch(/jf\. innsigelsen i brev 4 av 5\. oktober 2026/);
-    expect(delen(brev, 'P2', 'Tak')).not.toMatch(/innsigelse|varslet|varselet/i);
+    expect(delen(brev, 'P1', 'Vegg')).toMatch(/kom for sent|ikke varslet/);
+    expect(delen(brev, 'P2', 'Tak')).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(brev).not.toMatch(/gjelder ikke P2|gjelder ikke kravposten/);
   });
 
-  it('gjelder den nye innsigelsen også P2, viser brevet til den første datoen for begge', () => {
+  it('ny innsigelse for begge poster omtales uten automatisk henvisning', () => {
     const { s } = medNyKravpost();
     const brev = teksten(svarVederlag(s, { P1: forSent, P2: forSent }));
     // Er standpunktet likt for kravpostene, kan det stå én gang.
-    expect(brev).toMatch(/jf\. innsigelsen i brev 4 av 5\. oktober 2026/);
-    expect(innsigelseneFoer(s.u(), 'vederlag')).toHaveLength(2);
+    expect(brev).toMatch(/kom for sent|ikke varslet/);
+    expect(brev).toContain('Innsigelsen gjelder alle kravpostene.');
+    expect(brev).not.toContain('jf. innsigelsen i brev 4');
+    expect(tidligereSvar(s.u()).map((x) => x.standpunkt.gjelder)).toEqual([
+      postene(s)[0].id,
+      ...postene(s).map((p) => p.id),
+    ]);
   });
 
   it('gjelder den nye innsigelsen bare ett av to varsler, sier brevet hvilket', () => {
@@ -104,6 +109,27 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
     expect(brev).toMatch(/Innsigelsen gjelder (?:bare )?varselet (?:om )?«Armering»/);
     expect(brev).not.toMatch(/Innsigelsen gjelder[^.]*«Betong»/);
   });
+
+  it.each(['like', 'ulikt omfang'])(
+    'innsigelsen står samlet bare når varslene og avgrensningen er like for kravpostene (%s, VS-U146 punkt 15)',
+    (variant) => {
+      const s = paaberopt();
+      const varsler = varsle(s, hjemmel, 'Betong', 'Armering');
+      const like = variant === 'like';
+      krav(s, ['Vegg', like ? varsler : varsler.slice(0, 1)], ['Tak', varsler]);
+      const brev = teksten(
+        svarVederlag(s, {
+          P1: forSent,
+          P2: like ? forSent : { ...forSent, [motVarslene]: [varsler[0]!.varsel] },
+        })
+      );
+      expect(brev.includes('Innsigelsen gjelder alle kravpostene.')).toBe(like);
+      if (!like)
+        expect(delen(brev, 'P2', 'Tak')).toMatch(
+          /Innsigelsen gjelder (?:bare )?varselet (?:om )?«Betong»/
+        );
+    }
+  );
 
   it('et brev som er sendt med setningen, leses og vises uendret', () => {
     const { s, foerste } = medNyKravpost();
@@ -123,8 +149,10 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
     expect(u.forstaatt).toBe(true);
     const lest = u.journal.at(-1)!;
     expect(lest.art === 'dokument' && lest.dokument.brevtekst).toEqual(brevtekst);
-    expect(tidligereInnsigelser(u, 'vederlag')).toMatchObject([
-      { utfall: 'staar', dokument: foerste.event_id },
+    expect(tidligereSvar(u)).toMatchObject([
+      { dokument: foerste.event_id },
+      { dokument: sendt.event_id, standpunkt: { iTide: false } },
+      { dokument: sendt.event_id, standpunkt: { iTide: true } },
     ]);
   });
 });

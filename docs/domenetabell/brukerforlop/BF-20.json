@@ -257,8 +257,10 @@
     "LV-U77",
     "VS-U109",
     "VS-U110",
-    "VS-U171",
-    "VS-U176"
+    "VS-U178",
+    "VS-U180",
+    "VS-U181",
+    "KA-U97"
   ],
   "venter_paa": [
     "#1427"
@@ -364,7 +366,17 @@
     {
       "dato": "2026-12-31",
       "forhold": "VS-U171, VS-U176, #3649",
-      "hva": "D-5 sier når innsigelsen etter punkt 33.6.1 først ble gitt."
+      "hva": "D-5 sier når innsigelsen etter punkt 33.6.1 først ble gitt. Opphevet av VS-U178."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U178, #3659",
+      "hva": "D-5: byggherren velger hvilke tidligere svar brevet viser til, og brevet sier det når de ikke lenger har en innsigelse."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U180, #3661",
+      "hva": "D-5 endrer omtalen av tidligere svar til fri tekst i begrunnelsen."
     }
   ]
 }

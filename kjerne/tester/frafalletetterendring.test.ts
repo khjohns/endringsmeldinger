@@ -1,6 +1,6 @@
-/** Innsigelsen og frafallet i brevet og opplysningen i skjemaet når varselet eller kravpostene er byttet (VS-U146 punkt 12, 13 og 16, VS-U164). */
+/** VS-U178 og VS-U179. Endret varsel eller kravpost endrer ikke tidligere svar. */
 import { describe, expect, it } from 'vitest';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { PAABEROPELSE, sak, somSvar, svar, vederlagskrav } from './brevsak.ts';
 import { FELLES, fristen, svarer } from './innsigelsestilfeller.ts';
@@ -33,13 +33,14 @@ function byttetEtterInnsigelse() {
 describe('1: punkt 32.2 etter bytte fra A til B', () => {
   it('«Ingen innsigelse» mot B: brevet sier ikke at innsigelsen mot A er frafalt (VS-U146 punkt 12)', () => {
     const { s } = byttetEtterInnsigelse();
-    expect(tidligereInnsigelser(s.u(), 'forhold').map((x) => x.utfall)).toEqual(['vises']);
+    expect(tidligereSvar(s.u())).toMatchObject([{ standpunkt: { hjemmel: '32.2', iTide: false } }]);
     const brev = forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
-    expect(tekst(brev)).not.toContain('gir opp innsigelsen');
+    expect(tekst(brev)).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(tekst(brev)).not.toContain('gir opp');
   });
 });
 
-describe('2: frafallet etter punkt 34.1.2 når kravpostene er byttet ut', () => {
+describe('2: nytt standpunkt etter punkt 34.1.2 når kravpostene er byttet ut', () => {
   const start = () => {
     const s = svikt();
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
@@ -56,15 +57,15 @@ describe('2: frafallet etter punkt 34.1.2 når kravpostene er byttet ut', () => 
     const s = start();
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }]));
-    expect(iTide(s)).toContain('gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    expect(iTide(s)).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
   it('posten er byttet ut i en ny versjon av kravet', () => {
     const s = start();
     const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }], { trekker: [p1!.id] }));
-    expect(iTide(s)).toContain('gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    expect(iTide(s)).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
-  it('gjentas innsigelsen mot den nye posten, er den ikke også gitt opp', () => {
+  it('gjentatt innsigelse mot den nye posten omtales uten påstand om frafall', () => {
     const s = start();
     const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }], { trekker: [p1!.id] }));
@@ -76,17 +77,17 @@ describe('2: frafallet etter punkt 34.1.2 når kravpostene er byttet ut', () => 
         { hovedkrav_varslet_i_tide: false }
       )
     );
-    expect(brev).toContain('jf. innsigelsen i brev 4 av 5. oktober 2026');
+    expect(brev).not.toContain('jf. innsigelsen i brev 4 av 5. oktober 2026');
     expect(brev).not.toContain('gir opp innsigelsen');
   });
-  it('er innsigelsen gitt opp, sier ikke det neste brevet det igjen (VS-U146 punkt 12)', () => {
+  it('etter en tidligere innsigelse er valget uttrykkelig i alle nye svar (VS-U178)', () => {
     const s = start();
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }]));
-    expect(iTide(s)).toContain('gir opp innsigelsen');
-    expect(iTide(s)).not.toContain('gir opp innsigelsen');
+    for (let i = 0; i < 2; i++)
+      expect(iTide(s)).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
-  it('er innsigelsen gitt opp før posten er med igjen, regnes en ny fra det nye brevet (VS-U146 punkt 13)', () => {
+  it('etter endret svar og nytt krav viser brevet bare til valgte svar (VS-U178)', () => {
     const s = start();
     const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }], { trekker: [p1!.id] }));
@@ -124,10 +125,11 @@ describe('2: frafallet etter punkt 34.1.2 når kravpostene er byttet ut', () => 
     const brev = tekst(
       svarVederlag(s, { P1: DELVIS, P2: DELVIS }, { hovedkrav_varslet_i_tide: true })
     );
-    expect(brev.match(/gir opp innsigelsen/g)).toHaveLength(2);
+    expect(brev).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(brev).not.toContain('gir opp');
   });
   it.each(['P1', 'P2'])(
-    'opplysningen fra kjernen har det første brevet med innsigelsen, uansett rekkefølgen på kravpostene (ikke for %s)',
+    'begge brev beholdes uansett rekkefølgen på kravpostene (ikke for %s)',
     (unntatt) => {
       const s = svikt();
       s.send('TE', vederlagskrav([FAST, { ...FAST, beskrivelse: 'Tak' }]));
@@ -139,19 +141,20 @@ describe('2: frafallet etter punkt 34.1.2 når kravpostene er byttet ut', () => 
         { hovedkrav_varslet_i_tide: false }
       );
       svarVederlag(s, verdier, { hovedkrav_varslet_i_tide: false });
-      expect(tidligereInnsigelser(s.u(), 'vederlag')).toMatchObject([
-        { utfall: 'staar', dokument: foerste.event_id },
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { dokument: foerste.event_id, standpunkt: { iTide: false } },
+        { standpunkt: { iTide: false } },
       ]);
     }
   );
   it('kontroll: den samme posten er med', () => {
     const s = start();
     s.send('TE', vederlagskrav([{ ...FAST, betegnelse: 'P1', beloep: 150000 }]));
-    expect(iTide(s)).toContain('gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    expect(iTide(s)).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
 });
 
-describe('2: innsigelsen etter punkt 34.1.2 er gitt opp for P1, og P1 tas ut og med igjen (VS-U146 punkt 13, VS-U165)', () => {
+describe('2: innsigelsen etter punkt 34.1.2 gjelder ikke P1, og P1 tas ut og med igjen (VS-U146 punkt 13, VS-U165)', () => {
   const forSent = { ...DELVIS, hvis_for_sent: 0 };
   const gjelderIkke = { ...DELVIS, hvis_for_sent: 'gjelder_ikke' };
   const innsigelsen = { hovedkrav_varslet_i_tide: false };
@@ -159,7 +162,7 @@ describe('2: innsigelsen etter punkt 34.1.2 er gitt opp for P1, og P1 tas ut og 
     ['P2 er besvart mens P1 er ute', true, true],
     ['P1 er med igjen før neste svar', true, false],
     ['P1 er ikke tatt ut', false, true],
-  ])('%s: for P1 regnes bare det som er gitt etter frafallet', (_, tasUt, besvares) => {
+  ])('%s: opplysningen om P1 følger det opprinnelige svaret', (_, tasUt, besvares) => {
     const s = svikt();
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const tak = { ...FAST, beskrivelse: 'Tak' };
@@ -167,7 +170,7 @@ describe('2: innsigelsen etter punkt 34.1.2 er gitt opp for P1, og P1 tas ut og 
     const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.id);
     const foerste = svarVederlag(s, { P1: forSent, P2: forSent }, innsigelsen);
     expect(tekst(svarVederlag(s, { P1: gjelderIkke, P2: forSent }, innsigelsen))).toMatch(
-      /gir opp[^\n]*P1/
+      /ingen innsigelse[^\n]*P1/
     );
     const begge = [
       { ...FAST, id: p1 },
@@ -178,17 +181,20 @@ describe('2: innsigelsen etter punkt 34.1.2 er gitt opp for P1, og P1 tas ut og 
       svarVederlag(s, tasUt ? { P2: forSent } : { P1: gjelderIkke, P2: forSent }, innsigelsen);
     s.send('TE', vederlagskrav(begge));
     const siste = svarVederlag(s, { P1: forSent, P2: forSent }, innsigelsen);
-    const { standpunkter } = (siste.data.svar as { standpunkter: Record<string, unknown>[] }[])[0]!;
-    const gitt = standpunkter.find((x) => x.foerst_gitt)!.foerst_gitt as Record<string, unknown>[];
-    expect(gitt.map((x) => [x.post, x.hendelse])).toEqual([
-      [p1, siste.event_id],
-      [p2, foerste.event_id],
-    ]);
+    const sendt = tidligereSvar(s.u());
+    expect(sendt[0].dokument).toBe(foerste.event_id);
+    expect(sendt[1].svar.standpunkter).toContainEqual(
+      expect.objectContaining({ gjelder: p1, hvisForSent: 'gjelder_ikke' })
+    );
+    expect(sendt.at(-1)!.dokument).toBe(siste.event_id);
+    expect(sendt.at(-1)!.svar.standpunkter).not.toContainEqual(
+      expect.objectContaining({ hvisForSent: 'gjelder_ikke' })
+    );
     expect(s.u().begrensninger).toEqual([]);
   });
 });
 
-describe('3: frafallet etter punkt 34.3.3', () => {
+describe('3: nytt standpunkt etter punkt 34.3.3', () => {
   it.each(['P1 med igjen', 'P2 med igjen', 'ny post'])(
     'står én gang og viser til innsigelsen for posten: %s',
     (tilfelle) => {
@@ -224,13 +230,13 @@ describe('3: frafallet etter punkt 34.3.3', () => {
       s.send('TE', vederlagskrav([med ?? post('Mur')]));
       const [p] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
       const brev = svarVederlag(s, { [p!.betegnelse]: v(true) });
-      expect(tekst(brev).match(/gir opp innsigelsen i brev/g)).toHaveLength(1);
-      // For P1 gjelder det egne svaret, som kom etter «i tide». Mot varselet ble innsigelsen først gitt 6. oktober (punkt 13).
-      expect(tekst(brev)).toContain(
-        tilfelle === 'P1 med igjen'
-          ? 'gir opp innsigelsen i brev 7 av 8. oktober 2026'
-          : 'gir opp innsigelsen i brev 5 av 6. oktober 2026'
-      );
+      expect(tekst(brev)).toContain('Byggherren har ingen innsigelse mot varselet.');
+      expect(tekst(brev)).not.toContain('gir opp');
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { dato: '2026-10-06', standpunkt: { gjelder: p2!.id } },
+        { dato: '2026-10-08', svar: { gjelder: a!.varsel } },
+        { dokument: brev.event_id, standpunkt: { gjelder: p!.id, iTide: true } },
+      ]);
     }
   );
 });
@@ -253,10 +259,7 @@ describe('4: opplysningen om innsigelsen i svaret på fristkravet har grunnen by
       [varslet, '33.4'],
       [spurt, '33.6.2'],
     ] as const)
-      expect(
-        tidligereInnsigelser(s.u(), 'frist').find((x) => x.hjemmel === hjemmel)?.omtale?.mener,
-        hjemmel
-      ).toBe(mener);
+      expect(tidligereSvar(s.u())).toMatchObject([{ standpunkt: { hjemmel, mener } }]);
   });
 });
 
@@ -311,17 +314,10 @@ describe('grunnen i et eget svar på varselet står i opplysningen for kravposte
       const med =
         igjen === 'P1' ? { ...post('Tak'), id: p1!.id } : { ...post('Betong'), id: p2!.id };
       s.send('TE', vederlagskrav([med]));
-      const staar = { hjemmel, utfall: 'staar', omtale: { mener, dokument: eget.event_id } };
-      // Opplysningen om P2 har grunnen, brevet og kravposten fra det samme svaret.
-      const foer = {
-        hjemmel,
-        utfall: 'vises',
-        gjortGjeldendeFor: [p2!.id],
-        omtale: { mener: 'for_sent', dokument: svaret.event_id },
-      };
-      const rader = tidligereInnsigelser(s.u(), 'vederlag');
-      expect(rader).toHaveLength(igjen === 'P1' ? 2 : 1);
-      expect(rader).toMatchObject(igjen === 'P1' ? [foer, staar] : [staar]);
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { dokument: svaret.event_id, standpunkt: { hjemmel, gjelder: p2!.id, mener: 'for_sent' } },
+        { dokument: eget.event_id, svar: { gjelder: a!.varsel }, standpunkt: { hjemmel, mener } },
+      ]);
     });
   });
 });

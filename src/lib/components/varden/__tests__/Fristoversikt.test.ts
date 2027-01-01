@@ -286,10 +286,8 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       const u = await utledning(steg);
       const k = kravetOgSvaretIFristen(u, brevene(u))!;
       const punkter = k.felles.standpunkter;
-      expect(punkter.filter((p) => !p.vilkaar).map((p) => p.standpunkt.art)).toEqual([
-        'rettidighet',
-        'spesifisering',
-      ]);
+      // Ingen tidligere innsigelse. Varselet og spesifiseringen er ikke meddelt i brevet (MM-U60 punkt 7).
+      expect(punkter.map((p) => p.standpunkt.art)).toEqual(['hindring']);
       const hindringen = punkter.find((p) => p.standpunkt.art === 'hindring')!;
       expect(hindringen.vilkaar?.vilkaar).toEqual([
         expect.objectContaining({ art: 'grunn', grunn }),
@@ -297,6 +295,7 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       expect(k.felles.grunner.map((g) => g.grunn)).toEqual([grunn]);
       await vis(steg);
       const alle = within(screen.getByRole('region', { name: FRISTEN.forAlle }));
+      expect(alle.queryByText(/Ingen innsigelse|I tide/)).toBeNull();
       const linjen = alle.getByText('Lagt til grunn');
       expect(linjen.closest('dl')).toBeTruthy();
       expect(
@@ -534,7 +533,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     expect(screen.queryByText('Andre handlinger')).toBeNull();
     const trekket = screen.getByRole('button', { name: /^Trekk kravet/ });
     expect(trekket.closest('[data-handling]')?.getAttribute('data-handling')).toBe('trekke:frist');
-    expect(within(trekket).getByText(FRISTEN.trekkEtterSvar)).toBeTruthy();
+    expect(within(trekket).getByText(HANDLINGENE.virkning.trekkKravetEtterSvar)).toBeTruthy();
   });
 
   it('skjemaet for det nye kravet har den samme hjelpeteksten ved forbeholdet, og sier ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
@@ -553,7 +552,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     const linjer = [...document.querySelectorAll('[data-handling] button .b')].map(
       (l) => l.textContent
     );
-    expect(linjer).toEqual([FRISTEN.trekkEtterSvar]);
+    expect(linjer).toEqual([HANDLINGENE.virkning.trekkKravetEtterSvar]);
   });
 
   it('byggherren har ikke forseringen (FO-U1)', async () => {

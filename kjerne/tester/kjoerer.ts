@@ -358,7 +358,6 @@ export class Kjoering {
       sakstittel: h.sakstittel,
       omfatter: [...omfattet.keys()],
       beskrivelse: h.beskrivelse,
-      ...(h.konsekvenser ? { konsekvenser: h.konsekvenser } : {}),
       ...(h.poster ? { poster: medId(h.poster) } : {}),
       ...(h.avslag ? { avslag: medId(h.avslag) } : {}),
     };
@@ -489,13 +488,19 @@ export class Kjoering {
 
   /**
    * Utfør steget, i saken med koden i `sak` når steget har den. En godtatt kommando lagres, og
-   * etikettene får ID-ene.
+   * etikettene får ID-ene. `endre` er som i `prov`.
    */
-  async send(h: Handling): Promise<Utfall | null> {
-    return this.iSak(h.sak, () => this.utfoer(h));
+  async send(
+    h: Handling,
+    endre?: (kommando: Record<string, unknown>) => void
+  ): Promise<Utfall | null> {
+    return this.iSak(h.sak, () => this.utfoer(h, endre));
   }
 
-  private async utfoer(h: Handling): Promise<Utfall | null> {
+  private async utfoer(
+    h: Handling,
+    endre?: (kommando: Record<string, unknown>) => void
+  ): Promise<Utfall | null> {
     if (h.handling === 'utstede_endringsordre') return this.utstedEndringsordre(h);
     if (h.handling === 'regelendring') {
       this.kjerne = medRegler(REGELSETT[h.regelsett as string], this.kjerne);
@@ -586,7 +591,7 @@ export class Kjoering {
       this.sist = { utfall: { godtatt: true, hendelser: [rad] }, nye: 1 };
       return this.sist.utfall;
     }
-    let vurdert = await this.vurder(h);
+    let vurdert = await this.vurder(h, endre);
     let utfall = vurdert.utfall;
     // Varslene kravet oppgir at er gitt før det, legges til i egne dokumenter når kravet godtas.
     const foran: Journalrad[] = [];
@@ -603,7 +608,7 @@ export class Kjoering {
         this.navngiDokumentet(dokument, foran[0]!);
         h = { ...h, viser_til: [{ dokument, varsel: `${dokument}#varsel`, dato: h.varsel_sendt }] };
       }
-      vurdert = await this.vurder(h);
+      vurdert = await this.vurder(h, endre);
       utfall = vurdert.utfall;
       versjon = (await this.bane.journal()).at(-1)!.versjon;
     }
@@ -900,12 +905,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return s.standpunkter
         .filter((p) => p.art === hale[1])
         .map((p) => {
-          const foran = vilkaarForFriststandpunkt(
-            s.standpunkter,
-            p,
-            avvist,
-            s.beslutningsgrunnlag.uten_virkning
-          );
+          const foran = vilkaarForFriststandpunkt(s.standpunkter, p, avvist);
           return foran?.map((x) => ('hjemmel' in x ? x.hjemmel : x.art)) ?? null;
         });
     }

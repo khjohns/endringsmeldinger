@@ -192,6 +192,32 @@ describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
 });
 
 describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
+  it('34.4 viser bare meddelt fravær av innsigelse, også etter at standpunktet er endret (MM-U60 punkt 7 og VS-U178)', () => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([REGNING]));
+    const velg = (iTide: boolean) =>
+      svarVederlag(
+        s,
+        { P1: { aksepterer: true, varslet_i_tide: iTide } },
+        { hovedkrav_varslet_i_tide: true }
+      );
+    const kort = () => {
+      const u = s.u();
+      return render(KravetOgSvaret, { u, alle: brevene(u), k: kravetOgSvaretI(u)! }).container;
+    };
+    velg(true);
+    expect(kort()).not.toHaveTextContent('Ingen innsigelse');
+    velg(false);
+    expect(kort()).toHaveTextContent(/ikke varslet før arbeidet|For sent/i);
+    velg(true);
+    const nytt = kort();
+    expect(
+      within(nytt).getByText(/^Varselet etter pkt\. 34\.4/).nextElementSibling
+    ).toHaveTextContent('Ingen innsigelse');
+    expect(nytt).not.toHaveTextContent(/gir opp|kom i tide/);
+  });
+
   it('BF-48 brev 4 har bare innsigelsen etter punkt 34.1.3 for P2 (VS-U146, #3631)', async () => {
     const { steg } = JSON.parse(
       readFileSync('docs/domenetabell/brukerforlop/BF-48.json', 'utf8')
@@ -205,9 +231,9 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       ['* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide.'],
     ]);
     const kort = screen.getByRole('region', { name: 'Kravet og svaret' });
-    expect(
-      within(kort).getByText(/^Varselet etter pkt\. 34\.1\.2/).nextElementSibling
-    ).toHaveTextContent('Ingen innsigelse');
+    // MM-U60 punkt 7. Et internt valg er ikke et meddelt standpunkt.
+    expect(within(kort).queryByText(/^Varselet etter pkt\. 34\.1\.2/)).toBeNull();
+    expect(kort).not.toHaveTextContent('Ingen innsigelse');
     expect(
       within(kort).getByText(/^Varselet etter pkt\. 34\.1\.3 for P2/).nextElementSibling
     ).toHaveTextContent('For sent');

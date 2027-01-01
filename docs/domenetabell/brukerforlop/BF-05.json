@@ -430,6 +430,11 @@
       "dato": "2026-12-23",
       "forhold": "VS-U129, #2084",
       "hva": "Opplysningen om kapittel B sier at prosjekthotellet skal brukes der prosjektet har det. Bygges i #2084."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "#3671, GR-U40, VS-U146",
+      "hva": "TE kan velge saken den nye kommer fra, og begge sakene viser den andre (steg 3a, U-17 og D-13). Stegene her er uendret, fordi forløpet har én sak. Saksruta prøver det med testsaken ny-sak-fra-en-annen."
     }
   ],
   "steg": [
@@ -570,6 +575,12 @@
           "kilde": [
             "KT-U12"
           ]
+        },
+        {
+          "tekst": "TE kan si hvilken sak den nye kommer fra, og forstår at valget er frivillig, og at krav, svar og enigheter i den gamle saken står som før.",
+          "kilde": [
+            "GR-U40"
+          ]
         }
       ]
     },
@@ -597,6 +608,14 @@
             "LV-U9",
             "KT-U3",
             "KT-U6"
+          ]
+        },
+        {
+          "tekst": "Begge partene ser saken den nye kommer fra, og fra den gamle alle de nye. Den nye viser om påberopelsen i den gamle er trukket eller avslaget godtatt, med datoen.",
+          "kilde": [
+            "GR-U40",
+            "VS-U146",
+            "OV-U151"
           ]
         }
       ]

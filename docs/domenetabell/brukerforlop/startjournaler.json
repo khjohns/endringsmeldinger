@@ -713,15 +713,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "1975bfcf-0000-4000-8000-00000000000f"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "post": "1975bfcf-0000-4000-8000-000000000010",
-                        "varsel": "1975bfcf-0000-4000-8000-00000000000f",
-                        "hendelse": "1975bfcf-0000-4000-8000-000000000019",
-                        "element": "1975bfcf-0000-4000-8000-00000000001a",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   },
                   {
@@ -1492,14 +1483,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "ca5f0a19-0000-4000-8000-000000000008"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "varsel": "ca5f0a19-0000-4000-8000-000000000008",
-                        "hendelse": "ca5f0a19-0000-4000-8000-00000000000b",
-                        "element": "ca5f0a19-0000-4000-8000-00000000000c",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   }
                 ],
@@ -2038,14 +2021,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "c85f06f3-0000-4000-8000-000000000008"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "varsel": "c85f06f3-0000-4000-8000-000000000008",
-                        "hendelse": "c85f06f3-0000-4000-8000-00000000000b",
-                        "element": "c85f06f3-0000-4000-8000-00000000000c",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   }
                 ],
@@ -2582,14 +2557,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "cd5f0ed2-0000-4000-8000-000000000008"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "varsel": "cd5f0ed2-0000-4000-8000-000000000008",
-                        "hendelse": "cd5f0ed2-0000-4000-8000-00000000000b",
-                        "element": "cd5f0ed2-0000-4000-8000-00000000000c",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   }
                 ],
@@ -3687,15 +3654,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "1b75c2f5-0000-4000-8000-00000000000f"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "post": "1b75c2f5-0000-4000-8000-000000000010",
-                        "varsel": "1b75c2f5-0000-4000-8000-00000000000f",
-                        "hendelse": "1b75c2f5-0000-4000-8000-000000000019",
-                        "element": "1b75c2f5-0000-4000-8000-00000000001a",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   },
                   {
@@ -5204,15 +5162,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "1475b7f0-0000-4000-8000-00000000000f"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "post": "1475b7f0-0000-4000-8000-000000000010",
-                        "varsel": "1475b7f0-0000-4000-8000-00000000000f",
-                        "hendelse": "1475b7f0-0000-4000-8000-000000000019",
-                        "element": "1475b7f0-0000-4000-8000-00000000001a",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   },
                   {
@@ -5679,7 +5628,8 @@
             "TE ser feilen ved feltet før brevkontrollen når forholdet, tittelen, beskrivelsen eller datoen mangler, og ingen sak er opprettet.",
             "Der punkt 32.2 gjelder, svarer TE på om varselet alt er sendt til BH på annen måte, og ser hva kapittel B krever av et slikt varsel. Har TE svart ja ved en feil, går TE tilbake til nei før sending.",
             "TE ser i brevkontrollen hele brevet som sendes, med partene skrevet fullt ut, og finner veien tilbake uten å miste det som er skrevet.",
-            "Mens TE fyller ut skjemaet, viser panelet saken slik den blir etter sendingen, uten saksnummer før saken er opprettet."
+            "Mens TE fyller ut skjemaet, viser panelet saken slik den blir etter sendingen, uten saksnummer før saken er opprettet.",
+            "TE kan si hvilken sak den nye kommer fra, og forstår at valget er frivillig, og at krav, svar og enigheter i den gamle saken står som før."
           ],
           "neste": {
             "part": "TE",
@@ -5691,7 +5641,8 @@
           "beskrivelse": "TE har opprettet saken og sendt påberopelsen av irregulær endring. BH har ikke svart.",
           "versjon": 2,
           "forstaaelse": [
-            "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda."
+            "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda.",
+            "Begge partene ser saken den nye kommer fra, og fra den gamle alle de nye. Den nye viser om påberopelsen i den gamle er trukket eller avslaget godtatt, med datoen."
           ],
           "neste": null
         }
@@ -8258,14 +8209,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "2075cad4-0000-4000-8000-000000000008"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "varsel": "2075cad4-0000-4000-8000-000000000008",
-                        "hendelse": "2075cad4-0000-4000-8000-000000000011",
-                        "element": "2075cad4-0000-4000-8000-000000000012",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   }
                 ],
@@ -8613,7 +8556,7 @@
           "forstaaelse": [
             "TE ser at vederlaget er varslet, og i det senere kravet hvilket av de to varslene etter punkt 34.4 kravposten gjelder, med arbeidet.",
             "BH svarer på hvert varsel etter punkt 34.3.3 og 34.4 for seg, med arbeidet under navnet på varselet.",
-            "BH ser at et svar på varselet som bare sier at varselet kom i tide, uten en påberopelse å gi opp, ikke sendes: har BH ingen innsigelse, trenger BH ikke svare. Svaret på varselet etter punkt 34.3.3 med standpunktet til justeringen kan sendes."
+            "BH ser at et svar på varselet som bare sier at varselet kom i tide, uten en innsigelse etter samme bestemmelse før i saken, ikke sendes: har BH ingen innsigelse, trenger BH ikke svare. Svaret på varselet etter punkt 34.3.3 med standpunktet til justeringen kan sendes."
           ],
           "neste": null
         }
@@ -10045,22 +9988,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "a46c0d44-0000-4000-8000-00000000000b"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "post": "a46c0d44-0000-4000-8000-00000000000c",
-                        "varsel": "a46c0d44-0000-4000-8000-00000000000b",
-                        "hendelse": "a46c0d44-0000-4000-8000-000000000023",
-                        "element": "a46c0d44-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      },
-                      {
-                        "post": "a46c0d44-0000-4000-8000-000000000014",
-                        "varsel": "a46c0d44-0000-4000-8000-00000000000b",
-                        "hendelse": "a46c0d44-0000-4000-8000-000000000023",
-                        "element": "a46c0d44-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   },
                   {
@@ -10089,16 +10016,7 @@
                     "mot_varslene": [
                       "a46c0d44-0000-4000-8000-000000000013"
                     ],
-                    "begrenset_beloep": 10000,
-                    "foerst_gitt": [
-                      {
-                        "post": "a46c0d44-0000-4000-8000-000000000014",
-                        "varsel": "a46c0d44-0000-4000-8000-000000000013",
-                        "hendelse": "a46c0d44-0000-4000-8000-000000000023",
-                        "element": "a46c0d44-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      }
-                    ]
+                    "begrenset_beloep": 10000
                   },
                   {
                     "id": "a46c0d44-0000-4000-8000-000000000021",
@@ -10858,7 +10776,7 @@
             "TE ser gjeldende frist for hver registrerte frist, og den nye fristen ved dagene i kravet og i hvert lag. Brevet angir bare dagene, så datoene er regnet av visningen.",
             "TE ser forbeholdet om at forholdet ikke er besvart én gang, med lenke til forholdet.",
             "TE ser akseptfristen ved byggherrens svar, og at løsningen ikke knytter noen virkning til den. Aksepten gjelder hele svaret, med alle lagene og alle fristene.",
-            "TE ser «Oppdater kravet» uten hjelpetekst, og at «Trekk kravet» er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
+            "TE ser «Oppdater kravet» uten hjelpetekst, og at trekket omfatter hele kravet, også det byggherren har godkjent. Brevet sier hva som trekkes, ikke at trekket er et avkall. Skjemaet for det nye kravet sier at svaret ikke kan godtas her når brevet er sendt, og at en frist som tas ut, kan tas med igjen i et senere brev. «Anse avslaget som pålegg om forsering» står fordi byggherren prinsipalt har avslått dager, og sier at forsering sendes som egen sak.",
             "TE ser varselet om fristforlengelse i brev 2 og akseptfristen i tidslinja «Varsler og datoer» under tråden, uten blokken «Varsler du kan sende», fordi kjernen ikke tilbyr et nytt varsel etter kravet (U-8 i BF-52, D-3 i BF-20).",
             "TE ser kommentarene fra saken i Catenda på siden, skilt fra brevene, og forstår at en kommentar ikke er et brev i løsningen. Bygges i #1627."
           ],
@@ -13682,7 +13600,7 @@
     {
       "id": "BF-47",
       "tittel": "Byggherren ber om antall dager i fristforlengelsen",
-      "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
+      "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2, med byggherrens begrunnelse når den er skrevet, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -13725,15 +13643,14 @@
         },
         {
           "id": "te-har-mottatt-foresporselen",
-          "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 med forbeholdet for innsigelsen mot varselet.",
+          "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 uten begrunnelse.",
           "versjon": 5,
           "forstaaelse": [
             "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9).",
-            "Brevet sier at byggherren fastholder at varselet etter punkt 33.4 kom for sent, og at forespørselen sendes for det tilfellet at innsigelsen ikke fører frem (D-3).",
+            "Brevet nevner ikke innsigelsen mot varselet etter punkt 33.4, fordi byggherren ikke har skrevet om den i begrunnelsen (D-3).",
             "Forespørselen gir ingen virkning av seg selv; virkningen av at totalentreprenøren ikke svarer, står som veiledning (D-4).",
             "Byggherren kan fortsatt be om antall dager mens saken er åpen, og skriver hva forespørselen gjelder.",
             "TE ser «Svar på forespørselen» under forespørselen (BF-45 steg 7, M-5).",
-            "Brevet viser til varselet etter punkt 33.4 og innsigelsen med merkingen og datoen til brevene (D-3).",
             "Teksten i brevet er den byggherren godkjente i brevkontrollen, og den er frosset med brevet (D-3).",
             "Legges et krav om dager til senere med en dato før forespørselen, viser ikke visningen forespørselen som ubesvart, og sier at forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav. Er kravet sendt samme dag, sier visningen at rekkefølgen ikke er kjent (U-8, D-5). Tilstanden er ikke i denne journalen.",
             "Står et krav med dager når totalentreprenøren begrunner hvorfor dagene ikke kan beregnes, kan byggherren skrive et innlegg eller ta innsigelsen med i svaret på kravet, men ikke svare på begrunnelsen alene. Tilstanden er ikke i denne journalen."
@@ -14369,60 +14286,6 @@
                   ]
                 },
                 "laast": "1 Forespørselen\n\nByggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»).\n\nForsinket levering av tegninger.\n\nHar totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.\n\nTotalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse."
-              },
-              {
-                "gjelder": "a76c11fd-0000-4000-8000-000000000014",
-                "punkt": "forbehold",
-                "overskrift": "2 Forbehold",
-                "oppbygning": {
-                  "art": "blankett",
-                  "del": 2,
-                  "ruter": [
-                    {
-                      "art": "felt",
-                      "tekst": [
-                        {
-                          "art": "tekst",
-                          "tekst": "Byggherren fastholder innsigelsen i "
-                        },
-                        {
-                          "art": "brevhenvisning",
-                          "tekst": "brev 3 av 1. oktober 2026",
-                          "kilde": {
-                            "dokument": "a76c11fd-0000-4000-8000-00000000000f",
-                            "element": "a76c11fd-0000-4000-8000-00000000000e"
-                          },
-                          "erklaering": "fastholder"
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " om at varselet om fristforlengelse i "
-                        },
-                        {
-                          "art": "brevhenvisning",
-                          "tekst": "brev 2 av 1. oktober 2026",
-                          "kilde": {
-                            "dokument": "a76c11fd-0000-4000-8000-000000000009",
-                            "element": "a76c11fd-0000-4000-8000-00000000000a"
-                          }
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " kom for sent (punkt 33.4)."
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " "
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": "Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "laast": "2 Forbehold\n\nByggherren fastholder innsigelsen i brev 3 av 1. oktober 2026 om at varselet om fristforlengelse i brev 2 av 1. oktober 2026 kom for sent (punkt 33.4). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
               }
             ],
             "brevtittel": "Forespørsel om spesifisert krav i sak KOE-17",
@@ -14458,9 +14321,6 @@
             },
             "brevnummer": 4,
             "merking": "K201-KOE-017-04",
-            "deres_ref": [
-              "K201-KOE-017-02"
-            ],
             "blankettramme": {
               "prosjekt": null,
               "kontrakt": "K201",
@@ -14495,27 +14355,7 @@
                   "Totalentreprenøren"
                 ]
               },
-              "viser_til": [
-                {
-                  "etikett": "Gjelder",
-                  "linjer": [
-                    [
-                      {
-                        "art": "tekst",
-                        "tekst": "Varsel om fristforlengelse i "
-                      },
-                      {
-                        "art": "brevhenvisning",
-                        "tekst": "K201-KOE-017-02 av 1. oktober 2026",
-                        "kilde": {
-                          "dokument": "a76c11fd-0000-4000-8000-000000000009",
-                          "element": "a76c11fd-0000-4000-8000-00000000000a"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              ],
+              "viser_til": [],
               "underskrift": {
                 "overskrift": "For Byggherren",
                 "navn": [],
@@ -15360,16 +15200,7 @@
                     "mot_varslene": [
                       "986bfa60-0000-4000-8000-000000000012"
                     ],
-                    "begrenset_beloep": 10000,
-                    "foerst_gitt": [
-                      {
-                        "post": "986bfa60-0000-4000-8000-000000000014",
-                        "varsel": "986bfa60-0000-4000-8000-000000000012",
-                        "hendelse": "986bfa60-0000-4000-8000-000000000023",
-                        "element": "986bfa60-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      }
-                    ]
+                    "begrenset_beloep": 10000
                   },
                   {
                     "id": "986bfa60-0000-4000-8000-000000000021",
@@ -17104,16 +16935,7 @@
                     "mot_varslene": [
                       "14fac519-0000-4000-8000-000000000011"
                     ],
-                    "begrenset_beloep": 10000,
-                    "foerst_gitt": [
-                      {
-                        "post": "14fac519-0000-4000-8000-00000000001f",
-                        "varsel": "14fac519-0000-4000-8000-000000000011",
-                        "hendelse": "14fac519-0000-4000-8000-00000000002e",
-                        "element": "14fac519-0000-4000-8000-00000000002f",
-                        "dato": "2026-10-01"
-                      }
-                    ]
+                    "begrenset_beloep": 10000
                   },
                   {
                     "id": "14fac519-0000-4000-8000-00000000002c",
@@ -20276,15 +20098,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "996bfbf3-0000-4000-8000-000000000025"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "post": "996bfbf3-0000-4000-8000-00000000002f",
-                        "varsel": "996bfbf3-0000-4000-8000-000000000025",
-                        "hendelse": "996bfbf3-0000-4000-8000-000000000067",
-                        "element": "996bfbf3-0000-4000-8000-000000000068",
-                        "dato": "2026-10-12"
-                      }
                     ]
                   },
                   {
@@ -25184,22 +24997,6 @@
                     "mener": "for_sent",
                     "mot_varslene": [
                       "a46e4bdb-0000-4000-8000-00000000000b"
-                    ],
-                    "foerst_gitt": [
-                      {
-                        "post": "a46e4bdb-0000-4000-8000-00000000000c",
-                        "varsel": "a46e4bdb-0000-4000-8000-00000000000b",
-                        "hendelse": "a46e4bdb-0000-4000-8000-000000000023",
-                        "element": "a46e4bdb-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      },
-                      {
-                        "post": "a46e4bdb-0000-4000-8000-000000000014",
-                        "varsel": "a46e4bdb-0000-4000-8000-00000000000b",
-                        "hendelse": "a46e4bdb-0000-4000-8000-000000000023",
-                        "element": "a46e4bdb-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      }
                     ]
                   },
                   {
@@ -25228,16 +25025,7 @@
                     "mot_varslene": [
                       "a46e4bdb-0000-4000-8000-000000000013"
                     ],
-                    "begrenset_beloep": 10000,
-                    "foerst_gitt": [
-                      {
-                        "post": "a46e4bdb-0000-4000-8000-000000000014",
-                        "varsel": "a46e4bdb-0000-4000-8000-000000000013",
-                        "hendelse": "a46e4bdb-0000-4000-8000-000000000023",
-                        "element": "a46e4bdb-0000-4000-8000-000000000024",
-                        "dato": "2026-10-01"
-                      }
-                    ]
+                    "begrenset_beloep": 10000
                   },
                   {
                     "id": "a46e4bdb-0000-4000-8000-000000000021",

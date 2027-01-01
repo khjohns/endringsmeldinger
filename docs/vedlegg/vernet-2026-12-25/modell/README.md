@@ -4,6 +4,15 @@
 
 **Modellen er fryst 26.12.2026.** Codex og Gemini har kontrollert den, og [utfallet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090661433) er ført inn som prøver i byggestegene. Modellen rettes ikke mer, og tas fram igjen bare når et nytt prinsipp må prøves.
 
+> **Avgrensning 31.12.2026 · [VS-U178](../../../plans/vedtak.md#vs-u178) og [VS-U179](../../../plans/vedtak.md#vs-u179).**
+> [`varseletKanBesvares`](Modell.lean) og [`svar_bare_paa_varselet`](Bevis3.lean) bruker `v ∈ K.innsagt` i punkt 16. Det krever en tidligere innsigelse mot **det samme varselet** når BH svarer uten innsigelse, bortsett fra punkt 34.3.3. Har BH protestert mot A etter punkt 33.4 og vil svare uten innsigelse på B etter samme bestemmelse i saken, er A nok etter VS-U178. Modellen avviser dette når B er nytt og frittstående. Det er fortsatt et vilkår at verken påberopelsen eller et krav som står, bygger på B.
+>
+> I [Eksempler.lean](Eksempler.lean) gjelder `vs2` og `v42` **ulike** bestemmelser (34.1.2 og 33.4). Avvisningen der er fortsatt et relevant kontrolltilfelle. Feilinnføringen `svarBarePaaVarselTrengerGrunn` i [Proever.lean](Proever.lean) prøver et svar uten noen tidligere innsigelse. Ingen av prøvene skiller A fra B etter samme bestemmelse.
+>
+> [`varselet_for_seg_kan_angripes`](Bevis7.lean) gjelder et svar **med** innsigelse. [`merknaden_hindrer_ikke`](Bevis3.lean) gjelder sammenfall ved regningsarbeid. Ingen av dem beviser hva brevet skal si uten innsigelse etter punkt 34.4. Frafallet i `Forhold.avklart` gjelder pålegget, og `Tilfeller.foerst` er det første leddet i svaret.
+>
+> Bevisene og de lagrede forløpene gjelder definisjonene fra 26.12. Modellen skiller ikke gjennomgående mellom taushet og et meddelt «ingen innsigelse». Den kan derfor ikke kontrollere [brevteksten og gjenlesingen i #3661](../../maalbilde-kjernen-2026-12/formatet.md#tidligere-svar-om-et-varsel). VS-U178 opphever VS-U171 og VS-U176. Den fryste modellen var allerede uten datoen for første innsigelse.
+
 Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/tree/be917fed4/docs/vedlegg/vernet-2026-12-25/modell) etter [76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088037418), [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [82 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017), [83 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476), [ny ordlyd i VS-U167](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303), 75 A, V30–V33 og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Reglene som ikke står under, er uendret og beskrevet i README-fila der.
 
 - **Bevist** er at Lean har kontrollert beviset for alle forløp, uansett lengde.

@@ -136,8 +136,6 @@ src/lib/kjernesak/demosak.ts → kjerne/kommandoer/opprettelse.ts
 src/lib/kjernesak/demosak.ts → kjerne/kommandoer/skriving.ts
 src/lib/kjernesak/demosak.ts → kjerne/versjon.ts
 src/lib/kjernesak/eldrekrav.ts → kjerne/utledning/gjeldende.ts
-src/lib/kjernesak/forholdssvar.ts → kjerne/utledning/innsigelser.ts
-src/lib/kjernesak/forholdssvar.ts → kjerne/utledning/rettingen.ts
 src/lib/kjernesak/fristsvar.ts → kjerne/spor/frist/kommando.ts
 src/lib/kjernesak/fristsvar.ts → kjerne/spor/frist/utledning.ts
 src/lib/kjernesak/kontekst.svelte.ts → kjerne/kommandoer/handlinger.ts
@@ -152,17 +150,11 @@ src/lib/kjernesak/kontekst.svelte.ts → kjerne/utledning/gjeldende.ts
 src/lib/kjernesak/kontekst.svelte.ts → kjerne/utledning/varslene.ts
 src/lib/kjernesak/kontekst.svelte.ts → kjerne/versjon.ts
 src/lib/kjernesak/saksbilde.ts → kjerne/format/leser.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/format/leser.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/kommandoer/standpunkter.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/kommandoer/varselendring.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/format.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/kommando.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/utledning.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/visning.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/dagene.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/innsigelser.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/kontroller.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/rettingen.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/varslene.ts
 src/lib/kontroll/kroppsfelt.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/format/skjema.ts

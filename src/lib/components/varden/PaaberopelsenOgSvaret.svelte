@@ -6,6 +6,8 @@
 -->
 <script lang="ts">
   import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import { svareneFoer } from './innsigelser';
+  import Svarutfelling from './Svarutfelling.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
   import Kravkort from './Kravkort.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
@@ -33,6 +35,7 @@
   const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
   const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
   const svar = $derived(brev(svaretPaaGjeldende(u, 'forhold')?.dokument));
+  const tidligere = $derived(svareneFoer(u, 'forhold', svar?.id ?? null));
   // Avslaget kan være godtatt etter en ny versjon, som da står uten et svar (KA-U92).
   const avslaget = $derived(avslagetSomErGodtatt(u));
   const endringen = $derived(varselendringen(u));
@@ -46,6 +49,10 @@
     }
     return ut;
   });
+  /** De tidligere svarene står ved standpunktet om varselet når svaret har et. */
+  const varseletStaar = $derived(
+    grupper.some((g) => g.some((l) => l.standpunkt.art === 'rettidighet'))
+  );
 </script>
 
 {#if paaberopelse}
@@ -64,7 +71,12 @@
           </h3>
           <ul>
             {#each linjer as l (l.standpunkt.id)}
-              <li>{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</li>
+              <li>
+                {FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}
+                {#if l.standpunkt.art === 'rettidighet'}
+                  <Svarutfelling svar={tidligere} vedStandpunktet />
+                {/if}
+              </li>
             {/each}
           </ul>
         </section>
@@ -78,6 +90,7 @@
           />{/if}
       </p>
     {/if}
+    {#if !varseletStaar}<Svarutfelling svar={tidligere} />{/if}
     <!-- Det tidligere svaret leses mot byggherrens gjeldende svar, også når det gjelder en eldre
          påberopelse (OV-U110). -->
     <Tidligeresvar

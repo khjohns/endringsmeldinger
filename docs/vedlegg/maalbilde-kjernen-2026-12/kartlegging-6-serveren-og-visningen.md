@@ -1,5 +1,7 @@
 # Serveren og visningen mot vedtakene om varslene
 
+> **Merknad 31.12.2026.** For SV-21, SV-22 og SV-40 gjelder [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel). [Svarskjemaet](skjemaene-som-maa-skisseres.md) skal skille det påkrevde standpunktet fra det byggherren selv skriver i begrunnelsen (VS-U180).
+
 Lest på commit d981b8d mot OV-U150, VS-U146, EO-U77, KA-U94 til KA-U96, VS-U147 og VS-U148. Prefikset er `SV`.
 
 - **Faller:** 11 rader. **Endres:** 25 rader, 7 i serveren og 18 i visningen. **Mangler:** 20 rader. **Står:** 18 rader. Rettet 25.12 etter 59 B og 60 A og [funnene fra Codex](proeving-av-codex-g3.md).

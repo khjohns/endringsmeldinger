@@ -475,6 +475,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
           (await lastOpp(o.te, PDF, 'annen.pdf', await opprettKjernesak(o))).kropp.vedlegg
             .vedlegg_id,
       ],
+      [
+        'et vedlegg i et annet prosjekt',
+        async () => {
+          const svar = await lastOppVedlegg(server.url, {
+            bruker: o.utenfor,
+            prosjektId: o.annetProsjekt.id,
+            sakId: await opprettKjernesak(o, o.annetProsjekt),
+            innhold: PDF,
+            filnavn: 'annet.pdf',
+          });
+          expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+          return (svar.kropp.vedlegg as { vedlegg_id: string }).vedlegg_id;
+        },
+      ],
     ])('%s avvises med VEDLEGG_FINNES_IKKE, og ingenting skrives', async (_hva, vedlegg) => {
       const sakId = await sakMedPaaberopelse();
       const svar = await send(sakId, 2, varselIDokument([await vedlegg()]));

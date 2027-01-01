@@ -272,7 +272,7 @@ it('RS-22, RS-23, RS-28 og RS-31: godtakelsen uttrykker formen og begrensningen'
   expect(les(sRest, 'vederlag').virkning).toBe('betinget');
 });
 
-it('innsigelsen gjelder bare én av to poster, og bortfaller ved nytt svar (VS-U165, VS-U146 punkt 12)', () => {
+it('innsigelsen gjelder bare én av to poster, og et nytt svar gir fullt beløp (VS-U165, VS-U178)', () => {
   const s = sak();
   s.send('TE', PAABEROPELSE);
   s.send('TE', vederlagskrav([fast, { ...fast, beskrivelse: 'Armering', beloep: 80 }]));
@@ -310,7 +310,19 @@ it('innsigelsen gjelder bare én av to poster, og bortfaller ved nytt svar (VS-U
     ],
   });
   expect(les(s, 'vederlag').linje.enighet).toMatchObject({ beloep: 140 });
-  s.send('BH', svarbrev(s, 'vederlag', true));
+  expect(s.avvist('BH', svarbrev(s, 'vederlag', true))).toBe('UGYLDIG_VURDERING');
+  s.send('BH', {
+    type: 'revisjon',
+    erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+    svar: vederlagssvar(
+      s,
+      {
+        P1: { aksepterer: true, vurdering: 'godkjent' },
+        P2: { aksepterer: true, vurdering: 'godkjent' },
+      },
+      { hovedkrav_varslet_i_tide: true }
+    ),
+  });
   expect(les(s, 'vederlag').kanGodtas).toBe(true);
   s.send('TE', godta(s, 'vederlag'));
   expect(les(s, 'vederlag').linje.enighet).toMatchObject({ beloep: 180 });

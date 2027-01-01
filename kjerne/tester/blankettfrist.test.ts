@@ -449,7 +449,7 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
     expect(forutsetningene(r)).toEqual([[2, 3, 4], [3], [4]]);
   });
 
-  it('en innsigelse byggherren gir opp, står uten forutsetning med brevet den sto i (LV-U107, BL-20)', () => {
+  it('nytt svar uten innsigelse står uten forutsetning med henvisning til forrige svar (LV-U107, BL-20, VS-U178)', () => {
     const s = medKrav([FERDIG], true);
     const foerste = sendSvar(
       s,
@@ -458,11 +458,9 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
     const r = s.send('BH', {
       type: 'revisjon',
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,
-      svar: fristsvar(s, { spesifisert_krav_ok: true }, [{ dager: 4 }]),
+      svar: fristsvar(s, { frist_varsel_ok: true, spesifisert_krav_ok: true }, [{ dager: 4 }]),
     });
-    expect(brevet(r)).toContain(
-      'Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026 og gjør ikke gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent.'
-    );
+    expect(brevet(r)).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(overskriftene(r)[1]).toBe('2 Varsel om fristforlengelse');
     expect(forutsetningene(r)).toEqual([[3]]);
     expect(kildene(r).map((k) => k.dokument)).toContain(foerste.event_id);
@@ -506,30 +504,30 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
     );
   });
 
-  it('et nytt svar på samme krav viser til svaret innsigelsen etter punkt\u00a033.6.1 først sto i, når den gjentas og når den gis opp, og et svar på en ny kravversjon gjør det ikke (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)', () => {
+  it('punkt 33.6.1 ved flere revisjoner og en ny kravversjon gir ingen automatisk henvisning (VS-U178, #3207)', () => {
     const s = medKrav([FERDIG]);
     const forSent = () =>
       fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }]);
     const foerst = 'Byggherren gjør gjeldende at kravet om antall dager kom for sent.';
-    const gjentattInnsigelse =
-      'Byggherren gjør gjeldende at kravet om antall dager kom for sent, jf. innsigelsen i brev 3 av 4. oktober 2026.';
     const nytt = () => ({
       type: 'revisjon',
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,
       svar: forSent(),
     });
     expect(brevet(sendSvar(s, forSent()))).toContain(foerst);
-    expect(brevet(s.send('BH', nytt()))).toContain(gjentattInnsigelse);
-    expect(brevet(s.send('BH', nytt())), 'den andre gjentakelsen').toContain(gjentattInnsigelse);
+    expect(brevet(s.send('BH', nytt()))).toContain(foerst);
+    expect(brevet(s.send('BH', nytt())), 'den andre gjentakelsen').toContain(foerst);
     const iTide = () => ({
       ...nytt(),
       svar: fristsvar(s, { spesifisert_krav_ok: true }, [{ dager: 6 }]),
     });
-    expect(brevet(s.send('BH', iTide())), 'gitt opp').toContain(
-      'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 og gjør ikke gjeldende at kravet om antall dager kom for sent.'
+    expect(brevet(s.send('BH', iTide()))).toContain(
+      'Byggherren har ingen innsigelse mot når kravet om antall dager ble spesifisert.'
     );
     const etterpaa = brevet(s.send('BH', iTide()));
-    expect(etterpaa, 'etter at den er gitt opp').not.toContain('gir opp innsigelsen');
+    expect(etterpaa).toContain(
+      'Byggherren har ingen innsigelse mot når kravet om antall dager ble spesifisert.'
+    );
     s.send('TE', fristkrav([{ ...FERDIG, id: fristene(s)[0]!.id, dager: 9 }]));
     expect(brevet(sendSvar(s, forSent()))).toContain(foerst);
   });
@@ -657,7 +655,7 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
       erstatter: s.u().spor.frist.svarPaaVarsler[0]!.id,
       svar: svar('frist', varselet, { varslet_i_tide: true }, {}, null),
     });
-    expect(brevet(r)).toContain('Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    expect(brevet(r)).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(forutsetningene(r)).toEqual([]);
   });
 

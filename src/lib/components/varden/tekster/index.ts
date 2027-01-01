@@ -32,15 +32,14 @@ export {
 } from './felles';
 export {
   medInnsigelsene,
-  virkningenAvITide,
   grunntekst,
   leselinjene,
   leselinjeneMedVilkaar,
   type Leselinje,
-  oppgivelsestekst,
   standpunkttekst,
 } from './standpunkt';
 export * from './svaret';
+export * from './svarhistorikk';
 export * from './hodet';
 export * from './handlingene';
 export * from './tidslinjen';

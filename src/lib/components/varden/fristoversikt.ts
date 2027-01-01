@@ -9,6 +9,7 @@ import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
 import {
   medForbehold,
+  meddeltISaken,
   standpunktene,
   svaretPaaGjeldende,
   type Brevet,
@@ -62,7 +63,9 @@ export function kravetOgSvaretIFristen(
   const unntak = new Map<string, Fristinnsigelse[]>();
   const felles: Standpunktliste = { grunner: [], standpunkter: [] };
   if (svar) {
+    const { meddelt, perId } = meddeltISaken(u);
     for (const l of standpunktene(svar, u)) {
+      if ('standpunkt' in l && !meddelt(l.standpunkt)) continue;
       if ('grunn' in l) {
         const b = brev(l.brev.id);
         if (b) felles.grunner.push({ grunn: l.grunn, brev: b });
@@ -72,7 +75,7 @@ export function kravetOgSvaretIFristen(
         const p = l.standpunkt;
         felles.standpunkter.push({
           standpunkt: p,
-          brev: p.art === 'rettidighet' ? varselbrevVedSvaret(u, svar, p, alle) : null,
+          brev: varselbrevVedSvaret(u, perId.get(p.id), alle),
           vilkaar: l.vilkaar && { vilkaar: l.vilkaar, heller: false },
         });
       }

@@ -280,6 +280,7 @@
             "LV-U4",
             "LV-U8",
             "VS-U108",
+            "VS-U178",
             "LV-U39",
             "LV-U35",
             "MM-U9"
@@ -557,6 +558,11 @@
       "dato": "2026-12-30",
       "forhold": "GR-U47, OV-U150 punkt 3, #3153",
       "hva": "Steg 5 viser forbeholdet og et nytt svar i samme brev. Et tidligere svar sendes som brev."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "#3659, VS-U178",
+      "hva": "Brevet sier at byggherren ikke har noen innsigelse mot varselet når de har hatt en før i saken etter samme bestemmelse."
     }
   ]
 }

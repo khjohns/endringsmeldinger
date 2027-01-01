@@ -1,7 +1,7 @@
-/** Fasiten når kravposten bygger på to varsler, og innsigelsen gjelder det ene (VS-U146 punkt 12, 15 og 16). */
+/** Fasiten når kravposten bygger på to varsler, og innsigelsen gjelder det ene (VS-U178 og MM-U60 punkt 7). */
 import { describe, expect, it } from 'vitest';
-import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
-import { innsigelseneEtterVedtakene } from './innsigelsesfasit.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
+import { meddelt } from './innsigelsesfasit.ts';
 import {
   DELVIS,
   FAST,
@@ -51,34 +51,20 @@ describe.each(['A', 'B'] as const)('innsigelsen gjelder bare varsel %s', (mot) =
     expect(tekst(brev)).toMatch(
       new RegExp(`Innsigelsen gjelder[^.]*«${mot === 'A' ? 'Betong' : 'Armering'}»`)
     );
-    expect(innsigelseneFoer(s.u(), 'vederlag')).toMatchObject([
-      { hjemmel: H, dokument: brev.event_id },
+    expect(tidligereSvar(s.u())).toMatchObject([
+      {
+        standpunkt: { hjemmel: H, iTide: false },
+        dokument: brev.event_id,
+        varsler: [{ varsel: varsler[mot] }],
+      },
     ]);
-    expect(
-      tidligereInnsigelser(s.u(), 'vederlag')
-        .filter((x) => x.utfall === 'staar')
-        .map((x) => x.varsel)
-    ).toEqual([varsler[mot]]);
   });
   it.each([
     ['A', 'B'],
     ['B', 'A'],
   ] as const)('fasiten gir det samme med uttalelsene i rekkefølgen %s, %s', (...rekkefoelge) => {
     const { post, varsler, brev } = saken(mot);
-    const felles = (['A', 'B'] as const).map((v) => ({
-      hjemmel: H,
-      varsel: varsler[v],
-      gjelder: post,
-    }));
-    const svar = innsigelseneEtterVedtakene([
-      {
-        art: 'krav',
-        spor: 'vederlag',
-        dag: '2026-10-05',
-        id: 'krav',
-        poster: [{ id: post, hjemmel: null, valg: undefined }],
-        felles,
-      },
+    const svar = meddelt([
       {
         art: 'svar',
         dag: '2026-10-06',
@@ -92,6 +78,9 @@ describe.each(['A', 'B'] as const)('innsigelsen gjelder bare varsel %s', (mot) =
         })),
       },
     ]);
-    expect(svar.map((x) => (x.gjelder === varsler.A ? 'A' : 'B'))).toEqual([mot]);
+    // En annen post i samme brev er ikke en tidligere innsigelse.
+    expect(svar).toEqual([
+      { hjemmel: H, dag: '2026-10-06', brev: brev.event_id, post, iTide: false },
+    ]);
   });
 });

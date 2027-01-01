@@ -3,20 +3,16 @@
  * kravpost (VS-U146 punkt 11), henvisningen etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164), og svaret på et varsel for
  * seg (VS-U146 punkt 14 og 16).
  */
+import { gjelderAndreVarslerEtterByttet } from '#kjerne/utledning/visning.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { innsigelseneISkjemaet } from '../innsigelser';
 import { toEnhetsprisvarsler, postene } from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
-import {
-  svaretGjelderVarselet,
-  svaretGjelderEtAnnetVarsel,
-  varsleneSomKanVelgesEtter,
-} from '#lib/kjernesak/vederlagskrav.ts';
+import { svaretGjelderVarselet, varsleneSomKanVelgesEtter } from '#lib/kjernesak/vederlagskrav.ts';
 import { kravetOgSvaret } from '../vederlagsoversikt';
 import { ikkeSendtSomBrev } from '../dokumentlista';
 import { brevene, brevITraaden, kunnskapsdatovarslene } from '../lesing';
@@ -427,7 +423,7 @@ describe('byggherrens svar på et varsel for seg', () => {
       expect(lest.mener ?? 'for_sent').toBe(mener);
     });
 
-    it('«Ingen innsigelse» frafaller innsigelsen byggherren har hatt (punkt 12)', async () => {
+    it('«Ingen innsigelse» sendes som eget standpunkt etter en tidligere innsigelse (VS-U178)', async () => {
       const v = varslet(svikt, varselEtter(hjemmel));
       const id = utledJournal(v, KJERNE).journal.flatMap((d) =>
         d.art === 'dokument' ? d.dokument.utsagn.filter((x) => x.art === 'varsel') : []
@@ -569,7 +565,11 @@ describe('det korte brevet i visningen (VS-U146 punkt 11)', () => {
       expect(svaretGjelderVarselet(u, svar, varselet(foer).id)).toBe(j === foer);
       expect(svaretGjelderVarselet(u, svar, varselet(byttet).id)).toBe(j === byttet);
       expect(
-        svaretGjelderEtAnnetVarsel(u, svar, varselet(byttet).id, [k.poster[0]!.kravpost.id])
+        gjelderAndreVarslerEtterByttet(u, svar, {
+          fra: varselet(j).id,
+          til: [varselet(byttet).id],
+          poster: [k.poster[0]!.kravpost.id],
+        })
       ).toBe(j === foer);
       expect(k.poster[0]!.kravpost.varsler![0]!.id).toBe(varselet(j).id);
       expect(k.poster[0]!.besvart?.post.varsler![0]!.id).toBe(varselet(j).id);
@@ -610,19 +610,16 @@ describe('byggherrens standpunkt til varselet etter punkt 34.4 (VS-U146 punkt 12
       iTide,
       ...(mener ? { mener } : {}),
     }) as const;
-  const linjene = (x: ReturnType<typeof s>, haddeInnsigelse = false) => {
-    const ved = haddeInnsigelse
-      ? innsigelseneISkjemaet(utledJournal(besvart(journal, false), KJERNE), 'vederlag')
-      : [];
-    return leselinjene([{ standpunkt: x }], post, () => '', ved);
-  };
+  const linjene = (x: ReturnType<typeof s>) => leselinjene([{ standpunkt: x }], post, () => '');
 
-  it('«Ingen innsigelse» sier ikke at en innsigelse er gitt opp når byggherren ikke har hatt en', () => {
+  it('«Ingen innsigelse» vises uten påstand om frafall (VS-U178)', () => {
     expect(standpunkttekst(s(true), true).replace(/\s+/g, ' ')).toBe(
       'Du har ingen innsigelse mot varselet etter punkt 34.4'
     );
     expect(linjene(s(true)).join()).not.toContain('Gir opp');
-    expect(linjene(s(true), true).join()).toContain('Gir opp');
+    expect(linjene(s(true)).join().replace(/\s+/g, ' ')).toBe(
+      'Ingen innsigelse mot varselet etter punkt 34.4'
+    );
   });
 
   it('«Varselet mangler» står som at varselet mangler', () => {

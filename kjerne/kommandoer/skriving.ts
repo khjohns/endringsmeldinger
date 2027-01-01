@@ -8,15 +8,11 @@
 
 import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
-import { kjentVarsel } from './varselendring.ts';
+import { kjentVarsel, varseletNaa } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import {
-  frysInnsigelsene,
-  harHattInnsigelse,
-  innsigelseneISporene,
-} from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -41,14 +37,9 @@ import { fristhenvisningen, SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { frys } from '../frosset/frysing.ts';
-import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
+
 import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
-import {
-  forbeholdetBestrider,
-  lagBrevtekst,
-  lagDeresRef,
-  lagViserTil,
-} from '../frosset/brevtekst.ts';
+import { lagBrevtekst, lagDeresRef, lagViserTil } from '../frosset/brevtekst.ts';
 import {
   BrevetAvvises,
   KanIkkeUttrykkes,
@@ -75,7 +66,6 @@ import {
   brevhodeI,
   brevtekstI,
   lesJournal,
-  lesValgeneIForholdet,
   blankettrammeI,
   rammetekstI,
   registrertDato,
@@ -88,16 +78,12 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
-import { iDetRettedeDokumentet, vedleggTilBrevet } from '../utledning/dokumentene.ts';
+import { vedleggTilBrevet } from '../utledning/dokumentene.ts';
 import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
 import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import {
-  varselIdEtter3412,
-  varsleneForNyttVederlagskrav,
-  varsleneForVederlagskravet,
-} from '../utledning/varslene.ts';
+import { varslerTilBrevet } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
@@ -268,11 +254,10 @@ function frysSvarene(
   }
 }
 
-function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
-  const u = p;
+function frosneSvar(svarene: Data[], u: Utledning, kjerne: Kjerne): Data[] {
   frysSvarene(
     svarene,
-    p,
+    u,
     (s) =>
       paaberopelseFor(
         {
@@ -288,38 +273,14 @@ function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
 }
 
 /** De frosne svarene slik brevet lagrer dem (FM-02). */
-function lagreSvarene(
-  data: Data,
-  u: Utledning,
-  hendelse: string,
-  dato: string,
-  utkast: Svarutkast[] = []
-): boolean {
-  if (!Array.isArray(data.svar)) return true;
-  for (const [i, s] of (data.svar as Data[]).entries()) {
+function lagreSvarene(data: Data): void {
+  if (!Array.isArray(data.svar)) return;
+  for (const s of data.svar as Data[]) {
     const spor = s.spor as Spor;
-    const valg =
-      spor === 'forhold' ? lesValgeneIForholdet(s, `$.svar[${i}]`) : standpunkterISvaret(spor, s);
-    if (
-      !frysInnsigelsene(
-        u,
-        spor,
-        valg,
-        { hendelse, dato, element: s.id as string },
-        utkast[i]?.foerst_gitt
-      )
-    )
-      return false;
-    if (!Array.isArray(valg)) continue;
-    for (const p of valg) {
-      if (p.art !== 'rettidighet' || !p.foerstGitt) continue;
-      const innsigelse = (s.standpunkter as Data[]).find((x) => x.id === p.id)!;
-      innsigelse.foerst_gitt = p.foerstGitt;
-    }
+    if (spor === 'forhold') continue;
     iSporet(SKRIVING, spor).foerLagring?.(s);
     delete s.utregning;
   }
-  return true;
 }
 
 /** Det som er sporets eget i skrivingen (#1783). */
@@ -347,40 +308,11 @@ export interface Sporsskriving {
    * Betegnelsen og kravet varselet for hver kravpost ble gitt i, til brevteksten (VS-U113).
    * `u` er saken før brevet.
    */
-  varseletISvaret?(s: Svar, u: Utledning): Record<string, VarseletISvaret>;
-}
-
-/** Varslene som skal med i kravbrevet (VS-U164). */
-function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
-  const ut: Saken['varsletFoer'] = {};
-  const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
-  // Svaret gjelder akkurat denne kravversjonen, også etter et kort brev (VS-U163–164).
-  const svar = d.svar.find((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s));
-  const krav = svar && alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder);
-  const varsler = krav
-    ? varsleneForVederlagskravet(u, krav)
-    : har('vederlag')
-      ? varsleneForNyttVederlagskrav(u, [d])
-      : undefined;
-  if (varsler)
-    ut['34.1.2'] = varsler.map((v) => {
-      const varselet = {
-        id: varselIdEtter3412(v),
-        hjemmel: '34.1.2' as const,
-        henvisning: {
-          ...(v.kilde === 'dokument'
-            ? { dokument: v.dokument, element: v.varsel }
-            : {
-                hendelse: v.dokument,
-                element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
-              }),
-          dato: v.dato,
-        },
-      };
-      // VS-U174. Et nytt krav viser til den rettede fila, og svaret omtaler dokumentet slik kravet gjør.
-      return iDetRettedeDokumentet(u, varselet, krav?.dokument);
-    });
-  return ut;
+  varseletISvaret?(
+    s: Svar,
+    u: Utledning,
+    vederlagsvarsler: Saken['vederlagsvarsler']
+  ): Record<string, VarseletISvaret>;
 }
 
 /** Skrivingen i hvert spor. */
@@ -534,11 +466,15 @@ function dokument(
     case 'send_varsel':
       // VS-U15, VS-U8: brevet er varselet, og datoen er serverens.
       return { utsagn: varselutsagn(k.varsler, nyId) };
-    case 'foresporsel':
+    case 'foresporsel': {
       // VS-U19: brevet er forespørselen, og datoen er serverens.
+      const id = nyId();
+      // VS-U181: byggherrens begrunnelse følger som utdypningen.
+      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       return {
-        utsagn: [{ id: nyId(), art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }],
+        utsagn: [{ id, art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }],
       };
+    }
     case 'foresporselssvar': {
       // LV-U18 setning 2: TEs begrunnelse følger som utdypningen.
       const id = nyId();
@@ -818,23 +754,7 @@ function skriv(
   // sammenfallet (GR-U7) bare finnes i det frosne svaret.
   const frist = Array.isArray(data.svar) ? akseptfristeneIBrevet(data.svar, brevetsDato) : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
-  if (
-    !lagreSvarene(
-      data,
-      u,
-      eventId,
-      brevetsDato,
-      k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : []
-    )
-  )
-    return {
-      godtatt: false,
-      feil: 'REGELBRUDD',
-      avvisning: avvis(
-        'UGYLDIG_INNSIGELSESHENVISNING',
-        'Henvisningen viser ikke hvor innsigelsen først ble gitt.'
-      ),
-    };
+  lagreSvarene(data);
   const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
@@ -847,10 +767,12 @@ function skriv(
       ? utled([...lest, lestRad], kjerne.regler).journal.at(-1)
       : lestRad;
     if (nytt?.art !== 'dokument') throw new Skrivefeil('Brevet mangler i journalen.');
-    bundne = vedleggTilBrevet(nytt.dokument, u, kjerne.regler);
+    const vederlagsvarsler = varslerTilBrevet(u, nytt.dokument, kjerne.regler);
+    bundne = vedleggTilBrevet(nytt.dokument, u, vederlagsvarsler);
     if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
       { ...nytt.dokument, dokumentasjon: bundne },
+      vederlagsvarsler,
       lest,
       u,
       kjerne,
@@ -1183,6 +1105,7 @@ function trukket(u: Utledning, gjelder: string): Spor {
  */
 function brevtekstFor(
   dokument: Dokument,
+  vederlagsvarsler: Saken['vederlagsvarsler'],
   lest: ReturnType<typeof lesJournal>,
   u: Utledning,
   kjerne: Kjerne,
@@ -1213,34 +1136,33 @@ function brevtekstFor(
         ? { vederlag: [], frist: [] }
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
-      // #2750 og VS-U81: frysingen og brevteksten bruker samme innsigelser,
-      // knyttet til de ferdige standpunktene som i utkastet.
-      innsigelseneFoer: dokument.svar.length
-        ? innsigelseneISporene(u, dokument.svar)
-        : INGEN_INNSIGELSER,
+      tidligereSvar: dokument.svar.length ? tidligereSvar(u) : [],
+      endredeVarsler: Object.fromEntries(
+        dokument.utsagn.flatMap((x) => {
+          const id =
+            x.art === 'bytte_av_varsel'
+              ? x.fra
+              : x.art === 'retting_av_varseldato'
+                ? x.varsel
+                : null;
+          const varsel = id !== null && varseletNaa(u, id);
+          return varsel ? [[id, varsel]] : [];
+        })
+      ),
       varseletISvaret: Object.fromEntries(
         dokument.svar.flatMap((s) =>
-          Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
+          Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u, vederlagsvarsler) ?? {})
         )
       ),
-      // Varslene kravet eller svaret bygger på.
-      varsletFoer: varsletFoer(dokument, u),
+      vederlagsvarsler,
       paaberopelse: dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
       gjeldendeKrav: {
         vederlag: u.spor.vederlag.gjeldendeKrav?.id ?? null,
         frist: u.spor.frist.gjeldendeKrav?.id ?? null,
       },
-      harHattInnsigelse: dokument.svar.flatMap((s) =>
-        s.standpunkter.flatMap((p) =>
-          (p.art === 'rettidighet' || p.art === 'spesifisering') && harHattInnsigelse(u, s.spor, p)
-            ? [p.id]
-            : []
-        )
-      ),
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
-    const bestrider = forbeholdetBestrider(dokument, lest, saken);
     const paaberopelsen = (gjelder: string) => {
       const krav = lest
         .flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []))
@@ -1251,7 +1173,7 @@ function brevtekstFor(
     const blankett: BlankettensDeler | null = erBlankett(tekst)
       ? {
           sakstittel: sak.tittel,
-          viserTil: lagViserTil(dokument, lest, bestrider, saken),
+          viserTil: lagViserTil(dokument, lest, saken),
           vedlegg: dokument.dokumentasjon.map((v) => v.filnavn),
           medBeloep:
             harBeloep(tekst) ||
@@ -1274,7 +1196,7 @@ function brevtekstFor(
       blankett,
       // LV-U88 punkt 9: brevet som bestrider, har merkingen på brevet med endringsordren.
       deresRef: [
-        ...lagDeresRef(dokument, lest, bestrider, saken),
+        ...lagDeresRef(dokument, lest, saken),
         ...(bestridt?.deresRef ? [bestridt.deresRef] : []),
       ],
     };
@@ -1304,5 +1226,5 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
       paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
     kjerne
   );
-  lagreSvarene(rad.data, u, rad.event_id, registrertDato({ registrert: rad.tidsstempel }));
+  lagreSvarene(rad.data);
 }

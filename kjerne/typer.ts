@@ -27,12 +27,14 @@ export type Sakstype = (typeof SAKSTYPENE)[number];
  * Artene av relasjon en henvisningsrad kan ha (#2998). Arten leses fra saken raden står i, mot
  * saken handlingen ble gjort i: `inngaar_i_endringsordre` er at saken inngår i endringsordren i
  * den andre saken (EO-U49 punkt 6 og 7), og `bestridt_i_krav_om_endringsordre` at KOE-en i den
- * andre saken bestrider utsagn i endringsordren i denne (EO-U54, EO-U55, #3175). Basen har samme
- * liste i `koe.relasjonsart`.
+ * andre saken bestrider utsagn i endringsordren i denne (EO-U54, EO-U55, #3175). `ny_sak_opprettet`
+ * er at totalentreprenøren opprettet den andre saken fra denne (GR-U40 punkt 9, VS-U146 punkt 20).
+ * Basen har samme liste i `koe.relasjonsart`.
  */
 export const RELASJONSARTER = [
   'inngaar_i_endringsordre',
   'bestridt_i_krav_om_endringsordre',
+  'ny_sak_opprettet',
 ] as const;
 export type Relasjonsart = (typeof RELASJONSARTER)[number];
 
@@ -200,7 +202,6 @@ export type Standpunkt =
       mener?: MenerOmVarselet;
       /** Byggherren pekte selv ut varslene for kravposten (VS-U146 punkt 15). */
       motVarslene?: string[];
-      foerstGitt?: FoerstGitt[];
       /** Ved samlet svar fryses alle varslene. Tom liste bare når posten ikke har noe slikt varsel (VS-U167). */
       alleVarslene?: string[];
     }
@@ -293,19 +294,6 @@ export const erStandpunktTilVarsel = (
   p: Standpunkt
 ): p is Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }> =>
   p.art === 'rettidighet' || p.art === 'spesifisering';
-
-/** VS-U146 punkt 13. Ett sted per varsel, også når standpunktet er samlet. */
-export interface FoerstGitt {
-  post?: string;
-  varsel?: string;
-  hendelse: string;
-  element: string;
-  dato: string;
-}
-
-export type OppgittInnsigelse = Omit<FoerstGitt, 'dato'> & {
-  hjemmel: string;
-};
 
 export type Standpunktsart = Standpunkt['art'];
 
@@ -422,7 +410,6 @@ export type Utsagn =
       art: 'endringsordre';
       omfatter: string[];
       beskrivelse: string;
-      konsekvenser?: Konsekvenser;
     }
   | Endringsordrepost
   /**
@@ -514,17 +501,6 @@ export type Endringsordrepost =
       gjengir?: string;
       erstatter?: string[];
     };
-
-/**
- * Om endringen har konsekvenser for SHA, kvalitet eller annet, med én beskrivelse (BF-06, malen).
- * Uten feltet er spørsmålet ikke besvart.
- */
-export interface Konsekvenser {
-  sha: boolean;
-  kvalitet: boolean;
-  annet: boolean;
-  beskrivelse?: string;
-}
 
 /** Dokumentet byggherren viste til i eldre brev (GR-U34 punkt 6, GR-U47). */
 export type Dokumentet =
@@ -662,7 +638,6 @@ export interface SvarPaaForholdet {
     hjemmel: '32.2';
     mener: MenerOmVarselet;
     mot_varslene: string[] | 'uten_varsel';
-    foerst_gitt?: FoerstGitt[];
   }[];
 }
 
@@ -818,7 +793,12 @@ export type Blankettledd = { standpunkt?: true } & (
   | { art: 'tekst'; tekst: string }
   | { art: 'beloep'; beloep: number; tekst: string }
   | { art: 'dager'; dager: number; tekst: string }
-  | { art: 'brevhenvisning'; tekst: string; kilde: Kilde; erklaering?: 'fastholder' | 'endrer' }
+  | {
+      art: 'brevhenvisning';
+      tekst: string;
+      kilde: Kilde;
+      erklaering?: 'fastholder' | 'endrer';
+    }
   | { art: 'delhenvisning'; del: number }
 );
 
@@ -1153,8 +1133,6 @@ export type Utfallshendelse = Exclude<Domenehendelse, { art: 'lagt_til' | 'ikke_
 /* MM-U60, MM-U79. */
 export interface Beslutningsgrunnlag {
   regelversjon: number;
-  /** Innsigelser i fristsvaret som ikke påvirket dagene da brevet ble sendt. */
-  uten_virkning?: string[];
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
   godkjenner_hele_kravet?: boolean;

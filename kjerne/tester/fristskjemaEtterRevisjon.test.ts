@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { enighetsveien } from '../kommandoer/handlinger.ts';
 import { fristskjema } from '../spor/frist/kommando.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, svar } from './brevsak.ts';
 import { paaberopt, tekst } from './omleggingsforloep.ts';
@@ -72,9 +72,7 @@ it('33.6.1. En ubesvart spesifisering gjør ikke et tall som ikke er etterspurt,
   const { s, id, skjema, brev } = fristkrav();
   const v = { spesifisert_krav_ok: false, frister: [{ dager: 14, dager_maatte_forstaa: 4 }] };
   s.send('BH', brev(v, 'delvis_godkjent', 4));
-  expect(innsigelseneFoer(s.u(), 'frist', s.krav('frist'))).toContainEqual(
-    expect.objectContaining({ hjemmel: '33.6.1' })
-  );
+  expect(tidligereSvar(s.u())).toMatchObject([{ standpunkt: { hjemmel: '33.6.1', iTide: false } }]);
   const tall = { spoersmaal: 'dager_maatte_forstaa', gjelder: id };
   const aapent = skjema({ spesifisert_krav_ok: undefined });
   expect(aapent.ubesvart).toEqual([{ spoersmaal: 'spesifisert_krav_ok' }]);

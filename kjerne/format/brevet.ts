@@ -18,13 +18,7 @@ export const FORBEHOLDET = 'forbehold';
 export const VARSELPUNKTET = 'varsel';
 
 /** EO-U49 punkt 20: punktene i brevet med endringsordren, i rekkefølgen i brevet. */
-export const ENDRINGSORDREPUNKTENE = [
-  'endringen',
-  'sakene',
-  'konsekvenser',
-  'vederlag',
-  'frist',
-] as const;
+export const ENDRINGSORDREPUNKTENE = ['endringen', 'sakene', 'vederlag', 'frist'] as const;
 
 /** Postene og avslagene, som står etter endringsordren i brevet med den (EO-U49 punkt 21 og 69). */
 export const etterEndringsordren = (art: string): boolean => art === 'post' || art === 'avslag';

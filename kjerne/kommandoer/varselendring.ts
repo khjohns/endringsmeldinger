@@ -2,11 +2,11 @@ import {
   varselEtterKravet,
   varseloppslag,
   varselpunkt,
+  type KjentVarsel,
   type VarselMedSted,
 } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
-  brukteVarsler,
   type ValgbartIVederlaget,
   valgtVederlagsvarsel,
   varsleneSomKanVelgesEtter,
@@ -29,6 +29,7 @@ import {
   varsleneEtterDato,
   varsleneISaken,
 } from '../spor/forhold/utledning.ts';
+import { brukteVarsler } from '../utledning/varslene.ts';
 import { iDetRettedeDokumentet, varseletIDokumentet } from '../utledning/dokumentene.ts';
 
 /**
@@ -111,6 +112,13 @@ const vederlagspostene = (u: Utledning, fra: string) => {
   return krav ? kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === fra)) : [];
 };
 export const kjentVarsel = (u: Utledning, id: string) => varseloppslag(brevene(u)).kjente.get(id);
+
+/** VS-U182. Som `kjentVarsel`, med varselet i det rettede dokumentet. Brevteksten og skjemaet leser det her. */
+export function varseletNaa(u: Utledning, id: string): KjentVarsel<VarselMedSted> | undefined {
+  const kjent = kjentVarsel(u, id);
+  return kjent && { ...kjent, varsel: iDetRettedeDokumentet(u, kjent.varsel) };
+}
+
 export function byttet(fra: string, u: Utledning): Avvisning | null {
   return vederlagspostene(u, fra).length ||
     varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)
@@ -136,9 +144,10 @@ function varsleneIByttet(
     const krav = u.spor.vederlag.gjeldendeKrav!;
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
     const til: Kravpostvarsel[] = [];
+    const brukte = brukteVarsler(u);
     for (const valg of k.til) {
       const utgifter = utgifteneIByttet(fra, poster[0]!);
-      const v = valgtVederlagsvarsel({ ...valg, utgifter }, fra.hjemmel, brukteVarsler(u), u, nyId);
+      const v = valgtVederlagsvarsel({ ...valg, utgifter }, fra.hjemmel, brukte, u, nyId);
       if ('regel' in v) return v;
       if (
         til.some((x) => x.id === v.id) ||

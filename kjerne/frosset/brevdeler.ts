@@ -1,5 +1,9 @@
 import { svarPaaForesporsler } from '../utledning/foresporsler.ts';
-import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
+import {
+  svaretGjelderEtVarsel,
+  vederlagsvarsleneI,
+  erKravetSelv,
+} from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
  * og beløpet med ordene i brevet og setningene teksten i flere spor deler. `frosset/brevtekst.ts`
@@ -7,7 +11,12 @@ import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
  */
 
 import { partensTekster } from '../format/blanketten.ts';
-import { varselpunkt, varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
+import {
+  varselpunkt,
+  oppslagIBrevene,
+  type KjentVarsel,
+  type VarselMedSted,
+} from '../format/varselendringer.ts';
 import { gjelderBareVarselet, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -22,8 +31,6 @@ import type {
   LagtTil,
   Kravpost,
   VarselOmVederlaget,
-  VarselOmFristen,
-  VarselIPaaberopelsen,
   Kravspor,
   Hjemmel,
   Sakskode,
@@ -34,7 +41,7 @@ import type {
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Brevhenvisning, Sporsblankett } from './blankettdeler.ts';
-import type { InnsigelseFoer, InnsigelseneISporene } from './standpunkt.ts';
+import { meddeles, type TidligereSvar } from '../utledning/innsigelser.ts';
 
 /** Kravposten og varselet svaret gjelder. `krav` er kravet eller varselet det står i, eller dokumentet når `sendt` er oppgitt. */
 export interface VarseletISvaret {
@@ -70,22 +77,15 @@ export interface Saken {
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, VarseletISvaret>;
-  /** Alle varsler til og med kravet etter § 34.1.2 (VS-U164). */
-  varsletFoer: { '34.1.2'?: VarselOmVederlaget[] };
+  /** Varslene etter § 34.1.2 som omtales i brevet (VS-U164). */
+  vederlagsvarsler: readonly VarselOmVederlaget[];
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
   gjeldendeKrav: Record<Kravspor, string | null>;
-  /**
-   * ID-ene til standpunktene i svar på et varsel for seg, der byggherren har hatt en innsigelse mot varselet i et brev
-   * før (`harHattInnsigelseMotVarselet` i utledningen, VS-U146 punkt 16).
-   */
-  harHattInnsigelse: readonly string[];
-  /**
-   * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneISporene` i
-   * utledningen, #2750). Skrivingen gir frysingen de samme.
-   */
-  innsigelseneFoer: InnsigelseneISporene;
+  tidligereSvar: readonly TidligereSvar[];
+  /** VS-U182: varslene brevet bytter eller retter datoen for, etter ID (`varseletNaa`). */
+  endredeVarsler: Readonly<Record<string, KjentVarsel<VarselMedSted>>>;
   /**
    * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
    * brevet har bestridelsen (`omtaleneIBestridelsen`).
@@ -167,7 +167,7 @@ export class Journalen {
   get foresporsler() {
     return (this.spurt ??= svarPaaForesporsler(this.dokumenter));
   }
-  private readonly varslene = new Map<string | undefined, ReturnType<typeof varseloppslag>>();
+  private readonly oppslag = oppslagIBrevene(this.dokumenter);
   private readonly lagtTil = new Map<string, LagtTil>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
@@ -178,16 +178,8 @@ export class Journalen {
     this.legg(nytt, 0);
   }
 
-  // VS-U146 nr. 11 og 13. Ett oppslag per brev, med historikken slik den sto da.
-  private oppslag(svar?: Svar) {
-    const id = svar?.dokument;
-    const kjent = this.varslene.get(id);
-    if (kjent) return kjent;
-    const nytt = svar
-      ? varseloppslagVedSvaret(this.dokumenter, svar)
-      : varseloppslag(this.dokumenter);
-    this.varslene.set(id, nytt);
-    return nytt;
+  varsleneVedForholdssvaret(svar: Svar) {
+    return this.oppslag(svar).forPost(this.krav(svar.gjelder));
   }
 
   kravVedSvaret(svar: Svar): Krav {
@@ -252,15 +244,12 @@ export class Journalen {
 
   /** Utgiftene i varselet i et dokument parten har lagt til. */
   utgifteneIDokumentet(dokument: string, varsel: string) {
-    return this.lagtTil.get(dokument)?.innhold.find((p) => p.varsel_id === varsel)?.utgifter;
+    const d = this.lagtTil.get(dokument);
+    return d && varselpunkt(d, varsel)?.utgifter;
   }
 
   /** Samme punkt i krav, svar, kortbrev og retting. Blanketten lenker til punktets egen ID. */
-  varselIDokument({
-    id,
-    hjemmel,
-    henvisning: h,
-  }: VarselOmFristen | VarselIPaaberopelsen): Brevhenvisning {
+  varselIDokument({ id, hjemmel, henvisning: h }: VarselMedSted): Brevhenvisning {
     const d = 'dokument' in h && this.lagtTil.get(h.dokument);
     const punkt = d && varselpunkt(d, h.element ?? id);
     if (!d || !punkt) throw new KanIkkeUttrykkes(`Ukjent varsel i dokument: ${id}`);
@@ -388,39 +377,14 @@ export const erSvarPaaVarselet = (
   j: Journalen
 ): boolean => gjelderBareVarselet(s, erVarselet(s.gjelder, j));
 
-/**
- * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
- * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
- * sporet svaret er i.
- */
-export function innsigelsenFoer(
-  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
-): InnsigelseFoer | undefined {
-  const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
-  if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
-  return saken.innsigelseneFoer[svaret.spor].find(
-    (x) =>
-      x.hjemmel === p.hjemmel &&
-      (p.art === 'rettidighet' && p.hjemmel === '33.6.2'
-        ? p.foresporsler?.some((h) => h.element === x.gjelder)
-        : x.gjelder === p.gjelder)
+export const utelates = (p: Standpunkt, t: Pick<Tekst, 'saken' | 'nytt'>) =>
+  !meddeles(
+    p,
+    t.saken.tidligereSvar,
+    t.nytt.svar.some(
+      (s) => s.spor === 'vederlag' && s.standpunkter.includes(p) && svaretGjelderEtVarsel(s)
+    )
   );
-}
-
-/**
- * VS-U146 punkt 12 og 16. I kravsvaret omtales innsigelsen når byggherren gjør den
- * gjeldende eller gir den opp. I et eget svar teller også en innsigelse som er gitt opp.
- */
-export function utelates(
-  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  t: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
-): boolean {
-  if (!p.iTide) return false;
-  const s = t.nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
-  if (s && t.j && erSvarPaaVarselet(s, t.j)) return !t.saken.harHattInnsigelse.includes(p.id);
-  return !innsigelsenFoer(p, t);
-}
 
 /**
  * Nøkkelen i `Saken.varseletISvaret`: kravposten, og for varselet etter § 34.1.3 også bestemmelsen, for

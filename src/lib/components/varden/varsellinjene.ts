@@ -15,12 +15,8 @@ import {
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import {
-  sendteFristvarsler,
-  varsleneForFristkravet,
-  punktnavnForFristvarsel,
-} from '#lib/kjernesak/kravene.ts';
-import { brevetMedDatoen, oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
+import { sendteFristvarsler, varsleneForFristkravet } from '#lib/kjernesak/kravene.ts';
+import { brevetMedVarselet, oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
 import { VARSLENE } from './tekster';
 
 /** Varselet etter punkt 32.2 kan også stå i et dokument (VS-U146 punkt 10). */
@@ -44,11 +40,14 @@ type Varselet = Omit<Varsellinje, 'brev' | 'noekkel' | 'naar' | 'arbeid'> & {
   sendt: string;
   arbeid?: string | null;
   kravpost?: string;
-  punktnavn?: string | null;
 };
 
 /** Et varsel uten et brev i `alle` står ikke. */
-function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsellinje[] {
+function linjene(
+  u: Utledning,
+  varslene: readonly Varselet[],
+  alle: readonly Brevet[]
+): Varsellinje[] {
   const brev = new Map(alle.map((b) => [b.id, b]));
   return varslene.flatMap((v) => {
     const b = brev.get(v.dokument);
@@ -61,10 +60,7 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
             hjemmel: v.hjemmel,
             gitt: v.gitt,
             arbeid: v.arbeid ?? null,
-            brev:
-              v.hjemmel === '33.4' && v.gitt === 'dokument'
-                ? brevetMedDatoen(b, v.sendt, v.punktnavn)
-                : b,
+            brev: brevetMedVarselet(u, b, v.id, v.sendt),
           },
         ]
       : [];
@@ -73,7 +69,7 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
 
 /** U-3: varslene om vederlagsjustering, også de gitt i et krav (`varsleneIVederlaget`). */
 export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) =>
-  linjene(varsleneIVederlaget(u), alle);
+  linjene(u, varsleneIVederlaget(u), alle);
 
 /** VS-U163 nr. 2. Tidslinjen har også varslene sendt etter det siste kravet. */
 export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
@@ -83,6 +79,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
   // OV-U144. Kravet som vises etter bortfall har også sine egne varsler.
   if (krav) for (const v of varsleneForFristkravet(saken, krav)) varsler.set(v.id, v);
   return linjene(
+    saken,
     [...varsler.values()].map(
       ({ id, hjemmel, henvisning: h }): Varselet =>
         'dokument' in h
@@ -92,7 +89,6 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
               dokument: h.dokument,
               sendt: h.dato,
               gitt: 'dokument',
-              punktnavn: punktnavnForFristvarsel(saken, id),
             }
           : {
               id,
@@ -127,7 +123,7 @@ export function varsellinjeneIForholdet(
       return { ...felles, dokument: h.hendelse, gitt: iPaaberopelsen ? 'kravet' : 'sendt' };
     }
   );
-  return linjene(varslene, alle);
+  return linjene(saken, varslene, alle);
 }
 
 /** U-9: varslene i alle sporene, med varselet i forholdet først. */

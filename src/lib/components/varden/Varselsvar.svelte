@@ -11,19 +11,14 @@
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
   import { svaretPaaForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import {
-    sisteVarselsvar,
-    svarsporet,
-    sakenFoerBrevet,
-    type VarseletAlene,
-  } from '#lib/kjernesak/vederlagskrav.ts';
+  import { sisteVarselsvar, svarsporet, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kravpost } from '#kjerne/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import { foresporselsvalg, fristpunktForSpoersmaal } from '#lib/kjernesak/fristsvar.ts';
   import { endreValg, valgliste, vedSpesifiseringen, veiledning } from './foresporsler';
   import Avkrysninger from './Avkrysninger.svelte';
-  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Svarhistorikk from './Svarhistorikk.svelte';
   import Valg from './Valg.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -32,11 +27,10 @@
   import Stoettekort from './Stoettekort.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
-  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
+  import { svarISkjemaet, svarEtter } from './innsigelser';
   import Knapperad from './Knapperad.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
   import {
-    hjemmelenVedFormen,
     kravetIKortform,
     tomtVarselsvar,
     utenTekster,
@@ -45,7 +39,7 @@
     innsigelsenI,
     type Varselsvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevene, brevet, standpunktene } from './lesing';
+  import { brevMedUtsagn, brevene, brevet, standpunktene, meddeltISaken } from './lesing';
   import type { Innsigelsen } from './svarvilkaar';
   import {
     manglene,
@@ -112,11 +106,8 @@
   const valgte = $derived(valg.foresporsler ?? (kilder.length === 1 ? [kilder[0]!.valg] : []));
   const medValg = $derived(hjemmel === '33.6.2' ? { ...valg, foresporsler: valgte } : valg);
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.id));
-  const innsigelsene = $derived(
-    innsigelseneVed(innsigelseneISkjemaet(u, spor, varselet.id), hjemmel).filter((x) =>
-      hjemmel === '33.6.2' ? valgte.some((f) => f.element === x.gjelder) : x.gjelder === varselet.id
-    )
-  );
+  const meddelte = $derived(svarISkjemaet(u));
+  const tidligere = $derived(svarEtter(meddelte, hjemmel));
   const utkast = $derived(varselsvaret(utenTekster(medValg), varselet, kjernesak.regler));
   const nyttSvarI = (k: Record<string, unknown>) => {
     const etter = kjernesak.forhaandsvist(k);
@@ -193,7 +184,7 @@
       const s = l.standpunkt;
       return {
         punkt: s.art === 'justering' ? 'justering' : varselpunkt,
-        tekst: oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true),
+        tekst: standpunkttekst(s, true),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };
@@ -272,25 +263,17 @@
     const krevd = u.spor.vederlag.krav.map((k) => plass(k.dokument)).filter((i) => i >= 0);
     if (varselet < 0 || !krevd.some((i) => i < varselet)) return null;
     const brev = brevet(u, svar.dokument);
-    const foer = sakenFoerBrevet(u, svar.dokument);
-    if (!brev || !foer) return null;
+    if (!brev) return null;
+    const { meddelt } = meddeltISaken(u, meddelte);
     return {
       brev,
       poster: kravposterI(krav),
-      linjer: standpunktene(svar, u),
-      innsigelsene: innsigelseneISkjemaet(foer, 'vederlag', svar.gjelder),
+      linjer: standpunktene(svar, u).filter((l) => 'grunn' in l || meddelt(l.standpunkt)),
     };
   });
 
-  /** Svaret på kravposten, etter standpunktet før (MM-U50). */
-  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) => {
-    return leselinjene(
-      f.linjer,
-      p,
-      VEDERLAGET.lagetVilkaar,
-      innsigelseneVed(f.innsigelsene, hjemmelenVedFormen(p), p.id)
-    );
-  };
+  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) =>
+    leselinjene(f.linjer, p, VEDERLAGET.lagetVilkaar);
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
   const virkninger: string[] = [];
 </script>
@@ -368,7 +351,7 @@
   stoettekort={svareneFoer}
   skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse)}
+  {#snippet spoersmaal(feil, begrunnelse, feltet)}
     {#snippet vilkaaret(i: Innsigelsen)}
       {#if i.art === 'grunn'}
         <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
@@ -397,7 +380,7 @@
       <Subsidiaersetning
         vis={!!innsigelsenI(valg.omVarselet) && varseletRammer([justeringenGjelderHvis], hjemmel)}
       />
-      {@render begrunnelse(hjemmel)}
+      {@render begrunnelse(hjemmel, tidligere.length > 0)}
     {/snippet}
     <!-- Punktene i brevet, med samme nummer, og blekkstreken ved punktet som venter på svar
        (`system.md`, «Utkastet er brevet mens det skrives»). -->
@@ -436,10 +419,11 @@
           {/each}
         {/if}
         {@render foranVarselet()}
-        <TidligereInnsigelse
+        <Svarhistorikk
           id={`${uid}-foer`}
-          {innsigelsene}
-          svaret={valg.omSvaret === 'ingen' ? SKJEMA.girOppInnsigelsen : undefined}
+          {tidligere}
+          felt={feltet(varselpunkt)}
+          innsigelse={valg.omSvaret != null && valg.omSvaret !== 'ingen'}
         />
         <Valg
           navn={`${uid}-varsel`}
@@ -467,11 +451,11 @@
             () => valg.omSvaret ?? null, (v: Varselsvalg['omSvaret']) => (valg.omSvaret = v)
           }
           feil={feil(`${uid}-varsel`)}
-          beskrevetAv={innsigelsene.length ? `${uid}-foer` : undefined}
+          beskrevetAv={tidligere.length ? `${uid}-foer` : undefined}
           stablet
         />
         {#if valg.omSvaret === 'ikke_svar'}<p class="dempet">{FRISTSVAR.utenVirkning}</p>{/if}
-        {@render begrunnelse(varselpunkt)}
+        {@render begrunnelse(varselpunkt, tidligere.length > 0)}
       {:else}
         <Varselspoersmaal
           navn={`${uid}-varsel`}
@@ -481,7 +465,8 @@
           valgfri={varselValgfri}
           valgfriHjelp={null}
           aapen
-          {innsigelsene}
+          {tidligere}
+          felt={feltet(hjemmel)}
           feil={feil(`${uid}-varsel`)}
           overskrift={`${uid}-sp-varselet`}
           beskrevetAv={varseletGjelderHvis.length ? `${uid}-varsel-forutsetninger` : undefined}

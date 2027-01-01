@@ -324,6 +324,222 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(await antall()).toEqual(foer);
     });
 
+    describe('saken den nye kommer fra (GR-U40 punkt 9 og 10, VS-U146 punkt 20, #3671)', () => {
+      const les = (sakId: string, bruker: Testbruker = o.te) =>
+        kall(server.url, `${SAKER}/${sakId}`, { bruker, prosjektId: o.prosjekt.id });
+
+      /** En sak der påberopelsen er sendt, og så trukket når `trukket` er satt. */
+      async function gammelSak(trukket = true): Promise<string> {
+        const sakId = await opprettKjernesak(o);
+        const kommandoer = [PAABEROPELSE, ...(trukket ? [{ type: 'trekk', spor: 'forhold' }] : [])];
+        for (const [i, kommando] of kommandoer.entries()) {
+          const svar = await sendKommando(server.url, o, sakId, { versjon: i + 1, kommando });
+          expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+        }
+        await lesNeste();
+        return sakId;
+      }
+
+      async function lesNeste() {
+        const { kode, loepenummer } = await brevgrunnlagFor(o, randomUUID());
+        neste = { kode, loepenummer };
+      }
+
+      async function nySakFra(fra: string, endring: Record<string, unknown> = {}) {
+        const k = kropp(randomUUID(), { opprettet_fra_sak: fra, ...endring });
+        const svar = await send(k);
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+        await lesNeste();
+        return { k, svar };
+      }
+
+      it('lagres i den nye saken, og den gamle får henvisningsraden med relasjonen i samme transaksjon', async () => {
+        const gammel = await gammelSak();
+        const { k } = await nySakFra(gammel);
+        const ny = k.ny_sak_id;
+
+        // Brevet er det totalentreprenøren så, uten et ord om den gamle saken.
+        expect((await lagret(ny)).hendelser.map((h) => [h.event_type, h.versjon])).toEqual([
+          ['sak_opprettet', 1],
+          ['dokument_registrert', 2],
+        ]);
+        const { rader, relasjoner } = await iTransaksjon(
+          o.datalag.base.pool,
+          { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE', team: null },
+          async (r) => {
+            const med = () =>
+              r().input('ny', sql.NVarChar(36), ny).input('gammel', sql.NVarChar(36), gammel);
+            return {
+              rader: (
+                await med().query(
+                  `SELECT sak_id, event_id, event_type, versjon, aktor_rolle, data,
+                          CAST(transaksjon AS nvarchar(20)) AS transaksjon
+                     FROM koe.hendelse WHERE sak_id IN (@ny, @gammel) ORDER BY versjon`
+                )
+              ).recordset,
+              relasjoner: (
+                await med().query(
+                  'SELECT sak_id, fra_sak_id, art FROM koe.sakrelasjon WHERE sak_id IN (@ny, @gammel)'
+                )
+              ).recordset,
+            };
+          }
+        );
+        const opprettet = rader.find((r) => r.sak_id === ny && r.versjon === 1)!;
+        expect(JSON.parse(opprettet.data)).toEqual({
+          sakstittel: TITTEL,
+          sakstype: 'krav_om_endringsordre',
+          opprettet_fra_sak: gammel,
+        });
+        const henvisning = rader.filter((r) => r.sak_id === gammel).at(-1)!;
+        expect(henvisning).toMatchObject({
+          event_type: 'henvisning_fra_sak',
+          versjon: 4,
+          aktor_rolle: 'TE',
+          transaksjon: opprettet.transaksjon,
+        });
+        expect(JSON.parse(henvisning.data)).toEqual({
+          art: 'ny_sak_opprettet',
+          fra_sak: ny,
+          fra_hendelse: opprettet.event_id.toLowerCase(),
+        });
+        expect(relasjoner).toEqual([{ sak_id: gammel, fra_sak_id: ny, art: 'ny_sak_opprettet' }]);
+      });
+
+      it('begge partene ser den andre saken fra begge, og trekket i den gamle slik det er når saken leses', async () => {
+        const gammel = await gammelSak(false);
+        const gammelKode = (await lagret(gammel)).kode[0];
+        const { k } = await nySakFra(gammel);
+        const nyKode = (await lagret(k.ny_sak_id)).kode[0];
+        const fra = {
+          sak_id: gammel,
+          sakskode: gammelKode,
+          sakstittel: 'Skiva',
+          forstaatt: true,
+          avslutning: null,
+        };
+        for (const bruker of [o.te, o.bh]) {
+          expect((await les(k.ny_sak_id, bruker)).kropp).toMatchObject({
+            opprettet_fra: fra,
+            nye_saker: [],
+          });
+          expect((await les(gammel, bruker)).kropp).toMatchObject({
+            opprettet_fra: null,
+            nye_saker: [
+              { sak_id: k.ny_sak_id, sakskode: nyKode, sakstittel: TITTEL, avslutning: null },
+            ],
+          });
+        }
+
+        const trekk = await sendKommando(server.url, o, gammel, {
+          versjon: 3,
+          kommando: { type: 'trekk', spor: 'forhold' },
+        });
+        expect(trekk.status, JSON.stringify(trekk.kropp)).toBe(201);
+        expect((await les(k.ny_sak_id, o.bh)).kropp.opprettet_fra).toEqual({
+          ...fra,
+          avslutning: {
+            betegnelse: 'paaberopelsen_trukket',
+            dato: expect.stringMatching(/^\d{4}-\d\d-\d\d$/),
+          },
+        });
+      });
+
+      it('en avsluttet sak kan tas opp i flere nye saker, og den viser alle i rekkefølgen de ble opprettet', async () => {
+        const gammel = await gammelSak();
+        const nye = [await nySakFra(gammel), await nySakFra(gammel), await nySakFra(gammel)].map(
+          ({ k }) => k.ny_sak_id
+        );
+        const { nye_saker } = (await les(gammel)).kropp;
+        expect((nye_saker as { sak_id: string }[]).map((s) => s.sak_id)).toEqual(nye);
+      });
+
+      it('kontrollsak: uten feltet er saken ikke knyttet til noen', async () => {
+        const k = kropp();
+        expect((await send(k)).status).toBe(201);
+        expect((await les(k.ny_sak_id)).kropp).toMatchObject({
+          opprettet_fra: null,
+          nye_saker: [],
+        });
+        const [opprettet] = (await lagret(k.ny_sak_id)).hendelser;
+        expect(JSON.parse(opprettet.data)).not.toHaveProperty('opprettet_fra_sak');
+      });
+
+      it('en ukjent sak og en sak i et annet prosjekt gir samme avslag, og ingenting skrives (RV-07)', async () => {
+        const fremmed = await opprettKjernesak(o, o.annetProsjekt);
+        const foer = await antall();
+        const svarene = [];
+        for (const fra of [randomUUID(), fremmed])
+          svarene.push(await send(kropp(randomUUID(), { opprettet_fra_sak: fra })));
+        expect(svarene[0].status).toBe(403);
+        expect(svarene[0].kropp.error).toBe('FORBIDDEN');
+        expect(svarene[1].status).toBe(svarene[0].status);
+        expect(svarene[1].kropp).toEqual(svarene[0].kropp);
+        expect(await antall()).toEqual(foer);
+      });
+
+      it.each([
+        ['en tekst som ikke er en UUID', 'KOE-1', 403],
+        ['et tall', 17, 400],
+        ['et objekt', { id: randomUUID() }, 400],
+        ['en liste', [randomUUID()], 400],
+        ['null', null, 400],
+      ])('%s avvises, og ingenting skrives', async (_hva, verdi, status) => {
+        const foer = await antall();
+        const svar = await send(kropp(randomUUID(), { opprettet_fra_sak: verdi }));
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(status);
+        expect(await antall()).toEqual(foer);
+      });
+
+      it('saken kan ikke komme fra seg selv', async () => {
+        const gammel = await gammelSak();
+        const svar = await send(
+          kropp(randomUUID(), { ny_sak_id: gammel, opprettet_fra_sak: gammel })
+        );
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+      });
+
+      it('et nytt forsøk gir ingen ny henvisningsrad, og en annen sak under samme kommando-ID avvises (#418)', async () => {
+        const gammel = await gammelSak();
+        const annen = await gammelSak();
+        const { k, svar } = await nySakFra(gammel);
+        const foer = await antall();
+        const igjen = await send(k);
+        expect(igjen.status).toBe(201);
+        expect(igjen.kropp).toEqual(svar.kropp);
+        const endret = await send({ ...k, opprettet_fra_sak: annen });
+        expect(endret.status).toBe(422);
+        expect(endret.kropp.error).toBe('KOMMANDO_ID_BRUKT');
+        expect(await antall()).toEqual(foer);
+      });
+
+      it('avviser kjernen påberopelsen, får den gamle saken ingen henvisningsrad', async () => {
+        const gammel = await gammelSak();
+        const foer = await antall();
+        const svar = await send(
+          kropp(randomUUID(), { opprettet_fra_sak: gammel, brevtekst: ['En annen tekst.'] })
+        );
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+        expect(await antall()).toEqual(foer);
+      });
+
+      it('byggherren kan ikke opprette en sak fra en annen (KT-U12 punkt 2)', async () => {
+        const gammel = await gammelSak();
+        const foer = await antall();
+        const svar = await send(kropp(randomUUID(), { opprettet_fra_sak: gammel }), o.bh);
+        expect(svar.kropp.rule, JSON.stringify(svar.kropp)).toBe('FEIL_PART');
+        expect(await antall()).toEqual(foer);
+      });
+
+      it('en sak i prosjektet som TS-kjernen ikke har skrevet, finnes ikke', async () => {
+        const fremmed = await opprettKjernesak(o, o.prosjekt, null);
+        const foer = await antall();
+        const svar = await send(kropp(randomUUID(), { opprettet_fra_sak: fremmed }));
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(404);
+        expect(await antall()).toEqual(foer);
+      });
+    });
+
     describe('vedleggene lastet opp før saken, og varselet etter punkt 32.2 (#1037)', () => {
       const PDF = Buffer.from('%PDF-1.4\n%%EOF\n');
       const UTEN_SAK = '/api/kjerne/vedlegg';
@@ -474,6 +690,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         expect(utenVarsel.status, JSON.stringify(utenVarsel.kropp)).toBe(422);
         expect(utenVarsel.kropp.error).toBe('KOMMANDO_ID_BRUKT');
         expect(await antall()).toEqual(foer);
+      });
+
+      it('med et dokument og en sak den nye kommer fra, får den gamle saken henvisningsraden (GR-U40 punkt 9, #3671)', async () => {
+        const gammel = await opprettKjernesak(o);
+        const v = (await lastOpp()).vedlegg!;
+        const k = { ...medVedlegg([v], epost(v, '2026-10-01')), opprettet_fra_sak: gammel };
+        const svar = await send(k);
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+        expect(svar.kropp.versjon).toBe(3);
+        const { hendelser } = await lagret(gammel);
+        expect(hendelser.map((h) => h.event_type)).toEqual(['sak_opprettet', 'henvisning_fra_sak']);
+        expect(JSON.parse(hendelser[1].data)).toMatchObject({
+          art: 'ny_sak_opprettet',
+          fra_sak: k.ny_sak_id,
+        });
       });
 
       it('dokumentet leveres til mappen med koden påberopelsen gir saken, og har ingen egen PDF (#3027, LV-U11)', async () => {

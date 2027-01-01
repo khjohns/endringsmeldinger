@@ -131,8 +131,8 @@ export function regelendringen(lagBaner: () => Baner): void {
       );
     });
 
-    // VS-U167 og VS-U146 punkt 12: byggherren tar stilling til innsigelsen også etter regelendringen.
-    it('godtar revisjonen som frafaller innsigelsen etter regelendringen (VS-U167, MM-U9)', async () => {
+    // VS-U167 og VS-U178: byggherren tar stilling til innsigelsen også etter regelendringen.
+    it('godtar et nytt svar uten innsigelse etter regelendringen (VS-U167, MM-U9)', async () => {
       const s = saker['til revisjon'];
       const n1 = utledJournal(s.journal, N1);
       const g = n1.spor.vederlag.gjeldendeSvar!;

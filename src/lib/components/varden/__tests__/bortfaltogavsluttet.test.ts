@@ -120,8 +120,14 @@ describe('avslaget på forholdet er godtatt', () => {
 });
 
 describe('uten innsigelse mot varselet', () => {
-  it('siden for forholdet sier at byggherren ikke har noen innsigelse', async () => {
+  it('et internt valg om varselet gjengis ikke som meddelt på siden for forholdet (MM-U60 punkt 7)', async () => {
     await vis([PAABEROPELSE, svar('avslaatt')], 'forhold');
+    expect(teksten()).not.toContain('Byggherren har ingen innsigelse mot varselet');
+    expect(teksten()).not.toMatch(/godkjenner at .* i tide/);
+  });
+
+  it('siden for forholdet sier at byggherren ikke har noen innsigelse', async () => {
+    await vis([PAABEROPELSE, svar('avslaatt', false), nyttSvar('avslaatt')], 'forhold');
     expect(teksten()).toContain(
       'Byggherren har ingen innsigelse mot varselet etter punkt 32.2 i brev 1.'
     );
@@ -139,7 +145,7 @@ describe('uten innsigelse mot varselet', () => {
     ],
     [
       { art: 'spesifisering', id: 's', iTide: true } as never,
-      'Byggherren har ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1)',
+      'Byggherren har ingen innsigelse mot når kravet om antall dager ble spesifisert (punkt 33.6.1)',
     ],
   ])('standpunktet til vederlaget og fristen: %#', (s, tekst) => {
     expect(standpunkttekst(s, false).replace(/\u00a0/g, ' ')).toBe(tekst);

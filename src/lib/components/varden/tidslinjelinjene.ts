@@ -7,7 +7,7 @@
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { OppgittDatofelt, Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
+import { datoenForDokumentet, sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import {
   brevene,
   dagenSendt,
@@ -17,8 +17,9 @@ import {
   type Brevet,
   type Brevref,
 } from './lesing';
+import { iDagIOslo } from './dagen.svelte';
 import { utgifteneIVarselet } from '#lib/kjernesak/vederlagskrav.ts';
-import { KRAVSKJEMA, TIDSLINJE, VARSLENE, dagensDato, kl, oppgittDato } from './tekster';
+import { KRAVSKJEMA, TIDSLINJE, VARSLENE, kl, oppgittDato } from './tekster';
 import {
   akseptfristene,
   varsellinjeneIForholdet,
@@ -45,7 +46,7 @@ export type Utfyltlinje = Pick<Datolinje, 'naar' | 'hva' | 'kilde'>;
 
 /** Dagen brevet sendes. */
 export const sendelinjen = (hva: string): Utfyltlinje => ({
-  naar: dagensDato(),
+  naar: iDagIOslo(),
   hva,
   kilde: KRAVSKJEMA.naarDuSender,
 });
@@ -152,7 +153,7 @@ function brevlinjene(u: Utledning, spor: Spor, regler?: Regelsett, gjelder?: str
     return {
       ...brevkilden(b),
       noekkel: b.id,
-      naar: dagenSendt(b),
+      naar: (b.lagtTilAv === 'TE' && datoenForDokumentet(u, b.id)) || dagenSendt(b),
       hva,
       tillegg: [
         ...(b.beskrivelse ? [b.beskrivelse] : []),

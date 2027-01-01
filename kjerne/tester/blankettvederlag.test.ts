@@ -436,7 +436,7 @@ describe('svaret på varslene om enhetsprisene for seg (VS-U146 punkt 16 og V7)'
     });
     expect(linjene(r).filter((l) => /^[23] .*\t/.test(l))).toEqual([
       '2 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren gjør gjeldende at varselet etter punkt 34.3.3 kom for sent. Byggherren godtar at enhetsprisene justeres hvis byggherren har risikoen og innsigelsen etter punkt 34.3.3 ikke fører frem.',
-      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren bestrider at enhetsprisene skal justeres.',
+      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren bestrider at enhetsprisene skal justeres. Byggherren har ingen innsigelse mot varselet etter punkt 34.3.3.',
     ]);
   });
 });
@@ -454,7 +454,7 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
       'Nr.\tKravpost\tKrevd\tGodkjent',
       'P1\tPumping\tEtter regning\tRegningsarbeid',
       'P1\tPumping\tRegningsarbeid\tEtter regning',
-      'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
+      'Oppgjør Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
       innsigelsen,
       'Godkjent Regningsarbeid',
     ]);
@@ -526,23 +526,19 @@ describe('byggherren mener at varselet etter punkt 34.4 mangler (VS-U146 punkt 1
   });
 
   it.each([
-    [
-      'for_sent',
-      'mangler',
-      /^Byggherren gjør gjeldende at varselet mangler, jf\. innsigelsen i .+ om at varselet kom for sent\.$/,
-    ],
+    ['for_sent', 'mangler', 'Byggherren gjør gjeldende at varselet mangler.'],
     [
       'mangler',
       'for_sent',
-      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i .+ om at varselet mangler\.$/,
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
     ],
     [
       'for_sent',
       'for_sent',
-      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i [^,]+ av [^,]+ 2026\.$/,
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
     ],
   ])(
-    'gikk innsigelsen først ut på «%s» og nå på «%s», sier brevet hva den gikk ut på (VS-U146 punkt 13)',
+    'etter «%s» og nå «%s» står bare nåværende standpunkt i brevet uten valgt henvisning (VS-U179)',
     (foer, naa, setningen) => {
       const { s } = medKravet([REGNING], {}, PAABEROPELSE);
       svarer(s, { P1: medInnsigelsen(foer) });
@@ -551,7 +547,7 @@ describe('byggherren mener at varselet etter punkt 34.4 mangler (VS-U146 punkt 1
         erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
         svar: vederlagssvar(s, { P1: medInnsigelsen(naa) }, {}, null),
       });
-      expect(ruten(r)).toMatch(setningen);
+      expect(ruten(r)).toBe(setningen);
     }
   );
 });

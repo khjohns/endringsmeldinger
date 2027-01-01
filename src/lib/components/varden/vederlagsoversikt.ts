@@ -31,7 +31,14 @@ import {
   varsleneForVederlagskravet,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { medForbehold, omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
+import {
+  brevetMedDatoen,
+  medForbehold,
+  meddeltISaken,
+  omOppgjoersformen,
+  svaretPaaGjeldende,
+  type Brevet,
+} from './lesing';
 import { varselbrevVedSvaret, type Standpunktliste, type Innsigelsen } from './svarvilkaar';
 
 type Tilstand = ReturnType<typeof tilstandenIVederlaget>[number];
@@ -199,14 +206,14 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
         brev: b,
       }));
   }
+  const { meddelt, perId } = meddeltISaken(u);
   const leggTil = (standpunkt: Standpunkt, vilkaar: Innsigelsen[] = []) =>
     liste.standpunkter.push({
       standpunkt,
-      brev:
-        standpunkt.art === 'rettidighet' ? varselbrevVedSvaret(u, svar, standpunkt, alle) : null,
+      brev: varselbrevVedSvaret(u, perId.get(standpunkt.id), alle),
       vilkaar: vilkaar.length ? { vilkaar, heller: false } : undefined,
     });
-  const punkter = utfall.standpunkter;
+  const punkter = utfall.standpunkter.filter(({ x }) => meddelt(x));
   for (const { x } of punkter) if (postenISvaret(x) === undefined) leggTil(x);
   for (const post of poster) {
     for (const { x, foran } of punkter) {
@@ -216,8 +223,8 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
         if (post.beloepsresultat) leggTil(x);
         continue;
       }
-      if (x.art === 'rettidighet' && x.hjemmel === '34.4') {
-        if (!x.iTide) merknader.push({ standpunkt: x, post });
+      if (x.art === 'rettidighet' && x.hjemmel === '34.4' && !x.iTide) {
+        merknader.push({ standpunkt: x, post });
         continue;
       }
       if (x.art === 'oppgjoersform' && !x.aksepterer && x.oensket)
@@ -250,17 +257,12 @@ export const varsleneFoerArbeidet = (
   { kravpost }: Pick<Posten, 'kravpost'>,
   alle: readonly Brevet[]
 ): { id: string; brev: Brevet | null; dato: string }[] =>
-  (kravpost.varsler ?? []).flatMap((v) =>
-    v.hjemmel === '34.4'
-      ? [
-          {
-            id: v.id,
-            brev: alle.find((b) => b.id === stedetForVarselet(v)) ?? null,
-            dato: v.henvisning.dato,
-          },
-        ]
-      : []
-  );
+  (kravpost.varsler ?? []).flatMap((v) => {
+    if (v.hjemmel !== '34.4') return [];
+    const { dato } = v.henvisning;
+    const b = alle.find((b) => b.id === stedetForVarselet(v));
+    return [{ id: v.id, brev: b ? brevetMedDatoen(b, dato) : null, dato }];
+  });
 
 /** Summen av de faste beløpene i hvert krav i vederlaget, etter brevet med kravet (U-12). */
 export function kravbeloepene(u: Utledning): Map<string, number> {

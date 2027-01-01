@@ -16,9 +16,10 @@ import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { brevet, paaberopteVarsler } from '#lib/components/varden/lesing.ts';
+import { paaberopteVarsler } from '#lib/components/varden/lesing.ts';
 import { STILLING } from '#lib/components/varden/tekster/handlingene.ts';
-import { oppgivelsestekst } from '#lib/components/varden/tekster/index.ts';
+import { svarISkjemaet } from '../innsigelser';
+import { linjenFor } from './svarhistorikken';
 
 const medP1 = (oppgjoersform: string, ekstra: Record<string, unknown> = {}): Handling => ({
   handling: 'krav',
@@ -34,8 +35,8 @@ const innsigelsen: Handling = {
   ],
 };
 
-/** Et nytt svar som gir opp innsigelsen (VS-U63). */
-const oppgivelsen: Handling = {
+/** Et nytt svar uten innsigelse (VS-U178). */
+const utenInnsigelse: Handling = {
   handling: 'revisjon',
   spor: 'vederlag',
   kravposter: [{ post: 'P1', aksepterer: true, varslet_i_tide: true }],
@@ -100,16 +101,17 @@ describe.each([
     ).toContain(`at ${IKKE_VARSLET} (punkt 34.4).`);
   });
 
-  it('oppgivelsen viser til brevet med innsigelsen, og visningen gjengir den slik den var der (VS-U63, MM-U50)', async () => {
-    const sakene = await saken(utenVarsel, [innsigelsen, oppgivelsen]);
+  it('svaret uten innsigelse endrer ikke brevet med innsigelsen eller visningen av det (VS-U178, MM-U50)', async () => {
+    const sakene = await saken(utenVarsel, [innsigelsen, utenInnsigelse]);
     const [medInnsigelsen, etter] = sakene.slice(-2) as [Utledning, Utledning];
     const iBrevet = medInnsigelsen.spor.vederlag.gjeldendeSvar!.dokument;
-    const oppgitt = etter.spor.vederlag.gjeldendeSvar!.dokument;
-    expect(brevteksten(etter, oppgitt)).toMatch(
-      /Byggherren gir opp innsigelsen i brev \d+ av \d+\. \p{L}+ \d{4} mot varselet før oppstart av regningsarbeidet for P1\./u
-    );
-    expect(oppgivelsestekst('34.4', brevet(etter, iBrevet)!, true, 'P1')).toMatch(
-      /totalentreprenøren ikke varslet før arbeidet med P1 ble igangsatt$/
-    );
+    const nytt = etter.spor.vederlag.gjeldendeSvar!.dokument;
+    expect(brevteksten(etter, nytt)).toMatch(/Byggherren har ingen innsigelse mot varselet/);
+    expect(brevteksten(etter, nytt)).not.toMatch(/gir opp|kom i tide|frafall/);
+    expect(brevteksten(etter, iBrevet)).toBe(brevteksten(medInnsigelsen, iBrevet));
+    const tidligere = svarISkjemaet(etter).filter((x) => x.standpunkt.hjemmel === '34.4');
+    expect(tidligere.map((x) => x.dokument)).toEqual([iBrevet, nytt]);
+    expect(linjenFor(tidligere[0]!)).toMatch(/: For sent\. Kravet i brev \d+, P1 /);
+    expect(linjenFor(tidligere[1]!)).toMatch(/: Ingen innsigelse\. Kravet i brev \d+, P1 /);
   });
 });

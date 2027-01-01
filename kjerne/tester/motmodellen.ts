@@ -27,7 +27,6 @@ import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts'
 import { registrertDato } from '../format/leser.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
-import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { FULLT, godta, svarVederlag } from './omleggingsforloep.ts';
@@ -378,9 +377,8 @@ function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', 
     krav?.id ?? 'ingen',
     {
       resultat: om.ellers === 'frafalt' ? 'paalegg_frafalt' : om.ellers,
-      ...(om.hvis.length || krav?.innhold.hovedkategori === 'endring'
-        ? { grunnlag_varslet_i_tide: !om.hvis.length }
-        : {}),
+      // VS-U178. Uten et eget utfall ved for sen varsling har modellen ingen innsigelse.
+      grunnlag_varslet_i_tide: om.hvis.length === 0,
     },
     {}
   );
@@ -1069,9 +1067,8 @@ function vederlagskommandoene(
               : tall === 0
                 ? { vurdering: 'avslaatt' }
                 : { vurdering: 'delvis', godkjent_beloep: tall }),
-          ...(post?.saerskilt || p.mot34_1_3 != null
-            ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null }
-            : {}),
+          // VS-U178. Modellen tar stilling også for ordinære poster etter en tidligere innsigelse.
+          saerskilt_varslet_i_tide: p.mot34_1_3 == null,
           // En tom liste er at varselet mangler.
           ...(p.mot34_1_3?.length === 0 ? { saerskilt_mener_om_varselet: 'mangler' } : {}),
           ...(harOrd
@@ -1086,17 +1083,11 @@ function vederlagskommandoene(
       ];
     });
     const svaret = gjeldendeKrav
-      ? vederlagssvar(
-          s,
-          Object.fromEntries(vurderingene),
-          varselEtter3412KrevesIkke(u) && !v.forSent
-            ? {}
-            : {
-                hovedkrav_varslet_i_tide: !v.forSent,
-                ...(variant === 'begge' &&
-                  v.forSent && { mener_om_varselet: 'for_sent_og_mangler' }),
-              }
-        )
+      ? vederlagssvar(s, Object.fromEntries(vurderingene), {
+          // VS-U178. Bruk modellens valg også når varselet etter 34.1.2 ellers er valgfritt.
+          hovedkrav_varslet_i_tide: !v.forSent,
+          ...(variant === 'begge' && v.forSent && { mener_om_varselet: 'for_sent_og_mangler' }),
+        })
       : svar('vederlag', 'ingen', { kravposter: [] });
     ut.push(
       gjeldendeSvar
@@ -1265,9 +1256,63 @@ function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boole
   );
 }
 
-/** VS-U168. Modellen avviser det nye kravet, mens løsningen skal ta det imot. */
+const harKrav = (v: OmVederlaget | null | undefined): v is Vederlagskrav =>
+  !!v && typeof v === 'object' && 'krever' in v;
+
+const viserTil = (krav: Vederlagskrav, varsel: Varsel) =>
+  [...krav.viserTil, ...krav.krever.flatMap((p) => p.varsler)].some(
+    (v) => JSON.stringify(v) === JSON.stringify(varsel)
+  );
+
+/** Et svar på et varsel uten innsigelse, etter en innsigelse mot et annet varsel etter samme bestemmelse. */
+function ingenInnsigelseEtterEnAnnen({ brev, utfall }: Vederlagskjede): boolean {
+  const siste = brev.at(-1)!;
+  const harHatt = (punkt: string) =>
+    brev.slice(0, -1).some(({ vederlaget: v, omVarsler }) => {
+      if (omVarsler.some((x) => x.innsigelse && x.varsel.punkt === punkt)) return true;
+      if (v === null || typeof v === 'string' || !('poster' in v)) return false;
+      if (punkt === 'p34_1_2') return v.forSent;
+      return v.poster.some(
+        (p) => ({ p34_1_3: p.mot34_1_3, p34_3_3: p.mot34_3_3, p34_4: p.merknad344 })[punkt] != null
+      );
+    });
+  const kravet = brev
+    .map((b) => b.vederlaget)
+    .filter((v) => v === 'trekker' || harKrav(v))
+    .at(-1);
+  // Bygger kravet på varselet, skal svaret stå i svaret på kravet, som i modellen.
+  const kravetByggerPaa = (varsel: Varsel) => harKrav(kravet) && viserTil(kravet, varsel);
+  // Modellen avviser også et svar på et varsel som ikke er sendt. Det skal kjernen også gjøre.
+  const erSendt = (varsel: Varsel) =>
+    brev
+      .slice(0, -1)
+      .some(
+        ({ fra, nr, varsler, vederlaget: v }) =>
+          fra === 'TE' &&
+          (varsler.some(
+            (x) =>
+              'brev' in varsel.sted &&
+              varsel.sted.brev === nr &&
+              x.punkt === varsel.punkt &&
+              x.gjelder === varsel.gjelder
+          ) ||
+            (harKrav(v) && viserTil(v, varsel)))
+      );
+  return (
+    utfall === null &&
+    siste.forholdet === null &&
+    siste.vederlaget === null &&
+    siste.omVarsler.length > 0 &&
+    siste.omVarsler.every(
+      (x) =>
+        !x.innsigelse && erSendt(x.varsel) && harHatt(x.varsel.punkt) && !kravetByggerPaa(x.varsel)
+    )
+  );
+}
+
+/** VS-U168 og VS-U178 vilkår 2. Modellen avviser brevet, mens løsningen skal ta det imot. */
 const forventetAvvik = (kjede: Vederlagskjede) =>
-  nyttKravEtterGodtattInnsigelse(kjede) ? 'tatt imot' : null;
+  nyttKravEtterGodtattInnsigelse(kjede) || ingenInnsigelseEtterEnAnnen(kjede) ? 'tatt imot' : null;
 
 /**
  * Modellen har ett brev der løsningen har ett for varslene og ett for kravet. Den avviser et eget varsel ved siden av et

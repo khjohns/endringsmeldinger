@@ -9,6 +9,7 @@ import { maaGodkjennes } from '../kjerne/kommandoer/godkjenning.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { utstedelse } from '../kjerne/kommandoer/endringsordre.ts';
 import { sakensKode } from '../kjerne/format/brevet.ts';
+import { lesJournal, sakstittelen, sakstypenTil } from '../kjerne/format/leser.ts';
 import {
   utledJournal,
   vurder,
@@ -24,13 +25,17 @@ import {
   type Sakskode as Kjernesakskode,
 } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
-import { type Leveringskvittering, visning } from '../kjerne/utledning/visning.ts';
+import {
+  type Leveringskvittering,
+  saksavslutningen,
+  visning,
+} from '../kjerne/utledning/visning.ts';
 import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, kontraktInaktiv, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
-import { lesSaken, lesSakensMaal, type Brevgrunnlag } from './lager.ts';
+import { lesSaken, lesSakensMaal, type Brevgrunnlag, type KnyttetSak } from './lager.ts';
 import type { Sakslenke } from './catenda.ts';
-import { sakenErAapen } from './kontraktsstatus.ts';
+import { sakenErAapen } from '../kjerne/utledning/predikater.ts';
 import {
   IngenTopicBoard,
   InngaarAlleredeIEndringsordre,
@@ -155,6 +160,21 @@ function sakenSomVises(
   return { versjon: u.versjon, visning: visning(u, kjerne.regler, oppdrag) };
 }
 
+/**
+ * En knyttet sak til «Knyttet til» (GR-U40 punkt 9, VS-U146 punkt 20), regnet når saken leses. Er
+ * `forstaatt` usann, sier ikke `avslutning: null` at saken er åpen.
+ */
+function knyttetSomVises({ sakId, sakskode, journal }: KnyttetSak, kjerne: Kjerne) {
+  const u = utledJournal(journal, kjerne);
+  return {
+    sak_id: sakId,
+    sakskode,
+    sakstittel: sakstittelen(u.journal),
+    forstaatt: u.forstaatt,
+    avslutning: saksavslutningen(u),
+  };
+}
+
 /** Statusen brevet leveres med, og om saken er åpen, etter den siste raden i `journal`. */
 function etterRaden(journal: Journalrad[], kjerne: Kjerne) {
   const u = utledJournal(journal, kjerne);
@@ -186,6 +206,7 @@ export async function sakssvar(
       navn: true,
       merking: true,
       brevlesing: part !== null,
+      knyttede: true,
     });
   } catch (feil) {
     if (feil instanceof SakFinnesIkke) return finnesIkke();
@@ -200,6 +221,7 @@ export async function sakssvar(
     kontraktsforkortelse,
     brevhode,
     klokkaIBasen,
+    knyttede,
   } = saken;
   // Et navneoppslag som feiler, gir identiteten (CLAUDE.md). Loggen har feilen, ingen navn.
   if ('navnefeil' in saken) loggFeil('Navneoppslaget i saken feilet', navnefeil, 'warn');
@@ -215,6 +237,10 @@ export async function sakssvar(
       brevhode,
       klokka_i_basen: klokkaIBasen,
       kan_foreslaa_sakskode: sakskode === null && kanForeslaaSakskode,
+      opprettet_fra: knyttede?.opprettetFra
+        ? knyttetSomVises(knyttede.opprettetFra, avh.kjerne)
+        : null,
+      nye_saker: (knyttede?.nyeSaker ?? []).map((s) => knyttetSomVises(s, avh.kjerne)),
       ...sakenSomVises(journal, avh.kjerne, oppdrag),
       journal: journal.map((r) => ({
         event_id: r.event_id,
@@ -420,6 +446,9 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
  * alt varslet etter punkt 32.2 utenfor løsningen, står det i `varsel` med datoen og filen, som
  * også ligger ved påberopelsen. Dokumentet legges til som versjon 2, og påberopelsen er versjon 3 og
  * bygger på varselet i det (VS-U146 punkt 10).
+ *
+ * `opprettet_fra_sak` er saken den nye kommer fra, når totalentreprenøren oppgir den (GR-U40 punkt 9).
+ * Tilgangskontrollen krever den i prosjektet før behandleren kalles (RV-07).
  */
 async function opprettMedPaaberopelse(
   { bruker, prosjekt, side, kropp }: Opprettelsesforespoersel,
@@ -434,12 +463,14 @@ async function opprettMedPaaberopelse(
     tittel,
     paaberopelse,
     varsel,
+    opprettet_fra_sak: fraSakId = null,
   } = kropp as {
     kommando_id: string;
     ny_sak_id: string;
     tittel: string;
     paaberopelse: Record<string, unknown> & { innhold: Record<string, unknown> };
     varsel?: Record<string, unknown>;
+    opprettet_fra_sak?: string;
   };
   const vedleggider = vedleggIder(paaberopelse);
   const brev = brevfeltINySak(kropp);
@@ -456,6 +487,7 @@ async function opprettMedPaaberopelse(
       ny_sak_id: sakId,
       tittel,
       paaberopelse,
+      opprettet_fra_sak: fraSakId ?? undefined,
       ...brev,
       varsel,
     }),
@@ -473,8 +505,17 @@ async function opprettMedPaaberopelse(
       kommando,
       vedleggider,
       (grunnlag) => {
-        const { tidspunkt, vedlegg } = grunnlag;
-        const nySak = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, side.rolle);
+        const { tidspunkt, vedlegg, fraJournalen } = grunnlag;
+        const nySak = opprettelse(
+          { type: 'opprett_sak', sakstittel: tittel },
+          side.rolle,
+          fraSakId !== null && fraJournalen
+            ? {
+                sakId: fraSakId,
+                sakstype: sakstypenTil(lesJournal(fraJournalen, avh.kjerne.leserformat)),
+              }
+            : null
+        );
         if (!nySak.godtatt) return { skriv: false, avvisning: nySak };
         const opprettet: Journalrad = {
           event_id: avh.nyId(),
@@ -513,7 +554,8 @@ async function opprettMedPaaberopelse(
           opprettet,
           paaberopelse: (t) => skriv(medVarseletI(krav, rad), t, [opprettet, rad]),
         };
-      }
+      },
+      { fraSakId }
     );
   } catch (feil) {
     if (feil instanceof IngenTopicBoard)
@@ -524,7 +566,7 @@ async function opprettMedPaaberopelse(
       );
     if (feil instanceof SakIdBrukt)
       return feilsvar(409, 'SAK_ID_BRUKT', 'Saks-ID-en er brukt. Saken er ikke opprettet.');
-    return skriveavvisning(feil);
+    return saksavvisning(feil);
   }
   if (utfall.skriv === false) return regelavvisning(utfall.avvisning);
   vekk(avh);

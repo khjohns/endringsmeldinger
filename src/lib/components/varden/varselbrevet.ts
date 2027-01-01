@@ -4,7 +4,12 @@
  * (`varselendringer`).
  */
 
-import { punktnavnIDokument } from '#kjerne/innganger/varselvalget.ts';
+import {
+  iDetRettedeDokumentet,
+  punktnavnIDokument,
+  varseletNaa,
+  type VarselMedSted,
+} from '#kjerne/innganger/varselvalget.ts';
 import type {
   Dokument,
   Svar,
@@ -15,16 +20,15 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   alleKravene,
-  avsluttetAvTe,
+  gjelderAndreVarslerEtterByttet,
+  sakenErAapen,
   varsleneEtterDato,
-  varsleneISaken,
   varsleneSomKanVelges,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { fristvarslerHenvisningenKanVelge } from '#lib/kjernesak/kravene.ts';
 import type { Henvisningsbrevvalg } from './kommandoer';
 import {
   kjentKravvarsel,
-  svaretGjelderEtAnnetVarsel,
   svaretGjelderVarselet,
   varsleneByttetKanVelge,
   varsleneHenvisningenKanVelge,
@@ -42,12 +46,24 @@ const varselref = (
   dato,
   brev: brevetMedDatoen(brevet(u, id)!, dato, punktnavn),
 });
-const refTil = (u: Utledning, { id, henvisning: h }: VarselIPaaberopelsen): Varselref =>
+const refTil = (u: Utledning, { id, henvisning: h }: VarselMedSted): Varselref =>
   varselref(
     u,
     stedet(h),
     h.dato,
     'dokument' in h ? punktnavnIDokument(u, h.dokument, h.element ?? id) : null
+  );
+
+/** Et varsel i byttet, med samme punkt som brevet får. */
+const refTilValget = (
+  u: Utledning,
+  { sted, dato, valg }: Pick<ValgbartIVederlaget, 'sted' | 'dato'> & { valg: { varsel: string } }
+): Varselref =>
+  varselref(
+    u,
+    stedet(sted),
+    dato,
+    'dokument' in sted ? punktnavnIDokument(u, sted.dokument, valg.varsel) : null
   );
 
 /**
@@ -73,7 +89,7 @@ export function varseletIBrevet(
       gjelder: iKravet.gjelder,
     };
   }
-  const kjent = varsleneISaken(u).get(id);
+  const kjent = varseletNaa(u, id);
   if (!kjent) return null;
   const paaberopelsen = brevet(u, kjent.paaberopelsen)!;
   return {
@@ -103,7 +119,7 @@ export function varsleneIByttet(u: Utledning) {
     .filter((v) => !v.brukt && !!grensen && v.dato <= grensen)
     .map((v) => ({
       ...v,
-      ref: varselref(u, stedet(v.sted), v.dato),
+      ref: refTilValget(u, v),
     }));
 }
 
@@ -115,7 +131,9 @@ const medRef = (u: Utledning, varslene: readonly ValgbartIVederlaget[]) =>
 
 /** Varslene `poster` kan bytte til i stedet for varselet `fra`, med brevet eller dokumentet de står i. */
 export const varsleneIKravbyttet = (u: Utledning, fra: string, poster: string[]) =>
-  poster.length ? medRef(u, varsleneByttetKanVelge(u, fra, poster)) : [];
+  poster.length
+    ? varsleneByttetKanVelge(u, fra, poster).map((v) => ({ ...v, ref: refTilValget(u, v) }))
+    : [];
 
 /** Valgene fra kjernen og de avkryssede varslene med datoene TE vil oppgi i brevet. */
 export function varsleneIHenvisningen(u: Utledning, spor: Kravspor, utkast: Henvisningsbrevvalg) {
@@ -193,30 +211,29 @@ export function virkningeneAvBrevet(
   return [utfallet, VARSELBREVET.svaretGjelder(brevet(etter, svar.dokument)!, gammelt, kanGodtas)];
 }
 
-/** Brevet med svaret som gjelder det gamle varselet når varselet byttes for `poster` i vederlagskravet. */
+/** Brevet med svaret som gjelder det gamle varselet når varselet `fra` byttes for `poster` i vederlagskravet. */
 export function svaretOmDetGamleIKravet(
   u: Utledning,
+  fra: string,
   til: readonly Pick<ValgbartIVederlaget, 'valg'>[],
   poster: readonly string[]
 ): Brevref | null {
   const { gjeldendeSvar } = u.spor.vederlag;
   return gjeldendeSvar &&
-    (til.length ? til.map((v) => v.valg.varsel) : [null]).some((id) =>
-      svaretGjelderEtAnnetVarsel(u, gjeldendeSvar, id, poster)
-    )
+    gjelderAndreVarslerEtterByttet(u, gjeldendeSvar, {
+      fra,
+      til: til.map((v) => v.valg.varsel),
+      poster,
+    })
     ? brevet(u, gjeldendeSvar.dokument)
     : null;
 }
-
-/** Byggherren kan ikke svare på nytt: saken er avsluttet eller inngår i en endringsordre (VS-U146 punkt 20). */
-export const erLukket = (u: Utledning): boolean =>
-  avsluttetAvTe(u) || u.inngaarIEndringsordre !== null;
 
 export interface Varselendringen {
   /** Brevet med svaret. */
   svaret: string;
   gammelt: DetGamle;
-  /** Se `erLukket`. */
+  /** Byggherren kan ikke svare på nytt (`sakenErAapen`). */
   lukket: boolean;
   byttet: { fra: Varselref[]; til: Varselref[]; i: Brevref } | null;
   rettet: { datoer: { fra: string; til: string }[]; i: Brevref } | null;
@@ -233,6 +250,14 @@ export function varselendringen(u: Utledning): Varselendringen | null {
   const etter = dokumentene({ journal: u.journal.slice(plassenTil(u, svar) + 1) });
   const sisteBrev = (gjelder: (x: Dokument['utsagn'][number]) => boolean) =>
     brevet(u, etter.findLast((d) => d.utsagn.some(gjelder))!.id)!;
+  /** Brevet som byttet ut varselet `fra`, eller det siste byttet. */
+  const byttebrevet = (fra?: string) =>
+    sisteBrev(
+      (x) =>
+        x.art === 'bytte_av_varsel' &&
+        x.poster.includes(svar.gjelder) &&
+        (fra === undefined || x.fra === fra)
+    );
   const ikkeI = (andre: readonly VarselIPaaberopelsen[]) => (v: VarselIPaaberopelsen) =>
     !andre.some((x) => x.id === v.id);
   const rettede = foer.flatMap((v) => {
@@ -242,13 +267,15 @@ export function varselendringen(u: Utledning): Varselendringen | null {
   return {
     svaret: svar.dokument,
     gammelt,
-    lukket: erLukket(u),
+    lukket: !sakenErAapen(u),
     byttet:
       gammelt !== 'datoen'
         ? {
-            fra: foer.filter(ikkeI(naa)).map((v) => refTil(u, v)),
+            fra: foer
+              .filter(ikkeI(naa))
+              .map((v) => refTil(u, iDetRettedeDokumentet(u, v, byttebrevet(v.id).id))),
             til: naa.filter(ikkeI(foer)).map((v) => refTil(u, v)),
-            i: sisteBrev((x) => x.art === 'bytte_av_varsel' && x.poster.includes(svar.gjelder)),
+            i: byttebrevet(),
           }
         : null,
     rettet: rettede.length

@@ -234,28 +234,6 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
   });
 });
 
-describe('uten_virkning i et registrert svar gjelder en innsigelse i svaret (OV-U4)', () => {
-  async function medFristsvaret() {
-    const bane = minnebane();
-    const k = await bygg(bane, ['forlop_a']);
-    return { k, journal: await bane.journal() };
-  }
-  it.each<[string, (k: Kjoering) => string]>([
-    ['et krav', (k) => k.navn.id('K-f1')],
-    ['en ID som ikke finnes', () => randomUUID()],
-  ])('uten_virkning for %s er ikke forstått', async (_navn, id) => {
-    const { k, journal } = await medFristsvaret();
-    const med = endre(journal, k, 'S-f1', (e) => {
-      e.uten_virkning = [id(k)];
-    });
-    expect(forstaatt(journal), 'kontrollsak').toBe(true);
-    expect(forstaatt(med)).toBe(false);
-    expect(grunner(med)).toContainEqual(
-      expect.stringContaining('uten_virkning må vise til ulike innsigelser i fristsvaret')
-    );
-  });
-});
-
 /**
  * KA-U22: sperren for trekk dekker en enighet som bygger på et merket brev. Et
  * avtalt fradrag (KA-U9) avvises av formatet fordi KA-U9 ikke er bygget. Bygges

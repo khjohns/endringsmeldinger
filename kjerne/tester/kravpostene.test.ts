@@ -19,7 +19,7 @@ import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { senkningen, visning } from '../utledning/visning.ts';
-import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -785,8 +785,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
     expect(sv.beslutningsgrunnlag.sammenfall, 'D-17: enig i beregningsregelen').toBe(true);
     expect(brevet(rad)).toContain(
-      'Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
+      'Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
     );
+    // MM-U62 punkt 1: løsningen legger ikke en erklæring om enhetsprisene i munnen på byggherren.
+    expect(brevet(rad)).not.toContain('enhetspriser');
   });
 
   it('byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme (OV-U115 punkt 5, VS-U146 punkt 15)', () => {
@@ -1014,24 +1016,24 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
   });
 
-  it('VS-U63: har byggherren gjort gjeldende at varselet etter punkt 34.4 kom for sent, er «i tide» at innsigelsen gis opp, og brevet sier det', () => {
+  it('VS-U179: etter en innsigelse etter punkt 34.4 meddeler brevet uttrykkelig ingen innsigelse', () => {
     const s = sakMed(regning);
     s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    const oppgivelse = () => ({
+    const nyttSvar = () => ({
       type: 'revisjon',
       erstatter: gjeldende(s).id,
       svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
     });
-    const rad = s.send('BH', oppgivelse());
-    // VS-U77 punkt 10: brevet sier hvilken innsigelse som gis opp.
+    const rad = s.send('BH', nyttSvar());
+    // VS-U179 gjelder også når byggherren svarer på en enkelt kravpost.
     expect(brevet(rad)).toContain(
-      'Varsel før oppstart punkt 34.4 Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
+      'Varsel før oppstart punkt 34.4 Byggherren har ingen innsigelse mot varselet.'
     );
     // VS-U146 punkt 12: også neste svar må si om BH har en innsigelse.
-    expect(s.avvisning('BH', oppgivelse()), 'etter oppgivelsen').toBeNull();
+    expect(s.avvisning('BH', nyttSvar()), 'enda en revisjon').toBeNull();
   });
 
-  it('oppgivelsen viser til innsigelsen i brevet, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, LV-U109)', () => {
+  it('svaret meddeler ingen innsigelse, også når beskrivelsen av kravposten har ordene «ikke ble gitt eller kom for sent» (MM-U50, LV-U109)', () => {
     const s = sakMed({
       ...regning,
       beskrivelse: 'Avklaring av om varselet for P2 ikke ble gitt eller kom for sent',
@@ -1042,9 +1044,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       erstatter: gjeldende(s).id,
       svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
     });
-    expect(brevet(rad)).toContain(
-      'Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
-    );
+    expect(brevet(rad)).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
 
   it('standpunktet til varselet og justeringen gjelder bare kravposter som har dem (KA-U64, KA-U68)', () => {
@@ -1346,15 +1346,15 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const betegnelse = new Map(
         kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => [p.id, p.betegnelse])
       );
-      return standpunkteneTilVarslene(u).map((x) => ({
+      return tidligereSvar(u).map(({ standpunkt: x, dokument }) => ({
         post: betegnelse.get(x.gjelder),
         hjemmel: x.hjemmel,
-        iTide: x.iTide,
-        dokument: x.dokument,
+        iTide: x.art !== 'ikke_svar' && x.iTide,
+        dokument,
       }));
     };
 
-    it('innsigelsen hindrer sammenfall til den er gitt opp (OV-U115 punkt 25, #2316)', () => {
+    it('siste svar uten innsigelse gir sammenfall (OV-U115 punkt 25, #2316)', () => {
       const s = sakMed(justert);
       s.send(
         'BH',
@@ -1366,7 +1366,9 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         revisjon(s, { P2: { aksepterer: true, varslet_i_tide: true, godtar_justering: true } })
       );
       s.send('BH', revisjon(s, { P2: { aksepterer: true, godtar_justering: true } }));
-      expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'innsigelsen er gitt opp').toBe(true);
+      expect(gjeldende(s).beslutningsgrunnlag.sammenfall, 'siste svar er uten innsigelse').toBe(
+        true
+      );
       expect(s.u().forstaatt).toBe(true);
     });
 
@@ -1409,8 +1411,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
       s.send('TE', krav([{ ...justert, justert: false, id: p2 }]));
-      expect(standpunkteneTilVarslene(s.u())).toEqual([]);
-      s.send('BH', svaret(s, { P2: { aksepterer: true } }));
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { standpunkt: { hjemmel: '34.3.3', gjelder: p2, iTide: false } },
+      ]);
+      // VS-U178 vilkår 2: etter innsigelsen må byggherren ta stilling også her.
+      expect(s.avvist('BH', svaret(s, { P2: { aksepterer: true } }))).toBe('UGYLDIG_VURDERING');
+      s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }));
       expect(gjeldende(s).utregning.resultat).toBe('godkjent');
       expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     });
@@ -1427,9 +1433,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       s.send('BH', revisjon(s, { P2: med }));
       expect(gjeldende(s).dokument).not.toBe(foer);
-      expect(standpunktene(s)).toEqual([
-        { post: 'P2', hjemmel: '34.3.3', iTide: true, dokument: gjeldende(s).dokument },
-      ]);
+      expect(standpunktene(s).slice(-1)).toEqual([]);
     });
 
     it('byggherren kan si at varselet etter punkt 34.3.3 kom i tide etter innsigelsen, og senere påberope det på nytt (VS-U77 punkt 10, 13 og 30)', () => {
@@ -1440,23 +1444,23 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       s.send('BH', svaret(s, med(false)));
       expect(s.avvisning('BH', revisjon(s, med(true))), '«i tide» etter innsigelsen').toBeNull();
       s.send('BH', revisjon(s, med(true)));
-      expect(standpunktene(s)).toEqual([
+      expect(standpunktene(s).slice(-1)).toEqual([
         { post: 'P2', hjemmel: '34.3.3', iTide: true, dokument: gjeldende(s).dokument },
       ]);
       s.send('BH', revisjon(s, med(false)));
-      expect(standpunktene(s)).toEqual([
+      expect(standpunktene(s).slice(-1)).toEqual([
         { post: 'P2', hjemmel: '34.3.3', iTide: false, dokument: gjeldende(s).dokument },
       ]);
     });
 
-    it('brevet som gir opp innsigelsen mot varselet etter punkt 34.3.3, sier hvilken innsigelse det gir opp (VS-U77 punkt 10 og 30)', () => {
+    it('brevet sier uttrykkelig at byggherren ikke lenger har innsigelse etter punkt 34.3.3 (VS-U178)', () => {
       const s = sakMed(justert);
       const med = (iTide: boolean) => ({
         P2: { aksepterer: true, varslet_i_tide: iTide, godtar_justering: true },
       });
       s.send('BH', svaret(s, med(false)));
       expect(brevet(s.send('BH', revisjon(s, med(true))))).toContain(
-        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 mot varselet i kravet.'
+        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren har ingen innsigelse mot varselet.'
       );
       // Kontrollsak: uten en innsigelse fra før står standpunktet om varselet ikke i brevet (VS-U108).
       const t = sakMed(justert);
@@ -1465,7 +1469,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       expect(utenFoer).not.toContain('gir opp innsigelsen');
     });
 
-    it('brevet som gjentar innsigelsen mot varselet for kravposten, viser til brevet med den første innsigelsen (VS-U77 punkt 6 og 9)', () => {
+    it('brevet som gjentar innsigelsene om kravpostene, viser bare til valgte svar (VS-U178)', () => {
       const s = sakMed(justert, regning);
       const svarene = {
         P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
@@ -1473,15 +1477,14 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       };
       const foerste = brevet(s.send('BH', svaret(s, svarene)));
       expect(foerste, 'det første svaret viser ikke til noe').not.toContain('jf. innsigelsen');
-      const paaP2 =
-        'Byggherren gjør gjeldende at varselet i kravet kom for sent, jf. innsigelsen i brev 5 av 6. oktober 2026, og at totalentreprenøren derfor bare har krav';
-      const paaP3 = `${IKKE_VARSLET}, jf. innsigelsen i brev 5 av 6. oktober 2026.`;
-      const andre = brevet(s.send('BH', revisjon(s, svarene)));
-      expect(andre).toContain(paaP2);
-      expect(andre).toContain(paaP3);
-      const tredje = brevet(s.send('BH', revisjon(s, svarene)));
-      expect(tredje, 'den første innsigelsen, ikke gjentakelsen').toContain(paaP2);
-      expect(tredje, 'den første innsigelsen, ikke gjentakelsen').toContain(paaP3);
+      for (let i = 0; i < 2; i++) {
+        const ny = brevet(s.send('BH', revisjon(s, svarene)));
+        expect(ny).toContain(
+          'Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav'
+        );
+        expect(ny).toContain(IKKE_VARSLET + '.');
+        expect(ny).not.toContain('jf. innsigelsen');
+      }
     });
 
     it('standpunktet til varselet etter punkt 34.3.3 for én kravpost gjelder ikke varselet etter punkt 34.4 for en annen (VS-U77 punkt 14 og 34, OV-U117)', () => {
@@ -1493,9 +1496,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
           P3: { aksepterer: true },
         })
       );
-      expect(standpunktene(s)).toEqual([
+      expect(standpunktene(s).slice(-1)).toEqual([
         { post: 'P2', hjemmel: '34.3.3', iTide: false, dokument: gjeldende(s).dokument },
-        { post: 'P3', hjemmel: '34.4', iTide: true, dokument: gjeldende(s).dokument },
       ]);
       expect(
         s.avvisning(

@@ -1,7 +1,7 @@
 <!--
   Skjemaet for endringsordren (BF-06, skissen `endringsordre-v12.html`, #3000): byggherren legger
-  til hele KOE-saker (EO-U49 punkt 5), beskriver endringen (punkt 20) og svarer på om den har
-  konsekvenser, og kontrollerer brevet før det sendes. EO-saken finnes først når endringsordren er
+  til hele KOE-saker (EO-U49 punkt 5), beskriver endringen (punkt 20)
+  og kontrollerer brevet før det sendes. EO-saken finnes først når endringsordren er
   sendt, så skjemaet sender gjennom grensen `send`. Byggherren gir postene om vederlag og frist og
   velger for hvert krav uten post om det inngår i en post eller avslås (EO-U49 punkt 21–23, 69 og
   70). Godkjenningen kommer med #818, så brevet sendes direkte.
@@ -21,11 +21,9 @@
   import { tick, untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
-  import Avkrysninger from './Avkrysninger.svelte';
   import Endringsordreposter from './Endringsordreposter.svelte';
   import Brevkontroll, { detSomKontrolleres, kontrollbrev } from './Brevkontroll.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
-  import Knapperad from './Knapperad.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
@@ -42,7 +40,6 @@
   import {
     alleKravene,
     kommandoen,
-    konsekvenstekst,
     kravnavn,
     kravomtale,
     medSaken,
@@ -100,11 +97,6 @@
   let u = $state<EoUtfylling>({
     tittel: '',
     beskrivelse: '',
-    harKonsekvenser: null,
-    sha: false,
-    kvalitet: false,
-    annet: false,
-    konsekvensbeskrivelse: '',
   });
   let sakene = $state<KoeISkjemaet[]>([]);
   let valg = $state<Postvalg>({ poster: [], avslag: [] });
@@ -143,13 +135,11 @@
       ? 'sakene'
       : !u.beskrivelse.trim()
         ? 'endringen'
-        : u.harKonsekvenser === null || (u.harKonsekvenser && !u.sha && !u.kvalitet && !u.annet)
-          ? 'konsekvensene'
-          : trengerSvar('vederlag')
-            ? 'vederlaget'
-            : trengerSvar('frist')
-              ? 'fristen'
-              : null
+        : trengerSvar('vederlag')
+          ? 'vederlaget'
+          : trengerSvar('frist')
+            ? 'fristen'
+            : null
   );
 
   /** Linjene for sporet i panelet: hver post og hvert krav uten post eller med avslag. */
@@ -193,11 +183,6 @@
       tittel: ENDRINGSORDREN.endringen,
       hjemmel: ['31.3'],
       status: u.beskrivelse.trim() ? ENDRINGSORDREN.beskrevet : ENDRINGSORDREN.ikkeBeskrevet,
-    },
-    {
-      id: id('konsekvensene'),
-      tittel: ENDRINGSORDREN.konsekvenser,
-      status: konsekvenstekst(u),
     },
     ...(sakene.length
       ? [
@@ -307,9 +292,6 @@
     const ny: Record<string, string> = {};
     if (!u.tittel.trim()) ny.tittel = ENDRINGSORDREN.skrivTittelen;
     if (!u.beskrivelse.trim()) ny.beskrivelse = ENDRINGSORDREN.beskrivEndringen;
-    if (u.harKonsekvenser === null) ny.konsekvenser = ENDRINGSORDREN.svarPaaKonsekvenser;
-    else if (u.harKonsekvenser && !u.sha && !u.kvalitet && !u.annet)
-      ny.hvilke = ENDRINGSORDREN.velgKonsekvens;
     if (henter.length) ny.sakene = ENDRINGSORDREN.ventPaaSakene;
     // EO-U49 punkt 69: hvert krav inngår i en post eller avslås, og postene er fylt ut.
     for (const spor of ['vederlag', 'frist'] as const) {
@@ -387,9 +369,9 @@
     ];
   });
 
-  const FELTENE = ['sakene', 'tittel', 'beskrivelse', 'konsekvenser', 'hvilke'];
+  const FELTENE = ['sakene', 'tittel', 'beskrivelse'];
   const synligeFeil = $derived([
-    ...FELTENE.filter((f) => feil[f] && (f !== 'hvilke' || u.harKonsekvenser === true)),
+    ...FELTENE.filter((f) => feil[f]),
     ...Object.keys(feil).filter((f) => f.startsWith('vederlag-') || f.startsWith('frist-')),
     ...(feil.kjernen ? ['kjernen'] : []),
   ]);
@@ -542,54 +524,6 @@
               feil={feil.beskrivelse ?? null}
               oninput={() => delete feil.beskrivelse}
             />
-          </Spoersmaal>
-
-          <Spoersmaal
-            id={id('konsekvenser-tittel')}
-            tittel={ENDRINGSORDREN.konsekvenser}
-            anker={id('konsekvensene')}
-            aktiv={venter === 'konsekvensene'}
-          >
-            <Knapperad
-              navn={id('konsekvenser')}
-              spoersmaal={ENDRINGSORDREN.harKonsekvenser}
-              valg={[
-                { verdi: true, tekst: ENDRINGSORDREN.ja },
-                { verdi: false, tekst: ENDRINGSORDREN.nei },
-              ]}
-              bind:verdi={
-                () => u.harKonsekvenser,
-                (v) => {
-                  u.harKonsekvenser = v;
-                  delete feil.konsekvenser;
-                }
-              }
-              feil={feil.konsekvenser ?? null}
-            />
-            {#if u.harKonsekvenser}
-              <Avkrysninger
-                id={id('hvilke')}
-                spoersmaal={ENDRINGSORDREN.hvilke}
-                valg={(['sha', 'kvalitet', 'annet'] as const).map((k) => ({
-                  verdi: k,
-                  tekst: ENDRINGSORDREN[k],
-                }))}
-                erValgt={(k) => u[k]}
-                onendre={(k, valgt) => {
-                  u[k] = valgt;
-                  delete feil.hvilke;
-                }}
-                feil={feil.hvilke ?? null}
-              />
-              <Tekstomraade
-                id={id('konsekvensbeskrivelse')}
-                etikett={ENDRINGSORDREN.konsekvensbeskrivelse}
-                rader={3}
-                vokser
-                valgfri
-                bind:verdi={u.konsekvensbeskrivelse}
-              />
-            {/if}
           </Spoersmaal>
 
           {#if sakene.length}

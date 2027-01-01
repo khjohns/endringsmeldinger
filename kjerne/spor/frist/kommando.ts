@@ -64,6 +64,7 @@ import { foresporselForFristsvar, fristeneISporet, stridenIFristene } from './ut
 import {
   fristnoekkel,
   dagtallene,
+  erInnsigelseIFristen,
   fristinnhold,
   innholdIFristen,
   innsigelsenIFristen,
@@ -74,7 +75,6 @@ import {
   kontrollerUnntak,
   kontrollerDagtall,
   vilkaarForDagtall,
-  virksomInnsigelse,
   fristkravet,
   fristvurderinger,
   standpunkterIFristen,
@@ -577,7 +577,7 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
     standpunkter: standpunkterISvaret('frist', { standpunkter: lagret }),
     utregning: {},
   };
-  const medIBrevet = iBrevet(svar, p, krav.id);
+  const medIBrevet = iBrevet(svar, p);
   const grunner = p.spor.frist.subsidiaer;
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
@@ -786,6 +786,6 @@ const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) 
 /** KA-U92: `Sporsenighetsvei` i fristen. */
 export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = {
   tallene: dagtallene,
-  innsigelse: virksomInnsigelse,
+  innsigelse: erInnsigelseIFristen,
   kravet: godkjentFristkrav,
 };

@@ -262,6 +262,8 @@ describe('grensen mellom appen og kjernen', () => {
       [join(KJERNE, 'frosset', 'tekst.ts')]: '',
       [join(KJERNE, 'regler', 'index.ts')]: '',
       [join(KJERNE, 'utledning', 'visning.ts')]: '',
+      [join(KJERNE, 'utledning', 'innsigelser.ts')]: '',
+      [join(KJERNE, 'utledning', 'varslene.ts')]: '',
     };
     const les: Leser = (f) => kjernekilder[f];
     const kilder = new Map([
@@ -286,6 +288,14 @@ describe('grensen mellom appen og kjernen', () => {
         `import { tekst } from '../../kjerne/frosset/tekst.ts';\nimport { visning } from '#kjerne/utledning/visning';`,
       ],
     ]);
+    kilder.set(
+      join(SRC, 'lib', 'i.ts'),
+      `
+      import { tidligereSvar } from '#kjerne/utledning/visning.ts';
+      import { tidligereSvar as eget } from '#kjerne/utledning/innsigelser.ts';
+      export * from '../../kjerne/utledning/varslene.ts';
+    `
+    );
     const brudd = kjerneimporter(kilder, les);
     expect(brudd).toEqual([
       'src/lib/c.ts → kjerne/frosset/tekst.ts',
@@ -293,6 +303,8 @@ describe('grensen mellom appen og kjernen', () => {
       'src/lib/e.svelte → kjerne/frosset/tekst.ts',
       'src/lib/f.ts → kjerne/regler/index.ts',
       'src/lib/h.ts → kjerne/frosset/tekst.ts',
+      'src/lib/i.ts → kjerne/utledning/innsigelser.ts',
+      'src/lib/i.ts → kjerne/utledning/varslene.ts',
     ]);
     expect(nyePar(brudd, brudd.slice(1))).toEqual(['src/lib/c.ts → kjerne/frosset/tekst.ts']);
     expect(nyePar(brudd.slice(1), brudd)).toEqual([]);

@@ -10,7 +10,7 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
-import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, justert, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
@@ -83,7 +83,7 @@ describe('svaret på fristen', () => {
     expect(dagtallene(s)).toEqual([[0, 20]]);
   });
 
-  it('gir opp innsigelsen etter punkt 33.6.1 når det nye svaret sier at kravet kom i tide, og brevet sier det', () => {
+  it('svar uten innsigelse etter 33.6.1 uttrykkes i det nye brevet', () => {
     const { s } = fristsak(false);
     s.send('BH', { type: 'brev', svar: [fristsvaret(s, medInnsigelsen)] });
     expect(dagtallene(s)).toEqual([[3, 20]]);
@@ -97,26 +97,21 @@ describe('svaret på fristen', () => {
         dager: 20,
       }),
     });
-    expect(JSON.stringify(rad.data)).toMatch(/gir opp innsigelsen|gjør ikke lenger gjeldende/);
+    expect(JSON.stringify(rad.data)).toContain(
+      'ingen innsigelse mot når kravet om antall dager ble spesifisert'
+    );
     expect(dagtallene(s)).toEqual([[20]]);
   });
 
-  it('har ingen innsigelse etter punkt 33.6.1 når kravet kommer i en ny versjon, og skjemaet opplyser om den første (VS-U171)', () => {
+  it('nytt krav etter punkt 33.6.1 beholder det tidligere svaret som historikk (VS-U178)', () => {
     const { s } = fristsak(false);
     s.send('BH', { type: 'brev', svar: [fristsvaret(s, medInnsigelsen)] });
-    const [foerste] = innsigelseneFoer(s.u(), 'frist');
-    expect(foerste?.hjemmel, 'kontrollsak').toBe('33.6.1');
+    const [foerste] = tidligereSvar(s.u());
+    expect(foerste.standpunkt.hjemmel).toBe('33.6.1');
     s.send('TE', { ...FRISTKRAV, innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] } });
     const p = s.u();
-    expect(innsigelseneFoer(p, 'frist')).toEqual([]);
-    expect(tidligereInnsigelser(p, 'frist')).toMatchObject([
-      {
-        hjemmel: '33.6.1',
-        gjelder: p.spor.frist.gjeldendeKrav!.id,
-        dokument: foerste!.dokument,
-        utfall: 'vises',
-      },
-    ]);
+    expect(tidligereSvar(p)).toEqual([foerste]);
+    expect(foerste.svar.gjelder).not.toBe(p.spor.frist.gjeldendeKrav!.id);
   });
 });
 
@@ -198,14 +193,28 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
       ])
     );
 
+  /** VS-U178 vilkår 2: etter innsigelsen må også den vanlige kravposten ha et svar. */
+  const medSvaret = { aksepterer: true, vurdering: 'godkjent', saerskilt_varslet_i_tide: true };
+
+  it('avvises når bare den vanlige kravposten mangler et svar om varselet etter punkt 34.1.3 (VS-U178)', () => {
+    const s = vederlagssak(true);
+    const saerskilt = { saerskilt_varslet_i_tide: true };
+    expect(s.avvist('BH', vederlagssvaret(s, saerskilt))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', vederlagssvaret(s, saerskilt, medSvaret)), 'kontrollsak').toBeNull();
+  });
+
   it('står med beløpet etter begrensningen prinsipalt', () => {
     const s = vederlagssak(true);
     s.send(
       'BH',
-      vederlagssvaret(s, {
-        saerskilt_varslet_i_tide: false,
-        begrenset_beloep: 10000,
-      })
+      vederlagssvaret(
+        s,
+        {
+          saerskilt_varslet_i_tide: false,
+          begrenset_beloep: 10000,
+        },
+        medSvaret
+      )
     );
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag).not.toHaveProperty(
       'innsigelser_lest_med'
@@ -215,16 +224,20 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
 
   it('avvises når det ikke sier noe om varselet, men oppgir beløpet etter begrensningen, og godtas når det gjentar innsigelsen', () => {
     const s = vederlagssak(true);
-    expect(s.avvist('BH', vederlagssvaret(s, { begrenset_beloep: 10000 }))).toBe(
+    expect(s.avvist('BH', vederlagssvaret(s, { begrenset_beloep: 10000 }, medSvaret))).toBe(
       'UGYLDIG_VURDERING'
     );
     expect(
       s.avvist(
         'BH',
-        vederlagssvaret(s, {
-          saerskilt_varslet_i_tide: false,
-          begrenset_beloep: 10000,
-        })
+        vederlagssvaret(
+          s,
+          {
+            saerskilt_varslet_i_tide: false,
+            begrenset_beloep: 10000,
+          },
+          medSvaret
+        )
       ),
       'kontrollsak'
     ).toBeNull();
@@ -232,9 +245,9 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
 
   it('avvises når det ikke sier noe om varselet etter punkt 34.1.3, og godtas når det sier at varselet kom i tide', () => {
     const s = vederlagssak(true);
-    expect(s.avvist('BH', vederlagssvaret(s, {}))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', vederlagssvaret(s, {}, medSvaret))).toBe('UGYLDIG_VURDERING');
     expect(
-      s.avvist('BH', vederlagssvaret(s, { saerskilt_varslet_i_tide: true })),
+      s.avvist('BH', vederlagssvaret(s, { saerskilt_varslet_i_tide: true }, medSvaret)),
       'kontrollsak'
     ).toBeNull();
   });

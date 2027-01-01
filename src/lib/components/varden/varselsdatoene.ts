@@ -3,7 +3,12 @@
  * og datoene (`datoeneVedVarselet`), og modulen finner brevene og radene skjemaene viser.
  */
 
-import type { Krav, OppgittDatofelt } from '#kjerne/typer.ts';
+import type {
+  Krav,
+  OppgittDatofelt,
+  VarselIPaaberopelsen,
+  VarselOmFristen,
+} from '#kjerne/typer.ts';
 import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
 import {
   datoeneVedVarselet,
@@ -11,13 +16,9 @@ import {
   varsleneEtterDato,
   type DatertUtsagn,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import {
-  kravetMedId,
-  punktnavnForFristvarsel,
-  varsleneForFristkravet,
-} from '#lib/kjernesak/kravene.ts';
+import { kravetMedId, varsleneForFristkravet } from '#lib/kjernesak/kravene.ts';
 import type { Datorad } from './Datorader.svelte';
-import { brevet, brevetMedDatoen, stedet, type Brevet } from './lesing';
+import { brevet, brevetMedVarselet, stedet, type Brevet } from './lesing';
 import { SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
 /** Et varsel eller et krav med datoen, og brevet eller dokumentet det står i. */
@@ -34,7 +35,12 @@ export interface VarselsdatoeneMedBrev {
 }
 
 const medBrev = (u: Utledning, x: DatertUtsagn | null): DatertMedBrev | null =>
-  x && { id: x.id, dato: x.dato, brev: brevet(u, x.dokument)! };
+  x && { id: x.id, dato: x.dato, brev: brevetMedVarselet(u, brevet(u, x.dokument)!, x.id, x.dato) };
+
+const medStedet =
+  (u: Utledning) =>
+  ({ id, henvisning: h }: VarselIPaaberopelsen | VarselOmFristen): DatertMedBrev =>
+    medBrev(u, { id, dokument: stedet(h), dato: h.dato })!;
 
 /** Varselet eller kravet `id` med datoen og brevene. */
 export const datertMedBrev = (u: Utledning, id: string): DatertMedBrev | null =>
@@ -59,26 +65,12 @@ export function varselsdatoene(
 export function varsleneIFristkravet(u: Utledning, id: string): DatertMedBrev[] {
   const krav = kravetMedId(u, 'frist', id);
   if (!krav) return [];
-  return varsleneForFristkravet(u, krav).map(({ id, henvisning }) => {
-    const b = brevet(u, stedet(henvisning))!;
-    return {
-      id,
-      dato: henvisning.dato,
-      brev:
-        'dokument' in henvisning
-          ? brevetMedDatoen(b, henvisning.dato, punktnavnForFristvarsel(u, id))
-          : b,
-    };
-  });
+  return varsleneForFristkravet(u, krav).map(medStedet(u));
 }
 
 /** Varslene etter punkt 32.2 påberopelsen bygger på, i rekkefølgen de ble gitt (VS-U166). */
 export const varsleneIPaaberopelsen = (u: Utledning, krav: Krav): DatertMedBrev[] =>
-  varsleneEtterDato(u, krav).map((v) => ({
-    id: v.id,
-    dato: v.henvisning.dato,
-    brev: brevet(u, stedet(v.henvisning))!,
-  }));
+  varsleneEtterDato(u, krav).map(medStedet(u));
 
 /** Raden for varselet eller kravet, med brevet datoen kommer fra. */
 export const datoraden = (navn: string, x: DatertMedBrev | null): Datorad[] =>

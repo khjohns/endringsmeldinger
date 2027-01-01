@@ -1,5 +1,7 @@
 # Kontroll av kartleggingen
 
+> **Merknad 31.12.2026.** K-07 og K-33 og vurderingen av `foerstGitt` er historiske for innsigelsene. Se [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) og [avgrensningen av modellen](../vernet-2026-12-25/modell/README.md).
+
 25.12.2026. Kjernen er på `71ce0dc`, og modellen på `40e0833` med reglene etter svar 55–57. Kontrollert mot OV-U150, VS-U146, EO-U77, KA-U94–KA-U96, VS-U147 og VS-U148.
 
 - **Resultatet:** 36 rader med «Står» er prøvd, og 33 holdt. Alle de ti påstandene om det som er kjørt, holdt. DO-56 trenger en presisering.

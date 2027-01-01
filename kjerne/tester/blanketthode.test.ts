@@ -239,7 +239,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
     expect(viserTil(uten)).toEqual([]);
   });
 
-  it('forespørselen gjelder varselet, og svaret på den svarer på forespørselen (eksempel 12)', () => {
+  it('forespørselen viser ikke til noe brev, og kravet etter den svarer på forespørselen (VS-U181, eksempel 12)', () => {
     const s = medHodet();
     s.send('TE', PAABEROPELSE);
     const varselet = (s.send('TE', FRISTVARSEL).data.utsagn as Data[])[0]!.id as string;
@@ -253,9 +253,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       hjemmel: '33.6.2',
       gjelder: 'Forsinket levering av tegninger.',
     });
-    expect(viserTil(f)).toEqual([
-      'Gjelder: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
-    ]);
+    expect(viserTil(f)).toEqual([]);
     const krav = s.send('TE', somSvar(s, FRISTKRAV_ETTER_VARSELET));
     expect(viserTil(krav)).toEqual([
       expect.stringMatching(/^Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-04 av /),

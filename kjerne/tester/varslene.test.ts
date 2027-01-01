@@ -19,7 +19,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { venterPaaSvar } from '../utledning/predikater.ts';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -646,12 +646,12 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       subsidiaer: { vederlag: [], frist: [] },
       avklartVedFrafall: false,
       gjeldendeKrav: { vederlag: null, frist: null },
-      harHattInnsigelse: [],
-      innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [] },
+      tidligereSvar: [],
+      endredeVarsler: {},
       varselOgsaaEtter3412: undefined,
       kravpostvarsler: {},
       varseletISvaret: {},
-      varsletFoer: {},
+      vederlagsvarsler: [],
       paaberopelse: null,
     };
     expect(() => lagBrevtekst(dokument, [], saken, KJERNE.regler)).toThrow(
@@ -1373,11 +1373,11 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ['et annet varsel', true],
     ['det samme varselet', false],
   ])(
-    'viser kravposten i en ny versjon til %s, viser brevet første dato for hvert varsel (VS-U146 punkt 13, #3631)',
+    'viser kravposten i en ny versjon til %s, har hvert svar eget varsel (VS-U178, #3631)',
     (_, annet) => {
       const s = paaberopt();
       s.send('TE', sendVarsel('34.4'));
-      const nyttVarsel = s.send('TE', sendVarsel('34.4'));
+      s.send('TE', sendVarsel('34.4'));
       const [foerste, andre] = varslene(s).map((v) => v.id);
       const kravet = (varsel: string, betegnelse?: string) =>
         vederlagskrav([{ ...regning, betegnelse, varsler: [{ hjemmel: '34.4', varsel }] }]);
@@ -1398,27 +1398,19 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       const innsigelsen = s.send('BH', forSent());
       s.send('TE', kravet(annet ? andre! : foerste!, 'P1'));
       const foer = s.u();
-      expect(tidligereInnsigelser(foer, 'vederlag')).toMatchObject(
-        annet
-          ? [
-              {
-                hjemmel: '34.4',
-                dokument: innsigelsen.event_id,
-                annetVarsel: nyttVarsel.event_id,
-                utfall: 'vises',
-              },
-            ]
-          : [{ hjemmel: '34.4', dokument: innsigelsen.event_id, utfall: 'staar' }]
-      );
+      expect(tidligereSvar(foer)).toMatchObject([
+        {
+          standpunkt: { hjemmel: '34.4' },
+          dokument: innsigelsen.event_id,
+          varsler: [{ varsel: foerste }],
+        },
+      ]);
       const tekst = laast(s.send('BH', forSent())).join(' ');
       expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
-      // VS-U146 punkt 13 og #3631 (8149785859). Første svar på B omtaler A separat.
+      expect(tekst).not.toContain('Innsigelsen i brev 5');
       if (annet) {
         expect(tekst).toContain(
           'Innsigelsen gjelder varselet om «Graving ved kum 4» i brev 3 av 4. oktober 2026.'
-        );
-        expect(tekst).toMatch(
-          /Innsigelsen i brev 5 [^\n]*gjaldt varselet om «Graving ved kum 4» i brev 2 /
         );
         expect(tekst).not.toContain('jf. innsigelsen i brev 5 ');
         const igjen = laast(
@@ -1428,11 +1420,8 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
             svar: forSent().svar[0]!,
           })
         ).join(' ');
-        expect(igjen).toContain('jf. innsigelsen i brev 7 ');
-        expect(igjen).toMatch(
-          /Innsigelsen i brev 5 [^\n]*gjaldt varselet om «Graving ved kum 4» i brev 2 /
-        );
-      } else expect(tekst).toContain('jf. innsigelsen i brev 5 ');
+        expect(igjen).not.toMatch(/innsigelsen i brev (?:5|7) /i);
+      } else expect(tekst).not.toContain('jf. innsigelsen i brev 5 ');
     }
   );
 

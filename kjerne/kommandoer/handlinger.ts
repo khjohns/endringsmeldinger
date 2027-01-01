@@ -20,8 +20,7 @@ import type { Utledning } from '../utledning/typer.ts';
 import { foresporselsvalg } from '../utledning/dokumentene.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { ENIGHETSVEI_I_VEDERLAGET, varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
-import { kravpostvarsleneISaken, varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';
-import { varsleneEtterDato, varsleneISaken } from '../spor/forhold/utledning.ts';
+import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { kravsperren } from './nyttelast.ts';
@@ -29,6 +28,7 @@ import {
   erFristvarselhjemmel,
   KRAVSPOR,
   SPOR,
+  VARSELSPOR,
   type Krav,
   type Kravspor,
   type Part,
@@ -128,11 +128,8 @@ export function elementenesSpor(u: Utledning): Map<string, Spor> {
   }
   // Korrigeringen gjelder datoen i et krav i forholdet (MM-U59, `spor/forhold/utledning.ts`).
   for (const o of u.datoopplysninger) sporet.set(o.id, 'forhold');
-  for (const id of varsleneISaken(u).keys()) sporet.set(id, 'forhold');
-  for (const { id } of [...kravpostvarsleneISaken(u), ...varsleneOmVederlaget(u)])
-    sporet.set(id, 'vederlag');
   for (const [id, { varsel }] of varseloppslag(brevene(u)).kjente)
-    if (varsel.hjemmel === '33.4') sporet.set(id, 'frist');
+    sporet.set(id, VARSELSPOR[varsel.hjemmel]);
   return sporet;
 }
 
@@ -185,7 +182,7 @@ export interface Sporsenighetsvei {
   /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per ledd eller alternativ. */
   tallene: (utregning: Record<string, unknown>) => ReadonlyMap<string, readonly (number | null)[]>;
   /** Byggherren har en innsigelse, for eksempel at varselet kom for sent. */
-  innsigelse: (s: Standpunkt, svar: Svar) => boolean;
+  innsigelse: (s: Standpunkt) => boolean;
   /**
    * Innholdet i det nye kravet, eller `null` når det gjeldende kravet alt er det byggherren
    * godkjente. `godkjent` er postene med et tall over 0, `besvart` kravversjonen svaret gjelder, og
@@ -217,7 +214,7 @@ function veienEtterSvaret(
     return nyttSvar('blir_null');
   const godkjenteTall = [...tallene(svar.utregning)];
   if (godkjenteTall.every(([, tall]) => tall.every((n) => n === 0))) return { art: 'trekk' };
-  if (svar.standpunkter.some((p) => innsigelse(p, svar))) return nyttSvar('innsigelse');
+  if (svar.standpunkter.some(innsigelse)) return nyttSvar('innsigelse');
   const godkjent = new Map<string, number>();
   for (const [id, [prinsipalt]] of godkjenteTall) {
     if (prinsipalt === null) return nyttSvar('uten_tall');

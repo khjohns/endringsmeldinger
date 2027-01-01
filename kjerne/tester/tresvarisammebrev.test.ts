@@ -55,7 +55,7 @@ it.each(['vederlag', 'frist'] as const)(
     });
     expect(sakslinjen(s.u())).toMatchObject(ett('betinget'));
     const frafall = forhold(s, { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: true });
-    expect(tekst(frafall)).toMatch(/gir opp innsigelsen.*5\. oktober 2026/);
+    expect(tekst(frafall)).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(sakslinjen(s.u())).toMatchObject(ett('virksom'));
 
     svarVederlag(s, { P1: FULLT });

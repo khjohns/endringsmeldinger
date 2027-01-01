@@ -28,7 +28,6 @@ import {
   feilI,
   ID,
   KALENDERDAG,
-  OPPGITTE_INNSIGELSER,
   liste,
   objekt,
   TEKST,
@@ -48,7 +47,6 @@ import {
   type Spor,
   type Kravvarselhjemmel,
   type Dokumentpunkt,
-  type OppgittInnsigelse,
   type Kravpostvarsel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
@@ -66,7 +64,6 @@ export interface Svarutkast {
   gjelder: string;
   regelversjon: number;
   vurderinger: Svarvurdering;
-  foerst_gitt?: OppgittInnsigelse[];
   /** Klientens utregning, som serveren regner på nytt (B-13). */
   resultat: Record<string, unknown>;
   /** Byggherrens utdypning under den låste teksten, også begrunnelsen (KA-U18, KA-U24 (opphevet av KA-U46)). Appen tolker den ikke (KA-U19). */
@@ -212,7 +209,14 @@ export type Kommando = (
   /** KA-U12: TE krever ikke noe i et spor som ikke er sendt. Avvises etter OV-U7 og OV-U99 punkt 2. */
   | { type: 'ingen_krav'; spor: Kravspor }
   /** § 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager. */
-  | { type: 'foresporsel'; spor: 'frist'; hjemmel: '33.6.2'; gjelder: string }
+  | {
+      type: 'foresporsel';
+      spor: 'frist';
+      hjemmel: '33.6.2';
+      gjelder: string;
+      /** Byggherrens valgfrie begrunnelse (VS-U181). Løsningen tolker den ikke. */
+      utdypning?: string;
+    }
   /**
    * § 33.6.2 annet ledd b (VS-U17, VS-U27): TE begrunner hvorfor grunnlaget for å beregne
    * kravet ikke foreligger. Brevet identifiserer hver forespørsel det svarer på (FM-27).
@@ -287,7 +291,6 @@ const SVARUTKAST = objekt(
     gjelder: ID,
     regelversjon: { type: 'integer' },
     vurderinger: { type: 'object' },
-    foerst_gitt: OPPGITTE_INNSIGELSER,
     resultat: { type: 'object' },
     utdypning: TEKST,
     utdypninger: UTDYPNINGER,
@@ -433,6 +436,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       spor: { const: 'frist' },
       hjemmel: { const: '33.6.2' },
       gjelder: { type: 'string', pattern: '\\S' },
+      utdypning: { type: 'string', pattern: '\\S' },
       ...BREVFELT,
     },
     ['type', 'spor', 'hjemmel', 'gjelder']

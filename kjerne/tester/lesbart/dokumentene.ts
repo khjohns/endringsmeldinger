@@ -24,6 +24,7 @@ export const DOKUMENTENE: Lesbar[] = [
   ],
   // MM-U2, #2079: tittelen fra opprettelsen, til sakslisten og saksbildet.
   ['Domenehendelse', 'utsagn', 'tittel', ['format/leser.ts:sakstittelen']],
+  ['Domenehendelse', 'utsagn', 'sakstype', ['format/leser.ts:sakstypenTil']],
   ['Krav', 'relasjon', 'id spor erstatter'],
   ['Krav', 'utsagn', 'innhold'],
   // #1707, #1711: kravinnholdet leses gjennom den typede tilgangen i formatfila for sporet (#1783).
@@ -351,7 +352,6 @@ export const DOKUMENTENE: Lesbar[] = [
     [
       'kommandoer/handlinger.ts:kandidater',
       'spor/forhold/format.ts',
-      'spor/forhold/tekst.ts',
       'utledning/dokumentene.ts:avvikIHenvisningene',
     ],
   ],
@@ -393,12 +393,6 @@ export const DOKUMENTENE: Lesbar[] = [
     'relasjon',
     'varsleneEtterDato',
     ['kommandoer/handlinger.ts:kandidater', 'spor/forhold/kommando.ts:harVarselvalget'],
-  ],
-  [
-    'spor/forhold/utledning.ts',
-    'relasjon',
-    'varsleneISaken',
-    ['kommandoer/handlinger.ts:elementenesSpor'],
   ],
   ['Utsagn', 'relasjon', 'til', ['utledning/utled.ts:utledSporene.sorter']],
   [

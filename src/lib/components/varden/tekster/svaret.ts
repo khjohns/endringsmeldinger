@@ -2,6 +2,8 @@ import { opplistet, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import {
   FEILET_VED_VARSELET,
   medBeskrivelsen,
+  varseltema,
+  unntatteFristerISvaret,
   VARSELTITTEL_I_TRAADEN,
 } from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
@@ -15,13 +17,12 @@ import type {
   Part,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
-import type { Innsigelsesvisning } from '../innsigelser';
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
-import { dato, kl, haerdet, oppramset, samlet } from './format';
+import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
+import { dato, kl, haerdet, samlet } from './format';
 
-export { FEILET_VED_VARSELET };
+export { FEILET_VED_VARSELET, stor, unntatteFristerISvaret, varseltema };
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
@@ -34,15 +35,6 @@ const IKKE_VARSLET = {
   foer: 'totalentreprenøren ikke varslet før arbeidet',
   etter: 'ble igangsatt',
 };
-
-/** Bestemmelsene der ordene for innsigelsen er at varselet kom for sent (`innsigelsesordene`). */
-const NEVNER_VARSELET: ReadonlySet<Innsigelseshjemmel> = new Set([
-  '32.2',
-  '33.4',
-  '34.1.2',
-  '34.1.3',
-  '34.3.3',
-]);
 
 /**
  * Innsigelsen mot varselet, etter «gjør gjeldende at» og «innsigelsen om at». `post` er kravposten
@@ -95,9 +87,6 @@ export const SKJEMA = haerdet({
   /** Brevet ved siden av skjemaet er lagt til uten tekst og uten vedlegg (#3066). */
   utenTekst: 'Løsningen har ikke teksten i dette brevet.',
   varselPunktTittel: 'Varselet om vederlagsjustering',
-  // Standpunktet til varselet i leselinja og panelet før brevet kan lages (#3021).
-  komITide: 'Kom i tide',
-  komForSent: 'Kom for sent',
   // Varselet etter punkt 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3018).
   varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
   ja: 'Ja',
@@ -141,53 +130,7 @@ export const SKJEMA = haerdet({
   menerForm: (m: Exclude<Formen, 'tilbud'>) => `Mener ${formnavnet(m)}`,
   godkjennerIkkeRegel: (m: Exclude<Formen, 'tilbud'>) => `Godtar ikke ${formnavnet(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
-  // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
-  varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
   ingenInnsigelse: 'Ingen innsigelse.',
-  // VS-U77 punkt 9, 10, 30 og 31: innsigelsen mot varselet for kravposten står fra et tidligere svar.
-  varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
-  /**
-   * #3454: med navnet på kravpostene den gjaldt, når den ikke står. `medVarselet` tar med brevet varselet sto i,
-   * når innsigelser mot varsler i ulike brev står sammen.
-   */
-  tidligereInnsigelse: (x: Innsigelsesvisning, medVarselet: boolean) => {
-    const { brev, sendt } = x.omtale ?? x;
-    const du = `Du har gjort gjeldende i ${brevrefMedDatoen(brev, sendt)} at`;
-    const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
-    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.omtale?.mener ?? 'for_sent']}`;
-    if (!kravposter) {
-      const ordene =
-        NEVNER_VARSELET.has(x.hjemmel) ||
-        (x.hjemmel !== '33.6.2' && x.omtale?.mener && x.omtale?.mener !== 'for_sent')
-          ? varselet
-          : innsigelsesordene(x.hjemmel, { mener: x.omtale?.mener });
-      return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
-    }
-    return x.hjemmel === '34.4' && (!x.omtale?.mener || x.omtale?.mener === 'for_sent')
-      ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
-      : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
-  },
-  /** Hvorfor innsigelsen ikke er fylt ut. */
-  innsigelsenGjaldt: ({
-    utfall,
-    hjemmel,
-    annetVarsel,
-    kravpost,
-    annenKravpost,
-  }: Innsigelsesvisning) => {
-    if (utfall === 'staar') return '';
-    if (hjemmel === '33.6.1') return 'Innsigelsen gjaldt et tidligere krav.';
-    if (hjemmel === '33.6.2') return 'Innsigelsen gjaldt svaret på en tidligere forespørsel.';
-    return annetVarsel && !annenKravpost
-      ? 'Innsigelsen gjaldt et annet varsel.'
-      : `Innsigelsen gjelder ikke ${kravpost ?? 'dette varselet'}.`;
-  },
-  girOppInnsigelsen: 'Du gir opp innsigelsen.',
-  // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
-  varseletITideFoer: (b: Brevref) => `Du hadde ingen innsigelse mot varselet i ${brevref(b)}.`,
-  /** Når det samme brevet har en innsigelse mot varselet for en annen kravpost. */
-  ingenInnsigelseFor: (post: string, b: Brevref) =>
-    `Du hadde ingen innsigelse mot varselet for ${post} i ${brevref(b)}.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',
@@ -240,8 +183,6 @@ export const SKJEMA = haerdet({
   /** Overskriften over datoene for varselet etter punkt 34.1.3 i kravposten. */
   datoeneSaerskilt: (flere: boolean) =>
     `${flere ? 'Varslene' : 'Varselet'} om ${VARSELET_FOR_POSTEN['34.1.3']}`,
-  /** Navnet på varselet foran den tidligere innsigelsen, når spørsmålet ikke har en egen overskrift. */
-  varselSaerskilt: 'Varselet om særskilt vederlagsjustering (punkt 34.1.3).',
   // VS-U167: innsigelsen kan alltid legges til der skjemaet ikke spør.
   leggTilInnsigelse: (hjemmel: string) => `Legg til innsigelse mot varselet etter punkt ${hjemmel}`,
   innsigelsenIkkeVentet: (hjemmel: string) =>
@@ -443,7 +384,6 @@ export const FRISTSVAR = haerdet({
   // Svaret i panelet «Punktene i brevet» før brevet kan lages, uendret i #3018.
   hindret: 'Ja, fremdriften er hindret, og hindringen skyldes forholdet',
   ikkeHindret: 'Nei, fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet',
-  spesifisertITide: 'Spesifisert i tide',
   spesifisertForSent: 'Spesifisert for sent',
   dagerTittel: 'Fristforlengelse',
   ettSvarPerFrist: 'Ett svar per frist. Åpne en frist for å svare på den.',

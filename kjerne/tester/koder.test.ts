@@ -18,7 +18,6 @@ import { lesJournal } from '../format/leser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { erByggherrensPaalegg, gyldigeResultater } from '../regler/forhold.ts';
-import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { FORHOLDSRESULTATER } from '../regler/typer.ts';
 import { gjelderVarslingspliktenForVederlag } from '../regler/vederlag.ts';
@@ -279,7 +278,6 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
       vurderinger,
       { hovedkategori: h, underkategori: u },
       GJELDENDE_REGLER,
-      INGEN_INNSIGELSER,
       null
     );
     const k = new Kjoering(minnebane());
@@ -327,7 +325,6 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
         { resultat: 'godkjent' },
         { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
         GJELDENDE_REGLER,
-        INGEN_INNSIGELSER,
         null
       )
     ).toBe(true);
@@ -341,7 +338,6 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
           { resultat, grunnlag_varslet_i_tide: true },
           { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
           GJELDENDE_REGLER,
-          INGEN_INNSIGELSER,
           null
         )
       ).toBe(false);

@@ -86,7 +86,8 @@ describe('hodet, underskriften og bunnteksten (BL-9, BL-14–BL-17)', () => {
     vis(brevet('12 forespørsel'));
     const underskrift = screen.getByRole('heading', { name: 'For Byggherren KF' }).parentElement!;
     expect(tekst(underskrift)).toBe('For Byggherren KF Kari Lund Prosjektleder');
-    expect(tekst(screen.getByText('Gjelder').parentElement)).toContain('K201-KOE-026-02');
+    // VS-U181: brevet viser bare til det byggherren selv skriver.
+    expect(screen.queryByText('Gjelder')).toBeNull();
   });
 
   it('i brevkontrollen er datoen den som settes ved sending, og i et sendt brev den frosne', () => {

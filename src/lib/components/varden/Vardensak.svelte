@@ -7,6 +7,7 @@
 <script lang="ts">
   import {
     avsluttetAvTe,
+    sakenErAapen,
     erTrukket,
     IKKE_SENDT,
     type Kjernesakkontekst,
@@ -87,6 +88,7 @@
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
+  import { fraOpprettelsen, medEndringsordren, type Knytning } from './knyttedesaker';
   import Innlegg from './Innlegg.svelte';
   /** Handlingene i fristen som åpner skjemaet for kravet (BF-20). */
   // Handlingstypene i fristen som holder kravskjemaet åpent, med varselet alene eller kravet valgt.
@@ -104,6 +106,7 @@
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
+    foresporselen,
     tomtSvar,
     tomtVarselsvar,
     valgFraSvaret,
@@ -128,7 +131,7 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
-  import { erLukket, varselbrevtittel, varseletIBrevet } from './varselbrevet';
+  import { varselbrevtittel, varseletIBrevet } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -355,6 +358,49 @@
     if (x && uavklarte(x).length) return void avklarFoerst(x.id, k);
     const tilGodkjenning = !!godkjenning && kjernesak.maaGodkjennes(k.kommando, k.vedlegg);
     tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, tilGodkjenning, ...k }, spor);
+  }
+
+  /**
+   * Det byggherren skriver i forespørselen om dager. Det står til brevet er sendt eller avbrutt.
+   * `usikker` er sendingen uten kjent utfall.
+   */
+  let foresporselsutkast = $state<{
+    gjelder: string;
+    begrunnelse: string;
+    usikker?: NonNullable<typeof kjernesak.ventende>;
+  } | null>(null);
+  /** Forespørselen `kommando` er lagret. Det byggherren har skrevet etter at den ble sendt, står. */
+  function foresporselenErSendt({ gjelder, utdypning }: Record<string, unknown>) {
+    const x = foresporselsutkast;
+    if (!x) return;
+    const naa: Record<string, unknown> = foresporselen(x.gjelder, x.begrunnelse);
+    if (naa.gjelder === gjelder && naa.utdypning === utdypning) foresporselsutkast = null;
+    else x.usikker = undefined;
+  }
+  /** Brevet sendes ikke på nytt når den forrige sendingen kan være lagret, som i `avklarFoerst`. */
+  async function seForesporselen(k: TilBrevkontrollen) {
+    const usikker = $state.snapshot(foresporselsutkast?.usikker);
+    if (usikker && u && usikker.versjon < u.versjon) {
+      const erSendt = await kjernesak.erSendt(usikker);
+      if (erSendt === null) {
+        melding = { tekst: USIKKERT, art: 'feil' };
+        return;
+      }
+      if (erSendt) {
+        foresporselenErSendt(usikker.kommando);
+        melding = { tekst: MOTTATT.sendtTil('TE'), art: 'sendt' };
+        return;
+      }
+      if (foresporselsutkast) foresporselsutkast.usikker = undefined;
+    }
+    // Forespørselen svarer ikke på et brev (U-2 i BF-47).
+    tilKontroll({
+      ...k,
+      sendTekst: BREVKONTROLL.sendSvaret,
+      tilbakeTil: 'saken',
+      svarerPaa: null,
+      utkast: null,
+    });
   }
 
   /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
@@ -659,6 +705,7 @@
     });
     return () => (gjeldende = false);
   });
+  const knyttetTil = $derived([...fraOpprettelsen(kjernesak.sak), ...medEndringsordren(knyttet)]);
 
   /** Opplysningene om sporene, som panelet og raden i topplinja leser. EO-saken har ingen spor. */
   const linjer = $derived(erEndringsordre ? null : sporlinjene(kjernesak, saken, brev, harUtkast));
@@ -788,6 +835,8 @@
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
   function sendingenErFerdig(k: Kontroll) {
     sendes = null;
+    if (k.kommando.type === 'foresporsel' && foresporselsutkast && kjernesak.ventende)
+      foresporselsutkast.usikker = kjernesak.ventende;
     const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
   }
@@ -856,6 +905,7 @@
     const x = utkastet(k.utkast);
     const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
     if (x) brevetErSendt(x, k.kommando.type);
+    if (k.kommando.type === 'foresporsel') foresporselenErSendt(k.kommando);
     const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
@@ -1569,7 +1619,7 @@
         kvittering: KORRIGERING.kvittering(
           (k.kommando.paalegg_mottatt ?? k.kommando.klar_over_forholdet) as string,
           k.kommando.paalegg_mottatt ? 'paalegg_mottatt' : 'klar_over_forholdet',
-          avsluttetAvTe(u)
+          !sakenErAapen(u)
         ),
         utkast: x.id,
       });
@@ -1594,7 +1644,7 @@
         henvisning: BREVKONTROLL.viserTil,
         kvittering: KUNNSKAPSDATO.kvittering(
           k.kommando.klar_over_utgiftene as string,
-          avsluttetAvTe(u)
+          !sakenErAapen(u)
         ),
         utkast: x.id,
       });
@@ -1682,7 +1732,7 @@
         tilbakeTil: VARSELRETTING.tilbakeTil,
         svarerPaa: varseletIBrevet(u, x.gjelder)!.paaberopelsen.brev as Brevet,
         henvisning: BREVKONTROLL.viserTil,
-        kvittering: VARSELRETTING.kvittering(x.valg.dato, erLukket(u)),
+        kvittering: VARSELRETTING.kvittering(x.valg.dato, !sakenErAapen(u)),
         utkast: x.id,
       });
     }}
@@ -1932,10 +1982,9 @@
 
 <!-- «Knyttet til» i saksomslaget, som i `grunnlagsoversikt-v2.html` (#3000). -->
 {#snippet knytninger(
-  rader: readonly Sakskortet[],
+  rader: readonly (Sakskortet & Partial<Knytning>)[],
   overskrift: string,
-  tom: string | null,
-  relasjon: string | null
+  tom: string | null
 )}
   <section class="knyttet" aria-labelledby="knyttet-overskrift">
     <h2 class="knyttet-overskrift" id="knyttet-overskrift">{overskrift}</h2>
@@ -1946,7 +1995,8 @@
             {#snippet kortet()}
               {#if r.kode}<span class="kode">{r.kode}</span>{/if}
               <span class="knyttet-tittel">{r.tittel ?? SAKSLISTE.utenTittel}</span>
-              {#if relasjon}<span class="knyttet-relasjon">{relasjon}</span>{/if}
+              {#each r.linjer ?? [] as linje (linje)}<span class="knyttet-relasjon">{linje}</span
+                >{/each}
             {/snippet}
             {#if sakslenke}
               <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
@@ -2123,8 +2173,7 @@
             {@render knytninger(
               knyttet,
               ENDRINGSORDREN.sakene,
-              knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker,
-              null
+              knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker
             )}
           {/snippet}
           {#snippet hoeyre()}
@@ -2173,13 +2222,8 @@
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
              omfatter saken, også sidene for vederlaget og fristen. -->
-        {#if knyttet.length}
-          {@render knytninger(
-            knyttet,
-            ENDRINGSORDREN.knyttetTil,
-            null,
-            ENDRINGSORDREN.omfatterDenne
-          )}
+        {#if knyttetTil.length}
+          {@render knytninger(knyttetTil, ENDRINGSORDREN.knyttetTil, null)}
         {/if}
         {#key valgt}
           <Sporlesing
@@ -2230,16 +2274,8 @@
                 utkast: null,
               });
             }}
-            onforesporselbrev={(k) => {
-              // Forespørselen svarer ikke på et brev (U-2 i BF-47).
-              tilKontroll({
-                ...k,
-                sendTekst: BREVKONTROLL.sendSvaret,
-                tilbakeTil: 'saken',
-                svarerPaa: null,
-                utkast: null,
-              });
-            }}
+            bind:foresporselsutkast
+            onforesporselbrev={(k) => void seForesporselen(k)}
           />
         {/key}
       {/if}

@@ -61,6 +61,16 @@ export const SAKEN = haerdet({
     const liste = ledd.length > 1 ? `${ledd.slice(0, -1).join(', ')} og ${ledd.at(-1)}` : ledd[0];
     return b.every((x) => x.nummer !== null) ? `brev ${liste}` : liste;
   },
+  // «Knyttet til» når en sak er opprettet fra en annen (GR-U40 punkt 9, VS-U146 punkt 20).
+  kommerFra: (sak: string) => `Denne saken ble opprettet fra ${sak}`,
+  opprettetFraDenne: 'Opprettet fra denne saken',
+  avsluttet: {
+    paaberopelsen_trukket: (d: string) => `Totalentreprenøren trakk påberopelsen ${dato(d)}`,
+    avslaget_paa_forholdet_godtatt: (d: string) =>
+      `Totalentreprenøren godtok avslaget på forholdet ${dato(d)}`,
+  },
+  knyttetIkkeForstaatt:
+    'Saken har en hendelse som ikke kan leses, så det vises ikke om den er avsluttet',
   saksoversikt: (kode: string) => `Saksoversikt ${kode}`,
   /** MM-U44, OV-U4. */
   ikkeForstaatt: `Saken har en hendelse som ikke kan leses. Kravene, svarene og fristene i saken vises derfor ikke. Brev kan ikke sendes herfra. Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «${LEGG_TIL.tittel}».`,

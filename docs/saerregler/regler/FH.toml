@@ -183,17 +183,26 @@ sted = [
   "kjerne/spor/forhold/kommando.ts:oppgitteDatoerIForholdet",
   "kjerne/kommandoer/nyttelast.ts:oppgittDatoEtterBrevet",
   "kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen",
+  "kjerne/utledning/varselendringer.ts:avvikIVarslene",
 ]
-belegg = ["VS-U146 punkt 17"]
+belegg = ["VS-U146 punkt 17", "MM-U43 punkt 8"]
 tester = [
   "kjerne/tester/varseletipaaberopelsen.test.ts: kan være sendt før pålegget ble mottatt, og samme dag som påberopelsen, men ikke etter",
   "kjerne/tester/varselendringen.test.ts: avviser et varsel sendt etter påberopelsen, og godtar et fra samme dag (VS-U146 punkt 17)",
+  "kjerne/tester/reglenesvern.test.ts: punkt 32.2: varselet i byttet kan være datert samme dag som påberopelsen i versjon %i, men ikke dagen etter",
+  "kjerne/tester/reglenesvern.test.ts: punkt 32.2: et lagret bytte prøves mot påberopelsen det gjelder, også når varselet er et brev",
 ]
 utfall = "med videre"
 dekning = "modellen"
 i_det_nye = "datoeneKanStemme for påberopelsen, varselFoerKravet for det korte brevet."
 tema = ["samme dag"]
-dekker = ["M:F3552j", "M:F431", "K:kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET"]
+dekker = [
+  "M:F3552j",
+  "M:F431",
+  "K:kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET",
+  "M:F3647w",
+  "M:F3647x",
+]
 
 [[regel]]
 id = "FH-17"
@@ -276,9 +285,9 @@ sted = [
   "kjerne/spor/forhold/kommando.ts:svarPaaForholdet",
   "kjerne/spor/forhold/utledning.ts:varseletForForholdssvaret",
 ]
-belegg = ["VS-U146 punkt 11 og 12", "OV-U150 punkt 2"]
+belegg = ["VS-U146 punkt 11 og 12", "OV-U150 punkt 2", "VS-U178"]
 tester = [
-  "kjerne/tester/varselendringen.test.ts: et nytt svar gjelder det nye varselet, sier hva innsigelsen gjaldt før, og er ikke merket",
+  "kjerne/tester/varselendringen.test.ts: nytt svar gjelder nytt varsel uten automatisk historikk og er ikke merket",
   "kjerne/tester/omlegging3631.test.ts: svar på dokumentvarsel etter punkt 32.2 identifiserer datoen (VS-U146 punkt 10, 12 og V1)",
 ]
 utfall = "med videre"
@@ -415,19 +424,33 @@ dekker = ["H:svar:forhold", "X:kjerne/spor/forhold/tekst.ts:standpunktetTilForho
 
 [[regel]]
 id = "FH-34"
-regel = "Der varslingsplikten gjelder, må byggherren ta stilling til varslingen etter punkt 32.2. Ellers er svaret om varslingen valgfritt. Byggherren kan også gjøre gjeldende at varselet mangler."
-sted = ["kjerne/spor/forhold/kommando.ts:forholdsskjema", "kjerne/regler/svarkontroll.ts:kontrollerForholdet"]
-belegg = ["VS-U146 punkt 12 og V1", "GR-U11", "VS-U167"]
+regel = "Byggherren må ta stilling til varslingen etter punkt 32.2 når varslingsplikten gjelder eller de tidligere har gjort en innsigelse etter punktet i saken. Ellers er spørsmålet valgfritt. De kan også mene at varselet mangler."
+sted = [
+  "kjerne/spor/forhold/kommando.ts:forholdsskjema",
+  "kjerne/regler/svarkontroll.ts:kontrollerForholdet",
+  "kjerne/spor/forhold/kommando.ts:NYTTELAST_I_FORHOLDET",
+  "kjerne/utledning/innsigelser.ts:harHattInnsigelse",
+]
+belegg = ["VS-U146 punkt 12 og V1", "GR-U11", "VS-U167", "VS-U178"]
 tester = [
   "kjerne/tester/innsigelsenetter322.test.ts: må gis der punkt 32.2 krever varsel, og er ellers valgfritt",
   "kjerne/tester/svarlagene.test.ts: stiller varselet etter punkt 32.2 også der varslingsplikten ikke gjelder, og når det er besvart (VS-U167, #2279)",
   "kjerne/tester/innsigelsenISvaret.test.ts: uten varselvalg ved svikt lagres ingen oppdiktet varsel-ID (VS-U167)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F3 · innsigelse mot e-post A = %s, 6. oktober svarer byggherren om B",
+  "kjerne/tester/sviktUtenVarsel.test.ts: uten varsel kan byggherren endre standpunkt ved neste sviktversjon og senere fremsette den på nytt",
 ]
 utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Svar på varsler: Modellen godtar innsigelsen, men krever ikke stilling til hvert varsel og skiller ikke «mangler». Prøven har ikke 32.2."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F3524d", "M:F3524n", "M:F3552b", "M:F794", "X:kjerne/spor/forhold/kommando.ts:forholdsskjema"]
+dekker = [
+  "M:F3524d",
+  "M:F3524n",
+  "M:F3552b",
+  "M:F794",
+  "X:kjerne/spor/forhold/kommando.ts:forholdsskjema",
+  "K:kjerne/spor/forhold/kommando.ts:NYTTELAST_I_FORHOLDET:UGYLDIG_VURDERING",
+]
 
 [[regel]]
 id = "FH-35"
@@ -523,9 +546,13 @@ sted = [
   "kjerne/spor/forhold/frysing.ts:preklusjonenStaarPrinsipalt",
   "kjerne/spor/forhold/visning.ts:forholdetIRapporten",
 ]
-belegg = ["VS-U119"]
+belegg = ["VS-U119", "VS-U178"]
+tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: F3 · innsigelse mot e-post A = %s, 6. oktober svarer byggherren om B",
+  "kjerne/tester/taustomvarselet.test.ts: avvises når det ikke sier noe om varselet etter punkt 32.2",
+]
 utfall = "faller"
-grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Svaret er et brev og erstatter hele det forrige. En innsigelse som ikke står i det nye svaret, er frafalt."
+grunn = "OV-U150 punkt 1 og VS-U146 punkt 12: Bare et sendt svar endrer utfallet. Det nye svaret erstatter det forrige uten at løsningen avgjør om en innsigelse er frafalt."
 
 [[regel]]
 id = "FH-43"
@@ -630,7 +657,6 @@ i_det_nye = "Virkningen av svaret som endringsordre: Ingen av dem sier at godkje
 tema = ["endringsordren og flere saker"]
 dekker = [
   "M:F3552p",
-  "X:kjerne/spor/forhold/tekst.ts:fastholdtOmForholdet",
   "M:F26b",
 ]
 
@@ -913,9 +939,12 @@ dekker = ["M:F594"]
 
 [[regel]]
 id = "FH-72"
-regel = "Forespørselen etter punkt 33.6.2 faller bort når påberopelsen trekkes eller avslaget godtas. Den står når bare fristkravet trekkes."
+regel = "Forespørselen etter punkt 33.6.2 faller bort når påberopelsen trekkes eller avslaget godtas. Den står når bare fristkravet trekkes, og når totalentreprenøren bare godtar innsigelsen etter punkt 32.2."
 sted = ["kjerne/utledning/bortfallet.ts:bortfalletVed"]
-belegg = ["VS-U146 punkt 20", "OV-U151", "VS-U163"]
+belegg = ["VS-U146 punkt 20", "OV-U151", "VS-U163", "VS-U168"]
+tester = [
+  "kjerne/tester/reglenesvern.test.ts: totalentreprenøren kan svare på forespørselen fra før godtakelsen, for seg eller i et nytt krav",
+]
 utfall = "med videre"
 endring = "Byggherren kan vise til forespørselen i den nye saken (VS-U163 punkt 5)."
 dekning = "modellen"
@@ -1070,6 +1099,7 @@ dekker = [
   "K:kjerne/kommandoer/varselendring.ts:rettingen:VARSELDATOEN_KAN_IKKE_ENDRES",
   "K:kjerne/kommandoer/varselendring.ts:kontrollerRettingen:DATOEN_ER_UENDRET",
   "M:F1309r",
+  "M:F3672e",
 ]
 
 [[regel]]
@@ -1293,8 +1323,9 @@ tema = ["papirordre", "endringsordren og flere saker"]
 id = "FH-104"
 regel = "Har byggherren godkjent forholdet, men ment at varselet etter punkt 32.2 kom for sent, sier endringsordren ikke noe om forholdet eller innsigelsen."
 sted = ["kjerne/spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt"]
+belegg = ["EO-U49 punkt 19", "VS-U146 punkt 12", "VS-U178"]
 utfall = "spørsmål"
-grunn = "EO-U49 punkt 19 nevner bare et forhold som er ubesvart eller avslått. Etter VS-U146 punkt 12 kan innsigelsen frafalles i en endringsordre, og etter FO-44 er endringsordren svaret på forholdet. Ingen har sagt om endringsordren da må si at innsigelsen er frafalt. Verken feilkode eller feilinnføring."
+grunn = "EO-U49 punkt 19 nevner bare et ubesvart eller avslått forhold. Etter FO-44 er endringsordren svaret på forholdet. Det er uavklart om den da må si «ingen innsigelse» etter punkt 32.2. VS-U178 gir ikke grunnlag for å si at innsigelsen er frafalt."
 dekning = "mangler"
 i_det_nye = "Endringsordren som svar: medOrdre gjør det motsatte: Svaret blir godkjent uten innsigelsen etter 32.2."
 tema = ["endringsordren og flere saker"]
@@ -1485,14 +1516,19 @@ regel = "Svaret på varselet etter punkt 32.2 står først i brevet. Har byggher
 sted = [
   "kjerne/spor/forhold/tekst.ts:svaretsDeler",
   "kjerne/spor/forhold/ordlyd.ts:FORHOLDSSVARETS_ORDLYD",
+  "kjerne/spor/forhold/tekst.ts:omVarseletISvaret",
+  "kjerne/utledning/innsigelser.ts:meddeles",
 ]
-belegg = ["LV-U107", "LV-U85"]
+belegg = ["LV-U107", "LV-U85", "VS-U178"]
+tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: F3 · innsigelse mot e-post A = %s, 6. oktober svarer byggherren om B",
+]
 utfall = "med videre"
-endring = "Brevet sier også når innsigelsen først ble gitt, og om den er frafalt (VS-U146 punkt 12 og 13, LV-U118 og LV-U119). Har byggherren ingen innsigelse og ikke hatt det før, sier brevet ikke noe om varselet (punkt 16)."
+endring = "Brevet viser til tidligere svar når byggherren velger det. Har byggherren ingen innsigelse, sier brevet det når de har hatt en før i saken etter samme bestemmelse (VS-U178). Ellers sier brevet ikke noe om varselet (VS-U146 punkt 16)."
 dekning = "delvis"
 i_det_nye = "Brevtekst om forholdet: Modellen har innsigelsen og foerstGitt. Brevteksten om 32.2, først gitt og frafalt mangler."
 tema = ["brevet"]
-dekker = ["M:F3161e"]
+dekker = ["M:F3161e", "M:F3661c"]
 
 [[regel]]
 id = "FH-120"
@@ -1576,16 +1612,12 @@ tema = ["brevet"]
 id = "FH-126"
 regel = "Er innsigelsen etter punkt 32.2 gjentatt i flere svar, er kilden det første brevet i den siste sammenhengende rekken. Er den frafalt imellom, regnes bare det som er gitt etter det. Et svar lagt til uten standpunkt til varselet er ikke kilden."
 sted = ["kjerne/spor/forhold/tekst.ts:innsigelsenFoerSvaret"]
-belegg = ["VS-U146 punkt 13"]
-utfall = "med videre"
-endring = "Leddet om et svar som er lagt til, faller (OV-U150 punkt 1). Rekken gjelder i stedet når brevet sier når innsigelsen først ble gitt, også i et innlegg eller et dokument (VS-U146 punkt 13)."
-bygget = [
-  "kjerne/tester/blankettforhold.test.ts: et nytt svar viser til det forrige, og gir opp innsigelsen med det første brevet som kilde (LV-U73, #3168)",
-  "kjerne/tester/foerstGitt.test.ts: 32.2 samlet beholder 6. oktober bare for B (#3631, VS-U166)",
-  "kjerne/tester/foerstGitt.test.ts: %s før svar uten innsigelse beholder sendt dato ved gjentakelse",
-  "kjerne/tester/foerstGitt.test.ts: 32.2 uten varsel avviser kilden fra før frafall ved %s (#3634, VS-U146 nr. 13, VS-U167)",
-  "kjerne/tester/innsigelsenmotvarselet.test.ts: 32.2 beholder første dato ved senere retting av dokumentet (fjernet %s)",
+belegg = ["VS-U178"]
+tester = [
+  "kjerne/tester/svarhenvisninger.test.ts: 32.2 historikken utelater et taust valg og journalen har ikke noe henvisningsfelt",
 ]
+utfall = "faller"
+grunn = "VS-U178: Løsningen regner ikke ut når innsigelsen først ble gitt, eller om den er frafalt imellom. Byggherren omtaler selv tidligere svar i begrunnelsen (VS-U180)."
 dekning = "delvis"
 i_det_nye = "Først gitt: Brev.foerstGitt lagrer stedet. Regelen om rekken og frafallet imellom mangler."
 tema = ["brevet"]
@@ -1706,17 +1738,28 @@ grunn = "MM-U2: Det kjernen ikke forstår, forenkles ikke. Formatet tar bare imo
 
 [[regel]]
 id = "FH-137"
-regel = "Påberopelsen kan vise til varslene etter punkt 32.2 den bygger på. Varselet må stå i brevet selv eller i et tidligere brev i saken, med datoen det brevet hadde."
-sted = ["kjerne/utledning/varselendringer.ts:avvikIVarslene"]
-belegg = ["VS-U146 punkt 9"]
+regel = "Påberopelsen kan vise til varsel etter punkt 32.2 i eget eller tidligere brev eller i et dokument fra totalentreprenøren. En ny versjon bruker den rettede fila med samme varsel-ID og dato. Den sendte påberopelsen beholder sin fil."
+sted = [
+  "kjerne/utledning/varselendringer.ts:avvikIVarslene",
+  "kjerne/kommandoer/varselendring.ts:valgtVarsel",
+  "kjerne/spor/forhold/visning.ts:varsleneSomKanVelges",
+  "kjerne/utledning/dokumentene.ts:iDetRettedeDokumentet",
+  "kjerne/utledning/dokumentene.ts:avvikIHenvisningene",
+]
+belegg = ["VS-U146 punkt 9", "VS-U177", "OV-U150 punkt 2 og 3", "MM-U50"]
+tester = [
+  "kjerne/tester/rettetpaaberopelse.test.ts: varselet etter punkt %s: den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme",
+  "kjerne/tester/rettetpaaberopelse.test.ts: en lagret påberopelse som viser til det kjente varselet i et dokument som ikke er en retting, er ikke forstått (MM-U2)",
+  "kjerne/tester/varselgrunnlag322.test.ts: gjenlesing krever valget og punktet som står i påberopelsen",
+]
 utfall = "med videre"
-endring = "Varselet kan også stå i et dokument (steg 1b) og i en annen sak (steg 5)."
+endring = "Påberopelsen kan også vise til et varsel i en annen sak (VS-U146 punkt 10)."
 bygget = [
   "kjerne/tester/nyttformat.test.ts: med et varsel i et brev som ikke finnes",
   "kjerne/tester/nyttformat.test.ts: med en annen dato enn varselet har",
   "kjerne/tester/nyttformat.test.ts: den første påberopelsen er selv varselet, og den neste viser til den første",
 ]
-dekker = ["M:F3524g", "M:F3524m"]
+dekker = ["M:F3524g", "M:F3524m", "M:F3647y", "M:F3647z", "M:F3647aa"]
 
 [[ikke_regel]]
 grunn = "Vern mot en umulig tilstand. Elementet må finnes når sendingsdatoen leses."

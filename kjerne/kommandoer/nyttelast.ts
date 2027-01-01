@@ -44,7 +44,7 @@ import { gjeldendeDokumenter, korrespondansefeil } from '../utledning/dokumenten
 import type { Utledning } from '../utledning/typer.ts';
 import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { harHattInnsigelse } from '../utledning/innsigelser.ts';
+import { meddeles, tidligereSvar, type TidligereSvar } from '../utledning/innsigelser.ts';
 import {
   kontrollerFristhenvisningen,
   NYTTELAST_I_FRISTEN,
@@ -243,10 +243,12 @@ function kontrollerSvaretPaaVarselet(
  * predikatet, terskelen og teksten har ett hjem (#2821).
  */
 export function utenInnsigelseAvvisning(
-  svarene: readonly { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[],
+  svarene: readonly Standpunkt[][],
   u: Utledning
 ): Avvisning | null {
-  return svarene.some((x) => !x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
+  if (!svarene.length) return null;
+  const tidligere = tidligereSvar(u);
+  return svarene.some((svar) => !svar.some((st) => sierNoeOmVarselet(st, tidligere)))
     ? avvis(
         'INGEN_INNSIGELSE',
         'Svaret på varselet sier bare at byggherren ikke har noen innsigelse. Da trenger byggherren ikke svare.'
@@ -260,10 +262,10 @@ export function utenInnsigelseAvvisning(
  * svarene i brevet samlet.
  */
 function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
-  const svarene: { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[] = [];
+  const svarene: Standpunkt[][] = [];
   const kontroll: Svarstandpunkter = (s, utregning, krav, paaberopelse) => {
     const standpunkter = svarstandpunkter(s, utregning, krav, paaberopelse);
-    if (!('spor' in krav)) svarene.push({ spor: s.spor, gjelder: s.gjelder, standpunkter });
+    if (!('spor' in krav)) svarene.push(standpunkter);
     return standpunkter;
   };
   const utenInnsigelse = (u: Utledning): Avvisning | null => utenInnsigelseAvvisning(svarene, u);
@@ -271,20 +273,12 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
 }
 
 /**
- * VS-U110: standpunktet i svaret på varselet som gjør at svaret kan sendes. Det er en påberopelse av
- * at varselet kom for sent, en oppgivelse av en påberopelse fra før, eller standpunktet til
- * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
- * Eksportert for utkastflaten (`svarskjema.ts`): den leser VS-U110-avvisningen før brevet lages.
+ * VS-U110 og VS-U178. Bare et meddelt standpunkt kan sendes alene.
  */
-export function sierNoeOmVarselet(
-  st: Standpunkt,
-  { spor }: { spor: Spor; gjelder: string },
-  u: Utledning
-): boolean {
+function sierNoeOmVarselet(st: Standpunkt, tidligere: readonly TidligereSvar[]): boolean {
   if (st.art === 'justering' || st.art === 'ikke_svar') return true;
   if (!erStandpunktTilVarsel(st)) return false;
-  if (!st.iTide) return true;
-  return harHattInnsigelse(u, spor, st);
+  return meddeles(st, tidligere, true);
 }
 
 /**
@@ -354,6 +348,13 @@ function dagenEtter(dato: unknown, dag: string): string | null {
   const dagen = typeof dato === 'string' ? kalenderdag(dato) : null;
   return dagen !== null && dagen > dag ? dagen : null;
 }
+
+/**
+ * Datoen er etter brevets dato, så brevet avvises (`oppgittDatoEtterBrevet`). Skjemaene spør med dagens
+ * dato, og brevet får datoen det sendes.
+ */
+export const erEtterBrevet = (dato: string, brevetsDato: string): boolean =>
+  dagenEtter(dato, brevetsDato) !== null;
 
 /**
  * VS-U83 (VS-U86 punkt 12a): kunnskapsdatoen etter § 34.1.3 er ikke senere enn datoen brevet med

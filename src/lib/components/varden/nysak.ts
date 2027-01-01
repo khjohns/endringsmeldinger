@@ -64,6 +64,8 @@ export interface NySak {
   paaberopelse: Paaberopelse;
   /** Dokumentet med varselet, lagt til før påberopelsen (VS-U146 punkt 10). */
   varsel?: VarseletINySak;
+  /** Saken den nye kommer fra (GR-U40 punkt 9). Brevet nevner den ikke. */
+  fraSak?: string;
   brev: ForhaandsvistBrev;
   /** Brevet avsenderen så, når forsøket skal gjenopptas etter ny innlasting. */
   kontrollertBrev?: Kontrollbrev;
@@ -229,6 +231,8 @@ export interface Utfylling {
   vedlegg: Kjernevedlegg[];
   /** Varselet etter punkt 32.2 som er gitt før, i et dokument som legges ved. Bare i en ny sak. */
   varsel?: Korrespondansevalg | null;
+  /** Saken den nye kommer fra. Bare i en ny sak. */
+  fraSak?: string;
   /** Varslene påberopelsen bygger på i en sak som finnes (`valgteVarsler`). */
   varsler?: string[];
 }

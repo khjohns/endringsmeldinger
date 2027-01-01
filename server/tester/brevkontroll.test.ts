@@ -141,7 +141,7 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
   );
   vi.mocked(opprettSakMedPaaberopelse).mockImplementation(
     async (_pool, _kontekst, _sak, _kommando, _vedlegg, lag) => {
-      const resultat = lag(grunnlag);
+      const resultat = lag({ ...grunnlag, fraJournalen: null });
       return resultat.skriv ? { skriv: true, rad: resultat.rad } : resultat;
     }
   );

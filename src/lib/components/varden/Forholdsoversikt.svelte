@@ -8,11 +8,7 @@
   et varsel sendes fra siden for kravet det gjelder.
 -->
 <script lang="ts">
-  import {
-    avsluttetAvTe,
-    avsluttetAvTeFoer,
-    slikDenVises,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakenErAapen, varLukketFoer, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';
@@ -97,8 +93,8 @@
     {uleste}
     {onles}
     {korrigerbare}
-    lukketNaa={avsluttetAvTe(u)}
-    lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}
+    lukketNaa={!sakenErAapen(u)}
+    lukketVed={(id) => varLukketFoer(u, id, regler)}
     {handlingerVed}
     {handling}
     {brevet}

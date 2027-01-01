@@ -10,7 +10,7 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KRAVSPOR, type Kravspor, type Spor } from '../typer.ts';
 import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import { telling } from '../utledning/telling.ts';
 import {
@@ -20,6 +20,7 @@ import {
   slikDenVises,
   varseletStaar,
   visning,
+  trekketISporet,
 } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -37,9 +38,11 @@ import {
   tilbud,
   VEDERLAG_DELVIS,
   somSvar,
+  vederlagskrav,
 } from './brevsak.ts';
 import { dagenTil } from './innsigelsesforloep.ts';
 import { medKravpostIder } from './klient.ts';
+import { dokument, paaberopt, REGNING } from './omleggingsforloep.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -133,6 +136,47 @@ const medVarselet = () => {
   s.send('TE', FRISTKRAV);
   return s;
 };
+
+it('trekket som gjelder sporet, er det kravet falt bort ved, også når påberopelsen trekkes etterpå (OV-U144)', () => {
+  const s = sakMedKrav();
+  const trekkene = () =>
+    (['vederlag', 'frist'] as const).map((spor) => trekketISporet(s.u(), spor)?.dokument ?? null);
+  const trekk = (spor: Spor) => s.send('TE', { type: 'trekk', spor }).event_id;
+  expect(trekkene()).toEqual([null, null]);
+  const vederlaget = trekk('vederlag');
+  expect(trekkene()).toEqual([vederlaget, null]);
+  const paaberopelsen = trekk('forhold');
+  expect(trekkene()).toEqual([vederlaget, paaberopelsen]);
+});
+
+it.each([
+  ['byttet', '2026-09-25'],
+  ['rettet', '2026-09-18'],
+] as const)(
+  'et trukket krav har det samme varselet som før trekket når varselet er %s (VS-U146 punkt 11)',
+  (endringen, dato) => {
+    const s = paaberopt();
+    const a = dokument(s, '34.4', '2026-09-20', 'Graving');
+    const b = dokument(s, '34.4', '2026-09-25', 'Graving');
+    s.send('TE', vederlagskrav([{ ...REGNING, varsler: [{ hjemmel: '34.4', ...a }] }]));
+    s.send(
+      'TE',
+      endringen === 'byttet'
+        ? { type: 'bytte_av_varsel', fra: a.varsel, til: [b] }
+        : { type: 'retting_av_varseldato', varsel: a.varsel, til: dato }
+    );
+    const varslene = () => {
+      const krav = slikDenVises(s.u()).spor.vederlag.gjeldendeKrav;
+      return (krav ? kravposterI(krav) : []).flatMap((p) =>
+        (p.varsler ?? []).map((v) => [v.id, v.henvisning.dato])
+      );
+    };
+    const ventet = [[endringen === 'byttet' ? b.varsel : a.varsel, dato]];
+    expect(varslene()).toEqual(ventet);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(varslene()).toEqual(ventet);
+  }
+);
 
 describe('den avsluttede saken (VS-U146 punkt 20)', () => {
   const enNySak =
@@ -348,13 +392,14 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       dager: 20,
     };
     s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'frist', forSent)] });
-    const hjemlene = () => innsigelseneFoer(s.u(), 'frist').map((i) => i.hjemmel);
+    const hjemlene = () => tidligereSvar(s.u()).map((x) => x.standpunkt.hjemmel);
     expect(hjemlene(), 'forutsetning').toEqual(['33.4']);
     s.send('TE', { type: 'trekk', spor: 'frist' });
     s.send('TE', FRISTKRAV);
     expect(hjemlene()).toEqual(['33.4']);
     s.send('TE', { type: 'trekk', spor: 'forhold' });
-    expect(hjemlene(), 'varselet er falt bort').toEqual([]);
+    expect(hjemlene(), 'historikk også etter bortfall').toEqual(['33.4']);
+    expect(s.u().spor.frist.gjeldendeKrav).toBeNull();
   });
 
   describe('innsigelsen mot varselet for en kravpost når bare vederlagskravet er trukket og sendt på nytt', () => {
@@ -397,7 +442,14 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
     };
     const mot = (s: Sak) => {
       const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id;
-      return innsigelseneFoer(s.u(), 'vederlag').filter((i) => i.gjelder === post);
+      return tidligereSvar(s.u())
+        .filter((x) => x.standpunkt.gjelder === post)
+        .map((x) => ({
+          hjemmel: x.standpunkt.hjemmel,
+          gjelder: x.standpunkt.gjelder,
+          dokument: x.dokument,
+          varsler: x.varsler,
+        }));
     };
     /** Kravet med P1, som viser til varselet, og innsigelsen mot det. */
     const medInnsigelsen = ({ post, varselet, vurdering }: typeof regningsarbeid) => {
@@ -417,7 +469,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       ['34.4', regningsarbeid],
       ['34.3.3', enhetspriser],
     ])(
-      'IV-31, punkt %s: den står når posten viser til det samme varselet, også i en ny versjon',
+      'IV-31, punkt %s: historikken bevares når posten viser til det samme varselet, også i en ny versjon',
       (_h, x) => {
         const { s, varsel, innsigelsen, id } = medInnsigelsen(x);
         s.send('TE', kravet({ ...x.post, id }, { varsel }));
@@ -431,17 +483,20 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
     it.each([
       ['34.4', regningsarbeid],
       ['34.3.3', enhetspriser],
-    ])('IV-32, SL-49, punkt %s: den står ikke når kravet selv er varselet', (_h, x) => {
-      const { s, id } = medInnsigelsen(x);
-      s.send('TE', kravet({ ...x.post, id }, { kravet: true }));
-      expect(mot(s)).toEqual([]);
-    });
+    ])(
+      'IV-32, SL-49, punkt %s: det opprinnelige svaret bevares når kravet selv er varselet',
+      (_h, x) => {
+        const { s, id, varsel } = medInnsigelsen(x);
+        s.send('TE', kravet({ ...x.post, id }, { kravet: true }));
+        expect(mot(s)).toMatchObject([{ varsler: [{ varsel }] }]);
+      }
+    );
 
-    it('SL-49: den står ikke når posten viser til et annet varsel', () => {
-      const { s, id } = medInnsigelsen(regningsarbeid);
+    it('SL-49: det opprinnelige svaret bevares når posten viser til et annet varsel', () => {
+      const { s, id, varsel } = medInnsigelsen(regningsarbeid);
       const nytt = varselMed(s, regningsarbeid.varselet);
       s.send('TE', kravet({ ...regningsarbeid.post, id }, { varsel: nytt }));
-      expect(mot(s)).toEqual([]);
+      expect(mot(s)).toMatchObject([{ varsler: [{ varsel }] }]);
     });
   });
 });

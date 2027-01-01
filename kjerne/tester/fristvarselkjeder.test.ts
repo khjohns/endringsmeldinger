@@ -5,7 +5,7 @@ import { handlinger, tilbudte } from '../kommandoer/handlinger.ts';
 import { spoersmaalIVarselsvaret } from '../kommandoer/svarskjema.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import type { Foresporselshenvisning as F, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { FRIST_FULLT, FRISTKRAV, svar, type Data } from './brevsak.ts';
@@ -52,7 +52,7 @@ function trukket() {
   return { s, f, id };
 }
 
-it('tre varsler i samme trukne krav har egne handlinger, svar, revisjoner og frafall', () => {
+it('tre varsler i samme trukne krav har egne handlinger, svar og revisjoner', () => {
   const { s, f, id } = trukket();
   const tilbud = () =>
     tilbudte(s.u(), 'BH')
@@ -95,10 +95,17 @@ it('tre varsler i samme trukne krav har egne handlinger, svar, revisjoner og fra
     [v, { varslet_i_tide: true }],
   ] as const) {
     const nytt = s.send('BH', revider(id, forrige.id, vurdering));
-    expect(tekst(nytt)).toContain('gir opp innsigelsen i brev 5');
+    expect(tekst(nytt)).toContain('Byggherren har ingen innsigelse');
     expect(punkt(nytt).erstatter).toBe(forrige.id);
   }
-  expect(innsigelseneFoer(s.u(), 'frist', id)).toEqual([]);
+  expect(tidligereSvar(s.u()).map((x) => x.standpunkt)).toMatchObject([
+    { iTide: false },
+    { iTide: false },
+    { iTide: false },
+    { iTide: true },
+    { iTide: true },
+    { iTide: true },
+  ]);
   expect(les(s).spor.frist.gjeldendeSvar).toBeNull();
   expect(s.journal.slice(0, foer.length)).toEqual(foer);
   punkt(s.journal.at(-1)!).erstatter = k.id;
@@ -158,7 +165,7 @@ it('to forespørsler i samme begrunnelse, én i e-post, kan besvares samlet og s
       ),
     ],
   });
-  expect(tekst(samlet)).toContain('gir opp innsigelsen');
+  expect(tekst(samlet)).toContain('Byggherren har ingen innsigelse');
   godta(s, 'frist');
   expect(les(s).spor.frist.enighet).not.toBeNull();
   expect(s.journal.slice(0, foer.length)).toEqual(foer);
@@ -214,9 +221,10 @@ it('en revisjon til «ikke et svar» erstatter innsigelsen bare mot samme begrun
   const foerste = s.send('BH', brev(x, mot(a)));
   const andre = s.send('BH', brev(y, mot(b)));
   s.send('BH', revider(x, punkt(foerste).id, { foresporsler: [a], begrunnelse_ikke_svar: true }));
-  expect(innsigelseneFoer(les(s), 'frist', x)).toEqual([]);
-  expect(innsigelseneFoer(les(s), 'frist', y)).toMatchObject([
-    { gjelder: b.element, dokument: andre.event_id },
+  expect(tidligereSvar(les(s))).toMatchObject([
+    { dokument: foerste.event_id, svar: { gjelder: x } },
+    { dokument: andre.event_id, svar: { gjelder: y }, standpunkt: { foresporsler: [b] } },
+    { svar: { gjelder: x }, standpunkt: { art: 'ikke_svar', foresporsler: [a] } },
   ]);
 });
 
@@ -233,16 +241,17 @@ it('et trukket krav er ingen begrunnelse etter bokstav b og kan ikke besvares me
   expect(les(s).forstaatt).toBe(false);
 });
 
-it('et frafall gjelder bare forespørselen BH har uttalt seg om', () => {
+it('innsigelse etter 33.6.2 medfører nytt standpunkt også om annen forespørsel', () => {
   const s = paaberopt();
   const a = spoer(s, 'Tegninger.');
   const b = spoer(s, 'Leveranser.');
   const id = begrunn(s, a, b);
+  const uten = (f: F) => ({ foresporsler: [f], foresporsel_svar_ok: true });
+  expect(s.avvist('BH', brev(id, uten(b)))).toBe('INGEN_INNSIGELSE');
   const merknad = s.send('BH', brev(id, { foresporsler: [a], begrunnelse_ikke_svar: true }));
-  const trekkTilbake = (f: F) =>
-    revider(id, punkt(merknad).id, { foresporsler: [f], foresporsel_svar_ok: true });
-  expect(s.avvist('BH', trekkTilbake(b))).toBe('INGEN_INNSIGELSE');
-  const nytt = s.send('BH', trekkTilbake(a));
+  const revidert = (f: F) => revider(id, punkt(merknad).id, uten(f));
+  expect(s.avvist('BH', revidert(b))).toBeNull();
+  const nytt = s.send('BH', revidert(a));
   expect(tekst(nytt)).toContain('har ingen innsigelse etter punkt 33.6.2');
   expect(les(s).begrensninger).toEqual([]);
 });
@@ -263,7 +272,9 @@ it('et nytt krav besvares samlet også etter egen innsigelse mot spesifiseringen
       ),
     ],
   });
-  // Innsigelsen i brev 5 gjaldt det trukne kravet, og det nye kravet er et nytt varsel om dagene (VS-U171).
+  expect(tekst(samlet)).toContain(
+    'ingen innsigelse mot når kravet om antall dager ble spesifisert'
+  );
   expect(tekst(samlet)).not.toContain('gir opp innsigelsen');
   expect(les(s).spor.frist.gjeldendeSvar?.id).toBe(punkt(samlet).id);
   expect(s.journal.find((r) => r.event_id === rad.event_id)).toEqual(rad);
@@ -276,14 +287,15 @@ it('trekk av påberopelsen stenger også egne svar på trukket krav', () => {
   expect(s.avvist('BH', brev(id, mot(f)))).toBe('SAK_AVSLUTTET');
 });
 
-it('en gjentatt innsigelse viser til det første brevet også når kravet kommer og trekkes', () => {
+it('etter at kravet kommer og trekkes bevares alle svarene uten automatisk henvisning', () => {
   const s = paaberopt();
   const f = spoer(s, 'Tegninger.');
   const id = begrunn(s, f);
   const foerste = s.send('BH', brev(id, mot(f)));
   const neste = s.send('BH', revider(id, punkt(foerste).id, mot(f)));
   const opprinnelig = 'brev 4 av 5. oktober 2026';
-  expect(tekst(neste)).toContain(opprinnelig);
+  expect(tekst(neste)).toContain('forrige svar står i ' + opprinnelig);
+  expect(tekst(neste)).not.toContain('jf. innsigelsen');
   s.send('TE', FRISTKRAV);
   const samlet = s.send('BH', {
     type: 'brev',
@@ -296,14 +308,19 @@ it('en gjentatt innsigelse viser til det første brevet også når kravet kommer
       ),
     ],
   });
-  expect(tekst(samlet)).toContain(opprinnelig);
+  expect(tekst(samlet)).not.toContain(opprinnelig);
   s.send('TE', { type: 'trekk', spor: 'frist' });
   expect(s.avvist('BH', revider(id, punkt(samlet).id, mot(f)))).toBe('FEIL_SVARREFERANSE');
-  const frafall = s.send(
+  const uten = s.send(
     'BH',
     revider(id, punkt(neste).id, { foresporsler: [f], foresporsel_svar_ok: true })
   );
-  expect(tekst(frafall)).toContain('gir opp innsigelsen i ' + opprinnelig);
-  expect(innsigelseneFoer(les(s), 'frist', id)).toEqual([]);
+  expect(tekst(uten)).toContain('ingen innsigelse etter punkt 33.6.2');
+  expect(tidligereSvar(les(s)).map((x) => x.dokument)).toEqual([
+    foerste.event_id,
+    neste.event_id,
+    samlet.event_id,
+    uten.event_id,
+  ]);
   expect(les(s).begrensninger).toEqual([]);
 });

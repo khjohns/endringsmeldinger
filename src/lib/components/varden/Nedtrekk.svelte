@@ -64,6 +64,8 @@
   }
   select {
     flex: 1;
+    /* Uten bredden gir det lengste alternativet vannrett rulling på smal skjerm. */
+    width: 0;
     min-width: 0;
     min-height: 44px;
     padding: 0 var(--spacing-3);

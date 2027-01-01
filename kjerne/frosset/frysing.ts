@@ -3,7 +3,7 @@
 import { standpunkterISvaret } from '../format/leser.ts';
 import { godkjennerForholdet } from '../spor/forhold/format.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { FRYSING, type InnsigelseneISporene } from './standpunkt.ts';
+import { FRYSING } from './standpunkt.ts';
 import { gjelderVarslingsplikten, svarplikt3412, type Svarvurdering } from './byggeklosser.ts';
 import type { Beslutningsgrunnlag, Krav, Kravspor } from '../typer.ts';
 import { godkjennerEndringen } from '../spor/forhold/frysing.ts';
@@ -42,7 +42,6 @@ export function svaretBlirEndringsordre(
   vurderinger: Svarvurdering,
   kategori: { hovedkategori?: string | null; underkategori?: string | null },
   regler: Regelsett,
-  _foer: InnsigelseneISporene,
   endringsordrenFoer: string | null
 ): boolean {
   if (endringsordrenFoer) return false;

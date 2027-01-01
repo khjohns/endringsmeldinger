@@ -9,12 +9,13 @@ import {
   svarenePaaKravpostene,
   kravposterI,
 } from '../spor/vederlag/format.ts';
-import { kravpostvarsleneISaken, varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { brukteVarsler } from '../utledning/varslene.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import { tilbudsforloep, TILBUDSTILFELLER } from './omleggingsforloep.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
-import { P1, medP1IkkeAkseptert } from './klient.ts';
+import { P1, medP1, medP1IkkeAkseptert } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { varsleneEtterHjemmelen, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
@@ -280,9 +281,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
   });
 
   it('uten krav med posten og uten varsel finnes det ikke noe varsel etter § 34.1.3 (OV-U24)', () => {
-    expect(kravpostvarsleneISaken(sakMedKrav().u()).filter((v) => v.hjemmel === '34.1.3')).toEqual(
-      []
-    );
+    expect(brukteVarsler(sakMedKrav().u()).filter((v) => v.hjemmel === '34.1.3')).toEqual([]);
   });
 
   describe('posten med oppgjørsform som en kravpost (OV-U106, OV-U107, #1294)', () => {
@@ -535,9 +534,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         begrenset_beloep: 10000,
         mener: 'for_sent',
         mot_varslene: [varsel],
-        foerst_gitt: [
-          { dato: '2026-10-06', element: sv.id, hendelse: rad.event_id, post: p2!.id, varsel },
-        ],
       },
       // OV-U106: standpunktet til oppgjørsformen for den særskilte posten, som for en kravpost.
       { art: 'oppgjoersform', gjelder: p2!.id, kravets_form: 'tilbud', godkjenner: 'tilbud' },
@@ -752,7 +748,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     const rad = s.send('BH', {
       type: 'revisjon',
       erstatter: lagret(foer).id,
-      svar: vederlagssvar(s, vurderinger, resultat),
+      // VS-U178 vilkår 2: den første innsigelsen gjør at også P1 må ha et svar.
+      svar: vederlagssvar(s, medP1(vurderinger, { saerskilt_varslet_i_tide: true }), resultat),
     });
     expect(s.u().forstaatt, 'kontrollsak: uendret revisjon').toBe(true);
     return lagret(rad).standpunkter as Data[];
@@ -1069,7 +1066,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
       svar: vederlagssvar(
         s,
-        { ...postene, ...begrenset, ...v },
+        medP1({ ...postene, ...begrenset, ...v }, { saerskilt_varslet_i_tide: true }),
         {
           resultat: 'delvis_godkjent',
           godkjent_beloep: godkjent,
@@ -1284,7 +1281,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       // Sakslisten har betegnelsen på kravposten, ikke ID-en (OV-U73, OV-U152).
       expect(vederlagetISakslisten(s.u()).enighet?.uten_fast_beloep).toEqual(['P2']);
       expect(heleBrevet(rad)).toContain(
-        `P2\t${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`
+        `P2\t${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`
       );
     });
 
@@ -1342,7 +1339,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(heleBrevet(rad)).toContain(
         [
           saerskiltForSent,
-          'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
+          'Oppgjør Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
           'Godkjent Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
           '* Regningsarbeid hvis varselet etter punkt 34.1.3 kom i tide.',
         ].join('\n\n')

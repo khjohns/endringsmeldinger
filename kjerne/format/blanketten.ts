@@ -380,6 +380,32 @@ export function avvikIKildene(
 export const erBlankett = (brevtekst: readonly Avsnitt[]): boolean =>
   brevtekst.length > 0 && brevtekst.every(iBlankettform);
 
+/**
+ * MM-U50. Tell standpunktsfeltene i det frosne punktet eller på den bestemte
+ * kravposten. Bruk blankettens nøkler (BL-1, BL-2), aldri ordene i svaret.
+ * Et svar står bare i et brev i blankettform.
+ */
+export function standpunktsfelt(d: Dokument, svar: string, punkt: string, post?: string): number {
+  let antall = 0;
+  for (const a of d.brevtekst ?? []) {
+    if (a.gjelder !== svar || a.oppbygning?.art !== 'blankett') continue;
+    for (const r of a.oppbygning.ruter) {
+      if (post === undefined) {
+        if (a.punkt === punkt && r.art === 'felt' && r.tekst.some((l) => l.standpunkt)) antall++;
+      } else if (r.art === 'post' && r.rad.noekkel === post) {
+        for (const f of r.rad.ruter ?? [])
+          if (
+            f.art === 'felt' &&
+            hjemmelenI(f.tillegg) === punkt &&
+            f.tekst.some((l) => l.standpunkt)
+          )
+            antall++;
+      }
+    }
+  }
+  return antall;
+}
+
 /** Om en blankett har et beløp i rutene. */
 export const harBeloep = (brevtekst: readonly Avsnitt[]): boolean =>
   brevtekst

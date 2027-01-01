@@ -977,16 +977,13 @@ export function kontrollerOppgjoersformen(
 }
 
 /**
- * VS-U79, VS-U87 punkt 30–32: vurderingene i byggherrens svar på et varsel som står alene. Svaret på varselet etter § 34.3.3 har standpunktet til justeringen, som
- * en kravpost med justerte enhetspriser der beregningsregelen er godtatt, og kan si at varselet kom
- * for sent eller uttrykkelig i tide (svar 3 A). Svaret på varselet etter § 34.4 har bare
- * standpunktet til varselet, og «i tide» er oppgivelsen av en innsigelse som står
- * (`kontrollerOppgivelsenEtter344`). Feilene står på `<navn>.<felt>`, og `navn` er `varselet` eller kravposten.
+ * VS-U79, VS-U87 punkt 30–32. Et eget svar etter 34.3.3 gjelder også justeringen.
+ * Etter 34.4 kan svaret si «ingen innsigelse» bare etter en innsigelse i saken (VS-U179).
  */
 export function kontrollerSvaretPaaVarselet(
   hjemmel: Vederlagsvarselhjemmel,
   v: Record<string, unknown>,
-  innsigelsenStaar: boolean,
+  tidligereInnsigelse: boolean,
   navn = 'varselet'
 ): void {
   const felter = ['varslet_i_tide', 'godtar_justering', 'mener_om_varselet'];
@@ -1026,52 +1023,11 @@ export function kontrollerSvaretPaaVarselet(
   if (hjemmel === '34.4' && v.varslet_i_tide == null && !feil[`${navn}.varslet_i_tide`])
     feil[`${navn}.varslet_i_tide`] =
       'mangler: svaret på varselet etter punkt 34.4 har bare standpunktet til varselet';
-  try {
-    kontrollerOppgivelsenEtter344(navn, v, post, innsigelsenStaar);
-  } catch (e) {
-    if (!(e instanceof UgyldigVurdering)) throw e;
-    Object.assign(feil, e.feil);
-  }
+  if (hjemmel === '34.4' && v.varslet_i_tide === true && !tidligereInnsigelse)
+    feil[`${navn}.varslet_i_tide`] =
+      'byggherren har ikke hatt noen innsigelse etter punkt 34.4 i saken';
+  if (hjemmel === '34.3.3' && tidligereInnsigelse && v.varslet_i_tide == null)
+    feil[`${navn}.varslet_i_tide`] =
+      'mangler: byggherren må ta stilling til varselet etter en tidligere innsigelse';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
-}
-
-/**
- * VS-U80, VS-U77 punkt 9 første setning: et svar fra løsningen viser til byggherrens innsigelse
- * mot varselet for kravposten fra et tidligere svar og gjentar den, eller gir den opp
- * uttrykkelig. `innsigelsenStaar` er at byggherrens siste standpunkt til varselet før svaret
- * gjorde den gjeldende. Feilen står på `<navn>.<felt>`.
- */
-export function kontrollerInnsigelsenSomStaar(
-  navn: string,
-  p: { varslet_i_tide?: unknown; hovedkrav_varslet_i_tide?: unknown },
-  innsigelsenStaar: boolean,
-  felt: 'varslet_i_tide' | 'hovedkrav_varslet_i_tide' = 'varslet_i_tide'
-): void {
-  if (innsigelsenStaar && p[felt] == null)
-    throw new UgyldigVurdering({
-      [`${navn}.${felt}`]:
-        'mangler: byggherren har gjort gjeldende i et tidligere svar at varselet kom for sent, så svaret må gjenta innsigelsen eller gi den opp',
-    });
-}
-
-/**
- * VS-U63 (VS-U77 punkt 31): for varselet etter § 34.4 tilbys ikke «i tide». Byggherren kan bare
- * gi opp innsigelsen mot varselet for kravposten (VS-U121), og
- * `varslet_i_tide: true` er da oppgivelsen, eller at innsigelsen for en annen kravpost ikke gjelder denne
- * (VS-U137 punkt 12). `innsigelsenStaar` er at byggherrens siste standpunkt til varselet for posten før
- * svaret gjorde den gjeldende, eller at byggherren må ta stilling. Kontrollen leser saken og
- * gjøres av kommandoen, ikke av utregningen (`kontrollerOppgjoersformen`). Feilen står på
- * `<navn>.varslet_i_tide`.
- */
-export function kontrollerOppgivelsenEtter344(
-  navn: string,
-  p: { varslet_i_tide?: unknown },
-  post: { oppgjoersform?: Oppgjoersform },
-  innsigelsenStaar: boolean
-): void {
-  if (post.oppgjoersform === 'regningsarbeid' && p.varslet_i_tide === true && !innsigelsenStaar)
-    throw new UgyldigVurdering({
-      [`${navn}.varslet_i_tide`]:
-        'byggherren har ikke gjort gjeldende noen innsigelse mot varselet etter punkt 34.4 for kravposten, så det er ingen innsigelse å gi opp',
-    });
 }

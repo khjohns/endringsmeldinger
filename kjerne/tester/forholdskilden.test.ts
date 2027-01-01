@@ -85,7 +85,7 @@ it.each([true, false])(
 );
 
 it.each(['pålegg', 'svikt', 'andre forhold', 'endringsordre', 'svikt uten tidligere innsigelse'])(
-  'brevet som gir opp innsigelsen viser til riktig svar ved %s (VS-U146 nr. 12, VS-U167, LV-U73)',
+  'brev med nytt standpunkt ved %s (VS-U178, VS-U167, LV-U73)',
   (grunn) => {
     const s = sak();
     const innhold =
@@ -104,7 +104,7 @@ it.each(['pålegg', 'svikt', 'andre forhold', 'endringsordre', 'svikt uten tidli
     expect(gammelt.dokument).toBe(fra.event_id);
     const revisjon = forhold(s, {
       resultat: 'godkjent',
-      ...(grunn === 'pålegg' && { grunnlag_varslet_i_tide: true }),
+      ...(tidligere && { grunnlag_varslet_i_tide: true }),
     });
     const u = les(s);
     expect(u.forholdAvklart).toBe(true);
@@ -115,7 +115,7 @@ it.each(['pålegg', 'svikt', 'andre forhold', 'endringsordre', 'svikt uten tidli
       expect(om).toMatchObject({ hjemmel: '32.2', iTide: true, gjelder: s.krav('forhold') });
       expect
         .soft(tekst(revisjon), tekst(revisjon))
-        .toContain('gir opp innsigelsen i brev 2 av 3. oktober 2026');
+        .toContain('Byggherren har ingen innsigelse mot varselet.');
     } else {
       expect(om).toBeUndefined();
       expect(tekst(revisjon)).not.toContain('gir opp innsigelsen');

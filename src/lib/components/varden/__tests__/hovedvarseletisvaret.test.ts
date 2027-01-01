@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
-import { standpunkteneTilVarslene } from '#kjerne/utledning/innsigelser.ts';
+import { tidligereSvar } from '#kjerne/utledning/innsigelser.ts';
 import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud } from '#kjerne/tester/brevsak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
@@ -52,7 +52,7 @@ const nyttSvar = (s: Sak, varsel: string) =>
     KJERNE.regler
   );
 
-const etter3412 = (s: Sak) => standpunkteneTilVarslene(s.u()).filter((x) => x.hjemmel === '34.1.2');
+const etter3412 = (s: Sak) => tidligereSvar(s.u()).filter((x) => x.standpunkt.hjemmel === '34.1.2');
 
 describe('punkt 6 i #2763: svaret på et varsel gjelder bare det varselet (VS-U146 punkt 8 og 16)', () => {
   it('svaret på varselet etter punkt 34.4 har ikke noe standpunkt etter punkt 34.1.2, og kjernen avviser et svar med det', () => {
@@ -76,16 +76,23 @@ describe('punkt 6 i #2763: svaret på et varsel gjelder bare det varselet (VS-U1
     expect(etter3412(s)).toEqual([]);
   });
 
-  it('svaret på varselet etter punkt 34.1.2 har innsigelsen mot det, og den regnes fra S1 når den er gjentatt (VS-U146 punkt 13)', () => {
+  it('svaret på varselet etter punkt 34.1.2 viser begge brevene når innsigelsen gjentas (VS-U178)', () => {
     const { s, varsel, s1 } = medForsteSvar({ hjemmel: '34.1.2' });
-    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toMatchObject({ iTide: false, dokument: s1 });
+    expect(etter3412(s)).toMatchObject([
+      { standpunkt: { gjelder: varsel, iTide: false }, dokument: s1 },
+    ]);
     const kommandoen = nyttSvar(s, varsel);
     expect(kommandoen).toMatchObject({
       type: 'revisjon',
       svar: { vurderinger: { varslet_i_tide: false } },
     });
     const rad = s.send('BH', kommandoen);
-    expect(etter3412(s)).toMatchObject([{ gjelder: varsel, iTide: false, dokument: s1 }]);
+    expect(etter3412(s)).toMatchObject(
+      [s1, rad.event_id].map((dokument) => ({
+        standpunkt: { gjelder: varsel, iTide: false },
+        dokument,
+      }))
+    );
     expect(laast(rad).join('\n')).toContain('punkt\u00a034.1.2');
   });
 });
@@ -179,7 +186,7 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
     };
   };
 
-  it('et nytt svar gjentar ikke innsigelsen etter punkt 34.1.2 av seg selv, og kjernen avviser det til byggherren har gjentatt den eller frafalt den (VS-U146 punkt 12)', () => {
+  it('et nytt svar gjentar ikke innsigelsen etter punkt 34.1.2 av seg selv, og kjernen avviser det til byggherren har tatt stilling (VS-U178)', () => {
     const s = medSvaretPaaKravet();
     const uten = nyttSvarPaaKravet(s);
     expect(uten.svar.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
@@ -190,9 +197,9 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
     const gjentatt = nyttSvarPaaKravet(s, 'for_sent');
     expect(gjentatt.svar.vurderinger).toHaveProperty('hovedkrav_varslet_i_tide', false);
     expect(s.avvisning('BH', gjentatt)).toBeNull();
-    const frafalt = nyttSvarPaaKravet(s, 'ingen');
-    expect(frafalt.svar.vurderinger).toHaveProperty('hovedkrav_varslet_i_tide', true);
-    expect(s.avvisning('BH', frafalt)).toBeNull();
+    const utenInnsigelse = nyttSvarPaaKravet(s, 'ingen');
+    expect(utenInnsigelse.svar.vurderinger).toHaveProperty('hovedkrav_varslet_i_tide', true);
+    expect(s.avvisning('BH', utenInnsigelse)).toBeNull();
   });
 
   /** Innsigelsen etter punkt 34.1.2 i svaret S1 på varselet V, og så vederlagskravet. */

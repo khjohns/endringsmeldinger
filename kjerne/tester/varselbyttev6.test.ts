@@ -1,7 +1,7 @@
 import { akseptfristen, enighetene, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
 import { handlinger } from '../kommandoer/handlinger.ts';
@@ -68,10 +68,10 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   const foer = les();
   const bytt = (dato: string) => ({ type: 'bytte_av_varsel', fra, til: [{ ...b, dato }] });
   expect(s.avvist('TE', bytt('2026-12-01'))).toBe('VARSEL_ETTER_KRAVET');
-  const rad = s.send(
-    'TE',
-    bytt(s.journal.find((r) => r.event_id === krav.dokument)!.tidsstempel.slice(0, 10))
-  );
+  const datoVedByttet = s.journal
+    .find((r) => r.event_id === krav.dokument)!
+    .tidsstempel.slice(0, 10);
+  const rad = s.send('TE', bytt(datoVedByttet));
   expect(laast(rad).join(' ')).toContain('34.4');
   expect(s.u().forstaatt).toBe(true);
   const naa = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!;
@@ -86,9 +86,9 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   );
   expect(les().frist).toEqual(foer.frist);
   expect(les().virkning).toEqual(foer.virkning);
-  expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
-    expect.objectContaining({ hjemmel: '34.4', utfall: 'vises', dokument: svaret.dokument })
-  );
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { dokument: svaret.dokument, standpunkt: { hjemmel: '34.4' }, varsler: [{ varsel: fra }] },
+  ]);
   s.send('TE', {
     type: 'aksept',
     spor: 'vederlag',
@@ -133,9 +133,18 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   expect(teksten).toContain('Totalentreprenøren har opplyst datoen for varselet i brev');
   expect(s.u().forstaatt).toBe(true);
   s.send('TE', { type: 'bytte_av_varsel', fra: naa.id, til: [a] });
-  expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
-    expect.objectContaining({ hjemmel: '34.4', utfall: 'staar', dokument: svaret.dokument })
-  );
+  expect(tidligereSvar(s.u())).toMatchObject([
+    {
+      dokument: svaret.dokument,
+      standpunkt: { hjemmel: '34.4', iTide: false },
+      varsler: [{ varsel: fra, dokument: a.dokument, sendt: a.dato }],
+    },
+    {
+      dokument: nySvar.dokument,
+      standpunkt: { hjemmel: '34.4', iTide: true },
+      varsler: [{ varsel: b.varsel, dokument: b.dokument, sendt: datoVedByttet }],
+    },
+  ]);
   expect(s.u().forstaatt).toBe(true);
 });
 

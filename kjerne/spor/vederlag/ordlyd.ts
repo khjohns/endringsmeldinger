@@ -361,10 +361,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     ` (punkt 34.2.2 første ledd)${OPPGJOERET_MENES[oensket](post)}.`,
   ],
   godtarRegelen: {
-    regningsarbeid: [
-      'Byggherren godtar regningsarbeid.',
-      ` Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. ${OMFATTER_IKKE.regelen}`,
-    ],
+    regningsarbeid: ['Byggherren godtar regningsarbeid.', ` ${OMFATTER_IKKE.regelen}`],
     enhetspriser: [
       'Byggherren godtar oppgjør etter kontraktens enhetspriser.',
       ` ${OMFATTER_IKKE.regelen}`,
@@ -393,56 +390,9 @@ export const VEDERLAGET_I_BLANKETTEN = {
     }`,
   ],
   varselFoerOppstart: 'Varsel før oppstart',
-  frafall: (foer: Blankettledd, om: Setning, mente: MenerOmVarselet, post?: string): Setning => [
-    'Byggherren gir opp innsigelsen i ',
-    foer,
-    post ? ` for ${post} mot ` : ' mot ',
-    ...om,
-    '.',
-    ...(mente === 'for_sent'
-      ? []
-      : [
-          mente === 'mangler'
-            ? ' Byggherren gjør ikke lenger gjeldende at varselet mangler.'
-            : ' Byggherren gjør ikke lenger gjeldende at varselet mangler eller kom for sent.',
-        ]),
-  ],
-  foerstGitt: (om: Setning, foer: Blankettledd, post?: string): Setning => [
-    ' Innsigelsen mot ',
-    ...om,
-    ...(post ? [` for ${post}`] : []),
-    ' ble først gjort gjeldende i ',
-    foer,
-    '.',
-  ],
-  /**
-   * LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselet` står i et annet brev enn
-   * kravet (BL-14), og `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13).
-   */
-  ikkeVarslet: (
-    foer: Blankettledd | null,
-    varselet: Setning | null,
-    mente: MenerOmVarselet
-  ): Setning => [
-    `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,
-    ...(foer ? [', jf. innsigelsen i ', foer] : []),
-    ...(foer && mente !== 'for_sent' ? [` om at varselet ${FEILET_VED_VARSELET[mente]}`] : []),
-    '.',
+  ikkeVarslet: (varselet: Setning | null): Setning => [
+    `Byggherren gjør gjeldende at ${IKKE_VARSLET}.`,
     ...(varselet ? [' Innsigelsen gjelder ', ...varselet, '.'] : []),
-  ],
-  /** VS-U63. `post` er kravposten innsigelsen gis opp for, og `null` i svaret på et varsel som står alene. */
-  girOppIkkeVarslet: (foer: Blankettledd | null, post: string | null): Setning => [
-    'Byggherren gir opp innsigelsen',
-    ...(foer ? [' i ', foer] : []),
-    ` mot varselet før oppstart av regningsarbeidet${post === null ? '' : ` for ${post}`}.`,
-  ],
-  /** VS-U146 punkt 13. */
-  innsigelsenGjaldt: (foer: Blankettledd, varselet: Setning): Setning => [
-    ' Innsigelsen i ',
-    foer,
-    ' gjaldt ',
-    ...varselet,
-    '.',
   ],
   hellerIngenInnsigelse: (varselet: Setning): Setning => [
     ' Byggherren har heller ingen innsigelse mot ',
@@ -497,7 +447,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
   varselISammendraget: {
     rettidigheten: (hjemmel: Hjemmel, iTide: boolean, mener: MenerOmVarselet = 'for_sent') =>
       iTide
-        ? `Byggherren gir opp innsigelsen etter punkt ${hjemmel}.`
+        ? `Byggherren har ingen innsigelse mot varselet etter punkt ${hjemmel}.`
         : hjemmel === '34.4' && mener === 'for_sent'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
           : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}.`,

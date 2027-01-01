@@ -1,7 +1,6 @@
 import type { Underkategori } from '../../format/koder.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import {
-  BLANKETTENS_ORDLYD,
   FEILET_VED_VARSELET,
   feiletVedVarselet,
   kravenesOmtale,
@@ -157,39 +156,9 @@ export const FORHOLDET_I_BLANKETTEN = {
     brevene.length > 1 ? 'varslene i ' : 'varselet i ',
     ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
   ],
-  /**
-   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på, jf. VS-U146 punkt 13. `om` er `null` uten et varsel å vise til.
-   */
-  innsigelsen: (
-    mener: MenerOmVarselet,
-    om: Setning | null,
-    foer: {
-      brevet: Blankettledd;
-      mente: MenerOmVarselet;
-    } | null
-  ): Setning => [
+  innsigelsen: (mener: MenerOmVarselet, om: Setning | null): Setning => [
     'Byggherren gjør gjeldende at ',
     ...feiletVedVarselet(mener, om),
-    ...(foer === null ? [] : [', jf. innsigelsen i ', foer.brevet]),
-    ...(foer && foer.mente !== mener ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`] : []),
-    '.',
-  ],
-  tidligereInnsigelse: (om: Setning | null, kilde: Blankettledd, mente: MenerOmVarselet): Setning =>
-    BLANKETTENS_ORDLYD.foerstGjort(om ?? ['varselet etter punkt 32.2'], kilde, mente),
-  /** `mente` er alt byggherren har ment i innsigelsen de gir opp. */
-  girOppInnsigelsen: (
-    mente: MenerOmVarselet,
-    om: Setning | null,
-    brevet: Blankettledd,
-    flere: boolean
-  ): Setning => [
-    'Byggherren gir opp innsigelsen i ',
-    brevet,
-    ...(flere && om && mente !== 'for_sent' ? [' mot ', ...om] : []),
-    ' og gjør ikke gjeldende at ',
-    ...(mente === 'for_sent_og_mangler'
-      ? ['varselet etter punkt 32.2 mangler eller kom for sent']
-      : feiletVedVarselet(mente, om)),
     '.',
   ],
   svaret: 'Byggherrens svar',

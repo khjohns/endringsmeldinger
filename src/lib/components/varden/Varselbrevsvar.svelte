@@ -17,7 +17,7 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
+  import { svarISkjemaet, svarEtter, type Begrunnelsesfeltet } from './innsigelser';
   import Knapperad from './Knapperad.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
   import {
@@ -48,6 +48,7 @@
     SKJEMA,
     VARSELSVARET,
     VEDERLAGET,
+    SVARHISTORIKK,
     standpunkttekst,
   } from './tekster';
 
@@ -96,7 +97,7 @@
       })
     )
   );
-  /** Varslene svaret sier noe om. Uten en innsigelse, nå eller før, sier brevet ikke noe om varselet (VS-U146 punkt 16). */
+  /** Kjernen avgjør hvilke av svarene på enkeltvarsler som kan sendes (VS-U146 punkt 16, VS-U178). */
   const sendes = $derived(
     varslene.filter(
       (v) =>
@@ -161,8 +162,7 @@
   const navnet = (v: VarseletAlene, navn = VARSELSVARET.punktet(v.hjemmel)) =>
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
 
-  const innsigelseneFor = (v: VarseletAlene) =>
-    innsigelseneISkjemaet(u, svarsporet(v.hjemmel), v.id);
+  const tidligere = $derived(svarISkjemaet(u));
 
   /** Linjene i svaret på varselet `v`, med punktet i panelet: varselet eller justeringen. */
   const linjerFor = (v: VarseletAlene) =>
@@ -178,7 +178,7 @@
       const s = l.standpunkt;
       return {
         punkt: s.art === 'justering' ? `${v.id}-justering` : v.id,
-        tekst: oppgivelsen(s, innsigelseneFor(v)) ?? standpunkttekst(s, true),
+        tekst: standpunkttekst(s, true),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };
@@ -237,6 +237,20 @@
     ...(linjer.some((l) => l.punkt === v.id) ? [v.hjemmel] : []),
     ...(linjer.some((l) => l.punkt === `${v.id}-justering`) ? ['justering'] : []),
   ];
+  const begrunnelseId = (v: VarseletAlene, punkt: string) => `${uid}-${v.id}-begrunnelse-${punkt}`;
+  const skrivBegrunnelsen = (v: VarseletAlene, punkt: string, tekst: string) =>
+    oppdater(v.id, {
+      begrunnelser: { ...varselvalget(valg, v.id).begrunnelser, [punkt]: tekst },
+    });
+  /** Begrunnelsen står per varsel, så «Vis til» setter inn bare ved dette varselet. */
+  const feltet = (v: VarseletAlene): Begrunnelsesfeltet | null =>
+    punkteneFor(v).includes(v.hjemmel)
+      ? {
+          id: begrunnelseId(v, v.hjemmel),
+          tekst: varselvalget(valg, v.id).begrunnelser[v.hjemmel] ?? '',
+          skriv: (tekst) => skrivBegrunnelsen(v, v.hjemmel, tekst),
+        }
+      : null;
   // Begrunnelsen og forbeholdet står ved hvert varsel, så skjemaet har ingen felt for punktene
   // i brevet som deler nøkkel mellom svarene (LV-U71).
   const begrunnelserISkjemaet = $derived(
@@ -332,7 +346,6 @@
     {#each varslene as v (v.id)}
       {@const id = `${uid}-${v.id}`}
       {@const x = varselvalget(valg, v.id)}
-      {@const innsigelsene = innsigelseneFor(v)}
       {@const varseletGjelderHvis = gjelderHvis(v, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(v, 'justering')}
       {#snippet vilkaaret(i: Innsigelsen)}
@@ -358,18 +371,18 @@
           punkt={vilkaaret}
         />
       {/snippet}
-      {#snippet begrunnelsen(punkt: string, navn: string)}
+      {#snippet begrunnelsen(punkt: string, navn: string, visTil = false)}
         {#if punkteneFor(v).includes(punkt)}
           <Tekstomraade
-            id={`${id}-begrunnelse-${punkt}`}
+            id={begrunnelseId(v, punkt)}
+            hjelp={visTil ? SVARHISTORIKK.hjelp : null}
             etikett={SKJEMA.begrunnelse}
             skjultTillegg={`, ${navn}`}
             underordnet
             valgfri
             rader={2}
             bind:verdi={
-              () => x.begrunnelser[punkt] ?? '',
-              (tekst) => oppdater(v.id, { begrunnelser: { ...x.begrunnelser, [punkt]: tekst } })
+              () => x.begrunnelser[punkt] ?? '', (tekst) => skrivBegrunnelsen(v, punkt, tekst)
             }
           />
         {/if}
@@ -378,7 +391,7 @@
         <Subsidiaersetning
           vis={!!innsigelsenI(x.omVarselet) && varseletRammer([justeringenGjelderHvis], v.hjemmel)}
         />
-        {@render begrunnelsen(v.hjemmel, navnet(v))}
+        {@render begrunnelsen(v.hjemmel, navnet(v), svarEtter(tidligere, v.hjemmel).length > 0)}
       {/snippet}
       <!-- U-8 i BF-37: én rad per varsel, med nummeret i brevet og arbeidet under navnet. -->
       {@const h = medHenvisningen(`${v.nr}. ${VARSELSVARET.punktet(v.hjemmel)}`)}
@@ -392,7 +405,8 @@
           valgfri={valgfriI(v, 'varslet_i_tide')}
           valgfriHjelp={null}
           aapen
-          innsigelsene={innsigelseneVed(innsigelsene, v.hjemmel, v.id)}
+          tidligere={svarEtter(tidligere, v.hjemmel)}
+          felt={feltet(v)}
           feil={feil(`${id}-varsel`)}
           overskrift={`${id}-sp`}
           beskrevetAv={varseletGjelderHvis.length ? `${id}-varsel-forutsetninger` : undefined}

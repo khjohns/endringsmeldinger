@@ -16,6 +16,7 @@ const NY_SAK = new Set([
   'paaberopelse',
   ...BREVFELTENE,
   'varsel',
+  'opprettet_fra_sak',
 ]);
 
 /** Brevfeltene i den kontrollerte kroppen for ny sak. */
@@ -91,9 +92,12 @@ export function feilINySak(kropp: Record<string, unknown>): string | null {
   if (ukjente) return ukjente;
   if (typeof kropp.kommando_id !== 'string' || !UUID.test(kropp.kommando_id))
     return 'kommando_id mangler eller er ikke en UUID med små bokstaver.';
-  const { ny_sak_id: sakId, tittel, paaberopelse, varsel } = kropp;
+  const { ny_sak_id: sakId, tittel, paaberopelse, varsel, opprettet_fra_sak: fraSak } = kropp;
   if (typeof sakId !== 'string' || !UUID.test(sakId))
     return 'ny_sak_id mangler eller er ikke en UUID med små bokstaver.';
+  if (fraSak !== undefined && (typeof fraSak !== 'string' || !UUID.test(fraSak)))
+    return 'opprettet_fra_sak er ikke en UUID med små bokstaver.';
+  if (fraSak === sakId) return 'opprettet_fra_sak er den nye saken selv.';
   if (typeof tittel !== 'string' || !tittel.trim()) return 'tittel mangler eller er ikke en tekst.';
   // Kjernen trimmer sakstittelen, men ikke tittelen i påberopelsen; én verdi krever begge like (LV-U43).
   if (tittel !== tittel.trim())

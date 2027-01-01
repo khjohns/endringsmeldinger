@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, KLAR_OVER, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
@@ -47,11 +47,11 @@ const nyttSvar = (
 
 /** Innsigelsene før det siste brevet i saken, slik skrivingen leste dem. */
 const foerSisteBrev = (s: Sak, spor: 'frist' | 'vederlag') =>
-  innsigelseneFoer(utledJournal(s.journal.slice(0, -1), KJERNE), spor);
+  tidligereSvar(utledJournal(s.journal.slice(0, -1), KJERNE)).filter((x) => x.svar.spor === spor);
 
 describe('innsigelsen i flere svar på det samme varselet (#2750)', () => {
   it.each(['33.4', '34.1.2'] as const)(
-    'påberopelse, oppgivelse og ny påberopelse mot varselet etter punkt %s: det fjerde svaret leser den nye påberopelsen',
+    'punkt %s: tre ulike svar på samme varsel er meddelt før det fjerde svaret',
     (hjemmel) => {
       const { s, spor, varsel } = medVarselet(hjemmel);
       s.send('BH', { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)] });
@@ -59,7 +59,11 @@ describe('innsigelsen i flere svar på det samme varselet (#2750)', () => {
       s.send('BH', nyttSvar(s, spor, varsel, false));
       const tredje = s.journal.at(-1)!.event_id;
       s.send('BH', nyttSvar(s, spor, varsel, true));
-      expect(foerSisteBrev(s, spor)).toEqual([{ gjelder: varsel, hjemmel, dokument: tredje }]);
+      expect(foerSisteBrev(s, spor)).toMatchObject([
+        { standpunkt: { hjemmel, iTide: false } },
+        { standpunkt: { hjemmel, iTide: true } },
+        { svar: { gjelder: varsel }, standpunkt: { hjemmel, iTide: false }, dokument: tredje },
+      ]);
     }
   );
 });

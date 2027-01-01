@@ -1,8 +1,4 @@
-import {
-  akseptfristen,
-  erTrukket,
-  type Kjernesakkontekst,
-} from '#lib/kjernesak/kontekst.svelte.ts';
+import { akseptfristen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse } from '#kjerne/utledning/visning.ts';
@@ -68,9 +64,9 @@ export function sporlinjene(
   const linje = (s: Spor): Sporlinje => {
     const b = u
       ? brevForLinja(
+          u,
           brev.filter((x) => x.art !== 'innlegg'),
-          s,
-          erTrukket(u, s)
+          s
         )
       : undefined;
     const sist = brev.filter((x) => x.spor.includes(s)).at(-1);

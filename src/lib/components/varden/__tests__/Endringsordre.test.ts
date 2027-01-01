@@ -105,7 +105,6 @@ async function fyllUt(...koder: string[]) {
   await fireEvent.input(screen.getByLabelText('Beskrivelse av endringen'), {
     target: { value: BESKRIVELSE },
   });
-  await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
 }
 
 const seBrevet = () =>
@@ -150,13 +149,12 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     await vi.waitFor(() => expect(document.activeElement).toHaveClass('tittel'));
   });
 
-  it('U-29 og MM-U32: uten tittel, beskrivelse og svar om konsekvensene står det som mangler, og ingenting sendes', async () => {
+  it('U-29 og MM-U32: uten tittel og beskrivelse står det som mangler, og ingenting sendes', async () => {
     const { send } = aapne(koeSak('koe-a'));
     await seBrevet();
     const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
     expect(within(liste).getByText('Skriv tittelen.')).toBeTruthy();
     expect(within(liste).getByText('Beskriv endringen.')).toBeTruthy();
-    expect(within(liste).getByText('Svar på om endringen har konsekvenser.')).toBeTruthy();
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -184,7 +182,6 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       sakstittel: 'Flytting av teknisk rom',
       omfatter: ['koe-a'],
       beskrivelse: BESKRIVELSE,
-      konsekvenser: { sha: false, kvalitet: false, annet: false },
     });
     expect(forsoek.kommando).not.toHaveProperty('poster');
     const prøvd = provdAvKjernen(forsoek.kommando, saken);

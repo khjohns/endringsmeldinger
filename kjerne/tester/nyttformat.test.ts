@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { lesJournal } from '../format/leser.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
@@ -103,15 +103,6 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
                 hjemmel: '32.2',
                 mener: 'for_sent',
                 mot_varslene: [(kravI(journal[1]!).varsler as Data[])[0]!.id],
-                // VS-U146 punkt 13 og MM-U79. Første gang er i dette svaret.
-                foerst_gitt: [
-                  {
-                    varsel: (kravI(journal[1]!).varsler as Data[])[0]!.id,
-                    hendelse: journal.at(-1)!.event_id,
-                    element: svaret.id,
-                    dato: '2026-10-03',
-                  },
-                ],
               },
             ],
           }
@@ -247,17 +238,10 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
   // MM-U79: når prøven lager et annet krav, må også svaret vise til de samme varslene.
   const medVarsleneISvaret = (journal: Journalrad[]) => {
     const krav = (journal.filter((r) => r.data.krav).at(-1)!.data.krav as Data[])[0]!;
-    return medEndret(journal, 'svar', (s, rad) => {
+    return medEndret(journal, 'svar', (s) => {
       const innsigelse = (s.innsigelser as Data[])[0]!;
       const varsler = (krav.varsler as Data[]).map((v) => v.id);
       innsigelse.mot_varslene = varsler;
-      // VS-U146 punkt 13. Det nye varselet i et samlet svar har sin egen første dato (#3631).
-      const tidligere = (innsigelse.foerst_gitt as Data[])[0]!;
-      innsigelse.foerst_gitt = varsler.map((varsel) =>
-        varsel === tidligere.varsel
-          ? tidligere
-          : { varsel, hendelse: rad.event_id, element: s.id, dato: '2026-10-05' }
-      );
     });
   };
   const varseletSelv = (rad: Journalrad): Data => ({
@@ -498,7 +482,7 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
   });
 });
 
-describe('første kilde og sammenfall ved gjenlesing (#3541)', () => {
+describe('varselkilde og sammenfall ved gjenlesing (#3541)', () => {
   it('et eget varsel i et dokument følger innsigelsen gjennom revisjonen', () => {
     const s = sak();
     const v = dokument(s, '32.2', '2026-09-20');
@@ -512,14 +496,15 @@ describe('første kilde og sammenfall ved gjenlesing (#3541)', () => {
     const kopi = structuredClone(s.journal);
     const u = utledJournal(kopi, KJERNE);
     expect(u.begrensninger).toEqual([]);
-    expect(innsigelseneFoer(u, 'forhold', k)).toMatchObject([
-      { gjelder: v.varsel, dokument: foerste.event_id },
+    expect(tidligereSvar(u)).toMatchObject([
+      { dokument: foerste.event_id, varsler: [{ varsel: v.varsel }] },
+      { standpunkt: { mener: 'mangler' }, varsler: [{ varsel: v.varsel }] },
     ]);
     const gjeldende = svaretPaaForholdet(u);
     expect(gjeldende.standpunkter[0]).toMatchObject({
       id: gjeldende.id + '/rettidighet',
       gjelder: v.varsel,
-      foerstGitt: [{ varsel: v.varsel, hendelse: foerste.event_id }],
+      mener: 'mangler',
     });
     expect(s.journal.find((r) => r.event_id === foerste.event_id)).toEqual(sendt);
     const lest = lesJournal(kopi, KJERNE.leserformat).at(-1)!;
@@ -549,7 +534,7 @@ describe('første kilde og sammenfall ved gjenlesing (#3541)', () => {
     });
   });
 
-  it('VS-U167. Innsigelse uten varslingsplikt er lovlig og faller ved nytt svar', () => {
+  it('VS-U167. Innsigelse uten varslingsplikt er lovlig og bevares ved nytt svar', () => {
     const { s, journal } = besvart('godkjent', false, SVIKT);
     const u = utledJournal(journal, KJERNE);
     expect(u.begrensninger).toEqual([]);
@@ -558,10 +543,13 @@ describe('første kilde og sammenfall ved gjenlesing (#3541)', () => {
       varslingsplikt: false,
     });
     expect(u.forholdAvklart).toBe(false);
-    forhold(s, { resultat: 'godkjent' });
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
     const etter = utledJournal(structuredClone(s.journal), KJERNE);
     expect(etter).toMatchObject({ forholdAvklart: true, endringsordre: null });
-    expect(innsigelseneFoer(etter, 'forhold')).toEqual([]);
+    expect(tidligereSvar(etter)).toMatchObject([
+      { standpunkt: { iTide: false } },
+      { standpunkt: { iTide: true } },
+    ]);
   });
 
   it('et ufullstendig vederlagssvar avvises etter sitt eget skjema først', () => {

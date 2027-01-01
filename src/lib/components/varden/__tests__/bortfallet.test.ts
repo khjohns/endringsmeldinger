@@ -21,6 +21,7 @@ import { kravdagene } from '#lib/components/varden/fristoversikt.ts';
 import {
   brevene,
   brevinnholdene,
+  meddeltISaken,
   oppfoelgingene,
   standpunktene,
 } from '#lib/components/varden/lesing.ts';
@@ -114,6 +115,7 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
         expect(v.utregning.poster).toMatchObject([
           { ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }] },
         ]);
+        const { perId } = meddeltISaken(u);
         return svarene.flatMap((x) => [
           ...standpunktene(x, s.u()).map((y) => ('standpunkt' in y ? y.standpunkt.id : y.grunn)),
           ...standpunktene(x, u).map((l) => {
@@ -122,7 +124,7 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
               'grunn' in l
                 ? l.brev.nummer
                 : l.standpunkt.art === 'rettidighet'
-                  ? varselbrevVedSvaret(u, x, l.standpunkt, brevene(u))?.nummer
+                  ? varselbrevVedSvaret(u, perId.get(l.standpunkt.id), brevene(u))?.nummer
                   : null,
               l.vilkaar?.map((i) => (i.art === 'grunn' ? [i.grunn, i.brev.nummer] : i)),
               'standpunkt' in l ? l.standpunkt : l.grunn,

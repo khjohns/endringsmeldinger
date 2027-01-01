@@ -1,21 +1,14 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
-import type {
-  Fristrad,
-  Innsigelseshjemmel,
-  Kravpost,
-  MenerOmVarselet,
-  Standpunkt,
-} from '#kjerne/typer.ts';
+import type { Fristrad, Kravpost, Standpunkt } from '#kjerne/typer.ts';
 import {
   forholdstilfellet,
   type Forholdsordene,
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Brevinnholdet, Standpunktet } from '../lesing';
-import { utenforInnsigelsen } from '#lib/kjernesak/innsigelser.ts';
-import type { Innsigelsesvisning } from '../innsigelser';
+import { utenforInnsigelsen } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Innsigelsen } from '../svarvilkaar';
 import { FEILET_VED_VARSELET, innsigelsesordene, SKJEMA } from './svaret';
 import { brevref, formnavn, metodenavn, oppgjoersformEtter } from './felles';
@@ -36,11 +29,7 @@ export const grunntekst = haerdet((grunn: Subsidiaergrunn, du: boolean, brev: Br
  * `leselinje`). Bare standpunktene til oppgjørsformen, beløpet, varselet etter § 34.1.3, § 34.3.3 eller
  * § 34.4 og justeringen gjelder én kravpost; ellers `null`.
  */
-function kortStandpunkt(
-  s: Standpunkt,
-  krevd: number | undefined,
-  oppgir?: MenerOmVarselet
-): string | null {
+function kortStandpunkt(s: Standpunkt, krevd: number | undefined): string | null {
   switch (s.art) {
     case 'oppgjoersform': {
       const f = oppgjoersformEtter(s.hjemmel);
@@ -63,10 +52,7 @@ function kortStandpunkt(
           : SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent', s.begrenset);
       if (s.hjemmel !== '34.3.3' && s.hjemmel !== '34.4') return null;
       if (!s.iTide) return SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent');
-      // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
-      return oppgir
-        ? `Gir opp innsigelsen om at ${innsigelsesordene(s.hjemmel, { henvisning: true, mener: oppgir })}`
-        : `Ingen innsigelse mot varselet etter punkt ${s.hjemmel}`;
+      return `Ingen innsigelse mot varselet etter punkt ${s.hjemmel}`;
     case 'justering':
       return s.godtar ? 'Godtar justeringen' : 'Bestrider justeringen';
     case 'beloep':
@@ -86,77 +72,37 @@ export interface Leselinje {
   vilkaar?: boolean;
 }
 
-/**
- * VS-U146 punkt 12–15. Selv med innsigelse mot ett varsel kan svaret frafalle en annen
- * innsigelse. Panelet og leselinjene viser det samme.
- */
-export function virkningenAvITide(
-  ved: readonly Innsigelsesvisning[],
-  post?: Kravpost,
-  navn?: string
-): string | null {
-  const tekst = ved.flatMap((x) => {
-    if (x.utfall !== 'staar') return [];
-    const varsler = post?.varsler?.filter((v) => v.hjemmel === x.hjemmel);
-    const om =
-      varsler && varsler.length > 1 ? varsler.find((v) => v.id === x.varsel)?.gjelder : null;
-    const linje = oppgivelsestekst(
-      x.hjemmel,
-      x.omtale?.brev ?? x.brev,
-      true,
-      navn,
-      x.omtale?.mener
-    );
-    return [om ? `${linje} (varselet om «${om}»)` : linje];
-  });
-  return tekst.join('. ') || null;
-}
-
-/** Ved delvis frafall navngis både varslene innsigelsen gjelder, og dem den ikke lenger gjelder. */
+/** Ved en avgrenset innsigelse navngis varslene byggherren har valgt. */
 export function medInnsigelsene(
   tekst: string,
   s: Extract<Standpunkt, { art: 'rettidighet' }>,
-  ved: readonly Innsigelsesvisning[],
-  post?: Kravpost,
-  navn?: string
+  post?: Kravpost
 ): string {
-  if (s.iTide) return virkningenAvITide(ved, post, navn) ?? tekst;
-  const gittOpp = ved.filter((x) => utenforInnsigelsen(s, x.varsel));
-  const virkning = virkningenAvITide(gittOpp, post, navn);
-  if (!virkning) return tekst;
+  if (!s.motVarslene?.length) return tekst;
   const valgte = (post?.varsler ?? []).flatMap((v) =>
     v.hjemmel === s.hjemmel && v.gjelder && !utenforInnsigelsen(s, v.id) ? [`«${v.gjelder}»`] : []
   );
-  return `${tekst}${valgte.length ? ` (${oppramset(valgte)})` : ''}. ${virkning}`;
+  return valgte.length ? `${tekst} (${oppramset(valgte)})` : tekst;
 }
 
 /** Leselinjene for kravposten med vilkåret for hvert standpunkt. */
 function leselinjeneIPosten(
   linjer: Standpunktet[],
   post: Kravpost,
-  vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string,
-  ved: readonly Innsigelsesvisning[] = []
+  vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string
 ): Leselinje[] {
   // Vilkåret står én gang for standpunkter med samme vilkår (#2182), med innsigelsene som rammer
   // kravposten (`standpunkteneMedVilkaar`). Bare et vilkår etter et annet for posten sier «heller ikke»
   // (#2280).
-  const oppgir = ved.find((x) => x.utfall === 'staar');
   let forrige: Innsigelsen[] | undefined;
   let vist = false;
   return linjer.flatMap((l) => {
     if (!('standpunkt' in l)) return [];
     const s = l.standpunkt;
     if (!('gjelder' in s) || s.gjelder !== post.id) return [];
-    const kort = kortStandpunkt(
-      s,
-      s.art === 'beloep' ? (post.beloep ?? 0) : undefined,
-      oppgir && (oppgir.omtale?.mener ?? 'for_sent')
-    );
+    const kort = kortStandpunkt(s, s.art === 'beloep' ? (post.beloep ?? 0) : undefined);
     if (!kort) return [];
-    const t =
-      s.art === 'rettidighet' && s.hjemmel !== '34.1.3' && (!s.iTide || ved.length > 1)
-        ? medInnsigelsene(kort, s, ved, post, post.betegnelse)
-        : kort;
+    const t = s.art === 'rettidighet' ? medInnsigelsene(kort, s, post) : kort;
     const nytt = l.vilkaar !== forrige;
     forrige = l.vilkaar;
     if (!nytt || !l.vilkaar?.length) return [{ tekst: t }];
@@ -261,7 +207,7 @@ function standpunkttekstMedVanligeMellomrom(
       return s.iTide
         ? sier(
             'har',
-            `ingen innsigelse om at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`
+            `ingen innsigelse mot når kravet om antall dager ble spesifisert${henvisningen(du, '33.6.1')}`
           )
         : sier('gjør', `gjeldende at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`);
     case 'dager': {
@@ -322,32 +268,16 @@ export const utsagnet = ([verb, resten]: Utsagnet) => `${verb} ${resten}`;
 
 /** Radene i statuslinjen og roten i «Tilknyttede krav» (#2038). */
 export const setningene = (rader: Brevinnholdet['standpunkter']): string[] =>
-  rader
-    .filter(({ standpunkt: s }) => s.art !== 'rettidighet' || !s.iTide)
-    .map((r) => {
-      const u = iSvaretPaaForholdet(r.standpunkt, null, r.ordene);
-      if (!u) return standpunkttekst(r.standpunkt, false);
-      return r.vilkaar?.length
-        ? `subsidiært ${u[0]} byggherren ${u[1]}`
-        : `byggherren ${utsagnet(u)}`;
-    });
+  rader.map((r) => {
+    const u = iSvaretPaaForholdet(r.standpunkt, null, r.ordene);
+    if (!u) return standpunkttekst(r.standpunkt, false);
+    return r.vilkaar?.length
+      ? `subsidiært ${u[0]} byggherren ${u[1]}`
+      : `byggherren ${utsagnet(u)}`;
+  });
 
 export const leselinjeneMedVilkaar = haerdet(leselinjeneIPosten);
 export const leselinjene = (...x: Parameters<typeof leselinjeneMedVilkaar>): string[] =>
   leselinjeneMedVilkaar(...x).map((l) => l.tekst);
 
-/**
- * VS-U77 punkt 10: byggherren gir opp innsigelsen mot varselet for kravposten fra `brev`, med
- * samme ord som brevet (oppdragsgiver 24.11 i #2314).
- */
-export const oppgivelsestekst = haerdet(
-  (
-    hjemmel: Innsigelseshjemmel,
-    brev: Brevref,
-    du: boolean,
-    post?: string,
-    mener?: MenerOmVarselet
-  ) =>
-    `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at ${innsigelsesordene(hjemmel, { post, mener, henvisning: !du || hjemmel !== '34.4' || (!!mener && mener !== 'for_sent') })}`
-);
 export const standpunkttekst = haerdet(standpunkttekstMedVanligeMellomrom);

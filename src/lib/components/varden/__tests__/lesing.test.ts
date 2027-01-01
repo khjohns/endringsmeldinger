@@ -952,7 +952,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
     kravposter: [{ post: 'P1', ...kravpost }],
   });
 
-  it('#2677 kontrollsak: en innsigelse det nye svaret gir opp, står ikke (VS-U96 punkt 10 og 12)', async () => {
+  it('#2677 kontrollsak: et nytt svar uten innsigelse har ingen påberopt innsigelse (VS-U178)', async () => {
     const { svaret } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] },

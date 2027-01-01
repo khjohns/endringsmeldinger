@@ -139,6 +139,7 @@
           {send}
           hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
           {vedleggForNySak}
+          kandidater={page.data.kandidater ?? []}
           bind:skjema
           gjenoppta={lagret?.forsok ?? null}
           onsendt={(s) => {

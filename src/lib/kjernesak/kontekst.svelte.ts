@@ -43,6 +43,7 @@ import {
   spoersmaalIVarselsvaret,
   type Varselskjema,
 } from '#kjerne/innganger/blankett.ts';
+export { erEtterBrevet } from '#kjerne/kommandoer/nyttelast.ts';
 import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { Forholdsskjema } from '#kjerne/spor/forhold/kommando.ts';
@@ -57,10 +58,18 @@ export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
 export { harForbeholdOmForholdet } from '#kjerne/kommandoer/nyttelast.ts';
 export { datoenDetBleSendt } from '#kjerne/utledning/dagene.ts';
 export { varseletFoerBrevet, varsleneForFristkravet } from '#kjerne/utledning/varslene.ts';
+/** Byggherrens tidligere svar om varslene (VS-U178, #3661). */
+export {
+  endredeVarselstandpunkter,
+  tidligereSvar,
+  utenforInnsigelsen,
+  type TidligereSvar,
+} from '#kjerne/utledning/visning.ts';
 /** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
 export {
   datoeneVedVarselet,
   utsagnetMedDatoen,
+  datoenForDokumentet,
   type DatertUtsagn,
 } from '#kjerne/utledning/visning.ts';
 export { svaretPaaForholdet, varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';
@@ -87,14 +96,15 @@ export { harVarselEllerKrav, iDokument, sporetTilPunktet } from '#kjerne/utledni
 /** Enigheten om et svar, for merknaden om det godtatte avslaget (VS-U146 punkt 20). */
 export { enighetenErBetinget, enighetenOm } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */
-export { avsluttetAvTe, avsluttetAvTeFoer } from '#kjerne/utledning/visning.ts';
+export { avsluttetAvTe, sakenErAapen, varLukketFoer } from '#kjerne/utledning/visning.ts';
 /** Kravet eller påberopelsen er trukket, og ikke noe nytt er sendt (GR-U25, OV-U144). */
-export { erTrukket } from '#kjerne/utledning/visning.ts';
+export { erTrukket, trekketISporet } from '#kjerne/utledning/visning.ts';
 /** Utledningen med det som er falt bort der visningen viser det (OV-U144). Handlingene leser ikke den. */
 export {
   alleKravene,
   beggeDelene,
   bortfalletISporet,
+  gjelderAndreVarslerEtterByttet,
   nesteIRekken,
   slikDenVises,
   varseletMedId,

@@ -4,6 +4,8 @@
  * Modulen sier ikke om varselet kom i tide.
  */
 
+import { dokumenterI } from '../format/leser.ts';
+import { varseloppslag } from '../format/varselendringer.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import {
   sisteDatoopplysning,
@@ -20,7 +22,7 @@ import {
   foersteFristvarsel,
   foerstSendt,
   varsleneForFristkravet,
-  varsleneForNyttVederlagskrav,
+  varsleneForVederlagskravet,
   varseletFoerBrevet,
 } from './varslene.ts';
 
@@ -71,11 +73,13 @@ function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): Da
     const id = varseletFoerBrevet(u, hjemmel);
     return id === undefined ? null : utsagnetMedDatoen(u, id);
   }
+  const kravene = alleKravene(u, 'vederlag');
   const erBareKrav = (id: string) => {
-    const krav = alleKravene(u, 'vederlag').find((k) => k.id === id);
+    const krav = kravene.find((k) => k.id === id);
     return !!krav && !egetVarselEtter3412(krav);
   };
-  const varslene = varsleneForNyttVederlagskrav(u).filter(
+  const versjon = krav === undefined ? undefined : kravene.find((k) => k.id === krav);
+  const varslene = varsleneForVederlagskravet(u, versjon).filter(
     (v) => !varselEtter3412KrevesIkke(u) || !erBareKrav(v.id)
   );
   const foerst = foerstSendt(varslene, (v) => v.dato);
@@ -95,6 +99,29 @@ function varseletEtter322(u: Utledning): DatertUtsagn | null {
     return { id: foerst.id, dokument: stedet(foerst), dato: foerst.henvisning.dato };
   const id = varseletForForholdssvaret(u, krav);
   return id === undefined ? null : utsagnetMedDatoen(u, id);
+}
+
+/**
+ * Datoen totalentreprenøren sist oppga for dokumentet (VS-U146 punkt 10 og 11), eller `null` når varslene i
+ * det har ulike datoer. Et varsel de ikke bygger på, har datoen dokumentet ble registrert med.
+ * Varselet har samme ID når dokumentet rettes (VS-U174).
+ */
+export function datoenForDokumentet(u: Utledning, dokument: string): string | null {
+  const d = u.dokumentene.find((x) => x.id === dokument);
+  if (!d) return null;
+  const oppgitt = [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()].flatMap(
+    ({ varsel: { id, henvisning: h } }) =>
+      'dokument' in h ? [{ punkt: h.element ?? id, dato: h.dato }] : []
+  );
+  const datoene = new Set(
+    d.innhold.flatMap((p) => {
+      if (p.avsender !== 'TE' || !p.varsel_id) return [];
+      const forPunktet = oppgitt.flatMap((o) => (o.punkt === p.varsel_id ? [o.dato] : []));
+      return forPunktet.length ? forPunktet : [d.sendt];
+    })
+  );
+  const [datoen] = datoene;
+  return datoene.size === 1 ? datoen! : null;
 }
 
 /**

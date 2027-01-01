@@ -1,5 +1,9 @@
 import { OMTALEN } from '#kjerne/innganger/blankett.ts';
-import { innsigelsenIFristen, vilkaarForFriststandpunkt } from '#kjerne/spor/frist/format.ts';
+import {
+  innsigelsenIFristen,
+  svaretGjelderFristvarselet,
+  vilkaarForFriststandpunkt,
+} from '#kjerne/spor/frist/format.ts';
 import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Innsigelsen } from './svarvilkaar';
 import { kravetOgSvaretIFristen, type Dagene, type KravetOgSvaretIFristen } from './fristoversikt';
@@ -36,6 +40,8 @@ import {
   stedetForVarselet,
   vederlagsvarsleneI,
   fasteBeloepIKravet,
+  kravposterI,
+  svaretGjelderEtVarsel,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
@@ -60,7 +66,7 @@ import type {
   Varselhjemmel,
   Vedlegg,
 } from '#kjerne/typer.ts';
-import { SPOR, VARSELSPOR, erSvarbarVarselhjemmel } from '#kjerne/typer.ts';
+import { SPOR, VARSELSPOR, erSvarbarVarselhjemmel, erStandpunktTilVarsel } from '#kjerne/typer.ts';
 import {
   elementenesSpor,
   type Kjernesakkontekst,
@@ -69,6 +75,9 @@ import {
   beggeDelene,
   nesteIRekken,
   slikDenVises,
+  trekketISporet,
+  tidligereSvar,
+  type TidligereSvar,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
 import {
@@ -77,6 +86,7 @@ import {
   utgifteneIVarselet,
   varsleneMedKunnskapsdato,
 } from '#lib/kjernesak/vederlagskrav.ts';
+import { punktnavnForFristvarsel } from '#lib/kjernesak/kravene.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
@@ -590,11 +600,9 @@ export const brevetMedDatoen = (
       }
     : b;
 
-/** Byggherrens standpunkt til varselet fra et svar før, med brevet det står i. */
-export const standpunktetMedBrevet = (
-  u: Utledning,
-  foer: { iTide: boolean; dokument: string } | null | undefined
-) => (foer ? { iTide: foer.iTide, brev: brevet(u, foer.dokument) } : null);
+/** Brevet eller dokumentet `b` varselet `id` står i, med datoen totalentreprenøren sist oppga (VS-U146 punkt 10 og 11). */
+export const brevetMedVarselet = (u: Utledning, b: Brevet, id: string, dato: string): Brevet =>
+  brevetMedDatoen(b, dato, punktnavnForFristvarsel(u, id));
 
 const elementenePerUtledning = new WeakMap<Utledning, Map<string, Brevet>>();
 
@@ -843,6 +851,51 @@ export const medForbehold = (u: Utledning, svar: Svar, svarbrev: Brevet): boolea
   svar.paaberopelse !== null &&
   !!svarbrev.avsnitt?.some(harForbeholdet);
 
+/**
+ * I lesekortene står bare de standpunktene om varsler som kjernen fant i de sendte brevene.
+ * I skjemaet kan byggherren også se egne valg som ikke kommer med i brevet (MM-U60 punkt 7).
+ */
+export function meddeltISaken(
+  u: Utledning,
+  tidligere: readonly TidligereSvar[] = tidligereSvar(u)
+) {
+  const perId = new Map(tidligere.map((x) => [x.standpunkt.id, x]));
+  const meddelt = (s: Standpunkt) =>
+    (!erStandpunktTilVarsel(s) && s.art !== 'ikke_svar') || perId.has(s.id);
+  return { meddelt, perId };
+}
+
+/** Det et av byggherrens svar om et varsel gjaldt, og brevet det står i (VS-U178). */
+export interface Svargjenstand {
+  art: 'krav' | 'paaberopelse' | 'varsel' | 'spesifisering' | 'foresporselssvar' | 'begrunnelse';
+  brev: Brevet | null;
+  /** Kravet hadde flere kravposter. */
+  flerePoster: boolean;
+}
+
+export function svaretGjaldt(u: Utledning, { svar, standpunkt }: TidligereSvar): Svargjenstand {
+  const krav = alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder);
+  const brev = brevMedElement(u, svar.gjelder);
+  const flerePoster = krav?.spor === 'vederlag' && kravposterI(krav).length > 1;
+  // Et eget svar på et varsel i kravet har kravets ID (VS-U146 punkt 16).
+  const varselet =
+    (svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar)) ||
+    (svar.spor === 'frist' && svaretGjelderFristvarselet(svar));
+  const art =
+    standpunkt.art === 'ikke_svar'
+      ? 'begrunnelse'
+      : krav && !varselet
+        ? svar.spor === 'forhold'
+          ? 'paaberopelse'
+          : 'krav'
+        : standpunkt.hjemmel === '33.6.2'
+          ? 'foresporselssvar'
+          : standpunkt.hjemmel === '33.6.1'
+            ? 'spesifisering'
+            : 'varsel';
+  return { art, brev, flerePoster };
+}
+
 /** Et standpunkt eller en grunn fra svaret på forholdet slik det sto da brevet ble sendt. */
 export type Standpunktet = {
   vilkaar?: Innsigelsen[];
@@ -919,12 +972,7 @@ export function standpunktene(
   for (const s of svar.standpunkter) {
     const foran =
       svar.spor === 'frist'
-        ? vilkaarForFriststandpunkt(
-            svar.standpunkter,
-            s,
-            !!grunner.length,
-            svar.beslutningsgrunnlag.uten_virkning
-          )
+        ? vilkaarForFriststandpunkt(svar.standpunkter, s, !!grunner.length)
         : s.art === 'forhold'
           ? svar.standpunkter.filter((p) => innsigelsenIForholdet(p))
           : null;
@@ -956,18 +1004,21 @@ export function standpunktene(
 }
 
 /**
- * Brevet linja for sporet viser til: siste brev i sporet, eller, når sporet er trukket, det
- * siste trekket i sporet selv eller av påberopelsen. Trekket av påberopelsen trekker kravene som
- * bygger på den (GR-U5), men brevet hører til forholdet, så siste brev i kravsporet er et annet.
+ * Brevet linja for sporet viser til: brevet med trekket når sporet er trukket (`trekketISporet`),
+ * og ellers siste brev i sporet.
  */
-export const brevForLinja = (brev: Brevet[], spor: Spor, trukket: boolean): Brevet | undefined =>
-  (trukket
-    ? brev.findLast(
-        (b) => b.art === 'trekk' && (b.spor.includes(spor) || b.spor.includes('forhold'))
-      )
-    : undefined) ??
-  // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
-  brev.filter((b) => !b.vistI && b.spor.includes(spor)).at(-1);
+export function brevForLinja(
+  u: Utledning,
+  brev: readonly Brevet[],
+  spor: Spor
+): Brevet | undefined {
+  const trekket = trekketISporet(u, spor);
+  return (
+    (trekket ? brev.find((b) => b.id === trekket.dokument) : undefined) ??
+    // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
+    brev.findLast((b) => !b.vistI && b.spor.includes(spor))
+  );
+}
 
 /** Innleggene som viser til brevet `id`, i rekkefølgen i journalen (D-8 i BF-03). */
 export const innleggSomViserTil = (brev: Brevet[], id: string): Brevet[] =>
@@ -1217,6 +1268,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
       sisteOpplysningVedSvaret: null,
       standpunkter: [],
     });
+  const { meddelt } = meddeltISaken(u);
   for (const s of beggeDelene(u, 'forhold').flatMap((x) => x.svar)) {
     const ordene = forholdsordeneISvaret(s, u);
     const daSvaretBleSendt = opplysningene.find((o) => o.id === u.svar[s.id]?.datoopplysning);
@@ -1229,7 +1281,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
         daSvaretBleSendt && korrigertSenere(daSvaretBleSendt) ? daSvaretBleSendt : null,
       // Svaret på forholdet har ingen grunner fra et annet svar foran seg (OV-U33).
       standpunkter: standpunktene(s, u).flatMap((l) => {
-        if (!('standpunkt' in l)) return [];
+        if (!('standpunkt' in l) || !meddelt(l.standpunkt)) return [];
         const g = 'gjelder' in l.standpunkt ? l.standpunkt.gjelder : undefined;
         const b = g ? kravbrev.get(g) : undefined;
         return [

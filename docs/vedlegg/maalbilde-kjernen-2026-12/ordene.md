@@ -1,5 +1,7 @@
 # Ordene
 
+> **Merknad 31.12.2026.** «Først gitt» nedenfor gjelder ikke lenger byggherrens innsigelser. Se [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) om tidligere svar og betydningen av «ingen innsigelse».
+
 26.12.2026, til spørsmål 3 i [kortversjonen](kortversjon.md). Lista har to deler. Du trenger bare å ta stilling til den første. Setningene i brevene ser du i skissene. Her gjelder det ordene.
 
 ## Ord partene ser

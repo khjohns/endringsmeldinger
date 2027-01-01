@@ -1,6 +1,6 @@
 <!--
   Flere avkrysninger i én gruppe, som kort med samme høyde og flate som valgkortene i `Valg`:
-  konsekvensene og kravene en post i endringsordren gjelder (#3000). Kortene står på én rad, eller
+  kravene en post i endringsordren gjelder (#3000). Kortene står på én rad, eller
   under hverandre med `stablet` når teksten er lang (`Valg`, `system.md`).
 -->
 <script lang="ts" generics="T extends string">

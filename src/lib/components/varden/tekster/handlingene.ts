@@ -49,8 +49,8 @@ export const HANDLINGENE = haerdet({
     // T-6 i BF-08.
     trekkForholdet:
       'Trekker også kravene om vederlag og frist, med det byggherren har godkjent. Saken avsluttes.',
-    /** Etter byggherrens svar gir trekket også avkall på det byggherren har godkjent (prototypen v3). */
-    trekkKravetEtterSvar: 'Du gir avkall på hele kravet, også det byggherren har godkjent.',
+    /** Trekket av kravet i et spor, etter byggherrens svar (KA-U97). */
+    trekkKravetEtterSvar: 'Trekker hele kravet, også det byggherren har godkjent.',
   },
 });
 
@@ -70,12 +70,8 @@ export const TREKKET = haerdet({
   },
   kravet: (spor: 'vederlag' | 'frist', b: Brevref | null) =>
     `Du trekker kravet om ${spor === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse'}${b ? ` i ${brevref(b)}` : ''}.`,
-  /** Avkallet, før og etter byggherrens svar (KA-U51 punkt 1). */
-  avkall: (etterSvar: boolean) =>
-    etterSvar
-      ? 'Trekket er et avkall på hele kravet, også det byggherren har godkjent.'
-      : 'Trekket er et avkall på kravet.',
-  avkallForholdet: 'Trekket er et avkall på alle kravene i saken.',
+  /** Det trekket av kravet i et spor omfatter, etter byggherrens svar (KA-U97). */
+  heleKravet: 'Trekket omfatter hele kravet, også det byggherren har godkjent.',
   /** KA-U51 og T-6 i BF-08. */
   endelig: (forholdet: boolean) =>
     forholdet
@@ -98,6 +94,8 @@ export const FORESPORSELEN = haerdet({
     `Totalentreprenøren ${svar ? 'svarte på forespørselen og krevde' : 'krevde'} ${dager(antall)}${frist ? ' for ' + frist : ''} ${dato(d)}.`,
   gjelder: 'Hva gjelder forespørselen?',
   mangler: 'Skriv hva forespørselen gjelder.',
+  begrunnelse: 'Begrunnelse',
+  begrunnelseHjelp: 'Begrunnelsen står i brevet slik du skriver den.',
   velg: 'Hvilke forespørsler gjelder svaret?',
   manglerValg: 'Velg forespørselen eller forespørslene svaret gjelder.',
   fjernValget: 'Fjern det gamle valget',
@@ -135,19 +133,9 @@ export const STILLING = haerdet({
     post: string,
     hjemmel: string,
     mener: MenerOmVarselet,
-    kilder: { gjelder?: string; hendelse: string; dato: string }[],
-    svar: string
+    kilder: { gjelder?: string }[]
   ): string => {
-    const om = kilder
-      .map((v) =>
-        [
-          v.gjelder ? `«${v.gjelder}»` : '',
-          v.hendelse === svar ? '' : `først gjort gjeldende ${dato(v.dato)}`,
-        ]
-          .filter(Boolean)
-          .join(', ')
-      )
-      .filter(Boolean);
+    const om = kilder.flatMap((v) => (v.gjelder ? ['«' + v.gjelder + '»'] : []));
     return `${post}${om.length ? ` (${om.join(' og ')})` : ''}. ${STILLING.omfatter(hjemmel, 'vederlag', mener)}`;
   },
   oppgjoer: (post: string, tekst: string) => `${post}. ${tekst}.`,

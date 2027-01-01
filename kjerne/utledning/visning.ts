@@ -9,6 +9,7 @@
  * er endret etter enigheten (MM-U3 (opphevet av MM-U50)).
  */
 
+import { tidligereSvar } from './innsigelser.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
 import type { Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
@@ -62,7 +63,8 @@ import {
   visesSomBortfalt,
 } from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
-export { enighetenOm } from './aksepten.ts';
+import { enighetenOm } from './aksepten.ts';
+export { enighetenOm };
 export { FEILET_VED_VARSELET } from '../frosset/ordlyd.ts';
 
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
@@ -71,11 +73,12 @@ import {
   harVarsel,
   kraveneErAvgjort,
   avsluttetAvTe,
+  sakenErAapen,
   svarIkkeGodtatt,
   venterPaaSvar,
 } from './predikater.ts';
 import { gjeldendeDokumenter } from './dokumentene.ts';
-import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
+import type { Avslutning, DokumentISaken, Enighet, Utledning } from './typer.ts';
 import { varseloppslag } from '../format/varselendringer.ts';
 import {
   egetVarselEtter3412,
@@ -104,6 +107,7 @@ import {
 export {
   alleKravene,
   avsluttetAvTe,
+  sakenErAapen,
   beggeDelene,
   bortfalletISporet,
   falletVedEgetTrekk,
@@ -112,7 +116,12 @@ export {
   slikDenVises,
   varseletMedId,
 };
-export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './varselsdatoene.ts';
+export {
+  datoenForDokumentet,
+  datoeneVedVarselet,
+  utsagnetMedDatoen,
+  type DatertUtsagn,
+} from './varselsdatoene.ts';
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 export { foresporslerVedSvaret } from '../spor/frist/visning.ts';
@@ -279,34 +288,38 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   ingen_varsel_eller_krav: (u, spor) => ingenVarselEllerKrav(u, spor) && !avsluttetAvTe(u),
 };
 
-/** Kravet i sporet, eller påberopelsen som bærer det, er trukket, og det er ikke sendt noe nytt. */
-export function erTrukket(u: Utledning, spor: Spor): boolean {
-  if (!visesSomBortfalt(u, spor)) return false;
-  return paaberopelsenErTrukket(u) || bortfalletISporet(u, spor)?.art === 'trekk';
+/**
+ * Trekket av kravet i sporet, eller av påberopelsen som bærer det, når det ikke er sendt noe nytt.
+ * Et krav som er trukket for seg, falt bort da, også når påberopelsen er trukket etterpå (OV-U144).
+ */
+export function trekketISporet(u: Utledning, spor: Spor): Avslutning | null {
+  if (!visesSomBortfalt(u, spor)) return null;
+  return (
+    [bortfalletISporet(u, spor), bortfalletISporet(u, 'forhold')].find((a) => a?.art === 'trekk') ??
+    null
+  );
 }
 
-/** Om TE hadde avsluttet saken før dokumentet i journalen (MM-U50, GR-U27). */
-export function avsluttetAvTeFoer(
+/** Kravet i sporet, eller påberopelsen som bærer det, er trukket, og det er ikke sendt noe nytt. */
+export const erTrukket = (u: Utledning, spor: Spor): boolean => trekketISporet(u, spor) !== null;
+
+/** Om saken var lukket før dokumentet i journalen (`sakenErAapen`, MM-U50, GR-U27). */
+export function varLukketFoer(
   u: Utledning,
   dokumentId: string,
   regler: Regelsett = GJELDENDE_REGLER
 ): boolean {
   const foer = sakenFoerBrevet(u, dokumentId, regler);
-  return foer !== null && avsluttetAvTe(foer);
+  return foer !== null && !sakenErAapen(foer);
 }
 
-/** Byggherrens svar i vederlaget i brevet `dokument`, også når det er falt bort. */
-export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
-  beggeDelene(u, 'vederlag')
-    .flatMap((s) => [...s.svar, ...s.svarPaaVarsler])
-    .find((s) => s.dokument === dokument);
-
 /**
- * Byggherrens tidligere innsigelser ved varslene et svar tar stilling til, på kravet eller varselet
- * `svaretGjelder`, eller det gjeldende kravet.
+ * VS-U178. Brevene i saken, i journalrekkefølge.
  */
 export {
-  tidligereInnsigelser as innsigelseneVedVarslene,
+  tidligereSvar,
+  harHattInnsigelse,
+  type TidligereSvar,
   utenforInnsigelsen,
 } from './innsigelser.ts';
 
@@ -325,6 +338,9 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
   if (!krav) return [];
   const poster = spor === 'vederlag' ? kravposterI(krav) : [];
   const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
+  const protester = tidligereSvar(u).filter(
+    (x) => x.svar.id === svar.id && x.standpunkt.art === 'rettidighet' && !x.standpunkt.iTide
+  );
   return svar.standpunkter.flatMap((x) => {
     if (x.art !== 'rettidighet' || !x.iTide) return [];
     const hjemmel = x.hjemmel;
@@ -333,6 +349,16 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
     const foer = vedSvaret
       .filter((v) => v.hjemmel === hjemmel && v.post === post && v.varsel !== post)
       .map((v) => ({ id: v.varselId ?? v.varsel, henvisning: { dato: v.sendt } }));
+    if (
+      post &&
+      protester.some(
+        (p) =>
+          p.standpunkt.hjemmel === hjemmel &&
+          p.standpunkt.gjelder !== post &&
+          p.varsler.some((v) => foer.some((f) => f.id === (v.varselId ?? v.varsel)))
+      )
+    )
+      return [{ hjemmel, post }];
     const naa =
       hjemmel === '33.4'
         ? varsleneForFristkravet(u, krav)
@@ -344,6 +370,33 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
           : (poster.find((p) => p.id === post)?.varsler?.filter((v) => v.hjemmel === hjemmel) ??
             []);
     return varselendringene(foer, naa).length ? [{ hjemmel, post }] : [];
+  });
+}
+
+/**
+ * Svaret i vederlaget gjelder andre varsler enn en av kravpostene `poster` bygger på når varselet `fra`
+ * byttes til `til` (VS-U146 punkt 11). `til` er punktene varslene står i, som i valget i det korte brevet.
+ */
+export function gjelderAndreVarslerEtterByttet(
+  u: Utledning,
+  svar: Svar,
+  { fra, til, poster }: { fra: string; til: readonly string[]; poster: readonly string[] }
+): boolean {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
+  const punkt = (id: string) => ({ id, henvisning: { dato: null } });
+  return (krav ? kravposterI(krav) : []).some((post) => {
+    const varslene = post.varsler ?? [];
+    const byttet = varslene.find((v) => v.id === fra);
+    if (!byttet || !poster.includes(post.id)) return false;
+    const foer = vedSvaret.filter((v) => v.post === post.id && v.hjemmel === byttet.hjemmel);
+    const staar = varslene.filter((v) => v !== byttet && v.hjemmel === byttet.hjemmel);
+    return (
+      varselendringene(
+        foer.map((v) => punkt(v.element ?? v.varsel)),
+        [...staar.map((v) => v.henvisning.element ?? v.id), ...til].map(punkt)
+      ).length > 0
+    );
   });
 }
 
@@ -365,8 +418,7 @@ export const varseletStaar = (u: Utledning, spor: Kravspor): boolean =>
   u.spor[spor].gjeldendeKrav === null &&
   !kravetErTrukketForSeg(u, spor) &&
   harVarsel(u, spor) &&
-  !avsluttetAvTe(u) &&
-  u.inngaarIEndringsordre === null;
+  sakenErAapen(u);
 
 /** U-3 i BF-51 (OV-U3): TEs neste krav i sporet er det første, fordi sporet ikke har noe krav. */
 export const nesteKravErDetFoerste = (u: Utledning, spor: Kravspor): boolean =>
@@ -539,6 +591,26 @@ export function saksbetegnelse(u: Utledning): Saksbetegnelse | null {
   return null;
 }
 
+/** Hvordan totalentreprenøren avsluttet saken, og dagen brevet ble sendt (VS-U146 punkt 20). */
+export interface Saksavslutning {
+  betegnelse: 'paaberopelsen_trukket' | 'avslaget_paa_forholdet_godtatt';
+  dato: string;
+}
+
+/** `null` når saken ikke er avsluttet av totalentreprenøren, og når den ikke er forstått. */
+export function saksavslutningen(u: Utledning): Saksavslutning | null {
+  const betegnelse = saksbetegnelse(u);
+  const { forhold } = u.spor;
+  let brev: string | undefined;
+  if (betegnelse === 'paaberopelsen_trukket') brev = bortfalletISporet(u, 'forhold')?.dokument;
+  else if (betegnelse === 'avslaget_paa_forholdet_godtatt')
+    brev = forhold.sisteSvar ? enighetenOm(forhold, forhold.sisteSvar)?.holder : undefined;
+  else return null;
+  const d = brev === undefined ? undefined : dokumentet(u, brev);
+  if (!d) throw new Error(`Brevet som avsluttet saken, finnes ikke: ${String(brev)}`);
+  return { betegnelse, dato: registrertDato(d) };
+}
+
 const STATUS_FOR: Record<Saksbetegnelse, Statuskode> = {
   ikke_forstaatt: 'kan_ikke_utledes',
   avslaget_paa_forholdet_godtatt: 'avsluttet_avslaatt',
@@ -605,9 +677,6 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
   if (akseptertEtterFristen(u, s.enighet)) ut.push('aksept_etter_akseptfristen');
-  // VS-U167. Dagens regler lar alle innsigelsene i fristsvaret virke.
-  if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length)
-    ut.push(s.enighet ? 'regel_endret_etter_enighet' : 'regel_endret_etter_brevet');
   const varsel = visningI(spor).varseletikett(u, regler);
   if (varsel) ut.push(varsel);
   return ut;
@@ -731,11 +800,15 @@ export interface IDokument {
 const INGENTING_I_DOKUMENT: IDokument = { varsel: false, krav: false, svar: false };
 
 /**
- * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav.
+ * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav enn det siste,
+ * som kan være trukket.
  */
 export function iDokument(u: Utledning, spor: Spor): IDokument {
-  const { krav, gjeldendeKrav } = u.spor[spor];
-  const eldre = new Set(krav.filter((k) => k.id !== gjeldendeKrav?.id).map((k) => k.dokument));
+  const eldre = new Set(
+    alleKravene(u, spor)
+      .slice(0, -1)
+      .map((k) => k.dokument)
+  );
   const punktene = gjeldendeDokumenter(u)
     .flatMap((d) => d.innhold)
     .filter((p) => sporetTilPunktet(p) === spor);
