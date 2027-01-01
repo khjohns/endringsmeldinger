@@ -27,6 +27,7 @@ export const USENDT = haerdet({
   felt: {
     tittel: 'Tittel',
     tekst: 'Tekst',
+    hvaGjelder: 'Hva forespørselen gjelder',
     beskrivelse: 'Beskrivelse',
     pns: 'PNS',
     begrunnelse: 'Begrunnelse',

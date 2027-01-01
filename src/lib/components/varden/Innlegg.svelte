@@ -114,7 +114,6 @@
   {onforkast}
   knapp={{ tekst: INNLEGGET.seBrevet, onclick: seBrevet, opptatt: laster }}
 >
-  {#snippet panel()}{/snippet}
   {#snippet tidslinje()}
     <Skjematidslinje
       {u}

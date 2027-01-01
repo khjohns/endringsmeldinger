@@ -35,6 +35,8 @@ export async function saken(
   send: () => Promise<void> = async () => {}
 ) {
   const tilServeren: Record<string, unknown>[] = [];
+  /** ID-en i hvert kall, også når kallet feiler. */
+  const kommandoIder: string[] = [];
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -51,7 +53,8 @@ export async function saken(
       kan_foreslaa_sakskode: false,
       merking: MERKING,
     }),
-    send: async (_sak, versjon, _id, kommando) => {
+    send: async (_sak, versjon, id, kommando) => {
+      kommandoIder.push(id);
       await send();
       tilServeren.push(kommando as Record<string, unknown>);
       return { event_id: 'e-x', leveringsoppdrag: 'l-1', versjon: versjon + 1 };
@@ -59,7 +62,7 @@ export async function saken(
     lastOppVedlegg: async (_sak, fil) => ({ ...FILEN, filnavn: fil.name, stoerrelse: 8 }),
   });
   await kjernesak.last();
-  return { kjernesak, tilServeren };
+  return { kjernesak, tilServeren, kommandoIder };
 }
 
 /** Siden for sporet, slik `part` ser den. */
