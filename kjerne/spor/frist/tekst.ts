@@ -465,12 +465,7 @@ function omRettidigheten(
 function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
   return s.standpunkter.flatMap((p): Vilkaarsdel[] => {
     if (p.art === 'dager') return [];
-    const foran = vilkaarMedFrister(
-      s.standpunkter,
-      p,
-      b.forholdet.length > 0,
-      s.beslutningsgrunnlag.uten_virkning
-    );
+    const foran = vilkaarMedFrister(s.standpunkter, p, b.forholdet.length > 0);
     switch (p.art) {
       case 'rettidighet':
         return omRettidigheten(s, p, b, foran);

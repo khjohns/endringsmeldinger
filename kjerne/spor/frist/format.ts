@@ -384,10 +384,8 @@ function gjelderFristen(p: Standpunkt, unntak: readonly Fristinnsigelse[] = []):
 export function vilkaarMedFrister(
   standpunkter: readonly Standpunkt[],
   punkt: Standpunkt,
-  avvist: boolean,
-  utenVirkning: readonly string[] = []
+  avvist: boolean
 ) {
-  if (utenVirkning.includes(punkt.id)) return null;
   const innsigelse = erInnsigelseIFristen(punkt);
   const frister = punkt.art === 'dager' ? [punkt] : standpunkter.filter((p) => p.art === 'dager');
   const aktuelle = innsigelse
@@ -397,7 +395,6 @@ export function vilkaarMedFrister(
   const foran = [];
   for (const p of standpunkter) {
     if (p === punkt || p.art === 'dager') break;
-    if (utenVirkning.includes(p.id)) continue;
     const felles = aktuelle.filter((d) => gjelderFristen(p, d.gjelderIkke));
     if (felles.length) foran.push({ punkt: p, frister: felles.map((d) => d.gjelder) });
   }
@@ -413,10 +410,9 @@ export function vilkaarMedFrister(
 export function vilkaarForFriststandpunkt(
   standpunkter: readonly Standpunkt[],
   punkt: Standpunkt,
-  avvist: boolean,
-  utenVirkning: readonly string[] = []
+  avvist: boolean
 ): Standpunkt[] | null {
-  return vilkaarMedFrister(standpunkter, punkt, avvist, utenVirkning)?.map((v) => v.punkt) ?? null;
+  return vilkaarMedFrister(standpunkter, punkt, avvist)?.map((v) => v.punkt) ?? null;
 }
 
 /** VS-U24: ett standpunkt for hver bestemmelse, § 33.4 før § 33.6.2. */

@@ -46,17 +46,12 @@ function utfallIFristen(svar: Svarinnhold): Utfall {
   };
 }
 
-export function virksomInnsigelse(p: Standpunkt, svar: Svarinnhold): boolean {
-  return erInnsigelseIFristen(p) && !svar.beslutningsgrunnlag?.uten_virkning?.includes(p.id);
-}
-
 export function standpunkteneGodkjennerFristen(svar: Svarinnhold): boolean {
   // Etter en uforstått rad kan en senere kravversjon mangle i journalen.
   if (svaretGjelderFristvarselet(svar) || !('frister' in svar.utregning)) return false;
-  // VS-U146 nr. 12 og MM-U9. Et unntak for alle fristene er fortsatt en innsigelse.
-  // En innsigelse som var uten virkning da brevet ble sendt, teller derimot ikke.
+  // VS-U146 punkt 12. Et unntak for alle fristene er fortsatt en innsigelse.
   return (
-    !svar.standpunkter.some((p) => virksomInnsigelse(p, svar)) &&
+    !svar.standpunkter.some(erInnsigelseIFristen) &&
     utregningIFristen(svar.utregning).frister.every((r) => r.resultat === 'godkjent')
   );
 }
@@ -303,37 +298,25 @@ function lest<T>(les: () => T): T {
  */
 export function dageneFraStandpunktene(
   standpunkter: readonly Standpunkt[],
-  krav: Krav,
-  utenVirkning: readonly string[] = []
+  krav: Krav
 ): { frister: Fristrad[] } {
   const frister = innholdIFristen(krav).frister;
   const dagene = standpunkter.filter((p) => p.art === 'dager');
   if (dagene.length !== frister.length || dagene.some((d, i) => d.gjelder !== frister[i]!.id))
     throw new Uforstaatt('dagene i svaret er ikke de samme fristene som i kravet');
-  // MM-U9. En innsigelse som var uten virkning i brevet, gir heller ikke tap ved gjenlesing.
   const paaberopt = standpunkter.filter(erInnsigelseIFristen);
-  if (
-    new Set(utenVirkning).size !== utenVirkning.length ||
-    utenVirkning.some((id) => !paaberopt.some((p) => p.id === id))
-  )
-    throw new Uforstaatt('uten_virkning må vise til ulike innsigelser i fristsvaret');
   return {
     frister: dagene.map((d, i) => {
       const krevd = frister[i]!.dager;
       if (d.vurdert > krevd || (d.blirNull && d.vurdert !== 0))
         throw new Uforstaatt('dagene i standpunktet strider mot kravet eller blir_null');
-      // MM-U60. Bevar standpunkt og tall også når den fryste virkningen er «uten virkning».
       kontrollerUnntak(paaberopt, d.gjelderIkke);
-      const innsigelser = vilkaarForFriststandpunkt(standpunkter, d, false, utenVirkning)!;
-      const faltBort = (art: Standpunkt['art']) =>
-        utenVirkning.length > 0 &&
-        !innsigelser.some((p) => p.art === art) &&
-        vilkaarForFriststandpunkt(standpunkter, d, false)!.some((p) => p.art === art);
+      const innsigelser = vilkaarForFriststandpunkt(standpunkter, d, false)!;
       const { tap, begrenset, hindret } = kontrollerDagtall(
         innsigelser,
         d.vurdert,
-        faltBort('spesifisering') ? undefined : d.dagerMaatteForstaa,
-        faltBort('rettidighet') ? undefined : d.hvisTapt
+        d.dagerMaatteForstaa,
+        d.hvisTapt
       );
       const alternativer: Fristrad['alternativer'] = [];
       if (tap) alternativer.push({ ved: 'tap', dager: d.hvisTapt ?? 0 });

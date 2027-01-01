@@ -374,23 +374,14 @@ describe('formatet (7.1.2, 4.4)', () => {
     expect(grunner(endret)).toContainEqual(expect.stringContaining(grunnen));
   });
 
-  it.each<[string, (s: Data) => void, RegExp]>([
-    [
-      'dagene kan ikke merkes uten virkning',
-      (s) => (s.uten_virkning = [(s.standpunkter as Data[]).at(-1)!.id]),
-      /uten_virkning må vise til ulike innsigelser/,
-    ],
-    [
-      'en virkning til et standpunkt svaret ikke har',
-      (s) => (s.uten_virkning = [randomUUID()]),
-      /uten_virkning må vise til ulike innsigelser/,
-    ],
-  ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
+  it.each<[string, (s: Data) => unknown[]]>([
+    ['uten innhold', () => []],
+    ['med et standpunkt i svaret', (s) => [(s.standpunkter as Data[])[0]!.id]],
+  ])('er ikke forstått: et fristsvar med uten_virkning %s (MM-U2, MM-U79)', async (_hva, verdi) => {
     const { k, rader } = await forloepA();
     expect(forstaatt(rader), 'kontrollsak').toBe(true);
-    svarIBrevet('S-f1', endring)(rader, k);
-    expect(forstaatt(rader)).toBe(false);
-    expect(grunner(rader)).toContainEqual(expect.stringMatching(grunnen));
+    svarIBrevet('S-f1', (s) => (s.uten_virkning = verdi(s)))(rader, k);
+    expect(grunner(rader)).toContainEqual(expect.stringContaining('.uten_virkning: ukjent felt'));
   });
 });
 

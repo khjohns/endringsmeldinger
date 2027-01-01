@@ -972,12 +972,7 @@ export function standpunktene(
   for (const s of svar.standpunkter) {
     const foran =
       svar.spor === 'frist'
-        ? vilkaarForFriststandpunkt(
-            svar.standpunkter,
-            s,
-            !!grunner.length,
-            svar.beslutningsgrunnlag.uten_virkning
-          )
+        ? vilkaarForFriststandpunkt(svar.standpunkter, s, !!grunner.length)
         : s.art === 'forhold'
           ? svar.standpunkter.filter((p) => innsigelsenIForholdet(p))
           : null;

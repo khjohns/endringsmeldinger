@@ -656,9 +656,6 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
   if (akseptertEtterFristen(u, s.enighet)) ut.push('aksept_etter_akseptfristen');
-  // VS-U167. Dagens regler lar alle innsigelsene i fristsvaret virke.
-  if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length)
-    ut.push(s.enighet ? 'regel_endret_etter_enighet' : 'regel_endret_etter_brevet');
   const varsel = visningI(spor).varseletikett(u, regler);
   if (varsel) ut.push(varsel);
   return ut;

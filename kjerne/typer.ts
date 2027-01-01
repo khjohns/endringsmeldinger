@@ -1131,8 +1131,6 @@ export type Utfallshendelse = Exclude<Domenehendelse, { art: 'lagt_til' | 'ikke_
 /* MM-U60, MM-U79. */
 export interface Beslutningsgrunnlag {
   regelversjon: number;
-  /** Innsigelser i fristsvaret som ikke påvirket dagene da brevet ble sendt. */
-  uten_virkning?: string[];
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
   godkjenner_hele_kravet?: boolean;

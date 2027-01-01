@@ -899,12 +899,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return s.standpunkter
         .filter((p) => p.art === hale[1])
         .map((p) => {
-          const foran = vilkaarForFriststandpunkt(
-            s.standpunkter,
-            p,
-            avvist,
-            s.beslutningsgrunnlag.uten_virkning
-          );
+          const foran = vilkaarForFriststandpunkt(s.standpunkter, p, avvist);
           return foran?.map((x) => ('hjemmel' in x ? x.hjemmel : x.art)) ?? null;
         });
     }

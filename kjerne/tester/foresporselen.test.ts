@@ -293,12 +293,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect(sendt.dokument).toBe(rad.event_id);
       const hindring = sendt.standpunkter.find((p) => p.art === 'hindring')!;
       expect(hindring.oppfylt).toBe(true);
-      return vilkaarForFriststandpunkt(
-        sendt.standpunkter,
-        hindring,
-        false,
-        sendt.beslutningsgrunnlag.uten_virkning
-      );
+      return vilkaarForFriststandpunkt(sendt.standpunkter, hindring, false);
     };
     expect(foranHindringen(false)).toMatchObject([
       { art: 'rettidighet', hjemmel: '33.6.2', iTide: false },
@@ -605,14 +600,9 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect(p, 'svaret har standpunktet etter § 33.6.2').toBeDefined();
       const lest = s.u().spor.frist.gjeldendeSvar!;
       const punkt = lest.standpunkter.find((x) => x.id === p!.id)!;
-      expect(
-        vilkaarForFriststandpunkt(
-          lest.standpunkter,
-          punkt,
-          false,
-          lest.beslutningsgrunnlag.uten_virkning
-        )
-      ).toMatchObject([{ art: 'rettidighet', hjemmel: '33.4', iTide: false }]);
+      expect(vilkaarForFriststandpunkt(lest.standpunkter, punkt, false)).toMatchObject([
+        { art: 'rettidighet', hjemmel: '33.4', iTide: false },
+      ]);
       const punktene = laast(rad);
       expect(punktene[1]).toMatch(/^2 Varsel om fristforlengelse\n\nVarselet /);
       return rad;

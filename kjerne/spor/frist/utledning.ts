@@ -35,11 +35,7 @@ export const KONTROLLER_I_FRISTEN = {
     try {
       return {
         ...s,
-        utregning: dageneFraStandpunktene(
-          s.standpunkter,
-          krav,
-          s.beslutningsgrunnlag.uten_virkning
-        ),
+        utregning: dageneFraStandpunktene(s.standpunkter, krav),
       };
     } catch (feil) {
       if (feil instanceof UgyldigVurdering) throw new Uforstaatt(feil.message);
