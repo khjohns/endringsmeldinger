@@ -2,10 +2,12 @@
  * Måler hva mange samtidige brev fra én part gjør med motparten og et annet prosjekt (#3656).
  *
  *   node scripts/maaling/samtidige_brev.ts <del> [--gjenta <n>] [--samtidige <n,n,…>] [--replikaer <n>]
- *     [--forsinkelse <ms>] [--cpu <andel>] [--sekunder <n>] [--angrep avvist|godtatt|innlegg] [--saker <n>]
+ *     [--forsinkelse <ms>] [--cpu <andel>] [--sekunder <n>] [--angrep avvist|godtatt|innlegg|godkjenning] [--saker <n>]
  *
  * - `laas`: brevene sendt ett om gangen. Tiden låsen på prosjektet holdes, og rundturene til basen imens.
  * - `stoet`: så mange brev på én gang. Motpartens endringsordre og godkjenning sendes 100 ms etter.
+ *   Med `--angrep godkjenning` er det byggherren som sender mange godkjenninger som avvises, og
+ *   totalentreprenørens fristkrav er brevet fra motparten.
  * - `vedvarende`: så mange avsendere som sender et nytt brev straks det forrige er besvart.
  *
  * Kjøres mot `KOE_SQLSERVER_TILKOBLING`, i en egen testbase som slettes etterpå. Serveren går i egne
@@ -232,6 +234,7 @@ async function maal(): Promise<void> {
 
   const o: Oppsett = await lagOppsett();
   const barn: ChildProcess[] = [];
+  const grupper: string[] = [];
   let forbered: Awaited<ReturnType<typeof startServer>> | undefined;
   try {
     const eier = () => o.datalag.base.pool.request();
@@ -250,11 +253,6 @@ async function maal(): Promise<void> {
 
     const logg = openSync(process.env.KOE_MAALELOGG ?? '/dev/null', 'a');
     const adresser: string[] = [];
-    if (v.cpu) {
-      mkdirSync(CGROUP, { recursive: true });
-      writeFileSync(`${CGROUP}/cpu.cfs_period_us`, '100000');
-      writeFileSync(`${CGROUP}/cpu.cfs_quota_us`, String(Math.round(Number(v.cpu) * 100_000)));
-    }
     for (let i = 0; i < oppsett.replikaer; i++) {
       const b = fork(import.meta.filename, ['--server'], {
         stdio: ['ignore', logg, logg, 'ipc'],
@@ -271,8 +269,14 @@ async function maal(): Promise<void> {
         b.once('exit', (kode) => feil(new Error(`Serverprosessen stoppet med ${kode}.`)));
       });
       adresser.push(`http://127.0.0.1:${port}`);
-      // Kvoten gjelder hver prosess for seg bare med én replika.
-      if (v.cpu) writeFileSync(`${CGROUP}/cgroup.procs`, String(b.pid));
+      if (v.cpu) {
+        const gruppe = `${CGROUP}_${i}`;
+        mkdirSync(gruppe, { recursive: true });
+        grupper.push(gruppe);
+        writeFileSync(`${gruppe}/cpu.cfs_period_us`, '100000');
+        writeFileSync(`${gruppe}/cpu.cfs_quota_us`, String(Math.round(Number(v.cpu) * 100_000)));
+        writeFileSync(`${gruppe}/cgroup.procs`, String(b.pid));
+      }
     }
     let tur = 0;
     const neste = () => adresser[tur++ % adresser.length]!;
@@ -368,7 +372,7 @@ async function maal(): Promise<void> {
           : avvist;
 
     /** Avslaget på et forhold, lagt fram, og godkjenningen klar til å sendes. */
-    const godkjenning = async () => {
+    const godkjenning = async (fullmakt?: object) => {
       const sakId = await opprettKjernesak(o);
       maaLykkes(await sendKommando(klargjoering, o, sakId, { versjon: 1 }));
       const { journal } = await lesSaken(pool, bh(), sakId);
@@ -401,7 +405,7 @@ async function maal(): Promise<void> {
         kall(neste(), `${lagt.sti}/godkjenn`, {
           bruker: godkjenner,
           prosjektId: o.prosjekt.id,
-          kropp,
+          kropp: fullmakt ? { ...kropp, fullmakt } : kropp,
         });
     };
 
@@ -502,18 +506,30 @@ async function maal(): Promise<void> {
       await ferske();
       if (del === 'stoet') {
         for (let runde = 1; runde <= gjenta; runde++) {
-          const krav: Krav[] = [];
-          for (let i = 0; i < samtidige; i++) krav.push(await angrepet(i));
-          const [eo, godkjenn] = [await endringsordre(), await godkjenning()];
+          const sendinger: (() => Promise<Svar>)[] = [];
+          const fraByggherren = v.angrep === 'godkjenning';
+          if (fraByggherren) {
+            // Fullmakten er for lav, så godkjenningen avvises etter at verdien er regnet under låsen.
+            const avvises = await godkjenning({ art: 'beloep', beloep: 1 });
+            for (let i = 0; i < samtidige; i++) sendinger.push(avvises);
+          } else
+            for (let i = 0; i < samtidige; i++) {
+              const k = await angrepet(i);
+              sendinger.push(() => sendKravet(k));
+            }
+          const eo = fraByggherren ? null : await endringsordre();
+          const krav = fraByggherren ? await fristkrav() : null;
+          const godkjenn = fraByggherren ? null : await godkjenning();
           const foer = samlet([await tatt(annetProsjekt())]);
           await les();
           const start = performance.now();
-          const angrep = Promise.all(krav.map((k) => tatt(sendKravet(k))));
+          const angrep = Promise.all(sendinger.map((send) => tatt(send())));
           await sov(100);
-          const [a, ordren, svaret, annet] = await Promise.all([
+          const [a, ordren, svaret, kravet, annet] = await Promise.all([
             angrep,
-            tatt(eo()),
-            tatt(godkjenn()),
+            eo && tatt(eo()),
+            godkjenn && tatt(godkjenn()),
+            krav && tatt(sendKravet(krav)),
             tatt(annetProsjekt()),
           ]);
           const varighet = Math.round(performance.now() - start);
@@ -523,7 +539,7 @@ async function maal(): Promise<void> {
             runde,
             varighet,
             brevene: samlet(a),
-            motpart: { ordren, svaret },
+            motpart: krav ? { kravet } : { ordren, svaret },
             annetProsjekt: { foer: foer.ms!.median, under: annet },
             ...hold(m.holdt),
             ikkeGitt: m.ikkeGitt,
@@ -585,7 +601,7 @@ async function maal(): Promise<void> {
       if (b.connected) b.disconnect();
       await ute;
     }
-    if (v.cpu) rmdirSync(CGROUP);
+    for (const gruppe of grupper) rmdirSync(gruppe);
     await forbered?.stopp();
     await rydd(o);
   }
