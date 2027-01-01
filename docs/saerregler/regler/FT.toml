@@ -1489,14 +1489,15 @@ regel = "Dagene som ikke er tatt med i datoen, vises med saken og grunnen, også
 sted = [
   "kjerne/spor/frist/utledning.ts:forlengelseneISaken",
   "kjerne/spor/frist/visning.ts:fristtabellsvaret",
+  "src/lib/components/varden/Gjeldendefrist.svelte",
 ]
 belegg = ["EO-U77 punkt 2", "VS-U88 (designdelen)"]
-bygget = ["kjerne/tester/fristtabell.test.ts: EO-U77 punkt 2: dagene som ikke står i en endringsordre, godkjent, avtalt eller subsidiære, flytter ikke datoen og nevnes med grunnen", "kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14"]
+bygget = ["kjerne/tester/fristtabell.test.ts: EO-U77 punkt 2: dagene som ikke står i en endringsordre, godkjent, avtalt eller subsidiære, flytter ikke datoen og nevnes med grunnen", "src/lib/components/varden/__tests__/Fristoversikt.test.ts: %s: datoen er den i kontrakten, og dagene står med grunnen og saken", "kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14"]
 utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F597", "M:F765"]
+dekker = ["M:F597", "M:F765", "M:F3687h"]
 
 [[regel]]
 id = "FT-95"
@@ -1516,33 +1517,43 @@ dekker = ["M:F766"]
 [[regel]]
 id = "FT-96"
 steg = 6
-regel = "Datoen i kravskjemaet regnes uten dagene i saken skjemaet gjelder. En feil i den saken gjør heller ikke datoen ukjent."
-sted = ["kjerne/spor/frist/visning.ts:datoenEtterForlengelsene"]
-belegg = ["VS-U88 punkt 15", "HF-U5", "MM-U2"]
+regel = "Datoen i kravskjemaet regnes uten dagene i saken skjemaet gjelder. Ny frist vises ikke ved et krav en sendt endringsordre har svart på, eller for en frist der posten saken har bestridt, er erstattet uten at kravet er besvart. En feil i den saken gjør heller ikke datoen ukjent."
+sted = [
+  "kjerne/spor/frist/visning.ts:datoenEtterForlengelsene",
+  "kjerne/spor/frist/visning.ts:datoVedFristkrav",
+  "kjerne/utledning/forlengelsene.ts:forlengelseneISakene",
+]
+belegg = ["VS-U88 punkt 15", "EO-U59 regel 1", "HF-U5", "MM-U2"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/fristdatoen.test.ts: endringsordren har svart på kravene med %s: de har ikke ny frist, og 7 dager i KOE-3 legges til fristen slik den er",
+  "kjerne/tester/fristdatoen.test.ts: EO-2 erstatter bare posten for frist 1 av to KOE-2 har bestridt: kravet og svaret for frist 2 har fortsatt ny frist",
+  "kjerne/tester/fristdatoen.test.ts: EO-2 svarer på kravet i KOE-3 og erstatter posten KOE-2 også har bestridt: kravet i KOE-2 har ikke ny frist (EO-U59 regel 1, EO-U74)",
+]
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F767", "M:F768"]
+dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b", "M:F3687d"]
 
 [[regel]]
 id = "FT-97"
 steg = 8
 regel = "Bestrider kravet dagene i en endringsordre, legger skjemaet de krevde dagene til en dato der dagene i den bestridte posten alt kan være med."
 sted = [
-  "kjerne/spor/frist/visning.ts:datoenEtterForlengelsene",
+  "kjerne/spor/frist/visning.ts:datoVedFristkrav",
   "kjerne/utledning/forlengelsene.ts:forlengelseneISakene",
 ]
 belegg = ["EO-U73 ledd 2", "EO-U77 punkt 1", "VS-U88 punkt 15"]
 utfall = "med videre"
 endring = "Dagene i den bestridte posten tas ut av datoen før de krevde dagene legges til, for kravet sier hva dagene skal bli."
 bygget = [
-  "kjerne/tester/datoVedFristkrav.test.ts: 14 erstatter 6 og 4 samlet. Like tillegg i samme og en annen endringsordre står",
+  "kjerne/tester/fristdatoen.test.ts: KOE-2 bestrider én av to poster med like mange dager: dagene i den andre posten står, og kravet i KOE-1 er besvart (EO-U73 ledd 2)",
   "src/lib/components/varden/__tests__/FristkravVedBestridelse.test.ts: 10 dager i EO-1, bestrider $bestrider, $andre i tillegg og krav på 14 gir $dato",
 ]
 dekning = "mangler"
 i_det_nye = "Bestridelse: Finnes ikke."
 tema = ["bestridelse og fradrag", "fristberegning", "flere saker"]
+dekker = ["M:F3687c", "M:F3687e"]
 
 [[regel]]
 id = "FT-98"

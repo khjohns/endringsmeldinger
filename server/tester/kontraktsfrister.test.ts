@@ -253,6 +253,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
     // Prosjektet har ingen saker, så ingen frist er forlenget (KA-U77).
     const utenForlengelser = (dato: string) => ({
       dato_etter_forlengelsene: dato,
+      saker_uten_ny_frist: [],
       forlengelser: [],
       ikke_tatt_med: [],
     });

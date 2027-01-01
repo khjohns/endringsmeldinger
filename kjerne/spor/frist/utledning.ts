@@ -11,7 +11,7 @@ import { forlengetFrist } from '../../regler/hverdager.ts';
 import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
-import { betingelsenFraForholdet } from '../../utledning/gjeldende.ts';
+import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
 import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
@@ -98,8 +98,8 @@ export function forserbareDager(u: Utledning): { gjelder: string; dager: number 
 /**
  * Dagene i én sak for en frist i fristtabellen, med grunnlaget for dem:
  * - `i_endringsordre`: dagene i en post i en sendt endringsordre (EO-U77 punkt 1);
- * - `avtalt`: dagene i en enighet om byggherrens gjeldende svar, også en betinget enighet (GR-U39)
- *   og en enighet ved sammenfall (GR-U7, GR-U38);
+ * - `avtalt`: dagene i en enighet om byggherrens gjeldende svar, også ved sammenfall (GR-U7, GR-U38);
+ * - `avtalt_betinget`: de samme dagene når enigheten er betinget av forholdet (GR-U39);
  * - `godkjent`: dagene byggherren prinsipalt godkjenner, uten enighet;
  * - `subsidiaert_til_forholdet`: de samme dagene når forholdet er ubesvart eller avvist
  *   (GR-U34, GFK-U29 punkt 8);
@@ -114,6 +114,7 @@ export interface Forlengelse {
     | 'i_endringsordre'
     | 'godkjent'
     | 'avtalt'
+    | 'avtalt_betinget'
     | 'subsidiaert_til_forholdet'
     | 'subsidiaert_i_fristen';
 }
@@ -121,7 +122,7 @@ export interface Forlengelse {
 /** Dagene i byggherrens gjeldende svar eller i enigheten om det, per frist i kravet. */
 export function dageneISaken(u: Utledning): {
   frister: Dagsvaret[];
-  grunnlag: 'avtalt' | 'godkjent' | 'subsidiaert_til_forholdet';
+  grunnlag: 'avtalt' | 'avtalt_betinget' | 'godkjent' | 'subsidiaert_til_forholdet';
 } | null {
   const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.frist;
   // EO-U49 beslutningsdelen og EO-U50: dagene i en sak i en sendt endringsordre telles fra postene.
@@ -142,7 +143,7 @@ export function dageneISaken(u: Utledning): {
       const dager = avtalt.get(fristene[i]!.id) ?? 0;
       return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
     }),
-    grunnlag: 'avtalt',
+    grunnlag: enighetenErBetinget(u, enighet) ? 'avtalt_betinget' : 'avtalt',
   };
 }
 
@@ -170,7 +171,8 @@ export function forlengelseneISaken(u: Utledning): {
   if (!dagene) return { tattMed: [], ikkeTattMed: [] };
   const { frister, grunnlag } = dagene;
   const dageneISvaret = registrerte(frister, grunnlag);
-  if (grunnlag === 'avtalt') return { tattMed: dageneISvaret, ikkeTattMed: [] };
+  if (grunnlag === 'avtalt' || grunnlag === 'avtalt_betinget')
+    return { tattMed: dageneISvaret, ikkeTattMed: [] };
   const { gjeldendeKrav, gjeldendeSvar } = u.spor.frist;
   const fristen = new Map(innholdIFristen(gjeldendeKrav!).frister.map((f) => [f.id, f.frist_id]));
   const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.map((r) => ({

@@ -412,7 +412,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     ).frister.find((f) => f.frist_id === 7)!;
     expect(frist.dato_etter_forlengelsene).toBe('2027-03-06');
     expect(frist.forlengelser).toEqual([
-      expect.objectContaining({ sak_id: k.ny_sak_id, dager: 5 }),
+      expect.objectContaining({ sak_id: k.ny_sak_id, dager: 5, erstattes_av: [], bestridt_av: [] }),
     ]);
   });
 

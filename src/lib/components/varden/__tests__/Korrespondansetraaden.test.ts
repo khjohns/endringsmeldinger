@@ -25,6 +25,7 @@ import {
   VEDERLAGET,
 } from '#lib/components/varden/tekster/index.ts';
 import { medEposten, tekst, visSaken } from './dokumentsak.ts';
+import { sendtDen } from './skjemasak.ts';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -67,12 +68,28 @@ describe('svar på krav om fristforlengelse i dokumenter (VS-U97 E6, OV-U150 pun
   );
 
   it('byggherren kan svare på dokumentet i et innlegg selv om det ligger et nyere brev øverst', async () => {
-    await vis(medSvar, 'BH', 'frist');
+    const nyere = sendtDen(
+      medKrav,
+      { type: 'innlegg', gjelder: id, tittel: 'Tegningene', utdypning: 'De er oppdatert.' },
+      '2026-10-31'
+    );
+    await vis(nyere, 'BH', 'frist');
+    await aapne(TITTEL);
     const rad = raden(TITTEL)[0]!;
     expect(tekst(rad)).toContain('punkt 33.7');
-    expect(tekst(raden('Svar om pelingen')[0])).not.toContain('punkt 5');
     await fireEvent.click(within(rad).getByRole('button', { name: /innlegg/i }));
     expect(screen.getByRole('combobox', { name: 'Brevet innlegget viser til' })).toHaveValue(id);
+  });
+
+  it('kravet i dokumentet er besvart: veiledningen står ikke, og byggherren kan fortsatt velge dokumentet i et innlegg (#3417)', async () => {
+    await vis(medSvar, 'BH', 'frist');
+    await aapne(TITTEL);
+    expect(tekst(raden(TITTEL)[0])).not.toContain('punkt 33.7');
+    expect(tekst(raden('Svar om pelingen')[0])).not.toContain('punkt 5');
+    await fireEvent.click(screen.getByRole('button', { name: 'Send innlegg' }));
+    const valget = screen.getByRole('combobox', { name: 'Brevet innlegget viser til' });
+    await fireEvent.change(valget, { target: { value: id } });
+    expect(valget).toHaveValue(id);
   });
 
   it('totalentreprenøren ser begge oppgitte datoer for svaret, datoen for kravet og snarveien til svaret', async () => {
@@ -84,6 +101,7 @@ describe('svar på krav om fristforlengelse i dokumenter (VS-U97 E6, OV-U150 pun
       { sendt: '2026-10-10', beskrivelse: 'Svar om pelingen', samme_korrespondanse: svar }
     );
     await vis(begge, 'TE', 'frist');
+    await aapne('Svar om pelingen');
     const rad = raden('Svar om pelingen')[0]!;
     const veiledning = tekst(rad.querySelector('.melding'));
     expect(veiledning).toContain('5. oktober 2026');

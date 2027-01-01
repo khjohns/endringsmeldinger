@@ -19,12 +19,12 @@
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
+  import Svarveiledning from './Svarveiledning.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
   import { punkteneIRegistreringene, traaddelene } from './dokumentlista';
   import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
-  import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import {
     brevITraaden,
@@ -32,7 +32,6 @@
     brevene,
     erRettet,
     oppfoelgingene,
-    registreringene,
     type Brevet,
     type Sideprops,
   } from './lesing';
@@ -121,33 +120,9 @@
   {/if}
 {/snippet}
 
-<!-- VS-U97 E6: Datoen for utsagnet, også når partene oppgir ulike datoer. -->
-{#snippet datoene(b: Brevet, hva: 'krav' | 'svar')}
-  {#if b.art === 'registrert'}
-    {#each registreringene(b) as r (r.id)}
-      {#if r.sendt}<p>{FRISTEN.utsagn(hva, r.sendt, r.lagtTilAv)}</p>{/if}
-    {/each}
-  {:else}
-    <p>{FRISTEN.utsagn(hva, b.registrert)}</p>
-  {/if}
-{/snippet}
-
-{#snippet vedSvaret(b: Brevet, krav: Brevet[])}
-  <Melding art="info" levende={false}>
-    {#each krav as k (k.id)}{@render datoene(k, 'krav')}{/each}
-    {@render datoene(b, 'svar')}
-    <p>{FRISTEN.sentSvar}</p>
-    {#if oninnlegg}
-      <Knapp variant="lenke" kompakt onclick={() => oninnlegg?.(b.id)}
-        >{FRISTEN.innleggOmSvaret}</Knapp
-      >
-    {/if}
-  </Melding>
-{/snippet}
-
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
-{#snippet nederst(b: Brevet)}
+{#snippet nederst(b: Brevet, aapen: boolean)}
   {#each foresporsler.filter((f) => f.hendelse === b.id || b.ogsaaLagtTil.some((r) => r.id === f.hendelse)) as f (f.foresporsel)}
     <Melding art="info" levende={false}>
       {#each opplysninger(u, f, alle, levering) as linje, i (i)}<p>{linje}</p>{/each}
@@ -177,21 +152,16 @@
         {#each linjer as linje (linje)}<p>{linje}</p>{/each}
       </Melding>{/if}
   {/if}
-  {#if harKrav(b)}
-    <Melding art="info" levende={false}>
-      {@render datoene(b, 'krav')}
-      <p>{FRISTEN.svarfrist}</p>
-      {#if b.art === 'registrert' && part === 'BH' && oninnlegg}
-        <Knapp variant="lenke" kompakt onclick={() => oninnlegg?.(b.id)}
-          >{FRISTEN.innleggOmKravet}</Knapp
-        >
-      {/if}
-    </Melding>
-  {/if}
-  {#if part === 'TE'}
-    {@const krav = kravVedSvaret(b)}
-    {#if krav}{@render vedSvaret(b, krav)}{/if}
-  {/if}
+  <Svarveiledning
+    {b}
+    {aapen}
+    {part}
+    {traad}
+    erKrav={harKrav}
+    kravTil={kravVedSvaret}
+    svarfrist={FRISTEN.svarfrist}
+    {oninnlegg}
+  />
   <Datolinjer {b} {akseptfrist} />
 {/snippet}
 

@@ -11340,6 +11340,63 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['CF-30: fristen bygger på de 10 dagene i endringsordren'],
   },
   {
+    id: 'F3687a',
+    feilklasse:
+      'dagene i kravet legges til en gang til etter at en endringsordre har svart på det (KA-U77)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['if (u.inngaarIEndringsordre) return [{ sakId, fristId: null }];', '']],
+    mal: ['endringsordren har svart på kravene', 'endringsordren avslår kravet'],
+  },
+  {
+    id: 'F3687b',
+    feilklasse:
+      'posten saken har bestridt, er erstattet, og dagene i kravet legges til dagene i den nye posten (EO-U59 regel 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['[...new Set(fristene)].map((fristId) => ({ sakId, fristId }))', '[]']],
+    mal: ['EO-2 svarer på kravet i KOE-3 og erstatter posten KOE-2 også har bestridt'],
+  },
+  {
+    id: 'F3687d',
+    feilklasse:
+      'en erstattet post skjuler ny frist også for en annen frist i saken, der posten står (#3687)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      [
+        '[...new Set(fristene)].map((fristId) => ({ sakId, fristId }))',
+        'fristene.length ? [{ sakId, fristId: null }] : []',
+      ],
+    ],
+    mal: ['EO-2 erstatter bare posten for frist 1 av to'],
+  },
+  {
+    id: 'F3687e',
+    feilklasse:
+      'posten regnes som bestridt etter at kravet er trukket eller avslaget er godtatt (EO-U76 punkt 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['s.virksomme.has(post.id)', 's.alle.has(post.id)']],
+    mal: ['og kravet er trukket', 'har godtatt at kravet er avslått'],
+  },
+  {
+    id: 'F3687c',
+    feilklasse:
+      'dagene i kravet legges til dagene i posten saken bestrider, i stedet for å erstatte dem (EO-U73 ledd 2)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [
+      ['datoMedTillegg(frist.dato, staar)', 'datoMedTillegg(frist.dato, [...staar, ...erstattes])'],
+    ],
+    mal: [
+      'dagene i den andre posten står',
+      'kravet erstatter de 10 dagene posten bak avslaget har',
+    ],
+  },
+  {
+    id: 'F3687h',
+    feilklasse: 'kjernen sier ikke at enigheten om dagene er betinget av forholdet (GR-U39)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [["enighetenErBetinget(u, enighet) ? 'avtalt_betinget' : 'avtalt'", "'avtalt'"]],
+    mal: ['og enigheten er betinget'],
+  },
+  {
     id: 'F3686a',
     feilklasse:
       'byggherren må ta stilling til varselet for en vanlig kravpost uten et slikt varsel (VS-U184)',

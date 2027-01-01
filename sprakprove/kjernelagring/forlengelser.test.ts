@@ -203,6 +203,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
           dato: '2026-12-16',
           dagmulktbelagt: true,
           dato_etter_forlengelsene: '2026-12-16',
+          saker_uten_ny_frist: [],
           forlengelser: [],
           ikke_tatt_med: [expect.anything(), expect.anything()],
         },

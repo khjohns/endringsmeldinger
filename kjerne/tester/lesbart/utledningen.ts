@@ -2169,7 +2169,11 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/gjeldende.ts',
     'predikat',
     'enighetenErBetinget',
-    ['utledning/bestridelsen.ts:avslagetErGodtatt', 'utledning/predikater.ts:enighetensVirkning'],
+    [
+      'spor/frist/utledning.ts:dageneISaken',
+      'utledning/bestridelsen.ts:avslagetErGodtatt',
+      'utledning/predikater.ts:enighetensVirkning',
+    ],
   ],
   [
     'utledning/gjeldende.ts',
