@@ -19,6 +19,15 @@ export const NYSAK = haerdet({
   staarFast: 'Vil du påberope et annet forhold senere, oppretter du en ny sak.',
   sakstittel: 'Tittel på saken',
   sakstittelHjelp: 'Står i sakslisten og i brevet.',
+  // Saken den nye kommer fra (GR-U40 punkt 9, VS-U146 punkt 20).
+  fraSak: 'Saken den nye kommer fra',
+  fraSakHjelp: 'Sakene viser til hverandre. Skriv det i beskrivelsen hvis det skal stå i brevet.',
+  ingenSakValgt: 'Ingen sak valgt',
+  /** Designdelen i GR-U40. */
+  fraSakStaar: (sak: string) => `Krav, svar og enigheter i ${sak} står som før.`,
+  fraSakVurderesIkke:
+    'Det vurderes ikke her om kravet er omfattet av en tidligere enighet, eller om varsler og frister er ivaretatt.',
+  viserTilHverandre: (sak: string) => `Den nye saken og ${sak} viser til hverandre.`,
   beskrivelseHjelp: 'Hva som skjedde, når og hvordan, og hvorfor du mener det er en endring.',
   endringsordre: 'Endringsordrens nummer eller dato',
   /** GR-U40 punkt 7: endringsordren står fast, som forholdet. */

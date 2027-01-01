@@ -89,6 +89,73 @@ async function avslutter({ te, bh, saksrute, ut }: Nettleseren, knappen: string 
     }
 }
 
+/** To nye saker fra den samme gamle, før og etter at påberopelsen i den er trukket (#3671). */
+async function nySakFraEnAnnen(n: Nettleseren): Promise<void> {
+  const { te, bh, saksrute, ut } = n;
+  const vent = { timeout: 30_000 };
+  const gammel = saksrute.split('?')[0]!;
+  const prosjektet = gammel.slice(0, gammel.lastIndexOf('/'));
+
+  const opprett = async (tittel: string, bilde: string | null) => {
+    await te.goto(`${prosjektet}/ny`);
+    const velgeren = te.getByLabel('Saken den nye kommer fra');
+    await velgeren.waitFor(vent);
+    if ((await velgeren.inputValue()) !== '') throw new Error('En sak er valgt på forhånd');
+    await te.getByRole('button', { name: /^Endringer, jf/ }).click();
+    await te.getByRole('radio', { name: /^Irregulær endring/ }).click();
+    await te.getByLabel('Tittel på saken').fill(tittel);
+    await te.getByLabel('Beskrivelse av pålegget').fill('Byggherren påla borede peler i stedet for rammede.');
+    await te.getByLabel('Når mottok totalentreprenøren pålegget?').fill('2026-08-15');
+    if (bilde) await visTilBildene(te, `${ut}/${bilde}-uten-valg`, 'skjemaet uten valgt sak');
+    await velgeren.selectOption(new URL(gammel).pathname.split('/').at(-1)!);
+    await te.getByText(/^Krav, svar og enigheter i KOE-\d+ står som før\./).waitFor(vent);
+    if (bilde) await visTilBildene(te, `${ut}/${bilde}-valgt`, 'skjemaet med valgt sak');
+    await te.getByRole('button', { name: 'Se brevet før sending' }).click();
+    const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    await kontrollert.waitFor(vent);
+    const virkningen = te.getByText(/^Den nye saken og KOE-\d+ viser til hverandre\.$/);
+    const kode = /KOE-\d+/.exec(await virkningen.innerText())![0];
+    if ((await te.getByTestId('laast-tekst').first().innerText()).includes(kode))
+      throw new Error(`Brevet nevner ${kode}`);
+    if (bilde) await visTilBildene(te, `${ut}/${bilde}-brevet`, 'brevkontrollen');
+    await kontrollert.check();
+    await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+    await te.waitForURL((u: URL) => /\/[0-9a-f-]{36}$/.test(u.pathname) && !u.href.startsWith(gammel), vent);
+    await te.getByText('Påberopelsen er sendt.').waitFor(vent);
+    return te.url().split('?')[0] as string;
+  };
+  /** Begge parter ser sakene i `ventet` under «Knyttet til», og lenkene fører til dem. */
+  const ser = async (sak: string, navn: string, ventet: { lenke: string; tekst: RegExp }[]) => {
+    for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+      await side.goto(sak);
+      const lenkene = side.getByRole('region', { name: 'Knyttet til' }).getByRole('link');
+      await lenkene.first().waitFor(vent);
+      const funnet: string[] = await lenkene.allInnerTexts();
+      console.log(`${part}  ${navn}: ${funnet.map((t) => t.replace(/\s+/g, ' ')).join(' | ')}`);
+      if (funnet.length !== ventet.length) throw new Error(`${navn}: ventet ${ventet.length} saker, fikk ${funnet.length}`);
+      for (const [i, v] of ventet.entries()) {
+        const tekst = funnet[i]!.replace(/\s+/g, ' ');
+        if (!v.tekst.test(tekst)) throw new Error(`${navn}, ${part}: «${tekst}» er ikke ${v.tekst}`);
+        const href = new URL(await lenkene.nth(i).getAttribute('href'), sak).href;
+        if (href !== v.lenke) throw new Error(`${navn}, ${part}: lenken er ${href}, ikke ${v.lenke}`);
+      }
+      await visTilBildene(side, `${ut}/${navn}-${part}`, `${navn}, ${part}`);
+    }
+  };
+
+  const ny = await opprett('Borede peler i akse 4', 'ny-sak-fra');
+  await ser(ny, 'ny-foer-trekket', [{ lenke: gammel, tekst: /Denne saken ble opprettet fra KOE-\d+$/ }]);
+  await avslutter(n, /^Trekk saken/);
+  const neste = await opprett('Borede peler i akse 5', null);
+  await ser(ny, 'ny-etter-trekket', [
+    { lenke: gammel, tekst: /Denne saken ble opprettet fra KOE-\d+ Totalentreprenøren trakk påberopelsen \d+\. \S+ \d{4}$/ },
+  ]);
+  await ser(gammel, 'gammel-etter-trekket', [
+    { lenke: ny, tekst: /Borede peler i akse 4 Opprettet fra denne saken$/ },
+    { lenke: neste, tekst: /Borede peler i akse 5 Opprettet fra denne saken$/ },
+  ]);
+}
+
 /** Knappen for innsigelsen mot varselet etter § 34.4 (LV-U109). */
 /** Dagen i Oslo, som løsningen regner med, `dager` fra i dag. */
 const dagenIOslo = (dager = 0): string =>
@@ -3367,6 +3434,24 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
     ],
     iNettleseren: (n) => avslutter(n, /^Trekk saken/),
+  },
+  'ny-sak-fra-en-annen': {
+    tittel: 'Endret fundamentering i akse 4',
+    formaal:
+      '#3671: totalentreprenøren oppretter en ny sak fra denne, trekker påberopelsen og tar den opp igjen. Begge partene ser sakene fra hverandre (GR-U40 punkt 9, VS-U146 punkt 20).',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        dato: '2026-08-15',
+      },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 300000 }] },
+    ],
+    iNettleseren: nySakFraEnAnnen,
   },
   'svar-foer-ny-paaberopelse': {
     tittel: 'Omlegging av drensledningen',

@@ -16,7 +16,7 @@ import type {
   Vedlegg,
 } from '#kjerne/typer.ts';
 import type { Fristtabellsvar } from '#kjerne/spor/frist/visning.ts';
-import type { Visning } from '#kjerne/utledning/visning.ts';
+import type { Saksavslutning, Visning } from '#kjerne/utledning/visning.ts';
 
 /** Navnet er slått opp ved visning; uten treff er det `aktor_id` (#820). */
 export type Journallinje = Pick<
@@ -39,6 +39,16 @@ export interface Leveringsoppdrag {
   stanset: boolean;
 }
 
+/** En knyttet sak slik den er når saken leses. */
+export interface KnyttetSak {
+  sak_id: string;
+  sakskode: Sakskode | null;
+  sakstittel: string | null;
+  /** Er den usann, sier ikke `avslutning: null` at saken er åpen. */
+  forstaatt: boolean;
+  avslutning: Saksavslutning | null;
+}
+
 export interface Kjernesak {
   versjon: number;
   /** Leserens kontraktsside etter Catenda-teamet, `null` uten side (#705). */
@@ -55,6 +65,10 @@ export interface Kjernesak {
   journal: Journallinje[];
   leveringsoppdrag: Leveringsoppdrag[];
   leste_brev?: string[];
+  /** Saken denne ble opprettet fra (GR-U40 punkt 9). */
+  opprettet_fra?: KnyttetSak | null;
+  /** Sakene som er opprettet fra denne, i rekkefølgen de ble opprettet. */
+  nye_saker?: KnyttetSak[];
   /**
    * Lenken til saken i Catenda, eller `null` når driften ikke har satt `CATENDA_NETTADRESSE`,
    * saken ennå ikke har en topic i Catenda, eller oppslaget feilet (#1985).
@@ -261,6 +275,8 @@ export type NySakTilServeren = {
     beskrivelse: string;
     dokumentasjon: string[];
   };
+  /** Saken den nye kommer fra (GR-U40 punkt 9). */
+  fraSak?: string;
 } & ({ brev: ForhaandsvistBrev } | { tekst: string[] });
 
 /**
@@ -287,6 +303,7 @@ export const nySakKropp = (nySak: NySakTilServeren, kommandoId: string) => ({
   // Et eldre forsøk med usikkert utfall må beholde kroppen for å få kvitteringen (#418).
   ...('brev' in nySak ? nySak.brev : { brevtekst: nySak.tekst }),
   ...(nySak.varsel ? { varsel: nySak.varsel } : {}),
+  ...(nySak.fraSak ? { opprettet_fra_sak: nySak.fraSak } : {}),
 });
 
 /**

@@ -38,6 +38,8 @@
     korrespondansenoekkel,
     tomKorrespondanse,
   } from './korrespondansen';
+  import Nedtrekk from './Nedtrekk.svelte';
+  import { sakensNavn, type Kandidat } from './endringsordre';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import { paaberopelsenAv } from '#kjerne/spor/forhold/ordlyd.ts';
@@ -71,7 +73,7 @@
     type VedleggForNySak,
     vedleggskart,
   } from './nysak';
-  import { NYSAK, USENDT, VARSELVALGET, haerdet, punkt } from './tekster';
+  import { NYSAK, SAKSLISTE, USENDT, VARSELVALGET, haerdet, medSkille, punkt } from './tekster';
   import { iDagIOslo } from './dagen.svelte';
 
   let {
@@ -79,6 +81,7 @@
     send,
     hentMerking,
     vedleggForNySak,
+    kandidater = [],
     utkast = null,
     gjenoppta = null,
     onsendt,
@@ -104,6 +107,8 @@
     /** Koden saken vil få og kontraktsforkortelsen, lest før brevet vises (LV-U46). */
     hentMerking?: () => Promise<Saksmerking>;
     vedleggForNySak?: VedleggForNySak;
+    /** KOE-sakene i prosjektet, som den nye saken kan komme fra (GR-U40 punkt 9). */
+    kandidater?: readonly Kandidat[];
     /** Skjemaet slik TE forlot det, eller fra et forsøk som ikke ble lagret (#1508, #1526). */
     utkast?: Utfylling | null;
     gjenoppta?: NySak | null;
@@ -156,6 +161,16 @@
   );
   /** Varselet gitt før. */
   const gittFoer = $derived((!saken && s.varsel) || null);
+  /** Saken den nye kommer fra. Et valg fra utkastet som ikke lenger er i lista, sendes ikke. */
+  const fraSaken = $derived(kandidater.find((k) => k.sakId === s.fraSak) ?? null);
+  const sakvalgene = $derived(
+    kandidater.map((k) => ({
+      verdi: k.sakId,
+      tekst: k.sakskode
+        ? medSkille(sakensNavn(k), k.tittel ?? SAKSLISTE.utenTittel)
+        : sakensNavn(k),
+    }))
+  );
   let merking = $state<Saksmerking | null>(null);
   const valgt = $derived(s.forhold ? forholdet(s.forhold) : null);
   const hode = $derived(
@@ -222,6 +237,7 @@
     ...(s.datofelt ? { datofelt: s.datofelt } : {}),
     ...(s.varsel ? { varsel: s.varsel } : {}),
     ...(s.varsler ? { varsler: s.varsler } : {}),
+    ...(fraSaken ? { fraSak: fraSaken.sakId } : {}),
   });
   /** Kommandoene for utfyllingen, med varslene som er valgt i en sak som finnes. */
   const kommandoeneNaa = () =>
@@ -403,6 +419,7 @@
         opprettelse,
         paaberopelse,
         ...(varsel ? { varsel: $state.snapshot(varsel) } : {}),
+        ...(utkast.fraSak ? { fraSak: utkast.fraSak } : {}),
         brev,
         utkast,
         kontrollertBrev: kontrollertBrev ?? undefined,
@@ -441,7 +458,10 @@
     gjenopptar={!!startForsok}
     {...kontroll}
     svarerPaa={null}
-    virkninger={[NYSAK.virkning]}
+    virkninger={[
+      NYSAK.virkning,
+      ...(fraSaken ? [NYSAK.viserTilHverandre(sakensNavn(fraSaken))] : []),
+    ]}
     sendTekst={NYSAK.sendTekst}
     tilbakeTil={NYSAK.tilbakeTil}
     usikkert={NYSAK.usikkert}
@@ -565,6 +585,33 @@
               feil={feil.tittel ?? null}
               oninput={() => delete feil.tittel}
             />
+            {#if kandidater.length}
+              <div class="felt">
+                <Nedtrekk
+                  id={id('fra-sak')}
+                  etikett={NYSAK.fraSak}
+                  hjelp={NYSAK.fraSakHjelp}
+                  valgfri
+                  valg={sakvalgene}
+                  tomt={NYSAK.ingenSakValgt}
+                  bind:verdi={
+                    () => fraSaken?.sakId ?? '',
+                    (v) => {
+                      if (v) s.fraSak = v;
+                      else delete s.fraSak;
+                    }
+                  }
+                />
+                <div role="status">
+                  {#if fraSaken}
+                    <p class="hjelp">
+                      {NYSAK.fraSakStaar(sakensNavn(fraSaken))}
+                      {NYSAK.fraSakVurderesIkke}
+                    </p>
+                  {/if}
+                </div>
+              </div>
+            {/if}
           {/if}
 
           <Tekstomraade

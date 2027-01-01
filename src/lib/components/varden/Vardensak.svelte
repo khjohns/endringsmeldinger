@@ -88,6 +88,7 @@
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
+  import { fraOpprettelsen, medEndringsordren, type Knytning } from './knyttedesaker';
   import Innlegg from './Innlegg.svelte';
   /** Handlingene i fristen som åpner skjemaet for kravet (BF-20). */
   // Handlingstypene i fristen som holder kravskjemaet åpent, med varselet alene eller kravet valgt.
@@ -704,6 +705,7 @@
     });
     return () => (gjeldende = false);
   });
+  const knyttetTil = $derived([...fraOpprettelsen(kjernesak.sak), ...medEndringsordren(knyttet)]);
 
   /** Opplysningene om sporene, som panelet og raden i topplinja leser. EO-saken har ingen spor. */
   const linjer = $derived(erEndringsordre ? null : sporlinjene(kjernesak, saken, brev, harUtkast));
@@ -1980,10 +1982,9 @@
 
 <!-- «Knyttet til» i saksomslaget, som i `grunnlagsoversikt-v2.html` (#3000). -->
 {#snippet knytninger(
-  rader: readonly Sakskortet[],
+  rader: readonly (Sakskortet & Partial<Knytning>)[],
   overskrift: string,
-  tom: string | null,
-  relasjon: string | null
+  tom: string | null
 )}
   <section class="knyttet" aria-labelledby="knyttet-overskrift">
     <h2 class="knyttet-overskrift" id="knyttet-overskrift">{overskrift}</h2>
@@ -1994,7 +1995,8 @@
             {#snippet kortet()}
               {#if r.kode}<span class="kode">{r.kode}</span>{/if}
               <span class="knyttet-tittel">{r.tittel ?? SAKSLISTE.utenTittel}</span>
-              {#if relasjon}<span class="knyttet-relasjon">{relasjon}</span>{/if}
+              {#each r.linjer ?? [] as linje (linje)}<span class="knyttet-relasjon">{linje}</span
+                >{/each}
             {/snippet}
             {#if sakslenke}
               <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
@@ -2171,8 +2173,7 @@
             {@render knytninger(
               knyttet,
               ENDRINGSORDREN.sakene,
-              knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker,
-              null
+              knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker
             )}
           {/snippet}
           {#snippet hoeyre()}
@@ -2221,13 +2222,8 @@
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
              omfatter saken, også sidene for vederlaget og fristen. -->
-        {#if knyttet.length}
-          {@render knytninger(
-            knyttet,
-            ENDRINGSORDREN.knyttetTil,
-            null,
-            ENDRINGSORDREN.omfatterDenne
-          )}
+        {#if knyttetTil.length}
+          {@render knytninger(knyttetTil, ENDRINGSORDREN.knyttetTil, null)}
         {/if}
         {#key valgt}
           <Sporlesing

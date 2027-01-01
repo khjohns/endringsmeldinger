@@ -321,6 +321,7 @@ Paaberopelsesskjema
   datofelt?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
   endringsordre: string
   forhold: Forholdsvalg | null
+  fraSak?: string | undefined
   opplasting: Opplastingsstatus
   tittel: string
   varsel?: Korrespondansevalg | null | undefined
@@ -442,6 +443,7 @@ Utfylling
   datofelt?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
   endringsordre: string
   forhold: Forholdsvalg
+  fraSak?: string | undefined
   tittel: string
   varsel?: Korrespondansevalg | null | undefined
   varsler?: [string] | undefined
@@ -449,6 +451,7 @@ Utfylling
 
 NySak
   brev: ForhaandsvistBrev
+  fraSak?: string | undefined
   kontrollertBrev?: Kontrollbrev | undefined
   opprettelse: { type: "opprett_sak"; sakstittel: string; }
   paaberopelse: Paaberopelse
