@@ -741,6 +741,7 @@ function skriv(
           id: kontekst.nyId(),
           art: 'bestridelse_av_utsagn',
           endringsordre: bestridt.endringsordre,
+          ...(bestridt.utenPaalegg ? { uten_paalegg: true } : {}),
           utsagn: bestridt.utsagn,
         },
       ];

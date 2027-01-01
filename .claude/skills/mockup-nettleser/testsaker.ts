@@ -11,6 +11,7 @@
  * testene og ikke først i nettleseren.
  */
 
+import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import type { Forloep, Kjoering } from '../../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../../kjerne/tester/klient.ts';
@@ -5453,7 +5454,138 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/eo-poster-sendt-bh.png`, fullPage: true });
     },
   },
+  'endringsordre-nytt-svar': {
+    tittel: 'Omlegging av ventilasjon',
+    formaal:
+      '#3639: byggherren har en innsigelse etter punkt 32.2, og enigheten om 100 000 kr er betinget. Endringsordren sier at byggherren er enig i forholdet, og enigheten er ikke lenger betinget (EO-U80, EO-U86).',
+    spor: 'vederlag',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1' },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 100000 }] },
+      {
+        handling: 'brev',
+        navn: 'D3',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: false },
+          { spor: 'vederlag', navn: 'S-v1', vurdering: 'godkjent' },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te.getByText('Betinget enighet').first().waitFor({ timeout: 30_000 });
+      await skjemaetForEndringsordren(bh, saksrute, /Omlegging av ventilasjon/);
+      await bh.getByText(/og enigheten om vederlagsjusteringen er betinget/).waitFor();
+      await bilderIToBredder(bh, `${ut}/nytt-svar-skjema-bh`);
+      await kontrollerAxe(bh, 'skjemaet for endringsordren med det nye svaret');
+      await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
+      await bh.getByRole('textbox', { name: /^Beløp/ }).fill('100000');
+      await sendEndringsordren(bh, `${ut}/nytt-svar`);
+      await te.goto(saksrute);
+      await te.getByText('Endringsordren omfatter denne saken').first().waitFor({ timeout: 30_000 });
+      if (await te.getByText(/Betinget enighet/).count())
+        throw new Error('Enigheten er fortsatt betinget etter endringsordren');
+      await te.getByText('Endringsordren er byggherrens svar på forholdet.').waitFor();
+      await bilderIToBredder(te, `${ut}/nytt-svar-saken-te`);
+    },
+  },
+  'endringsordre-uten-paalegg': {
+    tittel: 'Forsinkede tegninger',
+    formaal:
+      '#3699: en endringsordre uten pålegg bestrides i en ny KOE, og byggherren svarer på om den neste endringsordren pålegger en endring (EO-U87).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ belop: 200000 }],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut, kall, iSaken }) {
+      await skjemaetForEndringsordren(bh, saksrute, /Forsinkede tegninger/);
+      await bh.getByRole('radio', { name: 'Nei' }).check();
+      await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
+      await bh.getByRole('textbox', { name: /^Beløp/ }).fill('150000');
+      const eoSak = await sendEndringsordren(bh, `${ut}/uten-paalegg-1`);
+      // Totalentreprenøren bestrider V1. Visningen har ikke handlingen, så den går rett til serveren.
+      const opprettet = await kall('TE', '/api/kjerne/saker', {
+        kommando_id: randomUUID(),
+        kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om beløpet i endringsordren' },
+      });
+      if (opprettet.status !== 201) throw new Error(`Saken ble ikke opprettet: ${JSON.stringify(opprettet.kropp)}`);
+      const koe = (opprettet.kropp as { sak_id: string }).sak_id;
+      const k = await iSaken(koe);
+      const eo = await iSaken(eoSak);
+      // Serveren har alt skrevet henvisningen i EO-saken, så kjøreren skriver den ikke.
+      for (const bane of eo.saker.values()) k.saker.set('EO-1', { ...bane, skriv: async () => {} });
+      const [v1] = (await k.saker.get('EO-1')!.journal())
+        .flatMap((r) => (r.data.utsagn ?? []) as { id: string; art: string }[])
+        .filter((u) => u.art === 'post');
+      k.navn.sett('V1', v1!.id);
+      for (const handling of [
+        {
+          handling: 'krav',
+          spor: 'forhold',
+          underkategori: 'endringsordre',
+          navn: 'K2-g1',
+          bestrider: { sak: 'EO-1', utsagn: ['V1'] },
+        },
+        { handling: 'krav', spor: 'vederlag', navn: 'K2-v1', kravposter: [{ belop: 200000 }] },
+      ] as Handling[]) {
+        const utfall = await k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      await skjemaetForEndringsordren(bh, saksrute, /Uenighet om beløpet/);
+      await bh.getByRole('group', { name: /Pålegger endringsordren også en endring/ }).waitFor();
+      await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
+      await bh.getByRole('textbox', { name: /^Beløp/ }).fill('180000');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('link', { name: /Svar på om endringsordren også pålegger/ }).waitFor();
+      await bilderIToBredder(bh, `${ut}/uten-paalegg-2-skjema-bh`);
+      await kontrollerAxe(bh, 'skjemaet for endringsordren med saken som bestrider');
+      await bh.getByRole('radio', { name: 'Nei' }).check();
+      await sendEndringsordren(bh, `${ut}/uten-paalegg-2`);
+    },
+  },
 };
+/** BH åpner skjemaet for endringsordren, legger til saken med tittelen `sak` og fyller ut tekstene. */
+async function skjemaetForEndringsordren(bh: Side, saksrute: string, sak: RegExp) {
+  await bh.goto(saksrute.split('?')[0].replace(/\/[^/]+$/, '/endringsordre'));
+  await bh.getByRole('button', { name: 'Legg til sak' }).click({ timeout: 30_000 });
+  await bh.getByRole('button', { name: sak }).click();
+  await bh.getByRole('button', { name: /^Fjern / }).waitFor({ timeout: 30_000 });
+  await bh.getByRole('textbox', { name: 'Tittel' }).fill('Omlegging i akse C–F');
+  await bh
+    .getByRole('textbox', { name: /^Beskrivelse av endringen/ })
+    .fill('Ventilasjonen legges om i akse C–F etter tegning V-301 rev. C.');
+}
+
+/** BH ser brevet og sender endringsordren. Gir ID-en til EO-saken. */
+async function sendEndringsordren(bh: Side, sti: string): Promise<string> {
+  await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+  await bh.getByRole('checkbox', { name: /kontrollert brevet/ }).check({ timeout: 30_000 });
+  await bilderIToBredder(bh, `${sti}-brev-bh`);
+  const [svar] = await Promise.all([
+    bh.waitForResponse(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (r: any) => r.url().includes('/endringsordrer') && r.request().method() === 'POST'
+    ),
+    bh.getByRole('button', { name: /Send til totalentreprenøren/ }).click(),
+  ]);
+  console.log(`BH  POST endringsordrer: ${svar.status()}`);
+  if (svar.status() !== 201) throw new Error(`Endringsordren ble ikke sendt: ${await svar.text()}`);
+  await bh.getByText('Endringsordren er sendt til totalentreprenøren.').waitFor({ timeout: 30_000 });
+  return (svar.request().postDataJSON() as { ny_sak_id: string }).ny_sak_id;
+}
+
 /**
  * BH åpner «Send nytt svar», endrer svaret med `endre`, ser brevkontrollen og legger fram svaret, og
  * godkjenneren sender det.
