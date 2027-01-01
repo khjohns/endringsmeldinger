@@ -17,6 +17,11 @@ sted = ["server/kommandoer.ts:opprettSakMedPaaberopelse"]
 belegg = ["VS-U124", "VS-U127", "LV-U87 punkt 1"]
 utfall = "med videre"
 endring = "Raden foran kravet er bare dokumentet, uten virkning, og kravet viser til det med bestemmelsen og datoen (OV-U150 punkt 1, VS-U146 punkt 9 og 10). Se SV-13. Skrivingen av flere rader i én transaksjon står."
+bygget = [
+  "M:S100",
+  "M:S63",
+  "server/tester/ny_sak.test.ts: en e-post som varsel lagres som dokument før påberopelsen, som bygger på varselet i det (VS-U146 punkt 10, KT-U11, #1037)",
+]
 dekning = "utenfor kjernen"
 dekker = ["M:S99", "M:S100", "M:S3561f"]
 
@@ -54,7 +59,8 @@ regel = "Handler et brev om flere saker, låses sakene i stigende saks-ID, og ve
 sted = ["server/kommandoer.ts:skrivHendelse", "server/kommandoer.ts:lesJournalene"]
 belegg = ["CLAUDE.md sikkerhetsinvariantene", "EO-U49"]
 utfall = "med videre"
-endring = "Kjernen må i tillegg få varselet, datoen og om påberopelsen er trukket fra en sak kravet bare viser til, lest under lesefilteret uten at den saken endres (VS-U146 punkt 10). Se SV-18. Det samme gjelder en forespørsel etter punkt 33.6.2 som en part viser til fra en annen sak (VS-U163 punkt 4 og 5)."
+endring = "Kjernen må i tillegg få varselet, datoen og om påberopelsen er trukket fra en sak kravet bare viser til, lest under lesefilteret uten at den saken endres (VS-U146 punkt 10). Se SV-18. Det samme gjelder en forespørsel etter punkt 33.6.2 som en part viser til fra en annen sak (VS-U163 punkt 4 og 5). Svar 3 A (oppdragsgiver 1.1.2027, #3670): Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken. Det som står her om å vise til den andre saken, bygges derfor ikke."
+bygget = ["M:S2998a", "M:S2998c"]
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = ["M:S2998a", "M:S2998c"]
@@ -220,6 +226,7 @@ sted = [
 belegg = ["KT-U12 beslutningsdelen", "VS-U124"]
 utfall = "med videre"
 endring = "Skjemaet og ruten tar bare påberopelsen og ett varsel. Krav og flere varsler skal kunne sendes i samme brev (VS-U124, VS-U126). For en sak som følger en avsluttet, må serveren hente varslene, forespørselen og henvisningen derfra under lesefilteret og skrive henvisningen i den gamle i samme transaksjon (VS-U146 punkt 20, OV-U151, SV-73)."
+mangler = "Delvis bygget. Saken, påberopelsen og henvisningen i den gamle saken skrives i én transaksjon. Krav om vederlag eller frist og flere varsler kan ikke sendes med (VS-U126), og varsler og forespørsler hentes ikke fra den gamle saken, men legges til som dokumenter."
 grunn = "Avvisningen dekkes av M:S56."
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
@@ -230,6 +237,7 @@ regel = "En sak kan også opprettes i løsningen med bare en tittel, uten påber
 sted = ["server/saker.ts:opprettNySak"]
 tester = ["server/tester/opprettelse.test.ts"]
 utfall = "faller"
+mangler = "Uten `ny_sak_id` oppretter `opprettNySak` fortsatt saken med bare tittelen. Totalentreprenøren kan derfor få en sak uten påberopelse gjennom API-et."
 grunn = "KT-U12 beslutningsdelen og OV-U150 punkt 2: Saken opprettes når den første påberopelsen sendes, og ikke før. Bare en sak fra en topic opprettes uten (KT-U12 punkt 4). Se FO-47. Verken feilkode eller feilinnføring."
 
 [[regel]]
@@ -248,14 +256,18 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-23"
-regel = "Varslet totalentreprenøren etter punkt 32.2 før påberopelsen, skrives dokumentet som et eget varsel i versjon 3, etter påberopelsen, i samme transaksjon. Avvises det, finnes ingen sak."
+regel = "Varslet totalentreprenøren etter punkt 32.2 før påberopelsen, legges dokumentet til uten virkning i versjon 2, og påberopelsen i versjon 3 viser til det som varselet, med datoen, i samme transaksjon. Avvises en av dem, finnes ingen sak. Uten et eldre varsel er påberopelsen varselet."
 sted = [
   "server/saker.ts:opprettMedPaaberopelse",
   "server/kommandoer.ts:opprettSakMedPaaberopelse",
 ]
 belegg = ["VS-U146 punkt 9", "VS-U146 punkt 10"]
 utfall = "med videre"
-endring = "Dokumentet legges til uten virkning, og påberopelsen viser selv til det som varselet, med datoen. Viser den ikke til noe eldre, er den varselet (OV-U150 punkt 1, VS-U146 punkt 9). Se SV-14."
+bygget = [
+  "M:S63",
+  "M:S99",
+  "server/tester/ny_sak.test.ts: en e-post som varsel lagres som dokument før påberopelsen, som bygger på varselet i det (VS-U146 punkt 10, KT-U11, #1037)",
+]
 dekning = "utenfor kjernen"
 dekker = ["M:S63"]
 
@@ -266,8 +278,11 @@ sted = ["src/lib/kontroll/nysak.ts:feilINySak"]
 belegg = ["OV-U150 punkt 3"]
 tester = ["server/tester/ny_sak.test.ts"]
 utfall = "med videre"
-endring = "Følger av at påberopelsen viser til dokumentet. Varselet kan også være et brev eller et dokument i en annen sak (VS-U146 punkt 10), og da legges det ikke ved på nytt i kroppen."
-grunn = "Verken feilkode eller feilinnføring."
+endring = "Følger av at påberopelsen viser til dokumentet. Varselet kan også være et brev eller et dokument i en annen sak (VS-U146 punkt 10), og da legges det ikke ved på nytt i kroppen. Svar 3 A (oppdragsgiver 1.1.2027, #3670): Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken. Det som står her om å vise til den andre saken, bygges derfor ikke."
+bygget = [
+  "server/tester/ny_sak.test.ts: et dokument i varselet som ikke står ved påberopelsen, gir 400 før noe skrives (svar 2 i #1487)",
+  "server/tester/ny_sak.test.ts: et dokument uten fil gir 400 før noe skrives (OV-U153)",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -307,6 +322,7 @@ dekker = [
 
 [[regel]]
 id = "SR-28"
+steg = 8
 regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, må vurderes mot endringsordren. Serveren gir ikke kjernen endringsordren, så påberopelsen avvises alltid, og henvisningen i EO-saken skrives ikke."
 sted = [
   "server/saker.ts:opprettMedPaaberopelse",
@@ -321,6 +337,7 @@ tema = ["bestridelse og fradrag", "flere saker"]
 
 [[regel]]
 id = "SR-29"
+steg = 7
 regel = "Byggherren sender en endringsordre i en ny EO-sak med en henvisning i hver KOE-sak den omfatter, i én transaksjon. Er en av sakene endret siden byggherren leste den, eller finnes den ikke i prosjektet, sendes ingenting."
 sted = ["server/saker.ts:utstedEndringsordren", "server/kommandoer.ts:utstedEndringsordre"]
 belegg = ["EO-U49 punkt 1", "EO-U49 punkt 5", "EO-U49 punkt 6", "OV-U150 punkt 7"]
@@ -456,6 +473,7 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-43"
+steg = 6
 regel = "Sakslisten har én linje per sak med det kjernen regner ut av journalen, og sier hvilken endringsordre saken inngår i. Ingenting i lista er lagret som en oppsummering."
 sted = ["server/saksliste.ts:sakslinje"]
 belegg = ["MM-U45 punkt 12", "EO-U49", "CLAUDE.md domenekjernen"]
@@ -519,6 +537,7 @@ tema = ["fristberegning"]
 
 [[regel]]
 id = "SR-49"
+steg = 7
 regel = "Fristtabellen viser hver frist med datoen fra kontrakten, forlengelsene i sakene og datoen etter dem. Datoen regnes i dag med dagene partene er enige om, og dagene i en endringsordre som ikke gjengir en enighet, holdes utenfor."
 sted = [
   "server/kontraktsfrister.ts:fristtabellsvar",
@@ -542,6 +561,7 @@ dekker = ["M:S114"]
 
 [[regel]]
 id = "SR-51"
+steg = 6
 regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten. For fullmakten holdes saken svaret gjelder, utenfor."
 sted = ["server/forlengelser.ts:lesForlengelsene"]
 belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 4"]
@@ -590,6 +610,7 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-55"
+steg = 6
 regel = "Et krav som er trukket eller falt bort, har verdien 0 kr. Et krav som ikke er sendt, kan ikke verdsettes."
 sted = ["server/fullmakt.ts:kravverdi"]
 belegg = ["GFK-U29 punkt 2", "OV-U151", "GFK-U54"]
@@ -668,12 +689,13 @@ sted = ["server/fullmakt.ts:fristgrunnlaget", "server/fullmakt.ts:lesFristgrunnl
 belegg = ["EO-U77 punkt 4", "GFK-U29 punkt 7", "GFK-U29 punkt 8"]
 tester = ["server/tester/fullmakt.test.ts"]
 utfall = "med videre"
-grunn = "Feil i dag: Dagene i en post en senere endringsordre har erstattet, telles i tillegg til dagene i den nye (SV-58, FR-53, EO-U59 regel 1)."
+mangler = "Feil i dag: Dagene i en post en senere endringsordre har erstattet, telles i tillegg til dagene i den nye (SV-58, FR-53, EO-U59 regel 1)."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "fristberegning", "flere saker"]
 
 [[regel]]
 id = "SR-62"
+steg = 6
 regel = "Enigheten i en sak teller i datoen, men ikke for fullmakten, når endringsordren som omfatter saken, ikke gjengir den."
 sted = [
   "server/fullmakt.ts:fristgrunnlaget",
@@ -1029,6 +1051,10 @@ sted = ["server/rapportark.ts:rapportark"]
 belegg = ["MM-U73"]
 utfall = "med videre"
 endring = "Sier et dokument at byggherren har svart, viser rapporten dokumentet. Kravet er fortsatt ubesvart i tallene (OV-U150 punkt 4). Se SV-16."
+bygget = [
+  "server/tester/rapportark.test.ts: cellene sier det, og summene er de samme; uten dokumentene er svaret ikke registrert og fristen ikke krevd",
+  "kjerne/tester/rapport.test.ts: kravet uten svar har datoen det ble sendt og dagene til datoen for rapporten (S-4 A, U-9)",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1146,6 +1172,7 @@ dekker = ["M:S12"]
 
 [[regel]]
 id = "SR-95"
+steg = 8
 regel = "Hver sak forespørselen viser til, i stien, i kroppen eller i en endringsordre, må være i prosjektet. Ellers er svaret «ingen tilgang», før kontraktsrollen avgjøres."
 sted = ["server/autorisasjon.ts:krevProsjekttilgang", "server/autorisasjon.ts:sakerDetVisesTil"]
 belegg = ["CLAUDE.md sikkerhetsinvariantene", ".claude/rules/tilgang.md"]
@@ -1610,7 +1637,11 @@ belegg = ["KT-U12 punkt 4"]
 tester = ["server/tester/hendelser.test.ts"]
 utfall = "med videre"
 endring = "Mener totalentreprenøren at topicen var varselet, legges den til som et dokument, og påberopelsen viser til den (OV-U150, endret innhold for KT-U12 punkt 4, VS-U146 punkt 10)."
-grunn = "Verken feilkode eller feilinnføring i denne delen."
+bygget = [
+  "server/tester/hendelser.test.ts: KT-U6: en topic fra TE gir en sak med topicens tittel, koblet til topicen, og ingen ny topic",
+  "server/tester/hendelser.test.ts: arbeidsvalget under OV-U127 i #819: når saken er lagret, får topicen én kommentar med saksnummeret og lenken (KT-U6)",
+  "src/lib/components/varden/__tests__/varselvalget.test.ts: den første påberopelsen i en sak med et varsel i et dokument kan bygge på det",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1866,6 +1897,7 @@ regel = "Svarer byggherren på et varsel som er lagt til mellom to krav, viser s
 sted = ["src/lib/components/varden/Varselsvar.svelte:forrigeSvar"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
+mangler = "Kortet vises fortsatt når et varsel i vederlaget er sendt som brev etter et krav, og kravet har et gjeldende svar. Byggherren ser da det gjeldende svaret ved siden av skjemaet. Et varsel i et dokument utløser det ikke."
 grunn = "OV-U150 punkt 1: Et varsel lagt til flytter ikke noe svar."
 
 [[regel]]
@@ -1878,6 +1910,7 @@ sted = [
 belegg = ["VS-U146 punkt 12"]
 utfall = "med videre"
 endring = "Teksten står ikke når totalentreprenøren har godtatt et svar på det samme kravet før, eller når svaret har en innsigelse. Løsningen sier heller ikke at partene er enige (VS-U146 punkt 12, «Felles»)."
+mangler = "Ikke bygget. Vederlagssvar.svelte og Fristsvar.svelte viser fortsatt VIRKNING.sammenfall: «Partene er enige uten at totalentreprenøren må godta svaret.» Vilkåret er bare sammenfall i det nye svaret, uten unntak når et svar på det samme kravet alt er godtatt."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1911,6 +1944,11 @@ sted = ["src/lib/components/varden/Fristsvar.svelte:grenseForMaatteForstaa"]
 belegg = ["VS-U154", "NS 8407 punkt 33.6.1", "VS-U156"]
 utfall = "med videre"
 endring = "Løsningen hindrer ikke innsigelsen, men viser når byggherren ba om dagene, når og med hvor mange dager totalentreprenøren svarte, og hva punkt 33.6.2 fjerde ledd sier. Den nedre grensen i SV-23 skal ikke bygges, fordi VS-U154 opphevet VS-U147. Opplysningen vises også når forespørselen står i et dokument kravet viser til."
+bygget = [
+  "src/lib/components/varden/__tests__/Fristsvar.test.ts: når kravet svarer på forespørselen, står spørsmålet om spesifiseringen og dagene byggherren måtte forstå (VS-U154)",
+  "src/lib/components/varden/__tests__/FristEtterForesporsel.test.ts: %s ser hva TE svarte på og hvilken rettelse BH viser til på samme punkt",
+  "src/lib/components/varden/__tests__/Fristsvar.test.ts: «Ferdig» holder fristen åpen når dagene byggherren måtte forstå overstiger de godkjente (#2183)",
+]
 dekning = "utenfor kjernen"
 tema = ["fristberegning"]
 
@@ -1938,19 +1976,28 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Ved en retting av dokumentet beholder den besvarte kravversjonen sin kilde (UT-36)."
+bygget = [
+  "src/lib/components/varden/__tests__/Varselbrevet.test.ts: sender byttet til varselet i e-posten, og skjemaet sier hva svaret gjelder",
+  "src/lib/components/varden/__tests__/Varselbrevet.test.ts: sier ikke at svaret gjelder det gamle varselet når totalentreprenøren bytter tilbake til det",
+  "M:F3672h",
+]
 dekning = "utenfor kjernen"
 dekker = ["M:F3672h"]
 
 [[regel]]
 id = "SR-166"
-regel = "En innsigelse etter punkt 34.1.2, 33.4 eller 33.6.2 gjelder hele kravet."
+regel = "En innsigelse etter punkt 34.1.2, 33.4 eller 33.6.2 gjelder hele kravet, men byggherren kan si at den ikke gjelder en kravpost eller en frist (VS-U165). Innsigelsene som gjør at hele kravet er tapt, har ett felles tall for hver kravpost eller frist, og det er 0 når byggherren ikke skriver noe (VS-U169). Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
 sted = [
   "src/lib/components/varden/kommandoer.ts:Svarvalg",
   "src/lib/components/varden/fristsvar.ts:varselITide",
 ]
 belegg = ["VS-U146 punkt 15", "VS-U155", "VS-U163", "VS-U164", "VS-U165"]
 utfall = "med videre"
-endring = "For dagene skriver byggherren hvor mange de godkjenner for hver frist hvis innsigelsen fører fram, og for innsigelsen etter punkt 34.1.2 hva de godkjenner for hver kravpost. Det er 0 når de ikke skriver noe annet. Har kravposten ikke noe beløp, beskriver de med ord hva som eventuelt står igjen (VS-U163 og VS-U164). Byggherren kan si at innsigelsen ikke gjelder en kravpost eller en frist (VS-U165). Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
+bygget = [
+  "kjerne/tester/dagtallene.test.ts: ett felles tall på 4 dager ved tap, 8 etter punkt 33.6.1 og ellers 14 (VS-U163, VS-U169)",
+  "kjerne/tester/dagtallene.test.ts: uten et eget tall er det 0 dager ved tap etter punkt 33.4 (VS-U169)",
+  "src/lib/components/varden/__tests__/vederlagssvarvalgene.test.ts: innsigelsen etter punkt 34.1.2 gir ett tall for kravposten, og «gjelder ikke» går foran det (VS-U165)",
+]
 dekning = "utenfor kjernen"
 tema = ["fristberegning"]
 
@@ -1961,6 +2008,7 @@ sted = ["src/lib/components/varden/Fristsvar.svelte"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "med videre"
 endring = "Teksten står ved alle innsigelsene i svaret, også etter punkt 33.6.1 og 33.6.2."
+mangler = "Ikke bygget. virkninger i Fristsvar.svelte viser BREVKONTROLL.akseptOmfatter bare når svaret har en innsigelse etter punkt 33.4. Med bare en innsigelse etter punkt 33.6.1 eller 33.6.2 står ikke teksten. Vederlagssvar.svelte viser den for alle unntatt punkt 34.4."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1973,6 +2021,9 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Det byggherren skriver i begrunnelsen om tidligere svar, endrer ikke hva som godtas (VS-U146 punkt 12)."
+bygget = [
+  "src/lib/components/varden/__tests__/lesing.test.ts: #2677 kontrollsak: et nytt svar uten innsigelse har ingen påberopt innsigelse (VS-U178)",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1986,20 +2037,30 @@ grunn = "Feltene er tatt ut. Informasjonen om forbeholdet og friteksten står. A
 
 [[regel]]
 id = "SR-170"
-regel = "Rettes datoen for et varsel som er lagt til, flyttes den også for kravet som viser til varselet."
-sted = ["src/lib/components/varden/kommandoer.ts:rettingen"]
+regel = "Rettes datoen på et dokument, endres ikke datoen for varselet i et krav som alt viser til det. Totalentreprenøren retter den datoen i et kort brev."
+sted = [
+  "src/lib/components/varden/kommandoer.ts:retting_av_varseldato",
+  "kjerne/format/varselendringer.ts:kravMedVarselendringer",
+]
 belegg = ["OV-U150 punkt 2", "VS-U146 punkt 11"]
 utfall = "med videre"
-endring = "Rettingen av dokumentet endrer ikke datoen på et varsel et krav alt viser til. Den rettes i et kort brev."
+bygget = [
+  "server/tester/nySakMedDokumenter.test.ts: X4: retter totalentreprenøren datoen på varselet etter svaret, står byggherrens svar",
+  "kjerne/tester/varselendringen.test.ts: datoen i byttet står når dokumentet rettes eller ikke hører til saken (OV-U150 punkt 2)",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-171"
-regel = "Det motparten har sagt, kan bare legges til som dokumentasjon, uten hva det gjelder."
-sted = ["src/lib/components/varden/korrespondansen.ts:kategoriene"]
+regel = "Begge parter kan legge til et dokument og oppgir hvem som har sagt det, når og hva det gjelder, også når det er motparten som har sagt det, og når saken er avsluttet eller stengt."
+sted = ["src/lib/components/varden/korrespondansen.ts:Korrespondansevalg"]
 belegg = ["OV-U150 punkt 2", "OV-U150 punkt 4"]
 utfall = "med videre"
-endring = "Begge parter oppgir hvem som har sagt det, når og hva det gjelder, også i en avsluttet eller stengt sak."
+bygget = [
+  "src/lib/components/varden/__tests__/Korrespondanseskjema.test.ts: sporet er det skjemaet er åpnet fra, og dokumentet legges til med avsenderen og hva det er (OV-U150 punkt 2)",
+  "src/lib/components/varden/__tests__/Korrespondansetraaden.test.ts: raden og høyre kolonne viser begge partene når begge har sagt noe (OV-U150 punkt 2)",
+  "kjerne/tester/bortfallet.test.ts: SL-15: er endringsordren sendt, avvises aksepten og kan bare legges til som dokumentasjon",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -2012,6 +2073,10 @@ sted = [
 belegg = ["OV-U150 punkt 4"]
 utfall = "med videre"
 endring = "Sier et dokument noe annet, viser siden dokumentet."
+bygget = [
+  "src/lib/components/varden/__tests__/Korrespondansetraaden.test.ts: et varsel fra totalentreprenøren i et dokument står i stedet for «Ingen varsel eller krav i saken»; kontrollsak: uten dokumentet står betegnelsen",
+  "src/lib/components/varden/__tests__/Korrespondansetraaden.test.ts: et svar fra byggherren i et dokument står i stedet for at byggherren ikke har svart; kontrollsak: noe annet fra byggherren gjør det ikke",
+]
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -2021,6 +2086,7 @@ sted = ["src/lib/components/varden/kommandoer.ts:valgFraSvaret"]
 belegg = ["VS-U146 punkt 11", "VS-U146 punkt 12"]
 utfall = "med videre"
 endring = "Bare når også varselet og datoen er de samme. Ellers vises det forrige svaret uten at skjemaet fylles ut."
+mangler = "Delvis bygget. Er varselet eller datoen endret, tømmes bare valget om innsigelsen mot det varselet (varsleneSomVelgesPaaNytt). Resten av skjemaet, som beløpene og dagene, er fortsatt fylt ut fra det forrige svaret."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -2032,7 +2098,8 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 12"]
 utfall = "med videre"
-grunn = "Alt prøvd: SV-56 (Står). Feil i dag: Visningen mangler unntaket (#3305)."
+mangler = "Feil i dag: Visningen mangler unntaket (#3305)."
+grunn = "Alt prøvd: SV-56 (Står)."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -2041,7 +2108,8 @@ regel = "Siden viser bare svaret på kravet som står. Et nytt krav er ubesvart 
 sted = ["src/lib/components/varden/lesing.ts:svaretPaaGjeldende"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "med videre"
-grunn = "Alt prøvd: SV-57 (Står). Feil i dag: Det siste avslaget på forholdet vises ikke etter en ny versjon (#3305)."
+mangler = "Feil i dag: Det siste avslaget på forholdet vises ikke etter en ny versjon (#3305)."
+grunn = "Alt prøvd: SV-57 (Står)."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -2080,7 +2148,10 @@ regel = "Totalentreprenøren kan velge forsering når byggherren har avslått da
 sted = ["src/lib/components/varden/Sporlesing.svelte:forsering"]
 belegg = ["EO-U77 punkt 3"]
 utfall = "med videre"
-grunn = "Alt prøvd: SV-64 (Står). Feil i dag: Valget forsvinner når alle dagene er godkjent subsidiært (FO-48)."
+bygget = [
+  "src/lib/components/varden/__tests__/Forsering.test.ts: %s ser ved %s at valget om forsering er tilgjengelig eller borte (FO-U10, FO-U11, DL-U15, DL-U17, #3504)",
+]
+grunn = "Alt prøvd: SV-64 (Står)."
 dekning = "utenfor kjernen"
 tema = ["forsering"]
 
@@ -2153,6 +2224,7 @@ tema = ["fullmakt", "negative beløp", "bestridelse og fradrag"]
 
 [[regel]]
 id = "SR-187"
+steg = 6
 regel = "Er et krav varslet, men ikke sendt, må godkjenneren av en endringsordre ha ubegrenset fullmakt bare når endringsordren selv er svaret på forholdet, eller sendes sammen med det. Et trukket krav teller 0 kr."
 belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U34 E2"]
 utfall = "med videre"
@@ -2298,6 +2370,10 @@ sted = ["server/saker.ts:opprettMedPaaberopelse"]
 belegg = ["KT-U11"]
 utfall = "med videre"
 endring = "Legges dokumentet med varselet inn i en annen rekkefølge i det nye formatet, må versjonen i svaret følge med (SR-23)."
+bygget = [
+  "server/tester/ny_sak.test.ts: en e-post som varsel lagres som dokument før påberopelsen, som bygger på varselet i det (VS-U146 punkt 10, KT-U11, #1037)",
+  "server/tester/ny_sak.test.ts: TE oppretter saken med klientens ID og påberopelsen som versjon 2, med jobben og én kvittering (KT-U11, KT-U3)",
+]
 grunn = "Teknisk regel."
 dekning = "utenfor kjernen"
 

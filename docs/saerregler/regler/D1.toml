@@ -10,6 +10,9 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Sperren står uendret. Følgen for et nytt hendelsesformat er at lagrede rader ikke kan skrives om til det: enten leser den nye kjernen de gamle formatene, eller så bygges en ny base (testsakene kan forkastes etter B-17)."
+bygget = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
 dekning = "utenfor kjernen"
 dekker = ["DT:koe.hendelse_uforanderlig", "DK:koe.hendelse_uforanderlig:51001"]
 
@@ -35,6 +38,11 @@ sted = [
 ]
 utfall = "med videre"
 endring = "Regelen står. En ny kjerne må oppgi forventet versjon for hver sak den skriver i, også sakene som bare får en henvisningsrad. Serveren leser versjonen ut av meldingsteksten, så formen på meldingen er en kontrakt."
+bygget = [
+  "M:S40",
+  "server/tester/kommandoer.test.ts: en annen versjon enn journalens gir Versjonskonflikt, og ingenting skrives",
+  "server/tester/henvisning.test.ts: versjonskonflikt i en berørt sak skriver ingenting i noen av sakene",
+]
 grunn = "Teknisk regel."
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
@@ -55,6 +63,7 @@ sted = [
 ]
 utfall = "med videre"
 endring = "Låsen er raden med versjon 1, som bare opprett_sak skriver. Den nye kjernen må fortsatt begynne hver sak med nøyaktig én hendelse med versjon 1."
+bygget = ["M:S3286a", "M:S3286b", "M:S40"]
 grunn = "Teknisk regel. #3286."
 dekning = "utenfor kjernen"
 dekker = [
@@ -78,6 +87,10 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Navnet sak_opprettet er skrevet inn i skriv_hendelse, opprett_sak og teksten i data (sakstype og sakstittel). Beholder den nye kjernen ikke navnet og de to feltene, må begge prosedyrene endres."
+bygget = [
+  "server/tester/kommandoer.test.ts: kontrollsak: saken og sak_opprettet som versjon 1, med aktøren, siden, teamet og basens klokke",
+  "server/tester/ny_sak.test.ts: TE oppretter saken med klientens ID og påberopelsen som versjon 2, med jobben og én kvittering (KT-U11, KT-U3)",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "DM:koe_api.skriv_hendelse",
@@ -98,6 +111,10 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Regelen står. Det nye formatet må ikke ha aktør, side, team, tidspunkt eller hendelses-ID i data som noe annet enn frosne navn i brevet."
+bygget = [
+  "server/tester/kommandoer.test.ts: kontrollsak: brevet og oppdraget som versjon 2, med basens klokke for skrivingen",
+  "server/tester/kommandoer.test.ts: kontrollsak: saken og sak_opprettet som versjon 1, med aktøren, siden, teamet og basens klokke",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "DM:koe_api.skriv_hendelse",
@@ -156,6 +173,10 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Skrives flere hendelser i ett brev (VS-U126 og VS-U127), må hver ha sitt eget tidspunkt fra basen, i hver sak, slik henvisningsradene har i dag. Datoen i brevet er dagen for dette tidspunktet."
+bygget = [
+  "server/tester/kommandoer.test.ts: med tidspunktet en committet transaksjon fikk i samme økt, avvises skrivingen (51422), og ingenting skrives",
+  "server/tester/kommandoer.test.ts: verken en skriving eller en avvisning fra lag etterlater tidspunktet",
+]
 grunn = "Teknisk regel. Følger invarianten i CLAUDE.md om at tidsstempelet er klokka i basen. #596."
 dekning = "utenfor kjernen"
 tema = ["samme dag"]
@@ -179,6 +200,7 @@ dekker = ["M:S201", "DK:koe_api.skriv_hendelse:51419", "DK:koe_api.opprett_sak:5
 
 [[regel]]
 id = "D1-11"
+steg = 7
 regel = "Et registrert dokument eller brev (dokument_registrert) må ha et leveringsoppdrag, og ingen annen hendelsestype kan ha det. Oppdraget må ha en dokumentnøkkel, en ID og en sum."
 sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
 belegg = ["LV-U87 punkt 6", "OV-U150 punkt 2", "OV-U150 punkt 7"]
@@ -201,13 +223,17 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Regelen står. Sender den nye kjernen flere utsagn eller hendelser i ett brev, må alle skrives i den samme transaksjonen, og avvises ett, sendes ingenting (VS-U126 og VS-U127)."
+bygget = [
+  "server/tester/journal.test.ts: kontrollsaken: saken, det første brevet og oppdraget lagres i én transaksjon",
+  "server/tester/henvisning.test.ts: versjonskonflikt i en berørt sak skriver ingenting i noen av sakene",
+]
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = ["DM:koe_api.skriv_hendelse"]
 
 [[regel]]
 id = "D1-13"
-regel = "Basen leser bare noen få felt i innholdet i en hendelse: sakstype og sakstittel, om det finnes brevtekst, vedleggene, avsenderen og henvisningen til en annen sak. Den kontrollerer ikke krav, svar, varsler eller standpunkter."
+regel = "Basen leser bare noen få felt i innholdet: sakstype og sakstittel, om det finnes brevtekst, vedleggene, henvisningen til en annen sak, om brevet bare er et innlegg, og i oppdraget blant annet avsenderen, også i hvert punkt i et dokument ($.brev.dokument.innhold). Den kontrollerer ikke krav, svar, varsler eller standpunkter."
 sted = [
   "database/objekter/koe_api.skriv_hendelse.sql",
   "database/objekter/koe_api.opprett_sak.sql",
@@ -216,8 +242,8 @@ sted = [
   "database/objekter/koe.brevets_vedlegg.sql",
 ]
 utfall = "med videre"
-endring = "Et nytt format må beholde disse stiene, eller endre dem som leser dem: $.brevtekst (skriv_hendelse, hendelse_prosjekt_med_brev), $.dokumentasjon (bind_vedlegg), $.art, $.fra_sak og $.fra_hendelse (skriv_hendelse, sakrelasjon_fra_journalen), $.sakstype og $.sakstittel (opprett_sak), $.utsagn, $.krav og $.svar (koe_sikkerhet.innlegg), og i oppdraget $.brev.dokument.dokumentasjon, $.brev.dokument.avsender, $.brev.avsender.part, $.brev.tidsstempel, $.dokument.filnavn og $.maal. Alt annet er kjernens ansvar alene, så kjernen må kontrollere raden den skriver."
-grunn = "Teknisk regel. Verken feilkode eller feilinnføring for at innholdet ikke kontrolleres. Lest i prosedyrene, i samsvar med kart/formatet.md, «Hva databasen kontrollerer»."
+mangler = "Prøven mangler. Prosedyrene leser bare de nevnte stiene, og avsenderen i hvert punkt i et dokument. Ingen prøve viser at basen lar resten av innholdet være ukontrollert."
+grunn = "Teknisk regel. Lest i prosedyrene, i samsvar med kart/formatet.md, «Hva databasen kontrollerer»."
 dekning = "utenfor kjernen"
 dekker = ["DC:koe.hendelse:hendelse_data_er_objekt", "DM:koe_api.skriv_hendelse"]
 
@@ -231,6 +257,10 @@ sted = [
 belegg = ["MM-U43 punkt 2"]
 utfall = "med videre"
 endring = "Den nye kjernen må ha et nytt, høyere nummer på formatet, så en eldre kjerne ser at den ikke forstår saken, og selv avgjøre hvilke nummer den leser. Basen avviser ikke et ukjent eller gammelt nummer."
+bygget = [
+  "M:S3283b",
+  "server/tester/kommandoer.test.ts: kontrollsak: saken og sak_opprettet som versjon 1, med aktøren, siden, teamet og basens klokke",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "M:S3283b",
@@ -251,6 +281,9 @@ sted = [
 tester = ["server/tester/kommandoform.test.ts"]
 utfall = "med videre"
 endring = "Navnet på en ny hendelsestype (for eksempel dokumentet eller papirordren) kan bare ha a–z og _, altså ikke æ, ø, å eller tall. Kolonnen refererer_til_event_id kan utgå, for henvisningene står i innholdet."
+bygget = [
+  "server/tester/kommandoer.test.ts: avviser %s (51422) med en melding som sier hva, ikke 547 (#605, #607, #596)",
+]
 grunn = "Teknisk regel. Kolonnen refererer_til_event_id er ikke i bruk: begge prosedyrene setter den til NULL."
 dekning = "utenfor kjernen"
 dekker = [
@@ -279,6 +312,11 @@ sted = [
 belegg = ["KT-U5"]
 utfall = "med videre"
 endring = "Regelen står. Kvitteringen viser til én hendelse i én sak. Skriver én kommando flere hendelser, må kjernen velge hvilken kvitteringen viser til og bruke avledede kommando-ID-er for de andre, som i dag."
+bygget = [
+  "M:S30",
+  "M:S31",
+  "server/tester/kommandoer.test.ts: samme kommando to ganger gir ett brev og samme brev i svaret, uten å kalle lag igjen",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "M:S30",
@@ -302,6 +340,10 @@ sted = [
 belegg = ["KT-U5"]
 utfall = "med videre"
 endring = "Summen regnes av kommandoen. Nye felt i kommandoen må være med i den."
+bygget = [
+  "M:S29",
+  "server/tester/kommandoer.test.ts: samme kommando-ID med et annet innhold avvises med KommandoIdBrukt, og ingenting skrives",
+]
 dekning = "utenfor kjernen"
 dekker = ["M:S29", "DK:koe_api.kvittering:51410", "DK:koe_api.kvittert_sak:51410"]
 
@@ -388,6 +430,10 @@ belegg = ["KT-U12 punkt 2", "DL-U17 punkt 1 og 6"]
 tester = ["server/tester/kommandoer.test.ts: en leser avvises av radsikkerheten"]
 utfall = "med videre"
 endring = "At bare totalentreprenøren oppretter en KOE-sak og bare byggherren en EO-sak, ligger bare i kjernen og serveren. Den nye kjernen må håndheve det selv, eller regelen må inn i koe.sakstype."
+bygget = [
+  "server/tester/kommandoer.test.ts: en leser avvises av radsikkerheten",
+  "server/tester/opprettelse.test.ts: BH avvises av kjernen med FEIL_PART, og ingenting skrives (KT-U12 punkt 2, #696)",
+]
 dekning = "utenfor kjernen"
 dekker = ["DK:koe_api.opprett_sak:51403"]
 
@@ -413,6 +459,7 @@ sted = ["database/objekter/koe_api.opprett_sak.sql"]
 belegg = ["KT-U12, beslutningsdelen", "VS-U124"]
 utfall = "med videre"
 endring = "Gjelder også når varsler og krav sendes i det samme brevet (VS-U124 og VS-U126), og i en ny sak om det samme forholdet, der påberopelsen viser til den gamle saken (OV-U151, FM-74)."
+mangler = "Delvis bygget. Én kvittering på påberopelsen, ID-en på forhånd og en ny sak fra en gammel er bygget. Krav om vederlag eller frist og flere varsler kan ikke sendes i det samme brevet: feilINySak godtar bare én påberopelse og ett varsel i et dokument."
 dekning = "utenfor kjernen"
 tema = ["samme dag"]
 dekker = ["M:S55", "M:S201", "DM:koe_api.opprett_sak"]
@@ -431,6 +478,10 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Feltene sakstype og sakstittel må stå øverst i innholdet også i det nye formatet."
+bygget = [
+  "server/tester/kommandoer.test.ts: avviser en sakstype som står to ganger i data (51422) (#631)",
+  "server/tester/kommandoer.test.ts: avviser topicens nummer uten topicen (51422)",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "DK:koe_api.opprett_sak:51422",
@@ -445,13 +496,18 @@ dekker = [
 id = "D1-27"
 regel = "I en inaktiv kontrakt kan ingen opprette saker, sende brev, lage godkjenningspakker eller godkjenne. Unntaket er et brev som bare er ett innlegg."
 sted = [
-  "database/objekter/koe_api.krev_aktiv_kontrakt.sql",
-  "database/objekter/koe_sikkerhet.hendelse_skriver.sql",
-  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.krev_aktiv_kontrakt.sql:krev_aktiv_kontrakt",
+  "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql:koe_sikkerhet.innlegg",
+  "database/objekter/koe_api.skriv_hendelse.sql:skriv_hendelse",
 ]
 belegg = ["DL-U17 punkt 10", "MM-U47"]
 utfall = "med videre"
 endring = "Unntaket kjennes igjen av at raden er dokument_registrert med ett utsagn med arten innlegg og uten krav og svar. Får innlegget en annen plass, navn eller type i det nye formatet, slutter unntaket å virke. Legges det til nye lister ved siden av krav, svar og utsagn, må funksjonen koe_sikkerhet.innlegg også kreve at de er tomme. Å legge til et dokument (OV-U150 punkt 2) er ikke et innlegg og avvises fortsatt."
+bygget = [
+  "M:S3233a",
+  "M:S3233d",
+  "server/tester/kontraktsstatus.test.ts: et brev avvises uten at noe lagres, og innlegget sendes av begge parter (MM-U47 E7)",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "M:S3233a",
@@ -487,6 +543,7 @@ dekker = ["DM:koe_drift.antall_svar_til_godkjenning", "DM:koe_drift.antall_brev_
 
 [[regel]]
 id = "D1-30"
+steg = 6
 regel = "Basen lagrer om en KOE-sak er åpen, slik kjernen sier det ved hver hendelse. En ny sak er åpen, og en endringsordresak telles ikke. Ingen regel leser tallet, bare drift."
 sted = [
   "database/objekter/koe.sak_metadata_aapen.sql",
@@ -527,6 +584,10 @@ sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
 belegg = ["LV-U88 punkt 7", "LV-U88, beslutningsdelen", "LV-U47"]
 utfall = "med videre"
 endring = "Brevet kjennes igjen av feltet brevtekst i dokument_registrert. Det nye formatet må beholde det bare på brev, eller prosedyren må kjenne brevet på hendelsestypen. En dokumentrad må aldri ha feltet."
+bygget = [
+  "M:S68",
+  "server/tester/sakskode.test.ts: registrert korrespondanse gir ikke saken en kode, og løpenummeret avvises for den (LV-U47)",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "M:S68",
@@ -537,6 +598,7 @@ dekker = [
 
 [[regel]]
 id = "D1-33"
+steg = 7
 regel = "En endringsordre på papir som byggherren legger inn, gir i dag ikke EO-saken noen kode, fordi raden ikke har brevtekst fra løsningen."
 sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
 belegg = ["EO-U36, samlet i EO-U49", "LV-U88, beslutningsdelen", "OV-U150 punkt 7"]
@@ -557,6 +619,7 @@ sted = [
 belegg = ["LV-U88 punkt 7"]
 utfall = "med videre"
 endring = "Forseringen har ingen sakstype i basen ennå (KT-U12, beslutningsdelen). Den må ha en rad i koe.sakstype før den nye kjernen kan sende brev i den."
+mangler = "Delvis bygget. Koden leses av koe.sakstype, og en sakstype uten rad avvises. Raden for forseringssaken mangler: koe.sakstype har bare krav om endringsordre og endringsordre."
 grunn = "LV-U88 punkt 7 sier det med hvem som oppretter saken. Med KT-U12 punkt 2 er det det samme."
 dekning = "utenfor kjernen"
 tema = ["forsering"]
@@ -603,6 +666,7 @@ dekker = ["M:S3359a", "M:S3359b", "DK:koe.neste_loepenummer:51407", "DM:koe.nest
 
 [[regel]]
 id = "D1-37"
+steg = 7
 regel = "Brevkontrollen viser nummeret saken vil få, og nummeret saken har når den alt har fått det, også når det skjer mens forslaget lages. Forslaget holder ikke av nummeret."
 sted = [
   "database/objekter/koe_api.sakskode.sql",
@@ -611,6 +675,7 @@ sted = [
 belegg = ["LV-U88, designdelen"]
 utfall = "med videre"
 endring = "Må også gi forslaget for endringsordren på papir når den skal få koden (EO-U36)."
+mangler = "Delvis bygget. Forslaget og den tildelte koden er bygget. Endringsordren på papir (OV-U150 punkt 7) finnes ikke i kjernen, serveren eller skjemaet, så forslaget kan ikke gis for den."
 dekning = "utenfor kjernen"
 dekker = [
   "M:S3359c",
@@ -649,6 +714,7 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Den nye saken om det samme forholdet trenger en ny art av henvisning (tatt_opp_i_ny_sak, FM-74), og forseringen en ny sakstype og kode. Et navn som er lagt inn, kan ikke rettes, så navnene må være avklart før migrasjonen."
+mangler = "Delvis bygget. Listene er låst av triggerne, og arten for den nye saken er lagt inn som ny_sak_opprettet, ikke tatt_opp_i_ny_sak. Sakstypen og koden for forsering mangler."
 dekning = "utenfor kjernen"
 tema = ["forsering"]
 dekker = [
@@ -698,6 +764,10 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Triggeren og visningen leser hendelsestypen henvisning_fra_sak med feltene art og fra_sak. Den nye kjernen må beholde typen og de to feltene, eller så må visningen sakrelasjon_fra_journalen, triggeren og skriv_hendelse endres sammen. Relasjonen kan ikke lages av et felt i kravet eller påberopelsen alene: Skal basen kjenne varselet fra en annen sak (FM-21) eller saken en ny sak tar opp (FM-74), må det skrives en henvisningsrad."
+bygget = [
+  "server/tester/henvisning.test.ts: er lik det koe.sakrelasjon_fra_journalen leser av journalen",
+  "server/tester/ny_sak.test.ts: lagres i den nye saken, og den gamle får henvisningsraden med relasjonen i samme transaksjon",
+]
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = [
@@ -711,11 +781,15 @@ dekker = [
 
 [[regel]]
 id = "D1-42"
-regel = "En henvisningsrad i en sak må vise til en hendelse som er skrevet i en annen sak i samme kontrakt og i samme transaksjon, og ha en art fra listen. Den kan ikke vise til sin egen sak."
+regel = "En henvisningsrad i en sak må vise til en hendelse som er skrevet i en annen sak i samme kontrakt og i samme transaksjon, og ha en art fra listen. Den kan ikke vise til sin egen sak. For en ny sak om det samme forholdet viser raden i den gamle til sak_opprettet i den nye."
 sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
 belegg = ["EO-U49 punkt 9", "RV-07"]
 utfall = "med videre"
-endring = "For den nye saken om det samme forholdet skrives påberopelsen i den nye saken først og så henvisningsraden i den gamle, i samme transaksjon (FM-74). Det passer med regelen. En henvisning til en eldre hendelse i en annen sak, for eksempel et varsel (OV-U150 og VS-U146 punkt 10), kan ikke være en slik rad uten at kravet om samme transaksjon endres. Den må stå i kravet, og basen kontrollerer den ikke."
+bygget = [
+  "M:S2998e",
+  "server/tester/henvisning.test.ts: avvises når den viser til saken den står i",
+  "server/tester/ny_sak.test.ts: lagres i den nye saken, og den gamle får henvisningsraden med relasjonen i samme transaksjon",
+]
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = [
@@ -731,6 +805,7 @@ dekker = [
 
 [[regel]]
 id = "D1-43"
+steg = 7
 regel = "Sakene en endringsordre omfatter, får hver sin henvisningsrad i samme transaksjon som endringsordren sendes. Har en av sakene fått en ny hendelse i mellomtiden, sendes ingenting."
 sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
 belegg = ["EO-U49 punkt 5, 6 og 9"]
@@ -745,6 +820,7 @@ dekker = ["DM:koe_api.skriv_hendelse", "DK:koe_api.skriv_hendelse:51409"]
 
 [[regel]]
 id = "D1-44"
+steg = 7
 regel = "En KOE-sak kan inngå i høyst én endringsordre."
 sted = ["database/migrasjoner/20261216100000_henvisning_fra_sak.sql"]
 belegg = ["EO-U49 punkt 7"]
@@ -759,6 +835,7 @@ dekker = ["DU:koe.sakrelasjon:sakrelasjon_hoeyst_en_endringsordre"]
 
 [[regel]]
 id = "D1-45"
+steg = 7
 regel = "PDF-en av et brev lagres første gang den lages. Et nytt leveringsforsøk og en nedlasting bruker den samme PDF-en, og den endres eller slettes aldri."
 sted = [
   "database/objekter/koe_api.lagre_brevdokument.sql",
@@ -795,6 +872,7 @@ dekker = [
 
 [[regel]]
 id = "D1-47"
+steg = 7
 regel = "Et brev er først levert når brevet og alle vedleggene i det står på topicen i Catenda. Mangler ett vedlegg, blir ikke leveringen kvittert."
 sted = [
   "database/objekter/koe_api.kvitter_levering.sql",
@@ -888,6 +966,7 @@ sted = ["database/objekter/koe_drift.brev_etter_tidspunkt.sql"]
 belegg = ["LV-U87", "MM-U59"]
 utfall = "med videre"
 endring = "Leser avsenderen ett sted i dokumentet. Når hvert punkt i et dokument har sin egen avsender, for eksempel i et møtereferat (OV-U150 punkt 2, FM-07), må listen vise begge partene. Etter OV-U150 er bare det som er sendt fra løsningen, et brev, så dokumentene bør stå for seg."
+bygget = ["M:S3364f", "M:S3364h", "M:S3648a"]
 dekning = "utenfor kjernen"
 dekker = [
   "M:S3364c",
@@ -909,7 +988,10 @@ sted = ["database/objekter/koe_api.les_brev.sql"]
 belegg = [".interface-design/system.md, «ulest»"]
 utfall = "med videre"
 endring = "Kan gjelde dokumentene også, som nå er noe annet enn brev (OV-U150). Det er ikke avgjort."
-grunn = "Designbeslutning 30.11, ikke et vedtak (#2561 og #3389). Verken feilkode eller feilinnføring."
+bygget = [
+  "server/tester/brev.test.ts: lagrer lesing per person uten å flytte journalversjonen (#2561)",
+]
+grunn = "Designbeslutning 30.11, ikke et vedtak (#2561 og #3389)."
 dekning = "utenfor kjernen"
 dekker = [
   "DM:koe_api.les_brev",
@@ -953,7 +1035,7 @@ dekker = ["DM:koe_sikkerhet.vedlegg_synlig"]
 
 [[regel]]
 id = "D1-56"
-regel = "Et vedlegg i et brev bindes til brevet når det sendes. Det må finnes i den samme saken med samme filnavn og sum og være lastet opp av avsenderens team, eller alt være sendt i et tidligere brev i saken. Ellers sendes brevet ikke."
+regel = "Et vedlegg i et brev eller dokument bindes når det lagres. Det må finnes i den samme saken med samme filnavn og sum og være lastet opp av avsenderens team, eller alt være bundet i saken. Når godkjenneren sender et svar, kan vedleggene være lastet opp av teamet som la det fram. Ellers lagres ingenting."
 sted = ["database/objekter/koe_api.bind_vedlegg.sql"]
 belegg = ["LV-U87 punkt 6", "LV-U12"]
 tester = [
@@ -961,7 +1043,10 @@ tester = [
   "server/tester/vedlegg.test.ts: basen binder ikke et vedlegg serveren ikke fant, og hendelsen rulles tilbake (51422)",
 ]
 utfall = "med videre"
-endring = "Prosedyren leser vedleggene øverst i innholdet ($.dokumentasjon). Får et dokument i det nye formatet vedlegget et annet sted, må den endres. Et dokument i en annen sak kan ikke bindes: Gjelder et dokument flere saker, legges det til i hver av dem (OV-U150 punkt 2)."
+bygget = [
+  "server/tester/vedlegg.test.ts: et ubundet vedlegg BH har lastet opp, kan ikke bindes av TE (arbeidsvalg 3)",
+  "server/tester/vedlegg.test.ts: basen binder ikke et vedlegg serveren ikke fant, og hendelsen rulles tilbake (51422)",
+]
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = [
@@ -1013,6 +1098,7 @@ dekker = [
 
 [[regel]]
 id = "D1-59"
+steg = 7
 regel = "Før saken finnes, kan bare totalentreprenøren laste opp vedlegg til den. De kan slettes, men ikke endres."
 sted = [
   "database/objekter/koe_api.lagre_vedlegg_uten_sak.sql",
@@ -1041,6 +1127,7 @@ dekker = [
 
 [[regel]]
 id = "D1-60"
+steg = 7
 regel = "Når saken opprettes, flyttes totalentreprenørens valgte vedlegg inn i den. Bare vedlegg personen selv har lastet opp for teamet sitt, flyttes, og mangler ett, opprettes ikke saken. Et vedlegg står aldri begge steder."
 sted = ["database/objekter/koe_api.flytt_vedlegg_til_sak.sql"]
 belegg = ["LV-U12", "KT-U12, beslutningsdelen"]
@@ -1106,6 +1193,9 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Leser vedleggene i den frosne kopien av innholdet i oppdraget ($.brev.dokument.dokumentasjon). Det må stå samme sted for et dokument og en endringsordre på papir."
+bygget = [
+  "server/tester/levering.test.ts: L9: basen kvitterer ikke leveringen når brevet viser til et vedlegg som er levert fra en annen sak",
+]
 dekning = "utenfor kjernen"
 dekker = [
   "DM:koe_api.vedlegg_i_levering",
@@ -1480,6 +1570,7 @@ dekker = [
 
 [[regel]]
 id = "D1-85"
+steg = 7
 regel = "Hver frist får et fast ID-nummer i kontrakten som aldri endres, så et krav kan vise til fristen også når navnet, nummeret eller datoen rettes. Brevet viser nummeret i kontrakten og navnet, ikke ID-en."
 sted = ["database/objekter/koe_drift.sett_kontraktsfrist.sql"]
 belegg = ["GFK-U29 punkt 6"]
@@ -1514,6 +1605,7 @@ dekker = [
 
 [[regel]]
 id = "D1-87"
+steg = 6
 regel = "Når kontrakten har saker, kan datoen, navnet, nummeret og verdien av delen for en frist fortsatt rettes, og nye frister legges til. Kontraktssummen kan også endres."
 sted = [
   "database/objekter/koe_drift.sett_kontraktsfrist.sql",
@@ -1689,6 +1781,7 @@ dekker = [
 
 [[regel]]
 id = "D1-97"
+steg = 7
 regel = "Kontraktsforkortelsen kan rettes til det første brevet er sendt fra løsningen, og er så låst. Et registrert dokument låser den ikke."
 sted = [
   "database/objekter/koe.kontraktsparter_forkortelsen_laast.sql",
@@ -1802,6 +1895,9 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Prosedyren gir formatnummeret, men ikke utgaven av utledningen og reglene. Trenger den nye kjernen dem i sakslisten, må de legges til."
+bygget = [
+  "server/tester/sakskode.test.ts: en sak uten brev fra løsningen har ingen kode, og sakslisten gir koden og løpenummeret videre (LV-U47)",
+]
 dekning = "utenfor kjernen"
 dekker = ["DM:koe_api.saksliste", "DK:koe_api.saksliste:51000"]
 
@@ -1814,7 +1910,11 @@ tester = [
   "server/tester/henvisning.test.ts: en berørt sak i et annet prosjekt gir avvisning, og ingenting skrives",
 ]
 utfall = "med videre"
-endring = "Skal også brukes når et krav viser til et varsel i en annen sak (VS-U146 punkt 10, FM-21) og når en ny sak viser til den gamle (FM-74)."
+endring = "Skal også brukes når et krav viser til et varsel i en annen sak (VS-U146 punkt 10, FM-21) og når en ny sak viser til den gamle (FM-74). Svar 3 A (oppdragsgiver 1.1.2027, #3670): Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken. Det som står her om å vise til den andre saken, bygges derfor ikke."
+bygget = [
+  "server/tester/henvisning.test.ts: en berørt sak i et annet prosjekt gir avvisning, og ingenting skrives",
+  "server/tester/ny_sak.test.ts: en ukjent sak og en sak i et annet prosjekt gir samme avslag, og ingenting skrives (RV-07)",
+]
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = [
@@ -1888,6 +1988,7 @@ regel = "Oppgraderingen til én dagmulktsats for hver fristtype velger typen for
 sted = ["database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql"]
 belegg = ["DL-U22"]
 utfall = "faller"
+mangler = "Migrasjonen inneholder fortsatt omleggingen. Den faller når migrasjonene slås sammen før den første ekte saken (DL-U22), og det er ikke gjort."
 grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
 
 [[regel]]
@@ -1896,10 +1997,12 @@ regel = "En sak totalentreprenøren hadde avsluttet før basen begynte å lagre 
 sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
 belegg = ["DL-U22"]
 utfall = "faller"
+mangler = "Migrasjonen inneholder fortsatt omleggingen. Den faller når migrasjonene slås sammen før den første ekte saken (DL-U22), og det er ikke gjort."
 grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
 
 [[regel]]
 id = "D1-108"
+steg = 8
 regel = "Basen kjenner bare én art av henvisning mellom saker: at saken inngår i en endringsordre. Kjernen kan også lese og lage en henvisning om at en post eller et avslag er bestridt, men basen avviser den."
 sted = [
   "database/migrasjoner/20261216100000_henvisning_fra_sak.sql",
@@ -1919,6 +2022,7 @@ regel = "Et internt notat gjelder forholdet, vederlaget, fristen eller hele sake
 sted = ["database/migrasjoner/20261101120000_notatets_spor_forhold.sql"]
 utfall = "med videre"
 endring = "Får sporene andre navn i det nye formatet, må notatene følge med."
+mangler = "Prøven mangler. Skranken notat_spor godtar forhold, vederlag og frist, og migrasjonen rettet grunnlag til forhold. Testene prøver bare store bokstaver og mellomrom i sporet, ikke navnene eller rettingen."
 grunn = "Teknisk regel."
 dekning = "utenfor kjernen"
 
