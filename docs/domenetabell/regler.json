@@ -1934,6 +1934,20 @@
       "radetikett": "EO-U76: 1. Bestridelsen av en post eller et avslag i en endringsordre opphører for seg"
     },
     {
+      "id": "EO-U93",
+      "type": "vedtak",
+      "dato": "2027-01-01",
+      "ref": "../plans/vedtak.md#eo-u93",
+      "radetikett": "EO-U93: Totalentreprenøren godtar at hele kravet er avslått, mens forholdet er omtvistet."
+    },
+    {
+      "id": "EO-U94",
+      "type": "vedtak",
+      "dato": "2027-01-01",
+      "ref": "../plans/vedtak.md#eo-u94",
+      "radetikett": "EO-U94: En sak bestrider to poster, men har bare krav for post 1."
+    },
+    {
       "id": "VS-U146",
       "type": "vedtak",
       "dato": "2026-12-25",
@@ -4546,7 +4560,7 @@
     {
       "id": "EO-30",
       "tilfelle": "Totalentreprenøren bestrider ett eller flere utsagn i en endringsordre, en post eller et avslag, i en ny KOE med forholdet endringsordre, i brevet med den første påberopelsen. Senere krever totalentreprenøren vederlag eller frist i KOE-en, trekker kravet i en gruppe eller tar det inn igjen.",
-      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har gjort opp. Etter et avslag bestrides avslaget, og ikke posten det lot stå. Hver kravpost sier hvilket bestridt utsagn den gjelder, og med ett bestridt utsagn i gruppen er det det (EO-U75). Et krav som gjør en post eller en frist lavere enn det som står, avvises til totalentreprenøren har bekreftet det (EO-U73). Godtar totalentreprenøren et svar som avslår hele kravet mot en post, er posten ikke lenger bestridt (EO-U74). Totalentreprenøren kan i samme sak igjen kreve noe for en post som ikke lenger er bestridt, når ingen annen sak bestrider posten eller et avslag som lot den stå, og ingen ny endringsordre har gjort den opp (EO-U76 punkt 4). En betinget enighet er ikke nok (GR-U7). Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med ett unntak: Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69). Et krav i et dokument prøves ikke mot regelen og endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Bestridelsen følger posten: Den opphører når totalentreprenøren har trukket alle kravene mot posten eller avslaget, eller sier i en ny versjon av kravet at posten ikke lenger bestrides. Gjelder posten flere frister, må det gjelde alle fristene (EO-U76 punkt 1). Legges en aksept av avslaget til i ettertid, opphører ikke bestridelsen når totalentreprenøren har sendt et nytt krav mot posten en senere dag enn aksepten (EO-U76 punkt 2). Trekker totalentreprenøren påberopelsen, eller godtar avslaget på forholdet, er alle bestridelsene i KOE-en opphevet. Kjernen lar fortsatt bestridelsen følge vederlagsgruppen, og avviser at kravet tas inn igjen i KOE-en (#3325).",
+      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har gjort opp. Etter et avslag bestrides avslaget, og ikke posten det lot stå. Hver kravpost sier hvilket bestridt utsagn den gjelder, og med ett bestridt utsagn i gruppen er det det (EO-U75). Et krav som gjør en post eller en frist lavere enn det som står, avvises til totalentreprenøren har bekreftet det (EO-U73). Godtar totalentreprenøren et svar som avslår hele kravet mot en post, er posten ikke lenger bestridt (EO-U74). Totalentreprenøren kan i samme sak igjen kreve noe for en post som ikke lenger er bestridt, når ingen annen sak bestrider posten eller et avslag som lot den stå, og ingen ny endringsordre har gjort den opp (EO-U76 punkt 4). Bestridelsen er over straks, også når forholdet er omtvistet, og bare totalentreprenøren kan starte den igjen (EO-U93). Kjernen krever fortsatt at forholdet er avklart (#3325). Godtar totalentreprenøren innsigelsen etter punkt 32.2, er bestridelsen over for postene det er krevd noe for, og ikke for de andre (EO-U94). Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med ett unntak: Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69). Et krav i et dokument prøves ikke mot regelen og endrer ikke utfallet ([OV-U150](../plans/vedtak.md#ov-u150) punkt 1). Bestridelsen følger posten: Den opphører når totalentreprenøren har trukket alle kravene mot posten eller avslaget, eller sier i en ny versjon av kravet at posten ikke lenger bestrides. Gjelder posten flere frister, må det gjelde alle fristene (EO-U76 punkt 1). Legges en aksept av avslaget til i ettertid, opphører ikke bestridelsen når totalentreprenøren har sendt et nytt krav mot posten en senere dag enn aksepten (EO-U76 punkt 2). Trekker totalentreprenøren påberopelsen, eller godtar avslaget på forholdet, er alle bestridelsene i KOE-en opphevet. Kjernen lar fortsatt bestridelsen følge vederlagsgruppen, og avviser at kravet tas inn igjen i KOE-en (#3325).",
       "bh_standpunkt": "Byggherren svarer med en ny endringsordre som omfatter KOE-en, og erstatter det som er bestridt, eller avslår kravet, så det står. Byggherren kan også svare på kravet i KOE-en, og svarer uttrykkelig at posten eller fristen skal bli 0 når det er meningen (EO-U73). Uten det er svaret et avslag, også med 0 kr (KA-U88 punkt 4) eller 0 dager.",
       "rettslig_virkning": "Løsningen prøver ikke om KOE-en er uenig i utsagnet, og avgjør ikke om byggherren fortsatt er bundet av det (EO-U49 punkt 63).",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4567,7 +4581,9 @@
         "EO-U74",
         "EO-U75",
         "KA-U88",
-        "EO-U76"
+        "EO-U76",
+        "EO-U93",
+        "EO-U94"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
