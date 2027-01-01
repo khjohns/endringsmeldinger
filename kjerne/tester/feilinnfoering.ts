@@ -11059,6 +11059,44 @@ const MUTASJONER: Mutasjon[] = [
       'skjemaet for datoen for pålegget godtar dagens dato når dagen har skiftet siden det ble åpnet',
     ],
   },
+  {
+    id: 'F3667a',
+    feilklasse:
+      'forespørselen etter punkt 33.6.2 nevner en innsigelse byggherren ikke har skrevet om (VS-U181)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        "art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }",
+        "art: 'foresporsel', hjemmel: k.hjemmel, gjelder: tidligereSvar(u).some((x) => x.standpunkt.art === 'rettidighet' && !x.standpunkt.iTide) ? `${k.gjelder} Byggherren fastholder innsigelsen.` : k.gjelder }",
+      ],
+    ],
+    mal: [
+      '#3667: nevner ikke innsigelsen når påberopelsen nå bygger på et nyere varsel',
+      '#3667: nevner ikke innsigelsen når totalentreprenøren har godtatt den',
+    ],
+  },
+  {
+    id: 'F3667b',
+    feilklasse: 'byggherrens begrunnelse i forespørselen kommer ikke med i brevet (VS-U181)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        '// VS-U181: byggherrens begrunnelse følger som utdypningen.\n      if (k.utdypning !== undefined)',
+        'if (false)',
+      ],
+    ],
+    mal: ['står i brevet slik byggherren skrev den, etter den faste teksten'],
+  },
+  {
+    id: 'F3667c',
+    feilklasse:
+      'setningen «Vis til» setter inn i forespørselen, sier ikke hvilken bestemmelse svaret gjelder (VS-U181)',
+    fil: 'src/lib/components/varden/tekster/svarhistorikk.ts',
+    endringer: [['medPunktet || x.postnavn ?', 'x.postnavn ?']],
+    mal: [
+      '«Vis til» setter inn én setning per svar, og brevet har teksten slik byggherren endret den',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -11099,6 +11137,7 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
         'src/lib/components/varden/__tests__/byttetilbake.test.ts',
         'src/lib/components/varden/__tests__/datoenvedmidnatt.test.ts',
+        'src/lib/components/varden/__tests__/foresporselensBegrunnelse.test.ts',
         'src/lib/components/varden/__tests__/nykravpost.test.ts',
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
         'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',

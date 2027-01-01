@@ -66,83 +66,76 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     expect(rad.data.opplysninger).toBeUndefined();
   });
 
-  describe('forbeholdet når byggherren har innsigelser (LV-U76, LV-U77)', () => {
-    const utenOverskrift = (a: { laast: string; overskrift?: string }) =>
-      a.laast.slice(`${a.overskrift}\n\n`.length);
-    const setningenEtterLvU18 = (rad: Journalrad) => utenOverskrift(tekst(rad)[0]);
-    const forbeholdet = (rad: Journalrad) => {
-      const punkt = tekst(rad)[1];
-      expect(punkt?.overskrift, 'U-3 i BF-47: forbeholdet står i del 2').toBe('2 Forbehold');
-      return utenOverskrift(punkt);
-    };
-    const forholdssvar = (s: ReturnType<typeof sak>, vurderinger: Data) =>
-      s.send('BH', { type: 'brev', svar: [svar('forhold', s.krav('forhold'), vurderinger)] });
-    it('LV-U77: preklusjonen etter § 32.2 og avslaget står i rekkefølgen etter OV-U32', () => {
+  describe('byggherrens begrunnelse (VS-U181)', () => {
+    /** Byggherren sa at varselet i påberopelsen kom for sent, og ga ellers medhold. */
+    const medInnsigelse = () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
-      forholdssvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
-      const rad = s.send('BH', foresporsel);
-      expect(forbeholdet(rad)).toBe(
-        [
-          'Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at varselet i brev 1 av 2. oktober 2026 kom for sent (punkt\u00a032.2).',
-          'Byggherren fastholder avslaget i brev 2 av 3. oktober 2026 av kravet på endringsordre.',
-          'Forespørselen sendes for det tilfellet at innsigelsene ikke fører frem.',
-        ].join(' ')
-      );
-    });
-
-    it('LV-U77: et avslått forhold fastholdes også uten påberopelsen etter § 33.4', () => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      forholdssvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
-      const rad = s.send('BH', foresporsel);
-      expect(forbeholdet(rad)).toBe(
-        'Byggherren fastholder avslaget i brev 2 av 3. oktober 2026 av kravet på endringsordre. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
-      );
-    });
-
-    it('LV-U77: preklusjonen etter § 32.2 i svaret på en tidligere påberopelsesversjon står, også når den nye versjonen er ubesvart (arbeidsvalget 15.10 i #500)', () => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      forholdssvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
-      s.send('TE', PAABEROPELSE);
-      const rad = s.send('BH', foresporsel);
-      expect(forbeholdet(rad)).toBe(
-        'Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at varselet i brev 1 av 2. oktober 2026 kom for sent (punkt\u00a032.2). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
-      );
-    });
-
-    it('LV-U49: brevene med varslene forbeholdet sier kom for sent, står under «Deres ref.»', () => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      forholdssvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
-      expect(s.send('BH', foresporsel).data.deres_ref).toEqual(['K201-KOE-017-01']);
-      const k = sak();
-      k.send('TE', PAABEROPELSE);
-      expect(
-        k.send('BH', foresporsel).data.deres_ref,
-        'kontrollsak: uten innsigelser viser forespørselen ikke til et brev'
-      ).toBeUndefined();
-    });
-
-    it('LV-U77: et avslag og en preklusjon byggherren har gitt opp i et nytt svar på forholdet, står ikke i forespørselen', () => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      forholdssvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
       s.send('BH', {
-        type: 'revisjon',
-        erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
-        svar: svar('forhold', s.krav('forhold'), {
-          resultat: 'godkjent',
-          grunnlag_varslet_i_tide: true,
-        }),
+        type: 'brev',
+        svar: [
+          svar('forhold', s.krav('forhold'), {
+            resultat: 'godkjent',
+            grunnlag_varslet_i_tide: false,
+          }),
+        ],
       });
-      const rad = s.send('BH', foresporsel);
-      expect(
-        tekst(rad).map((a) => a.overskrift),
-        'U-3 i BF-47: uten innsigelser har brevet bare punktet med forespørselen'
-      ).toEqual(['1 Forespørselen']);
-      expect(setningenEtterLvU18(rad)).not.toContain('fastholder');
+      return s;
+    };
+    const bareForespoerselen = (rad: Journalrad) => {
+      expect(laast(rad)).toEqual(laast(medForesporsel().rad));
+      expect(tekst(rad).flatMap(partensTekster)).toEqual([]);
+      expect(rad.data.deres_ref).toBeUndefined();
+    };
+
+    it('#3667: nevner ikke innsigelsen når påberopelsen nå bygger på et nyere varsel', () => {
+      const s = medInnsigelse();
+      s.send('TE', { ...PAABEROPELSE, varsler: ['paaberopelsen'] });
+      bareForespoerselen(s.send('BH', foresporsel));
+    });
+
+    it('#3667: nevner ikke innsigelsen når totalentreprenøren har godtatt den', () => {
+      const s = medInnsigelse();
+      s.send('TE', {
+        type: 'aksept',
+        spor: 'forhold',
+        svar: s.u().spor.forhold.gjeldendeSvar!.id,
+        regelversjon: KJERNE.regler.versjon,
+      });
+      bareForespoerselen(s.send('BH', foresporsel));
+    });
+
+    it('nevner verken innsigelsen eller avslaget når byggherren ikke skriver om dem', () => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar('forhold', s.krav('forhold'), {
+            resultat: 'avslaatt',
+            grunnlag_varslet_i_tide: false,
+          }),
+        ],
+      });
+      bareForespoerselen(s.send('BH', foresporsel));
+    });
+
+    it('står i brevet slik byggherren skrev den, etter den faste teksten', () => {
+      const utdypning =
+        'Byggherren viser til innsigelsen i brev 2, og  har  endret setningen selv.\n\n– Nytt avsnitt: «§ 33.6.2».';
+      const s = medInnsigelse();
+      const rad = s.send('BH', { ...foresporsel, utdypning });
+      const uten = laast(medForesporsel().rad)[0];
+      expect(laast(rad)).toEqual([`${uten}\n\nByggherrens begrunnelse`]);
+      expect(tekst(rad).flatMap(partensTekster)).toEqual([
+        { noekkel: 'foresporselen', tekst: utdypning },
+      ]);
+      expect(s.u().forstaatt).toBe(true);
+    });
+
+    it.each(['', ' \n '])('en tom begrunnelse avvises: %j', (utdypning) => {
+      const s = medInnsigelse();
+      expect(s.avvist('BH', { ...foresporsel, utdypning })).toBe('UGYLDIG_FORM');
     });
   });
 

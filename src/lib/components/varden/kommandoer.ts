@@ -646,8 +646,14 @@ export const aksepten = (spor: Spor, svar: string, regelversjon: number) => ({
 export const trekket = (spor: Spor) => ({ type: 'trekk' as const, spor });
 
 /** BHs forespørsel om antall dager etter punkt 33.6.2 (VS-U88, OV-U99 punkt 1). */
-export const foresporselen = (gjelder: string) =>
-  ({ type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder: gjelder.trim() }) as const;
+export const foresporselen = (gjelder: string, begrunnelse: string) =>
+  ({
+    type: 'foresporsel',
+    spor: 'frist',
+    hjemmel: '33.6.2',
+    gjelder: gjelder.trim(),
+    ...(begrunnelse.trim() ? { utdypning: begrunnelse } : {}),
+  }) as const;
 
 /** Det TE har skrevet i skjemaet for korrigeringen av datoen. */
 export interface Korrigeringsvalg {

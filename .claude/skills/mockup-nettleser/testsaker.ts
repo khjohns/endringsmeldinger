@@ -380,6 +380,8 @@ const PAALEGGET_VIS_TIL: Handling = {
   navn: 'K-g1',
   utdypning: 'Byggherren har pålagt endringen i møte og på nye tegninger.',
 };
+/** En ny påberopelse som selv er varselet, så den bygger på et nyere varsel enn den forrige. */
+const PAALEGGET_IGJEN: Handling = { ...PAALEGGET_VIS_TIL, navn: 'K-g2' };
 const FRISTSVARET_VIS_TIL = { spor: 'frist', varsel_i_tide: true, spesifisering_i_tide: true, hindring: true, dager: 10 };
 
 /** Siden uten vannrett rulling, i to bredder, med axe. */
@@ -1878,6 +1880,42 @@ export const TESTSAKER: Record<string, Testsak> = {
   },
   // Forløpene F1, F2 og F6 fra #3659 (kommentaren 8254164799), med «Vis til» i svarskjemaet og de
   // tidligere svarene på saken (VS-U178 og VS-U180).
+  'foresporselen-vis-til': {
+    tittel: 'Forsinket grunnlag for fasaden',
+    formaal:
+      '#3667: byggherren ber om dagene etter innsigelser mot varselet om forholdet og varselet etter punkt 33.4, og påberopelsen bygger nå på et nyere varsel (VS-U181).',
+    spor: 'frist',
+    steg: [
+      PAALEGGET_VIS_TIL,
+      svaret('D2', { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: false }),
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      svaret('D4', { spor: 'frist', navn: 'S-f1', gjelder: 'V-f1#varsel', varslet_i_tide: false }),
+      PAALEGGET_IGJEN,
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const bildet = (navn: string, hva: string) => visTilBildene(bh, `${ut}/foresporselen-${navn}`, hva);
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /^Be om antall dager/ }).first().click(vent);
+      const visTil = bh.getByRole('button', { name: /^Vis til/ });
+      await visTil.first().waitFor(vent);
+      if ((await visTil.count()) !== 2) throw new Error(`Ventet to svar, fikk ${await visTil.count()}`);
+      const begrunnelsen = bh.getByRole('textbox', { name: /^Begrunnelse/ });
+      if (await begrunnelsen.inputValue()) throw new Error('Begrunnelsen er fylt ut på forhånd');
+      await bildet('skjema', 'skjemaet med de tidligere svarene');
+      await bh.getByRole('textbox', { name: /Hva gjelder forespørselen/ }).fill('Forsinket levering av tegninger til fasaden.');
+      await visTil.first().click();
+      await visTil.nth(1).click();
+      const satt = await begrunnelsen.inputValue();
+      if (!/^Byggherren viser til innsigelsen etter punkt 32\.2 i brev 2 .+ Byggherren viser til innsigelsen etter punkt 33\.4 i brev 4 /.test(satt))
+        throw new Error(`Feil setning i begrunnelsen: ${satt}`);
+      await begrunnelsen.fill(`${satt} Dette har byggherren skrevet selv.`);
+      await bildet('skjema-satt-inn', 'skjemaet etter «Vis til»');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByText(/Dette har byggherren skrevet selv\.$/).first().waitFor(vent);
+      await bildet('brev', 'brevet med begrunnelsen');
+    },
+  },
   'vis-til-f1': {
     tittel: 'Omprosjektert fundament i akse D',
     formaal: '#3661, F1: et nytt fristkrav hver gang, med innsigelsen etter punkt 33.6.1 mot det første.',

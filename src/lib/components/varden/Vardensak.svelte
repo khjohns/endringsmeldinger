@@ -358,6 +358,9 @@
     tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, tilGodkjenning, ...k }, spor);
   }
 
+  /** Det byggherren skriver i forespørselen om dager. Det står til brevet er sendt eller avbrutt. */
+  let foresporselsutkast = $state<{ gjelder: string; begrunnelse: string } | null>(null);
+
   /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
   function tilbakeTil(id: string | null) {
     const neste = tilUtkastet(id);
@@ -857,6 +860,7 @@
     const x = utkastet(k.utkast);
     const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
     if (x) brevetErSendt(x, k.kommando.type);
+    if (k.kommando.type === 'foresporsel') foresporselsutkast = null;
     const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
@@ -2231,6 +2235,7 @@
                 utkast: null,
               });
             }}
+            bind:foresporselsutkast
             onforesporselbrev={(k) => {
               // Forespørselen svarer ikke på et brev (U-2 i BF-47).
               tilKontroll({

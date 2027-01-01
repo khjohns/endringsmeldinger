@@ -17,7 +17,7 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
-import { BLANKETTENS_ORDLYD, BREVTEKSTENS_ORDLYD, stor } from '../../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
@@ -189,10 +189,9 @@ function risikohjemmel(krav: Krav): string {
 }
 
 /**
- * MM-U50, LV-U41: hva byggherren avslo i svaret på forholdet, slik svarene og forespørselen nevner
- * det med de samme ordene.
+ * MM-U50, LV-U41: hva byggherren avslo i svaret på forholdet.
  */
-export const avslaget = (g: Svar, j: Journalen): 'endringsordren' | 'risikoen' | 'forholdet' =>
+const avslaget = (g: Svar, j: Journalen): 'endringsordren' | 'risikoen' | 'forholdet' =>
   g.beslutningsgrunnlag.varslingsplikt
     ? 'endringsordren'
     : harRisikoen(j.krav(g.gjelder))
@@ -452,21 +451,6 @@ function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[][] {
       : [];
   return [standpunktsledd(...BLANKETT.innsigelsen(p.mener ?? 'for_sent', varselet(p, s, b)))];
 }
-
-/** Innsigelsen i `svaret` som en forespørsel etter punkt 33.6.2 fastholder (LV-U76). */
-export const fastholdtOmForholdet = (
-  brevet: Blankettledd,
-  svaret: Svar,
-  b: Blankettbygger
-): Setning => {
-  const p = innsigelsenI(svaret);
-  if (!p) throw new KanIkkeUttrykkes(`${svaret.id} har ingen innsigelse etter punkt 32.2`);
-  return BLANKETTENS_ORDLYD.fastholdt.varsel322(
-    brevet,
-    p.mener ?? 'for_sent',
-    varselet(p, svaret, b)
-  );
-};
 
 /**
  * Svaret på forholdet i blankettform (eksempel 5 og 7). Standpunktet til varselet etter punkt 32.2

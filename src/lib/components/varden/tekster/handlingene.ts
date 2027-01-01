@@ -94,6 +94,8 @@ export const FORESPORSELEN = haerdet({
     `Totalentreprenøren ${svar ? 'svarte på forespørselen og krevde' : 'krevde'} ${dager(antall)}${frist ? ' for ' + frist : ''} ${dato(d)}.`,
   gjelder: 'Hva gjelder forespørselen?',
   mangler: 'Skriv hva forespørselen gjelder.',
+  begrunnelse: 'Begrunnelse',
+  begrunnelseHjelp: 'Begrunnelsen står i brevet slik du skriver den.',
   velg: 'Hvilke forespørsler gjelder svaret?',
   manglerValg: 'Velg forespørselen eller forespørslene svaret gjelder.',
   fjernValget: 'Fjern det gamle valget',

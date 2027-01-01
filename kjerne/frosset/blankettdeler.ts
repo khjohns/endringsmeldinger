@@ -186,17 +186,15 @@ export class Blankettbygger {
   /**
    * Henvisningen til brevet `dokument`, og til `element` i det når den gjelder et krav, et svar eller
    * et standpunkt. «brev 2 av <dato>» når nummeret er entydig i saken, ellers den fulle omtalen
-   * (BL-20). `erklaering` bare når parten uttrykkelig fastholder eller endrer standpunktet (BL-19).
+   * (BL-20).
    */
   brevet(
     dokument: string,
     element?: string,
     {
-      erklaering,
       storForbokstav = false,
       sendt,
     }: {
-      erklaering?: Brevhenvisning['erklaering'];
       storForbokstav?: boolean;
       /** Datoen parten oppga for et dokument, når den er en annen enn i dokumentet. */
       sendt?: string;
@@ -216,7 +214,6 @@ export class Blankettbygger {
       art: 'brevhenvisning',
       tekst: storForbokstav ? stor(tekst) : tekst,
       kilde: { dokument, ...(element === undefined ? {} : { element }) },
-      ...(erklaering ? { erklaering } : {}),
     };
   }
 

@@ -44,6 +44,8 @@
   import Forholdsoversikt from './Forholdsoversikt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import { vedSvaret as omForesporslene } from './foresporsler';
+  import { svarEtter, svarISkjemaet } from './innsigelser';
+  import Svarhistorikk from './Svarhistorikk.svelte';
   import { foresporselsvalg, FRISTEN_I_BLANKETTEN } from '#lib/kjernesak/fristsvar.ts';
   import { haerdet } from './tekster';
   import Fristoversikt from './Fristoversikt.svelte';
@@ -122,6 +124,7 @@
     onakseptbrev,
     ontrekkbrev,
     onforesporselbrev,
+    foresporselsutkast = $bindable(null),
     onpaanytt,
     onikkeisaken,
     nySak,
@@ -157,6 +160,8 @@
     ontrekkbrev: (k: TilBrevkontrollen & { kanIkkeGjoeresOm: true }) => void;
     /** Byggherrens forespørsel etter punkt 33.6.2 til brevkontrollen (U-2 i BF-47). */
     onforesporselbrev: (k: TilBrevkontrollen) => void;
+    /** Forespørselen om dager mens byggherren skriver den, ellers `null`. */
+    foresporselsutkast?: { gjelder: string; begrunnelse: string } | null;
     /** Parten legger dokumentasjonen fra egen side til på nytt med valget (U-12 i BF-49). */
     onpaanytt?: (b: Brevet) => void;
     /** Parten retter bort et dokument fra egen side som ikke hører til saken (OV-U150 punkt 2). */
@@ -738,17 +743,25 @@
     );
   }
 
-  let skriver = $state(false);
-  let gjelder = $state('');
   let gjelderFelt = $state<HTMLTextAreaElement | null>(null);
+  // VS-U181: svarene om varselet om forholdet og om fristen, som byggherren kan vise til.
+  const svarene = $derived.by(() => {
+    if (!foresporselsutkast) return [];
+    const alle = svarISkjemaet(u);
+    return (['32.2', '33.4', '33.6.2', '33.6.1'] as const)
+      .map((hjemmel) => ({ hjemmel, svar: svarEtter(alle, hjemmel) }))
+      .filter((x) => x.svar.length);
+  });
   let forsoekt = $state(false);
   function seForesporselen(n: string) {
+    if (!foresporselsutkast) return;
+    const { gjelder, begrunnelse } = foresporselsutkast;
     forsoekt = true;
     if (!gjelder.trim()) {
       gjelderFelt?.focus();
       return;
     }
-    const kommando = foresporselen(gjelder);
+    const kommando = foresporselen(gjelder, begrunnelse);
     tilBrevet(n, kommando, FORESPORSELEN.kanIkkeLages, (brevet) =>
       onforesporselbrev({
         kommando,
@@ -767,7 +780,7 @@
     if (n === `godta:${spor}`) seAksepten();
     else if (n === `trekke:${spor}`) seTrekket();
     else if (n === beOmDagene) {
-      skriver = true;
+      foresporselsutkast ??= { gjelder: '', begrunnelse: '' };
       void fokuser(() => gjelderFelt);
     } else onvelg(n);
   }
@@ -797,8 +810,9 @@
 </script>
 
 {#snippet foresporselsskjema(handlinger: string[])}
-  {#if skriver && beOmDagene && handlinger.includes(beOmDagene)}
+  {#if foresporselsutkast && beOmDagene && handlinger.includes(beOmDagene)}
     {@const handling = beOmDagene}
+    {@const utkast = foresporselsutkast}
     <div class="foresporsel">
       <Tekstomraade
         id={`${uid}-gjelder`}
@@ -806,8 +820,28 @@
         hjelp={haerdet(FRISTEN_I_BLANKETTEN.foerKravet)}
         paakrevd
         bind:felt={gjelderFelt}
-        bind:verdi={gjelder}
-        feil={forsoekt && !gjelder.trim() ? FORESPORSELEN.mangler : null}
+        bind:verdi={utkast.gjelder}
+        feil={forsoekt && !utkast.gjelder.trim() ? FORESPORSELEN.mangler : null}
+      />
+      {#each svarene as { hjemmel, svar } (hjemmel)}
+        <Svarhistorikk
+          id={`${uid}-foer-${hjemmel}`}
+          tidligere={svar}
+          felt={{
+            id: `${uid}-begrunnelse`,
+            tekst: utkast.begrunnelse,
+            skriv: (tekst) => (utkast.begrunnelse = tekst),
+          }}
+          innsigelse
+          flereBestemmelser
+        />
+      {/each}
+      <Tekstomraade
+        id={`${uid}-begrunnelse`}
+        etikett={FORESPORSELEN.begrunnelse}
+        hjelp={FORESPORSELEN.begrunnelseHjelp}
+        valgfri
+        bind:verdi={utkast.begrunnelse}
       />
       <div class="knapper">
         <Knapp onclick={() => seForesporselen(handling)} aria-describedby={hindringFor(handling)}
@@ -816,8 +850,7 @@
         <Knapp
           variant="lenke"
           onclick={() => {
-            skriver = false;
-            gjelder = '';
+            foresporselsutkast = null;
             forsoekt = false;
             flyt.kontroller(null);
           }}>{FORESPORSELEN.avbryt}</Knapp

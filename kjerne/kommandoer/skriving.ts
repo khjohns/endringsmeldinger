@@ -39,12 +39,7 @@ import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { frys } from '../frosset/frysing.ts';
 
 import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
-import {
-  forbeholdetBestrider,
-  lagBrevtekst,
-  lagDeresRef,
-  lagViserTil,
-} from '../frosset/brevtekst.ts';
+import { lagBrevtekst, lagDeresRef, lagViserTil } from '../frosset/brevtekst.ts';
 import {
   BrevetAvvises,
   KanIkkeUttrykkes,
@@ -471,11 +466,15 @@ function dokument(
     case 'send_varsel':
       // VS-U15, VS-U8: brevet er varselet, og datoen er serverens.
       return { utsagn: varselutsagn(k.varsler, nyId) };
-    case 'foresporsel':
+    case 'foresporsel': {
       // VS-U19: brevet er forespørselen, og datoen er serverens.
+      const id = nyId();
+      // VS-U181: byggherrens begrunnelse følger som utdypningen.
+      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       return {
-        utsagn: [{ id: nyId(), art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }],
+        utsagn: [{ id, art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }],
       };
+    }
     case 'foresporselssvar': {
       // LV-U18 setning 2: TEs begrunnelse følger som utdypningen.
       const id = nyId();
@@ -1127,10 +1126,6 @@ function brevtekstFor(
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {
     const omForholdet = svaretPaaForholdet(u);
-    const tidligere =
-      dokument.svar.length || dokument.utsagn.some((x) => x.art === 'foresporsel')
-        ? tidligereSvar(u)
-        : [];
     const saken: Saken = {
       sakskode,
       tittel: sak.tittel,
@@ -1141,7 +1136,7 @@ function brevtekstFor(
         ? { vederlag: [], frist: [] }
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
-      tidligereSvar: tidligere,
+      tidligereSvar: dokument.svar.length ? tidligereSvar(u) : [],
       endredeVarsler: Object.fromEntries(
         dokument.utsagn.flatMap((x) => {
           const id =
@@ -1168,7 +1163,6 @@ function brevtekstFor(
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
-    const bestrider = forbeholdetBestrider(dokument, lest, saken);
     const paaberopelsen = (gjelder: string) => {
       const krav = lest
         .flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []))
@@ -1179,7 +1173,7 @@ function brevtekstFor(
     const blankett: BlankettensDeler | null = erBlankett(tekst)
       ? {
           sakstittel: sak.tittel,
-          viserTil: lagViserTil(dokument, lest, bestrider, saken),
+          viserTil: lagViserTil(dokument, lest, saken),
           vedlegg: dokument.dokumentasjon.map((v) => v.filnavn),
           medBeloep:
             harBeloep(tekst) ||
@@ -1202,7 +1196,7 @@ function brevtekstFor(
       blankett,
       // LV-U88 punkt 9: brevet som bestrider, har merkingen på brevet med endringsordren.
       deresRef: [
-        ...lagDeresRef(dokument, lest, bestrider, saken),
+        ...lagDeresRef(dokument, lest, saken),
         ...(bestridt?.deresRef ? [bestridt.deresRef] : []),
       ],
     };
