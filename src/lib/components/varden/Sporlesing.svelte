@@ -1148,7 +1148,7 @@
 <style>
   .foresporsel {
     display: grid;
-    gap: var(--spacing-3);
+    gap: var(--spacing-5);
     margin-top: var(--spacing-3);
   }
   .knapper {
