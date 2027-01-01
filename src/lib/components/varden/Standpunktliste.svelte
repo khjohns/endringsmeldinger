@@ -14,6 +14,7 @@
     poster = [],
     leder = false,
     tidligere = [],
+    overskrift = BYGGHERRENS_STANDPUNKT,
   }: {
     liste: Standpunktliste;
     nivaa: 'h3' | 'h4';
@@ -22,6 +23,8 @@
     leder?: boolean;
     /** Byggherrens svar om varslene før svaret i lista (VS-U178). */
     tidligere?: readonly SvarISkjemaet[];
+    /** `null` når kortet har overskriften foran. */
+    overskrift?: string | null;
   } = $props();
 
   const rader = $derived(standpunktlisten(liste, poster));
@@ -33,7 +36,7 @@
   );
 </script>
 
-<svelte:element this={nivaa} class="vilkaar">{BYGGHERRENS_STANDPUNKT}</svelte:element>
+{#if overskrift}<svelte:element this={nivaa} class="vilkaar">{overskrift}</svelte:element>{/if}
 {#if rader.length}
   <dl class:leder>
     {#each rader as rad, i (i)}

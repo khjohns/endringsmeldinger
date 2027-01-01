@@ -282,11 +282,11 @@ describe('varselet etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164)', () => {
     const gruppen = within(
       screen.getByRole('group', { name: 'Hvor er vederlagsjusteringen varslet?' })
     );
-    expect(
-      gruppen.getByRole('checkbox', {
-        name: /^Brev 2: Varsel om vederlagsjustering.*Varselet følger med i kravet og kan ikke velges bort\.$/,
-      })
-    ).toBeDisabled();
+    const laast = gruppen.getByRole('checkbox', {
+      name: /^Brev 2: Varsel om vederlagsjustering.*Varselet følger med i kravet og kan ikke velges bort\.$/,
+    });
+    expect(laast).toBeDisabled();
+    expect(laast).toBeChecked();
     await kryss('Hvor er vederlagsjusteringen varslet?', /^Dette brevet/);
     const { krav: k } = (await send()) as Sendt;
     expect(innholdIVederlaget(k).viser_til).toEqual([

@@ -45,6 +45,7 @@
     navn,
     verdi = null,
     etter = null,
+    vilkaaret = null,
     poster = '',
     andel = null,
     aapen = false,
@@ -57,6 +58,8 @@
     verdi?: string | null;
     /** Det som står dempet etter verdien, som den nye fristen (U-5 i BF-45). */
     etter?: string | null;
+    /** Dempet linje under navnet og verdien, over målet. */
+    vilkaaret?: string | null;
     /** Postene beløpet består av (BF-44 U-2). */
     poster?: string;
     /** Lengden på målet som andel av skalaen, eller `null` uten mål. */
@@ -108,6 +111,7 @@
     {/if}
   </div>
 {/if}
+{#if vilkaaret}<p class="vilkaaret">{vilkaaret}</p>{/if}
 {#if andel !== null}
   <div class="maal" class:aapen class:dempet aria-hidden="true">
     {#if aapen}<i class="ramme" style:width={andel}></i>{:else}<i style:width={andel}></i>{/if}
@@ -162,6 +166,11 @@
     font-size: 14px;
     color: var(--ink-2);
     white-space: nowrap;
+  }
+  .vilkaaret {
+    margin-top: var(--spacing-1);
+    color: var(--ink-2);
+    font-size: 14px;
   }
   .poster {
     margin-top: var(--spacing-1);
