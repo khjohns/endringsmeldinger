@@ -649,7 +649,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       );
     /**
      * Om svaret på kravet kan sendes, og om det gir enighet uten aksept: ikke når det tier om et varsel
-     * kravposten bygger på (VS-U146 punkt 12). Etter § 34.4 er innsigelsen en merknad (V8).
+     * kravposten bygger på (VS-U146 punkt 12 og VS-U184). Etter § 34.4 er innsigelsen en merknad (V8).
      */
     const forventet = ({ krav, uttalelser }: Pick<Svaret, 'krav' | 'uttalelser'>) => {
       const kravet = hendelser.find((h) => h.art === 'krav' && h.id === krav) as Extract<
@@ -661,11 +661,6 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const kanSendes =
         sierAlt &&
         (!saerskilte.has(krav!) || sierOmSaerskilt) &&
-        // VS-U178 vilkår 2: etter en innsigelse i saken må hver kravpost ha et svar.
-        (!harHattSaerskilt() ||
-          kravet.poster.every((q) =>
-            uttalelser.some((u) => u.hjemmel === '34.1.3' && u.post === q.id)
-          )) &&
         kravet.poster.every(
           (q) => !q.hjemmel || uttalelser.some((u) => u.hjemmel === q.hjemmel && u.post === q.id)
         );
@@ -706,8 +701,8 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const x = poster.map(standpunkt);
       const hoved = standpunkt();
       const omSaerskilt = harSaerskilt ? standpunkt() : 'ikke nevnt';
-      // Ellers er spørsmålet valgfritt for de vanlige kravpostene.
-      const omOrdinaere = harHattSaerskilt() ? poster.map(() => n(6) > 0) : [];
+      // Spørsmålet er valgfritt for de vanlige kravpostene (VS-U184).
+      const omOrdinaere = harHattSaerskilt() ? poster.map(() => n(2) > 0) : [];
       const v: Data = {
         ...(hoved === 'ikke nevnt' ? {} : { hovedkrav_varslet_i_tide: hoved === 'i tide' }),
         kravposter: [

@@ -6762,7 +6762,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravsvaret meddeler «Ingen innsigelse» uten tidligere innsigelse etter bestemmelsen (VS-U178)',
     fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['  !meddeles(\n    p,', '  false && !meddeles(\n    p,']],
+    endringer: [['return !meddeles(p, t.saken', 'return false && !meddeles(p, t.saken']],
     mal: [
       'VS-U108: § 34.1.2 «ja» uten påberopelse før',
       'VS-U108: etter § 32.2-preklusjonen',
@@ -6803,7 +6803,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2733a',
     feilklasse: 'eget svar uten innsigelse godtas selv om det ikke meddeler noe (VS-U110, VS-U178)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['return meddeles(st, tidligere, true);', 'return true;']],
+    endringer: [['return meddeles(st, tidligere, [], true);', 'return true;']],
     mal: [
       'tar imot to påfølgende svar uten innsigelse etter en tidligere innsigelse',
       'VS-U110: svaret på varselet etter punkt',
@@ -6815,7 +6815,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'eget svar uten innsigelse avvises selv etter en innsigelse mot et annet varsel (VS-U178)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['return meddeles(st, tidligere, true);', 'return !st.iTide;']],
+    endringer: [['return meddeles(st, tidligere, [], true);', 'return !st.iTide;']],
     mal: [
       '34.1.2 etter innsigelse mot A meddeles også standpunkt uten innsigelse mot B',
       'et svar uten innsigelse kan sendes etter et med innsigelse',
@@ -6827,10 +6827,7 @@ const MUTASJONER: Mutasjon[] = [
       'unntaket for eget svar etter punkt 34.3.3 brukes også i svaret på kravet (VS-U178)',
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
-      [
-        "s.spor === 'vederlag' && s.standpunkter.includes(p) && svaretGjelderEtVarsel(s)",
-        "s.spor === 'vederlag' && s.standpunkter.includes(p)",
-      ],
+      ['const forSeg = !!svaret && svaretGjelderEtVarsel(svaret);', 'const forSeg = !!svaret;'],
     ],
     mal: ['brevet sier uttrykkelig at byggherren ikke lenger har innsigelse etter punkt 34.3.3'],
   },
@@ -6882,7 +6879,10 @@ const MUTASJONER: Mutasjon[] = [
       'lagene i svarutkastet sier at «i tide» uten påberopelse før står i brevet, så skjemaet viser et felt for en begrunnelse som ikke sendes (VS-U108, #2736)',
     fil: `${K}/kommandoer/svarutkast.ts`,
     endringer: [
-      ['svar.standpunkter.map((p) => meddeles(p, tidligere))', 'svar.standpunkter.map(() => true)'],
+      [
+        'svar.standpunkter.map((p) => meddeles(p, tidligere, poster))',
+        'svar.standpunkter.map(() => true)',
+      ],
     ],
     mal: ['VS-U108: varselet etter § 33.4 i tide uten påberopelse før'],
   },
@@ -8378,7 +8378,10 @@ const MUTASJONER: Mutasjon[] = [
       'en innsigelse for P1 i samme brev får et taust valg for P2 til å fremstå som meddelt (VS-U178, MM-U60 punkt 7)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['if (!felt) continue;', 'if (!felt && !meddeles(p, [...tidligere, ...iBrevet])) continue;'],
+      [
+        'if (!felt) continue;',
+        'if (!felt && !meddeles(p, [...tidligere, ...iBrevet], alle)) continue;',
+      ],
     ],
     mal: [
       'IV-34: P1 og P2 er tatt med, og en ny kravpost er kommet til',
@@ -10260,7 +10263,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'utkastet utelater «Ingen innsigelse» etter bytte av varsel fordi det overser tidligere svar (VS-U179)',
     fil: `${K}/kommandoer/svarutkast.ts`,
-    endringer: [['meddeles(p, tidligere)', 'meddeles(p, [])']],
+    endringer: [['meddeles(p, tidligere, poster)', 'meddeles(p, [], poster)']],
     mal: ['TK-57: ved bytte fra A til B og C samsvarer utkast og brev uten innsigelse'],
   },
   {
@@ -10810,8 +10813,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "if (harHattInnsigelse(tidligere, '34.1.2'))",
-        "if (harHattInnsigelse(tidligere.filter((x) => x.svar.gjelder === krav.id), '34.1.2'))",
+        "if (maaTaStilling(tidligere, '34.1.2'))",
+        "if (maaTaStilling(tidligere.filter((x) => x.svar.gjelder === krav.id), '34.1.2'))",
       ],
     ],
     mal: ['F4 · kravet gjelder endring'],
@@ -10895,7 +10898,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);',
-        'const felt = meddeles(p, tidligere) ? 1 : 0;',
+        'const felt = meddeles(p, tidligere, alle) ? 1 : 0;',
       ],
     ],
     mal: ['F1 · brevet 6. oktober fra før VS-U178'],
@@ -11304,6 +11307,56 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['CF-30: fristen bygger på de 10 dagene i endringsordren'],
   },
+  {
+    id: 'F3686a',
+    feilklasse:
+      'byggherren må ta stilling til varselet for en vanlig kravpost uten et slikt varsel (VS-U184)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['    !post ||\n', '    true ||\n']],
+    mal: [
+      'byggherren må ta stilling for P1, som krever justeringen, og ikke for P2',
+      'godtas når bare den vanlige kravposten mangler et svar om varselet etter punkt 34.1.3',
+    ],
+  },
+  {
+    id: 'F3686b',
+    feilklasse:
+      'byggherren må ikke ta stilling for en vanlig kravpost som viser til et varsel (VS-U184)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['    varsleneMedHjemmel(post, hjemmel).length > 0 ||\n', '']],
+    mal: ['en vanlig kravpost som viser til et varsel etter punkt'],
+  },
+  {
+    id: 'F3686c',
+    feilklasse:
+      'byggherren må ikke ta stilling for en kravpost de selv har hatt innsigelsen mot (VS-U178)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['svar.filter((x) => x.standpunkt.gjelder === post.id)', '[]']],
+    mal: ['nytt svar krever nytt standpunkt og beholder kravet om tilbud'],
+  },
+  {
+    id: 'F3686d',
+    feilklasse: 'brevet sier «ingen innsigelse» for en kravpost uten et varsel (VS-U184)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [['svaret && !forSeg ? kravposterI(t.j.krav(svaret.gjelder)) : []', '[]']],
+    mal: ['brevet sier ingenting om et varsel for P2 når byggherren svarer'],
+  },
+  {
+    id: 'F3686e',
+    feilklasse:
+      'utkastet sier at «ingen innsigelse» for en kravpost uten et varsel står i brevet (VS-U184)',
+    fil: `${K}/kommandoer/svarutkast.ts`,
+    endringer: [['krav ? kravposterI(krav) : []', '[]']],
+    mal: ['brevet sier ingenting om et varsel for P2 når byggherren svarer'],
+  },
+  {
+    id: 'F3686f',
+    feilklasse:
+      'skjemaet åpner spørsmålet om varselet for en kravpost uten et varsel (VS-U184, VS-U167)',
+    fil: 'src/lib/components/varden/Vederlagssvar.svelte',
+    endringer: [['    !valgfri(skjemaet, felt, p.id) ||\n', '    true ||\n']],
+    mal: ['spørsmålet står ikke ved P2, og svaret kan sendes uten'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -11350,6 +11403,7 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
         'src/lib/components/varden/__tests__/trukketOgFaltBort.test.ts',
+        'src/lib/components/varden/__tests__/varseletikravposten.test.ts',
         'src/lib/components/varden/__tests__/visTil.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
