@@ -437,7 +437,7 @@ export function hindrerSvaretPaaVarselet(
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
   const varselet = varseletForSeg(u, 'vederlag', gjelder);
-  if (!varselet && staarIEtDokument(u, gjelder)) return varseletIDokument(u, gjelder, hva);
+  if (!varselet && staarIEtDokument(u, gjelder)) return varseletIDokument(u, gjelder);
   if (!varselet || !erVederlagsvarselhjemmel(varselet.hjemmel))
     return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel fra totalentreprenøren.`);
   return hindrerSvarForSeg(u, 'vederlag', varselet, hva);
@@ -449,17 +449,17 @@ export const staarIEtDokument = (u: Utledning, id: string): boolean =>
   brukteVarsler(u).some((v) => v.id === id && 'dokument' in v.henvisning);
 
 /** OV-U150 punkt 6, VS-U146 punkt 16. */
-function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen'): Avvisning {
+function varseletIDokument(u: Utledning, id: string): Avvisning {
   const krav = u.spor.vederlag.gjeldendeKrav;
   const bygger =
     krav &&
     (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) ||
       varslenesIderEtter3412(u, krav).has(id));
   return bygger
-    ? kravetByggerPaaVarselet(hva)
+    ? kravetByggerPaaVarselet()
     : avvis(
         'INGEN_VARSEL',
-        `${hva} kan ikke gjelde bare varselet, fordi det står i et dokument. Byggherren kan svare på varselet i et innlegg, eller i svaret på et krav som viser til det.`
+        'Svaret kan ikke gjelde bare varselet, fordi det står i et dokument. Byggherren kan svare på varselet i et innlegg, eller i svaret på et krav som viser til det.'
       );
 }
 

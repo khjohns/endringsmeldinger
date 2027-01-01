@@ -399,7 +399,7 @@ export function hindrerSvaretPaaFristvarselet(
   const krav = u.spor.frist.gjeldendeKrav;
   const dokument = u.elementer[gjelder]?.hendelse;
   if (krav && dokument && byggerPaaVarselet(u, krav, { id: gjelder, hjemmel: '33.4' }))
-    return kravetByggerPaaVarselet(hva);
+    return kravetByggerPaaVarselet();
   return undefined;
 }
 
