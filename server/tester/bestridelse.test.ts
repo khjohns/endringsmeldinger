@@ -8,7 +8,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
@@ -23,6 +23,7 @@ import {
   kall,
   type KjorendeServer,
   lagOppsett,
+  lastOppVedlegg,
   opprettKjernesak,
   type Oppsett,
   PAABEROPELSE,
@@ -30,6 +31,7 @@ import {
   sendKommando,
   sendMedTekst,
   startServer,
+  varselIDokument,
   varmOpp,
 } from './testbase.ts';
 
@@ -257,6 +259,62 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     ]);
     for (const s of svar.filter((s) => s.status === 400))
       expect(s.kropp.rule).toBe('UTSAGNET_ER_BESTRIDT');
+    expect(await henvisningene(eo)).toHaveLength(1);
+  });
+
+  // En sak med kode venter ikke på løpenumrene, så bare låsen på EO-saken skiller de to.
+  it('har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre på EO-saken', async () => {
+    const { eo, utsagn } = await medPosten();
+    const sakId = await opprettKjernesak(o);
+    const lastet = await lastOppVedlegg(server.url, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: new TextEncoder().encode('%PDF-1.4\n%%EOF\n'),
+      filnavn: 'brevet.pdf',
+    });
+    const { vedlegg_id: vedlegg } = lastet.kropp.vedlegg as { vedlegg_id: string };
+    const dokumentet = await sendMedTekst(server.url, o, sakId, {
+      versjon: 1,
+      kommando: varselIDokument([vedlegg]),
+    });
+    expect(dokumentet.status, JSON.stringify(dokumentet.kropp)).toBe(201);
+    const innlegg = await sendKommando(server.url, o, sakId, {
+      versjon: 2,
+      kommando: {
+        type: 'innlegg',
+        tittel: 'Teknisk rom',
+        utdypning: 'Brevet gjelder teknisk rom.',
+        gjelder: dokumentet.kropp.event_id,
+      },
+    });
+    expect(innlegg.status, JSON.stringify(innlegg.kropp)).toBe(201);
+    expect((await brevgrunnlagFor(o, sakId)).tildelt).toBe(true);
+
+    const krav = bestridelse(eo, utsagn);
+    const iSaken = { ...krav, ...(await brevet(sakId, krav, await journalen(sakId))) };
+    const ny = await nyKoe(krav);
+    const pool = o.datalag.base.pool;
+    let sendt: ReturnType<typeof opprett>[] = [];
+    await iTransaksjon(pool, somByggherren(o), async (r) => {
+      await r().input('sak_id', eo).execute('koe_api.laas_journalen');
+      sendt = [sendMedTekst(server.url, o, sakId, { versjon: 3, kommando: iSaken }), opprett(ny)];
+      await vi.waitFor(
+        async () => {
+          const { recordset } = await pool.request().query<{ n: number }>(
+            `SELECT COUNT(*) AS n FROM sys.dm_tran_locks
+              WHERE resource_database_id = DB_ID() AND request_status = N'WAIT'`
+          );
+          expect(recordset[0]!.n).toBe(2);
+        },
+        { timeout: 8000, interval: 25 }
+      );
+    });
+    const svar = await Promise.all(sendt);
+    expect(svar.map((s) => s.status).sort(), JSON.stringify(svar.map((s) => s.kropp))).toEqual([
+      201, 400,
+    ]);
+    expect(svar.find((s) => s.status === 400)!.kropp.rule).toBe('UTSAGNET_ER_BESTRIDT');
     expect(await henvisningene(eo)).toHaveLength(1);
   });
 
