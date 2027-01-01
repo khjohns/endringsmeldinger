@@ -44,6 +44,7 @@ const UTLED_SPORENE = 'utledning/utled.ts:utledSporene';
 const ALLE_FOR_POSTEN = 'utledning/utled.ts:utledSporene.varsleneISvaret.alleForPosten';
 const AVVIK_I_VARSLENE = 'utledning/varselendringer.ts:avvikIVarslene';
 const BYGGER_PAA_VARSELET = 'utledning/varslene.ts:byggerPaaVarselet';
+const KRAVPOSTEN_BYGGER_PAA = 'utledning/varslene.ts:kravpostenByggerPaa';
 const DOKUMENTENE_VED_SVARET = 'utledning/varslene.ts:settDokumenteneVedSvaret';
 const VARSLENE_I_SVARET = 'utledning/utled.ts:utledSporene.varsleneISvaret';
 const VARSLER_TIL_BREVET = 'utledning/varslene.ts:varslerTilBrevet';
@@ -1110,7 +1111,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       VARSLENE_I_KRAVENE,
       'utledning/kravendring.ts:grunnlaget',
       ALLE_FOR_POSTEN,
-      BYGGER_PAA_VARSELET,
+      KRAVPOSTEN_BYGGER_PAA,
     ],
   ],
   ['Kravpostvarsel', 'relasjon', 'gjelder', [VARSLENE_I_KRAVENE, ALLE_FOR_POSTEN]],
@@ -1149,7 +1150,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/utled.ts:utledSporene.registrerVederlagsvarslene',
       ALLE_FOR_POSTEN,
       AVVIK_I_VARSLENE,
-      BYGGER_PAA_VARSELET,
+      KRAVPOSTEN_BYGGER_PAA,
     ],
   ],
   [
@@ -2209,6 +2210,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'byggerPaaVarselet fristvarseletSvaretGjelder',
     [ENDRET_I_BREV],
   ],
+  // #3710: svaret på en kravpost med fast sum tar ikke stilling til varselet.
+  ['Kravpostvarsel', 'utsagn', 'hjemmel', [KRAVPOSTEN_BYGGER_PAA]],
+  ['typer.ts', 'predikat', 'etterBeregningsregel', [KRAVPOSTEN_BYGGER_PAA]],
   ['utledning/varslene.ts', 'predikat', 'egetFristvarsel', [KONTROLLER_SVARENE]],
   [
     'utledning/varslene.ts',

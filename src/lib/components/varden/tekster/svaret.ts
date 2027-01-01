@@ -20,7 +20,7 @@ import type {
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
-import { dato, kl, haerdet, samlet } from './format';
+import { dato, kl, haerdet, oppramset, samlet } from './format';
 
 export { FEILET_VED_VARSELET, stor, unntatteFristerISvaret, varseltema };
 
@@ -523,6 +523,33 @@ export const SVARSKJEMA = haerdet({
   forkastTekst:
     'Valgene og begrunnelsene du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
 } as const);
+
+/** Varselet eller innsigelsen svaret på vederlagskravet ikke gjelder, fordi kravposten har fast sum (VS-U189). */
+export const VARSEL_UTENFOR_SVARET = haerdet({
+  /** `poster` er tom når saken ikke sier hvilken kravpost varselet gjelder. */
+  gjelderIkke: (
+    { hjemmel, innsigelse }: { hjemmel: '34.3.3' | '34.4'; innsigelse?: MenerOmVarselet },
+    poster: string[],
+    sted: Brevref
+  ) => {
+    const det = innsigelse
+      ? `${innsigelsenOmVarselet(hjemmel, innsigelse)}, som står i ${brevref(sted)}`
+      : `${VARSELNAVNET[hjemmel]} i ${brevref(sted)} (punkt ${hjemmel})`;
+    return poster.length
+      ? `${stor(oppramset(poster))} har fast sum. Svaret på kravet gjelder derfor ikke ${det}.`
+      : `Svaret på kravet gjelder ikke ${det}.`;
+  },
+  besvares: {
+    for_seg: 'Har du en innsigelse mot varselet, må du svare på det i et eget brev.',
+    innlegg: 'Har du en innsigelse mot varselet, må du skrive det i et innlegg.',
+  },
+  fortsattInnsigelse: 'Har du fortsatt innsigelsen, må du skrive det i et innlegg.',
+  /** Overskriften når forklaringen har flere lenker. */
+  flere: 'Svaret på kravet gjelder ikke disse varslene',
+  /** Lenken sier hvilket brev den gjelder når det er flere. */
+  lenken: (tekst: string, ord: 'i' | 'om', sted: Brevref | null) =>
+    sted ? `${tekst} ${ord} ${brevref(sted)}` : tekst,
+});
 
 /** GR-U43, GR-U47, U-9 i BF-08. */
 export const UBESVART_FORHOLD = haerdet({

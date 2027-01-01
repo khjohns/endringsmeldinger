@@ -78,6 +78,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
   'Sporutledning.svarPaaVarsler': {
     'kjerne/kommandoer/handlinger.ts': { elementenesSpor: 1 },
     'kjerne/kommandoer/nyttelast.ts': { revisjonen: 1 },
+    'kjerne/spor/vederlag/visning.ts': { varslerUtenforKravet: 1 },
     'kjerne/utledning/bortfallet.ts': { 'del.velg': 1 },
     'kjerne/utledning/kontroller.ts': { kontrollerSvarkjedene: 2 },
     'kjerne/utledning/slikdenvises.ts': { medVarslene: 2 },
@@ -153,7 +154,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     },
     'kjerne/spor/vederlag/format.ts': { vederlagsvarsleneI: 1, varsleneMedHjemmel: 1 },
     'kjerne/spor/vederlag/kommando.ts': {
-      varseletIDokument: 1,
       byggerPaa: 1,
       varselForKravposteneISvaret: 1,
       'godkjentVederlagskrav.somValg': 1,
@@ -231,6 +231,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/spor/forhold/visning.ts': { varsleneSomKanVelges: 2 },
     'kjerne/spor/frist/kommando.ts': { fristvarselIDokument: 1 },
     'kjerne/spor/vederlag/kommando.ts': { valgtVederlagsvarsel: 1 },
+    'kjerne/spor/vederlag/visning.ts': { varslerUtenforKravet: 1 },
     'src/lib/components/varden/varselbrevet.ts': { varselendringen: 1 },
   },
   varseloppslag: {
@@ -244,6 +245,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/kommandoer/varselendring.ts': { kjentVarsel: 1 },
     'kjerne/spor/forhold/utledning.ts': { varsleneISaken: 1 },
     'kjerne/spor/frist/kommando.ts': { fristpunkter: 1 },
+    'kjerne/spor/vederlag/visning.ts': { varslerUtenforKravet: 1 },
     'kjerne/utledning/varselendringer.ts': { avvikIVarslene: 1 },
     'kjerne/utledning/varselsdatoene.ts': { datoenForDokumentet: 1 },
     'kjerne/utledning/visning.ts': { varsleneIVederlaget: 1 },
