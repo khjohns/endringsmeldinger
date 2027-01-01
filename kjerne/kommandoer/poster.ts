@@ -4,6 +4,7 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
+import { liste, stor } from '../frosset/ordlyd.ts';
 import { omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
 import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
@@ -19,7 +20,7 @@ import {
   somStaar,
   staarEtterAvslaget,
 } from '../utledning/oppgjoeret.ts';
-import { gjelderSammePost } from '../utledning/posten.ts';
+import { fellesPoster, gjelderSammePost } from '../utledning/posten.ts';
 import type { Oppgjoersomtaler, Erstatningen } from '../frosset/brevtekst.ts';
 import {
   avvis,
@@ -29,6 +30,7 @@ import {
   type Endringsordrepost,
   type Kravet,
   type Postfrist,
+  type StaaendePost,
   type Utsagn,
 } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -292,16 +294,38 @@ export function postene(
   };
 }
 
+/**
+ * Postene som emne i en avvisning, og ordet for dem etterpå: «Post F1 og F2 i endringsordre EO-1». Har
+ * avslaget ingen post bak seg, omtales det med `avslaget`.
+ */
+export function posteneSomEmne(
+  postene: readonly StaaendePost[],
+  avslaget: string
+): { emne: string; ordet: string } {
+  if (!postene.length) return { emne: stor(avslaget), ordet: 'avslaget' };
+  const navnene = new Map<string, string[]>();
+  for (const { navn, endringsordre } of postene)
+    navnene.set(endringsordre, [...(navnene.get(endringsordre) ?? []), navn]);
+  const emne = liste([...navnene].map(([eo, n]) => `post ${liste(n)} i endringsordre ${eo}`));
+  return { emne: stor(emne), ordet: postene.length > 1 ? 'postene' : 'posten' };
+}
+
 /** EO-U49 punkt 38, EO-U76 punkt 4: to saker bestrider den samme posten, så den ville bli gjort opp to ganger. */
 function bestridtIFlereSaker(sakene: readonly SakenForPostene[]): Avvisning | null {
   for (const [i, sak] of sakene.entries())
     for (const annen of sakene.slice(i + 1))
-      for (const x of sak.bestridt)
-        if (annen.bestridt.some((y) => gjelderSammePost(x.b, y.b)))
-          return avvis(
-            'BESTRIDT_I_FLERE_SAKER',
-            `Totalentreprenøren bestrider ${x.omtale} både i ${sak.omtalt} og i ${annen.omtalt}. Posten kan bare gjøres opp i én av sakene. Endringsordren kan sendes når totalentreprenøren bare bestrider posten i den ene av dem.`
-          );
+      for (const x of sak.bestridt) {
+        if (!annen.bestridt.some((y) => gjelderSammePost(x.b, y.b))) continue;
+        const utsagnene = (s: SakenForPostene) => s.bestridt.map(({ b }) => b);
+        const { emne, ordet } = posteneSomEmne(
+          fellesPoster(utsagnene(sak), utsagnene(annen)),
+          x.omtale
+        );
+        return avvis(
+          'BESTRIDT_I_FLERE_SAKER',
+          `${emne} er bestridt både i ${sak.omtalt} og i ${annen.omtalt}. ${stor(ordet)} kan bare gjøres opp i én av dem. Fjern en av sakene.`
+        );
+      }
   return null;
 }
 

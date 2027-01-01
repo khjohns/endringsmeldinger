@@ -11623,6 +11623,22 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['return erstattesMed([b]).some((id) => ider.has(id));', 'return a.id === b.id;']],
     mal: ['to avslag som lot den samme posten stå'],
   },
+  {
+    id: 'F3325i',
+    feilklasse:
+      'aksepten prøves bare mot postene kravet endrer, ikke mot dem svaret endrer (EO-U92 tilfelle 1)',
+    fil: `${K}/utledning/posten.ts`,
+    endringer: [["  if (krav.spor !== 'frist') return iKravet;\n", '  return iKravet;\n']],
+    mal: ['svaret endrer en post kravet lot stå uendret'],
+  },
+  {
+    id: 'F3325j',
+    feilklasse:
+      'en annen sak kjernen ikke forstår, stopper brevet selv om den bestred noe annet (MM-U2, EO-U92)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['    if (bestredAnnet) continue;\n', '']],
+    mal: ['når den bestred et avslag uten den samme posten bak seg'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

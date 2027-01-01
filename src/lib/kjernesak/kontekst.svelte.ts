@@ -22,6 +22,7 @@ import {
 } from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
 import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
+import { SakErIkkeLest } from '#kjerne/innganger/endringsordre.ts';
 import {
   bestridtEndringsordre,
   lesEndringsordrenSakenBestrider,
@@ -198,13 +199,23 @@ export interface Kjernesakvalg {
   ventende?: Ventende | null;
 }
 
+/** Reglene der en annen sak, eller EO-saken, er grunnen til avvisningen (`sperrenForPosten`, EO-U92). */
+const ANNEN_SAK_ER_GRUNNEN = new Set<unknown>([
+  'UTSAGNET_ER_BESTRIDT',
+  'UTSAGNET_ER_GJORT_OPP',
+  'SAK_IKKE_FORSTAATT',
+]);
+
+const regelen = (e: ApiError) => (e.data as { rule?: unknown } | undefined)?.rule;
+
 /**
- * En konflikt, eller et brev serveren ville laget annerledes (`ANNEN_BREVTEKST`), for
- * eksempel fordi en annen sak har fått nummeret (LV-U46). Saken lastes da på nytt, og
- * serverens melding står.
+ * En konflikt, et brev serveren ville laget annerledes (`ANNEN_BREVTEKST`), for eksempel fordi en
+ * annen sak har fått nummeret (LV-U46), eller en annen sak som hindrer brevet. Saken lastes da på
+ * nytt, og serverens melding står.
  */
 const maaLastesPaaNytt = (e: unknown) =>
-  (e instanceof ApiError && e.status === 409) || tekstenKanVaereUtdatert(e);
+  (e instanceof ApiError && (e.status === 409 || ANNEN_SAK_ER_GRUNNEN.has(regelen(e)))) ||
+  tekstenKanVaereUtdatert(e);
 
 /**
  * Brevet eller nummeret kan være utdatert (MM-U58, LV-U46). Kjernen avviser brevet (regelen
@@ -213,8 +224,8 @@ const maaLastesPaaNytt = (e: unknown) =>
  */
 export const tekstenKanVaereUtdatert = (e: unknown) => {
   if (!(e instanceof ApiError)) return false;
-  const svar = e.data as { error?: unknown; rule?: unknown } | undefined;
-  return svar?.rule === 'ANNEN_BREVTEKST' || svar?.error === 'LOEPENUMMER_TATT';
+  const svar = e.data as { error?: unknown } | undefined;
+  return regelen(e) === 'ANNEN_BREVTEKST' || svar?.error === 'LOEPENUMMER_TATT';
 };
 
 const meldingFra = (e: unknown, reserve: string | null) =>
@@ -231,7 +242,11 @@ export const PROGRAMFEIL =
 
 /** EO-saken saken bestrider noe i, kunne ikke leses, så sperren for posten kan ikke prøves (EO-U92). */
 export const ENDRINGSORDREN_IKKE_LEST =
-  'Endringsordren totalentreprenøren bestrider i denne saken, kunne ikke hentes, så brevet kan ikke lages nå. Last siden på nytt og prøv igjen.';
+  'Endringsordren som er bestridt i denne saken, kunne ikke hentes. Brevet kan derfor ikke lages nå. Last siden på nytt og prøv igjen.';
+
+/** En annen sak som kan ha bestridt den samme posten, kunne ikke leses (EO-U92). */
+export const SAKEN_IKKE_LEST =
+  'En annen sak som har bestridt noe i den samme endringsordren, kunne ikke hentes. Det er derfor uklart om den bestrider den samme posten. Last siden på nytt og prøv igjen.';
 
 /**
  * Årsaken til at brevet ikke kan sendes, før det er vist (#1264); `null` når det kan sendes.
@@ -413,35 +428,26 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   /** Meldingen som står når ingen annen feil vises (#719, #816, #882). */
   const staaende = () => (ventende ? USIKKERT : utdatertAarsak);
 
-  /** EO-saken den lastede saken bestrider noe i, kunne ikke leses. */
-  let endringsordrenErUlest = false;
-
   /**
    * Saken med EO-saken den bestrider noe i, som kjernen prøver et krav og en aksept mot (EO-U92).
-   * Kan den ikke leses, lastes saken likevel, og `brev` sier det.
+   * Kan den ikke leses, lastes saken likevel, og `brev` sier det når brevet må prøves mot den.
    */
   async function medEndringsordren(
     hentet: LastetKjernesak,
     merking: Saksmerking
-  ): Promise<{ hentet: LastetKjernesak; ulest: boolean }> {
+  ): Promise<LastetKjernesak> {
     try {
       const endringsordren = await lesEndringsordrenSakenBestrider(
         sakId,
         somJournal(sakId, hentet.journal),
         lesSak
       );
-      return {
-        hentet: { ...hentet, merking: { ...merking, endringsordren } },
-        ulest: false,
-      };
+      return { ...hentet, merking: { ...merking, endringsordren } };
     } catch (e) {
       console.error(e);
-      return { hentet, ulest: true };
+      return hentet;
     }
   }
-
-  const manglerEndringsordren = (kommando: Record<string, unknown>) =>
-    endringsordrenErUlest && (kommando.type === 'krav' || kommando.type === 'aksept');
 
   /**
    * `etterLagring` er lastingen etter et lagret brev. Feiler den, eller en senere lasting
@@ -451,15 +457,14 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     try {
       const svaret = await hent(sakId, valg.prosjektId);
       const avsenderen = valg.part === undefined ? svaret.part : valg.part;
-      const { hentet, ulest } =
+      const hentet =
         svaret.merking &&
         avsenderen === 'TE' &&
         bestridtEndringsordre(somJournal(sakId, svaret.journal))
           ? await medEndringsordren(svaret, svaret.merking)
-          : { hentet: svaret, ulest: false };
+          : svaret;
       if (nr !== lastinger) return gjeldende;
       sak = hentet;
-      endringsordrenErUlest = ulest;
       finnes = true;
       lasteutfall = null;
       utdatert = null;
@@ -502,10 +507,13 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     sendes = false
   ): Brev | Programfeil | null {
     if (!sak?.merking || !part) return null;
-    if (manglerEndringsordren(kommando)) return { programfeil: ENDRINGSORDREN_IKKE_LEST };
     try {
       return brevFor(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg, sendes);
     } catch (e) {
+      if (e instanceof SakErIkkeLest)
+        return {
+          programfeil: e.hva === 'endringsordren' ? ENDRINGSORDREN_IKKE_LEST : SAKEN_IKKE_LEST,
+        };
       console.error(e);
       return { programfeil: PROGRAMFEIL };
     }
@@ -581,11 +589,11 @@ export function lagKjernesak(valg: Kjernesakvalg) {
    * uten side, når kjernen avviser kommandoen og ved en programfeil i kjernen.
    */
   function forhaandsvist(kommando: Record<string, unknown>, vedlegg?: Vedleggsoppslag) {
-    if (!sak?.merking || !part || manglerEndringsordren(kommando)) return null;
+    if (!sak?.merking || !part) return null;
     try {
       return utledetMed(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg);
     } catch (e) {
-      console.error(e);
+      if (!(e instanceof SakErIkkeLest)) console.error(e);
       return null;
     }
   }

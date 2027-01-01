@@ -8,8 +8,9 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { minnebane, type Bane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Kjoering } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
-import { ENDRINGSORDREN_IKKE_LEST, lagKjernesak } from '../kontekst.svelte.ts';
+import { ENDRINGSORDREN_IKKE_LEST, lagKjernesak, SAKEN_IKKE_LEST } from '../kontekst.svelte.ts';
 import type { SakIProsjektet } from '../endringsordre';
+import { ApiError } from '#lib/api/client.ts';
 import { linje, MERKING } from './provejournal';
 
 const frist = (dager: number) => ({ frister: [{ frist_id: 1, dager }] });
@@ -56,6 +57,34 @@ const STEG: Handling[] = [
 ];
 const TREKKET: Handling = { handling: 'trekk', sak: 'KOE-3', spor: 'frist' };
 
+/** KOE-3 bestrider bare F2, og KOE-2 bare F1. */
+const HVER_SIN_POST: Handling[] = [
+  {
+    ...STEG[0]!,
+    poster: [
+      { spor: 'frist', gjelder: [], ...frist(10), omtale: 'Pelingen.', navn: 'F1' },
+      {
+        spor: 'frist',
+        gjelder: [],
+        frister: [{ frist_id: 2, dager: 3 }],
+        omtale: 'Pelingen.',
+        navn: 'F2',
+      },
+    ],
+  },
+  ...STEG.slice(1, 6),
+  { ...bestridelsen('KOE-3', 'K3-g'), bestrider: { sak: 'EO-1', utsagn: ['F2'] } },
+];
+
+const AVSLAG_PAA_FORHOLDET: Handling = {
+  handling: 'revisjon',
+  sak: 'KOE-2',
+  spor: 'forhold',
+  navn: 'S2-g2',
+  erstatter: 'S2-g',
+  resultat: 'avslaatt',
+};
+
 async function kjoert(steg: Handling[]): Promise<Kjoering> {
   const bane = (kode: 'eo' | 'koe', loepenummer: number) =>
     minnebane({
@@ -68,12 +97,19 @@ async function kjoert(steg: Handling[]): Promise<Kjoering> {
   });
 }
 
-async function lastet(k: Kjoering, kode: string, part: 'TE' | 'BH' = 'TE', feiler = false) {
+interface Lasting {
+  part?: 'TE' | 'BH';
+  /** Sakene som ikke kan hentes. */
+  feiler?: string[];
+  send?: () => Promise<never>;
+}
+
+async function lastet(k: Kjoering, kode: string, { part = 'TE', feiler = [], send }: Lasting = {}) {
   const bane = k.sak(kode);
   const journal = await bane.journal();
   const lesSak = vi.fn(async (id: string): Promise<SakIProsjektet> => {
     const annen = [...k.saker.values()].find((b: Bane) => b.sakId === id);
-    if (!annen || feiler) throw new Error('Fikk ikke svar fra serveren.');
+    if (!annen || feiler.includes(k.kodeFor(id)!)) throw new Error('Fikk ikke svar fra serveren.');
     const rader = await annen.journal();
     return {
       sakId: id,
@@ -88,6 +124,7 @@ async function lastet(k: Kjoering, kode: string, part: 'TE' | 'BH' = 'TE', feile
     prosjektId: 'p-1',
     part,
     lesSak,
+    ...(send ? { send } : {}),
     hent: async () => ({
       versjon: journal.length,
       part,
@@ -137,7 +174,7 @@ describe('forhåndsvisningen i en sak som bestrider en post (EO-U92)', () => {
 
   it('kan EO-saken ikke leses, vises saken, og brevet til aksepten sier hvorfor det mangler', async () => {
     const feil = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { sak } = await lastet(trukket, 'KOE-2', 'TE', true);
+    const { sak } = await lastet(trukket, 'KOE-2', { feiler: ['EO-1'] });
     expect(sak.utledning?.forstaatt).toBe(true);
     expect(sak.brev(aksepten(sak))).toEqual({ programfeil: ENDRINGSORDREN_IKKE_LEST });
     expect(sak.forhaandsvist(aksepten(sak))).toBeNull();
@@ -147,10 +184,64 @@ describe('forhåndsvisningen i en sak som bestrider en post (EO-U92)', () => {
     feil.mockRestore();
   });
 
+  it('kan en sak som bestrider posten ikke hentes, stopper brevet til aksepten', async () => {
+    const feil = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { sak } = await lastet(trukket, 'KOE-2', { feiler: ['KOE-3'] });
+    expect(sak.brev(aksepten(sak))).toEqual({ programfeil: SAKEN_IKKE_LEST });
+    expect(sak.forhaandsvist(aksepten(sak))).toBeNull();
+    feil.mockRestore();
+  });
+
+  it('kan en sak som bestrider en annen post ikke hentes, vises brevet til aksepten', async () => {
+    const feil = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { sak } = await lastet(await kjoert(HVER_SIN_POST), 'KOE-2', { feiler: ['KOE-3'] });
+    expect(sak.brev(aksepten(sak))).toHaveProperty('avsnitt');
+    feil.mockRestore();
+  });
+
+  it.each([['EO-1'], ['KOE-3']])(
+    'svaret på forholdet kan godtas når %s ikke kan hentes',
+    async (kode) => {
+      const feil = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { sak } = await lastet(await kjoert([...STEG, AVSLAG_PAA_FORHOLDET]), 'KOE-2', {
+        feiler: [kode],
+      });
+      const svaret = sak.utledning!.spor.forhold.gjeldendeSvar!.id;
+      expect(sak.brev({ ...aksepten(sak), spor: 'forhold', svar: svaret })).toHaveProperty(
+        'avsnitt'
+      );
+      feil.mockRestore();
+    }
+  );
+
+  it.each([['UTSAGNET_ER_BESTRIDT'], ['UTSAGNET_ER_GJORT_OPP'], ['SAK_IKKE_FORSTAATT']])(
+    'avviser serveren brevet med %s, hentes EO-saken og de andre sakene på nytt',
+    async (rule) => {
+      const melding = 'Post F1 er bestridt i sak KOE-3.';
+      const { sak, lesSak } = await lastet(trukket, 'KOE-2', {
+        send: () =>
+          Promise.reject(
+            new ApiError(400, melding, {
+              success: false,
+              error: 'REGELBRUDD',
+              rule,
+              message: melding,
+            })
+          ),
+      });
+      const kommando = aksepten(sak);
+      const brev = sak.brev(kommando);
+      lesSak.mockClear();
+      expect(await sak.send(kommando, brev as never)).toBe(false);
+      expect(lesSak.mock.calls.map(([id]) => trukket.kodeFor(id))).toEqual(['EO-1', 'KOE-3']);
+      expect(sak.feil).toContain(melding);
+    }
+  );
+
   it('bare totalentreprenørens side leser EO-saken og de andre sakene som har bestridt den', async () => {
     const te = await lastet(bestridt, 'KOE-2');
     expect(te.lesSak.mock.calls.map(([id]) => bestridt.kodeFor(id))).toEqual(['EO-1', 'KOE-3']);
-    const bh = await lastet(bestridt, 'KOE-2', 'BH');
+    const bh = await lastet(bestridt, 'KOE-2', { part: 'BH' });
     expect(bh.lesSak).not.toHaveBeenCalled();
   });
 });

@@ -2275,6 +2275,15 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['BestridtUtsagn', 'frosset', 'staar', ['utledning/posten.ts']],
   ['Dagene', 'predikat', 'forskjellen frist', ['utledning/posten.ts']],
   ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/posten.ts']],
+  ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['utledning/posten.ts']],
+  ['StaaendePost', 'relasjon', 'id', ['utledning/posten.ts:fellesPoster']],
+  ['Oppgjoersendring', 'utsagn', 'spor', ['utledning/posten.ts:utsagneneAkseptenGjelder']],
+  [
+    'utledning/oppgjoeret.ts:dageneEtterSvaret',
+    'predikat',
+    'endringer',
+    ['utledning/posten.ts:utsagneneAkseptenGjelder'],
+  ],
   ['spor/vederlag/format.ts', 'utsagn', 'krevdIVederlaget', ['utledning/posten.ts']],
   [
     'utledning/bestridelsen.ts',
@@ -2285,7 +2294,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet dageneMotDetSomStaar erstattesMed gjelderFristen somStaar',
+    'bestridtAvKravet dageneEtterSvaret dageneMotDetSomStaar erstattesMed gjelderFristen somStaar',
     ['utledning/posten.ts'],
   ],
 ];

@@ -12,7 +12,7 @@ import { innholdIForholdet } from '../spor/forhold/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
-import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, liste } from '../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, liste, stor } from '../frosset/ordlyd.ts';
 import { endringsteksten, omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
@@ -28,7 +28,7 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import { godtattAvslaatt, opphevedeGrupper } from '../utledning/bestridelsen.ts';
+import { godtattAvslaatt, ikkeOpphevet, opphevedeGrupper } from '../utledning/bestridelsen.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
@@ -49,11 +49,17 @@ import {
   staarEtterAvslaget,
   utsagnetKravpostenBestrider,
 } from '../utledning/oppgjoeret.ts';
-import { postenISaken, utsagneneKravetGjelder } from '../utledning/posten.ts';
+import {
+  fellesPoster,
+  gjelderSammePost,
+  postenISaken,
+  utsagneneAkseptenGjelder,
+  utsagneneKravetGjelder,
+} from '../utledning/posten.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
 import { type Kommando, type Svarutkast } from './kommando.ts';
-import { kraveneISaken, kravetsNoekkel } from './poster.ts';
+import { kraveneISaken, kravetsNoekkel, posteneSomEmne } from './poster.ts';
 
 /** En annen sak kommandoen leser, med koden den har fått (LV-U47). */
 export interface LestAnnenSak {
@@ -116,14 +122,27 @@ function alleredeBestridt(
   }
 }
 
-/** En annen sak endringsordren viser til, med omtalen av den. */
+/** Kalleren har ikke lest EO-saken, eller en annen sak kjernen må prøve kommandoen mot. */
+export class SakErIkkeLest extends Error {
+  readonly hva: 'endringsordren' | 'annen_sak';
+  constructor(hva: 'endringsordren' | 'annen_sak', melding: string) {
+    super(melding);
+    this.hva = hva;
+  }
+}
+
+/** En annen sak endringsordren viser til, med omtalen av den og utsagnene den bestred i første brev. */
 function lesAndreSaken(
   sakId: string,
   endringsordren: LestEndringsordre,
   kjerne: Kjerne
-): { u: Utledning; omtalt: string } {
+): { u: Utledning; omtalt: string; bestred: BestridtUtsagn[] } {
   const s = endringsordren.saker.get(sakId);
-  if (!s) throw new Error(`Kalleren leste ikke saken ${sakId} endringsordren viser til`);
+  if (!s)
+    throw new SakErIkkeLest(
+      'annen_sak',
+      `Kalleren leste ikke saken ${sakId} endringsordren viser til`
+    );
   const lest = lesJournal(s.journal, kjerne.leserformat);
   const sak = lest.find((h) => h.art === 'sak');
   const tittel = sak?.art === 'sak' ? sak.tittel : null;
@@ -132,12 +151,17 @@ function lesAndreSaken(
     omtalt: s.sakskode
       ? BREVTEKSTENS_ORDLYD.sak(sakensKode(s.sakskode), tittel ?? '')
       : ENDRINGSORDRENS_ORD.sakene.utenKode(tittel ?? sakId),
+    bestred: lest.flatMap((h) =>
+      h.art === 'dokument'
+        ? h.dokument.utsagn.flatMap((x) => (x.art === 'bestridelse_av_utsagn' ? x.utsagn : []))
+        : []
+    ),
   };
 }
 
 /**
  * Om sakene i `tidligere` kan ha bestridt det samme som utsagnene `mine`. To avslag i samme
- * endringsordre kan ha latt den samme posten stå.
+ * endringsordre kan ha latt den samme posten stå, når det første har en post bak seg.
  */
 function kanGjeldeDetSamme(
   mine: readonly BestridtUtsagn[],
@@ -146,7 +170,7 @@ function kanGjeldeDetSamme(
   const erAvslag = (id: string) => utsagnene.get(id)?.art === 'avslag';
   return (tidligere) =>
     tidligere.utsagn.some((id) =>
-      mine.some((b) => b.id === id || (erAvslag(b.id) && erAvslag(id)))
+      mine.some((b) => b.id === id || (b.staar?.length && erAvslag(b.id) && erAvslag(id)))
     );
 }
 
@@ -321,24 +345,14 @@ export function bestridelsen(
 /** Det sperren sier om kravet eller aksepten den stopper. */
 const SPERREN = {
   krav: {
-    gjortOpp: 'Kravet kan derfor ikke sendes i denne saken.',
-    bestridt:
-      'Du kan sende kravet her når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.',
+    behandlet: 'Kravet kan derfor ikke sendes her.',
+    bestridt: 'Kravet kan ikke sendes',
   },
   aksept: {
-    gjortOpp: 'Svaret kan derfor ikke godtas.',
-    bestridt:
-      'Du kan godta svaret når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.',
+    behandlet: 'Svaret kan derfor ikke godtas.',
+    bestridt: 'Svaret kan ikke godtas',
   },
 } as const;
-
-/** Posten eller postene bak utsagnet, først i en setning. */
-function postenOmtalt(b: BestridtUtsagn, eoKode: string): string {
-  const staar = somStaar([b]).map(omtalenAvPosten);
-  return staar.length
-    ? `${staar.length > 1 ? 'Postene' : 'Post'} ${liste(staar)}`
-    : `Avslaget i endringsordre ${eoKode}`;
-}
 
 /**
  * Det som hindrer et krav eller en aksept i en KOE som bestrider: en annen sak bestrider den samme
@@ -353,60 +367,78 @@ export function sperrenForPosten(
   kjerne: Kjerne
 ): Avvisning | null {
   if (!u.bestridelsen || (k.type !== 'krav' && k.type !== 'aksept')) return null;
+  if (k.spor === 'forhold') return null;
   if (!endringsordren)
-    throw new Error(
+    throw new SakErIkkeLest(
+      'endringsordren',
       `Kalleren leste ikke EO-saken ${u.bestridelsen.endringsordre} KOE-en bestrider`
     );
-  if (k.spor === 'forhold') return null;
   if (endringsordren.sakId !== u.bestridelsen.endringsordre)
     throw new Error(`Kalleren leste EO-saken ${endringsordren.sakId}, ikke den KOE-en bestrider`);
-  const krav = k.type === 'krav' ? k : kravetSvaretGjelder(u, k.spor);
-  const mine = krav ? utsagneneKravetGjelder(u.bestridelsen.utsagn, krav) : [];
+  const mine =
+    k.type === 'krav'
+      ? utsagneneKravetGjelder(u.bestridelsen.utsagn, k)
+      : utsagneneISvaret(u, u.bestridelsen.utsagn, k.spor);
   if (!mine.length) return null;
+  const detSamme = somStaar(mine).length ? 'den samme posten' : 'det samme avslaget';
 
   const eoKode = sakensKode(endringsordren.sakskode);
-  const { gjortOpp, bestridt } = SPERREN[k.type];
+  const { behandlet, bestridt } = SPERREN[k.type];
   const lest = lesJournal(endringsordren.journal, kjerne.leserformat);
   const brevet = endringsordrebrevet(lest);
   if (!brevet || !utled(lest, kjerne.regler).forstaatt)
     return avvis(
       'SAK_IKKE_FORSTAATT',
-      `Noe av innholdet i endringsordre ${eoKode} kan ikke leses her, så det er ikke avklart om en annen sak bestrider den samme posten. Last siden på nytt og prøv igjen.`
+      `Endringsordre ${eoKode} har innhold som ikke kan leses her. Det er derfor uklart om en annen sak bestrider ${detSamme}. Last siden på nytt og prøv igjen.`
     );
   const andre = bestridelseneIEndringsordren(lest)
     .filter((x) => x.sak !== sakId)
     .filter(kanGjeldeDetSamme(mine, utsagneneIEndringsordren(brevet)));
-  const funnet: { art: 'gjort_opp' | 'bestridt'; post: string; sak: string }[] = [];
+  const funnet: { art: 'gjort_opp' | 'bestridt'; poster: StaaendePost[]; sak: string }[] = [];
   for (const { sak } of andre) {
     const annen = lesAndreSaken(sak, endringsordren, kjerne);
+    // EO-U55: bestridelsen i det første brevet endres ikke av det kjernen ikke forstår etterpå.
+    const bestredAnnet =
+      annen.bestred.length > 0 &&
+      !annen.bestred.some((x) => mine.some((b) => gjelderSammePost(b, x)));
+    if (bestredAnnet) continue;
     if (!annen.u.forstaatt)
       return avvis(
         'SAK_IKKE_FORSTAATT',
-        `Noe av innholdet i ${annen.omtalt} kan ikke leses her, så det er ikke avklart om den saken bestrider den samme posten. Last siden på nytt og prøv igjen.`
+        `${stor(annen.omtalt)} har innhold som ikke kan leses her. Det er derfor uklart om den bestrider ${detSamme}. Last siden på nytt og prøv igjen.`
       );
-    for (const b of mine) {
-      const art = postenISaken(b, annen.u);
-      if (art) funnet.push({ art, post: postenOmtalt(b, eoKode), sak: annen.omtalt });
-    }
+    const art = mine.map((b) => postenISaken(b, annen.u)).find((x) => x !== null);
+    if (art)
+      funnet.push({
+        art,
+        poster: fellesPoster(mine, ikkeOpphevet(annen.u)),
+        sak: annen.omtalt,
+      });
   }
   // Er én post gjort opp, hjelper det ikke at bestridelsen av en annen avsluttes.
   const hinder = funnet.find((x) => x.art === 'gjort_opp') ?? funnet[0];
   if (!hinder) return null;
+  const { emne, ordet } = posteneSomEmne(hinder.poster, `avslaget i endringsordre ${eoKode}`);
   return hinder.art === 'gjort_opp'
     ? avvis(
         'UTSAGNET_ER_GJORT_OPP',
-        `${hinder.post} er gjort opp i en ny endringsordre etter bestridelsen i ${hinder.sak}. ${gjortOpp} Er totalentreprenøren uenig i den nye endringsordren, kan den bestrides i en ny KOE.`
+        `${emne} er behandlet i en ny endringsordre etter ${hinder.sak}. ${behandlet} Er du uenig i den nye endringsordren, kan du bestride den i en egen sak.`
       )
     : avvis(
         'UTSAGNET_ER_BESTRIDT',
-        `${hinder.post} er bestridt i ${hinder.sak}, og en post kan bare være bestridt i én sak om gangen. ${bestridt}`
+        `${emne} er bestridt i ${hinder.sak}. ${bestridt} så lenge ${ordet} er bestridt der.`
       );
 }
 
-/** Kravversjonen svaret som kan godtas, gjelder. Et svar på et varsel gjelder ikke et krav. */
-function kravetSvaretGjelder(u: Utledning, spor: Kravspor): Krav | undefined {
+/** Utsagnene en aksept av svaret i sporet gjelder. Et svar på et varsel gjelder ikke et krav. */
+function utsagneneISvaret(
+  u: Utledning,
+  bestridt: readonly BestridtUtsagn[],
+  spor: Kravspor
+): BestridtUtsagn[] {
   const { krav, gjeldendeSvar } = u.spor[spor];
-  return krav.find((x) => x.id === gjeldendeSvar?.gjelder);
+  const besvart = krav.find((x) => x.id === gjeldendeSvar?.gjelder);
+  return besvart && gjeldendeSvar ? utsagneneAkseptenGjelder(bestridt, besvart, gjeldendeSvar) : [];
 }
 
 /** Henvisningsraden i EO-saken for bestridelsen i brevet `rad`, eller `null` uten bestridelse. */

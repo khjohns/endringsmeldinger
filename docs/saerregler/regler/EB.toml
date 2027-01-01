@@ -2266,14 +2266,16 @@ tema = ["rapporten, sakslisten og visningen"]
 [[regel]]
 id = "EB-154"
 steg = 8
-regel = "Totalentreprenøren kan ikke kreve noe for en post, eller godta et svar om den, mens en annen sak bestrider posten eller et avslag som lot den stå. Det samme gjelder når en ny endringsordre har gjort den opp i den andre saken. Det gjelder også et svar om flere poster når en annen sak bestrider én av dem. Et svar på forholdet kan godtas."
+regel = "Totalentreprenøren kan ikke kreve noe for en post, eller godta et svar om den, mens en annen sak bestrider posten eller et avslag som lot den stå. Det samme gjelder når en ny endringsordre har gjort den opp i den andre saken. Det gjelder også et svar om flere poster når en annen sak bestrider én av dem, og en post kravet lot stå uendret når svaret endrer den. Et svar på forholdet kan godtas."
 sted = [
   "kjerne/kommandoer/bestridelse.ts:sperrenForPosten",
   "kjerne/utledning/posten.ts:postenISaken",
   "kjerne/utledning/posten.ts:gjelderSammePost",
+  "kjerne/utledning/posten.ts:utsagneneAkseptenGjelder",
 ]
-belegg = ["EO-U92", "EO-U76 punkt 4"]
+belegg = ["EO-U92", "EO-U76 punkt 4", "VS-U146 punkt 12"]
 tester = [
+  "kjerne/tester/posten.test.ts: svaret endrer en post kravet lot stå uendret, og kan ikke godtas når en nyere sak bestrider den (EO-U92 tilfelle 1, VS-U146 punkt 12)",
   "kjerne/tester/posten.test.ts: AK-01 og F4: svaret i den eldre saken kan ikke godtas mens en nyere sak bestrider posten",
   "kjerne/tester/posten.test.ts: F3 og FF-08F: et nytt krav i den eldre saken stoppes mens en nyere sak bestrider posten",
 ]
@@ -2286,20 +2288,22 @@ dekker = [
   "M:F3325b",
   "M:F3325d",
   "M:F3325h",
+  "M:F3325i",
 ]
 
 [[regel]]
 id = "EB-155"
 steg = 8
-regel = "Har en annen sak bestridt den samme posten, og løsningen ikke forstår den saken, stoppes et krav og en aksept om posten. En annen sak som bare har bestridt andre poster, stopper ikke."
+regel = "Har en annen sak bestridt den samme posten, og løsningen ikke forstår den saken, stoppes et krav og en aksept om posten. En annen sak som bare har bestridt andre poster, eller et annet avslag uten den samme posten bak seg, stopper ikke."
 sted = ["kjerne/kommandoer/bestridelse.ts:sperrenForPosten"]
 belegg = ["MM-U2", "EO-U92"]
 tester = [
   "kjerne/tester/posten.test.ts: en annen sak kjernen ikke forstår, stopper aksepten når den har bestridt den samme posten (MM-U2)",
+  "kjerne/tester/posten.test.ts: en annen sak kjernen ikke forstår, stopper ikke når den bestred et avslag uten den samme posten bak seg",
 ]
 utfall = "med videre"
 tema = ["bestridelse og fradrag", "flere saker"]
-dekker = ["K:kjerne/kommandoer/bestridelse.ts:sperrenForPosten:SAK_IKKE_FORSTAATT", "M:F3325f"]
+dekker = ["K:kjerne/kommandoer/bestridelse.ts:sperrenForPosten:SAK_IKKE_FORSTAATT", "M:F3325f", "M:F3325j"]
 
 [[regel]]
 id = "EB-156"

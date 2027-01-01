@@ -149,16 +149,15 @@ const FJORTEN_DAGER: Handling[] = [
 const I_KOE_3: Handling[] = [bestridelsen(3, 1, ['F1']), fristkravet(3, [18])];
 const AKSEPTEN = aksepten(2, 'S2b');
 
-const BESTRIDT_I_KOE_3 =
-  'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»), og en post kan bare være bestridt i én sak om gangen.';
-const gjortOppIKoe3 = (hindret: string) =>
-  `Post F1 i endringsordre EO-1 er gjort opp i en ny endringsordre etter bestridelsen i sak KOE-3 («Saken KOE-3»). ${hindret} Er totalentreprenøren uenig i den nye endringsordren, kan den bestrides i en ny KOE.`;
+const BESTRIDT_I_KOE_3 = 'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»).';
+const behandletIKoe3 = (hindret: string) =>
+  `Post F1 i endringsordre EO-1 er behandlet i en ny endringsordre etter sak KOE-3 («Saken KOE-3»). ${hindret} Er du uenig i den nye endringsordren, kan du bestride den i en egen sak.`;
 
 describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () => {
   it('AK-01 og F4: svaret i den eldre saken kan ikke godtas mens en nyere sak bestrider posten', async () => {
     expect(await avvisningen([...FJORTEN_DAGER, ...I_KOE_3], AKSEPTEN)).toEqual({
       regel: 'UTSAGNET_ER_BESTRIDT',
-      melding: `${BESTRIDT_I_KOE_3} Du kan godta svaret når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.`,
+      melding: `${BESTRIDT_I_KOE_3} Svaret kan ikke godtas så lenge posten er bestridt der.`,
     });
     expect(await bestrider([...FJORTEN_DAGER, ...I_KOE_3], 'KOE-2')).toEqual([]);
     expect(await bestrider([...FJORTEN_DAGER, ...I_KOE_3], 'KOE-3')).toEqual(['F1']);
@@ -174,7 +173,7 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
     const eo2 = endringsordren(2, ['KOE-3'], { poster: [fristpost('F2', 1, 12, ['K3-f'])] });
     expect(await avvisningen([...FJORTEN_DAGER, ...I_KOE_3, eo2], AKSEPTEN)).toEqual({
       regel: 'UTSAGNET_ER_GJORT_OPP',
-      melding: gjortOppIKoe3('Svaret kan derfor ikke godtas.'),
+      melding: behandletIKoe3('Svaret kan derfor ikke godtas.'),
     });
   });
 
@@ -184,8 +183,10 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
 
   it('AK-05: svaret kan ikke godtas når en ny endringsordre har avslått kravet i den nyere saken', async () => {
     const eo2 = endringsordren(2, ['KOE-3'], { avslag: [{ gjelder: 'K3-f', navn: 'A1' }] });
-    const avvist = await avvisningen([...FJORTEN_DAGER, ...I_KOE_3, eo2], AKSEPTEN);
-    expect(avvist?.regel).toBe('UTSAGNET_ER_GJORT_OPP');
+    expect(await avvisningen([...FJORTEN_DAGER, ...I_KOE_3, eo2], AKSEPTEN)).toEqual({
+      regel: 'UTSAGNET_ER_GJORT_OPP',
+      melding: behandletIKoe3('Svaret kan derfor ikke godtas.'),
+    });
   });
 
   it('AK-06: svaret om to poster kan ikke godtas når en nyere sak bestrider den ene', async () => {
@@ -203,6 +204,43 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
       melding: expect.stringContaining(BESTRIDT_I_KOE_3),
     });
     expect(await avvisningen([...steg, trekket(3)], AKSEPTEN)).toBeNull();
+  });
+
+  /** To poster, der kravet bare endrer dagene i F2. Avslagene er godtatt, og byggherren svarer `dager`. */
+  const bareF2ErKrevd = (dager: number[]): Handling[] => [
+    endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
+    bestridelsen(2, 1, ['F1', 'F2']),
+    fristkravet(2, [10, 6]),
+    svaret(2, [0, 0]),
+    aksepten(2, 'S2-f'),
+    nyttSvar(2, dager, 'S2b', 'S2-f'),
+  ];
+
+  it('svaret endrer en post kravet lot stå uendret, og kan ikke godtas når en nyere sak bestrider den (EO-U92 tilfelle 1, VS-U146 punkt 12)', async () => {
+    const steg = bareF2ErKrevd([8, 5]);
+    expect(await avvisningen([...steg, ...I_KOE_3], AKSEPTEN)).toMatchObject({
+      regel: 'UTSAGNET_ER_BESTRIDT',
+      melding: expect.stringContaining(BESTRIDT_I_KOE_3),
+    });
+    expect(await avvisningen(steg, AKSEPTEN)).toBeNull();
+  });
+
+  it('avvisningen nevner alle postene den andre saken bestrider', async () => {
+    const steg = [
+      ...bareF2ErKrevd([8, 5]),
+      bestridelsen(3, 1, ['F1', 'F2']),
+      fristkravet(3, [18, 9]),
+    ];
+    expect((await avvisningen(steg, AKSEPTEN))?.melding).toBe(
+      'Post F1 og F2 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Svaret kan ikke godtas så lenge postene er bestridt der.'
+    );
+  });
+
+  it.each([
+    ['bekrefter dagene i', [10, 5]],
+    ['avslår kravet om', [0, 5]],
+  ])('svaret %s posten den nyere saken bestrider, og kan godtas', async (_, dager) => {
+    expect(await avvisningen([...bareF2ErKrevd(dager), ...I_KOE_3], AKSEPTEN)).toBeNull();
   });
 
   it('AK-07: svaret som gir alt som er krevd, kan heller ikke godtas mens en nyere sak bestrider posten', async () => {
@@ -231,7 +269,7 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15])];
     expect(await avvisningen(steg, fristkravet(2, [16, 3], 'K2-f2'))).toEqual({
       regel: 'UTSAGNET_ER_BESTRIDT',
-      melding: `${BESTRIDT_I_KOE_3} Du kan sende kravet her når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.`,
+      melding: `${BESTRIDT_I_KOE_3} Kravet kan ikke sendes så lenge posten er bestridt der.`,
     });
   });
 
@@ -249,7 +287,7 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15]), eo2];
     expect(await avvisningen(steg, fristkravet(2, [16, 3], 'K2-f2'))).toEqual({
       regel: 'UTSAGNET_ER_GJORT_OPP',
-      melding: gjortOppIKoe3('Kravet kan derfor ikke sendes i denne saken.'),
+      melding: behandletIKoe3('Kravet kan derfor ikke sendes her.'),
     });
   });
 
@@ -333,7 +371,7 @@ describe('to saker som bestrider den samme posten samtidig', () => {
     expect(utfall).toEqual({
       regel: 'BESTRIDT_I_FLERE_SAKER',
       melding:
-        'Totalentreprenøren bestrider V1 i endringsordre EO-1 både i sak KOE-2 og i sak KOE-3. Posten kan bare gjøres opp i én av sakene. Endringsordren kan sendes når totalentreprenøren bare bestrider posten i den ene av dem.',
+        'Post V1 i endringsordre EO-1 er bestridt både i sak KOE-2 og i sak KOE-3. Posten kan bare gjøres opp i én av dem. Fjern en av sakene.',
     });
   });
 
@@ -370,8 +408,11 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
   const steg = [...FJORTEN_DAGER, ...I_KOE_3];
   const kommandoen: Kommando = { type: 'aksept', spor: 'frist', svar: 'svaret', regelversjon: 1 };
 
-  async function sperren(endre: (eo: LestEndringsordre) => LestEndringsordre | undefined) {
-    const k = await kjoert(steg);
+  async function sperren(
+    endre: (eo: LestEndringsordre) => LestEndringsordre | undefined,
+    { foer = steg, kommando = kommandoen }: { foer?: Handling[]; kommando?: Kommando } = {}
+  ) {
+    const k = await kjoert(foer);
     const lest = async (bane: Bane) => ({
       journal: await bane.journal(),
       sakskode: bane.sakskode!,
@@ -387,17 +428,22 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
     );
     const koe2 = k.sak('KOE-2');
     return sperrenForPosten(
-      kommandoen,
+      kommando,
       koe2.sakId,
       utledJournal(await koe2.journal(), KJERNE),
       endre({ sakId: eo.sakId, ...(await lest(eo)), saker }),
       KJERNE
     );
   }
-  const ukjent = (sak: LestAnnenSak): LestAnnenSak => ({
+  /** Saken der radene fra og med `fra` har et format kjernen ikke kjenner. */
+  const ukjent = (sak: LestAnnenSak, fra = 1): LestAnnenSak => ({
     ...sak,
-    journal: sak.journal.map((r, i) => (i ? { ...r, format: 9999 } : r)),
+    journal: sak.journal.map((r, i) => (i >= fra ? { ...r, format: 9999 } : r)),
   });
+  const medUkjentKoe3 = (fra?: number) => (eo: LestEndringsordre) => {
+    const koe3 = bestridelseneIEndringsordren(lesJournal(eo.journal, KJERNE.leserformat))[1]!.sak;
+    return { ...eo, saker: new Map(eo.saker).set(koe3, ukjent(eo.saker.get(koe3)!, fra)) };
+  };
 
   it('sperren stopper aksepten med sakene slik serveren leser dem, også saken selv', async () => {
     expect((await sperren((eo) => eo))?.regel).toBe('UTSAGNET_ER_BESTRIDT');
@@ -416,14 +462,69 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
   });
 
   it('en annen sak kjernen ikke forstår, stopper aksepten når den har bestridt den samme posten (MM-U2)', async () => {
-    const avvist = await sperren((eo) => {
-      const koe3 = bestridelseneIEndringsordren(lesJournal(eo.journal, KJERNE.leserformat))[1]!.sak;
-      return { ...eo, saker: new Map(eo.saker).set(koe3, ukjent(eo.saker.get(koe3)!)) };
-    });
-    expect(avvist).toEqual({
+    expect((await sperren(medUkjentKoe3(2)))?.regel).toBe('SAK_IKKE_FORSTAATT');
+    expect(await sperren(medUkjentKoe3())).toEqual({
       regel: 'SAK_IKKE_FORSTAATT',
-      melding: `Noe av innholdet i sak KOE-3 («Saken KOE-3») kan ikke leses her, så det er ikke avklart om den saken bestrider den samme posten. Last siden på nytt og prøv igjen.`,
+      melding:
+        'Sak KOE-3 («Saken KOE-3») har innhold som ikke kan leses her. Det er derfor uklart om den bestrider den samme posten. Last siden på nytt og prøv igjen.',
     });
+  });
+
+  /** EO-1 avslår fristkravet i KOE-4 og KOE-5, som aldri ga noen post, og KOE-2 og KOE-3 bestrider hvert sitt avslag. */
+  const toAvslag: Handling[] = [
+    ...[4, 5].flatMap((n): Handling[] => [
+      {
+        handling: 'krav',
+        sak: `KOE-${n}`,
+        spor: 'forhold',
+        navn: `K${n}-g`,
+        underkategori: 'irregulaer_endring',
+      },
+      fristkravet(n, [7]),
+    ]),
+    endringsordren(1, ['KOE-4', 'KOE-5'], {
+      avslag: [
+        { gjelder: 'K4-f', navn: 'A1' },
+        { gjelder: 'K5-f', navn: 'A2' },
+      ],
+    }),
+    bestridelsen(2, 1, ['A1']),
+    bestridelsen(3, 1, ['A2']),
+    fristkravet(3, [9]),
+  ];
+  const kravet: Kommando = {
+    type: 'krav',
+    spor: 'frist',
+    innhold: { frister: [{ frist_id: 1, navn: 'Fristen', dager: 7 }] },
+  };
+
+  it('en annen sak kjernen ikke kan lese, stopper ikke når avslagene er ulike og mitt ikke har noen post bak seg', async () => {
+    expect(await sperren(medUkjentKoe3(), { foer: toAvslag, kommando: kravet })).toBeNull();
+  });
+
+  it('en annen sak kjernen ikke forstår, stopper ikke når den bestred et avslag uten den samme posten bak seg', async () => {
+    // KOE-4 bestred F1, så avslaget A1 lot posten stå.
+    const foer: Handling[] = [
+      endringsordren(2, [], { poster: [fristpost('F1', 1, 10)] }),
+      bestridelsen(4, 2, ['F1']),
+      fristkravet(4, [14]),
+      ...toAvslag.slice(2),
+    ];
+    expect(await sperren(medUkjentKoe3(2), { foer, kommando: kravet })).toBeNull();
+    expect((await sperren(medUkjentKoe3(), { foer, kommando: kravet }))?.regel).toBe(
+      'SAK_IKKE_FORSTAATT'
+    );
+  });
+
+  it('en annen sak kjernen ikke forstår, stopper ikke når den har bestridt en annen post', async () => {
+    const foer: Handling[] = [
+      endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
+      bestridelsen(2, 1, ['F1']),
+      fristkravet(2, [20]),
+      bestridelsen(3, 1, ['F2']),
+      fristkravet(3, [], 'K3-f', { frister: [{ frist_id: 2, dager: 9 }] }),
+    ];
+    expect(await sperren(medUkjentKoe3(2), { foer, kommando: kravet })).toBeNull();
   });
 });
 

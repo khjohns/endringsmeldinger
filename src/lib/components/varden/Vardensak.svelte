@@ -10,6 +10,7 @@
     sakenErAapen,
     erTrukket,
     IKKE_SENDT,
+    brevhindring,
     type Kjernesakkontekst,
     USIKKERT,
     slikDenVises,
@@ -903,8 +904,8 @@
    * går da tilbake dit med valgene i behold, og brevkontrollen bygges på nytt derfra (oppdragsgiver
    * 07.11, punkt 2 i #1596). Er versjonen uendret, kan en annen sak ha fått nummeret. Brevet lages
    * da igjen av den samme kommandoen, så teksten og hodet avsenderen godkjenner, er det som sendes
-   * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, står brevet og meldingen fra
-   * sendingen.
+   * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, for eksempel fordi en annen sak
+   * bestrider den samme posten (EO-U92), går avsenderen tilbake til skjemaet med grunnen.
    */
   async function byggPaaNytt(k: Kontroll, endret: string = MOTTATT.sakenEndret) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
@@ -915,8 +916,20 @@
       await fokuser(() => meldingen);
       return;
     }
-    const { brevet } = brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
-    if (!brevet) return;
+    const { brevet, aarsak } = brevTilKontrollen(
+      kjernesak,
+      k.kommando,
+      k.vedlegg,
+      (b) => b && brevhindring(b)
+    );
+    if (!brevet) {
+      if (!aarsak) return;
+      kjernesak.fjernFeil();
+      tilArbeid(tilUtkastet(k.utkast), valgt, true);
+      melding = { tekst: aarsak, art: 'endret' };
+      await fokuser(() => meldingen);
+      return;
+    }
     // LV-U2.
     tilArbeid({ ...arbeid, ...brevet }, valgt, true);
   }

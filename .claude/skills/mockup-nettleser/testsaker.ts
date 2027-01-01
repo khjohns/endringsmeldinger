@@ -790,7 +790,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       );
 
       // Totalentreprenøren bestrider posten på 10 dager. Visningen har ikke handlingen.
-      const bestrid = async (sakstittel: string, dager: number, foer?: Awaited<ReturnType<typeof iSaken>>) => {
+      const bestrid = async (sakstittel: string, dager: number, foer: Awaited<ReturnType<typeof iSaken>>[] = []) => {
         const opprettet = await kall('TE', '/api/kjerne/saker', {
           kommando_id: crypto.randomUUID(),
           kommando: { type: 'opprett_sak', sakstittel },
@@ -799,8 +799,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         const k = await iSaken(koe);
         for (const bane of (await iSaken(eoSak)).saker.values())
           k.saker.set('EO-1', { ...bane, skriv: async () => {} });
-        // Kjernen leser også saken som har bestridt posten før.
-        if (foer) k.saker.set('før', foer.bane);
+        // Kjernen leser også sakene som har bestridt posten før.
+        for (const [i, f] of foer.entries()) k.saker.set(`før ${i}`, f.bane);
         const posten = (await k.saker.get('EO-1')!.journal())
           .flatMap((r) => (r.data.utsagn ?? []) as { id: string; frister?: { dager: number }[] }[])
           .find((p) => p.frister?.some((f) => f.dager === 10));
@@ -831,7 +831,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       // EO-U92 (#3325): kravet er trukket, og en annen sak bestrider posten. Et nytt krav stoppes her.
       const trekket = await k.send({ handling: 'trekk', spor: 'frist' });
       if (!trekket?.godtatt) throw new Error(`Trekket ble avvist: ${JSON.stringify(trekket)}`);
-      await bestrid('Ny uenighet om dagene for sjakten', 18, k);
+      const nyere = await bestrid('Ny uenighet om dagene for sjakten', 18, [k]);
       await te.goto(`${origin}${prosjektet}/${koe}?spor=frist`);
       const paaTe = (navn: string) => te.getByRole('button', { name: navn, exact: true }).click(vent);
       await paaTe('Send krav om fristforlengelse');
@@ -845,6 +845,25 @@ export const TESTSAKER: Record<string, Testsak> = {
         .first()
         .waitFor(vent);
       await bildene(te, ut, 'posten-i-en-annen-sak')('te');
+
+      // EO-U92: avslaget er godtatt, byggherren svarer så 12 dager, og en tredje sak bestrider posten.
+      const [avslaget] = fristsvaret(1, 0).svar as Record<string, unknown>[];
+      for (const handling of [
+        fristsvaret(1, 0, true),
+        { handling: 'aksept', spor: 'frist', svar: 'S-f1' },
+        { handling: 'revisjon', ...avslaget, navn: 'S-f2', erstatter: 'S-f1', frister: [{ dager: 12 }] },
+      ] as Handling[]) {
+        const utfall = await nyere.k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`${handling.handling} ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      await bestrid('Tredje uenighet om dagene for sjakten', 16, [k, nyere.k]);
+      await te.goto(`${origin}${prosjektet}/${nyere.koe}?spor=frist`);
+      await te.getByRole('button', { name: /^Godta svaret/ }).first().click(vent);
+      await te
+        .getByText(/er bestridt i sak KOE-6 \(«Tredje uenighet om dagene for sjakten»\)/)
+        .first()
+        .waitFor(vent);
+      await bildene(te, ut, 'aksepten-av-posten-i-en-annen-sak')('te');
     },
   },
   'veiledningen-ved-tre-krav': {

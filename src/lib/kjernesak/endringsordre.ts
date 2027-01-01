@@ -172,7 +172,8 @@ export const bestridtEndringsordre = (journal: Journalrad[]): string | null =>
 /**
  * EO-saken KOE-saken bestrider utsagn i, med de andre KOE-sakene som har bestridt noe i den, slik
  * forhåndsvisningen av et krav og en aksept trenger den (`sperrenForPosten`, EO-U92). `undefined` når
- * saken ikke bestrider noe. Serveren leser sakene på nytt når brevet sendes.
+ * saken ikke bestrider noe. En sak som ikke kan leses, mangler i `saker`, og kjernen kaster
+ * `SakErIkkeLest` når kommandoen må prøves mot den. Serveren leser sakene på nytt når brevet sendes.
  */
 export async function lesEndringsordrenSakenBestrider(
   sakId: string,
@@ -187,8 +188,17 @@ export async function lesEndringsordrenSakenBestrider(
     bestridelseneIEndringsordren(lesJournal(lest.journal, KJERNE.leserformat)).map((b) => b.sak)
   );
   andre.delete(sakId);
-  const saker = await Promise.all([...andre].map(async (id) => [id, await lesSak(id)] as const));
-  return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker: new Map(saker) };
+  const saker = new Map<string, SakIProsjektet>();
+  await Promise.all(
+    [...andre].map(async (id) => {
+      try {
+        saker.set(id, await lesSak(id));
+      } catch (e) {
+        console.error(e);
+      }
+    })
+  );
+  return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker };
 }
 
 /** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */
