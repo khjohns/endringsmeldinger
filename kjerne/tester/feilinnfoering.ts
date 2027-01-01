@@ -5033,7 +5033,7 @@ const MUTASJONER: Mutasjon[] = [
       'byggherren får svare på et varsel for seg selv om en kravpost bygger på det (VS-U146 punkt 16)',
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
-      ['kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id))', 'false'],
+      ['kravposterI(krav).some((post) => kravpostenByggerPaa(post, varsel.id))', 'false'],
     ],
     mal: [
       'svaret på varselet avvises straks kravet bygger på det',

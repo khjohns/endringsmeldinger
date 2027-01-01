@@ -42,11 +42,11 @@ function endretTilFastSum(hjemmel: Hjemmel, foerFastSum?: (s: Sak, varsel: strin
 }
 
 describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#3710)', (hjemmel) => {
-  const P1 = (id: string) => [{ id, besvares: 'for_seg', poster: ['P1'] }];
+  const forP1 = (id: string) => [{ id, besvares: 'for_seg', poster: ['P1'] }];
 
   it('byggherren får vite at varselet må besvares for seg, og kan gjøre det', () => {
     const { s, varsel } = endretTilFastSum(hjemmel);
-    expect(meldt(s)).toEqual(P1(varsel));
+    expect(meldt(s)).toEqual(forP1(varsel));
     expect(s.avvist('BH', svaretPaaVarselet(hjemmel, varsel, 'for sent'))).toBeNull();
   });
 
@@ -54,7 +54,7 @@ describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#
     const { s, varsel } = endretTilFastSum(hjemmel, (sak) =>
       sak.send('BH', svaretPaaKravet(sak, ['for sent']))
     );
-    expect(meldt(s)).toEqual(P1(varsel));
+    expect(meldt(s)).toEqual(forP1(varsel));
   });
 
   it('varselet er ikke med mens kravposten bygger på det', () => {
@@ -117,7 +117,7 @@ describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#
     k.innhold.kravposter[0]!.varsler = [{ hjemmel, varsel }];
     s.send('TE', k);
     expect(gjeldende(s).innhold).toMatchObject({ kravposter: [{ varsler: [{ id: varsel }] }] });
-    expect(meldt(s)).toEqual(P1(varsel));
+    expect(meldt(s)).toEqual(forP1(varsel));
     expect(s.avvist('BH', svaretPaaVarselet(hjemmel, varsel, 'for sent'))).toBeNull();
   });
 
