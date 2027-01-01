@@ -419,9 +419,22 @@ function innsigelsenISvaret(x: {
           .getByRole('button', { name: /^(Svar på|Send nytt svar)/ })
           .first()
           .click({ timeout: 30_000 });
-        for (const punkt of x.punktene[spor] ?? []) await tidligereSvar(bh, punkt, ['For sent']);
-        if (await bh.getByRole('radio', { name: 'Varselet kom for sent', checked: true }).count())
-          throw new Error(`Innsigelsen er valgt på forhånd i svaret på ${spor} (VS-U146 punkt 12)`);
+        const ikkeValgt = async () => {
+          if (await bh.getByRole('radio', { name: 'Varselet kom for sent', checked: true }).count())
+            throw new Error(`Innsigelsen er valgt på forhånd i svaret på ${spor} (VS-U146 punkt 12)`);
+        };
+        for (const punkt of x.punktene[spor] ?? []) {
+          if (punkt === '34.1.3') {
+            // Svaret står ved den særskilte posten (VS-U184).
+            await ikkeValgt();
+            await bilderIToBredder(bh, `${ut}/innsigelsen-${spor}-p1`);
+            await kontrollerAxe(bh, `skjemaet for ${spor} ved P1`);
+            await x.velg(bh);
+            await bh.getByRole('button', { name: /^(Svar på|Endre svaret på|Endre) P2/ }).click({ timeout: 30_000 });
+          }
+          await tidligereSvar(bh, punkt, ['For sent']);
+        }
+        await ikkeValgt();
         await bilderIToBredder(bh, `${ut}/innsigelsen-${spor}`);
         await kontrollerAxe(bh, `skjemaet for ${spor}`);
         await x.velg(bh);
@@ -4815,7 +4828,6 @@ export const TESTSAKER: Record<string, Testsak> = {
     kategori: { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
     sporene: ['forhold', 'frist'],
     etter: (kravene) => kravene,
-    // Stopper i svaret på fristkravet til #3706 er rettet.
     punktene: { forhold: ['32.2'], frist: ['33.4', '33.6.1'] },
     velg: svarPaaNytt,
   }),

@@ -289,10 +289,10 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(VENT);
       await f.begge('avsluttet', 'Avslaget på forholdet er godtatt', 'saken er avsluttet', 'Avslaget i brev 5 er godtatt i brev 6, og saken er avsluttet.');
       await f.begge('avsluttet-vederlaget', 'Avslaget på forholdet er godtatt i brev 6, så kravet er falt bort.', 'P1 · Falt bort');
-      await f.merketVedVederlaget('avsluttet-kravene', 'Falt bort', 'brev 6');
       for (const side of [te, bh])
         if (await side.getByRole('button', { name: /^(Send nytt svar|Svar på|Oppdater påberopelse|Send krav|Godta|Trekk)/ }).count())
           throw new Error('Den avsluttede saken tilbyr en handling som ikke kan gjøres');
+      await f.merketVedVederlaget('avsluttet-kravene', 'Falt bort', 'brev 6');
 
       // Etterpå avvises det som ble godtatt før aksepten. Dokumenter, innlegg og rettinger godtas.
       const avsluttet = { status: 400, feil: 'SAK_AVSLUTTET' };
