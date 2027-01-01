@@ -116,6 +116,8 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U85](../../plans/vedtak.md#eo-u85) | — | — | BF-06 |
 | [EO-U86](../../plans/vedtak.md#eo-u86) | — | — | BF-06 |
 | [EO-U87](../../plans/vedtak.md#eo-u87) | — | — | BF-06 |
+| [EO-U88](../../plans/vedtak.md#eo-u88) | — | — | BF-06, BF-56 |
+| [EO-U89](../../plans/vedtak.md#eo-u89) | — | — | BF-06, BF-14 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -535,7 +537,7 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |
 | [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
 | [VS-U137](../../plans/vedtak.md#vs-u137) | — | BF-49 bh-svarer-etter-det-eldre-kravet | — |
-| [VS-U146](../../plans/vedtak.md#vs-u146) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret, BF-48C te-skal-legge-til-varselet, BF-48C te-har-lagt-til-varselet, BF-48C bh-har-mottatt-kravet, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-49 te-har-lagt-til-varselet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 datoen-er-rettet-i-en-lukket-sak, BF-52 te-har-mottatt-svaret | BF-05 paaberopelsen-er-sendt, BF-08 te-har-mottatt-svaret, BF-48C te-skal-legge-til-varselet, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-52 te-har-mottatt-svaret | BF-06, BF-10, BF-57 |
+| [VS-U146](../../plans/vedtak.md#vs-u146) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret, BF-48C te-skal-legge-til-varselet, BF-48C te-har-lagt-til-varselet, BF-48C bh-har-mottatt-kravet, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-49 te-har-lagt-til-varselet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 datoen-er-rettet-i-en-lukket-sak, BF-52 te-har-mottatt-svaret | BF-05 paaberopelsen-er-sendt, BF-08 te-har-mottatt-svaret, BF-48C te-skal-legge-til-varselet, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-52 te-har-mottatt-svaret | BF-06, BF-10, BF-14, BF-20, BF-57 |
 | [VS-U163](../../plans/vedtak.md#vs-u163) | BF-45 te-har-mottatt-svaret, BF-47 te-har-mottatt-foresporselen | BF-47 te-har-mottatt-foresporselen | — |
 | [VS-U164](../../plans/vedtak.md#vs-u164) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-48C bh-har-svart-paa-kravet, BF-52 te-har-mottatt-svaret | BF-48C bh-har-svart-paa-kravet | — |
 | [VS-U165](../../plans/vedtak.md#vs-u165) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-44 te-har-mottatt-svaret | — |

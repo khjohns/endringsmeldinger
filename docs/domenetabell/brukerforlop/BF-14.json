@@ -134,6 +134,7 @@
     ]
   },
   "kilder": [
+    "VS-U146",
     "LV-U95",
     "LV-U122",
     "VS-U169",
@@ -219,7 +220,8 @@
     "VS-U184",
     "VS-U185",
     "VS-U187",
-    "EO-U81"
+    "EO-U81",
+    "EO-U89"
   ],
   "venter_paa": [
     "#1299",
@@ -367,6 +369,11 @@
       "dato": "2027-01-01",
       "forhold": "VS-U187, #3686 og EO-U81, #3425",
       "hva": "D-21: byggherren tar stilling på nytt til en innsigelse de selv har hatt. D-15: unntaket for en kravpost mot et fradrag uten beløp er opphevet."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U89, #3425",
+      "hva": "U-21 og D-13: «Krev det byggherren godkjente» vises bare når tallet kan kreves, og svaret kan være lavere enn det som står i endringsordren når byggherren bekrefter det."
     }
   ]
 }

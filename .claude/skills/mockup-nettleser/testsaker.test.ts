@@ -20,8 +20,8 @@ describe('testsakene for saksruta (#2349)', () => {
     expect((await bane.journal()).length).toBeGreaterThan(t.steg.length);
   });
 
-  it('to-kravposter-i-senere-lag har to kravposter etter justerte enhetspriser og et avslått forhold (#2336)', async () => {
-    const k = await kjoer(testsakSomForloep('to-kravposter-i-senere-lag'), minnebane());
+  it('to-kravposter-med-innsigelser har to kravposter etter justerte enhetspriser og et avslått forhold (#2336)', async () => {
+    const k = await kjoer(testsakSomForloep('to-kravposter-med-innsigelser'), minnebane());
     const u = await k.utledning();
     expect(u.spor.forhold.gjeldendeSvar?.standpunkter).toEqual([
       expect.objectContaining({ art: 'forhold', resultat: 'avslaatt' }),

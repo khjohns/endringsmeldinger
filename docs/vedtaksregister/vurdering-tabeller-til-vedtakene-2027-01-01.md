@@ -2,7 +2,8 @@
 
 Tabellene til [EO-U81](../plans/vedtak.md#eo-u81), [EO-U82](../plans/vedtak.md#eo-u82),
 [EO-U83](../plans/vedtak.md#eo-u83), [EO-U84](../plans/vedtak.md#eo-u84),
-[EO-U85](../plans/vedtak.md#eo-u85) og [VS-U187](../plans/vedtak.md#vs-u187). Forløpene FF-01 til
+[EO-U85](../plans/vedtak.md#eo-u85), [EO-U88](../plans/vedtak.md#eo-u88), [EO-U89](../plans/vedtak.md#eo-u89) og
+[VS-U187](../plans/vedtak.md#vs-u187), og til lesningen i [KA-U92](../plans/vedtak.md#ka-u92). Forløpene FF-01 til
 FF-12 er F1 til F12 i [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059)
 som fulgte spørsmålene, regnet på nytt etter svarene.
 
@@ -54,8 +55,10 @@ Fradraget er 100 000 kr når raden ikke sier noe annet.
 | KF-07 | Et fradrag på 60 000 kr. Fradraget som står, er uten beløp, og byggherren har ikke bedt om tilbud | – | Kravet tas imot | Kan ikke regnes | EO-U81, EO-U64 |
 | KF-08 | Lagt til: 0 kr eller et fradrag i en KOE som ikke bestrider noe | – | Kravet tas ikke imot | – | KA-U94, HF-U35 punkt 5 |
 | KF-09 | Lagt til: 0 kr for en bestridt post på 180 000 kr | – | Kravet tas ikke imot | – | EO-U81, KA-U94, HF-U35 punkt 5 |
-| KF-10 | Lagt til: 300 000 kr for en bestridt post på 180 000 kr | Svarer 0 kr | Posten skal bli 0 kr. Det er ikke et avslag | 120 000 kr | EO-U81 |
+| KF-10 | Lagt til: 300 000 kr for en bestridt post på 180 000 kr | Svarer 0 kr | Posten skal bli 0 kr. Det er ikke et avslag. Byggherren må bekrefte, for svaret er lavere enn det som står | 120 000 kr | EO-U81, EO-U89 |
 | KF-11 | Lagt til: et fradrag på 60 000 kr og, i samme sak, 300 000 kr for en post på 180 000 kr | – | Begge kravene tas imot | 40 000 + 120 000 = 160 000 kr | EO-U82, EO-U75, EO-U76 punkt 3 |
+| KF-12 | Lagt til: regningsarbeid uten samlet beløp | – | Kravet tas imot | Kan ikke regnes | EO-U81 og EO-U83, lesning |
+| KF-13 | Lagt til: enhetspriser til totalentreprenøren uten samlet beløp | – | Kravet tas imot | Kan ikke regnes | EO-U81 og EO-U83, lesning |
 
 ## <a id="bekreftelsen"></a>Når byggherren må bekrefte (EO-U83)
 
@@ -69,6 +72,35 @@ Fradraget er 100 000 kr når raden ikke sier noe annet.
 | BK-06 | Fradrag uten beløp | 20 000 kr til totalentreprenøren | Post på 20 000 kr | 20 000 kr | Ja, fradraget faller bort, og forskjellen kan ikke regnes | EO-U83 |
 | BK-07 | Fradrag på 100 000 kr | Fradrag på 60 000 kr | Avslår kravet | −100 000 kr | Nei, fradraget står | EO-U73 punkt 1 |
 
+## <a id="svaret-i-koe-en"></a>Byggherren svarer i KOE-en med noe lavere enn det som står (EO-U89)
+
+«Fører fram» er det som gjelder hvis innsigelsen om at varselet kom for sent, fører fram. «Ellers» er det byggherren
+mener hvis den ikke gjør det. En strek betyr at byggherren ikke har noen innsigelse.
+
+| ID | Det som står | Kravet | Fører fram | Ellers | Utfallet | Må bekrefte | Følger av |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LS-01 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 150 000 kr | Svaret tas imot | Ja, 150 000 kr er lavere enn det som står | EO-U89 |
+| LS-02 | Post på 180 000 kr | 300 000 kr | – | 150 000 kr | Svaret tas imot | Ja | EO-U89 |
+| LS-03 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 240 000 kr | Svaret tas imot | Nei | EO-U89 |
+| LS-04 | Fradrag på 100 000 kr | Fradrag på 60 000 kr | Kravet er tapt, og −100 000 kr står | Fradrag på 130 000 kr | Svaret tas imot | Ja, −130 000 kr er lavere enn −100 000 kr | EO-U89 |
+| LS-05 | 20 dager | 40 dager | Kravet er tapt, og 20 dager står | 10 dager | Svaret tas imot | Ja | EO-U89 |
+| LS-06 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 180 000 kr | Svaret tas imot | Nei, det er ikke lavere | EO-U89 |
+| LS-07 | 20 dager | 40 dager | Byggherren skriver 25 dager | 15 dager | Svaret tas ikke imot. De 25 dagene står ikke fordi kravet er tapt, og de er bedre for totalentreprenøren enn 15 | – | VS-U146 punkt 15, EO-U89, lesning b |
+| LS-08 | Post på 180 000 kr | 300 000 kr | – | 320 000 kr | Svaret tas ikke imot. Det er høyere enn kravet | – | KA-U88 punkt 3 |
+| LS-09 | 20 dager for frist 1 og 5 dager for frist 2 | 40 og 10 dager | – | 30 og 3 dager | Svaret tas imot | Ja, for frist 2 | EO-U89, lesning c, EO-U83, lesning |
+
+## <a id="krev-det"></a>«Krev det byggherren godkjente» (KA-U92)
+
+Byggherren har svart i KOE-en uten innsigelse og uten vilkår. Totalentreprenøren har så sendt et nytt krav.
+
+| ID | Det som står | Byggherrens svar | «Krev det byggherren godkjente» | Følger av |
+| --- | --- | --- | --- | --- |
+| KG-01 | Post på 180 000 kr | 0 kr | Vises ikke. 0 kr kan ikke kreves for en post (KF-09) | KA-U92, lesning |
+| KG-02 | Fradrag på 100 000 kr | Fradrag på 130 000 kr | Vises ikke. Et større fradrag kan ikke kreves (KF-04) | KA-U92, lesning |
+| KG-03 | Post på 180 000 kr | 150 000 kr | Vises. Totalentreprenøren må bekrefte, for kravet er lavere enn posten | KA-U92, lesning, EO-U73 punkt 3 |
+| KG-04 | Fradrag på 100 000 kr | Fradrag på 80 000 kr | Vises | KA-U92, lesning, EO-U81 |
+| KG-05 | Fradrag på 100 000 kr | 0 kr | Vises. 0 kr kan kreves mot et fradrag (KF-02) | KA-U92, lesning, EO-U81 |
+
 ## <a id="fristene"></a>Flere frister i den bestridte posten (EO-U84)
 
 Posten gir 20 dager for frist 1 og 5 dager for frist 2.
@@ -80,7 +112,18 @@ Posten gir 20 dager for frist 1 og 5 dager for frist 2.
 | FR-03 | Som FR-01. Byggherren avslår, og totalentreprenøren godtar avslaget | – | Posten er ikke lenger bestridt. 20 og 5 dager står | EO-U84, EO-U74, EO-U76 punkt 1 |
 | FR-04 | Endrer frist 1 til 40 dager og frist 2 til 0 dager | 40 dager og 0 dager, etter at totalentreprenøren har bekreftet at frist 2 blir lavere | Begge er krevd | EO-U84, EO-U73 punkt 3. Lesning: kravversjonen er ikke på 0 dager når frist 1 er 40 dager, så HF-U35 punkt 5 avviser den ikke |
 
-## <a id="fullmakten"></a>Verdien når et fradrag blir mindre (EO-U85)
+Radene under gjelder den nye endringsordren når kravet er som i FR-01. «Dagene fullmakten regnes av» er for hver
+frist, med satsen for den (GFK-U29 punkt 3 og 6).
+
+| ID | Ny endringsordre, frist 1 og frist 2 | Må bekrefte | Dagene fullmakten regnes av | Følger av |
+| --- | --- | --- | --- | --- |
+| FR-05 | 40 og 3 dager | Ja, for frist 2 | 40 og 3 dager | EO-U83, lesning, EO-U88 |
+| FR-06 | 40 og 5 dager | Nei | 40 og 5 dager. De 5 uendrede dagene teller | EO-U88 |
+| FR-07 | 20 og 5 dager | Nei | 20 og 5 dager. Alle teller, selv om ingen er endret | EO-U88 |
+| FR-08 | 10 og 3 dager | Ja, for hver av fristene | 10 og 3 dager | EO-U83, lesning, EO-U88 |
+| FR-09 | Ingen. Byggherren svarer 30 dager for frist 1 i KOE-en | Nei | 30 dager for frist 1. Frist 2 er ikke krevd | EO-U84, lesning |
+
+## <a id="fullmakten"></a>Verdien når en ny endringsordre erstatter noe (EO-U85 og EO-U88)
 
 | ID | Fradraget som sto | Ny endringsordre | Verdien | Følger av |
 | --- | --- | --- | --- | --- |
@@ -93,6 +136,21 @@ Posten gir 20 dager for frist 1 og 5 dager for frist 2.
 | FD-07 | Ingen. Fradraget er nytt | Fradrag på 100 000 kr | 0 kr | EO-U49 «Fullmakt og verdi» (GFK-U37) |
 | FD-08 | 100 000 kr, og kravet avslås | Avslaget | 0 kr | EO-U49 «Fullmakt og verdi» (EO-U48) |
 | FD-09 | 100 000 kr, og kravet er 60 000 kr | Ingen. Byggherren svarer 80 000 kr i KOE-en | 20 000 kr | EO-U81 |
+| FD-10 | 100 000 kr, og en post på 180 000 kr | Én post på 150 000 kr for begge | 150 000 + 100 000 = 250 000 kr | EO-U88 |
+| FD-11 | 100 000 kr, og en post på 180 000 kr | Post på 150 000 kr og fradrag på 60 000 kr | 150 000 + 40 000 = 190 000 kr | EO-U88 |
+| FD-12 | For 400 m², uten beløp | Fradrag for 450 m², uten beløp. Byggherren sier at fradraget ikke blir mindre | 0 kr, uten anslag | EO-U88 |
+| FD-13 | For 400 m², uten beløp | Fradrag for 240 m², uten beløp | Anslaget over det byggherren gir. Uten anslag kreves ubegrenset fullmakt | EO-U88 |
+| FD-14 | Uten beløp | Post på 20 000 kr | 20 000 kr og anslaget over fradraget som faller bort. Uten anslag kreves ubegrenset fullmakt | EO-U88, lesning c |
+| FD-15 | 100 000 kr | Regningsarbeid uten beløp | Anslaget for regningsarbeidet og 100 000 kr. Uten anslag kreves ubegrenset fullmakt | EO-U88, lesning c, GFK-U35 |
+| FD-16 | Uten beløp | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 60 000 kr | Anslaget over det byggherren gir. Uten anslag kreves ubegrenset fullmakt | EO-U88 |
+| FD-17 | 100 000 kr | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 0 kr | 100 000 kr | EO-U88 |
+| FD-18 | 100 000 kr | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 130 000 kr | 0 kr | EO-U88 |
+| FD-19 | 100 000 kr, og en post på 180 000 kr. Begge er krevd i samme KOE | Ingen. Byggherren svarer i KOE-en at posten skal bli 240 000 kr og fradraget 80 000 kr | 240 000 + 20 000 = 260 000 kr | EO-U88, GFK-U29 punkt 2 |
+| FD-20 | Ingen. En post på 180 000 kr | Post på 240 000 kr | 240 000 kr | EO-U88, EO-U49 «Fullmakt og verdi» |
+
+**Kjent hull:** Et fradrag kan fjernes i flere steg, der hvert steg er under fullmakten. Hvert steg krever at
+totalentreprenøren bestrider på nytt (EO-U88). Går fradraget fra 100 000 til 50 000 kr og så til 0 kr, er verdien
+50 000 kr hver gang.
 
 ## <a id="innsigelsen"></a>Innsigelsen byggherren selv har hatt (VS-U187)
 
@@ -105,12 +163,25 @@ P1 krever særskilt justering etter punkt 34.1.3. P2 er en vanlig fast sum og vi
 
 ## <a id="aapne-rader"></a>Åpne rader
 
+ÅP-01 til ÅP-07 er avgjort av [EO-U88](../plans/vedtak.md#eo-u88), [EO-U89](../plans/vedtak.md#eo-u89) og de tre
+lesningene i [EO-U81](../plans/vedtak.md#eo-u81), [EO-U83](../plans/vedtak.md#eo-u83) og [KA-U92](../plans/vedtak.md#ka-u92).
+
+| ID | Avgjort i |
+| --- | --- |
+| ÅP-01 | KF-12 og KF-13 |
+| ÅP-02 | FD-16 |
+| ÅP-03 | FD-10 |
+| ÅP-04 | KG-01 og KG-02, for én post. Se også ÅP-11 og ÅP-12 |
+| ÅP-05 | LS-01 |
+| ÅP-06 | FD-12 |
+| ÅP-07 | FR-05 og FR-06 |
+
+Disse radene er åpne:
+
 | ID | Tilfellet | Hva som ikke er avgjort |
 | --- | --- | --- |
-| ÅP-01 | Totalentreprenøren bestrider et fradrag og krever regningsarbeid eller enhetspriser til seg, uten samlet beløp | **Åpen.** Om kravet tas imot. EO-U58 tillot det mot et fradrag uten beløp, som et krav i tillegg. EO-U81 nevner bare et beløp til totalentreprenøren og et fradrag uten beløp |
-| ÅP-02 | Byggherren svarer i KOE-en at et fradrag uten beløp skal bli 60 000 kr | **Åpen.** Om byggherren kan oppgi et anslag, som i en endringsordre (EO-U85), eller om hele kjeden kreves (GFK-U29 punkt 2 og 10) |
-| ÅP-03 | Én ny post på 150 000 kr erstatter en post på 180 000 kr og et fradrag på 100 000 kr | **Åpen.** Om verdien er 150 000, 250 000 eller 70 000 kr |
-| ÅP-04 | Byggherren har svart i KOE-en at en bestridt post på 180 000 kr skal bli 0 kr, eller at et fradrag på 100 000 kr skal bli 130 000 kr. Totalentreprenøren har sendt et nytt krav og velger «Krev det byggherren godkjente» | **Åpen.** KA-U92 sier at poster på 0 kr trekkes, og et trekk lar posten stå på 180 000 kr. Et større fradrag kan ikke kreves (KF-04) |
-| ÅP-05 | Posten er 180 000 kr, og kravet er 300 000 kr. Byggherren svarer i KOE-en at varselet kom for sent, og at posten ellers skal bli 150 000 kr | **Åpen.** Om svaret kan være lavere enn det som står, og om byggherren må bekrefte. VS-U146 punkt 15 sier at intet tall kan være bedre for totalentreprenøren enn det neste, og posten står på 180 000 kr når kravet er tapt |
-| ÅP-06 | Et fradrag for 400 m² uten beløp erstattes av et for 450 m² | **Åpen.** Om anslaget kan være 0 kr. EO-U49 krever et anslag over 0 kr |
-| ÅP-07 | Posten gir 20 dager for frist 1 og 5 dager for frist 2. Den nye posten gir 40 og 3 dager, eller 40 og 5 dager | **Åpen.** Om byggherren må bekrefte at frist 2 blir lavere, og om de 5 uendrede dagene teller for fullmakten |
+| ÅP-08 | Et fradrag for 400 m² uten beløp erstattes av et for 450 m², og byggherren sier at det ikke blir mindre | **Åpen.** Om godkjenneren også skal bekrefte det. EO-U88 sier bare at godkjenneren bekrefter et anslag |
+| ÅP-09 | Fradraget er uten beløp, og byggherren svarer i KOE-en at det skal bli 60 000 kr | **Åpen.** Om byggherren må bekrefte svaret, når det ikke kan regnes ut om det er lavere enn det som står. EO-U89 sier bare at byggherren bekrefter når svaret er lavere |
+| ÅP-10 | To fradrag på 100 000 og 50 000 kr erstattes av ett på 120 000 kr | **Åpen.** Om verdien er 30 000 kr, der de to ses samlet, eller om hvert fradrag regnes for seg. EO-U88 gjelder ett fradrag |
+| ÅP-11 | Byggherren har svart 240 000 kr for én post og 0 kr for en annen på 180 000 kr. Begge er bestridt i samme krav | **Åpen.** Om «Krev det byggherren godkjente» vises. KA-U92 sier at poster på 0 kr trekkes, og da står den andre posten på 180 000 kr |
+| ÅP-12 | Posten er 180 000 kr, og byggherren har svart 180 000 kr | **Åpen.** Om totalentreprenøren kan kreve nøyaktig det som alt står, så «Krev det byggherren godkjente» vises |
