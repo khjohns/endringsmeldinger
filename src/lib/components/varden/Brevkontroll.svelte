@@ -258,6 +258,8 @@
   let stegviseren = $state<HTMLOListElement | null>(null);
   // Bare en feil fra sendingen her vises, ikke en som står igjen fra et tidligere forsøk (#1393).
   let harSendt = $state(untrack(() => sendes));
+  /** Brevet her sendes, til utfallet er kjent og brevet er laget på nytt. */
+  const sendesHer = $derived(kjernesak.sender && harSendt);
   const proevIgjen = $derived(
     (harSendt || gjenopptar) && !!kjernesak.venterPaa?.(kommando) ? kjernesak.provIgjen : undefined
   );
@@ -277,20 +279,22 @@
   }
 
   async function send() {
-    if (!proevIgjen && !kontrollert) {
+    // Knappen avgjør hvilket brev som sendes, også når `harSendt` endres under.
+    const igjen = proevIgjen;
+    if (!igjen && !kontrollert) {
       manglerKontroll = true;
       // Beskjeden og aria-describedby må stå før fokus flyttes, så skjermleseren leser dem.
       await fokuser(() => avkrysning);
       return;
     }
-    if (utdatert && !proevIgjen) return onavvist?.(null);
+    if (utdatert && !igjen) return onavvist?.(null);
     harSendt = true;
     sendtMedMerking = merking;
     onsending?.(true);
     let sendt = false;
     try {
-      sendt = await (proevIgjen
-        ? proevIgjen()
+      sendt = await (igjen
+        ? igjen()
         : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
     } finally {
       onsending?.(false);
@@ -308,7 +312,10 @@
 
 <div class="kontroll" style:--sendeknappens-hoeyde={`${sendeknappensHoeyde}px`}>
   <!-- Lenken står over begge kolonnene, så brevet og sendepanelet begynner på samme høyde. -->
-  {#if visTilbake && !proevIgjen}<p class="tilbake">
+  {#if visTilbake && !proevIgjen}<p
+      class="tilbake"
+      style:visibility={sendesHer ? 'hidden' : undefined}
+    >
       <Tilbakelenke onclick={tilbake}>{BREVKONTROLL.tilbake(tilbakeTil)}</Tilbakelenke>
     </p>{/if}
   <div class="venstre" id={`${uid}-brevet`} tabindex="-1">
@@ -395,6 +402,7 @@
             type="checkbox"
             bind:checked={kontrollert}
             bind:this={avkrysning}
+            disabled={sendesHer}
             aria-describedby={manglerKontroll && !kontrollert
               ? `${uid}-hvorfor-ikke-send`
               : undefined}
@@ -408,11 +416,7 @@
         <div class="sendeknapp" bind:this={sendeknapp}>
           <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
             <Send size={16} aria-hidden="true" />
-            {kjernesak.sender && harSendt
-              ? BREVKONTROLL.sender
-              : proevIgjen
-                ? USIKKERT_UTFALL.proevIgjen
-                : sendTekst}
+            {sendesHer ? BREVKONTROLL.sender : proevIgjen ? USIKKERT_UTFALL.proevIgjen : sendTekst}
           </Knapp>
         </div>
         {#if proevIgjen && !kjernesak.sender}

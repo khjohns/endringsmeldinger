@@ -797,6 +797,7 @@
 
   function sendingenStarter(k: Kontroll) {
     sendes = k;
+    melding = null;
   }
 
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
@@ -917,8 +918,10 @@
   ) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
     const nyVersjon = kjernesak.versjon !== k.versjon;
+    // DL-U17 punkt 10.
+    const kanSendes = kjernesak.kontraktAktiv || k.kommando.type === 'innlegg';
     const { brevet } =
-      nyVersjon || (kjernesak.utdatert && avvist?.grunnen)
+      nyVersjon || !kanSendes || (kjernesak.utdatert && avvist?.grunnen)
         ? { brevet: null }
         : brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
     if (brevet) return tilArbeid({ ...arbeid, ...brevet }, valgt, true);

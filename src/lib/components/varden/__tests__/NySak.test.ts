@@ -789,6 +789,39 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(send, 'brevet er ikke kontrollert på nytt').toHaveBeenCalledTimes(1);
   });
 
+  it('parten blir i brevkontrollen mens brevet sendes og nummeret hentes på nytt, så «Prøv å sende igjen» gjelder brevet som vises', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let avvis!: (e: Error) => void;
+    let hentet!: (e: Error) => void;
+    const send = vi.fn<SendNySak>(() => new Promise((_, feil) => (avvis = feil)));
+    const hentMerking = vi.fn(async (): Promise<Saksmerking> => {
+      if (send.mock.calls.length) return new Promise((_, feil) => (hentet = feil));
+      return DEMOMERKING;
+    });
+    aapne(send, { hentMerking });
+    await fyllIrregulaerEndring();
+    await seBrevet();
+    const avkrysning = await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    const tilbake = () => screen.queryByRole('button', { name: /^Tilbake til/ });
+    await fireEvent.click(avkrysning);
+    expect(tilbake(), 'kontrollsak: parten kan gå tilbake før sendingen').toBeVisible();
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await screen.findByRole('button', { name: /Sender/ });
+    expect(tilbake()).toBeNull();
+    expect(avkrysning).toBeDisabled();
+
+    avvis(new ApiError(409, 'Saksnummeret er tatt.', { error: 'LOEPENUMMER_TATT' }));
+    await vi.waitFor(() => expect(hentet).toBeDefined());
+    expect(tilbake()).toBeNull();
+    expect(avkrysning).toBeDisabled();
+    hentet(new ApiError(503, 'Serveren svarte ikke.'));
+
+    await screen.findByText('Saksnummeret er tatt.', { exact: false });
+    expect(tilbake()).toBeVisible();
+    expect(avkrysning).toBeEnabled();
+    expect(avkrysning).not.toBeChecked();
+  });
+
   it('5a: «Forkast utkast» spør i dialogen, med de samme knappene som de andre dialogene, før det som er skrevet slettes, og sender ingenting (designvalget 17.11 i #2119, oppdragsgiver 17.12 i #3075)', async () => {
     const { send, onavbrutt } = aapne();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));

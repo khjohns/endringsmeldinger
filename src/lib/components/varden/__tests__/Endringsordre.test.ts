@@ -192,6 +192,18 @@ const send = async () => {
 };
 
 describe('skjemaet for endringsordren (BF-06, #3000)', () => {
+  it('byggherren blir i brevkontrollen mens endringsordren sendes', async () => {
+    const sendt = aapne(koeSak('koe-a')).send;
+    sendt.mockImplementation(() => new Promise(() => {}));
+    await fyllUt();
+    await seBrevet();
+    await screen.findByRole('region', { name: 'Sending' });
+    await send();
+    await screen.findByRole('button', { name: /Sender/ });
+    expect(screen.queryByRole('button', { name: /^Tilbake til/ })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /^Jeg har kontrollert brevet/ })).toBeDisabled();
+  });
+
   it('fokus går til tittelen i skjemaet etter «Tilbake» i brevkontrollen (WCAG 2.4.3, #3301)', async () => {
     aapne(koeSak('koe-a'));
     await fyllUt();
