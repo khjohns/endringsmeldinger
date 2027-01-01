@@ -7530,7 +7530,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et utsagn som en annen KOE bestrider, kan bestrides på nytt (sperren, EO-U49 punkt 38)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['  if (ikkeOpphevet(u).some(detSamme))\n', '  if (false)\n']],
+    endringer: [
+      [
+        "    case 'bestridt':\n      return avvis(",
+        "    case 'bestridt':\n      return null && avvis(",
+      ],
+    ],
     mal: ['F-3175-1', 'F-3175-K1'],
   },
   {
@@ -8866,7 +8871,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en post en ny endringsordre har gjort opp, bestrides på nytt (EO-U49 punkt 40, EO-U73 ledd 1)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['  if (gjortOpp(u).some(detSamme))\n', '  if (false)\n']],
+    endringer: [
+      [
+        "    case 'gjort_opp':\n      return avvis(",
+        "    case 'gjort_opp':\n      return null && avvis(",
+      ],
+    ],
     mal: ['F-3175-1', 'F-3280-1'],
   },
   {
@@ -11548,6 +11558,77 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'en sak kjernen ikke forstår, teller ikke med når skjemaet har den sammen med en sak om svikt',
     ],
+  },
+  {
+    id: 'F3325a',
+    feilklasse:
+      'totalentreprenøren godtar et svar om en post en annen sak bestrider (EO-U92, AK-01)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        "(k.type !== 'krav' && k.type !== 'aksept')) return null;",
+        "k.type !== 'krav') return null;",
+      ],
+    ],
+    mal: ['AK-01 og F4', 'AK-07', 'F-3325-1'],
+  },
+  {
+    id: 'F3325b',
+    feilklasse:
+      'et nytt krav i den eldre saken godtas mens en nyere sak bestrider posten (EO-U76 punkt 4, F3)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        "(k.type !== 'krav' && k.type !== 'aksept')) return null;",
+        "k.type !== 'aksept') return null;",
+      ],
+    ],
+    mal: ['F3 og FF-08F', 'F-3325-2'],
+  },
+  {
+    id: 'F3325c',
+    feilklasse:
+      'en frist som står uendret, regnes som et krav om posten en annen sak bestrider (EO-U84)',
+    fil: `${K}/utledning/posten.ts`,
+    endringer: [['(d) => d.forskjellen !== 0', '() => true']],
+    mal: ['EO-U84: fristen i posten'],
+  },
+  {
+    id: 'F3325d',
+    feilklasse:
+      'en post en ny endringsordre har gjort opp i en annen sak, regnes som ledig (EO-U92, AK-03)',
+    fil: `${K}/utledning/posten.ts`,
+    endringer: [["  if (gjortOpp(u).some(samme)) return 'gjort_opp';\n", '']],
+    mal: ['AK-03 og F5', 'AK-05', 'kjeden på tre ledd'],
+  },
+  {
+    id: 'F3325e',
+    feilklasse: 'saken selv regnes som en annen sak som bestrider posten (#3325)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['.filter((x) => x.sak !== sakId)', ".filter((x) => x.sak !== '')"]],
+    mal: ['kjeden på tre ledd'],
+  },
+  {
+    id: 'F3325f',
+    feilklasse:
+      'en annen sak kjernen ikke forstår, regnes som om den ikke bestrider posten (MM-U2, EO-U92)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['    if (!annen.u.forstaatt)\n', '    if (false)\n']],
+    mal: ['en annen sak kjernen ikke forstår, stopper aksepten'],
+  },
+  {
+    id: 'F3325g',
+    feilklasse: 'en endringsordre gjør opp den samme posten i to saker (EO-U49 punkt 38)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['  if (dobbelt) return brudd(dobbelt);\n', '']],
+    mal: ['en endringsordre kan ikke gjøre opp posten i begge sakene'],
+  },
+  {
+    id: 'F3325h',
+    feilklasse: 'to avslag som lot den samme posten stå, regnes som to poster (EO-U76 punkt 4)',
+    fil: `${K}/utledning/posten.ts`,
+    endringer: [['return erstattesMed([b]).some((id) => ider.has(id));', 'return a.id === b.id;']],
+    mal: ['to avslag som lot den samme posten stå'],
   },
 ];
 /** En kopi av arbeidstreet. */

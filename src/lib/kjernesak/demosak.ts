@@ -35,7 +35,12 @@ import type {
   Sakskode,
   Vedlegg,
 } from '#kjerne/typer.ts';
-import { sakensKode, type Sakskortet } from './endringsordre';
+import {
+  lesEndringsordrenSakenBestrider,
+  sakensKode,
+  type SakIProsjektet,
+  type Sakskortet,
+} from './endringsordre';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { brevFor, harTekst, opprettelsesrad, type Saksmerking } from './brevtekst';
 import type { Varselposten } from '#kjerne/kommandoer/kommando.ts';
@@ -202,6 +207,7 @@ export function visVarslerINySak(
       tidspunkt: () => new Date(),
       nyId: () => crypto.randomUUID(),
       ...merking,
+      endringsordren: undefined,
     },
     [rad],
     KJERNE,
@@ -306,6 +312,18 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
       tittel: typeof tittel === 'string' ? tittel : null,
     };
   };
+  /** En annen sak i forløpet, som `lesSakIProsjektet`. */
+  const lesSak = async (id: string): Promise<SakIProsjektet> => {
+    const s = sakene.find((x) => x.sakId === id);
+    if (!s?.rader.length) throw new ApiError(404, 'Saken finnes ikke.');
+    return {
+      sakId: id,
+      tittel: (await oppslag(id))?.tittel ?? null,
+      sakskode: s.sakskode,
+      versjon: s.versjon,
+      journal: s.rader,
+    };
+  };
   const nyId = () =>
     `${forloep.idhode}-0000-4000-8000-${(++nummer).toString(16).padStart(12, '0')}`;
 
@@ -373,6 +391,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
         tidspunkt: () => new Date((klokke += 60_000)),
         nyId,
         ...merkingen(demosak.part),
+        endringsordren: await lesEndringsordrenSakenBestrider(sakId, rader, lesSak),
       },
       rader,
       KJERNE,
@@ -483,6 +502,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
     /** Versjonen saken har ved kontrollpunktet, som kan være en annen sak enn forløpets egen. */
     versjonVedPunktet: saken.versjon,
     oppslag,
+    lesSak,
     /** Siden brukeren handler som. Visningen lages på nytt når den byttes. */
     part,
     hent,

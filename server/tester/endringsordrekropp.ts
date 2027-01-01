@@ -4,11 +4,13 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import type { LestAnnenSak } from '../../kjerne/kommandoer/bestridelse.ts';
+import { lesJournal } from '../../kjerne/format/leser.ts';
+import type { LestAnnenSak, LestEndringsordre } from '../../kjerne/kommandoer/bestridelse.ts';
 import { utstedelse } from '../../kjerne/kommandoer/endringsordre.ts';
 import { forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import { utledJournal } from '../../kjerne/sakstyper/register.ts';
-import { ENDRINGSORDRE } from '../../kjerne/typer.ts';
+import { ENDRINGSORDRE, type Journalrad } from '../../kjerne/typer.ts';
+import { bestridelseneIEndringsordren } from '../../kjerne/utledning/endringsordre.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { lesNesteSakskode } from '../kommandoer.ts';
@@ -28,6 +30,29 @@ export async function lesSakene(
     lest.set(id, { journal, sakskode });
   }
   return lest;
+}
+
+/**
+ * EO-saken saken med `journal` bestrider noe i, med de andre KOE-sakene som har bestridt noe i den, som
+ * skjemaet leser den (`lesEndringsordrenSakenBestrider`), ellers `undefined`.
+ */
+export async function endringsordrenSakenBestrider(
+  o: Oppsett,
+  sakId: string,
+  journal: Journalrad[]
+): Promise<LestEndringsordre | undefined> {
+  const eo = utledJournal(journal, KJERNE).bestridelsen?.endringsordre;
+  const lest = eo && (await lesSakene(o, [eo])).get(eo);
+  if (!lest) return undefined;
+  const andre = bestridelseneIEndringsordren(lesJournal(lest.journal, KJERNE.leserformat))
+    .map((b) => b.sak)
+    .filter((id) => id !== sakId);
+  return {
+    sakId: eo,
+    sakskode: lest.sakskode!,
+    journal: lest.journal,
+    saker: await lesSakene(o, new Set(andre)),
+  };
 }
 
 export const somByggherren = (o: Oppsett) => ({
@@ -72,6 +97,7 @@ export async function endringsordrekroppen(
       kontraktsforkortelse: neste.kontraktsforkortelse,
       brevhode: neste.brevhode,
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => new Date(),
       nyId: randomUUID,
     },

@@ -27,6 +27,7 @@ import { SOM_BREV } from '../../kjerne/tester/brevet.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
+import { endringsordrenSakenBestrider } from './endringsordrekropp.ts';
 import { opprettKjoeretid, type Pool, type Testbase } from './sqlserver.ts';
 import { iTransaksjon, kopierMigrertTestbase, settInn } from './sqlserver_migrert.ts';
 
@@ -438,6 +439,7 @@ export async function medLaastTekst(
       kontraktsforkortelse,
       brevhode,
       kontraktsfrister,
+      endringsordren: await endringsordrenSakenBestrider(o, sakId, journal),
       tidspunkt: () => new Date(klokkaIBasen),
       nyId: randomUUID,
     },
@@ -550,6 +552,7 @@ export async function byggherrensBrev(
       kontraktsforkortelse: g.kontraktsforkortelse,
       brevhode: g.brevhode,
       kontraktsfrister: fristene,
+      endringsordren: undefined,
       tidspunkt: () => new Date(klokkaIBasen),
       nyId: randomUUID,
       ...(godkjenning

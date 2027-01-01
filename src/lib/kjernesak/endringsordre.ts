@@ -8,6 +8,7 @@
 
 import {
   avslaarForholdet,
+  bestridelseneIEndringsordren,
   betegnelsen,
   dager,
   endringsordrenGirEnighet,
@@ -32,6 +33,7 @@ import {
   venterPaaTilbud,
   utstedelse,
 } from '#kjerne/innganger/endringsordre.ts';
+import type { LestEndringsordre } from '#kjerne/kommandoer/bestridelse.ts';
 import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { hentKjernesak } from '#lib/api/kjerne.ts';
 import { brevFraRad, stemplet, type Brev, type Saksmerking } from './brevtekst';
@@ -166,6 +168,28 @@ export const spoerOmPaalegget = (sakene: readonly Pick<SakIProsjektet, 'journal'
 /** EO-saken KOE-saken bestrider utsagn i, eller `null` (EO-U54). */
 export const bestridtEndringsordre = (journal: Journalrad[]): string | null =>
   utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler).bestridelsen?.endringsordre ?? null;
+
+/**
+ * EO-saken KOE-saken bestrider utsagn i, med de andre KOE-sakene som har bestridt noe i den, slik
+ * forhåndsvisningen av et krav og en aksept trenger den (`sperrenForPosten`, EO-U92). `undefined` når
+ * saken ikke bestrider noe. Serveren leser sakene på nytt når brevet sendes.
+ */
+export async function lesEndringsordrenSakenBestrider(
+  sakId: string,
+  journal: Journalrad[],
+  lesSak: (sakId: string) => Promise<SakIProsjektet>
+): Promise<LestEndringsordre | undefined> {
+  const eo = bestridtEndringsordre(journal);
+  if (eo === null) return undefined;
+  const lest = await lesSak(eo);
+  if (!lest.sakskode) throw new Error(`EO-saken ${eo} har ikke fått en kode`);
+  const andre = new Set(
+    bestridelseneIEndringsordren(lesJournal(lest.journal, KJERNE.leserformat)).map((b) => b.sak)
+  );
+  andre.delete(sakId);
+  const saker = await Promise.all([...andre].map(async (id) => [id, await lesSak(id)] as const));
+  return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker: new Map(saker) };
+}
 
 /** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */
 export interface EndretStandpunkt {

@@ -3,8 +3,8 @@
  * den, og gir kjernen sakene som har bestridt den (#3325, gjennom den ekte serveren mot SQL Server).
  *
  * Kildene: vurderingen i #3325 med forløpet F7, og svaret fra oppdragsgiver 1.1.2027 (modell 2 med svar A).
- * Sperren i kjernen finnes ikke ennå, så prøvene leser det `lag` får. En sak i et annet prosjekt finnes
- * ikke (RV-07). Krever `KOE_SQLSERVER_TILKOBLING`.
+ * De fleste prøvene leser det `lag` får, og sperren i kjernen prøves med kravet sendt over HTTP (EO-U92).
+ * En sak i et annet prosjekt finnes ikke (RV-07). Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -374,6 +374,58 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('EO-saken låses ved krav og aksept (#332
     await sender(sakId, vederlagskrav(300_000, v1));
   });
 
+  /** EO-saken med 10 dager, og en KOE som har bestridt dem og trukket kravet. */
+  async function medTrukketFristkrav() {
+    const { eo, sendt } = await utstedelsen([], {
+      poster: [
+        {
+          spor: 'frist',
+          gjelder: [],
+          omtale: 'Flyttingen av teknisk rom.',
+          frister: [{ navn: 'Tett bygg', dager: 10 }],
+        },
+      ],
+    });
+    const svar = await sendt();
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+    const f1 = ((await journalen(eo)).at(-1)!.data.utsagn as { id: string; art: string }[]).find(
+      (u) => u.art === 'post'
+    )!.id;
+    const sakId = await koe(eo, f1);
+    await sender(sakId, fristkravet(20));
+    await sender(sakId, { type: 'trekk', spor: 'frist' });
+    return { eo, f1, sakId };
+  }
+  const fristkravet = (dager: number): Data => ({
+    type: 'krav',
+    spor: 'frist',
+    innhold: { frister: [{ navn: 'Tett bygg', dager }] },
+    utdypning: 'Flyttingen forsinker arbeidet.',
+  });
+
+  it('F3: kravet i den eldre saken avvises når en annen sak har bestridt posten etter at brevet ble laget', async () => {
+    const { eo, f1, sakId } = await medTrukketFristkrav();
+    const kommando = await medLaastTekst(o, sakId, fristkravet(16));
+    const nyere = await koe(eo, f1);
+    const foer = await journalen(sakId);
+    const sendes = () => sendMedTekst(server.url, o, sakId, { versjon: foer.length, kommando });
+    expect(await sendes()).toMatchObject({
+      status: 400,
+      kropp: { error: 'REGELBRUDD', rule: 'UTSAGNET_ER_BESTRIDT' },
+    });
+    expect(await journalen(sakId)).toEqual(foer);
+
+    await medUforstaattRad(nyere);
+    expect(await sendes()).toMatchObject({ status: 400, kropp: { rule: 'SAK_IKKE_FORSTAATT' } });
+    expect(await journalen(sakId)).toEqual(foer);
+  });
+
+  it('FF-08: kravet i den eldre saken lagres når ingen annen sak har bestridt posten', async () => {
+    const { sakId } = await medTrukketFristkrav();
+    await sender(sakId, fristkravet(16));
+    expect((await utledningen(sakId)).spor.frist.gjeldendeKrav).not.toBeNull();
+  });
+
   it('et krav i en sak løsningen ikke forstår, avvises som før', async () => {
     const { eo, v1 } = await medPostene();
     const sakId = await koe(eo, v1);
@@ -443,7 +495,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('EO-saken låses ved krav og aksept (#332
         { sakId: eo, sakskode: lest.sakskode!, journal: lest.journal, saker: new Map() }
       );
       expect((await utledningen(sakId)).bestridelsen?.endringsordre).toBe(annen);
-      const kommando = await medLaastTekst(o, sakId, vederlagskrav(300_000, v1));
+      const kommando = vederlagskrav(300_000, v1);
       const svar = await sendMedTekst(server.url, o, sakId, { versjon: 2, kommando });
       expect(svar.status).toBe(404);
       expect(await journalen(sakId)).toHaveLength(2);

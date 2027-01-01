@@ -132,6 +132,7 @@ describe('datoen varslingsplikten løper fra (VS-U26)', () => {
       sakskode: { kode: 'koe' as const, loepenummer: 17 },
       kontraktsforkortelse: 'K201',
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => new Date('2026-10-15T22:30:00Z'),
       nyId: randomUUID,
     };
@@ -518,6 +519,7 @@ describe('vedlegget ved et varsel i et dokument', () => {
       sakskode: { kode: 'koe' as const, loepenummer: 17 },
       kontraktsforkortelse: 'K201',
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => new Date('2026-10-07T08:00:00Z'),
       nyId: randomUUID,
     };

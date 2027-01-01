@@ -103,6 +103,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
             kontraktsforkortelse,
             brevhode,
             kontraktsfrister: [],
+            endringsordren: undefined,
             tidspunkt: () => new Date(),
             nyId: randomUUID,
           },

@@ -19,6 +19,7 @@ import {
   somStaar,
   staarEtterAvslaget,
 } from '../utledning/oppgjoeret.ts';
+import { gjelderSammePost } from '../utledning/posten.ts';
 import type { Oppgjoersomtaler, Erstatningen } from '../frosset/brevtekst.ts';
 import {
   avvis,
@@ -146,6 +147,8 @@ export function postene(
       kravene.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), { kravet, sak });
     for (const x of sak.bestridt) bestridt.set(x.b.id, { x, sak });
   }
+  const dobbelt = bestridtIFlereSaker(sakene);
+  if (dobbelt) return brudd(dobbelt);
 
   for (const [i, p] of poster.entries()) {
     const n = `$.poster[${i}]`;
@@ -287,6 +290,19 @@ export function postene(
       staar: detSomStaarEtterAvslagene(lagredeAvslag, lagret, kravene, bestridt),
     },
   };
+}
+
+/** EO-U49 punkt 38, EO-U76 punkt 4: to saker bestrider den samme posten, så den ville bli gjort opp to ganger. */
+function bestridtIFlereSaker(sakene: readonly SakenForPostene[]): Avvisning | null {
+  for (const [i, sak] of sakene.entries())
+    for (const annen of sakene.slice(i + 1))
+      for (const x of sak.bestridt)
+        if (annen.bestridt.some((y) => gjelderSammePost(x.b, y.b)))
+          return avvis(
+            'BESTRIDT_I_FLERE_SAKER',
+            `Totalentreprenøren bestrider ${x.omtale} både i ${sak.omtalt} og i ${annen.omtalt}. Posten kan bare gjøres opp i én av sakene. Endringsordren kan sendes når totalentreprenøren bare bestrider posten i den ene av dem.`
+          );
+  return null;
 }
 
 type Kravene = ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>;

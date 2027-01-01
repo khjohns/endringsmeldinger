@@ -99,6 +99,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lesingen av vedleggene i skrivingen', ()
         kontraktsforkortelse,
         brevhode,
         kontraktsfrister: [],
+        endringsordren: undefined,
         tidspunkt: () => new Date(),
         nyId: randomUUID,
       },

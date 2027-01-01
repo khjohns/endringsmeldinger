@@ -1656,6 +1656,7 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
     sakskode: { kode: 'koe' as const, loepenummer: 17 },
     kontraktsforkortelse: 'K201',
     kontraktsfrister: [],
+    endringsordren: undefined,
     tidspunkt: () => new Date(`${dag}T10:00:00Z`),
     nyId: randomUUID,
   });
@@ -1814,6 +1815,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     sakskode: { kode: 'koe' as const, loepenummer: 17 },
     kontraktsforkortelse: 'K201',
     kontraktsfrister: [],
+    endringsordren: undefined,
     tidspunkt: () => new Date('2026-10-21T10:00:00Z'),
     nyId: randomUUID,
   });

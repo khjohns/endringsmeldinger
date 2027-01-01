@@ -675,6 +675,7 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
       sakskode: KOE_17,
       kontraktsforkortelse,
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => new Date('2026-10-02T10:00:00Z'),
       nyId: randomUUID,
     };
@@ -1199,6 +1200,7 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
       sakskode: { kode: 'koe' as const, loepenummer: 17 },
       kontraktsforkortelse: 'K201',
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => new Date('2026-10-07T08:00:00Z'),
       nyId: randomUUID,
     };

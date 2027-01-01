@@ -719,10 +719,15 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/bestridelse.ts', 'kommandoer/endringsordre.ts'],
   ],
   ['kommandoer/bestridelse.ts', 'predikat', 'kravetIBestridelsen', ['kommandoer/nyttelast.ts']],
-  ['kommandoer/bestridelse.ts', 'predikat', 'bestridelsen', ['kommandoer/skriving.ts']],
+  [
+    'kommandoer/bestridelse.ts',
+    'predikat',
+    'bestridelsen sperrenForPosten',
+    ['kommandoer/skriving.ts'],
+  ],
   ['kommandoer/bestridelse.ts:bestridelsen', 'predikat', 'k', ['kommandoer/bestridelse.ts']],
   [
-    'kommandoer/bestridelse.ts:bestridelsen.andre',
+    'kommandoer/bestridelse.ts:lesAndreSaken',
     'predikat',
     'omtalt u',
     ['kommandoer/bestridelse.ts'],
@@ -759,7 +764,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/bestridelsen.ts',
     'predikat',
-    'gjortOpp godtattAvslaatt ikkeOpphevet opphevedeGrupper',
+    'godtattAvslaatt opphevedeGrupper',
     ['kommandoer/bestridelse.ts'],
   ],
   [
@@ -2350,4 +2355,28 @@ export const KOMMANDOENE: Lesbar[] = [
     'dokument',
     ['spor/frist/kommando.ts:fristvarslerIDokumenter', 'spor/frist/kommando.ts:valgteFristvarsler'],
   ],
+  // #3325: posten når flere saker kan ha bestridt den (EO-U92).
+  [
+    'kommandoer/bestridelse.ts:bestridelsen.andre',
+    'predikat',
+    'omtalt u',
+    ['kommandoer/bestridelse.ts:bestridelsen'],
+  ],
+  ['FellesSvar', 'relasjon', 'gjelder', ['kommandoer/bestridelse.ts:kravetSvaretGjelder']],
+  ['Bestridelsen', 'relasjon', 'endringsordre', ['kommandoer/bestridelse.ts:sperrenForPosten']],
+  ['SPERREN', 'brevtekst', 'krav aksept', ['kommandoer/bestridelse.ts:sperrenForPosten']],
+  ['SPERREN.krav', 'brevtekst', 'hindret bestridt', ['kommandoer/bestridelse.ts:sperrenForPosten']],
+  [
+    'kommandoer/bestridelse.ts:sperrenForPosten',
+    'predikat',
+    'art post sak',
+    ['kommandoer/bestridelse.ts:sperrenForPosten'],
+  ],
+  [
+    'utledning/posten.ts',
+    'predikat',
+    'postenISaken utsagneneKravetGjelder',
+    ['kommandoer/bestridelse.ts'],
+  ],
+  ['utledning/posten.ts', 'predikat', 'gjelderSammePost', ['kommandoer/poster.ts']],
 ];

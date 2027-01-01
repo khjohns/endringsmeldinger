@@ -90,6 +90,7 @@ function utledning(krav: object[]): Utledning {
       sakskode: { kode: 'koe' as const, loepenummer: 17 },
       kontraktsforkortelse: 'K201',
       kontraktsfrister: FRISTTABELLEN,
+      endringsordren: undefined,
       tidspunkt: () => new Date((klokke += 60_000)),
       nyId: () => randomUUID(),
     };

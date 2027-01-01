@@ -101,6 +101,7 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
     sakskode: { kode: 'koe', loepenummer: 17 },
     kontraktsforkortelse: 'K201',
     kontraktsfrister: [],
+    endringsordren: undefined,
     tidspunkt: () => tidspunkt,
     nyId: randomUUID,
   };
@@ -120,8 +121,8 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
     kontraktsforkortelse: hosSkriveren,
     brevhode,
     kontraktsfrister: [],
-    berorte: new Map(),
     endringsordren: undefined,
+    berorte: new Map(),
   };
   // Bare SQL-grensen erstattes. Rutene bruker den virkelige kjernen med skriverens kontekst.
   vi.mocked(skrivHendelse).mockImplementation(

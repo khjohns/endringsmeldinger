@@ -2270,4 +2270,22 @@ export const UTLEDNINGEN: Lesbar[] = [
     '*',
     ['utledning/varslene.ts:kravgrunnlag'],
   ],
+  // #3325: posten når flere saker kan ha bestridt den (EO-U92).
+  ['BeloepIPosten', 'utsagn', 'bestrider saerskilt', ['utledning/posten.ts']],
+  ['BestridtUtsagn', 'frosset', 'staar', ['utledning/posten.ts']],
+  ['Dagene', 'predikat', 'forskjellen frist', ['utledning/posten.ts']],
+  ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/posten.ts']],
+  ['spor/vederlag/format.ts', 'utsagn', 'krevdIVederlaget', ['utledning/posten.ts']],
+  [
+    'utledning/bestridelsen.ts',
+    'predikat',
+    'gjortOpp virksommeBestridelser',
+    ['utledning/posten.ts'],
+  ],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'bestridtAvKravet dageneMotDetSomStaar erstattesMed gjelderFristen somStaar',
+    ['utledning/posten.ts'],
+  ],
 ];

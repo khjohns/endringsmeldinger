@@ -21,6 +21,12 @@ import {
 } from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
 import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
+import {
+  bestridtEndringsordre,
+  lesEndringsordrenSakenBestrider,
+  lesSakIProsjektet,
+  type SakIProsjektet,
+} from './endringsordre';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
 import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
@@ -180,6 +186,8 @@ export interface Kjernesakvalg {
   part?: Part | null;
   /** Saken og merkingen brevteksten lages med (LV-U44). */
   hent?: typeof hentKjernesakMedMerking;
+  /** En annen sak i prosjektet, til EO-saken saken bestrider noe i (`lesEndringsordrenSakenBestrider`). */
+  lesSak?: (sakId: string) => Promise<SakIProsjektet>;
   send?: typeof sendKommando;
   lastOppVedlegg?: typeof lastOppKjernevedlegg;
   slettVedlegg?: typeof slettKjernevedlegg;
@@ -219,6 +227,10 @@ export type Programfeil = { programfeil: string };
 
 export const PROGRAMFEIL =
   'Appen kunne ikke lage brevet på grunn av en feil i appen. Kravet er ikke avvist, men det kan ikke sendes nå.';
+
+/** EO-saken saken bestrider noe i, kunne ikke leses, så sperren for posten kan ikke prøves (EO-U92). */
+export const ENDRINGSORDREN_IKKE_LEST =
+  'Endringsordren totalentreprenøren bestrider i denne saken, kunne ikke hentes, så brevet kan ikke lages nå. Last siden på nytt og prøv igjen.';
 
 /**
  * Årsaken til at brevet ikke kan sendes, før det er vist (#1264); `null` når det kan sendes.
@@ -282,6 +294,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   const hent = valg.hent ?? hentKjernesakMedMerking;
   // Leveringen trenger ikke merkingen og fristtabellen.
   const hentLeveringsoppdrag = valg.hent ?? hentKjernesak;
+  const lesSak = valg.lesSak ?? ((id: string) => lesSakIProsjektet(id, valg.prosjektId));
   const send = valg.send ?? sendKommando;
   const kjerne = valg.kjerne ?? KJERNE;
 
@@ -399,15 +412,53 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   /** Meldingen som står når ingen annen feil vises (#719, #816, #882). */
   const staaende = () => (ventende ? USIKKERT : utdatertAarsak);
 
+  /** EO-saken den lastede saken bestrider noe i, kunne ikke leses. */
+  let endringsordrenErUlest = false;
+
+  /**
+   * Saken med EO-saken den bestrider noe i, som kjernen prøver et krav og en aksept mot (EO-U92).
+   * Kan den ikke leses, lastes saken likevel, og `brev` sier det.
+   */
+  async function medEndringsordren(
+    hentet: LastetKjernesak,
+    merking: Saksmerking
+  ): Promise<{ hentet: LastetKjernesak; ulest: boolean }> {
+    try {
+      const endringsordren = await lesEndringsordrenSakenBestrider(
+        sakId,
+        somJournal(sakId, hentet.journal),
+        lesSak
+      );
+      return {
+        hentet: { ...hentet, merking: { ...merking, endringsordren } },
+        ulest: false,
+      };
+    } catch (e) {
+      console.error(e);
+      return { hentet, ulest: true };
+    }
+  }
+
+  const manglerEndringsordren = (kommando: Record<string, unknown>) =>
+    endringsordrenErUlest && (kommando.type === 'krav' || kommando.type === 'aksept');
+
   /**
    * `etterLagring` er lastingen etter et lagret brev. Feiler den, eller en senere lasting
    * mens saken er utdatert, er årsaken til at saken er utdatert den siste lastefeilen.
    */
   async function hentOgSkriv(nr: number, etterLagring: boolean): Promise<boolean> {
     try {
-      const hentet = await hent(sakId, valg.prosjektId);
+      const svaret = await hent(sakId, valg.prosjektId);
+      const avsenderen = valg.part === undefined ? svaret.part : valg.part;
+      const { hentet, ulest } =
+        svaret.merking &&
+        avsenderen === 'TE' &&
+        bestridtEndringsordre(somJournal(sakId, svaret.journal))
+          ? await medEndringsordren(svaret, svaret.merking)
+          : { hentet: svaret, ulest: false };
       if (nr !== lastinger) return gjeldende;
       sak = hentet;
+      endringsordrenErUlest = ulest;
       finnes = true;
       lasteutfall = null;
       utdatert = null;
@@ -450,6 +501,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     sendes = false
   ): Brev | Programfeil | null {
     if (!sak?.merking || !part) return null;
+    if (manglerEndringsordren(kommando)) return { programfeil: ENDRINGSORDREN_IKKE_LEST };
     try {
       return brevFor(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg, sendes);
     } catch (e) {
@@ -528,7 +580,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
    * uten side, når kjernen avviser kommandoen og ved en programfeil i kjernen.
    */
   function forhaandsvist(kommando: Record<string, unknown>, vedlegg?: Vedleggsoppslag) {
-    if (!sak?.merking || !part) return null;
+    if (!sak?.merking || !part || manglerEndringsordren(kommando)) return null;
     try {
       return utledetMed(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg);
     } catch (e) {
