@@ -84,10 +84,12 @@ export const dokumentetSier = (
 export type Traaddel = BrevetISporet & { besvartIEndringsordren?: boolean };
 
 /** Endringsordren er byggherrens siste svar, så svaret i brevet er ikke lenger det gjeldende. */
-function medEndringsordren(u: Utledning, d: BrevetISporet): Traaddel {
+function medEndringsordren(u: Utledning, dokument: string, d: BrevetISporet): Traaddel {
   if (endringsordrenFor(u, d.spor) !== 'svaret') return d;
-  if (d.tilstand === 'gjeldende_svar') return { ...d, tilstand: null };
-  return d.tilstand === 'gjeldende_krav' ? { ...d, besvartIEndringsordren: true } : d;
+  // Kravet har endringsordren som siste svar også når partene var enige før den (EO-U49 punkt 70).
+  if (d.art === 'krav' && u.spor[d.spor].gjeldendeKrav?.dokument === dokument)
+    return { ...d, besvartIEndringsordren: true };
+  return d.tilstand === 'gjeldende_svar' ? { ...d, tilstand: null } : d;
 }
 
 /** Brevenes del i sporene. Et krav et dokument har svar på, står ikke som at det venter på svar. */
@@ -98,7 +100,7 @@ export const traaddelene = (u: Utledning): Map<string, Traaddel[]> =>
       deler.map((d) =>
         'venterPaaSvar' in d && d.venterPaaSvar && iDokument(u, d.spor).svar
           ? { ...d, venterPaaSvar: false }
-          : medEndringsordren(u, d)
+          : medEndringsordren(u, id, d)
       ),
     ])
   );

@@ -49,6 +49,11 @@
   const erErstattet = $derived(
     k.svarbrev !== null && endringsordrenFor(u, 'vederlag') === 'svaret'
   );
+  /** Linjene under tabellen som gjengir svaret i brevet. */
+  const harMerknader = $derived(
+    k.merknader.length > 0 ||
+      k.poster.some((p) => p.besvart?.svar.tapt || p.forklaring || p.staarIgjen || p.unntak.length)
+  );
   const faltBort = $derived(bortfalletISporet(u, 'vederlag') !== null);
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
@@ -138,11 +143,7 @@
       />
       {#if k.godkjent !== null}
         <Maalrad
-          navn={k.vilkaar.length
-            ? VEDERLAGET.godkjentPaaVilkaar(VEDERLAGET.lagetVilkaar(k.vilkaar))
-            : erErstattet
-              ? VEDERLAGET.godkjente
-              : VEDERLAGET.godkjenner}
+          navn={VEDERLAGET.godkjent(k.vilkaar, erErstattet)}
           verdi={kroner(k.godkjent)}
           poster={postfordeling('godkjent')}
           andel={andel(k.godkjent)}
@@ -224,9 +225,11 @@
         <dt>{VEDERLAGET.regning.oppgjoersform}</dt>
         <dd>
           <b>{VEDERLAGET.regning.regningsarbeid}</b>
-          {#if s?.art === 'oppgjoersform' && k.svarbrev}{s.aksepterer
-              ? VEDERLAGET.regning.godkjent(k.svarbrev)
-              : VEDERLAGET.regning.ikkeGodkjent(k.svarbrev)}{/if}
+          {#if s?.art === 'oppgjoersform' && k.svarbrev}{VEDERLAGET.regning.svaret(
+              s.aksepterer,
+              k.svarbrev,
+              erErstattet
+            )}{/if}
         </dd>
       </div>
       {#each varsleneFoerArbeidet(p, alle) as v (v.id)}
@@ -244,6 +247,9 @@
     </dl>
   {/each}
 
+  {#if erErstattet && k.svarbrev && harMerknader}
+    <h3 class="tidligere-svar ved-merknadene">{tidligereSvarI(k.svarbrev)}</h3>
+  {/if}
   {#each k.merknader as { standpunkt, post } (standpunkt.id)}
     <p class="uten-lag">{VEDERLAGET.utenLag(standpunkt, k.poster.length > 1 ? post : null)}</p>
   {/each}
@@ -306,6 +312,9 @@
     font-size: 14px;
     font-weight: 600;
     color: var(--ink-2);
+  }
+  .ved-merknadene {
+    margin-top: var(--spacing-5);
   }
   .ikke-svart {
     margin-top: 6px;

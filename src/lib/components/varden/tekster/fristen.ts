@@ -41,7 +41,7 @@ export const FRISTEN = haerdet({
         return innsigelser.length
           ? 'Hvis ingen av innsigelsene fører frem'
           : tidligere
-            ? VEDERLAGET.godkjente
+            ? VEDERLAGET.godkjent([], true)
             : 'Byggherren godkjenner';
     }
   },

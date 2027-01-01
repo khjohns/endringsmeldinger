@@ -827,6 +827,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'endringsordren-som-svar-ved-svikt': endringsordrenSomSvar('svikt'),
   'endringsordren-som-svar-etter-svarene': endringsordrenSomSvar('svar'),
   'endringsordren-som-svar-etter-svarene-og-avslaget': endringsordrenSomSvar('svar-og-avslag'),
+  'endringsordren-som-svar-etter-innsigelsen': endringsordrenSomSvar('svar-med-innsigelse'),
   'veiledningen-ved-tre-krav': {
     tittel: 'Ny plassering av teknisk rom',
     formaal:
@@ -6042,10 +6043,12 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
  * ved en endring byggherren har avslått før.
  */
 function endringsordrenSomSvar(
-  tilfellet: 'endring' | 'avslag' | 'svikt' | 'svar' | 'svar-og-avslag'
+  tilfellet: 'endring' | 'avslag' | 'svikt' | 'svar' | 'svar-og-avslag' | 'svar-med-innsigelse'
 ): Testsak {
   const avslag = tilfellet === 'avslag' || tilfellet === 'svar-og-avslag';
   const medSvar = tilfellet.startsWith('svar');
+  // Innsigelsen gjelder varselet om vederlagsjustering, og byggherren godkjenner alle dagene.
+  const innsigelse = tilfellet === 'svar-med-innsigelse';
   const svikt = tilfellet === 'svikt';
   const ER_SVARET = 'Endringsordre EO-1 er byggherrens svar på';
   return {
@@ -6090,7 +6093,7 @@ function endringsordrenSomSvar(
                 {
                   spor: 'vederlag',
                   navn: 'S-v1',
-                  varslet_i_tide: true,
+                  varslet_i_tide: !innsigelse,
                   utdypninger: { P1: '120 timer er tilstrekkelig.' },
                   kravposter: [{ post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 }],
                 },
@@ -6100,7 +6103,7 @@ function endringsordrenSomSvar(
                   varsel_i_tide: true,
                   spesifisering_i_tide: true,
                   hindring: true,
-                  frister: [{ dager: 5 }],
+                  frister: [{ dager: innsigelse ? 10 : 5 }],
                   utdypning: 'Deler av arbeidet kan utføres uten at fristen flyttes.',
                 },
               ],
@@ -6115,9 +6118,12 @@ function endringsordrenSomSvar(
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
       await bh.getByRole('textbox', { name: /^Beløp/ }).fill('180000');
       await bh.getByRole('button', { name: 'Ferdig' }).first().click();
-      await bh.getByRole('button', { name: 'Fyll ut F1' }).click();
-      await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
-      await bh.getByRole('button', { name: 'Ferdig' }).first().click();
+      // Posten om dagene partene er enige om, er fylt ut.
+      if (!innsigelse) {
+        await bh.getByRole('button', { name: 'Fyll ut F1' }).click();
+        await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
+        await bh.getByRole('button', { name: 'Ferdig' }).first().click();
+      }
       await sendEndringsordren(bh, `${ut}/eo-svar`);
 
       const ventet = {
@@ -6143,8 +6149,9 @@ function endringsordrenSomSvar(
               if ((await rad.getAttribute('aria-expanded')) !== 'true') await rad.click(vent);
             }
             const tekst = (await side.locator('main').innerText()).replace(/\s+/g, ' ');
-            if (!tekst.includes(setningen)) throw new Error(`Mangler «${setningen}» for ${hvem}`);
-            if (medSvar && !tekst.includes('Tidligere svar')) throw new Error(`Mangler det tidligere svaret ved ${spor}`);
+            const iKortet = (await kortet.innerText()).replace(/\s+/g, ' ');
+            if (!iKortet.includes(setningen)) throw new Error(`Mangler «${setningen}» i kortet for ${hvem}`);
+            if ((spor === 'forhold' ? avslag : medSvar) && !/Tidligere svar i brev \d/.test(iKortet)) throw new Error(`Mangler det tidligere svaret i kortet ved ${spor}`);
             for (const feil of ['gjeldende svar', 'ikke svart', 'Svar ikke registrert', 'skal svare uten ugrunnet'])
               if (tekst.includes(feil)) throw new Error(`«${feil}» står for ${hvem} ved ${spor}`);
             const bredde = await side.evaluate(() => document.documentElement.scrollWidth);

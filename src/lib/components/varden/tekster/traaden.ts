@@ -141,11 +141,19 @@ function relasjonene(d: Traaddel, ref: (id: string) => Brevref | undefined): Led
   const ut: Ledd[][] = [];
   if (d.art === 'krav') {
     const svaret = til(d.besvartI);
-    const hva: Ledd[] = d.besvartIEndringsordren
+    const iEndringsordren: Ledd[] = d.besvartIEndringsordren
       ? [{ tekst: 'besvart i ' }, { endringsordren: true }]
-      : svaret.length
+      : [];
+    // Endringsordren er det siste svaret. Det partene ble enige om før den, står foran (MM-U50).
+    const iBrevet: Ledd[] =
+      svaret.length && (d.sammenfall || !iEndringsordren.length)
         ? [{ tekst: d.sammenfall ? godkjentI : 'besvart i ' }, ...svaret]
         : [];
+    const hva: Ledd[] = [
+      ...iBrevet,
+      ...(iBrevet.length && iEndringsordren.length ? [{ tekst: ', ' }] : []),
+      ...iEndringsordren,
+    ];
     if (d.tilstand === 'gjeldende_krav')
       ut.push([
         { tekst: gjeldende, sterk: true },

@@ -56,7 +56,11 @@ export const VEDERLAGET = haerdet({
     `Svaret gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
 
-  godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + midtISetning(vilkaar),
+  /** Navnet på beløpet i svaret. `tidligere`: endringsordren er det siste svaret (#3728). */
+  godkjent: (vilkaar: readonly Innsigelsen[], tidligere: boolean): string =>
+    `Byggherren ${tidligere ? 'godkjente' : 'godkjenner'}${
+      vilkaar.length ? ` ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}` : ''
+    }`,
 
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>
@@ -64,9 +68,6 @@ export const VEDERLAGET = haerdet({
   krever: 'Totalentreprenøren krever',
   /** Kravet er trukket eller falt bort uten et svar. */
   krevde: 'Totalentreprenøren krevde',
-  godkjenner: 'Byggherren godkjenner',
-  /** Beløpet i svaret før endringsordren, som er det siste svaret (#3728). */
-  godkjente: 'Byggherren godkjente',
   ikkeSvart: 'Byggherren har ikke svart på dette kravet.',
   /** Beløpet i et krav i registreringene i høyre kolonne, med hjemlene kravet også varsler etter (U-12). */
   kravbeloep: (beloep: number, varsler: readonly string[] = []) =>
@@ -158,8 +159,8 @@ export const VEDERLAGET = haerdet({
   regning: {
     oppgjoersform: 'Oppgjørsform',
     regningsarbeid: 'Regningsarbeid etter punkt 34.4.',
-    godkjent: (svar: Brevref) => `Byggherren godtar regningsarbeid i ${brevref(svar)}.`,
-    ikkeGodkjent: (svar: Brevref) => `Byggherren godtar ikke regningsarbeid i ${brevref(svar)}.`,
+    svaret: (godtar: boolean, svar: Brevref, tidligere: boolean) =>
+      `Byggherren ${tidligere ? 'godtok' : 'godtar'}${godtar ? '' : ' ikke'} regningsarbeid i ${brevref(svar)}.`,
     varsel: 'Varsel før arbeidet',
     /** `b` er `null` når varselet står i en annen sak. */
     varselet: (b: Brevref | null, sendt: string) =>
