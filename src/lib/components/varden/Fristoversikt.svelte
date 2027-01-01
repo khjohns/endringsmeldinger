@@ -186,6 +186,7 @@
     brevMedAkseptfrist={akseptfrist?.brev}
     {vedleggslevering}
     deler={traaddelene(u)}
+    {endringsordren}
     fulgtOpp={oppfoelgingene(u, alle)}
     {forslag}
     {nederst}

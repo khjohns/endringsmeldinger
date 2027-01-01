@@ -40,9 +40,13 @@
       onclick={() => (aapen = !aapen)}>{@render tittel()}</button
     >
   </svelte:element>
-  {#if status}<span class="status" id={`${id}-status`}>{status}</span>{/if}
-  <span class="pil {retning}" aria-hidden="true"
-    >{#if retning === 'ned'}<ChevronDown size={16} />{:else}<ChevronRight size={16} />{/if}</span
+  <!-- Pilen følger teksten når den brytes på smal skjerm. -->
+  <span class="slutt"
+    >{#if status}<span class="status" id={`${id}-status`}>{status}</span>{/if}<span
+      class="pil {retning}"
+      aria-hidden="true"
+      >{#if retning === 'ned'}<ChevronDown size={16} />{:else}<ChevronRight size={16} />{/if}</span
+    ></span
   >
 </div>
 <div id={`${id}-innhold`} hidden={!aapen}>{@render children()}</div>
@@ -86,6 +90,12 @@
   }
   .foldhode:has(button:focus-visible) {
     outline: 2px solid var(--control-focus);
+  }
+  .slutt {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    margin-left: auto;
   }
   .status {
     font-size: 12px;

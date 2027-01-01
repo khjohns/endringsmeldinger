@@ -13,7 +13,9 @@
   import { tick, type Snippet } from 'svelte';
   import { finnBrev } from './brevsoek';
   import type { Part, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
-  import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
+  import type { Traaddel } from './dokumentlista';
+  import type { EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Melding from './Melding.svelte';
   import Varselendring from './Varselendring.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
@@ -28,13 +30,21 @@
     type Leveringen,
   } from './lesing';
   import { avsendereI } from './avsendere';
-  import { FORHOLDET, REGISTRERT, TRAADEN, VARSELENDRINGEN, kortDatoMedAar } from './tekster';
+  import {
+    ENDRINGSORDREN,
+    FORHOLDET,
+    REGISTRERT,
+    TRAADEN,
+    VARSELENDRINGEN,
+    kortDatoMedAar,
+  } from './tekster';
   import type { Varselendringen } from './varselbrevet';
 
   let {
     brev,
     spor,
     deler = new Map(),
+    endringsordren = null,
     innhold = new Map(),
     paaberopelse,
     brevMedAkseptfrist = null,
@@ -66,7 +76,9 @@
      */
     spor: Spor;
     /** Brevenes del i hvert spor, med tilstanden og relasjonene fra kjernen (`brevtraaden`). */
-    deler?: ReadonlyMap<string, readonly BrevetISporet[]>;
+    deler?: ReadonlyMap<string, readonly Traaddel[]>;
+    /** Endringsordren kravet eller påberopelsen er besvart i, når nummeret er kjent. */
+    endringsordren?: EndringsordrenISaken | null;
     /** Innholdet i brevene med krav eller svar om forholdet (`brevinnholdene`). */
     innhold?: Map<string, Brevinnholdet>;
     /** Den gjeldende påberopelsen, som får kort tittel på siden for forholdet. */
@@ -464,7 +476,11 @@
                         onmouseenter={() => (underPekeren = [l.brev.id])}
                         onmouseleave={() => (underPekeren = [])}
                         >{TRAADEN.kortref(l.brev, brev)}</span
-                      >{/if}{:else if l.sterk}<span class="gjelder">{l.tekst}</span
+                      >{/if}{:else if 'endringsordren' in l}<Endringsordrenavn
+                      eo={endringsordren}
+                      tekst={ENDRINGSORDREN.iDatolinja}
+                      tabindex={fokusertRad === b.id ? 0 : -1}
+                    />{:else if l.sterk}<span class="gjelder">{l.tekst}</span
                     >{:else}{l.tekst}{/if}{/each}</span
               >{/each}{#if uleste.has(b.id)}<span class="rel ulest"
                 ><span class="skille" aria-hidden="true">{SKILLE}</span>{TRAADEN.ulest}</span

@@ -1,11 +1,11 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
-import type { Part, Spor, Standpunkt } from '#kjerne/typer.ts';
+import type { Kravspor, Part, Spor, Standpunkt } from '#kjerne/typer.ts';
 import type { Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Datoopplysningen, Brevinnholdet } from '../lesing';
 import { iSvaretPaaForholdet, setningene, standpunkttekst, utsagnet } from './standpunkt';
-import { I_EN_NY_SAK, SAKSDELEN, brevref, brevrefStor } from './felles';
-import { dato, haerdet } from './format';
+import { I_EN_NY_SAK, SAKSDELEN, SPORNAVN, brevref, brevrefStor } from './felles';
+import { dato, haerdet, liten, oppramset } from './format';
 
 /** Siden for forholdet (#1449, prototypen `grunnlagsoversikt.html`, OV-U76–OV-U78). */
 /** Korrigeringen i en lukket sak (D-6 og U-6 i BF-02A; oppdragsgiver 06.11, #1646). */
@@ -22,8 +22,9 @@ export const FORHOLDET = haerdet({
   avslagetGodtatt: (b: Brevref | null) =>
     `Avslaget på forholdet er godtatt${b ? ` i ${brevref(b)}` : ''}, og saken er avsluttet. ${I_EN_NY_SAK}`,
   tilknyttede: 'Tilknyttede krav',
-  tilknyttedeKilde: (n: number) =>
-    n ? `${n} spor med varsel eller krav` : 'Ingen varsler eller krav',
+  /** Det det er varslet eller krevd noe om, uten ordet «spor» (språkfila, «Kravet, ikke sporet»). */
+  tilknyttedeKilde: (spor: readonly Kravspor[]) =>
+    spor.length ? stor(oppramset(spor.map((s) => liten(SPORNAVN[s])))) : 'Ingen varsler eller krav',
   ingenKrav: 'Ingen krav om vederlagsjustering eller fristforlengelse ennå.',
   ingenKravTrukket: 'Ingen krav om vederlagsjustering eller fristforlengelse.',
   aapne: 'Åpne',
@@ -31,6 +32,8 @@ export const FORHOLDET = haerdet({
   aapneNavn: (spor: Spor) => `Åpne ${SAKSDELEN[spor]}`,
   krevd: 'Krevd',
   byggherren: 'Byggherren',
+  /** Svaret i brevet når endringsordren er byggherrens siste svar (#3728). */
+  tidligereSvar: 'Tidligere svar',
   ikkeSvart: 'Svar ikke registrert',
   /** En frist byggherrens svar ikke har dager for (KA-U74). */
   ikkeISvaret: 'Ikke i svaret',

@@ -9,16 +9,19 @@
   let {
     eo,
     tekst = ENDRINGSORDREN.navnet,
+    tabindex,
   }: {
     eo: EndringsordrenISaken | null;
     tekst?: { foerNummeret: string; utenNummer: string };
+    tabindex?: number;
   } = $props();
 </script>
 
 {#if eo}
-  {tekst.foerNummeret}
-  <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-  {#if eo.href}<a href={eo.href}>{eo.kode}</a>{:else}{eo.kode}{/if}
+  <!-- Nummeret brytes ikke fra ordet foran. -->
+  <!-- eslint-disable svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+  {tekst.foerNummeret}&nbsp;{#if eo.href}<a href={eo.href} {tabindex}>{eo.kode}</a
+    >{:else}{eo.kode}{/if}
 {:else}
   {tekst.utenNummer}
 {/if}
