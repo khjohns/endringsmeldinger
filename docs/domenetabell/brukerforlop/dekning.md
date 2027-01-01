@@ -107,6 +107,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U74](../../plans/vedtak.md#eo-u74) | — | — | BF-53 |
 | [EO-U75](../../plans/vedtak.md#eo-u75) | — | — | BF-53 |
 | [EO-U76](../../plans/vedtak.md#eo-u76) | — | — | BF-06, BF-53 |
+| [EO-U77](../../plans/vedtak.md#eo-u77) | — | BF-45 te-har-mottatt-svaret | BF-20 |
 | [EO-U79](../../plans/vedtak.md#eo-u79) | — | — | BF-06 |
 | [EO-U80](../../plans/vedtak.md#eo-u80) | — | — | BF-06 |
 | [EO-U81](../../plans/vedtak.md#eo-u81) | — | — | BF-06, BF-14, BF-53 |

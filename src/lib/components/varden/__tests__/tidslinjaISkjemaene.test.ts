@@ -369,16 +369,21 @@ describe('fristene i kravet i byggherrens skjema (U-14)', () => {
     datoer: [
       {
         fristId: 1,
+        sakId: 'denne',
+        utenNyFrist: false,
         dato: '2027-08-16',
         gjeldende,
         dagmulktbelagt: true,
-        forlengelserIAndreSaker: [],
+        forlengelserIAndreSaker: [
+          { sakId: 'eo-1', sakskode: null, dager: 10, erstattesAv: [], bestridtAv: [] },
+        ],
+        utenforDatoenIAndreSaker: [],
       },
     ],
   });
 
   it('fristen som gjelder står som dato, og det som er krevd på linja under', () => {
-    expect(fristlinjeneIKravet(krav(journal), tabell('2027-08-26'), null)).toMatchObject([
+    expect(fristlinjeneIKravet(krav(journal), tabell('2027-08-26'))).toMatchObject([
       {
         naar: '2027-08-26',
         hva: '1 Overtakelse',
@@ -388,8 +393,8 @@ describe('fristene i kravet i byggherrens skjema (U-14)', () => {
   });
 
   it('en frist der datoen som gjelder er ukjent, og en frist som ikke er registrert, står ikke', () => {
-    expect(fristlinjeneIKravet(krav(journal), tabell(null), null)).toEqual([]);
+    expect(fristlinjeneIKravet(krav(journal), tabell(null))).toEqual([]);
     const uregistrert = sendtDen(paaberopt('svikt'), KRAVET.frist, '2026-10-05');
-    expect(fristlinjeneIKravet(krav(uregistrert), tabell('2027-08-26'), null)).toEqual([]);
+    expect(fristlinjeneIKravet(krav(uregistrert), tabell('2027-08-26'))).toEqual([]);
   });
 });

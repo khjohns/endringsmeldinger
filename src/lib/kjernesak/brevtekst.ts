@@ -10,6 +10,7 @@ import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/ko
 import { maaGodkjennes } from '#kjerne/innganger/godkjenning.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { Fristtabellinje } from '#kjerne/spor/frist/visning.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { blankettrammeI, brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
 import type {
@@ -133,8 +134,24 @@ export type Fristdato = {
   fristId: number;
   dato: string;
   dagmulktbelagt: boolean;
-  /** Dagene partene er enige om i sakene i prosjektet, også denne saken (KA-U77). */
-  forlengelser?: readonly { sakId: string; sakskode: Sakskode | null; dager: number }[];
+  /** ID-ene til sakene der ny frist ikke vises ved kravet om fristen (FT-96). */
+  sakerUtenNyFrist?: readonly string[];
+  /** Dagene i de sendte endringsordrene i prosjektet, også i denne saken (EO-U77 punkt 1). */
+  forlengelser?: readonly {
+    sakId: string;
+    sakskode: Sakskode | null;
+    dager: number;
+    /** ID-ene til sakene der kravet sier hva dagene skal bli, og til dem som bestrider posten nå. */
+    erstattesAv: readonly string[];
+    bestridtAv: readonly string[];
+  }[];
+  /** Dagene som ikke flytter datoen, med grunnen, også i denne saken (EO-U77 punkt 2). */
+  utenforDatoen?: readonly {
+    sakId: string;
+    sakskode: Sakskode | null;
+    dager: number;
+    grunnlag: Fristtabellinje['ikke_tatt_med'][number]['grunnlag'];
+  }[];
 };
 
 /**
@@ -143,8 +160,14 @@ export type Fristdato = {
  * sakene som datoen er regnet med. Lesepunktet regner begge av samme utvalg.
  */
 export type GjeldendeFristdato = Fristdato & {
+  /** Saken fristen vises i. */
+  sakId: string;
   gjeldende: string | null;
+  /** Ny frist vises ikke ved kravet i saken (FT-96). */
+  utenNyFrist: boolean;
   forlengelserIAndreSaker: NonNullable<Fristdato['forlengelser']>;
+  /** Dagene i de andre sakene som ikke er med i `gjeldende` (EO-U77 punkt 2). */
+  utenforDatoenIAndreSaker: NonNullable<Fristdato['utenforDatoen']>;
 };
 
 /**

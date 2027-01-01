@@ -12,6 +12,7 @@
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
+  import type { EndringsordrenISaken } from './endringsordresvaret';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
@@ -23,6 +24,7 @@
     k,
     u,
     alle,
+    endringsordren = null,
     fristtabell,
     onforholdet,
     sporvisning = null,
@@ -31,6 +33,7 @@
     u: Utledning;
     /** Brevene i saken (`brevene(u)`). */
     alle: Brevet[];
+    endringsordren?: EndringsordrenISaken | null;
     fristtabell: Fristtabellen;
     /** Brukeren går til siden for forholdet fra forbeholdet. */
     onforholdet?: () => void;
@@ -46,6 +49,13 @@
   const tidligere = $derived(svareneFoer(u, 'frist', k.svarbrev?.id ?? null));
 
   const svart = $derived(k.svarbrev !== null);
+  /** Et krav som er trukket eller falt bort, har ikke ny frist (EO-U76 punkt 1). */
+  const staar = $derived(u.spor.frist.gjeldendeKrav !== null);
+  const nyFristVed = (fristId: number | null, dagene: number) => {
+    const d = staar ? fristtabell.datoer.find((d) => d.fristId === fristId) : undefined;
+    return d ? datoVedFristkrav(d, dagene) : null;
+  };
+  const medNyFrist = $derived(k.frister.some((f) => nyFristVed(f.fristId, f.krevd)?.nyDato));
   const stoerst = $derived(stoerstAntall(k));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
 </script>
@@ -68,13 +78,14 @@
       <p class="dempet">{VEDERLAGET.betinget}</p>
       {#if endringsordrenSvarer}<p class="dempet">{VEDERLAGET.endringsordrenErSvaret}</p>{/if}
     {/if}
-    <p class="dempet">{FRISTEN.kalenderdager}</p>
+    <p class="dempet">
+      {FRISTEN.kalenderdager}{medNyFrist ? ` ${FRISTEN.nyFristRegnes}` : ''}
+    </p>
 
     {#each k.frister as f (f.id)}
       {@const alternativer = f.dager?.alternativer ?? []}
       {@const g = gjeldendeFrist(f.fristId, fristtabell)}
-      {@const d = fristtabell.datoer.find((d) => d.fristId === f.fristId)}
-      {@const krav = d && datoVedFristkrav(d, u.bestridelsen, f.krevd)}
+      {@const krav = nyFristVed(f.fristId, f.krevd)}
       <section class="frist" aria-labelledby={`${uid}-${f.id}`}>
         <h4 id={`${uid}-${f.id}`}>
           {#if f.nummer}<span class="nr">{FRISTEN.frist(f.nummer)}</span>{/if}
@@ -84,7 +95,12 @@
           {g}
           registrert={f.fristId !== null}
           sakslenke={fristtabell.sakslenke}
-          tillegg={krav?.erstatter ? FRISTEN.erstatter(krav.erstatter) : null}
+          tillegg={krav?.bestridt && g?.art === 'kjent'
+            ? FRISTEN.erstatter(
+                krav.bestridt,
+                g.forlengelser.reduce((sum, x) => sum + x.dager, 0)
+              )
+            : null}
         />
         {#each f.gjelderIkke as hjemmel (hjemmel)}
           <p class="dempet">{FRISTSVAR.gjelderIkke(hjemmel)}.</p>
@@ -103,7 +119,7 @@
             />
           </li>
           {#each alternativer as l, i (l.ved)}
-            {@const ny = d && datoVedFristkrav(d, u.bestridelsen, l.dager)?.nyDato}
+            {@const ny = nyFristVed(f.fristId, l.dager)?.nyDato}
             <li>
               <Maalrad
                 navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser)}
@@ -125,7 +141,7 @@
       </section>
     {/each}
     {#if !svart}<p class="ikke-svart">
-        <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} />
+        <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} {endringsordren} />
       </p>
       {#each fordelSvarene([], tidligere).resten as svar (svar[0]!.standpunkt.id)}
         <Svarutfelling {svar} />

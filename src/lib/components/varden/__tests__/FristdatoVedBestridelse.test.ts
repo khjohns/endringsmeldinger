@@ -12,7 +12,8 @@ import { brevene, fristtabellen } from '../lesing';
 
 afterEach(cleanup);
 
-async function bestridtFrist(medSvar: boolean) {
+/** `andre` er dagene i en annen endringsordre, som saken ikke bestrider. */
+async function bestridtFrist(medSvar: boolean, { bestridt = 10, andre = 4 } = {}, trukket = false) {
   const sakskode = { kode: 'eo', loepenummer: 1 } as const;
   const eo = minnebane({ sakskode, tom: true });
   const sak = minnebane();
@@ -66,6 +67,7 @@ async function bestridtFrist(medSvar: boolean) {
               },
             ]
           : []),
+        ...(trukket ? [{ handling: 'trekk', spor: 'frist' }] : []),
       ],
     },
     sak,
@@ -95,8 +97,24 @@ async function bestridtFrist(medSvar: boolean) {
             dato: '2027-03-01',
             dagmulktbelagt: false,
             forlengelser: [
-              { sakId: eo.sakId, sakskode, dager: 10 },
-              { sakId: 'annen-sak', sakskode: null, dager: 4 },
+              {
+                sakId: eo.sakId,
+                sakskode,
+                dager: bestridt,
+                erstattesAv: [sak.sakId],
+                bestridtAv: trukket ? [] : [sak.sakId],
+              },
+              ...(andre
+                ? [
+                    {
+                      sakId: 'annen-sak',
+                      sakskode: null,
+                      dager: andre,
+                      erstattesAv: [],
+                      bestridtAv: [],
+                    },
+                  ]
+                : []),
             ],
           },
         ],
@@ -106,20 +124,25 @@ async function bestridtFrist(medSvar: boolean) {
   await kjernesak.last();
   const u = kjernesak.utledning!;
   expect(u.bestridelsen?.endringsordre).toBe(eo.sakId);
-  expect(kjernesak.fristdatoer[0]?.gjeldende).toBe('2027-03-15');
   return { kjernesak, u };
+}
+
+/** Kortet «Kravet og svaret» med kravet på 14 dager. */
+async function visKortet(dagene?: { bestridt?: number; andre?: number }, trukket = false) {
+  const { kjernesak, u } = await bestridtFrist(!trukket, dagene, trukket);
+  const alle = brevene(u);
+  render(KravetOgSvaretIFristen, {
+    u,
+    alle,
+    k: kravetOgSvaretIFristen(u, alle)!,
+    fristtabell: fristtabellen(kjernesak),
+  });
+  return screen.getByRole('region', { name: /Overtakelse$/ });
 }
 
 describe('10 dager i EO-1 erstattes, og 4 andre dager står (FT-97, EO-U73 ledd 2, EO-U77 punkt 1)', () => {
   it('BF-45 viser ny frist for kravet på 14 dager og svaret på 12 dager', async () => {
-    const { kjernesak, u } = await bestridtFrist(true);
-    const alle = brevene(u);
-    render(KravetOgSvaretIFristen, {
-      u,
-      alle,
-      k: kravetOgSvaretIFristen(u, alle)!,
-      fristtabell: fristtabellen(kjernesak),
-    });
+    await visKortet();
     const rader = within(screen.getByRole('list', { name: 'Overtakelse' })).getAllByRole(
       'listitem'
     );
@@ -135,5 +158,42 @@ describe('10 dager i EO-1 erstattes, og 4 andre dager står (FT-97, EO-U73 ledd 
     const frister = tidslinje.getByRole('list', { name: 'Fristene i kontrakten' });
     expect(frister).toHaveTextContent('15. mars 2027');
     expect(frister).toHaveTextContent(/fra 10 dager til 14 dager.*19\. mars 2027/);
+  });
+
+  it.each([
+    [
+      { bestridt: 10, andre: 4 },
+      '10 av dagene er bestridt i denne saken, og kravet erstatter dem.',
+      '19. mars 2027',
+    ],
+    [
+      { bestridt: 1, andre: 4 },
+      '1 av dagene er bestridt i denne saken, og kravet erstatter den.',
+      '19. mars 2027',
+    ],
+    [
+      { bestridt: 10, andre: 0 },
+      'forlenget fristen med 10 dager. Dagene er bestridt i denne saken, og kravet erstatter dem.',
+      '15. mars 2027',
+    ],
+    [
+      { bestridt: 1, andre: 0 },
+      'forlenget fristen med 1 dag. Dagen er bestridt i denne saken, og kravet erstatter den.',
+      '15. mars 2027',
+    ],
+  ])(
+    'BF-45 U-5 sier hvilke dager i fristen kravet på 14 dager erstatter: %j',
+    async (dagene, tekst, nyFrist) => {
+      const kortet = await visKortet(dagene);
+      expect(kortet).toHaveTextContent(tekst);
+      expect(kortet).toHaveTextContent(`14 dager · ny frist ${nyFrist}`);
+    }
+  );
+
+  it('når kravet er trukket, sier ikke siden at dagene er bestridt, og kravet har ikke ny frist (EO-U76 punkt 1 a)', async () => {
+    const kortet = await visKortet({}, true);
+    expect(kortet).toHaveTextContent('Fristen er 15. mars 2027');
+    expect(kortet).toHaveTextContent('14 dager');
+    expect(document.body).not.toHaveTextContent(/bestridt|ny frist/i);
   });
 });

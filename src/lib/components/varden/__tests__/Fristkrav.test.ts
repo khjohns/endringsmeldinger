@@ -836,15 +836,15 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
   });
 
   describe('Gjeldende frist og ny dato (U-2, U-5, D-9, KA-U77, KA-U79)', () => {
-    /** Frist 1 er forlenget 10 dager i en annen sak og 5 dager i denne saken (KA-U77). */
+    /** Frist 1 er forlenget 10 dager i en endringsordre og 5 dager i denne saken (KA-U77, EO-U77). */
     const FORLENGET: Fristdato[] = [
       {
         fristId: 1,
         dato: '2027-03-01',
         dagmulktbelagt: false,
         forlengelser: [
-          { sakId: 'sak-a', sakskode: null, dager: 10 },
-          { sakId: SAK, sakskode: null, dager: 5 },
+          { sakId: 'sak-a', sakskode: null, dager: 10, erstattesAv: [], bestridtAv: [] },
+          { sakId: SAK, sakskode: null, dager: 5, erstattesAv: [], bestridtAv: [] },
         ],
       },
       { fristId: 2, dato: '2027-03-20', dagmulktbelagt: false },
@@ -856,10 +856,10 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
         screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 11. mars 2027' })
       );
       const gjeldende = screen.getByText(/^Fristen er 11\. mars 2027/);
-      expect(gjeldende).toHaveTextContent('Sak sak-a forlenget fristen med 10 dager.');
+      expect(gjeldende).toHaveTextContent('Endringsordre sak-a forlenget fristen med 10 dager.');
       expect(gjeldende).not.toHaveTextContent(SAK);
       expect(gjeldende).toHaveTextContent(
-        'Den nye datoen forutsetter at dagene kommer i tillegg til den avtalte forlengelsen.'
+        'Den nye datoen forutsetter at dagene du krever, kommer i tillegg til forlengelsen.'
       );
       const feltet = screen.getByLabelText('Antall dager du krever');
       expect(feltet.getAttribute('aria-describedby')).toContain(gjeldende.id);
@@ -869,8 +869,42 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
       expect(raden).toHaveTextContent(/Dato før kravet:\s*Dato før kravet11\. mars 2027/);
       expect(raden).toHaveTextContent(/Ny dato:\s*Ny dato31\. mars 2027/);
-      expect(raden).toHaveTextContent('forlenget 10 dager i sak sak-a');
+      expect(raden).toHaveTextContent('forlenget 10 dager i endringsordre sak-a');
       expect(raden).not.toHaveTextContent(`i sak ${SAK}`);
+    });
+
+    it('dager i en annen sak som ikke står i en sendt endringsordre, flytter ikke datoen og vises i posten og raden, og dagene i saken selv vises ikke (EO-U77 punkt 2, FT-94, FT-96)', async () => {
+      const utenfor = { sakskode: null, dager: 7, grunnlag: 'avtalt' } as const;
+      await kravskjemaet(medGrunnlag, [
+        {
+          fristId: 1,
+          dato: '2027-03-01',
+          dagmulktbelagt: false,
+          forlengelser: [],
+          utenforDatoen: [
+            { ...utenfor, sakId: 'sak-a' },
+            { ...utenfor, sakId: 'sak-b', dager: 4, grunnlag: 'subsidiaert_i_fristen' },
+            { ...utenfor, sakId: 'sak-c', dager: 6, grunnlag: 'avtalt_betinget' },
+            { ...utenfor, sakId: SAK, dager: 3 },
+          ],
+        },
+      ]);
+      await fireEvent.click(
+        screen.getByRole('radio', { name: '5 Mekanisk ferdigstillelse · 1. mars 2027' })
+      );
+      const feltet = screen.getByLabelText('Antall dager du krever');
+      expect(feltet).toHaveAccessibleDescription(
+        expect.stringMatching(/Byggherren har godkjent 7 dager i sak\s+sak-a\./)
+      );
+      expect(screen.queryByText(new RegExp(`3 dager i sak|${SAK}`))).toBeNull();
+      await skriv(feltet, '20');
+      expect(screen.getByText('Ny dato: 21. mars 2027.')).toBeInTheDocument();
+      await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
+      expect(raden).toHaveTextContent(
+        '7 dager i sak sak-a, 4 dager subsidiært godkjent i sak sak-b og 6 dager subsidiært godkjent i sak sak-c flytter ikke fristen ennå'
+      );
+      expect(raden).not.toHaveTextContent(SAK);
     });
 
     it('tidslinja har den krevde fristen på den nye datoen, i rekkefølgen fristene får hvis kravet godtas (U-5)', async () => {

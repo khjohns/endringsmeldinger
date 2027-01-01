@@ -113,35 +113,58 @@ export function kravetOgSvaretIFristen(
   };
 }
 
-/** En forlengelse av fristen i en annen sak i samme kontrakt. */
-export type Forlengelsen = NonNullable<Fristdato['forlengelser']>[number];
+/** Dagene en sendt endringsordre i samme kontrakt forlenger fristen med (EO-U77 punkt 1). */
+export type Forlengelsen = Pick<
+  NonNullable<Fristdato['forlengelser']>[number],
+  'sakId' | 'sakskode' | 'dager'
+>;
 
-/** Saken en forlengelse står i, med koden, eller ID-en før saken har fått en kode. */
-export const sakensNavn = (f: Forlengelsen): string =>
+/** Dager i en annen sak som ikke er med i datoen, med grunnen (EO-U77 punkt 2). */
+export type DagerUtenforDatoen = NonNullable<Fristdato['utenforDatoen']>[number];
+
+/** Saken dagene står i, med koden, eller ID-en før saken har fått en kode. */
+export const sakensNavn = (f: Pick<Forlengelsen, 'sakId' | 'sakskode'>): string =>
   f.sakskode ? sakensKode(f.sakskode) : f.sakId;
+
+/** Én linje per endringsordre, med dagene i postene samlet. */
+const perEndringsordre = (poster: readonly Forlengelsen[]): Forlengelsen[] => [
+  ...poster
+    .reduce((m, { sakId, sakskode, dager }) => {
+      const foer = m.get(sakId)?.dager ?? 0;
+      return m.set(sakId, { sakId, sakskode, dager: foer + dager });
+    }, new Map<string, Forlengelsen>())
+    .values(),
+];
 
 /** Gjeldende frist for en frist i fristtabellen (D-9, KA-U77). */
 export type GjeldendeFrist =
-  | { art: 'kjent'; dato: string; iKontrakten: string; forlengelser: readonly Forlengelsen[] }
+  | {
+      art: 'kjent';
+      dato: string;
+      iKontrakten: string;
+      forlengelser: readonly Forlengelsen[];
+      utenfor: readonly DagerUtenforDatoen[];
+    }
   /** En sak kjernen ikke forstår, kan ha forlenget fristen (MM-U2). */
-  | { art: 'ukjent'; iKontrakten: string }
+  | { art: 'ukjent'; iKontrakten: string; utenfor: readonly DagerUtenforDatoen[] }
   /** Fristen er ikke registrert, eller fristtabellen kunne ikke hentes. */
   | null;
 
 /**
- * Gjeldende frist: datoen i kontrakten med forlengelsene partene er enige om i andre saker i samme
- * kontrakt, uten saken siden viser (KA-U77, HF-U5). Datoen og forlengelsene står i fristtabellen
- * fra lesepunktet (`fristdatoer` i `src/lib/kjernesak/kontekst.svelte.ts`).
+ * Gjeldende frist: datoen i kontrakten med dagene i de sendte endringsordrene, og dagene som ikke er
+ * med i den, uten saken siden viser (EO-U77, KA-U77, HF-U5). De står i fristtabellen fra lesepunktet (`fristdatoer` i `src/lib/kjernesak/kontekst.svelte.ts`).
  */
 export function gjeldendeFrist(fristId: number | null, { datoer }: Fristtabellen): GjeldendeFrist {
   const d = fristId === null ? undefined : datoer.find((x) => x.fristId === fristId);
   if (!d) return null;
-  if (d.gjeldende === null) return { art: 'ukjent', iKontrakten: d.dato };
+  const utenfor = d.utenforDatoenIAndreSaker;
+  if (d.gjeldende === null) return { art: 'ukjent', iKontrakten: d.dato, utenfor };
   return {
     art: 'kjent',
     dato: d.gjeldende,
     iKontrakten: d.dato,
-    forlengelser: d.forlengelserIAndreSaker,
+    forlengelser: perEndringsordre(d.forlengelserIAndreSaker),
+    utenfor,
   };
 }
 
@@ -172,15 +195,11 @@ export function kravdagene(
  * U-14: fristene i kravet i byggherrens skjema, med fristen som gjelder som dato og det som er krevd
  * under. En frist som ikke er registrert, eller der fristen som gjelder er ukjent, står ikke.
  */
-export const fristlinjeneIKravet = (
-  krav: Krav,
-  tabell: Fristtabellen,
-  bestridelsen: Utledning['bestridelsen']
-): Fristlinje[] =>
+export const fristlinjeneIKravet = (krav: Krav, tabell: Fristtabellen): Fristlinje[] =>
   innholdIFristen(krav).frister.flatMap((f) => {
     const d = tabell.datoer.find((d) => d.fristId === f.frist_id);
     if (!d?.gjeldende) return [];
-    const ny = datoVedFristkrav(d, bestridelsen, f.dager);
+    const ny = datoVedFristkrav(d, f.dager);
     return ny?.nyDato
       ? [
           {

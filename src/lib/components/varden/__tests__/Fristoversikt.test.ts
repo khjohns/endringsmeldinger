@@ -22,6 +22,7 @@ import type { Handling } from '#kjerne/tester/klient.ts';
 import { START } from '#kjerne/tester/brukerforloep.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import type { Avsnitt, Part } from '#kjerne/typer.ts';
+import Gjeldendefrist from '#lib/components/varden/Gjeldendefrist.svelte';
 import Fristoversikt from '#lib/components/varden/Fristoversikt.svelte';
 import { maalestokken } from '#lib/components/varden/Maalrad.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -35,7 +36,12 @@ import {
   medGrunnlag,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { gjeldendeFrist, kravetOgSvaretIFristen } from '#lib/components/varden/fristoversikt.ts';
+import {
+  gjeldendeFrist,
+  kravetOgSvaretIFristen,
+  type DagerUtenforDatoen,
+  type GjeldendeFrist,
+} from '#lib/components/varden/fristoversikt.ts';
 import { brevene, type Fristtabellen } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, HANDLINGENE } from '#lib/components/varden/tekster/index.ts';
 
@@ -66,26 +72,50 @@ const TABELLEN: Fristtabellen = {
   datoer: [
     {
       fristId: 1,
+      sakId: 'denne',
+      utenNyFrist: false,
       dato: '2027-08-16',
       dagmulktbelagt: true,
       forlengelser: [
-        { sakId: 'annen', sakskode: { kode: 'koe', loepenummer: 9 }, dager: 10 },
-        { sakId: 'denne', sakskode: { kode: 'koe', loepenummer: 17 }, dager: 14 },
+        {
+          sakId: 'annen',
+          sakskode: { kode: 'eo', loepenummer: 9 },
+          dager: 10,
+          erstattesAv: [],
+          bestridtAv: [],
+        },
+        {
+          sakId: 'denne',
+          sakskode: { kode: 'koe', loepenummer: 17 },
+          dager: 14,
+          erstattesAv: [],
+          bestridtAv: [],
+        },
       ],
       // Lesepunktet regner datoen med kjernen, og listen, uten dagene i saken selv. Utvalget prøves
       // i `kjerne/tester/fristtabell.test.ts` og gjennom lesepunktet i `Fristkrav.test.ts`.
       gjeldende: '2027-08-26',
       forlengelserIAndreSaker: [
-        { sakId: 'annen', sakskode: { kode: 'koe', loepenummer: 9 }, dager: 10 },
+        {
+          sakId: 'annen',
+          sakskode: { kode: 'eo', loepenummer: 9 },
+          dager: 10,
+          erstattesAv: [],
+          bestridtAv: [],
+        },
       ],
+      utenforDatoenIAndreSaker: [],
     },
     {
       fristId: 2,
+      sakId: 'denne',
+      utenNyFrist: false,
       dato: '2027-06-01',
       dagmulktbelagt: false,
       forlengelser: [],
       gjeldende: '2027-06-01',
       forlengelserIAndreSaker: [],
+      utenforDatoenIAndreSaker: [],
     },
   ],
   sakslenke: (id) => `/p/${id}`,
@@ -328,28 +358,136 @@ describe('Målestokken for dagene (U-2)', () => {
 });
 
 describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
-  it('gjeldende frist er datoen fra lesepunktet, med forlengelsene i andre saker og ikke i saken selv, og ny frist regnes fra den', () => {
+  it('gjeldende frist er datoen fra lesepunktet, med endringsordrene i andre saker og ikke dagene i saken selv, og ny frist regnes fra den', () => {
     const g = gjeldendeFrist(1, TABELLEN);
     expect(g).toEqual({
       art: 'kjent',
       dato: '2027-08-26',
       iKontrakten: '2027-08-16',
-      forlengelser: [{ sakId: 'annen', sakskode: { kode: 'koe', loepenummer: 9 }, dager: 10 }],
+      forlengelser: [{ sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10 }],
+      utenfor: [],
     });
-    expect(datoVedFristkrav(TABELLEN.datoer[0]!, null, 20)?.nyDato).toBe('2027-09-15');
-    expect(datoVedFristkrav(TABELLEN.datoer[0]!, null, 0)?.nyDato).toBeNull();
+    expect(datoVedFristkrav(TABELLEN.datoer[0]!, 20)?.nyDato).toBe('2027-09-15');
+    expect(datoVedFristkrav(TABELLEN.datoer[0]!, 0)?.nyDato).toBeNull();
   });
 
   it('gjeldende frist er ukjent når kjernen ikke kan regne datoen, fordi en annen sak den ikke forstår, kan ha forlenget fristen (MM-U2)', () => {
     const datoer = TABELLEN.datoer.map((d) => ({ ...d, gjeldende: null }));
     const ukjent = gjeldendeFrist(2, { ...TABELLEN, datoer });
-    expect(ukjent).toEqual({ art: 'ukjent', iKontrakten: '2027-06-01' });
-    expect(datoVedFristkrav(datoer[1]!, null, 20)).toBeNull();
+    expect(ukjent).toEqual({ art: 'ukjent', iKontrakten: '2027-06-01', utenfor: [] });
+    expect(datoVedFristkrav(datoer[1]!, 20)).toBeNull();
   });
 
   it('en frist som ikke er registrert, har ingen gjeldende frist (KA-U79)', () => {
     expect(gjeldendeFrist(null, TABELLEN)).toBeNull();
   });
+});
+
+describe('Dager som ikke står i en sendt endringsordre (EO-U77 punkt 2, FT-94)', () => {
+  const dagene = (grunnlag: DagerUtenforDatoen['grunnlag'], loepenummer = 9) =>
+    ({
+      sakId: `koe-${loepenummer}`,
+      sakskode: { kode: 'koe', loepenummer },
+      dager: 5,
+      grunnlag,
+    }) as const;
+  const visFristen = (g: GjeldendeFrist) =>
+    render(Gjeldendefrist, { g, registrert: true, sakslenke: (id: string) => `/p/${id}` })
+      .container.textContent!.replace(/\s+/g, ' ')
+      .trim();
+  const IKKE_MED = 'Fristen flyttes først når dagene står i en endringsordre som er sendt.';
+  const uendret = (utenfor: readonly DagerUtenforDatoen[]): GjeldendeFrist => ({
+    art: 'kjent',
+    dato: '2027-08-16',
+    iKontrakten: '2027-08-16',
+    forlengelser: [],
+    utenfor,
+  });
+
+  it.each([
+    ['avtalt', 'Byggherren har godkjent 5 dager i sak KOE-9.'],
+    [
+      'avtalt_betinget',
+      'Byggherren har bare godkjent 5 dager subsidiært i sak KOE-9, fordi forholdet ikke er godkjent.',
+    ],
+    ['godkjent', 'Byggherren har godkjent 5 dager i sak KOE-9.'],
+    [
+      'subsidiaert_til_forholdet',
+      'Byggherren har bare godkjent 5 dager subsidiært i sak KOE-9, fordi forholdet ikke er godkjent.',
+    ],
+    [
+      'subsidiaert_i_fristen',
+      'Byggherren har bare godkjent 5 dager subsidiært i sak KOE-9, fordi kravet er avslått.',
+    ],
+  ] as const)('%s: datoen er den i kontrakten, og dagene står med grunnen og saken', (g, tekst) => {
+    expect(visFristen(uendret([dagene(g)]))).toBe(
+      `Fristen er 16. august 2027 etter kontrakten. ${tekst} ${IKKE_MED}`
+    );
+    expect(screen.getByRole('link', { name: 'KOE-9' })).toHaveAttribute('href', '/p/koe-9');
+  });
+
+  it('dager i to saker har én setning hver, og grunnen til at de ikke er med, står én gang', () => {
+    expect(visFristen(uendret([dagene('avtalt'), dagene('godkjent', 11)]))).toBe(
+      `Fristen er 16. august 2027 etter kontrakten. Byggherren har godkjent 5 dager i sak KOE-9. Byggherren har godkjent 5 dager i sak KOE-11. ${IKKE_MED}`
+    );
+  });
+
+  it('to endringsordrer har én setning hver, med mellomrom mellom', () => {
+    const eo = (loepenummer: number, dager: number) =>
+      ({ sakId: `eo-${loepenummer}`, sakskode: { kode: 'eo', loepenummer }, dager }) as const;
+    expect(
+      visFristen({
+        art: 'kjent',
+        dato: '2027-08-31',
+        iKontrakten: '2027-08-16',
+        forlengelser: [eo(1, 10), eo(2, 5)],
+        utenfor: [],
+      })
+    ).toBe(
+      'Fristen er 31. august 2027 etter endringsordrene som er sendt. I kontrakten er fristen 16. august 2027. Endringsordre EO-1 forlenget fristen med 10 dager. Endringsordre EO-2 forlenget fristen med 5 dager.'
+    );
+  });
+
+  it('to poster om fristen i samme endringsordre står som én sum', () => {
+    const [overtakelsen] = TABELLEN.datoer;
+    const post = overtakelsen!.forlengelserIAndreSaker[0]!;
+    const g = gjeldendeFrist(1, {
+      datoer: [{ ...overtakelsen!, forlengelserIAndreSaker: [post, { ...post, dager: 5 }] }],
+    });
+    expect(g?.art === 'kjent' && g.forlengelser.map((f) => [f.sakId, f.dager])).toEqual([
+      ['annen', 15],
+    ]);
+  });
+
+  it('dagene vises også når datoen er ukjent (MM-U2)', () => {
+    const tekst = visFristen({
+      art: 'ukjent',
+      iKontrakten: '2027-08-16',
+      utenfor: [dagene('godkjent')],
+    });
+    expect(tekst).toContain('Fristen er 16. august 2027 i kontrakten.');
+    expect(tekst).toContain(`Byggherren har godkjent 5 dager i sak KOE-9. ${IKKE_MED}`);
+  });
+});
+
+it('når en endringsordre har svart på kravet, viser siden fristen og endringsordren uten ny frist (BF-45 U-5, FT-96, #3687)', async () => {
+  const u = await utledning(BF45.steg);
+  render(Fristoversikt, {
+    u,
+    betegnelser: { forhold: null, vederlag: null, frist: null },
+    fristtabell: {
+      ...TABELLEN,
+      datoer: TABELLEN.datoer.map((d) => ({ ...d, utenNyFrist: true })),
+    },
+    onles: () => {},
+    vist: null,
+  });
+  const fristen = screen.getByRole('region', { name: /Frist 2\s+Overtakelse$/ });
+  expect(fristen).toHaveTextContent(
+    'Fristen er 26. august 2027 etter endringsordren som er sendt. I kontrakten er fristen 16. august 2027. Endringsordre EO-9 forlenget fristen med 10 dager.'
+  );
+  expect(document.body).toHaveTextContent('Dagene er kalenderdager.');
+  expect(document.body).not.toHaveTextContent(/ny frist/i);
 });
 
 describe('Siden for fristforlengelsen', () => {
@@ -444,10 +582,10 @@ describe('Siden for fristforlengelsen', () => {
     const overtakelse = within(per.getByRole('region', { name: /^Frist 2\s+Overtakelse$/ }));
     expect(
       overtakelse.getByText(
-        /Fristen er 26\. august 2027 etter forlengelsene i andre saker\. I kontrakten er fristen 16\. august/
+        /Fristen er 26\. august 2027 etter endringsordren som er sendt\. I kontrakten er fristen 16\. august/
       ).textContent
-    ).toMatch(/Sak\s+KOE-9\s+forlenget fristen med 10 dager\.$/);
-    expect(overtakelse.getByRole('link', { name: 'KOE-9' }).getAttribute('href')).toBe('/p/annen');
+    ).toMatch(/Endringsordre\s+EO-9\s+forlenget fristen med 10 dager\.\s*$/);
+    expect(overtakelse.getByRole('link', { name: 'EO-9' }).getAttribute('href')).toBe('/p/annen');
     expect(overtakelse.getByText(/ny frist 15\. september 2027/)).toBeTruthy();
     expect(overtakelse.getByText(/ny frist 9\. september 2027/)).toBeTruthy();
     const rader = within(overtakelse.getByRole('list', { name: 'Overtakelse' })).getAllByRole(

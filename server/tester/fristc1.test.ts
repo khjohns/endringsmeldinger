@@ -93,6 +93,10 @@ function fristen(s: Sak) {
 }
 
 const ingen = { tattMed: [], ikkeTattMed: [] };
+const betinget14 = {
+  tattMed: [{ fristId: 1, dager: 14, grunnlag: 'avtalt_betinget' }],
+  ikkeTattMed: [],
+};
 const avtalt = { tattMed: [{ fristId: 1, dager: 14, grunnlag: 'avtalt' }], ikkeTattMed: [] };
 
 function betingetSvar(s: Sak, faltBort: boolean) {
@@ -102,7 +106,7 @@ function betingetSvar(s: Sak, faltBort: boolean) {
   expect((faltBort ? u.bortfalt : u.spor).frist.subsidiaer).toEqual(['prekludert']);
   expect(forserbareDager(u).map((f) => f.dager)).toEqual(faltBort ? [] : [14]);
   expect(virkning).toBe(faltBort ? null : 'betinget');
-  expect(forlengelser).toEqual(faltBort ? ingen : avtalt);
+  expect(forlengelser).toEqual(faltBort ? ingen : betinget14);
   expect(liste).toMatchObject({ kravet_staar: !faltBort, enighet, svar_betinget: 'avvist' });
   expect(rapport.svar_betinget).toBe('avvist');
   expect(rapport).toMatchObject({
@@ -227,7 +231,7 @@ it.each([7, 14])(
     expect(forserbareDager(u).map((f) => f.dager)).toEqual(dager === 14 ? [] : [7]);
     expect.soft(betinget.forlengelser).toEqual(
       dager === 14
-        ? avtalt
+        ? betinget14
         : {
             tattMed: [],
             ikkeTattMed: [{ fristId: 1, dager: 7, grunnlag: 'subsidiaert_til_forholdet' }],
@@ -303,7 +307,7 @@ it.each([3, 7])(
     expect(forserbareDager(s.u()).map((f) => f.dager)).toEqual(dager === 7 ? [] : [4]);
     expect(forlengelser).toEqual(
       dager === 7
-        ? { tattMed: [{ fristId: 1, dager: 7, grunnlag: 'avtalt' }], ikkeTattMed: [] }
+        ? { tattMed: [{ fristId: 1, dager: 7, grunnlag: 'avtalt_betinget' }], ikkeTattMed: [] }
         : {
             tattMed: [],
             ikkeTattMed: [{ fristId: 1, dager: 3, grunnlag: 'subsidiaert_til_forholdet' }],

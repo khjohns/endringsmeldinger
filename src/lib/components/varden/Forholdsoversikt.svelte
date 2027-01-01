@@ -49,6 +49,7 @@
     levering,
     vedleggslevering,
     onverktoy,
+    endringsordren = null,
   }: Sideprops = $props();
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
@@ -104,5 +105,5 @@
 <VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
 <IkkeSendtSomBrev {u} {alle} spor="forhold" {onles} />
 
-<PaaberopelsenOgSvaret {u} {alle} {innhold} {sporvisning} />
-<TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />
+<PaaberopelsenOgSvaret {u} {alle} {innhold} {sporvisning} {endringsordren} />
+<TilknyttedeKrav {u} {betegnelser} brev={alle} {endringsordren} {onspor} />

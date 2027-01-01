@@ -71,6 +71,45 @@ const erLagtFram = (hvem: string, naa: string, lagtFram: string) => {
   throw new Error(`${hvem} ser et annet brev enn det som ble lagt fram, fra «${naa.slice(plass, plass + 80)}», ikke «${lagtFram.slice(plass, plass + 80)}»`);
 };
 
+/** Forholdet og et krav om `dager` forlengelse av overtakelsesfristen i samme sak. */
+const FRISTKRAVET = (utdypning: string, dager: number): Handling[] => [
+  { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning },
+  {
+    handling: 'krav',
+    spor: 'frist',
+    frister: [{ frist_id: 1, dager }],
+    navn: 'K-f1',
+    utdypning: 'Arbeidet ligger på kritisk linje.',
+  },
+];
+
+/** Versjon `nr` av fristkravet, og byggherrens svar på den. */
+const fristkravet = (nr: number, dager: number): Handling => ({
+  handling: 'krav',
+  spor: 'frist',
+  frister: [{ frist_id: 1, dager }],
+  navn: `K-f${nr}`,
+  utdypning: 'Arbeidet ligger på kritisk linje.',
+});
+const fristsvaret = (nr: number, dager: number, medForholdet = false): Handling => ({
+  handling: 'brev',
+  navn: `D${nr}`,
+  svar: [
+    ...(medForholdet
+      ? [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true }]
+      : []),
+    {
+      spor: 'frist',
+      navn: `S-f${nr}`,
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+      frister: [{ dager }],
+      utdypning: 'Deler av arbeidet kan utføres uten at fristen flyttes.',
+    },
+  ],
+});
+
 /** Avslutter saken fra siden for forholdet og viser den for begge parter (VS-U146 punkt 20). */
 async function avslutter({ te, bh, saksrute, ut }: Nettleseren, knappen: string | RegExp): Promise<void> {
   const vent = { timeout: 30_000 };
@@ -660,6 +699,168 @@ export const TESTSAKER: Record<string, Testsak> = {
             throw new Error(`Svaret på varselet om ${navn} gjelder ikke riktig utsagn`);
         }
       }
+    },
+  },
+  'dagene-ved-fristen': {
+    tittel: 'Flytting av sjakt for heis B',
+    formaal:
+      '#3687 del 5: dagene i en annen sak ved fristen før og etter at endringsordren er sendt, og ny frist når endringsordren har svart på kravet (EO-U77 punkt 1 og 2, KA-U77).',
+    spor: 'frist',
+    steg: FRISTKRAVET('Byggherren har pålagt flytting av sjakten for heis B.', 10),
+    async iNettleseren({ te, bh, saksrute, ut, kall, iSaken }) {
+      const vent = { timeout: 30_000 };
+      const { origin, pathname } = new URL(saksrute);
+      const prosjektet = pathname.split('/').slice(0, -1).join('/');
+      const fristsiden = `${origin}${pathname}?spor=frist`;
+      // KOE-2 er godkjent. I KOE-3 er forholdet avslått, så sammenfallet om dagene er betinget.
+      for (const [sakstittel, beskrivelse, dager, resultat] of [
+        ['Ny trasé for overvann', 'Byggherren har pålagt ny trasé for overvannet.', 5, 'godkjent'],
+        ['Ny plassering av sluk', 'Byggherren har pålagt ny plassering av slukene.', 4, 'avslaatt'],
+      ] as const) {
+        const opprettet = await kall('TE', '/api/kjerne/saker', {
+          kommando_id: crypto.randomUUID(),
+          kommando: { type: 'opprett_sak', sakstittel },
+        });
+        const annen = await iSaken((opprettet.kropp as { sak_id: string }).sak_id);
+        for (const steg of [
+          ...FRISTKRAVET(beskrivelse, dager),
+          {
+            handling: 'brev',
+            navn: 'D1',
+            svar: [
+              { spor: 'forhold', navn: 'S-g1', resultat, varslet_i_tide: true },
+              {
+                spor: 'frist',
+                navn: 'S-f1',
+                varsel_i_tide: true,
+                spesifisering_i_tide: true,
+                hindring: true,
+                frister: [{ dager }],
+              },
+            ],
+          },
+        ]) {
+          const utfall = await annen.send(steg);
+          if (!utfall?.godtatt)
+            throw new Error(`${steg.handling} ble avvist: ${JSON.stringify(utfall)}`);
+        }
+      }
+      const vis = async (navn: string, adressen: string, nyFrist: string | null, ...tekster: string[]) => {
+        for (const [hvem, side] of [['te', te], ['bh', bh]] as const) {
+          await side.goto(adressen);
+          const kortet = side.getByRole('region', { name: /Overtakelse$/ }).first();
+          await kortet.waitFor(vent);
+          const tekst = (await kortet.innerText()).replace(/\s+/g, ' ');
+          for (const t of tekster)
+            if (!tekst.includes(t)) throw new Error(`Mangler «${t}» ved fristen for ${hvem}: ${tekst}`);
+          const vist = tekst.match(/ny frist (\d+\. \w+ \d{4})/)?.[1] ?? null;
+          if (vist !== nyFrist) throw new Error(`Ny frist for ${hvem} er ${vist}, ikke ${nyFrist}: ${tekst}`);
+          await bildene(side, ut, navn)(hvem);
+        }
+      };
+      const betinget =
+        'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent. Fristen flyttes først når dagene står i en endringsordre som er sendt.';
+      await vis('avtalt', fristsiden, '26. august 2027', `Byggherren har godkjent 5 dager i sak KOE-2. ${betinget}`);
+
+      await te.goto(fristsiden);
+      await te.getByRole('button', { name: /^Oppdater kravet/ }).first().click(vent);
+      await te.getByText('5 dager i sak KOE-2 og 4 dager subsidiært godkjent i sak KOE-3 flytter ikke fristen ennå').waitFor(vent);
+      await bildene(te, ut, 'skjemaet')('raden');
+      await te.getByRole('button', { name: /^Endre .*Overtakelse/ }).click(vent);
+      await te.getByText(/^Byggherren har godkjent 5 dager i sak/).waitFor(vent);
+      await bildene(te, ut, 'skjemaet')('posten');
+
+      await bh.goto(`${origin}${prosjektet}/endringsordre`);
+      const trykk = (navn: string | RegExp) => bh.getByRole('button', { name: navn }).first().click(vent);
+      for (const kode of ['KOE-1', 'KOE-2']) {
+        await trykk('Legg til sak');
+        await trykk(new RegExp(kode));
+      }
+      await bh.getByLabel('Tittel').fill('Sjakten og overvannet');
+      await bh.getByLabel(/^Beskrivelse|^Byggherrens beskrivelse/).first().fill('Sjakten flyttes, og overvannet får ny trasé.');
+      // Posten for KOE-2 har de 5 dagene byggherren har godkjent.
+      await trykk('Fyll ut F1');
+      await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
+      await trykk('Ferdig');
+      const eoSak = await sendEndringsordren(bh, `${ut}/endringsordren`);
+      await vis(
+        'endringsordren', fristsiden, null,
+        'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.', betinget
+      );
+
+      // Totalentreprenøren bestrider posten på 10 dager. Visningen har ikke handlingen.
+      const opprettet = await kall('TE', '/api/kjerne/saker', {
+        kommando_id: crypto.randomUUID(),
+        kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om dagene for sjakten' },
+      });
+      const koe = (opprettet.kropp as { sak_id: string }).sak_id;
+      const k = await iSaken(koe);
+      for (const bane of (await iSaken(eoSak)).saker.values())
+        k.saker.set('EO-1', { ...bane, skriv: async () => {} });
+      const posten = (await k.saker.get('EO-1')!.journal())
+        .flatMap((r) => (r.data.utsagn ?? []) as { id: string; frister?: { dager: number }[] }[])
+        .find((p) => p.frister?.some((f) => f.dager === 10));
+      k.navn.sett('F1', posten!.id);
+      for (const handling of [
+        {
+          handling: 'krav',
+          spor: 'forhold',
+          underkategori: 'endringsordre',
+          navn: 'K-g1',
+          bestrider: { sak: 'EO-1', utsagn: ['F1'] },
+        },
+        { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 14 }], navn: 'K-f1' },
+      ] as Handling[]) {
+        const utfall = await k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      // 16. august med de 5 dagene som står, og de 14 i kravet.
+      await vis(
+        'bestridt', `${origin}${prosjektet}/${koe}?spor=frist`, '4. september 2027',
+        'Fristen er 31. august 2027',
+        '10 av dagene er bestridt i denne saken, og kravet erstatter dem.'
+      );
+    },
+  },
+  'endringsordren-som-svar': endringsordrenSomSvar('endring'),
+  'endringsordren-som-svar-etter-avslaget': endringsordrenSomSvar('avslag'),
+  'endringsordren-som-svar-ved-svikt': endringsordrenSomSvar('svikt'),
+  'veiledningen-ved-tre-krav': {
+    tittel: 'Ny plassering av teknisk rom',
+    formaal:
+      '#3417: tre versjoner av fristkravet med svar. Veiledningen om punkt 33.7 og punkt 5 står bare i det åpne brevet, ved det siste ubesvarte kravet og det siste svaret.',
+    spor: 'frist',
+    steg: [
+      ...FRISTKRAVET('Byggherren har pålagt ny plassering av teknisk rom.', 20),
+      fristsvaret(1, 5, true),
+      fristkravet(2, 18),
+      fristsvaret(2, 8),
+      fristkravet(3, 16),
+    ],
+    async iNettleseren({ te, bh, saksrute, ut, send }) {
+      const vent = { timeout: 30_000 };
+      const kravet = 'punkt 33.7';
+      const svaret = 'punkt 5';
+      /** Raden som er åpen, og hvor mange rader teksten står i. */
+      const kontroller = async (navn: string, ventet: Record<'te' | 'bh', string | null>) => {
+        for (const [hvem, side] of [['te', te], ['bh', bh]] as const) {
+          await side.goto(saksrute);
+          const rader = side.locator('li[data-brev-id]');
+          await rader.first().waitFor(vent);
+          const les = async () =>
+            (await rader.allInnerTexts()).map((r: string) => r.replace(/\s+/g, ' ')).flatMap((r: string) =>
+              [kravet, svaret].filter((v) => r.includes(`(${v})`))
+            );
+          const vist = await les();
+          const forventet = ventet[hvem] ? [ventet[hvem]] : [];
+          if (JSON.stringify(vist) !== JSON.stringify(forventet))
+            throw new Error(`${navn}, ${hvem}: veiledningen er ${JSON.stringify(vist)}, ikke ${JSON.stringify(forventet)}`);
+          await bildene(side, ut, `veiledningen-${navn}`)(hvem);
+        }
+      };
+      await kontroller('ubesvart', { te: kravet, bh: kravet });
+      await send(fristsvaret(3, 10));
+      await kontroller('besvart', { te: svaret, bh: null });
     },
   },
   'foresporsel-i-epost': {
@@ -5700,6 +5901,99 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
       const foerste = await svar(3, 'Svar på varselet om fristforlengelse', mangler ? 'Varselet mangler' : 'Varselet kom for sent');
       await svar(4, 'Nytt svar på varselet om fristforlengelse', 'Ingen innsigelse');
       await lesSendt(3, foerste, true);
+    },
+  };
+}
+
+/**
+ * Byggherren svarer på påberopelsen og kravene med en endringsordre, ved en endring eller svikt, eller
+ * ved en endring byggherren har avslått før.
+ */
+function endringsordrenSomSvar(tilfellet: 'endring' | 'avslag' | 'svikt'): Testsak {
+  const svikt = tilfellet === 'svikt';
+  const ER_SVARET = 'Endringsordre EO-1 er byggherrens svar på';
+  return {
+    tittel: svikt ? 'Manglende armeringstegninger i akse D' : 'Omlegging i akse D',
+    formaal:
+      '#3720: kortene for forholdet, vederlaget og fristen når endringsordren er byggherrens eneste svar (EO-U49 punkt 15, 19, 21, 23 og 69).',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        ...(svikt
+          ? { hovedkategori: 'svikt', underkategori: 'medvirkning' }
+          : { underkategori: 'irregulaer_endring' }),
+        navn: 'K-g1',
+        utdypning: svikt
+          ? 'Armeringstegningene for akse D kom tre uker for sent.'
+          : 'Byggherren har pålagt at ventilasjonen legges om i akse D.',
+      },
+      ...(tilfellet === 'avslag'
+        ? [
+            {
+              handling: 'brev',
+              navn: 'D1',
+              svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
+            },
+          ]
+        : []),
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ beskrivelse: 'Ekstra arbeid i akse D', belop: 180000 }],
+        navn: 'K-v1',
+      },
+      fristkravet(1, 10),
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      await skjemaetForEndringsordren(bh, saksrute, /akse D/);
+      if (svikt) await bh.getByRole('radio', { name: 'Nei' }).check();
+      await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
+      await bh.getByRole('textbox', { name: /^Beløp/ }).fill('180000');
+      await bh.getByRole('button', { name: 'Ferdig' }).first().click();
+      await bh.getByRole('button', { name: 'Fyll ut F1' }).click();
+      await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
+      await bh.getByRole('button', { name: 'Ferdig' }).first().click();
+      await sendEndringsordren(bh, `${ut}/eo-svar`);
+
+      const ventet = {
+        forhold: svikt ? 'Endringsordre EO-1 omfatter saken.' : `${ER_SVARET} påberopelsen.`,
+        vederlag: `${ER_SVARET} kravet.`,
+        frist: `${ER_SVARET} kravet.`,
+      };
+      for (const [hvem, side] of [['te', te], ['bh', bh]] as const)
+        for (const width of [1440, 390])
+          for (const [spor, setningen] of Object.entries(ventet)) {
+            await side.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+            await side.goto(`${saksrute.split('?')[0]}?spor=${spor}`);
+            const kortet = side.getByRole('region', {
+              name: spor === 'forhold' ? 'Påberopelsen og svaret' : 'Kravet og svaret',
+            });
+            await kortet.getByText(/Endringsordre EO-1 (er byggherrens svar|omfatter saken)/).waitFor(vent);
+            if (spor === 'forhold') {
+              const fold = side.getByRole('button', { name: /^Tilknyttede krav/ });
+              if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click(vent);
+            }
+            if (width === 390 && spor === 'frist') {
+              const rad = side.getByRole('button', { name: /^(Les|Lukk) brevet: brev \d,/i });
+              if ((await rad.getAttribute('aria-expanded')) !== 'true') await rad.click(vent);
+            }
+            const tekst = (await side.locator('main').innerText()).replace(/\s+/g, ' ');
+            if (!tekst.includes(setningen)) throw new Error(`Mangler «${setningen}» for ${hvem}`);
+            for (const feil of ['ikke svart', 'Svar ikke registrert', 'skal svare uten ugrunnet'])
+              if (tekst.includes(feil)) throw new Error(`«${feil}» står for ${hvem} ved ${spor}`);
+            const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+            if (bredde > width) throw new Error(`${spor} ruller vannrett på ${width} px: ${bredde}`);
+            await side.screenshot({
+              path: `${ut}/eo-svar-${tilfellet}-${spor}-${hvem}-${width}.png`,
+              fullPage: true,
+            });
+            if (width === 1440 && hvem === 'te') await kontrollerAxe(side, `endringsordren som svar: ${spor}`);
+          }
+      await te.getByRole('link', { name: 'EO-1', exact: true }).first().click(vent);
+      await te.locator('#knyttet-overskrift', { hasText: 'Sakene endringsordren omfatter' }).waitFor(vent);
     },
   };
 }
