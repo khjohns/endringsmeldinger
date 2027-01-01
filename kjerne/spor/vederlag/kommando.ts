@@ -88,6 +88,7 @@ import {
   utsagnetKravpostenBestrider,
 } from '../../utledning/oppgjoeret.ts';
 import type { Utledning } from '../../utledning/typer.ts';
+import { grunneneForNyttSvar } from '../../utledning/gjeldende.ts';
 import {
   hindrerSvarForSeg,
   brukteVarsler,
@@ -1558,7 +1559,7 @@ function standpunkteneIUtkastet(
     utregning,
   });
   const medIBrevet = iBrevet({ standpunkter }, p);
-  const grunner = p.spor.vederlag.subsidiaer.map((grunn) => ({ grunn }));
+  const grunner = grunneneForNyttSvar(p).map((grunn) => ({ grunn }));
   const svarene = new Map(
     kravpostvurderinger(original, krav).map(({ post, svar }) => [post.id, svar])
   );
