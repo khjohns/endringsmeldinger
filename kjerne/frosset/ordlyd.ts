@@ -474,6 +474,9 @@ export const ENDRINGSORDRENS_ORD = {
     /** GFK-U37 og GFK-U38: fradraget for det som går ut av kontraktsarbeidet. */
     fradrag: (navn: string, beloep: string | null, oppgjoer: string) =>
       `${navn}: Fradrag ${beloep ? `på ${beloep} ` : ''}for det som går ut av kontraktsarbeidet, ${oppgjoer}.`,
+    /** EO-U67: fradraget i den særskilte vederlagsjusteringen har alltid et beløp. */
+    saerskiltFradrag: (navn: string, beloep: string, oppgjoer: string) =>
+      `${navn}: Fradrag på ${beloep} i den særskilte vederlagsjusteringen, ${oppgjoer}.`,
     /** Punkt 24. */
     overslag: (beloep: string) =>
       `Overslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,

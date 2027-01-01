@@ -571,7 +571,7 @@ describe('EO-U71: pålegget når ingen av sakene gjelder en endring (#3288)', ()
   }
   /** Punktet «endringen» i brevet, og utsagnet i journalen. */
   function endringen(u: ReturnType<typeof utsted>) {
-    if (!u.godtatt) throw new Error(u.avvisning.melding);
+    if (!u.godtatt) expect.fail(u.avvisning.melding);
     const { brevtekst, utsagn } = u.brev.data as {
       brevtekst: { punkt: string; laast: string; utdypning?: string; ledetekst?: string }[];
       utsagn: Utsagn[];
@@ -635,6 +635,19 @@ describe('EO-U71: pålegget når ingen av sakene gjelder en endring (#3288)', ()
       expect(
         avvist(utsted([['koe-17', svikt(), KOE_17]], { paalegger_endring: false, poster: [post] }))
       ).toBeNull();
+  });
+
+  it('brevet omtaler et fradrag i den særskilte vederlagsjusteringen uten at arbeid går ut (EO-U67)', () => {
+    const { tekst } = godtatt(
+      utsted([['koe-17', svikt(), KOE_17]], {
+        paalegger_endring: false,
+        poster: [fradrag({ oppgjoersform: 'tilbud', beloep: -20000, saerskilt: 'produktivitet' })],
+      })
+    );
+    expect(tekst).toContain(
+      'V1: Fradrag på 20\u00a0000\u00a0kr i den særskilte vederlagsjusteringen, som fast sum etter NS 8407 punkt 34.2.1.'
+    );
+    expect(tekst).not.toContain('går ut av kontraktsarbeidet');
   });
 
   it.each([

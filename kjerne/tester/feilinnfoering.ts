@@ -11175,6 +11175,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["p.spor === 'vederlag' && !p.saerskilt && erFradrag(p)", 'erFradrag(p)']],
     mal: ['et fradrag i den særskilte vederlagsjusteringen, kan stå uten pålegg'],
   },
+  {
+    id: 'F3288g',
+    feilklasse:
+      'et fradrag i den særskilte vederlagsjusteringen omtales som arbeid som går ut (EO-U67, #3288)',
+    fil: 'kjerne/frosset/brevtekst.ts',
+    endringer: [['x.saerskilt && b !== undefined && b < 0', 'false']],
+    mal: ['brevet omtaler et fradrag i den særskilte vederlagsjusteringen uten at arbeid går ut'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

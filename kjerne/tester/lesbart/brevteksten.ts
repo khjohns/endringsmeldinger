@@ -721,7 +721,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'ENDRINGSORDRENS_ORD.poster',
     'brevtekst',
-    'avslag beloep fradrag frist gjengir navn omtale oppgjoer overskrift overslag svarerPaa tilbud tilbudUtenomGjengivelsen utenBeloep',
+    'avslag beloep fradrag saerskiltFradrag frist gjengir navn omtale oppgjoer overskrift overslag svarerPaa tilbud tilbudUtenomGjengivelsen utenBeloep',
   ],
   [
     'ENDRINGSORDRENS_ORD.poster.oppgjoer',

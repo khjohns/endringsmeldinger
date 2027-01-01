@@ -455,6 +455,20 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(provdAvKjernen(kommando, svikt)).toMatchObject({ godtatt: true });
   });
 
+  it('MM-U32: svaret om pålegget fjerner ikke at beskrivelsen mangler', async () => {
+    aapne(
+      koeSak('koe-b', {
+        innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+      })
+    );
+    await leggTil('KOE-18');
+    await seBrevet();
+    expect(await screen.findByRole('link', { name: 'Beskriv endringen.' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    expect(screen.getByRole('link', { name: 'Beskriv det endringsordren gjelder.' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Svar på om/ })).toBeNull();
+  });
+
   it('EO-U71: spørsmålet og svaret forsvinner når en sak om en endring legges til', async () => {
     aapne(
       koeSak('koe-b', {

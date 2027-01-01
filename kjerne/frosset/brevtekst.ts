@@ -818,11 +818,13 @@ export function endringsordretekst(
             : p.oppgjoer[x.oppgjoersform];
         const b = x.beloep;
         foerst.push(
-          x.fradrag || (b !== undefined && b < 0)
-            ? p.fradrag(navn, b === undefined ? null : kroner(-b), oppgjoer)
-            : b !== undefined
-              ? p.beloep(navn, kroner(b), oppgjoer)
-              : p.utenBeloep(navn, oppgjoer)
+          x.saerskilt && b !== undefined && b < 0
+            ? p.saerskiltFradrag(navn, kroner(-b), oppgjoer)
+            : x.fradrag || (b !== undefined && b < 0)
+              ? p.fradrag(navn, b === undefined ? null : kroner(-b), oppgjoer)
+              : b !== undefined
+                ? p.beloep(navn, kroner(b), oppgjoer)
+                : p.utenBeloep(navn, oppgjoer)
         );
         if (x.overslag !== undefined) foerst.push(p.overslag(kroner(x.overslag)));
       } else

@@ -307,14 +307,14 @@
     }
   }
 
+  const beskrivelseMangler = () =>
+    utenPaalegg ? ENDRINGSORDREN.beskrivUtenPaalegg : ENDRINGSORDREN.beskrivEndringen;
+
   async function seBrevet() {
     const ny: Record<string, string> = {};
     if (!u.tittel.trim()) ny.tittel = ENDRINGSORDREN.skrivTittelen;
     if (spoerres && u.paaleggerEndring === null) ny.paalegget = ENDRINGSORDREN.svarPaaPaalegget;
-    if (!u.beskrivelse.trim())
-      ny.beskrivelse = utenPaalegg
-        ? ENDRINGSORDREN.beskrivUtenPaalegg
-        : ENDRINGSORDREN.beskrivEndringen;
+    if (!u.beskrivelse.trim()) ny.beskrivelse = beskrivelseMangler();
     if (henter.length) ny.sakene = ENDRINGSORDREN.ventPaaSakene;
     // EO-U49 punkt 69: hvert krav inngår i en post eller avslås, og postene er fylt ut.
     for (const spor of ['vederlag', 'frist'] as const) {
@@ -561,7 +561,8 @@
                   (svar) => {
                     u.paaleggerEndring = svar;
                     delete feil.paalegget;
-                    delete feil.beskrivelse;
+                    // Beskrivelsen mangler fortsatt, med ordene for svaret.
+                    if (feil.beskrivelse) feil.beskrivelse = beskrivelseMangler();
                   }
                 }
                 feil={feil.paalegget ?? null}
