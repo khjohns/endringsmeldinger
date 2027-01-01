@@ -461,6 +461,32 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
     );
   });
 
+  it('har bare den ene av to poster dager som er avklart før, sier brevet at den andre er et tilbud (punkt 21)', () => {
+    const avklart = enigOmFristen(sakMedKrav());
+    const ubesvart = sak(undefined, KOE_18);
+    ubesvart.send('TE', PAABEROPELSE);
+    ubesvart.send('TE', FRISTKRAV);
+    const { poster, tekst } = godtatt(
+      utsted(
+        [
+          ['koe-17', avklart, KOE_17],
+          ['koe-18', ubesvart, KOE_18],
+        ],
+        {
+          poster: [
+            vederlagspost([p1(avklart)]),
+            fristpost([fristkravet(avklart)], 20),
+            fristpost([fristkravet(ubesvart)], 15),
+          ],
+        }
+      )
+    );
+    expect(poster.map((p) => 'gjengir' in p)).toEqual([false, true, false]);
+    expect(tekst.split('Fristforlengelse').at(-1)).toContain(
+      'Postene er byggherrens tilbud, unntatt poster med dager som ble avklart i et tidligere brev.'
+    );
+  });
+
   it('EO-U52: en post på 0 dager for en annen frist enn enigheten om 0 dager gjengir den ikke', () => {
     const s = sakMedKrav();
     const u = s.u();

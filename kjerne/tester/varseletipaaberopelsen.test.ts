@@ -245,7 +245,7 @@ describe('varselet i et brev, og valget i en ny versjon (VS-U146 punkt 9)', () =
     s.send('TE', paaberop());
     const brevet = tekst(s.send('TE', paaberop([{ varsel: s.krav('forhold') }, 'paaberopelsen'])));
     expect(brevet).toContain('Brevet er varsel etter NS 8407 punkt 32.2.');
-    expect(brevet).toContain('bygger på varselet etter punkt 32.2 i brev 1 av 2. oktober 2026.');
+    expect(brevet).toContain('Forholdet ble varslet i brev 1 av 2. oktober 2026 (punkt 32.2).');
     expect(tekst(besvar(s, false))).toContain(
       'varslene i brev 1 av 2. oktober 2026 og brev 2 av 3. oktober 2026 kom for sent'
     );

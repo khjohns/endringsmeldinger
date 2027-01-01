@@ -297,7 +297,7 @@ describe('rettet dato for varselet (VS-U146 punkt 11 og 17)', () => {
     expect(varslene(s)[0]!.henvisning.dato).toBe('2026-09-18');
     const ny = tekst(s.send('TE', { ...PAABEROPELSE, varsler: [{ varsel: d.varsel }] }));
     expect(ny).toContain(
-      'bygger på varselet etter punkt 32.2 i totalentreprenørens brev av 18. september 2026'
+      'Forholdet ble varslet i totalentreprenørens brev av 18. september 2026 (punkt 32.2).'
     );
   });
 
