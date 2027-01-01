@@ -20,7 +20,7 @@
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
   import { ENDRINGSORDREN, VEDERLAGET } from './tekster';
-  import { tidligereSvarI } from './tekster/standpunktliste';
+  import { perPostMedTidligereSvar, tidligereSvarI } from './tekster/standpunktliste';
   import { postIRaden, varsleneFoerArbeidet, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -173,7 +173,11 @@
              skjerm (WCAG 1.3.1). -->
       <!-- svelte-ignore a11y_no_redundant_roles -->
       <table role="table">
-        <caption id={`${uid}-perpost`}>{VEDERLAGET.perPost}</caption>
+        <caption id={`${uid}-perpost`}
+          >{erErstattet && k.tabell
+            ? perPostMedTidligereSvar(k.svarbrev!)
+            : VEDERLAGET.perPost}</caption
+        >
         <!-- svelte-ignore a11y_no_redundant_roles -->
         <thead role="rowgroup">
           <!-- svelte-ignore a11y_no_redundant_roles -->
@@ -295,9 +299,10 @@
     color: var(--ink-2);
   }
   .tidligere-svar {
+    margin-top: var(--spacing-4);
     font-size: 14px;
     font-weight: 600;
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
   .ikke-svart {
     margin-top: 6px;

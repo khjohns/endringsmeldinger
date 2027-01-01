@@ -138,11 +138,14 @@
               {ende}
             />
           </li>
+          {#if erstattet && (alternativer.length || f.avslag)}
+            <li class="tidligere-svar">{tidligereSvarI(erstattet)}</li>
+          {/if}
           {#each alternativer as l, i (l.ved)}
             {@const ny = nyFristVed(f.fristId, l.dager)?.nyDato}
             <li>
               <Maalrad
-                navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser, erstattet)}
+                navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser, erstattet !== null)}
                 verdi={dager(l.dager)}
                 etter={ny ? FRISTEN.nyFrist(ny) : null}
                 andel={l.dager && l.dager !== alternativer[i - 1]?.dager ? andel(l.dager) : null}
@@ -192,6 +195,12 @@
     margin-bottom: var(--spacing-2);
     font-size: 14px;
     font-weight: 600;
+  }
+  .tidligere-svar {
+    margin-top: var(--spacing-2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
   }
   .erstattet {
     margin-bottom: var(--spacing-5);

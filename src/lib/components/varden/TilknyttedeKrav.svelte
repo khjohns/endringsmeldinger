@@ -245,7 +245,7 @@
                   {#if iEndringsordren(k.spor) || !k.svaret}
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
-                      <span class="verdi dempet"
+                      <span class="verdi" class:dempet={!iEndringsordren(k.spor)}
                         >{#if iEndringsordren(k.spor)}<Endringsordrenavn
                             eo={endringsordren}
                             tekst={ENDRINGSORDREN.svarI}
@@ -258,7 +258,7 @@
                   {#if k.svaret}
                     {@const s = svarradene(k)}
                     {@const antall = k.spor === 'vederlag' ? k.svaret.ubetingetAntall : 0}
-                    <p class="delhode">
+                    <p class="delhode" class:tidligere={iEndringsordren(k.spor)}>
                       <span class="part"
                         >{iEndringsordren(k.spor)
                           ? FORHOLDET.tidligereSvar
@@ -398,6 +398,13 @@
   }
   .part {
     font-weight: 600;
+  }
+  /* Svaret i brevet etter at endringsordren er det siste svaret (#3728). */
+  .tidligere {
+    color: var(--ink-2);
+  }
+  .tidligere .part {
+    font-weight: 400;
   }
   .rader {
     display: grid;

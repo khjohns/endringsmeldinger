@@ -4,7 +4,13 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
-import { EO_SAK, FRISTKRAV, inngaarIEndringsordre, vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import {
+  EO_SAK,
+  FRISTKRAV,
+  inngaarIEndringsordre,
+  svar,
+  vederlagskrav,
+} from '#kjerne/tester/brevsak.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -215,11 +221,38 @@ describe('når byggherren svarte på kravet i et brev før endringsordren (#3728
       );
       expect(tekst(k)).toMatch(/er byggherrens svar på kravet\..*Tidligere svar i brev 4 /);
       expect(tekst(k)).toContain('Byggherren godkjente');
+      expect(tekst(k)).toContain('Per post, med tidligere svar i brev 4');
       expect(tekst(k)).not.toMatch(
         /og svaret i brev 4|Byggherrens standpunkt|Byggherren godkjenner/
       );
     }
   );
+
+  it.each([
+    ['godkjent 5 dager', true, 5, 'Byggherren godkjente 5 dager'],
+    ['innsigelse mot varselet', false, 0, 'Hvis ingen av innsigelsene fører frem 5 dager'],
+  ])('står hele svaret per frist under det tidligere svaret: %s', async (_, iTide, gitt, linja) => {
+    const s = medKravene(paaberopt());
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          s.krav('frist'),
+          { frist_varsel_ok: iTide, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 5 },
+          { resultat: gitt ? 'delvis_godkjent' : 'avslaatt', godkjent_dager: gitt }
+        ),
+      ],
+    });
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'frist');
+    const k = await kortet('frist');
+    await waitFor(() => expect(tekst(k)).toContain('EO-1 er byggherrens svar på kravet.'));
+    const perFrist = tekst(k).split('Per frist')[1]!;
+    const svaret = perFrist.split('Tidligere svar i brev 4')[1];
+    expect(perFrist).toMatch(/Krevd .*Tidligere svar i brev 4/);
+    expect(svaret).toContain(linja);
+  });
 
   it('står svaret i brevet som byggherrens svar før endringsordren', async () => {
     await vis(besvart().journal, 'vederlag');

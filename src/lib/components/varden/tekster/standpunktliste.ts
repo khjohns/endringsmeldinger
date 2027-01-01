@@ -21,6 +21,9 @@ interface Standpunktrad {
 export const BYGGHERRENS_STANDPUNKT = 'Byggherrens standpunkt';
 /** Svaret før endringsordren, som er byggherrens svar nå (EO-U80, #3720). */
 export const tidligereSvarI = (svar: Brevref) => `Tidligere svar i ${brevref(svar)}`;
+/** Tabellen med postene har kravet og det tidligere svaret (#3728). */
+export const perPostMedTidligereSvar = (svar: Brevref) =>
+  `Per post, med tidligere svar i ${brevref(svar)}`;
 
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
 export function standpunktoverskrift({ vilkaar, heller }: Vilkaaret): string {
