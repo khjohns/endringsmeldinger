@@ -280,14 +280,16 @@ krever bare noe for post 1, 300 000 kr, når raden ikke sier noe annet.
 | TB-01 | Totalentreprenøren trekker kravet 10. mars og trekker ikke bestridelsen av post 2 | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U95 |
 | TB-02 | Totalentreprenøren trekker bare bestridelsen av post 2 10. mars | Bestridt. Kravet på 300 000 kr står | Ikke bestridt. 50 000 kr står | EO-U95 |
 | TB-03 | Totalentreprenøren trekker kravet og bestridelsen av post 2 i samme brev 10. mars | Ikke bestridt | Ikke bestridt | EO-U95 |
-| TB-04 | Trekket av kravet 10. mars var en feil. Totalentreprenøren krever 300 000 kr igjen 11. mars, og ingen annen sak bestrider post 1 | Bestridt igjen fra 11. mars | Bestridt uten krav hele tiden | EO-U95, lesning e, EO-U76 punkt 4 |
-| TB-05 | Som TB-02. Totalentreprenøren angrer og krever 80 000 kr for post 2 12. mars, og ingen annen sak bestrider den | Bestridt | Bestridt igjen fra 12. mars, med krav | EO-U95, lesning e, EO-U76 punkt 4 |
+| TB-04 | Trekket av kravet 10. mars var en feil. Totalentreprenøren krever 300 000 kr igjen 11. mars, og ingen annen sak bestrider post 1 | Bestridt igjen fra 11. mars | Bestridt uten krav hele tiden | EO-U95, lesning d, EO-U76 punkt 4 |
+| TB-05 | Som TB-02. Totalentreprenøren angrer og krever 80 000 kr for post 2 12. mars, og ingen annen sak bestrider den | Bestridt | Bestridt igjen fra 12. mars, med krav | EO-U95, lesning d, EO-U76 punkt 4 |
 | TB-06 | Som TB-05, men sak 3 har bestridt post 2 11. mars | Bestridt i sak 2 | Kravet i sak 2 tas ikke imot. Bestridt i sak 3 | EO-U76 punkt 4 |
-| TB-07 | Som TB-01. Endringsordre 2 omfatter sak 2 12. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U95, lesning f, EO-U59 regel 6 |
+| TB-07 | Som TB-01. Endringsordre 2 omfatter sak 2 12. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U95, lesning e, EO-U59 regel 6 |
 | TB-08 | Som TB-01. Sak 3 vil bestride post 2 11. mars. Totalentreprenøren trekker bestridelsen av post 2 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Ikke bestridt | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | EO-U95, EO-U49 punkt 38, EO-U76 punkt 4 |
 | TB-09 | Totalentreprenøren har også krevd 80 000 kr for post 2, og trekker hele kravet 10. mars | Ikke bestridt | Ikke bestridt | EO-U95, EO-U76 punkt 1 |
-| TB-10 | Totalentreprenøren har også krevd 80 000 kr for post 2, og vil trekke bare bestridelsen av den og la kravet stå | Bestridt | Trekket tas ikke imot uten at kravet for post 2 også trekkes | EO-U95, lesning d, EO-U62 |
-| TB-11 | Totalentreprenøren trekker påberopelsen 10. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U95, lesning h, OV-U151 |
+| TB-10 | Byggherren avslår kravet, og totalentreprenøren godtar avslaget 10. mars | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U76 punkt 1, EO-U93 |
+| TB-11 | Totalentreprenøren trekker påberopelsen 10. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U95, lesning g, OV-U151 |
+| TB-12 | Post 2 er et avslag i stedet for en post. Totalentreprenøren trekker bare bestridelsen av avslaget 10. mars | Bestridt | Ikke bestridt. Avslaget står | EO-U95, også lesning i |
+| TB-13 | Sak 2 bestred post 2 med et krav på 90 000 kr, og totalentreprenøren godtok at det var avslått. Sak 3 bestrider post 2 uten krav fra 11. mars. Byggherren svarer 70 000 kr for post 2 i sak 2 12. mars | – | Totalentreprenøren må trekke bestridelsen av post 2 i sak 3 før de kan godta de 70 000 kr | EO-U95, lesning h, EO-U92 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 
