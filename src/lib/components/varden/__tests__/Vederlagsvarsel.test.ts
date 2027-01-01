@@ -224,7 +224,11 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
 
   /** Avkrysningene for varslene P1 bygger på. */
   const varselvalget = () =>
-    within(screen.getByRole('group', { name: 'Hvilke varsler bygger P1 på?' }));
+    within(
+      screen.getByRole('group', {
+        name: /^Hvor er (regningsarbeidet|justeringen av enhetsprisene) for P1 varslet\?$/,
+      })
+    );
   const kryss = (name: RegExp) =>
     varselvalget().getByRole('checkbox', { name }) as HTMLInputElement;
 
@@ -244,7 +248,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     const oppsummering = within(
       await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' })
     );
-    expect(oppsummering.getByText(/Velg varselet etter punkt.34\.4\./)).toBeTruthy();
+    expect(oppsummering.getByText(/Velg hvor regningsarbeidet er varslet\./)).toBeTruthy();
 
     const raden = () =>
       screen

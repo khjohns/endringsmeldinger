@@ -15,7 +15,7 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
   { type: 'godta', tekst: 'Godta svaret' },
   { type: 'krav', tekst: 'Oppdater kravet' },
   { type: 'sende_varsel', tekst: 'Send varsel' },
-  { type: 'bytte_varsel', tekst: 'Bytt varselet påberopelsen bygger på' },
+  { type: 'bytte_varsel', tekst: 'Bytt varselet om irregulær endring' },
   { type: 'rette_varseldato', tekst: 'Rett datoen for varselet' },
   { type: 'vise_til_varsel', tekst: 'Vis til et varsel etter punkt 34.1.2' },
   { type: 'svare_paa_foresporsel', tekst: 'Svar på forespørselen om dagene' },

@@ -69,6 +69,7 @@
     kalenderdager,
     KRAVSKJEMA,
     TIDSLINJE,
+    VARSELVALGET,
   } from './tekster';
   import { iDagIOslo } from './dagen.svelte';
 
@@ -217,12 +218,18 @@
     ...dokumenter.map(({ valg, gjelder, punktnavn, hjemmel }) => ({
       verdi: valg.varsel,
       tekst: brevrefStor(brevetMedDatoen(brevMed(valg.dokument)!, valg.dato, punktnavn)),
-      forklaring: [
-        ...(hjemmel === '33.4' ? [] : [VARSELNAVN[hjemmel]]),
-        ...(gjelder ? [gjelder] : []),
-      ],
+      forklaring: [VARSELNAVN[hjemmel], ...(gjelder ? [gjelder] : [])],
     })),
-    ...(harKilde ? [{ verdi: 'kravet', tekst: FRISTKRAV.nyttVarsel }] : []),
+    ...(harKilde
+      ? [
+          {
+            verdi: 'kravet',
+            ...(dokumenter.length
+              ? { tekst: VARSELVALGET.detteBrevet, forklaring: FRISTKRAV.nyttVarselHjelp }
+              : { tekst: FRISTKRAV.paaNyttIBrevet }),
+          },
+        ]
+      : []),
   ]);
   function velgVarsel(verdi: string, paa: boolean) {
     if (verdi === 'kravet') {
@@ -995,7 +1002,10 @@
       {#if medDagene && varselvalg.length}
         <Avkrysninger
           id={id('varsler')}
-          spoersmaal={FRISTKRAV.varselvalg}
+          spoersmaal={dokumenter.length
+            ? FRISTKRAV.varselvalg(sendte.length > 0)
+            : FRISTKRAV.paaNytt}
+          hjelp={VARSELVALGET.flere(varselvalg.length)}
           valg={varselvalg}
           stablet
           erValgt={(x) =>

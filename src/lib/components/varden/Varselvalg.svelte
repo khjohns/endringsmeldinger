@@ -20,6 +20,7 @@
     id,
     u,
     valgt = $bindable(),
+    underkategori,
     oppgitt,
     feil = null,
   }: {
@@ -27,18 +28,22 @@
     u: Utledning;
     /** Uten et valg gjelder de påberopelsen bygger på fra før (`valgteVarsler`). */
     valgt: string[] | undefined;
+    /** Forholdet som påberopes. */
+    underkategori: string | null;
     oppgitt: OppgittIPaaberopelsen | null;
     feil?: string | null;
   } = $props();
 
+  const valgene = $derived(varselvalgene(u));
   const valgte = $derived(valgteVarsler(u, valgt));
 </script>
 
 <div>
   <Avkrysninger
     {id}
-    spoersmaal={VARSELVALGET.spoersmaal}
-    valg={varselvalgene(u)}
+    spoersmaal={VARSELVALGET.spoersmaal(underkategori)}
+    hjelp={VARSELVALGET.flere(valgene.length)}
+    valg={valgene}
     stablet
     erValgt={(v) => valgte.includes(v)}
     onendre={(v, paa) => (valgt = paa ? [...valgte, v] : valgte.filter((x) => x !== v))}
