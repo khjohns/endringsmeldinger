@@ -4476,15 +4476,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F686',
     feilklasse:
-      '«Byggherren har svart» krever at totalentreprenøren kan godta svaret, og gjelder ikke i en lukket sak (OV-U99 punkt 6, MM-U31, #2017)',
+      '«Byggherren har svart» krever at totalentreprenøren kan godta svaret, og gjelder ikke i en stengt sak (OV-U99 punkt 6, MM-U31, #2017)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
         'slikDenVises(u).spor[spor].gjeldendeSvar !== null,\n',
-        'slikDenVises(u).spor[spor].gjeldendeSvar !== null && !u.forholdAvvist,\n',
+        'slikDenVises(u).spor[spor].gjeldendeSvar !== null && !u.inngaarIEndringsordre,\n',
       ],
     ],
-    mal: ['et besvart spor uten enighet fortsatt «Byggherren har svart»'],
+    mal: ['når en endringsordre omfatter saken, har et besvart krav «Byggherren har svart»'],
   },
   {
     id: 'F687',
@@ -4493,7 +4493,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ["  'enige',\n  'byggherren_har_svart',\n", "  'byggherren_har_svart',\n  'enige',\n"],
     ],
-    mal: ['en enighet i sporet går foran «Byggherren har svart»'],
+    mal: ['en enighet gir «Enige», også en betinget enighet om et subsidiært beløp'],
   },
   {
     id: 'F688',
@@ -4506,7 +4506,7 @@ const MUTASJONER: Mutasjon[] = [
         'harVarsel(slikDenVises(u), spor),',
       ],
     ],
-    mal: ['også med et varsel i sporet'],
+    mal: ['et krav uten svar har ingen betegnelse, også med et varsel i sporet'],
   },
   {
     id: 'F691',
@@ -8521,6 +8521,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'src/lib/components/varden/saksliste.ts',
     endringer: [['(l.krav !== null || !linje.avsluttet_av_te)', '!linje.avsluttet_av_te']],
     mal: ['kravet som er trukket for seg, er fortsatt trukket når påberopelsen trekkes etterpå'],
+  },
+  {
+    id: 'F3701a',
+    feilklasse:
+      'siden for saken sier at kravet er trukket når bare påberopelsen er trukket (MM-U78, #3701)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [["  'falt_bort',\n  'trukket',", "  'trukket',\n  'falt_bort',"]],
+    mal: ['kravene et trukket forhold bærer, er falt bort'],
   },
   {
     id: 'F3098b',

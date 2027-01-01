@@ -845,7 +845,7 @@ dekker = ["M:F2012h"]
 
 [[regel]]
 id = "UT-60"
-regel = "Hvert spor har høyst én betegnelse. I sakslisten vises «Falt bort» når kravet faller bort med forholdet. Ellers brukes den første som passer av trukket, spesifisert krav etterspurt, venter på svar, pålegg frafalt, enige, byggherren har svart, varslet og ingen varsel eller krav. Ved siden av den kan sporet ha flere merker samtidig, for eksempel at det venter på svar, at sammenfallet er betinget eller uten virkning, at svaret er subsidiært, og at det ble godtatt etter akseptfristen."
+regel = "Hvert spor har høyst én betegnelse. «Falt bort» vises når kravet faller bort med forholdet, også på siden for saken. Ellers brukes den første som passer av trukket, spesifisert krav etterspurt, venter på svar, pålegg frafalt, enige, byggherren har svart, varslet og ingen varsel eller krav. Ved siden av den kan sporet ha flere merker samtidig, for eksempel at det venter på svar, at sammenfallet er betinget eller uten virkning, at svaret er subsidiært, og at det ble godtatt etter akseptfristen."
 sted = [
   "kjerne/utledning/visning.ts:BETEGNELSER",
   "kjerne/utledning/visning.ts:betegnelse",
@@ -861,7 +861,7 @@ i_det_nye = "Status og visning: Betegnelsene for sporene er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
 proeves = ["bortfall", "rekkefølge og merker"]
 bygget = { bortfall = ["kjerne/tester/bortfallet.test.ts: sakslisten merker begge kravene som falt bort først når saken avsluttes (MM-U78)"] }
-dekker = ["M:F687", "M:F3638b"]
+dekker = ["M:F687", "M:F3638b", "M:F3701a"]
 
 [[regel]]
 id = "UT-61"
@@ -920,7 +920,7 @@ i_det_nye = "spoerFoerKravet i kanSpoerres. Prøven: DAGENE_ER_KREVD."
 
 [[regel]]
 id = "UT-65"
-regel = "«Byggherren har svart» vises når det gjeldende kravet er besvart, også når totalentreprenøren ikke kan godta svaret, og i en avsluttet sak."
+regel = "«Byggherren har svart» vises når det gjeldende kravet er besvart, også når totalentreprenøren ikke kan godta svaret, og i en stengt sak."
 sted = ["kjerne/utledning/visning.ts:FORELIGGER"]
 belegg = ["MM-U30", "MM-U31", "OV-U99 punkt 6"]
 utfall = "med videre"

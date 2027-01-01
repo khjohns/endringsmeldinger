@@ -7,6 +7,7 @@
 <script lang="ts">
   import {
     betingelsenVedVisning,
+    bortfalletISporet,
     erTrukket,
     iDokument,
     slikDenVises,
@@ -69,8 +70,9 @@
             {
               ...tilknyttetKrav(u, spor),
               betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : BETEGNELSE[b],
-              trukket: b === 'trukket',
-              faltBort: b === 'falt_bort',
+              // Kravet eller påberopelsen er trukket, også når kravet falt bort med den.
+              trukket: erTrukket(u, spor),
+              fall: bortfalletISporet(u, spor),
               tomt,
               siste,
             },
@@ -91,7 +93,8 @@
   // har ikke noe vilkår.
   function vilkaaret(k: (typeof kravene)[number]): string | null {
     if (k.trukket || k.tomt) return null;
-    if (k.faltBort && (k.spor !== 'frist' || !k.svaret)) return null;
+    if (k.fall && !k.svaret) return null;
+    if (k.fall?.art === 'godtatt_innsigelse' && k.spor !== 'frist') return null;
     if (k.svaret) {
       const betingelse = betingelsenVedVisning(u, k.spor);
       if (!betingelse) return null;
