@@ -42,6 +42,12 @@ const TILFELLENE = [
 ] as const;
 type Tilfellet = (typeof TILFELLENE)[number];
 
+/** Brevteksten i svaret, som kjernen må godta. */
+function brevet(s: ReturnType<typeof sak>, kommando: Data): string {
+  expect(s.avvist('BH', kommando)).toBeNull();
+  return s.vis('BH', kommando)!.join(' ').replace(/\s+/g, ' ');
+}
+
 function etterInnsigelsen({ krever, vanlig, svaret, forSent }: Tilfellet) {
   const s = sak();
   s.send('TE', PAABEROPELSE);
@@ -65,7 +71,7 @@ function etterInnsigelsen({ krever, vanlig, svaret, forSent }: Tilfellet) {
     );
   s.send('BH', svar(forSent));
   const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.id);
-  const teksten = (kommando: Data) => s.vis('BH', kommando)!.join(' ').replace(/\s+/g, ' ');
+  const teksten = (kommando: Data) => brevet(s, kommando);
   return { s, svar, utkast, teksten, p1: p1!, p2: p2! };
 }
 const iTide = ({ hjemmel, felt }: Tilfellet): Data => ({
@@ -105,7 +111,8 @@ describe.each(TILFELLENE)('varselet etter punkt $hjemmel', (t) => {
 
   it('byggherren kan fortsatt gjøre innsigelsen gjeldende for P2, og brevet sier det (VS-U167)', () => {
     const { s, svar, teksten, p2 } = etterInnsigelsen(t);
-    const { godtar_justering: _, ...innsigelsen } = { godtar_justering: null, ...t.forSent };
+    // P2 har ingen justering å ta stilling til.
+    const innsigelsen: Data = { ...t.forSent, godtar_justering: undefined };
     const forSentForP2 = svar(iTide(t), innsigelsen);
     expect(teksten(svar(iTide(t)))).not.toMatch(/kom for sent/);
     expect(teksten(forSentForP2)).toMatch(/kom for sent/);
@@ -137,10 +144,7 @@ it('etter punkt 34.4 tar byggherren stilling for hver kravpost med regningsarbei
     svar: svar({ varslet_i_tide: true }, p2),
   });
   expect(s.avvist('BH', revisjon({}))).toBe('UGYLDIG_VURDERING');
-  const tekst = s
-    .vis('BH', revisjon({ varslet_i_tide: true }))!
-    .join(' ')
-    .replace(/\s+/g, ' ');
+  const tekst = brevet(s, revisjon({ varslet_i_tide: true }));
   expect(antall(tekst)).toBe(2);
 });
 
@@ -176,6 +180,6 @@ it.each(TILFELLENE)(
       svar: [vederlagssvar(s, { P1: { ...svaret, ...p1 }, P2: { ...svaret } })],
     });
     expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
-    expect(antall(s.vis('BH', svar({ [felt]: true }))!.join(' '))).toBe(1);
+    expect(antall(brevet(s, svar({ [felt]: true })))).toBe(1);
   }
 );

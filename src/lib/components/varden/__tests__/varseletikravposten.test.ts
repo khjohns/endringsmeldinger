@@ -140,6 +140,7 @@ describe.each(TILFELLENE)('varselet etter punkt $hjemmel', (t) => {
 
   it('byggherren kan legge til innsigelsen ved P2, og ser da de tidligere svarene (VS-U167, VS-U178)', async () => {
     const f = await skjemaet(t);
+    expect(lenken(t.hjemmel)).not.toBeNull();
     await fireEvent.click(lenken(t.hjemmel)!);
     expect(historikklinjene()).toHaveLength(1);
     await velg(spoersmaalet(t.hjemmel)!, 'Varselet mangler');
