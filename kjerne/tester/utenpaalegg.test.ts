@@ -13,7 +13,7 @@ import { enighetensVirkning } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
-import { kjoer, MAALMODELL, type Forloep } from './kjoerer.ts';
+import { Forutsetning, kjoer, MAALMODELL, type Forloep } from './kjoerer.ts';
 
 type Steg = Forloep['steg'][number];
 
@@ -46,7 +46,15 @@ async function etter(...steg: Steg[]): Promise<Map<string, Journalrad[]>> {
     const sakskode = sakskodeFra(kode);
     return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
   });
-  await kjoer({ ...KJEDEN, steg, kontroller: [] }, bane, { saker });
+  const avvist = await kjoer({ ...KJEDEN, steg, kontroller: [] }, bane, { saker }).then(
+    () => null,
+    (feil) => {
+      if (feil instanceof Forutsetning && feil.message.includes('(utstede_endringsordre) avvist'))
+        return feil.message;
+      throw feil;
+    }
+  );
+  expect(avvist, 'kjernen godtar endringsordrene').toBeNull();
   return new Map(
     await Promise.all(
       KJEDEN.saker!.map(async ({ kode }, i) => [kode, await saker[i].journal()] as const)

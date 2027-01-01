@@ -502,7 +502,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     async (resultat, iTide, betinget, melding) => {
       aapne(koeSak('koe-18', { vederlag: betinget, svaret: { resultat, iTide } }));
       await leggTil('KOE-18');
-      if (melding) expect(screen.getByText(melding)).toBeTruthy();
+      if (melding) expect(screen.queryByText(melding)).not.toBeNull();
       else expect(screen.queryByText(/enig i forholdet/)).toBeNull();
       await fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-18' }));
       expect(screen.queryByText(/enig i forholdet/)).toBeNull();
@@ -650,11 +650,13 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     ).toBeTruthy();
     await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
     await seBrevet();
-    expect(
-      await screen.findByText(
-        /påberoper totalentreprenøren endringsordre EO-1\. .*Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
-      )
-    ).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByText(
+          /påberoper totalentreprenøren endringsordre EO-1\. .*Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
+        )
+      ).not.toBeNull()
+    );
     expect(screen.queryByText(/Byggherren pålegger totalentreprenøren/)).toBeNull();
     await send();
     await vi.waitFor(() => expect(sendt).toHaveBeenCalledTimes(1));
@@ -668,7 +670,9 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     await fyllUtPosten();
     expect(screen.queryByRole('group', { name: /Pålegger endringsordren/ })).toBeNull();
     await seBrevet();
-    expect(await screen.findByText(/Byggherren pålegger totalentreprenøren/)).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(screen.queryByText(/Byggherren pålegger totalentreprenøren/)).not.toBeNull()
+    );
     expect(screen.getByText(/Posten erstatter V1 i endringsordre EO-1/)).toBeTruthy();
   });
 
