@@ -204,6 +204,9 @@ avslått. Byggherren svarer 12. mars likevel 14 dager i sak 2. 16. mars vil tota
 | AK-03 | Som AK-01, men endringsordre 2 ga 12 dager i sak 3 15. mars | Tas ikke imot. Posten er gjort opp | 12 dager. Svaret i sak 2 vises fortsatt | EO-U92, også lesning b og e, MM-U50 |
 | AK-04 | Ingen annen sak bestrider posten | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, også lesning c, EO-U77 punkt 1 |
 | AK-05 | Som AK-01, men endringsordre 2 avslo kravet i sak 3 15. mars | Tas ikke imot. Også avslaget har gjort opp posten | 10 dager | EO-U92, lesning b, EO-U73 punkt 1 |
+| AK-06 | Som AK-01, men endringsordre 1 har også en post på 3 dager. Kravet og svaret i sak 2 gjelder begge postene, og sak 3 bestrider bare den på 10 dager | Tas ikke imot, heller ikke for posten på 3 dager. Totalentreprenøren kan trekke kravet i sak 3, eller sende et nytt krav for posten på 3 dager i sak 2 | 10 og 3 dager. Den på 10 dager er bestridt i sak 3, og bare der | EO-U92, tilfelle 1, VS-U146 punkt 12 |
+| AK-07 | Som AK-01, men byggherren svarer 15. mars 20 dager i sak 2, som krevd | Tas ikke imot. Totalentreprenøren har alt godtatt et svar på det samme kravet, så de må godta det nye, og det kan de ikke nå | 10 dager. Bestridt i sak 3, og gjøres bare opp der. Svaret i sak 2 vises | EO-U92, tilfelle 2, VS-U146 punkt 12 |
+| AK-08 | Ingen annen sak bestrider posten 16. mars. 17. mars vil totalentreprenøren bestride den i sak 3, før endringsordren er sendt | Tas imot 16. mars. Sak 3 kan ikke bestride posten før en ny endringsordre er sendt | 10 dager til den nye endringsordren er sendt. Posten er til oppgjør i sak 2 | EO-U92, tilfelle 3 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 
