@@ -3369,6 +3369,11 @@ export const TESTSAKER: Record<string, Testsak> = {
         return teksten;
       };
       const [p1, p2] = [await leselinjen('P1'), await leselinjen('P2')];
+      for (const b of ['P1', 'P2']) {
+        const foerste: string = await post(b).getByRole('list').getByRole('listitem').first().innerText({ timeout: 10_000 });
+        if (!/^Hvis innsigelsen om at varselet etter punkt\s34\.1\.2 /.test(foerste))
+          throw new Error(`Leselinjen for ${b} begynner ikke med vilkåret etter punkt 34.1.2: ${foerste}`);
+      }
       if (!/34\.3\.3/.test(p1)) throw new Error('Leselinjen for P1 mangler innsigelsen etter punkt 34.3.3');
       if (/varselet etter punkt 34\.3\.3 (kom for sent|mangler)/.test(p2)) throw new Error('Leselinjen for P2 har innsigelsen mot varselet for P1');
       // «Heller ikke» står bare ved et annet vilkår enn det forrige.
@@ -3422,7 +3427,18 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/varselsvar-bh.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-bh-390.png`, fullPage: true });
-      await bh.setViewportSize({ width: 1440, height: 900 });
+      // «Forkast utkast» står et annet sted på smal skjerm, så dialogen åpnes på nytt i hver bredde (#3052).
+      const dialogen = bh.getByRole('dialog', { name: 'Forkaste utkastet?' });
+      for (const [width, height, fil] of [[390, 844, 'forkastdialog-390'], [1440, 900, 'forkastdialog']] as const) {
+        await bh.setViewportSize({ width, height });
+        await bh.getByRole('button', { name: 'Forkast utkast' }).click();
+        await dialogen.waitFor();
+        await dialogen.screenshot({ path: `${ut}/${fil}.png` });
+        await dialogen.getByRole('button', { name: 'Behold utkastet' }).click();
+        await dialogen.waitFor({ state: 'hidden' });
+        if (!(await bh.getByRole('radio', { name: 'Bestrider justeringen' }).isChecked()))
+          throw new Error(`Svaret står ikke etter «Behold utkastet» i bredden ${width}`);
+      }
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await tilFramleggingen(bh);
       await bh.screenshot({ path: `${ut}/varselsvar-brev.png`, fullPage: true });
@@ -3612,7 +3628,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, bh, saksrute, ut }) {
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på kravet' }).first().click({ timeout: 30_000 });
-      await tidslinjaHar(bh, ['21. august 2026 Dokument fra totalentreprenøren', 'Med varsel om fristforlengelse', 'Krav om fristforlengelse', 'Svaret sendes']);
+      await tidslinjaHar(bh, ['21. august 2026 Dokument fra totalentreprenøren', 'Med varsel om fristforlengelse', 'Krav om fristforlengelse', 'Svaret sendes', 'Overtakelse krevd forlenget 10 dager']);
       await bilderIToBredder(bh, `${ut}/tidslinja-kort-svaret`);
       await kontrollerAxe(bh, 'svaret på fristkravet med tidslinja');
 
@@ -3805,7 +3821,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         ],
       },
     ],
-    async iNettleseren({ te, saksrute, ut }) {
+    async iNettleseren({ te, saksrute, ut, kall }) {
       await te.goto(saksrute);
       await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).click({ timeout: 30_000 });
       await te.getByLabel('Beskrivelse av posten', { exact: true }).fill('Ekstra graving ved kum 4');
@@ -3839,11 +3855,17 @@ export const TESTSAKER: Record<string, Testsak> = {
         ),
         te.getByRole('button', { name: 'Send til byggherren', exact: true }).click(),
       ]);
-      const kommando = JSON.parse(svar.request().postData() ?? '{}');
-      console.log(
-        `TE  POST kommandoer (kravet): ${svar.status()}, varselet for P1 ${JSON.stringify(kommando.kommando?.innhold?.kravposter?.[0]?.varsel ?? kommando.innhold?.kravposter?.[0]?.varsel)}`
-      );
+      const kropp = JSON.parse(svar.request().postData() ?? '{}');
+      const valgte = (kropp.kommando ?? kropp).innhold?.kravposter?.[0]?.varsler;
+      console.log(`TE  POST kommandoer (kravet): ${svar.status()}, varslene for P1 ${JSON.stringify(valgte)}`);
       if (svar.status() !== 201) throw new Error(`Kravet ble ikke sendt: ${await svar.text()}`);
+      const { kropp: saken } = await kall('TE', `/api/kjerne/saker/${new URL(saksrute).pathname.split('/').at(-1)}`);
+      const varslene = (saken as { journal: { data: { utsagn?: { id: string; arbeid?: string }[] } }[] }).journal
+        .flatMap((rad) => rad.data.utsagn ?? []);
+      const ventet = varslene.find((v) => v.arbeid === 'Ekstra graving i grøften ved kum 4');
+      if (!ventet) throw new Error(`Journalen mangler varselet om graving ved kum 4: ${JSON.stringify(varslene)}`);
+      if (valgte?.length !== 1 || valgte[0].hjemmel !== '34.4' || valgte[0].varsel !== ventet.id)
+        throw new Error(`P1 bygger ikke på varselet som ble valgt, ${ventet.id}: ${JSON.stringify(valgte)}`);
       await te.waitForLoadState('networkidle');
       await te.screenshot({ path: `${ut}/varselvalg-sendt.png` });
     },
@@ -4683,6 +4705,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         const [p1, p2] = [await iBrevet(side, 'P1'), await iBrevet(side, 'P2')];
         console.log(`brevet: ${p1} | ${p2}`);
         if (!innsigelsen.test(p1) || innsigelsen.test(p2)) throw new Error('Innsigelsen gjelder ikke bare P1');
+        if (!/Byggherren har ingen innsigelse mot varselet/.test(p2))
+          throw new Error(`Brevet sier ikke at byggherren ikke har noen innsigelse for P2: ${p2}`);
       };
       await leses(bh);
       await bilde(bh, 'brevet');
@@ -4879,7 +4903,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilderIToBredder(bh, `${ut}/to-innsigelser-p3`);
       await kontrollerAxe(bh, 'to tidligere innsigelser ved P3');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-      await bh.getByRole('link', { name: /innsigelse mot varselet etter punkt\s34\.3\.3/ }).first().waitFor(vent);
+      await bh.getByRole('link', { name: /P3.*innsigelse mot varselet etter punkt\s34\.3\.3/ }).first().waitFor(vent);
       await bilderIToBredder(bh, `${ut}/to-innsigelser-mangler`);
     },
   },
