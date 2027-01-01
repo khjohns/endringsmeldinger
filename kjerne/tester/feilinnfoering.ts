@@ -11657,13 +11657,27 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3325p',
-    feilklasse: 'to avslag som lot den samme posten stå, avsluttes hver for seg (EO-U76 punkt 3)',
+    feilklasse:
+      'bestridelsen er bare over for det ene av to avslag som lot den samme posten stå (EO-U76 punkt 3)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['gjelder.some((x) => gjelderSammePost(b, x))', 'gjelder.includes(b)']],
+    mal: ['er ikke bestridt når det ene kravet er trukket'],
+  },
+  {
+    id: 'F3325u',
+    feilklasse:
+      'kravet er ikke med i endringsordren når det godtatte svaret endret en post kravet lot stå (EO-U92 tilfelle 1)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [[' && enighetenOm(u.spor[n], s)', ' && false']],
+    mal: ['et godtatt svar som endrer F1'],
+  },
+  {
+    id: 'F3325v',
+    feilklasse:
+      'to avslag som lot den samme posten stå, er ikke begge bestridt når kravet mot det ene står (EO-U76 punkt 3)',
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [['bestridt.some((x) => gjelderSammePost(b, x))', 'bestridt.includes(b)']],
-    mal: [
-      'er én post, som er bestridt så lenge',
-      'er bestridt når bare kravet mot det ene avslaget er trukket',
-    ],
+    mal: ['er én post, som er bestridt så lenge'],
   },
   {
     id: 'F3325q',

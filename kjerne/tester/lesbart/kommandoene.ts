@@ -2371,7 +2371,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommandoer/poster.ts:posteneSomEmne',
     'brevtekst',
     'emne ordet',
-    ['kommandoer/bestridelse.ts:sperrenForPosten', 'kommandoer/poster.ts:bestridtIFlereSaker'],
+    ['kommandoer/bestridelse.ts:sperrenForPosten'],
   ],
   [
     'kommandoer/poster.ts',
@@ -2387,12 +2387,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['kommandoer/poster.ts:posteneSomEmne']],
   ['StaaendePost', 'brevtekst', 'navn endringsordre', ['kommandoer/poster.ts:posteneSomEmne']],
-  [
-    'utledning/oppgjoeret.ts',
-    'predikat',
-    'fellesPoster',
-    ['kommandoer/poster.ts:bestridtIFlereSaker'],
-  ],
   [
     'utledning/bestridelsen.ts',
     'predikat',

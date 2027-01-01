@@ -153,6 +153,13 @@ describe('fristen', () => {
     expect(await k.prov(eo2(['F1']))).toMatchObject({ godtatt: true });
   });
 
+  it('et godtatt svar som endrer F1, er til oppgjør i endringsordren selv om kravet lot F1 stå (EO-U92 tilfelle 1)', async () => {
+    const steg = [...bestridt(10, 5, [10, 12]), svaret(2, [3, 0]), aksepten(2, 'S2-f')];
+    expect(await bestrider(steg, 'KOE-2')).toEqual(['F1']);
+    const eo2 = endringsordren(2, ['KOE-2'], { poster: [fristpost('F3', 1, 3, ['K2-f'])] });
+    expect(await avvisningen(steg, eo2)).toBeNull();
+  });
+
   it('TB-23: kravet om F1 settes tilbake til dagene som står, så bestridelsen av F1 er over (EO-U97)', async () => {
     const steg = [...bestridt(10, 5, [20, 12]), fristkravet(2, [10, 12], 'K2-f2')];
     expect(await bestrider(steg, 'KOE-2')).toEqual(['F2']);
@@ -496,9 +503,31 @@ describe('vederlaget', () => {
       expect(await bestrider(svart(avslaatt), 'KOE-3')).toEqual([]);
     });
 
+    it('er ikke bestridt når det ene kravet er trukket og avslaget på det andre er godtatt', async () => {
+      const ny = krav(3, [mot('A2', 190_000, { post: 'P2' })], 'K3-v2', ['P1']);
+      const svar: Handling[] = [
+        {
+          handling: 'brev',
+          sak: 'KOE-3',
+          navn: 'S3',
+          svar: [
+            { spor: 'forhold', navn: 'S3-g', ...godkjent },
+            { spor: 'vederlag', navn: 'S3-v', kravposter: [{ post: 'P2', ...avslaatt }] },
+          ],
+        },
+        { handling: 'aksept', sak: 'KOE-3', spor: 'vederlag', svar: 'S3-v' },
+      ];
+      expect(await bestrider([...bestridtAvslag, ny, ...svar], 'KOE-3')).toEqual([]);
+    });
+
     it('er bestridt når bare kravet mot det ene avslaget er trukket', async () => {
       const ny = krav(3, [mot('A2', 190_000, { post: 'P2' })], 'K3-v2', ['P1']);
       expect(await bestrider([...bestridtAvslag, ny], 'KOE-3')).toEqual(['A1', 'A2']);
+      // Er også det siste kravet borte, er bestridelsen over for begge.
+      const uten = [...bestridtAvslag, ny, trekket(3, 'vederlag')];
+      expect(await bestrider(uten, 'KOE-3')).toEqual([]);
+      const igjen = krav(3, [mot('A2', 190_000)], 'K3-v3');
+      expect(await bestrider([...uten, igjen, trekket(3, 'vederlag')], 'KOE-3')).toEqual([]);
     });
   });
 });

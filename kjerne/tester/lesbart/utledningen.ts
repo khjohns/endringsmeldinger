@@ -336,6 +336,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/predikater.ts:svarIkkeGodtatt',
       'kommandoer/forutsetninger.ts:forutsetninger',
       'spor/forhold/utledning.ts:godtattForholdssvar',
+      'utledning/bestridelsen.ts:kraveneSomStaar',
     ],
   ],
   [
@@ -396,6 +397,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['OmPostene', 'utsagn', 'bestridt gjelder', ['utledning/bestridelsen.ts:ikkeOpphevet']],
   ['utledning/bortfallet.ts', 'relasjon', 'alleKravene', ['utledning/bestridelsen.ts']],
   ['utledning/predikater.ts', 'predikat', 'avsluttetAvTe', ['utledning/bestridelsen.ts']],
+  ['FellesSvar', 'relasjon', 'gjelder', ['utledning/bestridelsen.ts:kraveneSomStaar']],
   ['Bestridelsen', 'utsagn', 'utenPaalegg', ['spor/forhold/utledning.ts:forholdetErEnEndring']],
   ['Utledning', 'relasjon', 'bestridelsen', ['spor/forhold/utledning.ts:forholdetErEnEndring']],
   ['Differansen', 'predikat', 'beloep', ['utledning/telling.ts:summene']],

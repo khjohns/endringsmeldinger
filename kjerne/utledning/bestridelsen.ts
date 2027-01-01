@@ -6,6 +6,7 @@
 
 import { dokumenterI } from '../format/leser.ts';
 import { KRAVSPOR, type BestridtUtsagn, type Krav, type Kravet } from '../typer.ts';
+import { enighetenOm } from './aksepten.ts';
 import { alleKravene } from './bortfallet.ts';
 import { gjeldendeKravene } from './endringsordre.ts';
 import { gjelderSammePost, utsagneneDetGjelder } from './oppgjoeret.ts';
@@ -72,8 +73,10 @@ export function ikkeOpphevet(u: Utledning): BestridtUtsagn[] {
   if (!alle.length || avsluttetAvTe(u)) return [];
   const over = new Set<BestridtUtsagn>();
   for (const { gjelder, bestridt } of sagtOmPostene(u, alle)) {
-    for (const b of gjelder) over.add(b);
-    for (const b of alle) if (bestridt.some((x) => gjelderSammePost(b, x))) over.delete(b);
+    for (const b of alle) {
+      if (gjelder.some((x) => gjelderSammePost(b, x))) over.add(b);
+      if (bestridt.some((x) => gjelderSammePost(b, x))) over.delete(b);
+    }
   }
   return alle.filter((b) => !over.has(b));
 }
@@ -87,8 +90,15 @@ export function kraveneSomStaar(u: Utledning): Kravet[] {
   const bestridt = new Set(ikkeOpphevet(u).map((b) => b.id));
   const krevd = new Set(
     KRAVSPOR.flatMap((n) => {
-      const krav = u.spor[n].gjeldendeKrav;
-      return krav ? utsagneneDetGjelder(u.bestridelsen?.utsagn ?? [], { krav }) : [];
+      const { gjeldendeKrav: krav, svar } = u.spor[n];
+      if (!krav) return [];
+      // En post svaret endret, er til oppgjør når svaret er godtatt, også når kravet lot den stå
+      // (EO-U92 tilfelle 1).
+      const godtatt = svar.filter((s) => s.gjelder === krav.id && enighetenOm(u.spor[n], s));
+      const alle = u.bestridelsen?.utsagn ?? [];
+      return [{ krav }, ...godtatt.map((s) => ({ krav, svar: s }))].flatMap((x) =>
+        utsagneneDetGjelder(alle, x)
+      );
     }).map((b) => b.id)
   );
   return gjeldendeKravene(u).flatMap((k) => {

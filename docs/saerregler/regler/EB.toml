@@ -1232,7 +1232,7 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3280h", "M:F3325p"]
+dekker = ["M:F3280h", "M:F3325p", "M:F3325v"]
 
 [[regel]]
 id = "EB-82"
@@ -1612,7 +1612,7 @@ endring = "Avslår den nye endringsordren hele kravet, står posten, og avslaget
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3325q"]
+dekker = ["M:F3325q", "M:F3325u"]
 
 [[regel]]
 id = "EB-107"
