@@ -428,12 +428,14 @@ export type Utsagn =
     }
   /**
    * EO-U54, EO-U55: utsagnene i endringsordren i EO-saken `endringsordre` som en ny KOE bestrider,
-   * i brevet med den første påberopelsen. Bare i en KOE-sak.
+   * i brevet med den første påberopelsen. Bare i en KOE-sak. `uten_paalegg` finnes når
+   * endringsordren ikke hadde noe pålegg (EO-U87).
    */
   | {
       id: string;
       art: 'bestridelse_av_utsagn';
       endringsordre: string;
+      uten_paalegg?: true;
       utsagn: BestridtUtsagn[];
     };
 

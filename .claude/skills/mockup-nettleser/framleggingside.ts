@@ -40,11 +40,12 @@ async function fyllUt(side: Page, kommando: Kommando) {
   }
   if (!flere.length && svar?.spor === 'vederlag' && beloep && tekst.length === 1) {
     await side.getByRole('button', { name: 'Svar på kravet' }).first().click({ timeout: 30_000 });
-    await radio('Nei, kravet er tapt').check();
+    // VS-U146 punkt 12: byggherren svarer om varselet etter punkt 34.1.2 før beløpet.
+    await radio(v.hovedkrav_varslet_i_tide === false ? 'Varselet kom for sent' : 'Ingen innsigelse').first().check({ timeout: 30_000 });
     await radio(/^Fast sum/).check();
     await radio('Deler').check();
-    await side.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill(beloep);
-    await side.getByRole('textbox', { name: /Varsel(et)? om vederlagsjustering|punkt\s34\.1\.2|Vederlagsjustering/ }).first().fill(tekst[0]!, { timeout: 5000 });
+    await side.getByRole('textbox', { name: /^Beløpet du godkjenner(?! hvis)/ }).fill(beloep);
+    await side.getByRole('textbox', { name: /^Begrunnelse/ }).first().fill(tekst[0]!, { timeout: 5000 });
     return;
   }
   throw new Error(`--godkjenning kan ikke fylle ut skjemaet for svaret: ${JSON.stringify(svar)}`);

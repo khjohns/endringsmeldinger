@@ -349,7 +349,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/forhold/utledning.ts',
     'predikat',
-    'kontrollerKorrigeringene opplysningerOmDatoen forholdssvaretsVirkning',
+    'endringsordrenGirEnighet kontrollerKorrigeringene opplysningerOmDatoen forholdssvaretsVirkning',
     ['utledning/utled.ts:utledSporene'],
   ],
   // GR-U9: en aksept av et frafall, også i et svar som ikke er gjeldende (#2022 punkt 3).
@@ -504,7 +504,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'paalegger_endring poster',
     ['kommandoer/endringsordre.ts:hindrerPaalegget'],
   ],
-  ['OmfattetSak', 'relasjon', 'ikkeEnEndring', ['kommandoer/endringsordre.ts:hindrerPaalegget']],
+  ['OmfattetSak', 'relasjon', 'gjelderEndring', ['kommandoer/endringsordre.ts:paaleggetErEtValg']],
   [
     'Endringsordrepost',
     'kommando',
@@ -557,8 +557,14 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/forhold/utledning.ts',
     'predikat',
-    'forholdetErEnEndring forholdetErIkkeBesvartEllerAvslaatt',
+    'endringsordrenGirEnighet forholdetErEnEndring',
     ['kommandoer/endringsordre.ts:hindrer'],
+  ],
+  [
+    'spor/forhold/utledning.ts',
+    'predikat',
+    'forholdetErEnEndring',
+    ['kommandoer/endringsordre.ts:sakenForPaalegget'],
   ],
   ['utledning/predikater.ts', 'predikat', 'kanInngaaIEo', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', ['kommandoer/endringsordre.ts:hindrer']],
@@ -631,6 +637,9 @@ export const KOMMANDOENE: Lesbar[] = [
   ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'sak', ['kommandoer/bestridelse.ts']],
   ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/bestridelse.ts']],
   ['Bestridelsen', 'utsagn', 'endringsordre', ['kommandoer/endringsordre.ts']],
+  ['BestridtISaken', 'relasjon', 'b', ['kommandoer/endringsordre.ts:hindrer']],
+  ['ENDRINGSORDRENS_ORD.bestridt', 'brevtekst', 'endringsordre', ['kommandoer/endringsordre.ts']],
+  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'bestridt', ['kommandoer/endringsordre.ts']],
   ['Bestrider', 'kommando', 'endringsordre utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtI', 'relasjon', 'sak utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtISaken', 'relasjon', 'b krevd omtale', ['kommandoer/poster.ts']],
@@ -671,11 +680,13 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['ENDRINGSORDRENS_ORD.erstatter', 'brevtekst', 'avslag post', ['kommandoer/endringsordre.ts']],
   ['Endringsordrepost', 'utsagn', 'beloep saerskilt spor', ['kommandoer/bestridelse.ts']],
+  // EO-U87: bestridelsen fryser at endringsordren ikke hadde noe pålegg.
+  ['Utsagn', 'utsagn', 'paalegger_endring', ['kommandoer/bestridelse.ts:bestridelsen']],
   ['Endringsordrepost', 'utsagn', 'erstatter', ['kommandoer/poster.ts']],
   [
     'GodtattBestridelse',
     'predikat',
-    'deresRef endringsordre omtale utsagn',
+    'deresRef endringsordre omtale utenPaalegg utsagn',
     ['kommandoer/skriving.ts'],
   ],
   ['Henvisning', 'relasjon', 'utsagn', ['kommandoer/henvisning.ts']],

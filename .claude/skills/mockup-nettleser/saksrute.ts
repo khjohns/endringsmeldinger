@@ -409,6 +409,8 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
 
 const prosesser: ChildProcess[] = [];
 const ukjenteKall: string[] = [];
+/** Alt prosessene har skrevet, per navn. */
+const loggene = new Map<string, string>();
 
 /** Starter `kommando` og venter til utdataene inneholder `klar`. */
 function startProsess(navn: string, kommando: string[], env: NodeJS.ProcessEnv, klar: RegExp) {
@@ -423,6 +425,7 @@ function startProsess(navn: string, kommando: string[], env: NodeJS.ProcessEnv, 
     let logg = '';
     const les = (d: Buffer) => {
       logg += d.toString();
+      loggene.set(navn, logg);
       if (values.behold || !klar.test(logg)) process.stderr.write(`[${navn}] ${d}`);
       if (klar.test(logg)) ok();
     };
@@ -493,6 +496,16 @@ const falsk = createServer((req, res) => {
   });
 });
 let nettleser: { close(): Promise<void> } | undefined;
+const sidene = new Map<string, { screenshot(o: object): Promise<unknown>; locator(s: string): { ariaSnapshot(): Promise<string> } }>();
+
+/** Sidene slik de sto da kjøringen stoppet, som bilde og som tekst, og loggen fra serveren og Vite. */
+async function lagreSidene() {
+  for (const [navn, side] of sidene) {
+    await side.screenshot({ path: join(UT, `stoppet-${navn}.png`), fullPage: true }).catch(() => undefined);
+    writeFileSync(join(UT, `stoppet-${navn}.txt`), await side.locator('body').ariaSnapshot().catch(String));
+  }
+  for (const [navn, logg] of loggene) writeFileSync(join(UT, `stoppet-logg-${navn}.txt`), logg);
+}
 
 function stoppProsessene() {
   // Hele prosessgruppen, så `vite` under `npx` også stopper.
@@ -631,6 +644,7 @@ try {
     const kontekst = await b.newContext({ viewport: { width: 1440, height: 900 } });
     await kontekst.addCookies([{ name: 'bruker', value: navn, url: catendaUrl }]);
     const side = await kontekst.newPage();
+    sidene.set(navn, side);
     side.on('pageerror', (f: Error) => jsFeil.push(`${navn}: ${f.message}`));
     await side.goto(
       `${FRONTEND}/api/auth/catenda/login?return_to=${encodeURIComponent(returTil)}`
@@ -860,7 +874,7 @@ try {
 
   /** Byggherren legger kommandoen fram med kallet skjemaet bruker, og godkjenneren sender den i nettleseren. */
   async function leggFramOgGodkjenn(sak: string, forventet: number, kommando: Kommando) {
-    const lagt = await kjerneKall(bh, 'POST', `/api/kjerne/saker/${sak}/godkjenninger`, {
+    const lagt = await kjerneKall<{ pakke_id: string }>(bh, 'POST', `/api/kjerne/saker/${sak}/godkjenninger`, {
       expected_version: forventet,
       kommando_id: randomUUID(),
       kommando,
@@ -869,7 +883,7 @@ try {
     });
     console.log(`BH  POST /api/kjerne/saker/{sak}/godkjenninger: ${lagt.status}`);
     if (lagt.status !== 201) throw new Error(`Svaret ble ikke lagt fram: ${JSON.stringify(lagt.kropp)}`);
-    await godkjennBrevet(godkjenner, FRONTEND);
+    await godkjennBrevet(godkjenner, FRONTEND, lagt.kropp.pakke_id);
   }
 
   /** En bane der stegene går gjennom serveren, som avviser et brev laget uten brevhodet (MM-U58). */
@@ -1238,11 +1252,6 @@ try {
       const lest = frister.find((f) => f.fristtype === 'overtakelsesfrist')!;
       await rettKontraktsfrist(base.pool, katalog.prosjekt, { dato }, lest);
     },
-  }).catch(async (feil: unknown) => {
-    // Sidene slik de sto da testsaken stoppet.
-    for (const [navn, side] of [['te', te], ['bh', bh], ['godkjenner', godkjenner]] as const)
-      await side.screenshot({ path: join(UT, `stoppet-${navn}.png`), fullPage: true });
-    throw feil;
   });
   if (values.stanset) {
     // Den stansede leveringen etter en sending i nettleseren (#1046): TE godtar BHs svar, og
@@ -1457,6 +1466,7 @@ try {
   if (!avbrutt) {
     console.error(feil);
     process.exitCode = 1;
+    await lagreSidene();
   }
 } finally {
   await rydd();

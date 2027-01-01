@@ -10,6 +10,7 @@ import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
+import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { enighetensVirkning, harVarsel } from '../utledning/predikater.ts';
@@ -175,6 +176,24 @@ const trekk =
   (sak) =>
     sak.send('TE', { type: 'trekk', spor });
 
+/** En endringsordre omfatter saken. */
+const stengt: Steg = (sak) =>
+  sak.journal.push(
+    henvisningsrad(
+      {
+        sakId: 'sak',
+        versjon: sak.journal.at(-1)!.versjon,
+        eventId: randomUUID(),
+        tidspunkt: new Date('2026-12-01T10:00:00Z'),
+        aktoerId: 'bh',
+        part: 'BH',
+        teamId: null,
+      },
+      { art: 'inngaar_i_endringsordre', fraSak: 'eo-sak', fraHendelse: randomUUID() },
+      KJERNE
+    )
+  );
+
 function betegnelser(...steg: Steg[]) {
   const sak = new Sak();
   for (const s of steg) s(sak);
@@ -184,8 +203,8 @@ function betegnelser(...steg: Steg[]) {
 describe('betegnelsen per spor (MM-U30, #1043)', () => {
   it('lista har betegnelsene i rekkefølgen i MM-U30, med sporet uten varsel eller krav sist (OV-U125)', () => {
     expect(BETEGNELSER).toEqual([
-      'trukket',
       'falt_bort',
+      'trukket',
       'spesifisert_krav_etterspurt',
       'venter_paa_svar',
       'paalegg_frafalt',
@@ -240,15 +259,15 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
     expect(betegnelser(forloepA, aksept('vederlag')).vederlag).toBe('enige');
   });
 
-  it('når TE godtar avslaget på forholdet, er forholdet «Enige», et besvart spor uten enighet fortsatt «Byggherren har svart» og et spor med enighet fortsatt «Enige» (OV-U99 punkt 6, MM-U31, svar S2 15.11 i #2017)', () => {
+  it('når TE godtar avslaget på forholdet, er forholdet «Enige», og de besvarte kravene er falt bort (MM-U78, #3701)', () => {
     expect(betegnelser(forloepA, aksept('forhold'))).toEqual({
       forhold: 'enige',
-      vederlag: 'byggherren_har_svart',
-      frist: 'enige',
+      vederlag: 'falt_bort',
+      frist: 'falt_bort',
     });
   });
 
-  it('et krav uten svar har ingen betegnelse når avslaget på forholdet er godtatt, også med et varsel i sporet (MM-U30, MM-U31, oppdragsgiver 16.11 i #2017)', () => {
+  it('et krav uten svar er falt bort når avslaget på forholdet er godtatt, også med et varsel i sporet (MM-U78, #3701)', () => {
     const avslag: Steg = (sak) =>
       sak.send('BH', {
         type: 'brev',
@@ -257,16 +276,24 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
     expect(betegnelser(krav, avslag).vederlag, 'kontroll').toBe('venter_paa_svar');
     expect(betegnelser(krav, avslag, aksept('forhold'))).toEqual({
       forhold: 'enige',
-      vederlag: null,
-      frist: null,
+      vederlag: 'falt_bort',
+      frist: 'falt_bort',
     });
     expect(
       betegnelser(paaberopelse, varselIFristen, fristkrav, avslag, aksept('forhold')).frist
-    ).toBeNull();
+    ).toBe('falt_bort');
   });
 
-  it('en enighet i sporet går foran «Byggherren har svart» når avslaget på forholdet godtas etterpå', () => {
-    expect(betegnelser(forloepA, aksept('vederlag'), aksept('forhold')).vederlag).toBe('enige');
+  it('når en endringsordre omfatter saken, har et besvart krav «Byggherren har svart», og et krav uten svar har ingen betegnelse, også med et varsel i sporet (OV-U99 punkt 6, MM-U31, oppdragsgiver 16.11 i #2017)', () => {
+    expect(betegnelser(forloepA, stengt).vederlag).toBe('byggherren_har_svart');
+    const medVarsel = [paaberopelse, varselIFristen, fristkrav];
+    expect(betegnelser(...medVarsel).frist, 'kontroll').toBe('venter_paa_svar');
+    expect(betegnelser(...medVarsel, stengt).frist).toBeNull();
+  });
+
+  it('et krav med enighet er falt bort når avslaget på forholdet godtas etterpå (MM-U78, #3701)', () => {
+    expect(betegnelser(forloepA, aksept('vederlag')).vederlag, 'før').toBe('enige');
+    expect(betegnelser(forloepA, aksept('vederlag'), aksept('forhold')).vederlag).toBe('falt_bort');
   });
 
   it('frafall av pålegget gir betegnelsen bare i forholdet, og ubesvarte krav venter på svar', () => {
@@ -277,12 +304,17 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
     });
   });
 
-  it('«Trukket» går foran alt annet, og et trukket forhold trekker kravene det bærer', () => {
+  it('et krav trukket for seg er «Trukket», også når forholdet trekkes etterpå, og kravene et trukket forhold bærer, er falt bort (MM-U78, MM-U80, #3701)', () => {
     expect(betegnelser(forloepA, aksept('vederlag'), trekk('vederlag')).vederlag).toBe('trukket');
     expect(betegnelser(krav, trekk('forhold'))).toEqual({
       forhold: 'trukket',
+      vederlag: 'falt_bort',
+      frist: 'falt_bort',
+    });
+    expect(betegnelser(krav, trekk('vederlag'), trekk('forhold'))).toEqual({
+      forhold: 'trukket',
       vederlag: 'trukket',
-      frist: 'trukket',
+      frist: 'falt_bort',
     });
   });
 

@@ -7793,6 +7793,7 @@
    "vederlag": {
     "krav": "0df392de-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0df392de-0000-4000-8000-000000000007"
   },
   "KOE-20": {
@@ -7802,6 +7803,7 @@
    "vederlag": {
     "krav": "0df392de-0000-4000-8000-00000000002b"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0df392de-0000-4000-8000-000000000008"
   },
   "KOE-30": {
@@ -7824,6 +7826,7 @@
    "vederlag": {
     "krav": "0cf3914b-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0cf3914b-0000-4000-8000-000000000007"
   },
   "KOE-9": {
@@ -7833,6 +7836,7 @@
    "vederlag": {
     "krav": "0cf3914b-0000-4000-8000-00000000002b"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0cf3914b-0000-4000-8000-000000000008"
   },
   "KOE-10": {
@@ -7862,6 +7866,7 @@
    "vederlag": {
     "krav": "0bf38fb8-0000-4000-8000-000000000013"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0bf38fb8-0000-4000-8000-000000000003"
   },
   "KOE-3": {
@@ -7871,6 +7876,7 @@
    "vederlag": {
     "krav": "0bf38fb8-0000-4000-8000-00000000002e"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0bf38fb8-0000-4000-8000-000000000004"
   },
   "EO-14": {},
@@ -7884,6 +7890,7 @@
    "vederlag": {
     "krav": "aa6b742e-0000-4000-8000-000000000013"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "aa6b742e-0000-4000-8000-000000000003"
   },
   "KOE-3": {
@@ -7893,6 +7900,7 @@
    "vederlag": {
     "krav": "aa6b742e-0000-4000-8000-00000000002e"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "aa6b742e-0000-4000-8000-000000000004"
   },
   "EO-14": {},
@@ -7906,6 +7914,7 @@
    "vederlag": {
     "krav": "12f39abd-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "12f39abd-0000-4000-8000-000000000005"
   },
   "KOE-7": {
@@ -7915,6 +7924,7 @@
    "vederlag": {
     "krav": "12f39abd-0000-4000-8000-00000000002e"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "12f39abd-0000-4000-8000-000000000006"
   },
   "KOE-71": {},
@@ -7929,6 +7939,7 @@
    "vederlag": {
     "krav": "b47ccd0d-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b47ccd0d-0000-4000-8000-000000000005"
   },
   "KOE-7": {
@@ -7938,6 +7949,7 @@
    "vederlag": {
     "krav": "b47ccd0d-0000-4000-8000-00000000002e"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b47ccd0d-0000-4000-8000-000000000006"
   },
   "KOE-8": {
@@ -7947,6 +7959,7 @@
    "vederlag": {
     "krav": "b47ccd0d-0000-4000-8000-000000000048"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b47ccd0d-0000-4000-8000-000000000007"
   },
   "EO-40": {},
@@ -7961,6 +7974,7 @@
    "vederlag": {
     "krav": "b37ccb7a-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b37ccb7a-0000-4000-8000-000000000005"
   },
   "KOE-7": {
@@ -7970,6 +7984,7 @@
    "vederlag": {
     "krav": "b37ccb7a-0000-4000-8000-00000000002e"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b37ccb7a-0000-4000-8000-000000000006"
   },
   "KOE-71": {},
@@ -7984,6 +7999,7 @@
    "vederlag": {
     "krav": "11f3992a-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "11f3992a-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -7993,6 +8009,7 @@
    "vederlag": {
     "krav": "11f3992a-0000-4000-8000-00000000002e"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "11f3992a-0000-4000-8000-000000000006"
   },
   "KOE-3": {
@@ -8002,6 +8019,7 @@
    "vederlag": {
     "krav": "11f3992a-0000-4000-8000-000000000045"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "11f3992a-0000-4000-8000-000000000007"
   },
   "EO-14": {},
@@ -8016,6 +8034,7 @@
    "vederlag": {
     "krav": "8b7a4deb-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "8b7a4deb-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8025,6 +8044,7 @@
    "vederlag": {
     "krav": "8b7a4deb-0000-4000-8000-000000000030"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "8b7a4deb-0000-4000-8000-000000000006"
   },
   "KOE-3": {
@@ -8034,6 +8054,7 @@
    "vederlag": {
     "krav": "8b7a4deb-0000-4000-8000-00000000004a"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "8b7a4deb-0000-4000-8000-000000000007"
   },
   "EO-14": {},
@@ -8048,6 +8069,7 @@
    "vederlag": {
     "krav": "10f39797-0000-4000-8000-000000000014"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "10f39797-0000-4000-8000-000000000003"
   },
   "KOE-6": {
@@ -8057,6 +8079,7 @@
    "vederlag": {
     "krav": "10f39797-0000-4000-8000-000000000032"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "10f39797-0000-4000-8000-000000000004"
   },
   "EO-16": {},
@@ -8073,6 +8096,7 @@
    "frist": {
     "krav": "0ff39604-0000-4000-8000-00000000001a"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0ff39604-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8123,6 +8147,7 @@
    "vederlag": {
     "krav": "0ff39604-0000-4000-8000-000000000049"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "0ff39604-0000-4000-8000-000000000007"
   },
   "EO-14": {},
@@ -8136,6 +8161,7 @@
    "frist": {
     "krav": "06f387d9-0000-4000-8000-000000000011"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "06f387d9-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8145,6 +8171,7 @@
    "frist": {
     "krav": "06f387d9-0000-4000-8000-000000000027"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "06f387d9-0000-4000-8000-000000000004"
   },
   "EO-14": {},
@@ -8158,6 +8185,7 @@
    "frist": {
     "krav": "ac5eab61-0000-4000-8000-000000000011"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "ac5eab61-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8167,6 +8195,7 @@
    "frist": {
     "krav": "ac5eab61-0000-4000-8000-000000000027"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "ac5eab61-0000-4000-8000-000000000004"
   },
   "EO-14": {},
@@ -8180,6 +8209,7 @@
    "vederlag": {
     "krav": "05f38646-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "05f38646-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8197,6 +8227,7 @@
    "vederlag": {
     "krav": "05f38646-0000-4000-8000-00000000003d"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "05f38646-0000-4000-8000-000000000006"
   },
   "EO-14": {},
@@ -8210,6 +8241,7 @@
    "vederlag": {
     "krav": "4890e093-0000-4000-8000-000000000014"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4890e093-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8238,6 +8270,7 @@
    "vederlag": {
     "krav": "4990e226-0000-4000-8000-000000000012"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4990e226-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8247,6 +8280,7 @@
    "vederlag": {
     "krav": "4990e226-0000-4000-8000-000000000032"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4990e226-0000-4000-8000-000000000004"
   },
   "EO-1": {},
@@ -8260,6 +8294,7 @@
    "vederlag": {
     "krav": "4a90e3b9-0000-4000-8000-000000000011"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4a90e3b9-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8269,6 +8304,7 @@
    "vederlag": {
     "krav": "4a90e3b9-0000-4000-8000-000000000028"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4a90e3b9-0000-4000-8000-000000000004"
   },
   "EO-1": {},
@@ -8282,6 +8318,7 @@
    "vederlag": {
     "krav": "4b90e54c-0000-4000-8000-000000000014"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4b90e54c-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8291,6 +8328,7 @@
    "vederlag": {
     "krav": "4b90e54c-0000-4000-8000-00000000002a"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4b90e54c-0000-4000-8000-000000000006"
   },
   "KOE-3": {
@@ -8300,6 +8338,7 @@
    "vederlag": {
     "krav": "4b90e54c-0000-4000-8000-000000000040"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4b90e54c-0000-4000-8000-000000000007"
   },
   "EO-1": {},
@@ -8314,6 +8353,7 @@
    "vederlag": {
     "krav": "4c90e6df-0000-4000-8000-000000000013"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4c90e6df-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8342,6 +8382,7 @@
    "vederlag": {
     "krav": "4d90e872-0000-4000-8000-000000000014"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4d90e872-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8351,6 +8392,7 @@
    "vederlag": {
     "krav": "4d90e872-0000-4000-8000-00000000002c"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4d90e872-0000-4000-8000-000000000006"
   },
   "KOE-3": {
@@ -8360,6 +8402,7 @@
    "vederlag": {
     "krav": "4d90e872-0000-4000-8000-000000000046"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4d90e872-0000-4000-8000-000000000007"
   },
   "EO-14": {},
@@ -8377,6 +8420,7 @@
    "frist": {
     "krav": "4e90ea05-0000-4000-8000-00000000001c"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4e90ea05-0000-4000-8000-000000000007"
   },
   "KOE-2": {
@@ -8389,6 +8433,7 @@
    "frist": {
     "krav": "4e90ea05-0000-4000-8000-000000000057"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4e90ea05-0000-4000-8000-000000000009"
   },
   "KOE-3": {
@@ -8398,6 +8443,7 @@
    "vederlag": {
     "krav": "4e90ea05-0000-4000-8000-000000000064"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4e90ea05-0000-4000-8000-000000000009"
   },
   "KOE-4": {
@@ -8410,6 +8456,7 @@
    "frist": {
     "krav": "4e90ea05-0000-4000-8000-000000000039"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4e90ea05-0000-4000-8000-000000000008"
   },
   "EO-10": {},
@@ -8424,6 +8471,7 @@
    "vederlag": {
     "krav": "4f90eb98-0000-4000-8000-000000000011"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4f90eb98-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8433,6 +8481,7 @@
    "vederlag": {
     "krav": "4f90eb98-0000-4000-8000-000000000028"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "4f90eb98-0000-4000-8000-000000000004"
   },
   "EO-1": {},
@@ -8446,6 +8495,7 @@
    "vederlag": {
     "krav": "5090ed2b-0000-4000-8000-000000000011"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "5090ed2b-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8455,6 +8505,7 @@
    "vederlag": {
     "krav": "5090ed2b-0000-4000-8000-000000000028"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "5090ed2b-0000-4000-8000-000000000004"
   },
   "EO-1": {},
@@ -8468,6 +8519,7 @@
    "vederlag": {
     "krav": "df11a099-0000-4000-8000-000000000012"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "df11a099-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8477,6 +8529,7 @@
    "vederlag": {
     "krav": "df11a099-0000-4000-8000-00000000002c"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "df11a099-0000-4000-8000-000000000004"
   },
   "EO-1": {},
@@ -8490,6 +8543,7 @@
    "vederlag": {
     "krav": "de119f06-0000-4000-8000-000000000012"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "de119f06-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8510,6 +8564,7 @@
    "vederlag": {
     "krav": "3643d671-0000-4000-8000-000000000011"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3643d671-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8530,6 +8585,7 @@
    "vederlag": {
     "krav": "3343d1b8-0000-4000-8000-000000000013"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3343d1b8-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8558,6 +8614,7 @@
    "vederlag": {
     "krav": "3443d34b-0000-4000-8000-000000000013"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3443d34b-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8578,6 +8635,7 @@
    "vederlag": {
     "krav": "3a43dcbd-0000-4000-8000-000000000012"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3a43dcbd-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8601,6 +8659,7 @@
    "frist": {
     "krav": "3743d804-0000-4000-8000-00000000001c"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3743d804-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8610,6 +8669,7 @@
    "vederlag": {
     "krav": "3743d804-0000-4000-8000-000000000041"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3743d804-0000-4000-8000-000000000005"
   },
   "EO-1": {},
@@ -8624,6 +8684,7 @@
    "vederlag": {
     "krav": "3843d997-0000-4000-8000-000000000014"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3843d997-0000-4000-8000-000000000005"
   },
   "KOE-2": {
@@ -8633,6 +8694,7 @@
    "vederlag": {
     "krav": "3843d997-0000-4000-8000-00000000002c"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3843d997-0000-4000-8000-000000000006"
   },
   "KOE-3": {
@@ -8642,6 +8704,7 @@
    "vederlag": {
     "krav": "3843d997-0000-4000-8000-000000000046"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "3843d997-0000-4000-8000-000000000007"
   },
   "EO-1": {},
@@ -8656,6 +8719,7 @@
    "vederlag": {
     "krav": "2d43c846-0000-4000-8000-000000000013"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "2d43c846-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -8665,6 +8729,7 @@
    "vederlag": {
     "krav": "2d43c846-0000-4000-8000-00000000002f"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "2d43c846-0000-4000-8000-000000000004"
   },
   "EO-1": {},
@@ -8678,6 +8743,7 @@
    "vederlag": {
     "krav": "2e43c9d9-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "2e43c9d9-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9173,6 +9239,7 @@
    "vederlag": {
     "krav": "b9eb8a8f-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b9eb8a8f-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9190,6 +9257,7 @@
    "vederlag": {
     "krav": "baeb8c22-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "baeb8c22-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9294,6 +9362,7 @@
    "vederlag": {
     "krav": "bbeb8db5-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "bbeb8db5-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9311,6 +9380,7 @@
    "vederlag": {
     "krav": "b4eb82b0-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b4eb82b0-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9328,6 +9398,7 @@
    "vederlag": {
     "krav": "b5eb8443-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b5eb8443-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9348,6 +9419,7 @@
    "vederlag": {
     "krav": "b6eb85d6-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b6eb85d6-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9368,6 +9440,7 @@
    "vederlag": {
     "krav": "b7eb8769-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "b7eb8769-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9385,6 +9458,7 @@
    "vederlag": {
     "krav": "c0eb9594-0000-4000-8000-000000000010"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "c0eb9594-0000-4000-8000-000000000003"
   },
   "KOE-2": {
@@ -9402,6 +9476,7 @@
    "vederlag": {
     "krav": "1c648a13-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "1c648a13-0000-4000-8000-000000000001"
   },
   "EO-1": {},
@@ -9412,6 +9487,7 @@
    "vederlag": {
     "krav": "1c648a13-0000-4000-8000-000000000037"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "1c648a13-0000-4000-8000-000000000004"
   },
   "EO-2": {},
@@ -9422,6 +9498,7 @@
    "vederlag": {
     "krav": "1c648a13-0000-4000-8000-000000000050"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "1c648a13-0000-4000-8000-000000000007"
   },
   "EO-3": {}
@@ -9434,6 +9511,7 @@
    "vederlag": {
     "krav": "1d648ba6-0000-4000-8000-000000000015"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "1d648ba6-0000-4000-8000-000000000001"
   },
   "EO-1": {},
@@ -10268,6 +10346,7 @@
    "frist": {
     "krav": "af55e53c-0000-4000-8000-000000000032"
    },
+   "forhold_avklart": true,
    "inngaar_i_endringsordre": "af55e53c-0000-4000-8000-000000000007"
   },
   "KOE-18": {

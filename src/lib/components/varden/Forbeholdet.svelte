@@ -11,17 +11,20 @@
   let {
     svarbrev,
     forholdssvar,
+    avklartVedEndringsordren,
     onforholdet,
   }: {
     svarbrev: Brevet;
     forholdssvar: Brevet | null;
+    /** Endringsordren er svaret på forholdet (EO-U49 punkt 15). */
+    avklartVedEndringsordren: boolean;
     onforholdet?: () => void;
   } = $props();
 </script>
 
 <div class="forbehold">
   <Melding art="info" levende={false}>
-    {VEDERLAGET.forbehold(svarbrev, forholdssvar)}
+    {VEDERLAGET.forbehold(svarbrev, forholdssvar, avklartVedEndringsordren)}
     {#if onforholdet}<Knapp variant="lenke" kompakt onclick={onforholdet}
         >{VEDERLAGET.tilForholdet}</Knapp
       >{/if}

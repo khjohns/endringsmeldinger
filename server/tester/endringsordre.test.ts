@@ -14,6 +14,9 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { utstedelse } from '../../kjerne/kommandoer/endringsordre.ts';
 import { forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
+import { utledJournal } from '../../kjerne/sakstyper/register.ts';
+import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
+import { fastSum, svar } from '../../kjerne/tester/brevsak.ts';
 import { ENDRINGSORDRE } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
@@ -24,9 +27,12 @@ import { lesSaken } from '../lager.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
+  byggherrensBrev,
+  godkjenningskroppen,
   kall,
   type KjorendeServer,
   lagOppsett,
+  leggFramSvaret,
   medByttetTeam,
   opprettKjernesak,
   type Oppsett,
@@ -45,6 +51,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
 
   beforeAll(async () => {
     o = await lagOppsett();
+    o.teammedlemmer[o.prosjekt.bhTeam]!.push(o.utenTeam.subjekt);
     server = await startServer(o);
   });
   beforeAll(async () => {
@@ -69,6 +76,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
     return sakId;
   }
+
+  const rader = async (sakId: string) =>
+    (await lesSaken(o.datalag.kjoeretid.pool, bh(), sakId)).journal;
+  const utledet = async (sakId: string) => utledJournal(await rader(sakId), KJERNE);
 
   /** Kroppen med brevet byggherren har sett, regnet av kjernen som i nettleseren (MM-U58). */
   async function kropp(
@@ -291,6 +302,74 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect(linja(omfattet)?.inngaar_i_endringsordre).toBe(k.ny_sak_id);
     expect(linja(utenfor)?.inngaar_i_endringsordre).toBeNull();
     expect(linja(k.ny_sak_id)).toMatchObject({ kode: 'eo', inngaar_i_endringsordre: null });
+  });
+
+  it('enigheten om 100 000 kr er betinget av innsigelsen etter punkt 32.2, og virksom når endringsordren er sendt (EO-U80, EO-U86, #3639)', async () => {
+    const sakId = await koeSak();
+    const krevd = await sendKommando(server.url, o, sakId, {
+      versjon: 2,
+      kommando: {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: { kravposter: [fastSum('Ny fundamentering', 100_000)] },
+        utdypning: 'Arbeidet.',
+      },
+    });
+    expect(krevd.status, JSON.stringify(krevd.kropp)).toBe(201);
+    const { forhold, vederlag } = (await utledet(sakId)).spor;
+    const post = kravposterI(vederlag.gjeldendeKrav!)[0]!.id;
+    const svaret = {
+      type: 'brev',
+      svar: [
+        svar('forhold', forhold.gjeldendeKrav!.id, {
+          resultat: 'godkjent',
+          grunnlag_varslet_i_tide: false,
+        }),
+        svar(
+          'vederlag',
+          vederlag.gjeldendeKrav!.id,
+          {
+            kravposter: [{ gjelder: post, vurdering: 'godkjent', aksepterer: true }],
+          },
+          { resultat: 'godkjent', godkjent_beloep: 100_000 }
+        ),
+      ],
+    };
+    const godkjenner = o.utenTeam;
+    const lagt = await leggFramSvaret(server.url, o, sakId, {
+      versjon: 3,
+      kommando: { ...svaret, ...(await byggherrensBrev(o, o.bh, sakId, svaret)) },
+      godkjenner,
+      tillegg: { stilling: 'Prosjektleder' },
+    });
+    expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
+    const godkjent = await kall(server.url, `${lagt.sti}/godkjenn`, {
+      bruker: godkjenner,
+      prosjektId: o.prosjekt.id,
+      kropp: await godkjenningskroppen(server.url, o, godkjenner, lagt, {
+        stilling: 'Seksjonsleder',
+      }),
+    });
+    expect(godkjent.status, JSON.stringify(godkjent.kropp)).toBe(201);
+    const virkningen = async () => {
+      const liste = await kall(server.url, `/api/projects/${o.prosjekt.id}/saker`, {
+        bruker: o.te,
+        prosjektId: o.prosjekt.id,
+      });
+      const { saker } = liste.kropp as {
+        saker: { sak_id: string; vederlag: { enighet: { virkning: string } | null } }[];
+      };
+      return saker.find((s) => s.sak_id === sakId)?.vederlag.enighet?.virkning;
+    };
+    expect(await virkningen()).toBe('betinget');
+    const k = await kropp([sakId], undefined, {
+      poster: [{ spor: 'vederlag', gjelder: [post], oppgjoersform: 'tilbud', beloep: 100_000 }],
+    });
+    expect((await send(k)).status).toBe(201);
+    expect(await virkningen()).toBe('virksom');
+    expect(JSON.stringify((await rader(k.ny_sak_id)).at(-1)!.data)).toContain(
+      'Byggherren er enig i forholdet i sak'
+    );
   });
 
   it('EO-U77 punkt 1: dagene i en post om fristen i en sendt endringsordre flytter datoen i fristtabellen, også uten en enighet', async () => {

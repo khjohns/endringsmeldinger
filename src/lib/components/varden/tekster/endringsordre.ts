@@ -20,6 +20,25 @@ export const ENDRINGSORDREN = haerdet({
   henterSaken: 'Henter saken …',
   sakenKunneIkkeHentes: (sak: string) => `${sak} kunne ikke hentes. Prøv å legge den til igjen.`,
   utenKode: 'Uten nummer',
+  /** EO-U80, EO-U86: endringsordren er byggherrens nye svar på forholdet i saken. */
+  nyttSvar: (
+    sak: string,
+    {
+      svaret,
+      betinget,
+    }: { svaret: 'innsigelse' | 'avslag'; betinget: readonly ('vederlag' | 'frist')[] }
+  ) => {
+    const enigheten = `enigheten om ${oppramset(
+      betinget.map((s) => (s === 'vederlag' ? 'vederlagsjusteringen' : 'fristforlengelsen'))
+    )}`;
+    return [
+      `I ${sak} har byggherren `,
+      svaret === 'innsigelse' ? 'en innsigelse etter punkt 32.2' : 'avslått forholdet',
+      betinget.length ? `, og ${enigheten} er betinget` : '',
+      '. Endringsordren sier at byggherren er enig i forholdet.',
+      betinget.length ? ` Da er ${enigheten} ikke lenger betinget.` : '',
+    ].join('');
+  },
   sakstittel: 'Tittel',
   sakstittelHjelp: 'Står i sakslisten og i brevet.',
   endringen: 'Endringen',

@@ -29,6 +29,8 @@
     "GFK-U52",
     "GFK-U53",
     "GFK-U54",
+    "EO-U88",
+    "EO-U90",
     "EO-U49",
     "FO-U10",
     "KA-U52",
@@ -1715,6 +1717,16 @@
       "dato": "2026-12-28",
       "forhold": "#3631",
       "hva": "D-2 og tabellene om ventende brev følger GFK-U51 til GFK-U54. Skissen er ikke endret."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U88, #3425",
+      "hva": "D-3: godkjenneren bekrefter også et anslag over det byggherren gir når et fradrag blir mindre og beløpet er ukjent. Skissen er ikke endret."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U90, #3425",
+      "hva": "D-3: godkjenneren bekrefter også at et fradrag ikke blir mindre når det ikke kan regnes ut. Skissen er ikke endret."
     }
   ]
 }

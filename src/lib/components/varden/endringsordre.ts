@@ -23,9 +23,12 @@ import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 
 /**
  * En KOE-sak byggherren har lagt til, med journalen og versjonen skjemaet leste, og kravene
- * byggherren tar stilling til (EO-U49 punkt 69).
+ * byggherren tar stilling til (EO-U49 punkt 69). `bestrider` er EO-saken den bestrider utsagn i.
  */
-export type KoeISkjemaet = SakIProsjektet & { kravene: KravISkjemaet[] };
+export type KoeISkjemaet = SakIProsjektet & {
+  kravene: KravISkjemaet[];
+  bestrider?: SakIProsjektet;
+};
 
 /** En KOE-sak i velgeren. */
 export type Kandidat = Pick<SakIProsjektet, 'sakId' | 'tittel' | 'sakskode'>;
@@ -374,6 +377,14 @@ export function kommandoen(
 /** Sakene slik `utstedelse` i kjernen tar dem. */
 export const omfattet = (sakene: readonly KoeISkjemaet[]): Map<string, LestKoeSak> =>
   new Map(sakene.map((s) => [s.sakId, { journal: s.journal, sakskode: s.sakskode }]));
+
+/** EO-sakene KOE-sakene bestrider utsagn i, slik `utstedelse` i kjernen tar dem. */
+export const bestridteEndringsordrer = (sakene: readonly KoeISkjemaet[]): Map<string, LestKoeSak> =>
+  new Map(
+    sakene.flatMap(({ bestrider: eo }) =>
+      eo ? [[eo.sakId, { journal: eo.journal, sakskode: eo.sakskode }]] : []
+    )
+  );
 
 /** Versjonen skjemaet leste av hver sak, som serveren prøver (EO-U25). */
 export const versjonene = (sakene: readonly KoeISkjemaet[]) =>

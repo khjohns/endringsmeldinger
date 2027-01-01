@@ -9,7 +9,7 @@ import { avsluttetAvTe, enighetensVirkning, kanInngaaIEo } from '../utledning/pr
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Avslutning, Utledning } from '../utledning/typer.ts';
-import { sakslinjen, visning } from '../utledning/visning.ts';
+import { forholdetVedVisning, sakslinjen, visning } from '../utledning/visning.ts';
 import type { Forholdsutfall, Journalrad, Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -17,6 +17,7 @@ import {
   FRIST_FULLT,
   FRISTKRAV,
   inngaarIEndringsordre,
+  KLAR_OVER,
   laast,
   medFristen,
   p1I,
@@ -54,9 +55,9 @@ const INNSIGELSE = { resultat: 'godkjent', grunnlag_varslet_i_tide: false };
 const INNSIGELSE_OG_AVSLAG = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
 const INNSIGELSE_OG_FRAFALL = { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: false };
 
-function sakenMedKravene(): Sak {
+function sakenMedKravene(paaberopelse: Data = PAABEROPELSE): Sak {
   const s = nySak();
-  s.send('TE', PAABEROPELSE);
+  s.send('TE', paaberopelse);
   for (const spor of KRAVSPORENE) s.send('TE', KRAVET[spor]);
   return s;
 }
@@ -81,10 +82,11 @@ const godta = (s: Sak, spor: Spor, id = s.u().spor[spor].sisteSvar!.id): ['TE', 
 ];
 
 /** Saken der partene er enige om 100 000 kr og 20 dager, før totalentreprenøren svarer om forholdet. */
-function sakenMedSammenfall(omForholdet: Data): Sak {
-  const s = sakenMedKravene();
+function sakenMedSammenfall(omForholdet: Data, paaberopelse?: Data, mer: Data = {}): Sak {
+  const s = sakenMedKravene(paaberopelse);
   s.send(...svaret(s, 'forhold', omForholdet));
-  for (const spor of KRAVSPORENE) s.send(...svaret(s, spor, VURDERING[spor]));
+  for (const spor of KRAVSPORENE)
+    s.send(...svaret(s, spor, { ...VURDERING[spor], ...(spor === 'vederlag' && mer) }));
   s.send(...godta(s, 'vederlag'));
   for (const spor of KRAVSPORENE)
     expect(s.u().spor[spor].enighet, `forutsetning: sammenfall i ${spor}`).not.toBeNull();
@@ -297,6 +299,35 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     s.send(...godta(s, 'forhold'));
     expect(kravene(s.u())).toEqual([null, null]);
     expect(dagene(s.u())).toEqual(INGEN_DAGER);
+  });
+
+  // SU-52, EO-U49 punkt 15 og 19, EO-U80 og EO-U86.
+  it.each([
+    ['innsigelsen er godtatt', medNyttSammenfall],
+    ['innsigelsen ikke er godtatt', () => sakenMedSammenfall(INNSIGELSE)],
+    ['forholdet er avslått', () => sakenMedSammenfall(AVSLAG)],
+  ])('enigheten er ikke lenger betinget når endringsordren er sendt, når %s', (_, lag) => {
+    const s = lag();
+    expect(virkningene(s)).toEqual(['betinget', 'betinget']);
+    inngaarIEndringsordre(s);
+    const u = s.u();
+    expect(virkningene(s)).toEqual(['virksom', 'virksom']);
+    expect(u.forholdAvklart).toBe(true);
+    for (const spor of KRAVSPORENE) {
+      expect(forholdetVedVisning(u, spor)).toMatchObject({ betingelse: undefined, grunner: [] });
+      expect(JSON.stringify(visning(u, KJERNE.regler).spor[spor])).not.toContain('subsidiaert');
+    }
+  });
+
+  it('enigheten er fortsatt betinget når endringsordren omfatter en sak om svikt (EO-U49 punkt 19)', () => {
+    const svikt = {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    };
+    const s = sakenMedSammenfall(AVSLAG, svikt, { hovedkrav_varslet_i_tide: true });
+    inngaarIEndringsordre(s);
+    expect(virkningene(s)).toEqual(['betinget', 'betinget']);
+    expect(s.u().forholdAvklart).toBe(false);
   });
 
   it('et nytt krav godtas også når totalentreprenøren har sendt en ny versjon av påberopelsen', () => {
