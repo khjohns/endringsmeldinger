@@ -9,16 +9,19 @@
 
   let {
     svar,
+    naa = [],
     visTil = null,
     merketAv,
   }: {
     svar: readonly SvarISkjemaet[];
+    /** Se `Svarhistorikk`. */
+    naa?: readonly string[];
     visTil?: ((x: SvarISkjemaet) => void) | null;
     /** ID-en til teksten som gir lista navn. */
     merketAv?: string;
   } = $props();
 
-  const flereVarselbrev = $derived(iUlikeBrev(svar));
+  const flereVarselbrev = $derived(iUlikeBrev(svar, naa));
   /** Klokkeslettet skiller to brev sendt samme dag. */
   const klokken = (x: SvarISkjemaet) =>
     x.brev.nummer !== null && svar.some((y) => y.dato === x.dato && y.dokument !== x.dokument)

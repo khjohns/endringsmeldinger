@@ -308,6 +308,7 @@
           tidligere={motVarselet}
           felt={feltet('32.2')}
           innsigelse={innsigelsenNaa !== null}
+          naa={varslene.map((v) => v.brev.id)}
         />
         <Valg
           navn={`${uid}-varsel`}

@@ -26,6 +26,7 @@
     valgfriHjelp = SKJEMA.innsigelsenIkkeVentet(hjemmel),
     tidligere = [],
     felt = null,
+    naa,
     varslene = [],
     mot = $bindable([]),
     aapen = false,
@@ -48,6 +49,8 @@
     tidligere?: readonly SvarISkjemaet[];
     /** Feltet «Vis til» setter inn i. */
     felt?: Begrunnelsesfeltet | null;
+    /** Se `Svarhistorikk`. */
+    naa?: readonly string[];
     /** Varslene kravposten bygger på etter bestemmelsen. */
     varslene?: readonly { id: string; tekst: string }[];
     /** Varslene innsigelsen gjelder. Tom er alle. */
@@ -85,7 +88,13 @@
 {#if aapent}
   <div class="varselet" class:lett>
     {@render foran?.()}
-    <Svarhistorikk id={`${navn}-foer`} {tidligere} {felt} innsigelse={!!innsigelsenI(svaret)} />
+    <Svarhistorikk
+      id={`${navn}-foer`}
+      {tidligere}
+      {naa}
+      {felt}
+      innsigelse={!!innsigelsenI(svaret)}
+    />
     {#if kompakt}
       <Knapperad
         {navn}

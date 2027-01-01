@@ -15,6 +15,7 @@
     hjelp,
     feil = null,
     beskrevetAv,
+    naa,
   }: {
     navn: string;
     spoersmaal: string;
@@ -28,6 +29,8 @@
     hjelp?: string;
     feil?: string | null;
     beskrevetAv?: string;
+    /** Se `Svarhistorikk`. */
+    naa?: readonly string[];
   } = $props();
 
   const standpunktet = $derived(`${navn}-standpunkt`);
@@ -37,7 +40,7 @@
   );
 </script>
 
-<Svarhistorikk id={standpunktet} {tidligere} {felt} innsigelse={verdi === false} />
+<Svarhistorikk id={standpunktet} {tidligere} {naa} {felt} innsigelse={verdi === false} />
 <Knapperad
   {navn}
   {spoersmaal}

@@ -10,7 +10,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { henvisningTilForesporselen } from '#kjerne/utledning/foresporsler.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
-import { PAABEROPELSE, sak, somSvar } from '#kjerne/tester/brevsak.ts';
+import { FRIST_FULLT, PAABEROPELSE, sak, somSvar } from '#kjerne/tester/brevsak.ts';
 import { dagenTil, forloep, med } from '#kjerne/tester/innsigelsesforloep.ts';
 import {
   FELLES,
@@ -198,18 +198,62 @@ const GJALDT: Partial<Record<Innsigelseshjemmel, string>> = {
   '34.3.3': ' Varselet gjaldt «Arbeid 1».',
   '34.4': ' Varselet gjaldt «Arbeid 1».',
 };
+/** Kravet etter trekket viser til et annet varsel. Innsigelsen gjaldt e-posten det forrige bygget på. */
+const VARSELETS_KILDE = ' Varselet står i totalentreprenørens brev av 2. september 2026.';
 describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
   it.each([...samme, ...andre])(
     '§ $hjemmel, $tilfelle: skjemaet viser brevet, datoen og hva innsigelsen gjaldt, én gang',
-    async ({ hjemmel, saken }) => {
+    async ({ hjemmel, tilfelle, saken }) => {
       const f = saken();
       const u = await svarskjemaet(f, hjemmel);
+      const annetVarsel =
+        tilfelle === 'etter trekk' && (hjemmel === '33.4' || hjemmel === '34.1.2');
       expect(historikklinjene()).toEqual([
         `Brev ${brevet(u, f.dokument)!.nummer} av ${Number(f.dag.slice(8))}. oktober 2026: For sent. ` +
-          `${detGjaldt(u, f.dokument)}${POSTEN[hjemmel] ?? ''}.${GJALDT[hjemmel] ?? ''}`,
+          `${detGjaldt(u, f.dokument)}${POSTEN[hjemmel] ?? ''}.${GJALDT[hjemmel] ?? ''}${annetVarsel ? VARSELETS_KILDE : ''}`,
       ]);
     }
   );
+
+  it('§ 33.6.1, to krav besvart: hvert svar viser kravet det gjaldt, ikke et varsel', async () => {
+    const f = motDagene();
+    f.s.send('TE', fristkrav(25));
+    const dokument = svarer(f.s, 'frist', { ...FRIST_FULLT[0], spesifisert_krav_ok: true });
+    f.s.send('TE', fristkrav(26));
+    const u = await svarskjemaet({ ...f, dokument }, '33.6.1');
+    const nr = (id: string) => brevet(u, id)!.nummer!;
+    const linjene = [...innsigelsene().at(-1)!.querySelectorAll('p')].map(tekst);
+    expect(linjene).toHaveLength(2);
+    for (const [i, id] of [f.dokument, dokument].entries()) {
+      expect(linjene[i]).toContain(`Brev ${nr(id)} av`);
+      expect(linjene[i]).toContain(`Kravet i brev ${nr(id) - 1}.`);
+      expect(linjene[i]).not.toContain('Varselet');
+    }
+  });
+
+  it('F3 i #3659: etter et bytte fra e-post A til e-post B viser skjemaet at innsigelsen gjaldt A', async () => {
+    const s = sak(undefined, undefined, undefined, undefined, [], 1);
+    const [a, b] = ['2026-10-01', '2026-10-02'].map((sendt) => {
+      const rad = s.send('TE', {
+        type: 'registrert_brev',
+        korrespondansetype: 'e_post',
+        sendt,
+        beskrivelse: 'Pålegg om endret fundamentering.',
+        innhold: [{ avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' }],
+        dokumentasjon: [crypto.randomUUID()],
+      });
+      const [punkt] = rad.data.innhold as { varsel_id: string }[];
+      return { varsel: punkt!.varsel_id, dokument: rad.event_id, dato: sendt };
+    });
+    s.send('TE', { ...PAABEROPELSE, varsler: [a] });
+    const dokument = svarer(s, 'forhold', {
+      resultat: 'avslaatt',
+      grunnlag_varslet_i_tide: false,
+    });
+    s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+    await svarskjemaet({ s, dokument, dag: dagenTil(s) }, '32.2');
+    expect(tekst(innsigelsene()[0]!)).toContain('e-post av 1. oktober 2026.');
+  });
 
   describe.each([
     ['tomt', false],

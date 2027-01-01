@@ -99,9 +99,12 @@ const merknaden = (x: SvarISkjemaet, medBrev: boolean): string => {
   return [om, sted, avgrenset].filter(Boolean).join(' ');
 };
 
-/** Om varslene svarene gjaldt, står i ulike brev, så merknaden må nevne brevet. */
-export const iUlikeBrev = (svar: readonly SvarISkjemaet[]) =>
-  new Set(svar.flatMap((x) => x.varselbrev.map((b) => b.id))).size > 1;
+/**
+ * Om varslene svarene gjaldt, og varslene i brevene `naa`, som spørsmålet gjelder nå, står i ulike
+ * brev, så merknaden må nevne brevet.
+ */
+export const iUlikeBrev = (svar: readonly SvarISkjemaet[], naa: readonly string[] = []) =>
+  new Set([...naa, ...svar.flatMap((x) => x.varselbrev.map((b) => b.id))]).size > 1;
 
 export const SVARHISTORIKK = haerdet({
   tittel: 'Byggherrens tidligere svar',

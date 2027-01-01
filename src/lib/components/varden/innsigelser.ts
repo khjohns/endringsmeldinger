@@ -61,9 +61,7 @@ export function svarISkjemaet(u: Utledning): SvarISkjemaet[] {
         ...v,
         brev: (v.dokument && alle.get(v.dokument)) || null,
       })),
-      varselbrev: x.varsler.flatMap(
-        (v) => (v.kilde === 'brev' && v.dokument && alle.get(v.dokument)) || []
-      ),
+      varselbrev: x.varsler.flatMap((v) => (v.dokument && alle.get(v.dokument)) || []),
     };
   });
 }

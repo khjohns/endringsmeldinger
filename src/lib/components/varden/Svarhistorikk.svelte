@@ -12,12 +12,15 @@
   let {
     id,
     tidligere,
+    naa = [],
     felt = null,
     innsigelse = false,
   }: {
     /** ID-en til svarene i korte linjer, som spørsmålet under viser til med `aria-describedby`. */
     id: string;
     tidligere: readonly SvarISkjemaet[];
+    /** Brevene og dokumentene med varslene spørsmålet gjelder nå. */
+    naa?: readonly string[];
     felt?: Begrunnelsesfeltet | null;
     /** Byggherren gjør gjeldende en innsigelse i svaret som skrives. */
     innsigelse?: boolean;
@@ -49,10 +52,10 @@
       >
     </p>
     <div class="flate">
-      <Svarliste svar={tidligere} visTil={felt && visTil} merketAv={`${id}-tittel`} />
+      <Svarliste svar={tidligere} {naa} visTil={felt && visTil} merketAv={`${id}-tittel`} />
       <div {id} hidden>
         {#each tidligere as x (x.standpunkt.id)}
-          <p>{SVARHISTORIKK.linje(x, iUlikeBrev(tidligere))}</p>
+          <p>{SVARHISTORIKK.linje(x, iUlikeBrev(tidligere, naa))}</p>
         {/each}
       </div>
     </div>

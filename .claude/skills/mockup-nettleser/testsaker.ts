@@ -814,7 +814,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilderIToBredder(bh, `${ut}/c1-tidslinje`);
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click(vent);
       await tilFramleggingen(bh);
-      const revisjon = await les(bh, /gir opp innsigelsen/i);
+      const revisjon = await les(bh, /Byggherren har ingen innsigelse mot varselet\./);
       if (/14 dager/.test(revisjon)) throw new Error('C1 revisjonen gjenoppliver de 14 dagene');
       await bh.getByText('Ubegrenset fullmakt', { exact: true }).first().waitFor(vent);
       await bilderIToBredder(bh, `${ut}/c1-framlegging`);
@@ -5228,7 +5228,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'innsigelsen-etter-trekk': innsigelsenISvaret({
     tittel: 'Endret fundamentering i akse D',
     formaal:
-      '#3454: kravene er trukket og sendt på nytt, og byggherren må ta stilling til innsigelsen etter punkt 33.4, 33.6.1, 34.1.2 og 34.1.3. Svaret «Ja» gir den opp.',
+      '#3454: kravene er trukket og sendt på nytt, og byggherren må ta stilling på nytt etter punkt 33.4, 33.6.1, 34.1.2 og 34.1.3 (VS-U178).',
     kategori: { hovedkategori: 'svikt', underkategori: 'prosjektering' },
     sporene: ['vederlag', 'frist'],
     etter: ([, ...kravene]) => [
@@ -5236,10 +5236,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       { handling: 'trekk', spor: 'frist' },
       ...kravene,
     ],
-    tekst: /Innsigelsen gjaldt et annet varsel/,
+    tekst: /^\s*Du har gjort gjeldende i brev\s\d+ av/,
     velg: async (bh) => {
       for (const ja of await bh.getByRole('radio', { name: 'Ja', exact: true }).all()) await ja.check();
-      await bh.getByText('Du gir opp innsigelsen.').first().waitFor();
     },
   }),
   'innsigelsen-to-i-samme-spoersmaal': {
@@ -5314,7 +5313,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'innsigelsen-saerskilt-varsel': {
     tittel: 'Tegningene for fundamentet i akse D',
     formaal:
-      '#3454: byggherren gir opp innsigelsen etter punkt 34.1.3 i et nytt svar på det særskilte varselet, og panelet sier det med brevet innsigelsen sto i (VS-U146 punkt 8 og 12).',
+      '#3454: byggherren har ingen innsigelse etter punkt 34.1.3 i et nytt svar på det særskilte varselet, og skjemaet viser brevet den forrige sto i (VS-U178).',
     spor: 'vederlag',
     steg: [
       {
@@ -5345,9 +5344,10 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.goto(saksrute);
       await bh.getByRole('main').getByRole('button', { name: /svar på varselet/i }).first().click(vent);
       await bh.getByRole('radio', { name: 'Ingen innsigelse', exact: true }).check(vent);
-      await bh.getByRole('region', { name: 'Punktene i brevet' }).getByText(/Du gir opp innsigelsen i brev \d+ om at varselet etter punkt 34\.1\.3 kom for sent/).waitFor(vent);
-      await bilderIToBredder(bh, `${ut}/saerskilt-varsel-gitt-opp`);
-      await kontrollerAxe(bh, 'oppgivelsen i svaret på det særskilte varselet');
+      await bh.getByRole('region', { name: 'Punktene i brevet' }).getByText(/^Du har ingen innsigelse mot varselet etter punkt.34\.1\.3/).first().waitFor(vent);
+      await bh.getByText(/^\s*Du har gjort gjeldende i brev\s\d+ av .* kom for sent\./).first().waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/saerskilt-varsel-ingen-innsigelse`);
+      await kontrollerAxe(bh, 'ingen innsigelse i svaret på det særskilte varselet');
     },
   },
   'innsigelsen-ikke-for-p2': {
@@ -5963,7 +5963,7 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
   return {
     tittel: 'Endret trappeløsning i trapperom B',
     formaal:
-      '#3629, #2456: innsigelse og frafall i svaret på et fritt varsel om fristforlengelse, gjennom godkjenning til begge parter (VS-U146 punkt 12 og 16, VS-U163 punkt 2).',
+      '#3629, #2456: innsigelse og så ingen innsigelse i svaret på et fritt varsel om fristforlengelse, gjennom godkjenning til begge parter (VS-U146 punkt 16, VS-U178, VS-U163 punkt 2).',
     spor: 'frist',
     steg: [
       {
@@ -5980,12 +5980,12 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
       const vent = { timeout: 30_000 };
       const tapt = 'Byggherren mener derfor at kravet om fristforlengelse er tapt.';
       const innsigelse = mangler ? /Byggherren gjør gjeldende at varselet mangler\./ : /Byggherren gjør gjeldende at varselet i brev 2 av \d+\. \w+ \d{4} kom for sent\./;
-      const frafall = mangler ? /Byggherren gir opp innsigelsen i brev 3 av \d+\. \w+ \d{4} og gjør ikke gjeldende at varselet mangler\./ : /Byggherren gir opp innsigelsen i brev 3 av \d+\. \w+ \d{4} og gjør ikke gjeldende at varselet i brev 2 av \d+\. \w+ \d{4} kom for sent\./;
+      const ingen = /Byggherren har ingen innsigelse mot varselet\./;
       const les = async (side: Side, nr: 3 | 4, navn: string) => {
         const ark = side.getByTestId('laast-tekst').filter({ visible: true, hasText: /33\.4/ });
         await ark.waitFor(vent);
         const tekst = (await ark.innerText()).replace(/\s+/g, ' ').trim();
-        if (!(nr === 3 ? innsigelse : frafall).test(tekst) || tekst.includes(tapt) !== (nr === 3))
+        if (!(nr === 3 ? innsigelse : ingen).test(tekst) || tekst.includes(tapt) !== (nr === 3))
           throw new Error(`${navn} viser feil svar i brev ${nr}: ${tekst}`);
         const { width } = side.viewportSize();
         const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
@@ -6004,7 +6004,7 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
               await rad.waitFor(vent);
               if ((await rad.getAttribute('aria-expanded')) !== 'true') await rad.click(vent);
             }
-            const navn = historisk ? part + '-etter-frafall' : part;
+            const navn = historisk ? part + '-etter-nytt-svar' : part;
             erLagtFram(navn, await les(side, nr, navn), kontrollert);
           }
         }
@@ -6020,7 +6020,7 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
         }
         await bh.getByRole('radio', { name: valg, exact: true }).check(vent);
         await bilderIToBredder(bh, `${ut}/varselsvar-334-skjema-${nr}`);
-        await kontrollerAxe(bh, nr === 3 ? 'innsigelsen mot varselet' : 'det nye svaret som gir opp innsigelsen');
+        await kontrollerAxe(bh, nr === 3 ? 'innsigelsen mot varselet' : 'det nye svaret uten innsigelse');
         await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
         await tilFramleggingen(bh);
         const kontrollert = await les(bh, nr, 'kontroll');

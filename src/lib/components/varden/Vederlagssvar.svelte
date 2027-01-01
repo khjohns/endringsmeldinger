@@ -38,6 +38,7 @@
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { varselsdatoene } from './varselsdatoene';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
   import { svarISkjemaet, svarEtter, innsigelsespoersmaalet } from './innsigelser';
   import {
@@ -589,6 +590,10 @@
         },
       ];
     });
+  const hovedvarselet = $derived.by(() => {
+    const { varselet, kravet } = varselsdatoene(u, '34.1.2', krav.id);
+    return varselet ?? kravet;
+  });
   // Skjemaet har punktet for varselet når innsigelsen er ventet, lagt til eller gjort gjeldende før.
   let lagtTil = $state(false);
   const varseletStaar = $derived(
@@ -907,6 +912,7 @@
         aapen
         tidligere={tidligere('34.1.2')}
         felt={feltet('34.1.2')}
+        naa={hovedvarselet ? [hovedvarselet.brev.id] : []}
         feil={feil(`${uid}-itide`)}
         overskrift={`${uid}-sp-varsel`}
         beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
