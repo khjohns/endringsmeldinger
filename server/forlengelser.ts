@@ -1,5 +1,5 @@
 /**
- * Forlengelsene av fristene i fristtabellen i sakene i prosjektet (GFK-U19, GFK-U26, KA-U77).
+ * Forlengelsene av fristene i fristtabellen i sakene i prosjektet (GFK-U29, EO-U77).
  * Fullmakten (`server/fullmakt.ts`) og fristtabellen (`server/kontraktsfrister.ts`) leser dem
  * herfra. Sakene leses med kjernen (`forlengelseneISakene`), og grupperingen og datoen står i
  * kjernen (`fristtabellsvaret` og `datoenEtterForlengelsene` i `kjerne/spor/frist/visning.ts`).
@@ -40,37 +40,27 @@ export function dageneStaar(kommando: unknown): boolean {
 /** En sak i prosjektet med utledningen av journalen. */
 export type UtledetSak = Pick<LestSak, 'sakId' | 'sakskode' | 'journal'> & { u: Utledning };
 
-/** Sakene i prosjektet i konteksten, utenom saken `utenom`. */
-export async function lesUtledeteSaker(
-  foresp: Foresp,
-  kjerne: Kjerne,
-  utenom?: string
-): Promise<UtledetSak[]> {
-  return (await lesAlleSakene(foresp))
-    .filter((sak) => sak.sakId !== utenom)
-    .map((sak) => ({ ...sak, u: utledJournal(sak.journal, kjerne) }));
-}
+/** Sakene i prosjektet i konteksten. */
+export const lesUtledeteSaker = async (foresp: Foresp, kjerne: Kjerne): Promise<UtledetSak[]> =>
+  (await lesAlleSakene(foresp)).map((sak) => ({ ...sak, u: utledJournal(sak.journal, kjerne) }));
 
-/** Forlengelsene i sakene i prosjektet i konteksten, utenom saken `utenom`. */
+/** Forlengelsene i sakene i prosjektet i konteksten (`forlengelseneI`). */
 export const lesForlengelsene = async (
   foresp: Foresp,
   kjerne: Kjerne,
-  utenom?: string
-): Promise<Forlengelsene> => forlengelseneI(await lesUtledeteSaker(foresp, kjerne, utenom));
+  verdsettes?: string
+): Promise<Forlengelsene> => forlengelseneI(await lesUtledeteSaker(foresp, kjerne), verdsettes);
 
-/** Forlengelsene i `saker`. */
-export function forlengelseneI(saker: readonly UtledetSak[]): Forlengelsene {
+/** Forlengelsene i `saker`. `verdsettes` er saken fullmakten regnes i (`forlengelseneISakene`). */
+export function forlengelseneI(saker: readonly UtledetSak[], verdsettes?: string): Forlengelsene {
   const sakskoder = new Map<string, Sakskode | null>();
-  const lest: Forlengelsene = { tattMed: [], ikkeTattMed: [], ikkeForstaatt: [], sakskoder };
+  const ikkeForstaatt: string[] = [];
   const forstaatt: { sakId: string; u: Utledning }[] = [];
   for (const { sakId, sakskode, u } of saker) {
     sakskoder.set(sakId, sakskode);
     // MM-U2: kjernen gjør en rad den ikke har skrevet, ukjent (`lesJournal`).
-    if (!u.forstaatt) lest.ikkeForstaatt.push(sakId);
-    else forstaatt.push({ sakId, u });
+    if (u.forstaatt) forstaatt.push({ sakId, u });
+    else if (sakId !== verdsettes) ikkeForstaatt.push(sakId);
   }
-  const sakene = forlengelseneISakene(forstaatt);
-  lest.tattMed.push(...sakene.tattMed);
-  lest.ikkeTattMed.push(...sakene.ikkeTattMed);
-  return lest;
+  return { ...forlengelseneISakene(forstaatt, verdsettes), ikkeForstaatt, sakskoder };
 }

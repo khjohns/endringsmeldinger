@@ -54,7 +54,7 @@ it('enigheten om 87 000 kr står når tre kalenderdager gir to hverdager for ful
     ],
   });
   const u = s.u();
-  const { tattMed } = forlengelseneISaken(u, new Set());
+  const { tattMed } = forlengelseneISaken(u);
   expect(tattMed).toEqual([{ fristId: 1, dager: 3, grunnlag: 'avtalt' }]);
   expect(fristenEtterForlengelsene('2026-10-23', 1, tattMed)).toBe('2026-10-26');
   expect(hverdagerIForlengelsen('2026-10-23', tattMed[0]!.dager)).toBe(2);

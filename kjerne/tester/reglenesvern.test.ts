@@ -73,7 +73,7 @@ describe('fristen fullmakten i en annen sak regnes fra (GFK-U29 punkt 7 og 8, EO
       ],
     };
     const u = await (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
-    const { tattMed } = forlengelseneISakene([{ sakId: 'KOE-1', u }]);
+    const { forFullmakten: tattMed } = forlengelseneISakene([{ sakId: 'KOE-1', u }]);
     expect(tattMed).toEqual([{ sakId: 'KOE-1', fristId: 1, dager: 4, grunnlag: 'godkjent' }]);
     // Fristen 18.12.2026 blir 22.12. De 10 dagene i den andre saken er 23.12–1.1, uten 25., 26. og 27.12 og 1.1.
     const fristen = forlengetFrist('2026-12-18', tattMed[0]!.dager);

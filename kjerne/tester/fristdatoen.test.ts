@@ -1,0 +1,247 @@
+/**
+ * Fristdatoen og fullmakten når en post om fristen er bestridt og erstattet (EO-U77, #3505).
+ * Tabellen for CF-30 står i steg 6 i `docs/vedlegg/maalbilde-kjernen-2026-12/byggestegene.md`.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { forlengelseneISakene, type Forlengelse } from '../spor/frist/utledning.ts';
+import { utledJournal } from '../kommandoer/skriving.ts';
+import type { Journalrad } from '../typer.ts';
+import { KJERNE } from '../versjon.ts';
+import { minnebane } from './bane.ts';
+import { sakskodeFra } from './brukerforloep.ts';
+import { kjoer, type Forloep } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
+
+const SAKER = ['KOE-2', 'KOE-3', 'EO-1', 'EO-2', 'EO-3'].map((kode) => ({
+  kode,
+  tittel: `Saken ${kode}`,
+}));
+type Frister = Record<number, number>;
+
+const frister = (f: Frister) =>
+  Object.entries(f).map(([id, dager]) => ({ frist_id: Number(id), dager }));
+
+const post = (navn: string, f: Frister, mer: Record<string, unknown> = {}) => ({
+  spor: 'frist',
+  navn,
+  gjelder: [],
+  omtale: 'Arbeid i taket.',
+  frister: frister(f),
+  ...mer,
+});
+const endringsordre = (
+  sak: string,
+  omfatter: string[],
+  poster: unknown[],
+  mer: Record<string, unknown> = {}
+): Handling => ({
+  handling: 'utstede_endringsordre',
+  sak,
+  sakstittel: `Endringsordren ${sak}`,
+  omfatter,
+  beskrivelse: 'Endringen byggherren pålegger.',
+  poster,
+  ...mer,
+});
+const bestridelsen = (sak: string, eo: string, utsagn: string[], f: Frister): Handling[] => [
+  {
+    handling: 'krav',
+    sak,
+    spor: 'forhold',
+    navn: `${sak}-g`,
+    underkategori: 'endringsordre',
+    bestrider: { sak: eo, utsagn },
+  },
+  { handling: 'krav', sak, spor: 'frist', frister: frister(f), navn: `${sak}-f` },
+];
+const svaret = (sak: string, dager: number[], forholdet = 'godkjent'): Handling => ({
+  handling: 'brev',
+  sak,
+  navn: `${sak}-D`,
+  svar: [
+    { spor: 'forhold', navn: `${sak}-Sg`, resultat: forholdet, varslet_i_tide: true },
+    {
+      spor: 'frist',
+      navn: `${sak}-Sf`,
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+      frister: dager.map((d) => ({ dager: d })),
+    },
+  ],
+});
+
+/**
+ * Dagene i sakene etter stegene, med kodene til sakene. `verdsettes` er saken fullmakten regnes i, og
+ * `endre` endrer de lagrede radene før kjernen leser dem.
+ */
+async function dagene(
+  steg: Handling[],
+  { verdsettes, endre = (x) => x }: { verdsettes?: string; endre?: (rader: string) => string } = {}
+) {
+  const forloep: Forloep = {
+    id: 'fristdatoen',
+    rader: [],
+    start: null,
+    saker: SAKER,
+    steg,
+    kontroller: [],
+  };
+  const saker = SAKER.map(({ kode, tittel }) => {
+    const sakskode = sakskodeFra(kode);
+    return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
+  });
+  const k = await kjoer(forloep, minnebane(), { saker });
+  const sakene = [];
+  for (const [sakId, bane] of k.saker) {
+    const journal = JSON.parse(endre(JSON.stringify(await bane.journal()))) as Journalrad[];
+    if (journal.length) sakene.push({ sakId, u: utledJournal(journal, KJERNE) });
+  }
+  for (const { sakId, u } of sakene) expect(u.forstaatt, sakId).toBe(true);
+  const l = forlengelseneISakene(sakene, verdsettes);
+  const kort = (x: (Forlengelse & { sakId: string })[]) =>
+    x.map((f) => [f.sakId, f.fristId, f.dager]);
+  return {
+    fristen: kort(l.iEndringsordrene),
+    fullmakten: kort(l.forFullmakten),
+    forSeg: kort(l.ikkeIEndringsordre),
+  };
+}
+
+const EO1 = endringsordre('EO-1', [], [post('F1', { 1: 10 })]);
+const BESTRIDT = [EO1, ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 })];
+/** Byggherren svarer 14 på et krav om 20, så det ikke er sammenfall. */
+const DELVIS = [EO1, ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 20 })];
+const erstatning = (dager: number) =>
+  endringsordre('EO-2', ['KOE-2'], [post('F2', { 1: dager }, { gjelder: ['KOE-2-f'] })]);
+
+describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U77, EO-U59 regel 1)', () => {
+  it('før byggherren har godkjent 14: fristen og fullmakten bygger på 10', async () => {
+    const ti = [['EO-1', 1, 10]];
+    expect(await dagene(BESTRIDT)).toEqual({ fristen: ti, fullmakten: ti, forSeg: [] });
+  });
+
+  it.each([
+    ['partene er enige om dem', BESTRIDT],
+    ['totalentreprenøren krever 20', DELVIS],
+  ])(
+    '14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14',
+    async (_, steg) => {
+      expect(await dagene([...steg, svaret('KOE-2', [14])])).toEqual({
+        fristen: [['EO-1', 1, 10]],
+        fullmakten: [['KOE-2', 1, 14]],
+        forSeg: [['KOE-2', 1, 14]],
+      });
+    }
+  );
+
+  it.each([
+    [14, [['EO-2', 1, 14]]],
+    [0, []],
+  ])('den nye endringsordren er sendt med %i dager: begge bygger på dem', async (dager, ny) => {
+    expect(await dagene([...BESTRIDT, svaret('KOE-2', [14]), erstatning(dager)])).toEqual({
+      fristen: ny,
+      fullmakten: ny,
+      forSeg: [],
+    });
+  });
+
+  it('14 er bare godkjent subsidiært: fullmakten bygger på 10 (GFK-U29 punkt 8)', async () => {
+    expect(await dagene([...DELVIS, svaret('KOE-2', [14], 'avslaatt')])).toEqual({
+      fristen: [['EO-1', 1, 10]],
+      fullmakten: [['EO-1', 1, 10]],
+      forSeg: [],
+    });
+  });
+
+  it('partene er enige om 14, selv om enigheten er betinget: fullmakten bygger på 14 (GR-U39)', async () => {
+    const aksept = { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' };
+    expect(await dagene([...DELVIS, svaret('KOE-2', [14], 'avslaatt'), aksept])).toEqual({
+      fristen: [['EO-1', 1, 10]],
+      fullmakten: [['KOE-2', 1, 14]],
+      forSeg: [['KOE-2', 1, 14]],
+    });
+  });
+
+  it('byggherren avslår hele kravet: de 10 dagene står for begge (EO-U73 ledd 1)', async () => {
+    const ti = [['EO-1', 1, 10]];
+    const avslaatt = [...BESTRIDT, svaret('KOE-2', [0])];
+    expect(await dagene(avslaatt)).toEqual({ fristen: ti, fullmakten: ti, forSeg: [] });
+    const avslag = endringsordre('EO-2', ['KOE-2'], [], {
+      avslag: [{ navn: 'A2', gjelder: 'KOE-2-f' }],
+    });
+    expect(await dagene([...BESTRIDT, avslag])).toEqual({
+      fristen: ti,
+      fullmakten: ti,
+      forSeg: [],
+    });
+  });
+
+  it('avslaget i den nye endringsordren bestrides i en ny sak: 14 godkjente dager der erstatter de 10 bak avslaget (EO-U73 ledd 1)', async () => {
+    const avslag = endringsordre('EO-2', ['KOE-2'], [], {
+      avslag: [{ navn: 'A2', gjelder: 'KOE-2-f' }],
+    });
+    const nySak = bestridelsen('KOE-3', 'EO-2', ['A2'], { 1: 14 });
+    const godkjent = [...BESTRIDT, avslag, ...nySak, svaret('KOE-3', [14])];
+    expect(await dagene(godkjent)).toEqual({
+      fristen: [['EO-1', 1, 10]],
+      fullmakten: [['KOE-3', 1, 14]],
+      forSeg: [['KOE-3', 1, 14]],
+    });
+    const eo3 = endringsordre('EO-3', ['KOE-3'], [post('F3', { 1: 14 }, { gjelder: ['KOE-3-f'] })]);
+    const ny = [['EO-3', 1, 14]];
+    expect(await dagene([...godkjent, eo3])).toEqual({ fristen: ny, fullmakten: ny, forSeg: [] });
+  });
+});
+
+describe('fullmakten i saken som selv bestrider posten (EO-U73 ledd 2, arbeidsvalget i #3505)', () => {
+  const annen = endringsordre('EO-2', [], [post('F2', { 1: 3 })]);
+
+  it('dagene posten hadde, er ikke med i fristen de 14 regnes fra, og de andre dagene er det', async () => {
+    const steg = [...BESTRIDT, annen];
+    expect((await dagene(steg, { verdsettes: 'KOE-2' })).fullmakten).toEqual([['EO-2', 1, 3]]);
+    expect((await dagene(steg, { verdsettes: 'KOE-17' })).fullmakten).toEqual([
+      ['EO-1', 1, 10],
+      ['EO-2', 1, 3],
+    ]);
+  });
+});
+
+describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
+  const toFrister = endringsordre('EO-1', [], [post('F1', { 1: 10, 2: 5 })]);
+
+  it('CF-12: to frister med samme navn: 14 dager for den ene erstatter bare dagene for den', async () => {
+    const steg = [
+      toFrister,
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14, 2: 9 }),
+      svaret('KOE-2', [14, 0]),
+    ];
+    const sammeNavn = (rader: string) =>
+      rader
+        .replaceAll('Mekanisk ferdigstillelse', 'Overtakelse')
+        .replaceAll('"nummer":"3"', '"nummer":"2"');
+    expect(await dagene(steg, { endre: sammeNavn })).toEqual({
+      fristen: [
+        ['EO-1', 1, 10],
+        ['EO-1', 2, 5],
+      ],
+      fullmakten: [
+        ['KOE-2', 1, 14],
+        ['KOE-2', 2, 5],
+      ],
+      forSeg: [['KOE-2', 1, 14]],
+    });
+  });
+
+  it('en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)', async () => {
+    const steg = [
+      toFrister,
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }).map((h) =>
+        h.spor === 'frist' ? { ...h, bekrefter_lavere_krav: true } : h
+      ),
+      svaret('KOE-2', [14]),
+    ];
+    expect((await dagene(steg)).fullmakten).toEqual([['KOE-2', 1, 14]]);
+  });
+});

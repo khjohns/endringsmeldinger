@@ -9,15 +9,22 @@ import { Uforstaatt } from '../../format/skjema.ts';
 import { UgyldigVurdering } from '../../regler/feil.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
 import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
-import type { Krav, Endringsordrepost } from '../../typer.ts';
+import type { BestridtUtsagn, Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet } from '../../utledning/gjeldende.ts';
-import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import {
+  bestridtAvKravet,
+  dageneEtterSvaret,
+  dageneSomStaar,
+  somStaar,
+} from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
+  dagsvarene,
   fristnoekkel,
   innholdIFristen,
   utregningIFristen,
+  type Dagsvaret,
   type FristIKravet,
   type Fristinndata,
 } from './format.ts';
@@ -94,7 +101,8 @@ export function forserbareDager(u: Utledning): { gjelder: string; dager: number 
 }
 
 /**
- * Dagene i én sak for en frist i fristtabellen (GFK-U26), med grunnlaget for dem:
+ * Dagene i én sak for en frist i fristtabellen, med grunnlaget for dem:
+ * - `i_endringsordre`: dagene i en post i en sendt endringsordre (EO-U77 punkt 1);
  * - `avtalt`: dagene i en enighet om byggherrens gjeldende svar, også en betinget enighet (GR-U39)
  *   og en enighet ved sammenfall (GR-U7, GR-U38);
  * - `godkjent`: dagene byggherren prinsipalt godkjenner, uten enighet;
@@ -102,79 +110,78 @@ export function forserbareDager(u: Utledning): { gjelder: string; dager: number 
  *   (GR-U34, GFK-U29 punkt 8);
  * - `subsidiaert_i_fristen`: dagene hvis innsigelsene faller, når byggherren
  *   prinsipalt avslår kravet (U-15 i BF-20).
- * Bare `avtalt` og `godkjent` forlenger fristen for fullmakten (GFK-U26, GFK-U27).
  */
 export interface Forlengelse {
   fristId: number;
   /** Kalenderdagene (NS 8407 punkt 1.2). */
   dager: number;
-  grunnlag: 'godkjent' | 'avtalt' | 'subsidiaert_til_forholdet' | 'subsidiaert_i_fristen';
-  /**
-   * Enigheten i en KOE-sak som inngår i en endringsordre som ikke gjengir den: dagene teller i
-   * datoen, men saken er tatt ut for fullmakten (EO-U50, EO-U49 punkt 70).
-   */
-  ikkeForFullmakten?: true;
+  grunnlag:
+    | 'i_endringsordre'
+    | 'godkjent'
+    | 'avtalt'
+    | 'subsidiaert_til_forholdet'
+    | 'subsidiaert_i_fristen';
 }
 
+/** Dagene i byggherrens gjeldende svar eller i enigheten om det, per frist i kravet. */
+function dageneISaken(u: Utledning): { frister: Dagsvaret[]; avtalt: boolean } | null {
+  const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.frist;
+  // EO-U49 beslutningsdelen og EO-U50: dagene i en sak i en sendt endringsordre telles fra postene.
+  if (!krav || !svar || u.inngaarIEndringsordre) return null;
+  if (!enighet) return { frister: dagsvarene(krav, svar), avtalt: false };
+  const avtalt = new Map(enighet.grunnlag.utfall.frister!.map((f) => [f.gjelder, f.dager]));
+  return {
+    frister: innholdIFristen(krav).frister.map((f) => {
+      const dager = avtalt.get(f.id) ?? 0;
+      return { ...f, dager, avslaatt: dager === 0 };
+    }),
+    avtalt: true,
+  };
+}
+
+const registrerte = (
+  frister: readonly { frist_id?: number; dager: number }[],
+  grunnlag: Forlengelse['grunnlag']
+): Forlengelse[] =>
+  frister.flatMap(({ frist_id: fristId, dager }) =>
+    fristId !== undefined && dager > 0 ? [{ fristId, dager, grunnlag }] : []
+  );
+
 /**
- * Dagene i saken for fristene i fristtabellen, som en annen sak i samme kontrakt regner fristen fra
- * (GFK-U19, GFK-U26). `tattMed` forlenger fristen. `ikkeTattMed` er dagene byggherren bare har
- * godkjent subsidiært, uten enighet, som utregningen nevner med grunnen. Gjeldende svar er svaret
- * på gjeldende krav, så et nytt krav avslutter forlengelsen (HF-U5). Et trukket krav og en enighet
- * uten virkning gir ingen (GR-U7, KA-U6). En frist som ikke er registrert, kobles ikke til
- * fristtabellen (KA-U79). `gjengitt` er enighetene postene i endringsordrene gjengir
- * (`forlengelseneIPostene`), og sakene leses samlet med `forlengelseneISakene`.
+ * Dagene i saken for fristene i fristtabellen, til de står i en endringsordre. `tattMed` er dagene
+ * byggherren har godkjent eller partene er enige om, som fullmakten regner med (EO-U77 punkt 4,
+ * GFK-U29 punkt 8). `ikkeTattMed` er dagene byggherren bare har godkjent subsidiært, uten enighet.
+ * Gjeldende svar er svaret på gjeldende krav, så et nytt krav avslutter forlengelsen (HF-U5). Et
+ * trukket krav og en enighet uten virkning gir ingen (GR-U7, KA-U6). En frist som ikke er
+ * registrert, kobles ikke til fristtabellen (KA-U79).
  */
-export function forlengelseneISaken(
-  u: Utledning,
-  gjengitt: ReadonlySet<string>
-): {
+export function forlengelseneISaken(u: Utledning): {
   tattMed: Forlengelse[];
   ikkeTattMed: Forlengelse[];
 } {
-  const s = u.spor.frist;
-  const tattMed: Forlengelse[] = [];
-  const ikkeTattMed: Forlengelse[] = [];
-  if (!s.gjeldendeKrav || !s.gjeldendeSvar) return { tattMed, ikkeTattMed };
-  // EO-U49 beslutningsdelen (EO-U41) og EO-U50: en KOE-sak i en sendt endringsordre er tatt ut for
-  // fullmakten, og helt når endringsordren gjengir enigheten. Ellers teller enigheten i datoen.
-  if (u.inngaarIEndringsordre) {
-    if (!s.enighet || gjengitt.has(s.enighet.holder)) return { tattMed, ikkeTattMed };
-    for (const f of forlengelseneISaken({ ...u, inngaarIEndringsordre: null }, gjengitt).tattMed)
-      if (f.grunnlag === 'avtalt') tattMed.push({ ...f, ikkeForFullmakten: true });
-    return { tattMed, ikkeTattMed };
-  }
-  const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
-  const fristId = (gjelder: string) => frister.get(gjelder)?.frist_id;
-  if (s.enighet) {
-    for (const { gjelder, dager } of s.enighet.grunnlag.utfall.frister!) {
-      const id = fristId(gjelder);
-      if (id !== undefined && dager) tattMed.push({ fristId: id, dager, grunnlag: 'avtalt' });
-    }
-    return { tattMed, ikkeTattMed };
-  }
-  const tilForholdet = betingelsenFraForholdet(u, 'frist') !== undefined;
-  for (const r of utregningIFristen(s.gjeldendeSvar.utregning).frister) {
-    const id = fristId(r.gjelder);
-    if (id === undefined) continue;
-    const foerste = r.godkjent_dager;
-    const siste = r.subsidiaert_godkjent_dager ?? foerste;
-    if (foerste > 0)
-      (tilForholdet ? ikkeTattMed : tattMed).push({
-        fristId: id,
-        dager: foerste,
-        grunnlag: tilForholdet ? 'subsidiaert_til_forholdet' : 'godkjent',
-      });
-    else if (siste > 0)
-      ikkeTattMed.push({ fristId: id, dager: siste, grunnlag: 'subsidiaert_i_fristen' });
-  }
-  return { tattMed, ikkeTattMed };
+  const dagene = dageneISaken(u);
+  if (!dagene) return { tattMed: [], ikkeTattMed: [] };
+  const { frister, avtalt } = dagene;
+  if (avtalt) return { tattMed: registrerte(frister, 'avtalt'), ikkeTattMed: [] };
+  const { gjeldendeKrav, gjeldendeSvar } = u.spor.frist;
+  const fristen = new Map(innholdIFristen(gjeldendeKrav!).frister.map((f) => [f.id, f.frist_id]));
+  const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.map((r) => ({
+    frist_id: fristen.get(r.gjelder),
+    dager: r.godkjent_dager > 0 ? 0 : (r.subsidiaert_godkjent_dager ?? 0),
+  }));
+  const bareSubsidiaert = registrerte(iFristen, 'subsidiaert_i_fristen');
+  return betingelsenFraForholdet(u, 'frist') === undefined
+    ? { tattMed: registrerte(frister, 'godkjent'), ikkeTattMed: bareSubsidiaert }
+    : {
+        tattMed: [],
+        ikkeTattMed: [...registrerte(frister, 'subsidiaert_til_forholdet'), ...bareSubsidiaert],
+      };
 }
 
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
  * `fristnoekkel`, også en frist med 0 dager. `null` uten en enighet med virkning, etter de samme
- * vilkårene som `forlengelseneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * vilkårene som `dageneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
   u: Utledning
@@ -190,60 +197,100 @@ export function enighetenOmDagene(
   return { holder: s.enighet.holder, dager };
 }
 
+type MedSaken = Forlengelse & { sakId: string };
+
+/** Dagene i sakene i prosjektet, etter hva de brukes til (EO-U77). */
+export interface ForlengelseneISakene {
+  /** Dagene som flytter fristdatoen: postene i de sendte endringsordrene (EO-U77 punkt 1). */
+  iEndringsordrene: MedSaken[];
+  /**
+   * Dagene fullmakten i en annen sak regner med (EO-U77 punkt 4): postene i de sendte
+   * endringsordrene, og dagene som er godkjent eller avtalt, og ikke står i en endringsordre ennå.
+   */
+  forFullmakten: MedSaken[];
+  /** Dagene som er godkjent eller avtalt, og ikke står i en endringsordre ennå (EO-U77 punkt 2). */
+  ikkeIEndringsordre: MedSaken[];
+  /** Dagene byggherren bare har godkjent subsidiært, uten enighet. */
+  ikkeTattMed: MedSaken[];
+}
+
+const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
+  bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
+
 /**
- * Dagene i postene om fristen i en sendt endringsordre (EO-U49 beslutningsdelen, EO-U50), som
- * telles fra endringsordren: som avtalt når posten gjengir en enighet (EO-U41), og ellers som
- * godkjent av byggherren. `gjengitt` er enighetene postene gjengir, som tar KOE-saken ut
- * (`forlengelseneISaken`). Gjengivelsen er frosset med brevet (MM-U50).
+ * Det dagene i saken gjør med postene den bestrider (EO-U73): postene som ikke teller lenger, og
+ * dagene som gjelder i stedet. Uten en post som står bak bestridelsen, er det dagene i saken.
  */
-export function forlengelseneIPostene(poster: readonly Endringsordrepost[]): {
-  tattMed: Forlengelse[];
-  gjengitt: Set<string>;
-} {
-  const tattMed: Forlengelse[] = [];
-  const gjengitt = new Set<string>();
-  for (const p of poster) {
-    if (p.spor !== 'frist') continue;
-    if (p.gjengir) gjengitt.add(p.gjengir);
-    for (const f of p.frister)
-      if (f.frist_id !== undefined && f.dager > 0)
-        tattMed.push({
-          fristId: f.frist_id,
-          dager: f.dager,
-          grunnlag: p.gjengir ? 'avtalt' : 'godkjent',
-        });
-  }
-  return { tattMed, gjengitt };
+function oppgjoeretISaken(u: Utledning): { erstattet: string[]; dager: Forlengelse[] } {
+  const { tattMed } = forlengelseneISaken(u);
+  const dagene = dageneISaken(u);
+  const bestridt = bestridtOmFristen(u);
+  const poster = somStaar(bestridt);
+  if (!dagene || !tattMed.length || !poster.length) return { erstattet: [], dager: tattMed };
+  const { staar, endringer } = dageneEtterSvaret(dagene.frister, bestridt);
+  const staaende = new Set(staar.map((p) => p.id));
+  return {
+    erstattet: poster.flatMap((p) => (staaende.has(p.id) ? [] : [p.id])),
+    dager: registrerte(
+      endringer.flatMap((e) => (e.spor === 'frist' ? [{ ...e.frist, dager: e.blir }] : [])),
+      tattMed[0]!.grunnlag
+    ),
+  };
 }
 
 /**
- * Forlengelsene i sakene i prosjektet som kjernen forstår, med saken de står i: dagene i postene
- * i endringsordrene, og dagene i hver sak, der enighetene postene gjengir, er tatt ut (EO-U49
- * beslutningsdelen, EO-U50).
+ * Dagene i sakene i prosjektet som kjernen forstår. En post som er erstattet, teller ikke (EO-U59
+ * regel 1). `verdsettes` er saken fullmakten regnes i. Dagene i den er ikke med, og heller ikke
+ * postene den bestrider, for svaret sier hva de dagene skal bli (EO-U73 ledd 2).
  */
-export function forlengelseneISakene(saker: readonly { sakId: string; u: Utledning }[]): {
-  tattMed: (Forlengelse & { sakId: string })[];
-  ikkeTattMed: (Forlengelse & { sakId: string })[];
-} {
-  const tattMed: (Forlengelse & { sakId: string })[] = [];
-  const ikkeTattMed: (Forlengelse & { sakId: string })[] = [];
-  const gjengitt = new Set<string>();
-  for (const { sakId, u } of saker) {
-    const poster = u.journal.flatMap((h) =>
+export function forlengelseneISakene(
+  saker: readonly { sakId: string; u: Utledning }[],
+  verdsettes?: string
+): ForlengelseneISakene {
+  const sendt = saker.flatMap(({ sakId, u }) =>
+    u.journal.flatMap((h) =>
       h.art === 'dokument'
-        ? h.dokument.utsagn.filter((x): x is Endringsordrepost => x.art === 'post')
+        ? h.dokument.utsagn.flatMap((post) => (post.art === 'post' ? [{ sakId, post }] : []))
         : []
-    );
-    const iPostene = forlengelseneIPostene(poster);
-    for (const f of iPostene.tattMed) tattMed.push({ ...f, sakId });
-    for (const h of iPostene.gjengitt) gjengitt.add(h);
-  }
+    )
+  );
+  const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));
+  const postene = sendt.flatMap(({ sakId, post }) =>
+    post.spor === 'frist' && !erstattet.has(post.id)
+      ? [
+          {
+            id: post.id,
+            dager: registrerte(post.frister, 'i_endringsordre').map((f) => ({ ...f, sakId })),
+          },
+        ]
+      : []
+  );
+  const ikkeIEndringsordre: MedSaken[] = [];
+  const ikkeTattMed: MedSaken[] = [];
+  const iSakene: MedSaken[] = [];
+  const erstattetISakene = new Set<string>();
   for (const { sakId, u } of saker) {
-    const i = forlengelseneISaken(u, gjengitt);
-    for (const f of i.tattMed) tattMed.push({ ...f, sakId });
-    for (const f of i.ikkeTattMed) ikkeTattMed.push({ ...f, sakId });
+    if (sakId === verdsettes) {
+      for (const p of somStaar(bestridtOmFristen(u))) erstattetISakene.add(p.id);
+      continue;
+    }
+    const medSaken = (f: Forlengelse): MedSaken => ({ ...f, sakId });
+    const iSaken = forlengelseneISaken(u);
+    ikkeIEndringsordre.push(...iSaken.tattMed.map(medSaken));
+    ikkeTattMed.push(...iSaken.ikkeTattMed.map(medSaken));
+    const oppgjoeret = oppgjoeretISaken(u);
+    iSakene.push(...oppgjoeret.dager.map(medSaken));
+    for (const id of oppgjoeret.erstattet) erstattetISakene.add(id);
   }
-  return { tattMed, ikkeTattMed };
+  return {
+    iEndringsordrene: postene.flatMap((p) => p.dager),
+    forFullmakten: [
+      ...postene.flatMap((p) => (erstattetISakene.has(p.id) ? [] : p.dager)),
+      ...iSakene,
+    ],
+    ikkeIEndringsordre,
+    ikkeTattMed,
+  };
 }
 
 export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>

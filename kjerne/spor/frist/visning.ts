@@ -36,6 +36,7 @@ import {
   fristenEtterForlengelsene,
   fristeneISporet,
   type Forlengelse,
+  type ForlengelseneISakene,
 } from './utledning.ts';
 import type { Krav, Sakskode, Svar } from '../../typer.ts';
 import { FRISTEN_I_BLANKETTEN, OM_FORESPORSELEN } from './ordlyd.ts';
@@ -399,20 +400,22 @@ export interface Fristtabellinje {
   dato: string;
   dagmulktbelagt: boolean;
   /**
-   * Datoen etter forlengelsene i `forlengelser` (KA-U77), `ÅÅÅÅ-MM-DD`, eller `null` når en sak
+   * Datoen etter forlengelsene i `forlengelser`, `ÅÅÅÅ-MM-DD`, eller `null` når en sak
    * i `saker_ikke_forstaatt` kan ha forlenget fristen (MM-U2).
    */
   dato_etter_forlengelsene: string | null;
-  /** Dagene partene er enige om i andre saker (KA-U77, GR-U38, GR-U39). */
+  /** Dagene i postene i de sendte endringsordrene (EO-U77 punkt 1). */
   forlengelser: Forlengelseslinje[];
   /**
-   * Dagene i andre saker som ikke er tatt med, med grunnen (KA-U77): `godkjent` er godkjent av
-   * byggherren uten at partene er enige, og de subsidiære er godkjent subsidiært (`Forlengelse`).
+   * Dagene som ikke flytter datoen, med grunnen: `avtalt` og `godkjent` står ikke i en endringsordre
+   * ennå (EO-U77 punkt 2), og de subsidiære er bare godkjent subsidiært (`Forlengelse`).
    */
-  ikke_tatt_med: (Forlengelseslinje & { grunnlag: Exclude<Forlengelse['grunnlag'], 'avtalt'> })[];
+  ikke_tatt_med: (Forlengelseslinje & {
+    grunnlag: Exclude<Forlengelse['grunnlag'], 'i_endringsordre'>;
+  })[];
 }
 
-/** Fristtabellen med forlengelsene i sakene og sakene kjernen ikke forstår (KA-U77, MM-U2). */
+/** Fristtabellen med forlengelsene i sakene og sakene kjernen ikke forstår (EO-U77, MM-U2). */
 export interface Fristtabellsvar {
   frister: Fristtabellinje[];
   saker_ikke_forstaatt: SakIFristtabellen[];
@@ -424,9 +427,7 @@ export interface SakensForlengelse extends Forlengelse {
 }
 
 /** Forlengelsene i sakene i prosjektet, slik serveren leser dem med kjernen. */
-export interface Forlengelsene {
-  tattMed: SakensForlengelse[];
-  ikkeTattMed: SakensForlengelse[];
+export interface Forlengelsene extends ForlengelseneISakene {
   /** Sakene kjernen ikke forstår eller ikke har skrevet, som kan ha forlenget en frist (MM-U2). */
   ikkeForstaatt: string[];
   /** Koden til hver sak som er lest, for sakene som nevnes. */
@@ -520,44 +521,40 @@ export function datoVedFristkrav(
 }
 
 /**
- * Fristtabellen med forlengelsene i sakene (KA-U77): datoen regnes med dagene partene er enige
- * om, og de andre dagene nevnes med grunnen (GR-U38, GR-U39). En sak kjernen ikke forstår,
+ * Fristtabellen med forlengelsene i sakene (EO-U77 punkt 1 og 2): datoen regnes med dagene i de
+ * sendte endringsordrene, og de andre dagene nevnes med grunnen. En sak kjernen ikke forstår,
  * gjør datoen ukjent for hver frist og nevnes (MM-U2).
  */
 export function fristtabellsvaret(
   frister: readonly FristIKontrakten[],
-  { tattMed, ikkeTattMed, ikkeForstaatt, sakskoder }: Forlengelsene
+  { iEndringsordrene, ikkeIEndringsordre, ikkeTattMed, ikkeForstaatt, sakskoder }: Forlengelsene
 ): Fristtabellsvar {
   const sak = (sakId: string): SakIFristtabellen => ({
     sak_id: sakId,
     sakskode: sakskoder.get(sakId) ?? null,
   });
   const linje = (x: SakensForlengelse): Forlengelseslinje => ({ ...sak(x.sakId), dager: x.dager });
-  const avtalt = tattMed.filter((f) => f.grunnlag === 'avtalt');
-  const ikkeAvtalt = [...tattMed, ...ikkeTattMed].filter(
-    (f): f is SakensForlengelse & { grunnlag: Exclude<Forlengelse['grunnlag'], 'avtalt'> } =>
-      f.grunnlag !== 'avtalt'
-  );
+  const utenforDatoen = [...ikkeIEndringsordre, ...ikkeTattMed];
   return {
-    frister: frister.map((f) => {
-      const forFristen = <T extends SakensForlengelse>(l: T[]) =>
-        l.filter((x) => x.fristId === f.fristId);
-      return {
-        frist_id: f.fristId,
-        nummer: f.nummer,
-        navn: f.navn,
-        dato: f.dato,
-        dagmulktbelagt: f.dagmulktbelagt,
-        dato_etter_forlengelsene: datoenEtterForlengelsene(
-          f.dato,
-          f.fristId,
-          avtalt,
-          ikkeForstaatt
-        ),
-        forlengelser: forFristen(avtalt).map(linje),
-        ikke_tatt_med: forFristen(ikkeAvtalt).map((x) => ({ ...linje(x), grunnlag: x.grunnlag })),
-      };
-    }),
+    frister: frister.map((f) => ({
+      frist_id: f.fristId,
+      nummer: f.nummer,
+      navn: f.navn,
+      dato: f.dato,
+      dagmulktbelagt: f.dagmulktbelagt,
+      dato_etter_forlengelsene: datoenEtterForlengelsene(
+        f.dato,
+        f.fristId,
+        iEndringsordrene,
+        ikkeForstaatt
+      ),
+      forlengelser: iEndringsordrene.filter((x) => x.fristId === f.fristId).map(linje),
+      ikke_tatt_med: utenforDatoen.flatMap((x) =>
+        x.fristId === f.fristId && x.grunnlag !== 'i_endringsordre'
+          ? [{ ...linje(x), grunnlag: x.grunnlag }]
+          : []
+      ),
+    })),
     saker_ikke_forstaatt: ikkeForstaatt.map(sak),
   };
 }
