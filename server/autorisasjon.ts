@@ -178,6 +178,14 @@ const FLERREFERANSER = new Set([
 
 const ugyldigSaksreferanse = (melding: string) => new Nektet(400, 'UGYLDIG_FORESPOERSEL', melding);
 
+/**
+ * EO-saken i `bestrider` (EO-U55). Feltet kjennes bare igjen der, fordi `endringsordre` i innholdet i
+ * påberopelsen er fritekst.
+ */
+function endringsordrenSomBestrides(nokkel: string, del: object): unknown {
+  return nokkel === 'bestrider' && 'endringsordre' in del ? del.endringsordre : undefined;
+}
+
 /** `referenced_case_ids`: sakene en nyttelast viser til, på alle nivåer. */
 export function sakerDetVisesTil(verdi: unknown): Set<string> {
   const saker = new Set<string>();
@@ -197,6 +205,12 @@ export function sakerDetVisesTil(verdi: unknown): Set<string> {
             throw ugyldigSaksreferanse(`${nokkel} må være en liste med strenger.`);
           for (const s of del) saker.add(s);
         } else if (typeof del === 'object' && del !== null) {
+          const eo = endringsordrenSomBestrides(nokkel, del);
+          if (eo !== undefined) {
+            if (typeof eo !== 'string')
+              throw ugyldigSaksreferanse('bestrider.endringsordre må være en streng.');
+            saker.add(eo);
+          }
           igjen.push(del);
         }
       }

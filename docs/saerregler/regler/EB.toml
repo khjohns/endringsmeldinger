@@ -1046,8 +1046,11 @@ steg = 8
 regel = "Er totalentreprenøren uenig i noe i en endringsordre, sender de en ny sak. De sier i brevet med den første påberopelsen hvilke poster eller avslag de bestrider, og i hvilken endringsordre. Bestridelsen kan ikke sendes i et krav om vederlag eller frist."
 sted = ["kjerne/kommandoer/bestridelse.ts:bestridelsen"]
 belegg = ["EO-U54", "EO-U55", "EO-U49 punkt 35", "OV-U150 punkt 7"]
+tester = [
+  "server/tester/bestridelse.test.ts: oppretter saken, skriver henvisningen med utsagnet i EO-saken, og en ny endringsordre kan erstatte posten",
+  "server/tester/bestridelse.test.ts: påberopelsen i en sak som alt er opprettet, kan bestride utsagnet",
+]
 utfall = "med videre"
-mangler = "Feil i dag: Serveren gir ikke kjernen endringsordren, så en slik sak kan ikke opprettes (SV-74, #3506)."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag"]
@@ -1242,8 +1245,11 @@ sted = [
   "kjerne/utledning/endringsordre.ts:bestridelseneIEndringsordren",
 ]
 belegg = ["EO-U54", "EO-U49 punkt 38"]
+tester = [
+  "server/tester/bestridelse.test.ts: oppretter saken, skriver henvisningen med utsagnet i EO-saken, og en ny endringsordre kan erstatte posten",
+  "server/tester/bestridelse.test.ts: en annen KOE kan ikke bestride det samme utsagnet, og skriver ingenting",
+]
 utfall = "med videre"
-mangler = "Feil i dag: Serveren skriver ikke henvisningen (SV-67, SV-74, #3506), så sperren mot to bestridelser virker ikke."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag"]

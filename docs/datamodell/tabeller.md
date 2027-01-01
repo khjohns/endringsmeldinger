@@ -290,18 +290,18 @@ Registeret for sakstypene og koden hver gir: `krav_om_endringsordre` gir `koe` o
 
 ### `koe.relasjonsart`
 
-Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er at saken inngår i endringsordren i den andre saken (EO-U49 punkt 6 og 7), og `ny_sak_opprettet` at den andre saken er opprettet fra denne (GR-U40 punkt 9). Arten leses fra saken henvisningsraden står i. En ny art er en rad i en fil som bare legger til (DL-U16). En trigger avviser endring og sletting, og fremmednøkkelen fra `koe.sakrelasjon` stopper TRUNCATE. Kjøretiden har ingen rett på tabellen.
+Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er at saken inngår i endringsordren i den andre saken (EO-U49 punkt 6 og 7), `ny_sak_opprettet` at den andre saken er opprettet fra denne (GR-U40 punkt 9), og `bestridt_i_krav_om_endringsordre` at den andre saken bestrider utsagn i endringsordren i denne (EO-U54, EO-U55). Arten leses fra saken henvisningsraden står i. En ny art er en rad i en fil som bare legger til (DL-U16). En trigger avviser endring og sletting, og fremmednøkkelen fra `koe.sakrelasjon` stopper TRUNCATE. Kjøretiden har ingen rett på tabellen.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Migrasjonene: `20261216100000_henvisning_fra_sak.sql` og `20270101000000_ny_sak_opprettet.sql` legger inn hver sin rad. |
+| Hvor fra appen lagres og redigeres | Migrasjonene: `20261216100000_henvisning_fra_sak.sql`, `20270101000000_ny_sak_opprettet.sql` og `20270101120000_bestridt_i_krav_om_endringsordre.sql` legger inn hver sin rad. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (art). Vises til fra: koe.sakrelasjon.art (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, fra migrasjonene. |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261216100000_henvisning_fra_sak.sql (lager tabellen og den første raden); database/migrasjoner/20270101000000_ny_sak_opprettet.sql (legger inn den andre raden) |
+| Skrives av | database/migrasjoner/20261216100000_henvisning_fra_sak.sql (lager tabellen og den første raden); database/migrasjoner/20270101000000_ny_sak_opprettet.sql (legger inn den andre raden); database/migrasjoner/20270101120000_bestridt_i_krav_om_endringsordre.sql (legger inn den tredje raden) |
 | Funn | — |
 | Belegg | L 16.12: `database/migrasjoner/20261216100000_henvisning_fra_sak.sql`. K 16.12: `server/tester/henvisning.test.ts` mot testbasen. |
 
