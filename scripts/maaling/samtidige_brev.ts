@@ -405,7 +405,8 @@ async function maal(): Promise<void> {
         kall(neste(), `${lagt.sti}/godkjenn`, {
           bruker: godkjenner,
           prosjektId: o.prosjekt.id,
-          kropp: fullmakt ? { ...kropp, fullmakt } : kropp,
+          // Hver sending har sin egen kommando-ID. Med den samme venter de på kvitteringen, ikke på låsen.
+          kropp: { ...kropp, kommando_id: randomUUID(), ...(fullmakt ? { fullmakt } : {}) },
         });
     };
 
