@@ -496,6 +496,10 @@ sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
 belegg = ["DL-U17 punkt 10", "MM-U47 punkt 1 og 2"]
 utfall = "med videre"
 endring = "Kontrollen leser feltene i dagens format og må følge det nye. OV-U150 punkt 5 og 6 bruker innlegget også til å be om et brev og til å svare på et dokument."
+bygget = [
+  "M:S3233d",
+  "server/tester/kontraktsstatus.test.ts: et brev avvises uten at noe lagres, og innlegget sendes av begge parter (MM-U47 E7)",
+]
 dekning = "utenfor kjernen"
 dekker = ["M:S3233d", "DM:koe_sikkerhet.innlegg"]
 
@@ -576,6 +580,7 @@ dekker = [
 
 [[regel]]
 id = "D2-38"
+steg = 7
 regel = "En sak kan inngå i bare én endringsordre."
 sted = ["database/migrasjoner/20261216100000_henvisning_fra_sak.sql"]
 belegg = ["EO-U49 punkt 7"]
@@ -592,6 +597,7 @@ sted = ["database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql"]
 belegg = ["LV-U88 punkt 7", "KT-U12 beslutningsdelen"]
 utfall = "med videre"
 endring = "Forseringssaken må ha sin sakstype (KT-U12 beslutningsdelen)."
+mangler = "Delvis bygget. Fremmednøkkelen til koe.kodeliste avviser andre koder. Forseringssaken har ennå ingen sakstype i koe.sakstype eller i SAKSTYPENE i kjernen."
 dekning = "utenfor kjernen"
 tema = ["forsering"]
 dekker = ["M:S2996a"]
@@ -645,6 +651,7 @@ regel = "Oppgraderingen til én dagmulktsats for hver fristtype stopper når fri
 sted = ["database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql"]
 belegg = ["DL-U22"]
 utfall = "faller"
+mangler = "Migrasjonen inneholder fortsatt omleggingen. Den faller når migrasjonene slås sammen før den første ekte saken (DL-U22), og det er ikke gjort."
 grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
 dekker = ["M:S3248c", "M:S3248d"]
 
@@ -682,6 +689,7 @@ dekker = [
 
 [[regel]]
 id = "D2-47"
+steg = 7
 regel = "Et brev fra løsningen leveres som dokument. Korrespondanse sendt utenfor løsningen gir bare en levering når den har vedlegg."
 sted = ["database/objekter/koe.leveringsoppdrag_levering.sql"]
 belegg = ["LV-U87 punkt 9"]
