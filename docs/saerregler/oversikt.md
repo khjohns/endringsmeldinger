@@ -1339,7 +1339,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-122 | Overslag er ikke med i summene. Overslagene i poster uten beløp vises som en egen sum og et antall. | gjenstår |  |
 | EB-123 | En endringsordre teller som en som gir fristforlengelse, når den har minst én post om fristen med mer enn 0 dager som ikke er erstattet. Dagene summeres aldri. | gjenstår |  |
 | EB-124 | Summen av kravene er de gjeldende kravene med fast beløp, også når byggherren har svart. Kravposter uten fast beløp telles for seg, også når kravet ellers har et fast beløp. | gjenstår |  |
-| EB-125 | Saker som inngår i en endringsordre, og krav som er trukket eller falt bort, er ikke med i summen av kravene. Er kravet falt bort, sier rapporten den første grunnen som passer: påberopelsen er trukket, avslaget på forholdet er godtatt, eller kravet er trukket for seg. Det gjelder også når saken inngår i en endringsordre. | gjenstår |  |
+| EB-125 | Saker som inngår i en endringsordre, og krav som er trukket eller falt bort, er ikke med i summen av kravene. Er kravet falt bort, sier rapporten den første grunnen som passer: kravet er trukket for seg, påberopelsen er trukket, eller avslaget på forholdet er godtatt. Det gjelder også når saken inngår i en endringsordre. | gjenstår |  |
 | EB-127 | En sak som bestrider noe i en endringsordre, er ikke med i summen av kravene eller antallet krav og varsler. Den står for seg. | gjenstår |  |
 | EB-128 | Saken står for seg så lenge noe er bestridt. Er bestridelsen opphørt fordi kravet er trukket, regnes den ikke lenger blant sakene som bestrider. | gjenstår |  |
 | EB-129 | Har totalentreprenøren godtatt at kravet er avslått, står saken fortsatt for seg, men posten er ikke lenger med i uenigheten. | gjenstår |  |

@@ -328,11 +328,11 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     const { stilling } = koe[spor];
     if (stilling === 'trukket') return [merke(T.trukket)];
     if (
-      spor === 'vederlag' &&
-      (stilling === 'avslaget_paa_forholdet_godtatt' || stilling === 'paaberopelsen_trukket')
+      stilling === 'avslaget_paa_forholdet_godtatt' ||
+      stilling === 'paaberopelsen_trukket' ||
+      stilling === 'falt_bort'
     )
       return [merke(T.faltBort)];
-    if (stilling === 'falt_bort') return [merke(T.faltBort)];
     if (stilling !== 'bestrider') return [];
     return [
       ...bestridelsen(koe, spor).map((u) =>

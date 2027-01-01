@@ -453,9 +453,9 @@ describe('Sakslisten i Varden', () => {
     for (const t of ['I EO', 'Trukket krav', 'Avslag godtatt', 'Påberopelse trukket'])
       expect(vederlaget(t).classList.contains('dempet'), t).toBe(true);
     expect(vederlaget('Står').classList.contains('dempet')).toBe(false);
-    // Et trukket krav har ordet, ikke bare fargen; i en avsluttet sak sier merket det.
-    expect(vederlaget('Trukket krav').textContent).toContain('trukket');
-    expect(vederlaget('Påberopelse trukket').querySelector('.merknad')).toBeNull();
+    // Et trukket krav har ordet, ikke bare fargen, også når påberopelsen er trukket etterpå (MM-U80).
+    for (const t of ['Trukket krav', 'Påberopelse trukket'])
+      expect(vederlaget(t).querySelector('.merknad')!.textContent, t).toBe('trukket');
     expect(
       within(rad('Avslag godtatt')).getByText('Avslaget godtatt av totalentreprenøren')
     ).toBeTruthy();

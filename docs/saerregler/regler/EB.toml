@@ -1700,19 +1700,21 @@ dekker = ["M:F3186a"]
 
 [[regel]]
 id = "EB-125"
-regel = "Saker som inngår i en endringsordre, og krav som er trukket eller falt bort, er ikke med i summen av kravene. Er kravet falt bort, sier rapporten den første grunnen som passer: påberopelsen er trukket, avslaget på forholdet er godtatt, eller kravet er trukket for seg. Det gjelder også når saken inngår i en endringsordre."
+regel = "Saker som inngår i en endringsordre, og krav som er trukket eller falt bort, er ikke med i summen av kravene. Er kravet falt bort, sier rapporten den første grunnen som passer: kravet er trukket for seg, påberopelsen er trukket, eller avslaget på forholdet er godtatt. Det gjelder også når saken inngår i en endringsordre."
 sted = ["kjerne/utledning/telling.ts:stillingen"]
-belegg = ["MM-U45 punkt 8", "EO-U49 punkt 9", "MM-U45 punkt 2, 8 og 9"]
+belegg = ["MM-U45 punkt 8", "EO-U49 punkt 9", "MM-U45 punkt 2, 8 og 9", "MM-U80", "MM-U81"]
 tester = [
   "kjerne/tester/rapport.test.ts: et varsel telles for seg, og et trukket krav og en avsluttet sak telles ikke",
+  "kjerne/tester/rapport.test.ts: et krav som er trukket for seg, er trukket også når forholdet avsluttes etterpå, og det andre kravet har avslutningen (MM-U80, MM-U81)",
   "kjerne/tester/endringsordresperren.test.ts: MM-U38: kravene i en sak som inngår i en sendt endringsordre, står ikke og teller ikke i nøkkeltallene",
 ]
 utfall = "med videre"
 endring = "Faller kravene bort fordi totalentreprenøren har godtatt innsigelsen etter punkt 32.2, skal visningen si det, med datoen. I dag blir det «ikke krevd» (K-19)."
-grunn = "Har noe falt bort, sier løsningen hvorfor: påberopelsen er trukket, avslaget på forholdet er godtatt, eller kravet er trukket. Verken feilkode eller feilinnføring."
+grunn = "Har noe falt bort, sier løsningen hvorfor: kravet er trukket, påberopelsen er trukket, eller avslaget på forholdet er godtatt."
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
+dekker = ["M:F3686k", "M:F3686l", "M:F3686m"]
 
 [[regel]]
 id = "EB-126"
