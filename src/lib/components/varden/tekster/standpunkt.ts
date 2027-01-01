@@ -92,10 +92,11 @@ function leselinjeneIPosten(
   vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string
 ): Leselinje[] {
   // Vilkåret står én gang for standpunkter med samme vilkår (#2182), med innsigelsene som rammer
-  // kravposten (`standpunkteneMedVilkaar`). Bare et vilkår etter et annet for posten sier «heller ikke»
+  // kravposten (`standpunkteneMedVilkaar`). Bare et annet vilkår enn det forrige sier «heller ikke»
   // (#2280).
-  let forrige: Innsigelsen[] | undefined;
-  let vist = false;
+  const som = (v: Innsigelsen[] | undefined) => JSON.stringify(v ?? []);
+  let forrige = som(undefined);
+  let vist: string | undefined;
   return linjer.flatMap((l) => {
     if (!('standpunkt' in l)) return [];
     const s = l.standpunkt;
@@ -103,11 +104,12 @@ function leselinjeneIPosten(
     const kort = kortStandpunkt(s, s.art === 'beloep' ? (post.beloep ?? 0) : undefined);
     if (!kort) return [];
     const t = s.art === 'rettidighet' ? medInnsigelsene(kort, s, post) : kort;
-    const nytt = l.vilkaar !== forrige;
-    forrige = l.vilkaar;
+    const vilkaaret = som(l.vilkaar);
+    const nytt = vilkaaret !== forrige;
+    forrige = vilkaaret;
     if (!nytt || !l.vilkaar?.length) return [{ tekst: t }];
-    const linje = vilkaar(l.vilkaar, vist);
-    vist = true;
+    const linje = vilkaar(l.vilkaar, vist !== undefined && vist !== vilkaaret);
+    vist = vilkaaret;
     return [{ tekst: linje, vilkaar: true }, { tekst: t }];
   });
 }
