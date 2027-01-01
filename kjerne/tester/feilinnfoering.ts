@@ -10957,6 +10957,18 @@ const MUTASJONER: Mutasjon[] = [
       '34.1.3 beholder varselets opprinnelige utgiftstype produktivitet når posten gjelder rigg_og_drift (nedsatt produktivitet i dokument)',
     ],
   },
+  {
+    id: 'F3661ar',
+    feilklasse:
+      'innsigelsen står samlet selv om den er avgrenset til ulike varsler for kravpostene (VS-U146 punkt 15)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      ['JSON.stringify(varselruten(x, false, sammenhengen)) !== JSON.stringify(ruter)', 'false'],
+    ],
+    mal: [
+      'innsigelsen står samlet bare når varslene og avgrensningen er like for kravpostene (ulikt omfang',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
