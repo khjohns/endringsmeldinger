@@ -14,6 +14,7 @@
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
+  import type { EndringsordrenISaken } from './endringsordresvaret';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
@@ -25,6 +26,7 @@
     k,
     u,
     alle,
+    endringsordren = null,
     onforholdet,
     sporvisning = null,
   }: {
@@ -32,6 +34,7 @@
     u: Utledning;
     /** Brevene i saken (`brevene(u)`). */
     alle: Brevet[];
+    endringsordren?: EndringsordrenISaken | null;
     /** Brukeren går til siden for forholdet fra forbeholdet (U-3). */
     onforholdet?: () => void;
     /** Senkningen og enighetene om eldre svar (S-1 og S-2 i #2014). */
@@ -122,7 +125,7 @@
       {/if}
     {:else if !faltBort}
       <p class="ikke-svart">
-        <Dokumentsier {u} spor="vederlag" ikkeBesvart={VEDERLAGET.ikkeSvart} />
+        <Dokumentsier {u} spor="vederlag" ikkeBesvart={VEDERLAGET.ikkeSvart} {endringsordren} />
       </p>
     {/if}
     {#if !k.svarbrev && tidligere.length}

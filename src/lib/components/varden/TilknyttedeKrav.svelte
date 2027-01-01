@@ -18,6 +18,8 @@
   import { dager, kroner } from '#kjerne/frosset/tekst.ts';
   import { ChevronRight } from 'lucide-svelte';
   import type { Dagene } from './fristoversikt';
+  import { endringsordrenFor, type EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Fold from './Fold.svelte';
   import Knapp from './Knapp.svelte';
   import {
@@ -33,6 +35,7 @@
   import {
     BETEGNELSE,
     DOKUMENTENE,
+    ENDRINGSORDREN,
     FORHOLDET,
     VEDERLAGET,
     FRISTEN,
@@ -45,18 +48,21 @@
     u,
     betegnelser,
     brev,
+    endringsordren = null,
     onspor,
   }: {
     u: Utledning;
     betegnelser: Record<Spor, Betegnelse | null>;
     /** Brevene i saken (`brevene(u)`). */
     brev: Brevet[];
+    endringsordren?: EndringsordrenISaken | null;
     /** Uten den står kravene uten lenke, som i komponentdemoen. */
     onspor?: (spor: Spor) => void;
   } = $props();
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
   const uid = $props.id();
+  const iEndringsordren = (spor: Spor) => endringsordrenFor(u, spor) === 'svaret';
 
   const kravene = $derived(
     (['vederlag', 'frist'] as const).flatMap((spor) => {
@@ -65,11 +71,12 @@
       // Et spor uten varsel eller krav står også, uten brev (U-6 i BF-51, OV-U125).
       const tomt = b === 'ingen_varsel_eller_krav';
       const sier = dokumentetSier(u, spor, b);
-      return b && (siste || tomt)
+      // Et krav bare endringsordren svarer på, har ingen betegnelse (MM-U30).
+      return (b && (siste || tomt)) || iEndringsordren(spor)
         ? [
             {
               ...tilknyttetKrav(u, spor),
-              betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : BETEGNELSE[b],
+              betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : b && BETEGNELSE[b],
               // Kravet eller påberopelsen er trukket, også når kravet falt bort med den.
               trukket: erTrukket(u, spor),
               fall: bortfalletISporet(u, spor),
@@ -87,12 +94,17 @@
     return rader && b ? { rader, brev: b } : null;
   });
   const rot = $derived(
-    FORHOLDET.forholdsrot(forholdetISaken(u)?.navn ?? FORHOLDET.utenNavn, forholdssvaret)
+    FORHOLDET.forholdsrot(
+      forholdetISaken(u)?.navn ?? FORHOLDET.utenNavn,
+      // EO-U80: endringsordren er byggherrens nye svar på forholdet.
+      iEndringsordren('forhold') ? null : forholdssvaret
+    )
   );
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.
   function vilkaaret(k: (typeof kravene)[number]): string | null {
     if (k.trukket || k.tomt) return null;
+    if (!k.svaret && iEndringsordren(k.spor)) return null;
     if (k.fall && !k.svaret) return null;
     if (k.fall?.art === 'godtatt_innsigelse' && k.spor !== 'frist') return null;
     if (k.svaret) {
@@ -191,7 +203,7 @@
               <div class="kravhode">
                 <div class="tittel">
                   <h3 class="navn">{SPORNAVN[k.spor]}</h3>
-                  <span class="merke">{k.betegnelse}</span>
+                  {#if k.betegnelse}<span class="merke">{k.betegnelse}</span>{/if}
                   <!-- Brevet kravet falt bort ved, og et brev lagt til som dokumentasjon i et spor uten varsel eller krav
                      (OV-U125, OV-U4). -->
                   {#if (k.trukket || k.fall || k.tomt) && k.siste}<span class="brev"
@@ -249,9 +261,12 @@
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="verdi dempet"
-                        >{iDokument(u, k.spor).svar
-                          ? DOKUMENTENE.sier.besvart.betegnelse
-                          : FORHOLDET.ikkeSvart}</span
+                        >{#if iEndringsordren(k.spor)}<Endringsordrenavn
+                            eo={endringsordren}
+                            tekst={ENDRINGSORDREN.svarI}
+                          />{:else}{iDokument(u, k.spor).svar
+                            ? DOKUMENTENE.sier.besvart.betegnelse
+                            : FORHOLDET.ikkeSvart}{/if}</span
                       >
                     </p>
                   {/if}

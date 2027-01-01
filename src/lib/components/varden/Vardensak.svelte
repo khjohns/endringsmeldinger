@@ -667,6 +667,11 @@
     });
     return () => (gjeldende = false);
   });
+  const endringsordren = $derived.by(() => {
+    const sakId = u?.inngaarIEndringsordre?.sak;
+    const kode = knyttet.find((k) => k.sakId === sakId)?.kode;
+    return sakId && kode ? { kode, href: sakslenke?.(sakId) ?? null } : null;
+  });
   const knyttetTil = $derived([...fraOpprettelsen(kjernesak.sak), ...medEndringsordren(knyttet)]);
 
   /** Opplysningene om sporene, som panelet og raden i topplinja leser. EO-saken har ingen spor. */
@@ -2233,6 +2238,7 @@
               : undefined}
             onspor={aapneSporet}
             {sakslenke}
+            {endringsordren}
             onkorriger={(gjelder) => aapneFor('korrigering', gjelder)}
             onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
             oninnlegg={innleggOm}
