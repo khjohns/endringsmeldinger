@@ -66,6 +66,7 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     expect(lenke).toHaveAttribute('target', '_blank');
     expect(melding).not.toHaveTextContent('INTERN TILGANGSFEIL');
     expect(kjernesak.sendeavvisning).toEqual({ status: 403 });
+    expect(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).not.toBeChecked();
     kjernesak.fjernFeil();
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(kjernesak.sendeavvisning).toBeNull();
@@ -86,6 +87,10 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     );
     expect(melding).not.toHaveTextContent('Brevet ble ikke sendt');
     expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
+    expect(
+      screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }),
+      'brevet kan være lagret'
+    ).toBeChecked();
   });
 
   it('500 med sikker feilkode viser beklagelse og rådet om å prøve senere', async () => {
