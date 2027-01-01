@@ -585,7 +585,7 @@ describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
     navn,
     kravposter,
   });
-  const TO_POSTER = endringsordren(1, [], {
+  const toPoster = endringsordren(1, [], {
     poster: [vederlagspost('V1', 180_000), vederlagspost('V2', 50_000)],
   });
   const enige = (kravposter: Data[]): Handling[] => [
@@ -606,7 +606,7 @@ describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
 
   it('gjelder bare posten det oppgir, og kan sendes når en annen sak bestrider den andre (EO-U76 punkt 4)', async () => {
     const steg = [
-      TO_POSTER,
+      toPoster,
       bestridelsen(2, 1, ['V1', 'V2']),
       krav(2, [mot('V1', 300_000), mot('V2', 80_000)]),
       ...enige([avslaget('P1'), delvis('P2')]),
@@ -621,7 +621,7 @@ describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
     ['bare den ene kravposten', delvis('P2'), ['V1']],
   ])('avslaget på %s mot posten er godtatt (EO-U73, EO-U74)', async (_, andre, staar) => {
     const steg = [
-      TO_POSTER,
+      toPoster,
       bestridelsen(2, 1, ['V1']),
       krav(2, [mot('V1', 200_000), mot('V1', 100_000)]),
       ...enige([avslaget('P1'), andre]),
@@ -631,7 +631,7 @@ describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
 
   it('et nytt krav avvises med postene avslaget er godtatt for, i rekkefølgen i kravet (EO-U74)', async () => {
     const steg = [
-      TO_POSTER,
+      toPoster,
       bestridelsen(2, 1, ['V1', 'V2']),
       krav(2, [mot('V1', 300_000), mot('V2', 80_000)]),
       ...enige([avslaget('P1'), avslaget('P2')]),
