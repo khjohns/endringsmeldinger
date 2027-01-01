@@ -293,7 +293,7 @@ krever bare noe for post 1, 300 000 kr, når raden ikke sier noe annet.
 
 ## <a id="kravet-folger-trekket"></a>Kravet når bestridelsen trekkes (EO-U96)
 
-I TB-14 er postene de samme som over: post 1 på 180 000 kr og post 2 på 50 000 kr. I TB-15 og TB-16 gir endringsordre 1
+I TB-14 og TB-17 er postene de samme som over: post 1 på 180 000 kr og post 2 på 50 000 kr. I TB-15, TB-16 og TB-18 gir endringsordre 1
 post 1 på 10 dager og post 2 på 5 dager for den samme fristen. Totalentreprenøren bestrider begge og krever at de
 samlet skal bli 20 dager.
 
@@ -302,6 +302,8 @@ samlet skal bli 20 dager.
 | TB-14 | Totalentreprenøren har krevd 300 000 kr for post 1 og 80 000 kr for post 2, og trekker bestridelsen av post 2 | Bestridt. Kravet på 300 000 kr står | Ikke bestridt. Kravet på 80 000 kr er trukket, og 50 000 kr står | EO-U96 |
 | TB-15 | Totalentreprenøren trekker bestridelsen av post 2 og oppgir i samme brev at de fortsatt krever 15 dager for post 1 | Bestridt. Kravet er 15 dager. Godkjennes det, blir det 15 + 5 = 20 dager til sammen | Ikke bestridt. 5 dager står | EO-U96, lesning a, EO-U73 |
 | TB-16 | Som TB-15, men de oppgir 12 dager for post 1 | Bestridt. Kravet er 12 dager. Godkjennes det, blir det 12 + 5 = 17 dager til sammen. Uten et nytt antall ville det blitt 20 + 5 = 25 dager | Ikke bestridt. 5 dager står | EO-U96, lesning a, EO-U73 |
+| TB-17 | Som TB-14, men byggherren har alt svart 240 000 kr for post 1 og 20 000 kr for post 2 | Bestridt. Kravet på 300 000 kr venter på nytt svar. Svaret på 240 000 kr vises, men kan ikke godtas | Ikke bestridt. 50 000 kr står | EO-U96, lesning d, OV-U115 punkt 16 |
+| TB-18 | Byggherren har alt godkjent 18 dager samlet. Totalentreprenøren trekker bestridelsen av post 2 og oppgir 18 dager for post 1 | Bestridt. Kravet på 18 dager venter på nytt svar, selv om antallet er likt. Godkjennes det, blir det 18 + 5 = 23 dager til sammen. Svaret på 18 dager vises, men kan ikke godtas | Ikke bestridt. 5 dager står | EO-U96, lesning a og d, HF-U23 punkt 9 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 

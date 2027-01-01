@@ -27197,31 +27197,38 @@ hvem = "oppdragsgiver"
 kilde = ["#3325"]
 klasse = "vedtak"
 designdel = '''
-Hvordan skjemaet viser at kravet også trekkes, og hvordan det spør om dagene.'''
+Hvordan skjemaet viser at kravet også trekkes, hvordan det spør om dagene, og hvordan det gamle svaret vises.'''
 sporsmal = '''
-Spørsmål 2 i [8290561119](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8290561119), ordrett: «Trekkes bestridelsen av en post, hva skjer med kravet for den?» Spørsmålet med eksempelet og alternativene står i [8287387522](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287387522). Eksempelet, ordrett: «De har krevd 300 000 kr for post 1 og 80 000 kr for post 2, og trekker bestridelsen av post 2.» B er ordrett derfra.'''
-valgt = "A"
+**Spørsmål 1** er spørsmål 2 i [8290561119](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8290561119), ordrett: «Trekkes bestridelsen av en post, hva skjer med kravet for den?» Spørsmålet med eksempelet og alternativene står i [8287387522](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287387522). Eksempelet, ordrett: «De har krevd 300 000 kr for post 1 og 80 000 kr for post 2, og trekker bestridelsen av post 2.» 1 B er ordrett derfra. **Spørsmål 2** er spørsmål 2 i [8291207964](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8291207964), ordrett: «Byggherren har alt svart på kravet når bestridelsen av post 2 trekkes. Hva skjer med svaret for post 1?» Eksempelet, ordrett: «Endringsordren ga 180 000 kr for post 1 og 50 000 kr for post 2. Totalentreprenøren bestrider begge og krever 300 000 og 80 000 kr. Så trekker de bestridelsen av post 2.» og «Byggherren svarte 240 000 kr for post 1 og satte post 2 ned til 20 000 kr, til sammen 260 000 kr.» 2 B er ordrett derfra.'''
+valgt = "1 A, 2 A"
 svar = '''
-Oppdragsgiver 1.1, ordrett: «ja, A, ja, A, ja» ([8290561119](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8290561119)). Det første «A» er svaret på spørsmål 2. A var anbefalt.'''
+Spørsmål 1: Oppdragsgiver 1.1, ordrett: «ja, A, ja, A, ja» ([8290561119](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8290561119)). Det første «A» er svaret. Spørsmål 2: Oppdragsgiver 1.1, ordrett: «Ja som anbefalt på alt. Når det gjelder 2: det er helt riktig at BH må svare på nytt. For det første kan forutsetninger ha endret seg, løsningen tolker ikke hva partene er bundet av, og generelt fører tilsvarende regler (partene må velge/svare på nytt) at løsningen ikke ender opp med å beregne det som fort kan bli mange komplekse kombinasjoner» ([8291735165](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8291735165)). Lest som 1 A, 2 A. A var anbefalt på begge.'''
 forhold = [
   { art = "utvider", vedtak = "eo-u95" },
   { art = "presiserer", vedtak = "eo-u73" },
-  { art = "presiserer", vedtak = "ov-u115" },
-  { art = "presiserer", vedtak = "vs-u88" },
+  { art = "utvider", vedtak = "ov-u115" },
+  { art = "utvider", vedtak = "vs-u88" },
+  { art = "utvider", vedtak = "hf-u23" },
 ]
 folge = '''
-**Alternativ A i [8290561119](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8290561119), ordrett:** «Kravet på 80 000 kr trekkes samtidig, og skjemaet og brevet sier det. Gjelder et fristkrav begge postene samlet, oppgir de i samme brev hvor mange dager de fortsatt krever for post 1.» **Kjent ulempe**, ordrett derfra: «Ulempen med A er at ett trekk avslutter to ting. Derfor må skjemaet si det tydelig.» **Lesning, og ikke oppdragsgivers ord:** (a) Dagene totalentreprenøren oppgir for posten som fortsatt er bestridt, er det dagene for den posten skal bli (EO-U73 punkt 2). Dagene i posten som ikke lenger er bestridt, står og kommer i tillegg. Uten et nytt antall ville dagene i den posten blitt regnet med to ganger. (b) Regelen gjelder også når det totalentreprenøren bestrider, er et avslag (EO-U95, lesning i). (c) Kravposten eller fristen for posten går ut med trekket av bestridelsen. Totalentreprenøren trenger ikke å trekke den i en egen ny kravversjon først, slik OV-U115 punkt 21 og VS-U88 punkt 14 ellers sier. **Ikke avgjort av svaret:** Om byggherren må svare på nytt på det som står igjen av kravet når de alt har svart, slik OV-U115 punkt 16 sier når totalentreprenøren sender en ny kravversjon. Det gjelder både vederlaget og et nytt antall dager. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#kravet-folger-trekket) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+**Alternativ 1 A i [8290561119](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8290561119), ordrett:** «Kravet på 80 000 kr trekkes samtidig, og skjemaet og brevet sier det. Gjelder et fristkrav begge postene samlet, oppgir de i samme brev hvor mange dager de fortsatt krever for post 1.» **Kjent ulempe**, ordrett derfra: «Ulempen med A er at ett trekk avslutter to ting. Derfor må skjemaet si det tydelig.» **Alternativ 2 A i [8291207964](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8291207964), ordrett:** «Byggherren må svare på nytt, som ved et oppdatert krav. Det gamle svaret vises, men kan ikke godtas.» **Kjent ulempe**, ordrett derfra: «Det sterkeste argumentet mot A er at byggherren kan gi mindre for post 1 enn de gjorde første gang, selv om kravet for den er det samme.» **Godkjent av oppdragsgiver 1.1** (svar 1, [8291735165](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8291735165)): «Ja» på spørsmålet «Er disse tre følgene av EO-U96 riktige?» Følgene, ordrett fra [8291207964](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8291207964): «**Dagene:** Gjaldt fristkravet begge postene samlet, oppgir totalentreprenøren dagene for post 1 alene. Dagene endringsordren ga for post 2, står og kommer i tillegg.» «**Ett brev er nok:** Kravet for post 2 går ut med trekket. De trenger ikke å sende et nytt krav uten post 2 først.» «**Avslag:** Det samme gjelder når det de bestrider, er et avslag i endringsordren.» **Lesning, og ikke oppdragsgivers ord:** (a) Dagene totalentreprenøren oppgir, er det dagene for posten som fortsatt er bestridt, skal bli (EO-U73 punkt 2). Uten et nytt antall kunne dagene i den andre posten blitt regnet med to ganger. (b) At det samme gjelder et avslag, følger også av EO-U95, lesning i. (c) At ett brev er nok, er en annen vei enn den nye kravversjonen i OV-U115 punkt 21 og VS-U88 punkt 14, som fortsatt kan brukes. I et fristkrav som gjelder begge postene samlet, går bare koblingen til posten ut, ikke fristen selv. (d) Står det igjen et krav, og trekket har endret det, venter det på nytt svar etter regelen i OV-U115 punkt 16 og HF-U23 punkt 9. Det gjelder også når det nye antallet dager er likt det byggherren godkjente. (e) Et trekk av en bestridelse uten krav endrer ikke noe krav og berører ikke svaret. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#kravet-folger-trekket) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "A"
+navn = "1 A, 2 A"
 anbefalt = true
 tekst = '''
-Trekkes bestridelsen av en post, hva skjer med kravet for den? Kravet trekkes samtidig, og skjemaet og brevet sier det. Gjelder et fristkrav begge postene samlet, oppgir totalentreprenøren i samme brev hvor mange dager de fortsatt krever for den andre posten.'''
+Spørsmål 1: Trekkes bestridelsen av en post, hva skjer med kravet for den? Kravet trekkes samtidig, og skjemaet og brevet sier det. Gjelder et fristkrav begge postene samlet, oppgir totalentreprenøren i samme brev hvor mange dager de fortsatt krever for den andre posten. Spørsmål 2: Byggherren har alt svart på kravet når bestridelsen av en post trekkes. Hva skjer med svaret for den andre posten? Byggherren må svare på nytt, som ved et oppdatert krav. Det gamle svaret vises, men kan ikke godtas.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "B"
+navn = "1 B"
 tekst = '''
 Trekkes bestridelsen av en post, hva skjer med kravet for den? De må trekke kravet for posten først, og så bestridelsen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "2 B"
+tekst = '''
+Byggherren har alt svart på kravet når bestridelsen av post 2 trekkes. Hva skjer med svaret for post 1? Svaret for post 1 står, og totalentreprenøren kan godta det.'''
 forkastet = true
 
 [[gruppe]]
