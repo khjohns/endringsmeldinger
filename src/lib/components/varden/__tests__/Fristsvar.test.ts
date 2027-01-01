@@ -19,6 +19,7 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import { tomtFristsvar, type Fristsvarvalg } from '#lib/components/varden/fristsvar.ts';
+import { UBESVART_FORHOLD } from '#lib/components/varden/tekster/svaret.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import { henvisningTilForesporselen } from '#kjerne/utledning/foresporsler.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
@@ -26,7 +27,11 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { FRISTKRAV, svar } from '#kjerne/tester/brevsak.ts';
 import { forSent } from '#kjerne/tester/innsigelsestilfeller.ts';
-import { paaberopt, tekst as brevtekst } from '#kjerne/tester/omleggingsforloep.ts';
+import {
+  nyPaaberopelseEtterInnsigelsen,
+  paaberopt,
+  tekst as brevtekst,
+} from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { medEposten, tekst } from './dokumentsak';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
@@ -1025,3 +1030,12 @@ it('A3. BH ser først bare punkt 2, deretter også punkt 1 fra henvisningen med 
   expect(radene()).toContain('punkt 1 i totalentreprenørens e-post av 5. oktober 2026');
   expect(radene()).toContain('punkt 2 i totalentreprenørens e-post av 6. oktober 2026');
 });
+
+it.each([true, false])(
+  'etter en ny påberopelse har skjemaet forbeholdet og ikke den gamle innsigelsen, nytt krav = %s (GR-U34 punkt 14, #3706)',
+  async (nyttKrav) => {
+    await svarskjemaet(nyPaaberopelseEtterInnsigelsen(nyttKrav).journal);
+    expect(screen.getByText(UBESVART_FORHOLD.forbeholdet)).toBeVisible();
+    expect(document.body).not.toHaveTextContent('punkt 32.2');
+  }
+);

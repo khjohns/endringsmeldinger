@@ -4,7 +4,12 @@
  */
 
 import type { Krav, Kravspor, Spor, Svar } from '../typer.ts';
-import { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
+import {
+  avslaarForholdet,
+  grunnerFraForholdet,
+  preklusjonPaaberopt,
+} from '../spor/forhold/frysing.ts';
+import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import type { Enighet, Utledning } from './typer.ts';
 
 export type Svarbetingelse = 'ubesvart' | 'avvist';
@@ -56,6 +61,12 @@ export function grunnlagFraForholdet(
 /** Grunnlaget for et nytt kravsvar før eventuelt svar på forholdet i samme brev (OV-U32). */
 export function svaretPaaForholdet({ spor: { forhold } }: Utledning): Svar | null {
   return grunnlagFraForholdet(forhold.gjeldendeSvar, () => !!forhold.enighet?.aksept);
+}
+
+/** GR-U34 punkt 11 og 14. Grunnene et nytt kravsvar får; `subsidiaer` i sporet gjelder det sendte svaret. */
+export function grunneneForNyttSvar(u: Utledning): Subsidiaergrunn[] {
+  const svar = svaretPaaForholdet(u);
+  return svar ? grunnerFraForholdet(svar) : [];
 }
 
 /**
