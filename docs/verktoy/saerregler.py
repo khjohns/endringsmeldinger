@@ -52,12 +52,14 @@ DELER = {
 }
 UTENFOR_KJERNEN = ("SR", "SL", "D1", "D2")
 UTFALL = ("med videre", "faller", "spørsmål")
-STATUS = ("gjenstår", "bygget", "faller")
+STATUS = ("gjenstår", "venter", "bygget", "faller")
+STEG_SOM_GJENSTAAR = (6, 7, 8)
+TESTFILER_UTEN_TEST_I_NAVNET = ("kjerne/tester/bufferprove.ts", "kjerne/tester/regelendring.ts")
 DEKNING = ("mangler", "delvis", "modellen", "prøven", "begge", "utenfor kjernen")
 PAAKREVD = ("id", "regel", "utfall")
 FELT = {
     *PAAKREVD, "sted", "belegg", "tester", "bygget", "proeves", "endring", "grunn", "foerst", "dekning", "i_det_nye",
-    "tema", "dekker",
+    "steg", "mangler", "tema", "dekker",
 }  # fmt: skip
 
 _KODE = re.compile(r"'([A-ZÆØÅ][A-ZÆØÅ0-9]*(?:_[A-ZÆØÅ0-9]+)+|REGELBRUDD)'")
@@ -93,6 +95,19 @@ def i_kildefila(rel: str, tekst: str) -> set[str]:
     return ut
 
 
+@functools.cache
+def feilinnfoeringene(rot: pathlib.Path = ROT) -> frozenset[str]:
+    kjernen = (rot / "kjerne/tester/feilinnfoering.ts").read_text(encoding="utf-8")
+    serveren = (rot / "server/tester/feilinnfoering.py").read_text(encoding="utf-8")
+    return frozenset(
+        f"M:{i}"
+        for i in [
+            *re.findall(r"\n  \{\n    id: '([^']+)'", kjernen),
+            *re.findall(r'\n    \("(S\d+\w*)"', serveren),
+        ]
+    )
+
+
 def fra_koden(rot: pathlib.Path = ROT) -> set[str]:
     filer = [
         *(f for f in (rot / "kjerne").rglob("*.ts") if "tester" not in f.relative_to(rot).parts),
@@ -101,10 +116,7 @@ def fra_koden(rot: pathlib.Path = ROT) -> set[str]:
     ut = set()
     for fil in filer:
         ut |= i_kildefila(fil.relative_to(rot).as_posix(), fil.read_text(encoding="utf-8"))
-    kjernen = (rot / "kjerne/tester/feilinnfoering.ts").read_text(encoding="utf-8")
-    serveren = (rot / "server/tester/feilinnfoering.py").read_text(encoding="utf-8")
-    ut |= {f"M:{i}" for i in re.findall(r"\n  \{\n    id: '([^']+)'", kjernen)}
-    ut |= {f"M:{i}" for i in re.findall(r'\n    \("(S\d+\w*)"', serveren)}
+    ut |= feilinnfoeringene(rot)
     register = tomllib.loads((rot / "docs/datamodell/kjernehendelser.toml").read_text(encoding="utf-8"))
     for gruppe, rader in register.items():
         for rad in rader if isinstance(rader, list) else []:
@@ -132,8 +144,24 @@ def _innhold(fil: pathlib.Path) -> str:
 def testen_finnes(henvisning: str, rot: pathlib.Path = ROT) -> bool:
     """Om `<fil>: <testnavn>` viser til en test med akkurat det navnet."""
     fil, _, navn = henvisning.partition(": ")
-    tekst = _innhold(rot / fil) if navn and ".test." in fil else ""
+    er_test = ".test." in fil or fil in TESTFILER_UTEN_TEST_I_NAVNET
+    tekst = _innhold(rot / fil) if navn and er_test else ""
     return any(f"{q}{navn}{q}" in tekst for q in "'\"`")
+
+
+def proeven_finnes(henvisning: str) -> bool:
+    """En feilinnføring, `M:<id>`, eller en test med navn."""
+    if henvisning.startswith("M:"):
+        return henvisning in feilinnfoeringene()
+    return testen_finnes(henvisning)
+
+
+def stedet_finnes(sted: str) -> bool:
+    """Om fila finnes, og navnet i `<fil>:<navn>` fortsatt står i den."""
+    fil, _, navn = sted.partition(":")
+    tekst = _innhold(ROT / fil)
+    ordet = re.split(r"[: ]", navn)[0].rpartition(".")[2]
+    return bool(tekst) and bool(re.search(rf"(?<![\w$]){re.escape(ordet)}(?![\w$])", tekst))
 
 
 def _er_testfil(henvisning: str) -> bool:
@@ -141,7 +169,7 @@ def _er_testfil(henvisning: str) -> bool:
 
 
 def byggetestene(regel: dict) -> list[str]:
-    """Testene i `bygget`, også når de står etter navnet på prøven i `proeves`."""
+    """Prøvene i `bygget`, også når de står etter navnet på prøven i `proeves`."""
     bygget = regel.get("bygget", [])
     return [t for tester in bygget.values() for t in tester] if isinstance(bygget, dict) else bygget
 
@@ -168,23 +196,27 @@ def _har_feilinnfoering(regel: dict) -> bool:
 
 
 def status(regel: dict) -> str:
-    """Leses av raden og testene, og skrives ikke i raden. Serveren og basen byttes ikke, så en
-    regel der som ikke skal endres, er bygget når den har en feilinnføring eller en test."""
+    """Leses av raden og prøvene, og skrives ikke i raden. Koden endres der den står, så en regel uten
+    `endring` er bygget når en prøve viser den. Skal steget fortsatt bygges, venter raden."""
     if regel["utfall"] == "faller":
         return "faller"
+    if regel.get("mangler"):
+        return "gjenstår"
     if proeves := regel.get("proeves"):
         bygget = regel.get("bygget", {})
         if not all(bygget.get(p) for p in proeves):
             return "gjenstår"
     if regel.get("bygget"):
-        return "bygget" if all(testen_finnes(t) for t in byggetestene(regel)) else "gjenstår"
-    staar = (
-        regel["del"] in UTENFOR_KJERNEN
-        and regel["utfall"] == "med videre"
-        and not regel.get("endring")
-    )
-    proevd = _har_feilinnfoering(regel) or any(testen_finnes(t) for t in regel.get("tester", []))
-    return "bygget" if staar and proevd else "gjenstår"
+        return "bygget" if all(proeven_finnes(t) for t in byggetestene(regel)) else "gjenstår"
+    if regel["utfall"] != "med videre" or regel.get("endring"):
+        return "gjenstår"
+    i_kjernen = regel["del"] not in UTENFOR_KJERNEN
+    if i_kjernen and not all(stedet_finnes(x) for x in regel.get("sted", [])):
+        return "gjenstår"
+    feilinnfoeringer = [e for e in regel.get("dekker", []) if e.startswith("M:")]
+    if not any(proeven_finnes(t) for t in [*feilinnfoeringer, *regel.get("tester", [])]):
+        return "gjenstår"
+    return "venter" if i_kjernen and regel.get("steg") in STEG_SOM_GJENSTAAR else "bygget"
 
 
 def gjeldende_vedtak() -> set[str]:
@@ -204,6 +236,8 @@ def valider(regler: list[dict], ikke: list[dict], gjeldende: set[str]) -> list[s
             feil.append(f"{navn}: ukjent felt {', '.join(ukjent)}")
         if r["del"] not in DELER or not re.fullmatch(rf"{r['del']}-\d+", r["id"]):
             feil.append(f"{navn}: ID-en skal være på formen {r['del']}-01, og delen skal stå i DELER")
+        if "steg" in r and r["steg"] not in STEG_SOM_GJENSTAAR:
+            feil.append(f"{navn}: `steg` er 6, 7 eller 8, og står bare på en rad steget skal bygge")
         if r["utfall"] not in UTFALL:
             feil.append(f"{navn}: ukjent utfall {r['utfall']}")
         if r.get("dekning", DEKNING[0]) not in DEKNING:
@@ -218,15 +252,17 @@ def valider(regler: list[dict], ikke: list[dict], gjeldende: set[str]) -> list[s
             feil.append(f"{navn}: mangler grunn")
         if r["utfall"] != "med videre" and r.get("bygget"):
             feil.append(f"{navn}: har `bygget`, men utfallet er {r['utfall']}")
+        if r.get("mangler") and r.get("bygget"):
+            feil.append(f"{navn}: har både `mangler` og `bygget`")
         if feilen := _feil_i_proeves(r):
             feil.append(f"{navn}: {feilen}")
         # Testene i dagens kjerne forsvinner med den, så der er `tester` fri tekst.
         i_serveren = r.get("tester", []) if r["del"] in UTENFOR_KJERNEN else []
         feil += [
             f"{navn}: viser til en test som ikke finnes: {t}. Skriv hele navnet, som "
-            "«<fil>.test.ts: <navnet på testen>», eller fjern den når testen er borte"
+            "«<fil>.test.ts: <navnet på testen>», eller en feilinnføring, som «M:F31». Fjern den når den er borte"
             for t in [*byggetestene(r), *(t for t in i_serveren if not _er_testfil(t))]
-            if not testen_finnes(t)
+            if not proeven_finnes(t)
         ]
     antall = collections.Counter(r.get("id") for r in regler)
     feil += [f"{i}: står flere ganger" for i, n in antall.items() if n > 1]
@@ -272,7 +308,9 @@ def _statusrad(navn: str, rader: list[dict]) -> list:
 
 def _hvorfor(r: dict) -> str:
     if r["utfall"] != "med videre":
-        return r["grunn"]
+        return f"Står fortsatt: {r['mangler']}" if r.get("mangler") else r["grunn"]
+    if r.get("mangler"):
+        return r["mangler"]
     return "<br>".join(byggetestene(r))
 
 
@@ -288,7 +326,8 @@ def oversikt(regler: list[dict]) -> str:
         "",
         "Én regel kan stå i flere rader, så tallene er ikke antallet regler. «Uten test» er radene som "
         "gjenstår uten en feilinnføring eller en oppgitt test i dagens kode. Ingen test blir rød hvis de "
-        "blir glemt.",
+        "blir glemt. «Venter» er en regel som ikke skal endres og har en prøve i dag, men steg 6, 7 eller 8 "
+        "er ikke bygget.",
         "",
     ]
     hode = ["", "Rader", *(s.capitalize() for s in STATUS), "Uten test"]
@@ -301,6 +340,8 @@ def oversikt(regler: list[dict]) -> str:
         hode,
         [_statusrad(f"[{n} ({k})](#{k.lower()})", [r for r in regler if r["del"] == k]) for k, n in DELER.items()],
     )
+    ut += ["## Steg 6, 7 og 8", "", "Radene stegene som ikke er bygget, skal ta. [Stegene](../vedlegg/maalbilde-kjernen-2026-12/byggestegene.md).", ""]
+    ut += _tabell(hode, [_statusrad(f"Steg {n}", [r for r in regler if r.get("steg") == n]) for n in STEG_SOM_GJENSTAAR])
     temaer = collections.defaultdict(list)
     for r in regler:
         for tema in r.get("tema", []):

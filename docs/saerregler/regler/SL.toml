@@ -30,6 +30,7 @@ dekker = ["M:S75"]
 
 [[regel]]
 id = "SL-04"
+steg = 7
 regel = "Det som skal leveres for et brev (brevet, brevteksten, merkingen, profilen, målet i Catenda og summen), fryses i leveringsoppdraget sammen med hendelsen. Et nytt forsøk sender det samme. Oppdraget har også statusen saken fikk med dette brevet, og utgaven av kjernen. Skriver en handling flere brev, har hvert oppdrag statusen etter sitt eget brev, ikke etter det siste."
 sted = ["server/levering.ts:lagOppdrag", "server/saker.ts:etterRaden"]
 belegg = ["LV-U87 punkt 5, 6 og 7"]
@@ -109,6 +110,7 @@ sted = [
 belegg = ["B-17"]
 tester = ["server/tester/levering.test.ts"]
 utfall = "faller"
+mangler = "Alle tre funksjonene har fortsatt grener for format under FORMAT_MED_BREVHODE og FORMAT_MED_RAMMETEKST. Ingen følge for partene: Nye brev skrives i format 5, og det finnes ingen reelle brev i eldre format."
 grunn = "Regelen finnes bare for gamle lagrede formater (før brevhodet og før rammeteksten). Ingen reelle hendelser er skrevet (B-17), så en ny kjerne med ett format trenger den ikke. LV-U100 krever at ordene fryses. Verken feilkode eller feilinnføring."
 
 [[regel]]
@@ -145,6 +147,10 @@ sted = ["server/brevpdf.ts:settingForProfil"]
 belegg = ["LV-U26", "LV-U101", "LV-U102"]
 utfall = "med videre"
 endring = "De tidligere profilene kan fjernes før den første reelle hendelsen (B-17). Etter det må en ny skrift ikke hindre nedlasting av eldre brev."
+bygget = [
+  "M:S2928a",
+  "server/tester/brevpdf.test.ts: lager PDF-en av et brev fra totalentreprenøren frosset med Source Serif 4 i Source Serif 4, uten IBM Plex Sans",
+]
 dekning = "utenfor kjernen"
 dekker = ["M:S2928a"]
 
@@ -206,6 +212,7 @@ dekker = [
 
 [[regel]]
 id = "SL-21"
+steg = 7
 regel = "Korrespondanse som er sendt utenfor løsningen, har ingen PDF fra løsningen."
 sted = ["server/brev.ts:brevSomPdf"]
 belegg = ["LV-U87 punkt 9", "OV-U150 punkt 1"]
@@ -250,6 +257,7 @@ dekker = ["M:S3561a"]
 
 [[regel]]
 id = "SL-25"
+steg = 7
 regel = "En sak uten kode ved første levering får en mappe med topicens nummer. Den mappen brukes også etter at saken har fått kode. Har saken verken kode eller nummer, stanses leveringen."
 sted = ["server/levering.ts:saksmappenavn", "server/jobber.ts:saksmappen"]
 belegg = ["LV-U106"]
@@ -305,6 +313,7 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SL-30"
+steg = 7
 regel = "Korrespondanse sendt utenfor løsningen blir ikke et eget dokument i Catenda. Bare vedleggene leveres."
 sted = ["server/jobber.ts:lever", "server/levering.ts:lagOppdrag"]
 belegg = ["LV-U87 punkt 9", "LV-U106"]
@@ -372,6 +381,7 @@ belegg = ["KT-U12 beslutningsdelen"]
 tester = ["server/tester/jobber.test.ts", "server/tester/endringsordre.test.ts"]
 utfall = "med videre"
 endring = "En forseringssak må få sin egen topictype."
+mangler = "Delvis bygget. Topictypene for krav om endringsordre og endringsordre er bygget. TOPICTYPENE i server/catenda.ts har ingen type for en forseringssak, fordi sakstypen mangler."
 grunn = "KT-U12 sier at sakstypen står i topicens type (#3512)."
 dekning = "utenfor kjernen"
 dekker = ["M:S3512a", "M:S3512b", "M:S3512c", "M:S3512d", "DC:koe.jobb:jobb_topicens_sakstype"]
@@ -388,6 +398,7 @@ dekker = ["M:S136"]
 
 [[regel]]
 id = "SL-38"
+steg = 7
 regel = "Når et brev er levert eller korrespondanse er lagt til, skrives én kommentar på topicen, med lenke til saken. For et brev sier den hva det er, hvilken part som sendte det og datoen. For korrespondanse sier den hvilken part som la den til og når, ikke hvem som sendte den eller når. Den sier ikke status eller hvem som skal handle."
 sted = ["server/brevkommentar.ts:brevkommentartekst"]
 belegg = ["OV-U150 «Felles for vedtakene»", "OV-U150 punkt 2"]

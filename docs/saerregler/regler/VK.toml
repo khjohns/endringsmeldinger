@@ -10,7 +10,7 @@ sted = [
 ]
 belegg = ["OV-U89 (samler OV-U58)", "KA-U88 punkt 5"]
 utfall = "med videre"
-grunn = "Feil i dag: Serveren leser tallet før kontrollen, så 100.000000000000001 blir 100 og tas imot (VE-62)."
+mangler = "Feil i dag: Serveren leser tallet før kontrollen, så 100.000000000000001 blir 100 og tas imot (VE-62)."
 dekning = "delvis"
 i_det_nye = "Enhetspriser og regningsarbeid: Beløp og godkjent beløp: erBeloep/heleOere. Mangler anslag og kostnadsoverslag."
 tema = ["oppgjørsformene og kravpostene"]
@@ -33,6 +33,11 @@ sted = ["kjerne/spor/vederlag/format.ts:POSITIVT_BELOEP"]
 belegg = ["KA-U94", "EO-U58"]
 tester = ["kjerne/tester/beloep.test.ts"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/saerskilt.test.ts: vederlagskravet kan ha bare posten, uten hovedbeløp, men ikke ingen av dem (OV-U23)",
+  "kjerne/tester/regnetabellen.test.ts: RT-11: et krav på 0 kr tas ikke imot",
+  "kjerne/tester/byggedel1.test.ts: negative beløp avvises i kravet og i standpunktet i det sendte brevet",
+]
 grunn = "Kontrollen ligger i skjemaet og gir UGYLDIG_FORM, uten egen feilinnføring."
 dekning = "begge"
 i_det_nye = "beloepetErOverNull; kravet (UGYLDIG_BELOEP)."
@@ -41,12 +46,10 @@ tema = ["negative beløp"]
 [[regel]]
 id = "VK-04"
 regel = "Et anslag for enhetspriser og et kostnadsoverslag for regningsarbeid er over 0 kr når det oppgis."
-sted = [
-  "kjerne/spor/vederlag/format.ts:kravpost",
-  "kjerne/spor/vederlag/format.ts:PRODUKTIVITETSPOST",
-]
+sted = ["kjerne/spor/vederlag/format.ts:kravpost"]
 utfall = "med videre"
-grunn = "Teknisk regel. Verken feilkode eller feilinnføring. KA-U94 gjelder kravet, ikke anslaget."
+mangler = "Prøven mangler. Anslaget og kostnadsoverslaget bruker POSITIVT_BELOEP i skjemaet, men ingen test eller feilinnføring prøver 0 eller et negativt tall. Bare brøkdeler av øre er prøvd."
+grunn = "Teknisk regel. KA-U94 gjelder kravet, ikke anslaget."
 dekning = "mangler"
 i_det_nye = "Enhetspriser og regningsarbeid: Leseren tar anslag og kostnadsoverslag, men beløpet prøves ikke."
 tema = ["negative beløp", "oppgjørsformene og kravpostene"]
@@ -58,13 +61,18 @@ sted = ["kjerne/spor/vederlag/format.ts:vederlagsinnhold"]
 belegg = ["OV-U115 punkt 21", "OV-U89 punkt 6"]
 utfall = "med videre"
 endring = "Den særskilte vederlagsjusteringen blir en vanlig kravpost (OV-U152). Kravet må da ha minst én kravpost, og et krav med bare et trekk tas ikke imot (OV-U115 punkt 21)."
+bygget = [
+  "M:F375",
+  "M:F626",
+  "kjerne/tester/saerskilt.test.ts: vederlagskravet kan ha bare posten, uten hovedbeløp, men ikke ingen av dem (OV-U23)",
+]
 dekning = "begge"
 i_det_nye = "kravetKanSendes (!k.isEmpty); liste i SKJEMA har minst én."
 dekker = ["M:F374", "M:F375"]
 
 [[regel]]
 id = "VK-06"
-regel = "Hver kravpost har én oppgjørsform: fast sum, enhetspriser eller regningsarbeid. Fast sum må ha et beløp. Bare enhetspriser kan ha et anslag og kreves justert, og bare regningsarbeid kan ha et kostnadsoverslag. Sier kravet ikke om enhetsprisene skal justeres, regnes de som ikke justert."
+regel = "En kravpost har én oppgjørsform: fast sum, enhetspriser eller regningsarbeid. Fast sum må ha et beløp. Bare enhetspriser kan ha et anslag og kreves justert, og justerte må ha enhetsprisen. Bare regningsarbeid kan ha et kostnadsoverslag. Rigg og drift har bare et beløp og ingen oppgjørsform."
 sted = [
   "kjerne/spor/vederlag/format.ts:kravpost",
   "kjerne/regler/vederlag.ts:justerteEnhetspriser",
@@ -72,7 +80,8 @@ sted = [
 belegg = ["OV-U115 punkt 1, 19 og 20", "KA-U68"]
 tester = ["kjerne/tester/kravpostene.test.ts"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. Kontrollen ligger i skjemaet (UGYLDIG_FORM)."
+mangler = "Prøven mangler. Skjemaet har en egen form for hver oppgjørsform. Testene prøver at formen er påkrevd, at fast sum har beløp og ikke kan være justert, og at uten justering gjelder. At anslag og overslag bare kan stå på sin form, har ingen prøve."
+grunn = "Kontrollen ligger i skjemaet (UGYLDIG_FORM)."
 dekning = "begge"
 i_det_nye = "Oppgjoer og Form; POST i leser.ts. Kommandoen i prøven har bare fast sum."
 
@@ -82,7 +91,8 @@ regel = "Hver kravpost må ha en beskrivelse."
 sted = ["kjerne/spor/vederlag/format.ts:kravpost"]
 belegg = ["OV-U115 punkt 19"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. Kontrollen ligger i skjemaet."
+bygget = ["kjerne/tester/kjerne.test.ts: er ikke forstått: %s"]
+grunn = "Kontrollen ligger i skjemaet."
 dekning = "prøven"
 i_det_nye = "beskrivelse er påkrevd TEKST i SKJEMA og POST."
 
@@ -92,13 +102,17 @@ regel = "Totalentreprenøren kan oppgi PNS for en kravpost som en opplysning. In
 sted = ["kjerne/spor/vederlag/format.ts:kravpost"]
 belegg = ["OV-U115 punkt 22"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring."
+bygget = [
+  "kjerne/tester/kravtabellen.test.ts: kravpostens henvisning til prisnummer står i raden",
+  "M:F2739d",
+]
 dekning = "mangler"
 i_det_nye = "Enhetspriser og regningsarbeid: Prisnummeret (PNS) finnes ikke i formatet."
 tema = ["oppgjørsformene og kravpostene"]
 
 [[regel]]
 id = "VK-09"
+steg = 6
 regel = "Et anslag eller kostnadsoverslag er bare en opplysning. En kravpost etter enhetspriser eller på regningsarbeid har ikke et krevd beløp og regnes ikke med i summen. Har ingen kravpost fast sum, har kravet ingen sum, ikke 0 kr, og løsningen sier hvor mange kravposter som er uten fast beløp."
 sted = [
   "kjerne/spor/vederlag/format.ts:krevdSamlet",
@@ -119,7 +133,12 @@ regel = "Løsningen gir hver ny kravpost en betegnelse (P1, P2 og så videre). K
 sted = ["kjerne/spor/vederlag/kommando.ts:medKravposter"]
 belegg = ["OV-U115 punkt 19 og 21"]
 utfall = "med videre"
-endring = "I en ny sak etter en avsluttet sak får kravposten ny ID og viser til den gamle (VE-47)."
+endring = "I en ny sak etter en avsluttet sak får kravposten ny ID og viser til den gamle (VE-47). Svar 1 A (oppdragsgiver 1.1.2027, #3670): Bare saken viser til den gamle (`opprettet_fra_sak`), ikke kravposten."
+bygget = [
+  "M:F550",
+  "M:F478",
+  "kjerne/tester/kravpostene.test.ts: en trukket kravpost kan tas med igjen med id og betegnelse, og en ny kravpost får ikke betegnelsen til en trukket (KA-U75, KA-U53)",
+]
 dekning = "delvis"
 i_det_nye = "Trekk: Navn følger versjonene i modellen. Prøven tar betegnelsen fra klienten. Mangler utdelingen, gjenbrukssperren og ny sak."
 tema = ["trekk"]
@@ -135,6 +154,7 @@ grunn = "OV-U150 punkt 1 (samler OV-U119): Et krav lagt til er bare dokumentasjo
 
 [[regel]]
 id = "VK-12"
+steg = 8
 regel = "Bestrider saken bare én post om vederlagsjustering, regner løsningen med at kravposten gjelder den. Bestrider den flere, gjelder kravposten den totalentreprenøren oppgir."
 sted = ["kjerne/spor/vederlag/kommando.ts:medKravposter"]
 belegg = ["EO-U75"]
@@ -148,24 +168,32 @@ tema = ["bestridelse og fradrag"]
 [[regel]]
 id = "VK-13"
 regel = "Et krav kan ha én særskilt vederlagsjustering for nedsatt produktivitet og forstyrrelser, med sin egen oppgjørsform, ved siden av de andre kravpostene."
-sted = [
-  "kjerne/spor/vederlag/format.ts:produktivitetspostI",
-  "kjerne/spor/vederlag/format.ts:harProduktivitetspost",
-]
+sted = ["kjerne/spor/vederlag/format.ts:kravpost"]
 belegg = ["NS 8407 punkt 34.1.3", "OV-U115 punkt 19"]
 utfall = "med videre"
 endring = "Den kan deles i flere kravposter, hver med sin oppgjørsform og sine varsler, og byggherren svarer på hver av dem (OV-U152, VS-U146 punkt 9)."
+bygget = [
+  "kjerne/tester/saerskiltkravpost.test.ts: byggherren godkjenner armeringen og avslår betongen",
+  "kjerne/tester/saerskiltkravpost.test.ts: innsigelsen kan ha hvert sitt beløp for hver kravpost",
+  "kjerne/tester/varsleneikravposten.test.ts: gir hver kravpost sin egen innsigelse",
+]
 grunn = "Kontrollen ligger i skjemaet."
 dekning = "begge"
 i_det_nye = "Kravpost.saerskilt; saerskilt på Vederlagspost. Prøven bare fast sum."
 
 [[regel]]
 id = "VK-14"
-regel = "Den særskilte vederlagsjusteringen kan ikke kreves med justerte enhetspriser, og heller ikke vise til varselet etter punkt 34.3.3 eller 34.4."
-sted = ["kjerne/spor/vederlag/kommando.ts:ikkeByggetISaerskilt"]
+regel = "En særskilt kravpost for nedsatt produktivitet kan kreves med justerte enhetspriser og vise til varsler etter punkt 34.3.3 og 34.4, som andre kravposter."
+sted = [
+  "kjerne/spor/vederlag/kommando.ts:varsleneIKravet",
+  "kjerne/spor/vederlag/format.ts:varslenePostenTrenger",
+]
 belegg = ["MM-U2", "OV-U115 punkt 19", "OV-U152"]
 utfall = "med videre"
-endring = "Sperren faller først når kravposten er bygget med justerte enhetspriser og varslene etter punkt 34.3.3 og 34.4 (#1294)."
+bygget = [
+  "kjerne/tester/saerskilt.test.ts: justerte enhetspriser og varslene kan angis for en særskilt kravpost (OV-U152, VS-U146 punkt 9)",
+  "kjerne/tester/saerskiltkravpost.test.ts: justerte enhetspriser godtas, med justeringen som for andre kravposter",
+]
 dekning = "mangler"
 tema = ["oppgjørsformene og kravpostene"]
 
@@ -204,6 +232,7 @@ regel = "Beløpet for rigg og drift regnes med i det totalentreprenøren krever,
 sted = ["kjerne/spor/vederlag/format.ts:krevdSamlet", "kjerne/spor/vederlag/format.ts:krevdIKravposten"]
 belegg = ["OV-U89 punkt 17"]
 utfall = "med videre"
+mangler = "Prøven mangler. krevdIKravposten gir beløpet for rigg og drift, og krevdSamlet summerer de faste beløpene uansett de andre postene. Testene viser beløpet for rigg og drift og summen ved siden av regningsarbeid, men ikke begge i samme krav."
 dekning = "prøven"
 i_det_nye = "kravdelen og krevd regner med posten som er rigg_og_drift."
 
@@ -231,42 +260,58 @@ tema = ["samme dag"]
 
 [[regel]]
 id = "VK-20"
-regel = "Et krav kan ikke vise til et varsel som er sendt en senere dag enn kravet. Samme dag er i orden."
-sted = ["kjerne/spor/vederlag/kommando.ts:kravpostsperre"]
+regel = "Et krav kan ikke bygge på et varsel datert en senere dag enn kravet, også når datoen rettes eller varselet byttes. Samme dag er i orden. Et brev i en annen sak legges til som dokument i saken, og datoen for dokumentet kontrolleres likt."
+sted = [
+  "kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene",
+  "kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen",
+  "kjerne/spor/vederlag/kommando.ts:varsleneIHenvisningen",
+]
 belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
-endring = "Gjelder hvert varsel, også et dokument og et brev i en annen sak, og også når datoen rettes senere (VE-57, DO-26)."
+bygget = [
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt %s: datoen kan være samme dag som kravet, men ikke dagen etter",
+  "kjerne/tester/varselbyttev6.test.ts: bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 og 17)",
+  "M:F3647a",
+]
 dekning = "begge"
 i_det_nye = "ingenDatoErSenere, varselFoerKravet; VARSELET_ER_ETTER_KRAVET. Prøven har ikke dokumenter og rettinger."
 tema = ["samme dag", "flere saker"]
 
 [[regel]]
 id = "VK-21"
-regel = "En kravpost på regningsarbeid trenger varsel etter punkt 34.4. En med justerte enhetspriser trenger varsel etter punkt 34.3.3. Fast sum og enhetspriser uten justering trenger ingen av dem."
+regel = "En kravpost på regningsarbeid trenger varsel etter punkt 34.4, en med justerte enhetspriser etter punkt 34.3.3 og en særskilt kravpost etter punkt 34.1.3. Varselet etter punkt 34.1.2 gjelder hele kravet, ikke den enkelte kravposten (VS-U164)."
 sted = [
   "kjerne/spor/vederlag/format.ts:varselhjemmel",
-  "kjerne/regler/vederlag.ts:justerteEnhetspriser",
+  "kjerne/spor/vederlag/format.ts:varslenePostenTrenger",
 ]
 belegg = ["VS-U146 punkt 9 og tabellen", "NS 8407 punkt 34.3.3", "NS 8407 punkt 34.4"]
 tester = [
   "kjerne/tester/kravpostene.test.ts: enhetspriser uten justering er ikke et varsel etter punkt 34.3.3",
 ]
 utfall = "med videre"
-endring = "Kravposten trenger i tillegg varsel etter punkt 34.1.2 og 34.1.3 når tabellen sier det (VE-10 og VE-30)."
+bygget = [
+  "M:F483",
+  "kjerne/tester/kravpostene.test.ts: enhetspriser uten justering er ikke et varsel etter punkt 34.3.3",
+  "kjerne/tester/varsleneikravposten.test.ts: kreves når saken har et varsel etter bestemmelsen",
+]
 dekning = "modellen"
 i_det_nye = "maaVelge. Prøven har bare 34.1.2 og 34.1.3 (varsleneKreves)."
 dekker = ["M:F483"]
 
 [[regel]]
 id = "VK-22"
-regel = "En kravpost som ikke trenger varsel etter punkt 34.3.3 eller 34.4, kan ikke ha et varsel. Ellers må varselet være gitt etter den bestemmelsen kravposten trenger."
+regel = "Kravposten kan vise til et brev, dokument eller tidligere krav som varslet etter en annen bestemmelse. Det er da et varsel for seg. Varselet etter punkt 34.1.2 vises til for hele kravet. Byggherren kan mene at varselet mangler."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:medVarslene",
-  "kjerne/spor/vederlag/kommando.ts:kravpostsperre",
+  "kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel",
+  "kjerne/spor/vederlag/kommando.ts:varsleneIKravet",
 ]
 belegg = ["VS-U146 punkt 9"]
 utfall = "med videre"
-endring = "Kravposten kan vise til et brev, dokument eller tidligere krav som varslet etter en annen bestemmelse, og en kravpost med fast sum kan vise til varselet etter punkt 34.1.2. Byggherren kan mene at varselet ikke gjelder dette (VS-U146 punkt 8, 9 og 14, VE-20)."
+bygget = [
+  "kjerne/tester/varsleneikravposten.test.ts: er et varsel for seg etter en annen bestemmelse enn det ble gitt etter",
+  "kjerne/tester/varsleneikravposten.test.ts: kan være det samme brevet når kravet viser til det",
+  "M:F534",
+]
 dekning = "delvis"
 i_det_nye = "Valg av varsel: Modellen tillater et varsel kravposten ikke trenger. Prøven avviser det, men også brev etter en annen bestemmelse."
 tema = ["svaret, varslene og innsigelsene"]
@@ -282,6 +327,11 @@ tester = [
   "kjerne/tester/varsleneikravposten.test.ts: nevner ikke det samme varselet to ganger, men to varsler etter samme bestemmelse",
 ]
 utfall = "med videre"
+bygget = [
+  "M:F2408a",
+  "kjerne/tester/varsleneikravposten.test.ts: kreves i hver versjon, og varselet beholder ID-en og datoen",
+  "kjerne/tester/varsleneikravposten.test.ts: nevner ikke det samme varselet to ganger, men to varsler etter samme bestemmelse",
+]
 dekning = "begge"
 i_det_nye = "varseletMaaVelges; VARSELET_ER_IKKE_VALGT. Flere varsler kan velges."
 dekker = [
@@ -316,50 +366,68 @@ i_det_nye = "varsleneKanStemme prøver hver kravpost for seg, med Sted.dokument.
 
 [[regel]]
 id = "VK-26"
-regel = "Brevet med kravet sier for hver kravpost hvilket varsel den bygger på, og svaret viser til det samme varselet: kravet selv, en tidligere versjon eller et eget varsel."
+regel = "Brevet med kravet nevner alle varslene hver kravpost bygger på, i brev, dokumenter og tidligere krav, og svaret viser til det varselet innsigelsen gjelder. Et brev i en annen sak legges til som dokument."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:kravpostvarslerIBrevet",
   "kjerne/spor/vederlag/kommando.ts:varselForKravposteneISvaret",
+  "kjerne/spor/vederlag/utledning.ts:varseletForKravposten",
 ]
 belegg = ["VS-U146 punkt 9"]
 tester = ["kjerne/tester/varselforkravposten.test.ts"]
 utfall = "med videre"
-endring = "Alle varslene kravposten bygger på, også i dokumenter og andre saker (VS-U146 punkt 10)."
-grunn = "Verken feilkode eller feilinnføring. Teksten er i delen for brevene."
+bygget = [
+  "M:F2408d",
+  "M:F487",
+  "kjerne/tester/varselforkravposten.test.ts: er første versjon varselet for posten i den neste, så en retting av den leses ved varselet",
+]
+grunn = "Teksten er i delen for brevene."
 dekning = "delvis"
 i_det_nye = "Dokument som varsel: varslingen og innsigelsen viser brevet for hver kravpost. Mangler dokumenter og andre saker i brevet."
 tema = ["flere saker", "dokumenter, innlegg og vedlegg"]
 
 [[regel]]
 id = "VK-27"
-regel = "Et dokument totalentreprenøren oppgir i kravskjemaet som et tidligere varsel, legges til i saken og legges ved kravet, så byggherren får alt i ett brev."
-sted = ["kjerne/spor/vederlag/kommando.ts:medVarslene"]
+regel = "Dokumentet legges til i saken for seg og er dokumentasjon. Det er varsel når kravposten viser til det, og da legger løsningen fila ved kravet (OV-U150, VS-U125)."
+sted = [
+  "kjerne/utledning/dokumentene.ts:vedleggTilBrevet",
+  "kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel",
+]
 belegg = ["VS-U125"]
 utfall = "med videre"
-endring = "Det legges til som et dokument og er dokumentasjon. Det er varsel fordi kravposten viser til det (OV-U150 punkt 1, VS-U146 punkt 10)."
+bygget = [
+  "kjerne/tester/varsleneikravposten.test.ts: VS-U125. Dokumentet med varsel etter %s ligger ved vederlagskravet én gang og kan ikke fjernes",
+  "kjerne/tester/varsleneikravposten.test.ts: har datoen totalentreprenøren oppgir, og brevet nevner dokumentet",
+  "M:F3638e",
+]
 dekning = "delvis"
 i_det_nye = "Dokument som varsel: Sted.dokument i modellen, legg_til_dokument i prøven. Mangler vedlegget i kravbrevet."
 tema = ["dokumenter, innlegg og vedlegg"]
 
 [[regel]]
 id = "VK-28"
-regel = "Gjelder dokumentet i kravskjemaet flere kravposter eller bestemmelser, legges det til én gang, med ett varsel for hver kravpost og hver bestemmelse. Samme fil lastet opp på nytt er samme dokument. Er det flere dokumenter, blir alle med."
+regel = "Flere kravposter og bestemmelser kan vise til det samme dokumentet i saken. Det er ett varsel for hver ting etter hver bestemmelse, og fila legges ved én gang. Alle dokumentene kravet viser til, legges ved. Løsningen slår ikke sammen dokumenter som er lagt til hver for seg med samme fil."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:medVarslene",
-  "kjerne/spor/vederlag/kommando.ts:dokumentnoekkel",
+  "kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel",
+  "kjerne/utledning/dokumentene.ts:vedleggTilBrevet",
 ]
 belegg = ["VS-U146 punkt 8"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/riggogdrift.test.ts: to kravposter viser til det samme dokumentet, og har hvert sitt varsel (VS-U146 punkt 8)",
+  "kjerne/tester/varsleneikravposten.test.ts: VS-U125. Dokumentet med varsel etter %s ligger ved vederlagskravet én gang og kan ikke fjernes",
+]
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Ingen filer eller gjenkjenning av samme dokument."
 tema = ["dokumenter, innlegg og vedlegg"]
 
 [[regel]]
 id = "VK-29"
-regel = "Oppgis det samme dokumentet for flere varsler i kravet, må dato, type, sendemåte, beskrivelse, vedlegg og henvisning til motpartens korrespondanse være like. To ulike dokumenter som bare deler en fil, er ikke det samme dokumentet."
-sted = ["kjerne/spor/vederlag/kommando.ts:medDokumentvarslene"]
+regel = "Dokumentet legges til i saken én gang med opplysningene sine, og kravet viser til det. Viser flere varsler i kravet til samme punkt i dokumentet, må datoen være lik."
+sted = ["kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel"]
 belegg = ["VS-U146 punkt 10", "OV-U131"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/varsleneikravposten.test.ts: samme dokumentpunkt kan ikke ha ulik dato på to kravposter",
+]
 grunn = "Vedtaket sier at dokumentet har den datoen totalentreprenøren oppgir. At de andre opplysningene også må være like, er en teknisk regel."
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Ingen sammenlikning av opplysningene om dokumentet."
@@ -379,9 +447,10 @@ grunn = "VS-U146 punkt 8 og 10: Det samme dokumentet kan være varsel etter fler
 [[regel]]
 id = "VK-31"
 regel = "En fil som følger med som varsel i kravskjemaet, ligger ved kravet bare én gang, også når den er lastet opp på nytt."
-sted = ["kjerne/spor/vederlag/kommando.ts:vedleggetErEtVarsel"]
+sted = ["kjerne/utledning/dokumentene.ts:vedleggTilBrevet"]
 belegg = ["VS-U125"]
 utfall = "med videre"
+mangler = "Delvis bygget. vedleggTilBrevet slår sammen vedlegg med samme vedlegg-ID, og det er prøvd. Er den samme fila lastet opp på nytt, har den en ny ID og ligger ved to ganger, for innhold_sha256 sammenlignes ikke."
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Ingen vedlegg i prøven."
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -389,26 +458,32 @@ tema = ["dokumenter, innlegg og vedlegg"]
 [[regel]]
 id = "VK-32"
 regel = "Oppgir kravet et varsel etter punkt 34.1.3, må det også ha den særskilte vederlagsjusteringen varselet gjelder."
-sted = ["kjerne/spor/vederlag/kommando.ts:KRAVFORM_I_VEDERLAGET"]
+sted = [
+  "kjerne/spor/vederlag/kommando.ts:varsleneIKravet",
+  "kjerne/spor/vederlag/kommando.ts:utgifteneForVarselet",
+]
 belegg = ["VS-U146 punkt 8 og 9"]
 utfall = "med videre"
 endring = "Varselet knyttes til en bestemt kravpost for nedsatt produktivitet og forstyrrelser (OV-U152)."
+mangler = "Delvis bygget. Varselet etter punkt 34.1.3 står på en bestemt kravpost. Koden krever ikke at kravposten er særskilt: skjemaet og utgifteneForVarselet godtar varselet også på en vanlig kravpost."
 dekning = "prøven"
 i_det_nye = "VARSELET_TRENGS_IKKE. Modellen lar en vanlig kravpost vise til 34.1.3."
 
 [[regel]]
 id = "VK-33"
-regel = "Når kravet legger til dokumenter som varsler, prøves hele sendingen først. Avvises kravet, lagres heller ikke dokumentene."
-sted = ["kjerne/spor/vederlag/kommando.ts:medDokumentvarslene"]
+regel = "Dokumentene legges til i saken for seg, før kravet viser til dem. Avvises kravet, skrives ingen rad for det, og dokumentene står."
+sted = ["kjerne/kommandoer/skriving.ts:dokument"]
 tester = ["kjerne/tester/varslerfoerkravet.test.ts"]
 utfall = "med videre"
-grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+mangler = "Prøven mangler. Erstattet av OV-U150 punkt 2 og VS-U146 punkt 10. Kravet legger ikke til dokumenter. De legges til for seg før kravet, så et avvist krav lar dokumentet stå. Kravet er én rad i journalen."
+grunn = "Teknisk regel."
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Hver kommando i prøven gir én rad. Samlet sending finnes ikke."
 tema = ["dokumenter, innlegg og vedlegg"]
 
 [[regel]]
 id = "VK-34"
+steg = 8
 regel = "Bestrider saken et fradrag med beløp, må hver kravpost ha fast sum, det totalentreprenøren krever i tillegg. Alle kravpostene prøves."
 sted = [
   "kjerne/spor/vederlag/kommando.ts:kravetMotFradraget",
@@ -430,6 +505,7 @@ dekker = [
 
 [[regel]]
 id = "VK-35"
+steg = 8
 regel = "Et fradrag i den særskilte vederlagsjusteringen har alltid et beløp, så kravet mot det må ha fast sum."
 sted = ["kjerne/spor/vederlag/kommando.ts:kravetMotFradraget"]
 belegg = ["EO-U58", "EO-U67", "OV-U115 punkt 19"]
@@ -441,6 +517,7 @@ dekker = ["M:F3231r"]
 
 [[regel]]
 id = "VK-36"
+steg = 8
 regel = "Bestrider saken et fradrag uten beløp, kan kravposten ikke ha fast sum. Den sendes etter enhetspriser eller på regningsarbeid."
 sted = ["kjerne/spor/vederlag/kommando.ts:motFradragUtenBeloep"]
 belegg = ["EO-U58"]
@@ -456,6 +533,7 @@ dekker = [
 
 [[regel]]
 id = "VK-37"
+steg = 8
 regel = "Har byggherren én gang bedt om tilbud for kravposten, kan totalentreprenøren sende den med fast sum mot et fradrag uten beløp, med hvilket som helst beløp over 0 kr. Det gjelder også etter et senere svar, men bare den kravposten."
 sted = ["kjerne/spor/vederlag/kommando.ts:motFradragUtenBeloep"]
 belegg = ["EO-U69"]
@@ -471,6 +549,7 @@ tema = ["bestridelse og fradrag"]
 
 [[regel]]
 id = "VK-38"
+steg = 8
 regel = "Mot et fradrag uten beløp kan en fast sum fra et tidligere krav bli stående eller settes ned, men ikke økes, når byggherren ikke har bedt om tilbud."
 sted = ["kjerne/spor/vederlag/kommando.ts:motFradragUtenBeloep"]
 belegg = ["EO-U68"]
@@ -482,6 +561,7 @@ dekker = [
 
 [[regel]]
 id = "VK-39"
+steg = 8
 regel = "Mot et fradrag med beløp kan en kravpost etter enhetspriser eller på regningsarbeid bli stående, men ikke skifte form eller få justerte enhetspriser. Bare formen og justeringen sammenlignes. Beskrivelsen, anslaget og kostnadsoverslaget kan endres. Det gjelder også den særskilte vederlagsjusteringen."
 sted = ["kjerne/spor/vederlag/kommando.ts:motFradragMedBeloep"]
 belegg = ["EO-U68", "EO-U70"]
@@ -492,6 +572,7 @@ dekker = []
 
 [[regel]]
 id = "VK-40"
+steg = 8
 regel = "Et krav lagt til prøves ikke mot reglene for krav mot et fradrag."
 sted = ["kjerne/spor/vederlag/kommando.ts:kravetMotFradraget"]
 belegg = ["EO-U66"]
@@ -514,6 +595,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Etter en tidligere innsigelse i saken etter samme bestemmelse er valget påkrevd også ved en endring (VK-42)."
+bygget = [
+  "M:F181",
+  "M:F3661d",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F4 · kravet gjelder %s, ny post P2 krever et uttrykkelig standpunkt etter 34.1.2",
+]
 dekning = "begge"
 i_det_nye = "innsigelsenPasser (erEndring); varsleneKreves gir ikke noe varsel å svare på."
 dekker = [
@@ -554,6 +640,13 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Etter punkt 34.1.2 svarer byggherren samlet. Spørsmålene etter punkt 34.1.3, 34.3.3 og 34.4 gjelder den enkelte kravposten (VE-15)."
+bygget = [
+  "M:F3661d",
+  "M:F3324am",
+  "kjerne/tester/oppgjoersformene.test.ts: nytt svar etter innsigelse etter punkt %s krever uttrykkelig standpunkt (VS-U178)",
+  "M:F3686a",
+  "kjerne/tester/varseletikravposten.test.ts: byggherren må ta stilling for P1, som krever justeringen, og ikke for P2 (VS-U184)",
+]
 dekning = "prøven"
 i_det_nye = "VARSELET_ER_UBESVART. Modellen kan ikke uttrykke et ubesvart spørsmål."
 dekker = [
@@ -592,27 +685,31 @@ dekker = ["M:F185"]
 
 [[regel]]
 id = "VK-44"
-regel = "Fører innsigelsen etter punkt 34.1.2 fram, godkjenner byggherren 0 kr. Det gjelder hele kravet, også den særskilte vederlagsjusteringen og en kravpost uten beløp."
-sted = [
-  "kjerne/regler/vederlag.ts:postresultater",
-  "kjerne/regler/vederlag.ts:beregnPreklusjon",
-  "kjerne/spor/vederlag/format.ts:beloepILaget",
-]
+regel = "Fører innsigelsen etter punkt 34.1.2 fram, gjelder det byggherren har skrevet for hver kravpost. Har de ikke skrevet noe, er kravposten tapt og gir 0 kr. Uten fast sum kan de beskrive med ord hva som står igjen. Byggherren kan unnta enkelte kravposter (VS-U165)."
+sted = ["kjerne/regler/vederlag.ts:postresultater"]
 belegg = ["VS-U146 punkt 15 og tabellen, V5", "OV-U89 punkt 11", "VS-U164"]
 utfall = "med videre"
-endring = "Byggherren skriver hva de godkjenner for hver kravpost hvis innsigelsen fører fram. Det er 0 når de ikke skriver noe annet. Har kravposten ikke noe beløp, beskriver de med ord hva som eventuelt står igjen (VS-U164)."
+bygget = [
+  "M:F393",
+  "kjerne/tester/vederlagsleddene.test.ts: tar imot innsigelsen etter punkt 34.1.2 også ved endring",
+  "kjerne/tester/oppgjoersformene.test.ts: VS-U164 lar byggherren beskrive med ord hva som står igjen",
+]
 dekning = "begge"
 i_det_nye = "Innsigelse.tap med bare; TAPER_KRAVET og poster."
 dekker = ["M:F393"]
 
 [[regel]]
 id = "VK-45"
-regel = "Byggherren må si om varselet etter punkt 34.1.3 kom i tide når kravet har den særskilte vederlagsjusteringen."
+regel = "Byggherren må for hver særskilt kravpost si om de har en innsigelse etter punkt 34.1.3. Det er ett svar for kravposten, og de kan peke ut hvilke av varslene innsigelsen gjelder (VS-U166)."
 sted = ["kjerne/regler/vederlag.ts:stilteSpoersmaal", "kjerne/regler/vederlag.ts:kontroller"]
 belegg = ["VS-U146 punkt 12"]
 tester = ["kjerne/tester/saerskilt.test.ts"]
 utfall = "med videre"
-endring = "For hvert varsel etter punkt 34.1.3 (VE-10 og VE-22)."
+bygget = [
+  "kjerne/tester/saerskilt.test.ts: %s, og svaret avvises (valg 2 og 3 i #1047)",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: for posten etter § 34.1.3 annet ledd er beløpet, standpunktet til oppgjørsformen og varselet etter § 34.1.3 påkrevd (OV-U106)",
+  "kjerne/tester/vederlagsleddene.test.ts: én innsigelse gjelder alle varslene etter punkt 34.1.3 kravposten bygger på (VS-U166)",
+]
 grunn = "Ingen egen feilinnføring for et svar sendt fra løsningen. Gir UGYLDIG_VURDERING."
 dekning = "prøven"
 i_det_nye = "VARSELET_ER_UBESVART for hvert varsel i kravet."
@@ -630,14 +727,18 @@ grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentrep
 
 [[regel]]
 id = "VK-47"
-regel = "Innsigelsen etter punkt 34.1.3 gjelder bare den særskilte vederlagsjusteringen, også standpunktet til oppgjørsformen for den, og avslår aldri resten av kravet."
+regel = "Innsigelsen etter punkt 34.1.3 gjelder bare kravposten den er gjort mot, og avslår aldri resten av kravet. Den kan også gjøres mot en kravpost som ikke er krevd særskilt (VS-U167)."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:rammerIVederlaget",
-  "kjerne/spor/vederlag/format.ts:rammerPosten",
+  "kjerne/regler/vederlag.ts:postresultater",
+  "kjerne/spor/vederlag/format.ts:standpunkteneMedVilkaar",
 ]
 belegg = ["OV-U115 punkt 23", "OV-U89 punkt 9"]
 utfall = "med videre"
-endring = "Den gjelder kravpostene for nedsatt produktivitet og forstyrrelser som bygger på varselet (OV-U152, VS-U146 punkt 15)."
+bygget = [
+  "M:F422",
+  "kjerne/tester/saerskiltkravpost.test.ts: innsigelsen etter punkt 34.1.3 begrenser bare kravposten den gjelder",
+  "kjerne/tester/saerskiltkravpost.test.ts: innsigelsen kan også gjøres mot en kravpost som ikke er krevd særskilt (VS-U167)",
+]
 dekning = "begge"
 i_det_nye = "innsigelsenPasser; innsigelseneMot."
 dekker = ["M:F422", "M:F1294h"]
@@ -652,6 +753,11 @@ sted = [
 belegg = ["VS-U146 punkt 15", "OV-U89 punkt 8", "KA-U88 punkt 3", "VS-U165"]
 utfall = "med videre"
 endring = "Bygger kravposten på flere varsler, skriver byggherren likevel ett tall for hele kravposten (VS-U165)."
+bygget = [
+  "M:F394",
+  "M:F402",
+  "kjerne/tester/vederlagsleddene.test.ts: én innsigelse gjelder alle varslene etter punkt 34.1.3 kravposten bygger på (VS-U166)",
+]
 dekning = "begge"
 i_det_nye = "tallKanStemme (talleneFaller); svaret (UGYLDIG_BELOEP, BELOEPET_ER_FOR_HOEYT)."
 tema = ["negative beløp"]
@@ -659,14 +765,18 @@ dekker = ["M:F394", "M:F402", "X:kjerne/spor/vederlag/format.ts:kontrollerSvaret
 
 [[regel]]
 id = "VK-49"
-regel = "Har den særskilte vederlagsjusteringen ikke fast sum, eller aksepterer byggherren ikke tilbudet, står begrensningen etter punkt 34.1.3 uten beløp. Et beløp avvises."
+regel = "Har kravposten ikke fast sum, eller aksepterer byggherren ikke tilbudet, står begrensningen etter punkt 34.1.3 uten beløp, og et beløp avvises. Byggherren kan beskrive begrensningen i begrunnelsen for kravposten."
 sted = [
   "kjerne/regler/vederlag.ts:fastSum",
   "kjerne/regler/vederlag.ts:kontrollerBegrensningen",
 ]
 belegg = ["OV-U115 punkt 23", "VS-U148"]
 utfall = "med videre"
-endring = "Byggherren kan i stedet beskrive begrensningen (VS-U148)."
+bygget = [
+  "M:F1294b",
+  "kjerne/tester/saerskilt.test.ts: varselet etter § 34.1.3 for sent uten fast sum: prinsipalt tapt retten til påløpte utgifter uten beløp, subsidiært standpunktet til oppgjørsformen (OV-U106, OV-U115 spørsmål 3)",
+  "kjerne/tester/saerskilt.test.ts: en utdypning for %s i svaret avvises, fordi skjemaet ikke har noe felt for den (LV-U71, #2153)",
+]
 dekning = "delvis"
 i_det_nye = "Enhetspriser og regningsarbeid: begrensningenSies og Oppgjoer.begrenset. Mangler beskrivelsen av begrensningen (VS-U148)."
 tema = ["oppgjørsformene og kravpostene"]
@@ -684,7 +794,8 @@ sted = ["kjerne/regler/vederlag.ts:kontrollerBegrensningen"]
 belegg = ["OV-U89 punkt 8", "VS-U146 punkt 15"]
 tester = ["kjerne/tester/saerskilt.test.ts"]
 utfall = "med videre"
-grunn = "Ingen egen feilinnføring. Gir UGYLDIG_VURDERING."
+bygget = ["kjerne/tester/saerskilt.test.ts: %s, og svaret avvises (valg 2 og 3 i #1047)"]
+grunn = "Gir UGYLDIG_VURDERING."
 dekning = "begge"
 i_det_nye = "Tilfeller har ikke tall uten innsigelse; BELOEP_UTEN_INNSIGELSE."
 
@@ -709,6 +820,11 @@ sted = [
 ]
 belegg = ["KA-U88 punkt 1 og 5"]
 utfall = "med videre"
+bygget = [
+  "M:F415",
+  "M:F203",
+  "kjerne/tester/kravpostene.test.ts: kontrollsakene godtas: «godkjent» uten beløp, «godkjent» med beløpet likt det krevde og «avslått» med 0",
+]
 dekning = "mangler"
 i_det_nye = "Valget for beløpet: Svaret har bare et beløp, uten valget «godkjent» å prøve det mot."
 tema = ["skjemaene og hva som tilbys"]
@@ -742,6 +858,7 @@ dekker = ["M:F419", "M:F420", "M:F744", "M:F747"]
 
 [[regel]]
 id = "VK-55"
+steg = 8
 regel = "Byggherren kan si at kravposten skal bli 0 kr. Det er et nytt oppgjør og ikke et avslag, og gjelder bare en delvis godkjenning med 0 kr."
 sted = [
   "kjerne/regler/vederlag.ts:kontrollerBeloepet",
@@ -758,6 +875,7 @@ dekker = ["M:F3280f"]
 
 [[regel]]
 id = "VK-56"
+steg = 8
 regel = "Svaret avslår en bestridt post når byggherren prinsipalt godkjenner 0 kr, også når grunnen er at varselet kom for sent. Unntaket er når de har sagt at posten skal bli 0 kr. Er varselet etter punkt 34.1.3 gjort gjeldende som for sent, er det likevel et avslag."
 sted = [
   "kjerne/spor/vederlag/format.ts:vederlagskravetErAvslaatt",
@@ -801,13 +919,14 @@ dekker = [
 
 [[regel]]
 id = "VK-59"
-regel = "Et tilbud som ikke er akseptert, står uten beløp i svaret, ikke med 0 kr, og er ikke et avslag. Unntaket er 0 kr hvis innsigelsen etter punkt 34.1.2 fører fram."
+regel = "Et tilbud som ikke er akseptert, står uten beløp i svaret og er ikke et avslag. Fører innsigelsen etter punkt 34.1.2 fram, er kravposten tapt i det leddet, uten beløp, når byggherren ikke beskriver hva som står igjen."
 sted = [
   "kjerne/regler/vederlag.ts:postresultater",
-  "kjerne/spor/vederlag/format.ts:kontrollerUtregningenPerPost",
+  "kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet",
 ]
 belegg = ["OV-U115 punkt 24", "VS-U146 punkt 15"]
 utfall = "med videre"
+bygget = ["M:F495", "M:F515", "M:F516"]
 dekning = "modellen"
 i_det_nye = "Oppgjoer.form uten tall; tapGirNull ved 34.1.2."
 dekker = ["M:F495", "M:F498", "M:F515", "M:F516"]
@@ -824,7 +943,7 @@ dekker = ["M:F481"]
 
 [[regel]]
 id = "VK-61"
-regel = "Godtar byggherren ikke oppgjørsformen, må de si hvilken de mener gjelder, enten enhetspriser eller regningsarbeid. De kan ikke mene fast sum."
+regel = "Avslår byggherren enhetspriser eller regningsarbeid, kan de la være å si hvilken oppgjørsform de mener. Aksepterer de ikke et tilbud med fast sum, må de si enhetspriser eller regningsarbeid. De kan ikke mene fast sum."
 sted = [
   "kjerne/regler/vederlag.ts:kontrollerOppgjoersformen",
   "kjerne/regler/vederlag.ts:ubesvartIKravposten",
@@ -832,7 +951,11 @@ sted = [
 ]
 belegg = ["OV-U115 punkt 5 og 24", "VS-U146 punkt 15"]
 utfall = "med videre"
-endring = "Byggherren kan også bare avslå oppgjørsformen, uten å si hvilken de mener (VS-U146 punkt 15, VE-65)."
+bygget = [
+  "M:F188",
+  "M:F751",
+  "kjerne/tester/kravpostene.test.ts: byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme (OV-U115 punkt 5, VS-U146 punkt 15)",
+]
 dekning = "modellen"
 i_det_nye = "annenFormErEnAnnen; .sum 0 er bare avslag. Fast sum stoppes av formenHarIkkeBeloep."
 dekker = ["M:F188", "M:F198", "X:kjerne/spor/vederlag/format.ts:standpunktIVederlaget"]
@@ -859,7 +982,11 @@ tester = [
   "kjerne/tester/kravpostene.test.ts: byggherren som mener den andre beregningsregelen, må oppgi den, og kan ikke mene den TE krever",
 ]
 utfall = "med videre"
-grunn = "Ingen egen feilinnføring. Gir UGYLDIG_VURDERING. Leseren avviser også et lagret svar med begge deler (samme sted som raden om hvilken oppgjørsform byggherren mener)."
+bygget = [
+  "kjerne/tester/svarlagene.test.ts: vederlaget: en oppgjørsform byggherren mener når tilbudet aksepteres, er et svar kjernen ikke godtar, i utkastet som når svaret sendes (punkt 34.2.2, arbeidsvalget i #479, #2171)",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: et spørsmål om oppgjørsformen kjernen ikke stiller for kravposten, avviser kontrollen når det besvares, og et som stilles, godtar den (KA-U57 (d), KA-U64, KA-U68, KA-U69, KA-U71, VS-U56, #2171)",
+]
+grunn = "Gir UGYLDIG_VURDERING. Leseren avviser også et lagret svar med begge deler (samme sted som raden om hvilken oppgjørsform byggherren mener)."
 dekning = "modellen"
 i_det_nye = "Hvert tilfelle har én form (Tilfeller Oppgjoer)."
 
@@ -890,102 +1017,125 @@ tester = [
   "kjerne/tester/kravpostene.test.ts: kravet om tilbud gjelder ikke en kravpost med fast sum",
 ]
 utfall = "med videre"
-grunn = "Ingen egen feilinnføring. Gir UGYLDIG_VURDERING."
+bygget = [
+  "kjerne/tester/kravpostene.test.ts: kravet om tilbud gjelder ikke en kravpost med fast sum (KA-U69)",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: kravet om tilbud når byggherren godtar beregningsregelen, eller for en kravpost etter tilbudet, er et svar kjernen ikke godtar (KA-U69, KA-U71, #2171)",
+]
+grunn = "Gir UGYLDIG_VURDERING."
 dekning = "modellen"
 i_det_nye = "Ledd.kanSendes (p.oppgjoer.erForm)."
 
 [[regel]]
 id = "VK-66"
-regel = "Byggherren kan mene at en annen oppgjørsform gjelder, og for det tilfellet at totalentreprenørens legges til grunn, si at varselet etter punkt 34.3.3 eller 34.4 kom for sent. For justerte enhetspriser kan de også si om enhetsprisene skal justeres."
-sted = [
-  "kjerne/regler/vederlag.ts:kontrollerOppgjoersformen",
-  "kjerne/regler/vederlag.ts:lagIKravposten",
-  "kjerne/regler/vederlag.ts:stiltIKravposten",
-]
+regel = "Byggherren kan mene at en annen oppgjørsform gjelder, og for det tilfellet at totalentreprenørens legges til grunn, si om enhetsprisene skal justeres og gjøre innsigelsen etter punkt 34.3.3. Da står regningsarbeidet først, så avslaget, og så innsigelsene etter punkt 34.1.3 og 34.3.3. Etter punkt 34.4 er det bare en merknad uten ledd."
+sted = ["kjerne/regler/vederlag.ts:formrekkefolgen", "kjerne/regler/vederlag.ts:formleddene"]
 belegg = ["OV-U115 punkt 23", "KA-U64", "VS-U160"]
 tester = [
   "kjerne/tester/kravpostene.test.ts: byggherren som mener regningsarbeid, kan subsidiært gjøre gjeldende at varselet etter punkt 34.3.3 kom for sent",
 ]
 utfall = "med videre"
-endring = "Avslår de justeringen, står regningsarbeidet først, så avslaget, og så innsigelsene etter punkt 34.1.3 og 34.3.3 (VS-U160)."
-grunn = "Ingen egen feilinnføring."
+bygget = [
+  "kjerne/tester/kravpostene.test.ts: byggherren som mener regningsarbeid, kan subsidiært bestride justeringen og deretter gjøre innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160)",
+  "kjerne/tester/oppgjoersformene.test.ts: RS-31 og RS-45 har justeringen subsidiært til den andre formen og avslaget foran V7",
+  "kjerne/tester/oppgjoersformene.test.ts: V33: gjelder også for regningsarbeidet i vilkårene, utkastet og brevet",
+]
 dekning = "modellen"
 i_det_nye = "annenForm foran 34.3.3 (Innsigelse.plass, annenFormErEnAnnen)."
 
 [[regel]]
 id = "VK-67"
-regel = "Godtar byggherren enhetspriser, og kreves de justert, må de si om enhetsprisene skal justeres. Godtar de ikke enhetspriser, er det frivillig. Spørsmålet stilles bare for justerte enhetspriser."
+regel = "Godtar byggherren justerte enhetspriser, må de si om enhetsprisene skal justeres. Godtar de ikke oppgjørsformen, er det frivillig, men påkrevd når de svarer for det tilfellet at kravets oppgjørsform gjelder. Spørsmålet stilles også for ordinære enhetspriser når byggherren krever tilbud."
 sted = [
   "kjerne/regler/vederlag.ts:ubesvartIKravposten",
   "kjerne/regler/vederlag.ts:kontrollerOppgjoersformen",
 ]
 belegg = ["VS-U146 punkt 15", "NS 8407 punkt 34.3.2"]
 utfall = "med videre"
+bygget = [
+  "M:F714",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: med justerte enhetspriser godtatt er justeringen og svaret på varselet påkrevd (VS-U146 punkt 12, OV-U115)",
+  "kjerne/tester/kravpostene.test.ts: standpunktet til varselet og justeringen gjelder bare kravposter som har dem (KA-U64, KA-U68)",
+]
 dekning = "modellen"
 i_det_nye = "Svaret er enhetspriser eller justerteEnhetspriser (Form). Skjemaets spørsmål finnes ikke."
 dekker = ["M:F714"]
 
 [[regel]]
 id = "VK-68"
-regel = "Byggherren kan bare svare på varselet etter punkt 34.3.3 for justerte enhetspriser og etter punkt 34.4 for regningsarbeid."
+regel = "Byggherren kan svare på varselet etter punkt 34.3.3 for alle kravposter etter enhetspriser, også uten justering, og etter punkt 34.4 for regningsarbeid, men ikke for fast sum (VS-U167)."
 sted = [
   "kjerne/regler/vederlag.ts:kontrollerOppgjoersformen",
-  "kjerne/regler/vederlag.ts:stiltIKravposten",
+  "kjerne/spor/vederlag/kommando.ts:svarhjemmel",
 ]
 belegg = ["VS-U146 tabellen, V7 og V8", "VS-U167"]
 tester = ["kjerne/tester/kravpostene.test.ts: linje 1154"]
 utfall = "med videre"
-endring = "Svaret følger varslene kravposten viser til, også når varselet er gitt etter en annen bestemmelse (VS-U146 punkt 9 og 14). Innsigelsen etter punkt 34.3.3 kan gjøres mot alle kravposter krevd etter enhetspriser, også når totalentreprenøren ikke sier at de er justert (VS-U167)."
-grunn = "Ingen egen feilinnføring. Gir UGYLDIG_VURDERING."
+bygget = [
+  "kjerne/tester/oppgjoersformene.test.ts: V7 avvises mot fast sum og regningsarbeid, og godtas mot justerte enhetspriser",
+  "kjerne/tester/oppgjoersformene.test.ts: innsigelsen etter punkt 34.3.3 uten eget ledd gjelder bare hvis enhetspriser legges til grunn",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: et spørsmål om oppgjørsformen kjernen ikke stiller for kravposten, avviser kontrollen når det besvares, og et som stilles, godtar den (KA-U57 (d), KA-U64, KA-U68, KA-U69, KA-U71, VS-U56, #2171)",
+]
+grunn = "Gir UGYLDIG_VURDERING."
 dekning = "modellen"
 i_det_nye = "innsigelsenPasser (34.3.3); merknad i Ledd.kanSendes (34.4)."
 
 [[regel]]
 id = "VK-69"
 regel = "Byggherren kan avslå at enhetsprisene justeres, og samtidig si at varselet etter punkt 34.3.3 kom for sent."
-sted = ["kjerne/regler/vederlag.ts:kontrollerOppgjoersformen"]
+sted = ["kjerne/regler/vederlag.ts:formleddene"]
 belegg = ["OV-U115 punkt 23", "VS-U158", "VS-U160"]
 utfall = "med videre"
 endring = "Avslaget står foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2. Innsigelsen gjelder bare dersom avslaget ikke fører fram. Svaret sier ikke hva som gjelder hvis verken avslaget eller innsigelsen fører fram (VS-U158). Har byggherren også innsigelsen etter punkt 34.1.3, gjelder avslaget uten utgiftene som alt var påløpt (VS-U160)."
+bygget = [
+  "kjerne/tester/oppgjoersformene.test.ts: RS-46 har avslaget på justeringen foran V6 og V7",
+  "kjerne/tester/oppgjoersformene.test.ts: V30: avslaget på justeringen står foran innsigelsen etter punkt 34.1.3 i brevet og standpunktene, og prisene justeres ikke når svaret godtas",
+  "kjerne/tester/varselsvar.test.ts: etter punkt 34.3.3 har innsigelsen bare betydning hvis avslaget på justeringen ikke fører frem (VS-U158)",
+]
 dekning = "delvis"
 tema = ["oppgjørsformene og kravpostene"]
 
 [[regel]]
 id = "VK-70"
 regel = "Svaret på en kravpost går gjennom punkt 34.1.2, punkt 34.1.3, oppgjørsformen, varselet etter punkt 34.3.3 og til slutt beløpet eller justeringen. Hvert ledd gjelder bare når de foran ikke fører fram. Et ledd som ikke er brukt, tar ikke plass."
-sted = ["kjerne/regler/vederlag.ts:lagIKravposten", "kjerne/regler/vederlag.ts:lagene"]
+sted = ["kjerne/regler/vederlag.ts:postresultater", "kjerne/regler/vederlag.ts:formrekkefolgen"]
 belegg = ["VS-U146 punkt 15", "OV-U115 punkt 8 og 23", "VS-U158", "VS-U160"]
 utfall = "med videre"
 endring = "Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2 (VS-U158). Mener de at posten skal gjøres opp som regningsarbeid, står det foran avslaget (VS-U160). Hvert ledd forutsetter at også de neste fører fram (VS-U165)."
+bygget = [
+  "kjerne/tester/oppgjoersformene.test.ts: RS-46 har avslaget på justeringen foran V6 og V7",
+  "kjerne/tester/oppgjoersformene.test.ts: RS-31 og RS-45 har justeringen subsidiært til den andre formen og avslaget foran V7",
+  "kjerne/tester/vederlagsleddene.test.ts: tre innsigelser mot én kravpost gir fire ledd, og en unntatt kravpost har ett",
+]
 dekning = "begge"
 i_det_nye = "Innsigelse.plass; REKKEFOELGEN. Prøven uten oppgjørsformen."
 dekker = ["M:F544"]
 
 [[regel]]
 id = "VK-71"
-regel = "Alle kravpostene i svaret har like mange ledd, det høyeste antallet i kravet. En kravpost uten egen innsigelse gjentar det samme beløpet."
-sted = [
-  "kjerne/regler/vederlag.ts:lagene",
-  "kjerne/regler/vederlag.ts:postresultater",
-  "kjerne/spor/vederlag/format.ts:kontrollerUtregningenPerPost",
-]
+regel = "Hver kravpost har sine egne ledd: ett for hver innsigelse eller hvert standpunkt som gjelder den, og ett til slutt. En kravpost uten innsigelse har ett ledd."
+sted = ["kjerne/regler/vederlag.ts:postresultater"]
 belegg = ["LV-U85 punkt 3 og 6"]
 tester = ["kjerne/tester/svarlagene.test.ts"]
 utfall = "med videre"
-endring = "Leddene regnes for hver kravpost (VS-U146 punkt 15, VE-11)."
-grunn = "Verken feilkode eller feilinnføring. Leseren stopper en sak med ulikt antall."
+bygget = [
+  "kjerne/tester/vederlagsleddene.test.ts: tre innsigelser mot én kravpost gir fire ledd, og en unntatt kravpost har ett",
+  "kjerne/tester/saerskilt.test.ts: hver post har brevets ledd, og bare P2 har begrensningen (MM-U79, OV-U155)",
+]
+grunn = "Leseren stopper en sak med ulikt antall."
 dekning = "begge"
 i_det_nye = "Ledd og Postsvar har egne tilfeller for hver kravpost."
 
 [[regel]]
 id = "VK-72"
 regel = "En innsigelse som bare gjelder én kravpost, påvirker ikke de andre. Det gjelder varselet etter punkt 34.3.3, en oppgjørsform byggherren ikke godtar, og et tilbud de ikke aksepterer."
-sted = [
-  "kjerne/spor/vederlag/format.ts:rammerKravposten",
-  "kjerne/spor/vederlag/format.ts:LESING_I_VEDERLAGET",
-]
+sted = ["kjerne/spor/vederlag/format.ts:standpunkteneMedVilkaar"]
 belegg = ["LV-U85 punkt 5 og 8", "OV-U115 punkt 23"]
 utfall = "med videre"
+bygget = [
+  "M:F531",
+  "M:F815",
+  "kjerne/tester/oppgjoersformene.test.ts: bare én kravpost rammes av innsigelsen i vilkårene, brevet og utkastet",
+]
 dekning = "modellen"
 i_det_nye = "leddetKanSendes for hver kravpost."
 dekker = ["M:F531", "M:F815"]
@@ -995,24 +1145,33 @@ id = "VK-73"
 regel = "Et for sent varsel etter punkt 34.4 har ingen virkning på svaret og gir ikke et eget ledd. Løsningen viser det bare."
 sted = [
   "kjerne/spor/vederlag/format.ts:erInnsigelseIVederlaget",
-  "kjerne/regler/vederlag.ts:lagIKravposten",
+  "kjerne/regler/vederlag.ts:formleddene",
 ]
 belegg = ["OV-U115 punkt 11", "VS-U146 punkt 15"]
 utfall = "med videre"
 endring = "Det hindrer heller ikke lenger sammenfall (VS-U146 punkt 12, VE-12)."
+bygget = [
+  "M:F763",
+  "kjerne/tester/oppgjoersformene.test.ts: merknaden etter punkt 34.4 hindrer ikke sammenfall (C9)",
+  "kjerne/tester/vederlagsutfall.test.ts: merknad etter 34.4 alene hindrer ikke sammenfall (VS-U146 punkt 12 og V8)",
+]
 dekning = "modellen"
 i_det_nye = "Ledd.merknad og merknadenHindrerIkke."
 dekker = ["M:F763"]
 
 [[regel]]
 id = "VK-74"
-regel = "Godtar byggherren ikke at enhetsprisene justeres, er det en innsigelse i svaret, men ikke et vilkår for noe senere ledd."
+regel = "Avslår byggherren at enhetsprisene justeres, hindrer det sammenfall. Har de også en innsigelse etter punkt 34.1.3 eller 34.3.3 mot kravposten, er avslaget et vilkår for de senere leddene (VS-U158)."
 sted = [
   "kjerne/spor/vederlag/format.ts:erInnsigelseIVederlaget",
-  "kjerne/spor/vederlag/format.ts:innsigelsenIVederlaget",
+  "kjerne/regler/vederlag.ts:avslaarJusteringen",
 ]
 belegg = ["LV-U85 punkt 2"]
 utfall = "med videre"
+bygget = [
+  "M:F762",
+  "kjerne/tester/oppgjoersformene.test.ts: V30: avslaget på justeringen står foran innsigelsen etter punkt 34.1.3 i brevet og standpunktene, og prisene justeres ikke når svaret godtas",
+]
 grunn = "Vedtakene i VS-U146 bruker «innsigelse» bare om varsler. Betegnelsen må velges på nytt, men virkningen er lik."
 dekning = "modellen"
 i_det_nye = ".form .enhetspriser uten innsigelse; Ledd.godkjenner gir ikke sammenfall."
@@ -1020,6 +1179,7 @@ dekker = ["M:F762"]
 
 [[regel]]
 id = "VK-75"
+steg = 6
 regel = "Løsningen summerer det byggherren godkjenner i det første og i det siste leddet over alle kravpostene. En kravpost uten fast beløp regnes ikke med. Har ingen kravpost fast beløp, er det ingen sum, ikke 0 kr, og løsningen sier hvor mange det gjelder."
 sted = [
   "kjerne/regler/vederlag.ts:beregnVederlag",
@@ -1046,12 +1206,18 @@ sted = ["kjerne/spor/vederlag/format.ts:standpunktIVederlaget"]
 belegg = ["LV-U85 punkt 1 og 6", "VS-U146 punkt 15"]
 utfall = "med videre"
 endring = "Brevet sier begge beløpene (VS-U146 punkt 15)."
+bygget = [
+  "M:F182",
+  "M:F2337g",
+  "kjerne/tester/saerskilt.test.ts: beløpet for hver post og beløpet etter begrensningen står på standpunktene, og utregningen har totalene og beløpet per post og vilkår (OV-U26, OV-U155)",
+]
 dekning = "begge"
 i_det_nye = "Tilfeller.foerst og ellers; foerst og Standpunkt.ellers."
 dekker = ["M:F182"]
 
 [[regel]]
 id = "VK-77"
+steg = 8
 regel = "Svaret er godkjent bare når alle beløpene er godkjent fullt, alle oppgjørsformene er godtatt, justeringen er godtatt og varselet etter punkt 34.3.3 ikke er gjort gjeldende som for sent. Ellers er det delvis godkjent, og avslått når summen er 0 kr."
 sted = [
   "kjerne/regler/vederlag.ts:resultatAvBeloep",
@@ -1067,6 +1233,7 @@ tema = ["rapporten, sakslisten og visningen"]
 
 [[regel]]
 id = "VK-78"
+steg = 8
 regel = "En sum på 0 kr er ikke et avslag når en kravpost er uten fast beløp, eller når byggherren mener at posten skal bli 0 kr. Er begrensningen etter punkt 34.1.3 brukt på den særskilte vederlagsjusteringen, er 0 kr i det første leddet likevel et avslag."
 sted = [
   "kjerne/regler/vederlag.ts:resultatAvBeloep",
@@ -1082,25 +1249,30 @@ tema = ["bestridelse og fradrag", "rapporten, sakslisten og visningen"]
 
 [[regel]]
 id = "VK-79"
-regel = "Svaret viser et subsidiært resultat og beløp bare når det har mer enn ett ledd."
-sted = [
-  "kjerne/regler/vederlag.ts:beregnVederlag",
-  "kjerne/spor/vederlag/format.ts:kontrollerUtregningenPerPost",
-]
+regel = "Svaret har et samlet subsidiært resultat og beløp bare når minst én kravpost har mer enn ett ledd. Hver kravpost har sine egne ledd med beløp."
+sted = ["kjerne/regler/vederlag.ts:utledVederlag"]
 belegg = ["LV-U85 punkt 2"]
 tester = ["kjerne/tester/svarlagene.test.ts"]
 utfall = "med videre"
-endring = "Regnes for hver kravpost (VE-11)."
-grunn = "Verken feilkode eller feilinnføring. Leseren stopper en sak der det ikke stemmer."
+bygget = [
+  "kjerne/tester/kravpostene.test.ts: svaret på to kravposter med fast sum navngir kravposten i brevet, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)",
+  "kjerne/tester/saerskilt.test.ts: beløpet for hver post og beløpet etter begrensningen står på standpunktene, og utregningen har totalene og beløpet per post og vilkår (OV-U26, OV-U155)",
+  "kjerne/tester/vederlagsleddene.test.ts: tre innsigelser mot én kravpost gir fire ledd, og en unntatt kravpost har ett",
+]
+grunn = "Leseren stopper en sak der det ikke stemmer."
 dekning = "prøven"
 i_det_nye = "svardelen viser vilkår bare når kravposten har ledd."
 
 [[regel]]
 id = "VK-80"
 regel = "Svaret kan bare ha en akseptfrist når byggherren godkjenner et beløp over 0 kr for minst én kravpost, i et av leddene."
-sted = ["kjerne/spor/vederlag/format.ts:godkjennerBeloepIEtLag"]
+sted = ["kjerne/spor/vederlag/format.ts:godkjennerBeloepIEtLedd"]
 belegg = ["HF-U23 punkt 1"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/akseptfristen.test.ts: et svar på forholdet, et helt avslag og et svar som godkjenner hele kravet, kan ikke ha en akseptfrist (punkt 1)",
+  "kjerne/tester/akseptfristen.test.ts: et svar som godkjenner en del av beløpet, kan ha en akseptfrist, og den lagres i svaret (punkt 1 og 4)",
+]
 grunn = "Selve avvisningen er i delen for kommandoene."
 dekning = "mangler"
 i_det_nye = "Akseptfrist: Akseptfristen finnes ikke."
@@ -1121,14 +1293,17 @@ dekker = ["M:F178", "M:F189"]
 
 [[regel]]
 id = "VK-82"
-regel = "Et lagret svar på vederlagskravet må ha standpunktene i fast rekkefølge: punkt 34.1.2, så hver kravpost samlet med oppgjørsformen, varselet, justeringen og beløpet, og til slutt punkt 34.1.3 og den særskilte vederlagsjusteringen. Hvert standpunkt gjelder én kravpost og står høyst én gang. Ellers er saken ikke forstått."
+regel = "Et lagret svar på vederlagskravet har punkt 34.1.2 først og så hver kravpost samlet: punkt 34.1.3, oppgjørsformen, varselet etter punkt 34.3.3, justeringen og beløpet. Hvert standpunkt står høyst én gang. Kravpostene kan stå i hvilken som helst rekkefølge. Ellers er saken ikke forstått. Rekkefølgen på vilkårene er lagret på beløpet."
 sted = [
   "kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet",
   "kjerne/spor/vederlag/format.ts:standpunktIVederlaget",
 ]
 belegg = ["MM-U2", "OV-U115 punkt 8", "OV-U155"]
 utfall = "med videre"
-endring = "Rekkefølgen endres når standpunktene til varslene står for hver kravpost (VS-U146 punkt 15, VE-11). Rekkefølgen for hver kravpost står i OV-U155."
+bygget = [
+  "kjerne/tester/kjerne.test.ts: %s er ikke forstått",
+  "kjerne/tester/kjerne.test.ts: kravpostene kan stå i omvendt rekkefølge (OV-U152)",
+]
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: Innsigelse.plass gjelder sendingen. Leseren prøver ikke rekkefølgen."
 tema = ["journalen og formatet"]
@@ -1139,11 +1314,17 @@ dekker = [
 
 [[regel]]
 id = "VK-83"
-regel = "Et lagret svar må ha én rad i utregningen for hver kravpost, i samme rekkefølge som svaret. Summene må stemme med radene. Ellers er saken ikke forstått."
-sted = ["kjerne/spor/vederlag/format.ts:kontrollerUtregningenPerPost"]
+regel = "Et lagret svar har ikke en utregning. Det må ha ett standpunkt til beløpet for hver kravpost i kravet og ingen andre, og vilkårene må stemme med standpunktene. Ellers er saken ikke forstått."
+sted = [
+  "kjerne/spor/vederlag/frysing.ts:utregningenFraStandpunktene",
+  "kjerne/spor/vederlag/utledning.ts:kontrollerPostene",
+]
 belegg = ["MM-U2", "LV-U85 punkt 1"]
 utfall = "med videre"
-endring = "Leddene er ikke lenger like mange for alle kravpostene (VE-11)."
+bygget = [
+  "kjerne/tester/sendtVederlag.test.ts: en lagret utregning med postlag avvises (MM-U79, OV-U155)",
+  "kjerne/tester/ekstra-kravpost.test.ts: saken er ikke forstått når vederlagssvaret har et ekstra beløp for en %s kravpost (OV-U23, KA-U57 (c), OV-U152)",
+]
 grunn = "Kontrollen av summene prøves av F397 og F497."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: henvisningene prøver at kravpostene er de samme. Mangler rekkefølgen, summene og godkjenner_alt."
@@ -1244,6 +1425,11 @@ sted = [
 belegg = ["VS-U146 punkt 16"]
 utfall = "med videre"
 endring = "Byggherren kan bare svare når de har en innsigelse, eller har hatt det i et brev i saken. Unntaket er V7 (VE-17)."
+bygget = [
+  "kjerne/tester/varselsvar.test.ts: VS-U110: svaret på varselet etter punkt %s som bare sier at varselet kom i tide, avvises",
+  "kjerne/tester/varselsvar.test.ts: et eget svar uten innsigelse krever en tidligere innsigelse etter 34.4 (VS-U179)",
+  "kjerne/tester/varselbyttev6.test.ts: avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 punkt 6)",
+]
 dekning = "modellen"
 i_det_nye = "varseletKanBesvares."
 dekker = ["K:kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet:INGEN_VARSEL"]
@@ -1295,10 +1481,18 @@ dekker = [
 [[regel]]
 id = "VK-92"
 regel = "En rettet dato på varselet åpner ikke for å svare bare på det, så lenge et krav som bygger på varselet, står i saken."
-sted = ["kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet"]
+sted = [
+  "kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet",
+  "kjerne/utledning/varslene.ts:hindrerSvarForSeg",
+]
 belegg = ["VS-U146 punkt 11 og 16"]
 utfall = "med videre"
 endring = "Sperren følger kravet som står, ikke svaret på det. Er kravet trukket, eller er varselet byttet så ikke noe krav bygger på det, kan varselet besvares for seg."
+bygget = [
+  "M:F2456a",
+  "M:F3324af",
+  "kjerne/tester/varselsvar.test.ts: svaret på varselet avvises straks kravet bygger på det (VS-U146 punkt 16)",
+]
 dekning = "mangler"
 tema = ["svaret, varslene og innsigelsene"]
 dekker = []
@@ -1337,6 +1531,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Etter en tidligere innsigelse etter punkt 34.3.3 i saken må byggherren også ta uttrykkelig stilling til varselet."
+bygget = [
+  "M:F2177d",
+  "M:F2333e",
+  "kjerne/tester/varselsvar.test.ts: eget svar etter punkt 34.3.3 meddeler også ingen innsigelse med godtar_justering %s (VS-U178)",
+]
 dekning = "delvis"
 i_det_nye = "Svar på varselet alene: Kan alltid sendes etter 34.3.3. Mangler standpunktet om justering."
 tema = ["svaret, varslene og innsigelsene"]
@@ -1359,6 +1558,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Byggherren kan også si at varselet mangler (VS-U146 punkt 14, VE-17 og VE-36)."
+bygget = [
+  "M:F774",
+  "kjerne/tester/varselsvar.test.ts: svaret %s avvises (punkt 32)",
+  "kjerne/tester/svarhenvisninger.test.ts: %s skiller grunnlaget i kravet fra innsigelse mot selve varselet (VS-U146 punkt 16, VS-U167)",
+]
 dekning = "modellen"
 i_det_nye = "svarBarePaaVarselTrengerGrunn. Skiller ikke «for sent» fra «mangler»."
 dekker = ["X:kjerne/regler/vederlag.ts:kontrollerSvaretPaaVarselet", "M:F774", "M:F2177n"]
@@ -1372,6 +1576,7 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 16", "MM-U2"]
 utfall = "med videre"
+mangler = "Prøven mangler. Kommandoen avviser andre felt enn standpunktene til varselet, justeringen og hva innsigelsen gjelder. Testen viser at et lagret svar med utregning ikke er forstått. At kommandoen avviser et beløp, har ingen egen prøve."
 dekning = "delvis"
 i_det_nye = "Svar på varselet alene: omVarsler har ingen beløp. Mangler formatet og leseren."
 tema = ["svaret, varslene og innsigelsene"]
@@ -1398,9 +1603,13 @@ regel = "Mangler eller strider flere ting i svaret på varselet, viser løsninge
 sted = [
   "kjerne/regler/vederlag.ts:kontrollerSvaretPaaVarselet",
   "kjerne/spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet",
-  "kjerne/spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet",
 ]
 utfall = "med videre"
+bygget = [
+  "M:F2821a",
+  "kjerne/tester/varselsvar.test.ts: et svar etter punkt 34.1.2 med justeringen og uten rettidigheten gir begge feltene (VS-U87 punkt 32, #2821)",
+  "kjerne/tester/varselsvar.test.ts: projeksjonen og avvisningen gir samme felt for hjemlene og valgene, også INGEN_INNSIGELSE (VS-U110, #2821)",
+]
 grunn = "Teknisk regel."
 dekning = "mangler"
 i_det_nye = "Skjemaet: Prøven gir bare det første bruddet (brevetKanSendes)."
@@ -1409,14 +1618,18 @@ dekker = ["M:F2821a", "M:F2840b"]
 
 [[regel]]
 id = "VK-99"
-regel = "Mens byggherren fyller ut svaret, viser løsningen alle spørsmålene som gjelder, også de besvarte, og hvilke som mangler: først punkt 34.1.2, så hver kravpost i kravets rekkefølge."
+regel = "Skjemaet viser alle spørsmålene som gjelder, også de besvarte, og hvilke som mangler: først punkt 34.1.2 samlet, så hver kravpost i kravets rekkefølge. Spørsmålene etter punkt 34.1.3, 34.3.3 og 34.4 stilles én gang for hver kravpost, og byggherren kan peke ut varslene innsigelsen gjelder."
 sted = [
   "kjerne/spor/vederlag/kommando.ts:spoersmaaleneIVederlaget",
   "kjerne/regler/vederlag.ts:stilteSpoersmaal",
 ]
 belegg = ["VS-U146 punkt 12", "VS-U164"]
 utfall = "med videre"
-endring = "Spørsmålene om varslene stilles for hvert varsel, også etter punkt 34.3.3 og 34.4 (VE-15), men samlet for varslene etter punkt 34.1.2 (VS-U164)."
+bygget = [
+  "M:F796",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: spørsmålene regelen stiller, står også når de er besvart: varselet etter § 34.1.2 der varslingsplikten gjelder, beløpet for en kravpost med fast sum når tilbudet ikke avslås, og oppgjørsformen (OV-U15, KA-U57 (d), KA-U66, KA-U72, #2279)",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: for en kravpost etter en beregningsregel stilles ikke beløpet, men varselet etter § 34.4 og kravet om tilbud (KA-U64, KA-U66, KA-U71, #2279)",
+]
 dekning = "mangler"
 i_det_nye = "Skjemaet: Ingen liste over spørsmålene."
 tema = ["skjemaene og hva som tilbys"]
@@ -1430,6 +1643,11 @@ sted = [
   "kjerne/spor/vederlag/kommando.ts:feilIOppgjoersformen",
 ]
 utfall = "med videre"
+bygget = [
+  "M:F757",
+  "kjerne/tester/svarlagene.test.ts: vederlaget: kravet om tilbud når byggherren godtar beregningsregelen, eller for en kravpost etter tilbudet, er et svar kjernen ikke godtar (KA-U69, KA-U71, #2171)",
+  "kjerne/tester/varselsvar.test.ts: projeksjonen og avvisningen gir samme felt for hjemlene og valgene, også INGEN_INNSIGELSE (VS-U110, #2821)",
+]
 grunn = "Teknisk regel. De enkelte tilfellene står i radene om beløpet, punkt 34.1.2 og punkt 34.1.3."
 dekning = "delvis"
 i_det_nye = "Skjemaet: vurder uten sending bruker de samme reglene. Mangler skillet mellom manglende og ugyldig."
@@ -1440,11 +1658,12 @@ dekker = ["M:F757"]
 id = "VK-101"
 regel = "Skjemaet viser leddene også før alt er besvart. Et svar som mangler eller ikke kan sendes, stopper ikke visningen av resten."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:lagIVederlaget",
+  "kjerne/spor/vederlag/kommando.ts:standpunkteneIUtkastet",
   "kjerne/spor/vederlag/kommando.ts:utenAvvisteSvar",
 ]
 belegg = ["LV-U85 punkt 2"]
 utfall = "med videre"
+bygget = ["M:F760", "M:F748", "M:F1294f"]
 dekning = "mangler"
 i_det_nye = "Skjemaet: Et ufullstendig svar gir bare et brudd."
 tema = ["skjemaene og hva som tilbys"]
@@ -1452,14 +1671,18 @@ dekker = ["M:F760", "M:F748", "M:F751", "M:F1294f"]
 
 [[regel]]
 id = "VK-102"
-regel = "Et ubesvart spørsmål vises i det leddet det kan komme til å stå i. For beløpet regnes oppgjørsformen som godtatt. For oppgjørsformen regnes enhetspriser og regningsarbeid som ikke godtatt, og for justeringen regnes varselet etter punkt 34.3.3 som for sent. Skjemaet sier fortsatt at spørsmålet er ubesvart."
+regel = "Et ubesvart spørsmål vises med vilkårene det kan få. Oppgjørsformen regnes som godtatt, og for justeringen regnes varselet etter punkt 34.3.3 som for sent. Skjemaet sier fortsatt at spørsmålet er ubesvart. Vilkårene står for hver kravpost."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:lagIVederlaget",
+  "kjerne/spor/vederlag/kommando.ts:standpunkteneIUtkastet",
   "kjerne/spor/vederlag/kommando.ts:besvart",
 ]
 belegg = ["LV-U85 punkt 2 og 5"]
 utfall = "med videre"
-endring = "Må følge de nye leddene for hver kravpost og hvert varsel (VE-11, VE-15 og VE-33)."
+bygget = [
+  "M:F640",
+  "M:F641",
+  "kjerne/tester/svarlagene.test.ts: i en kravpost etter justerte enhetspriser står oppgjørsformen, varselet etter § 34.3.3 og justeringen ubesvart, med vilkårene skjemaet viser, før de er besvart (OV-U33, VS-U56, #1925)",
+]
 dekning = "mangler"
 i_det_nye = "Skjemaet: Ubesvarte spørsmål har ikke plass i leddene."
 tema = ["skjemaene og hva som tilbys"]
@@ -1469,11 +1692,12 @@ dekker = ["M:F640", "M:F641"]
 id = "VK-103"
 regel = "Skjemaet sier for hvert ledd hvilken kravpost det gjelder, og hvilke innsigelser det bygger på. Er forholdet avslått eller påberopt for sent, står det også som en forutsetning."
 sted = [
-  "kjerne/spor/vederlag/kommando.ts:lagIUtfyllingen",
-  "kjerne/spor/vederlag/kommando.ts:rammerIVederlaget",
+  "kjerne/spor/vederlag/kommando.ts:standpunkteneIUtkastet",
+  "kjerne/spor/vederlag/format.ts:standpunkteneMedVilkaar",
 ]
 belegg = ["LV-U85 punkt 2 og 4"]
 utfall = "med videre"
+bygget = ["M:F509", "M:F424", "M:F2825h"]
 dekning = "mangler"
 i_det_nye = "Skjemaet: Leddene vises bare i brevet."
 tema = ["skjemaene og hva som tilbys"]
@@ -1539,18 +1763,25 @@ regel = "Datoen for utgiftene må være en dato som finnes."
 sted = ["kjerne/spor/vederlag/kommando.ts:kravfeil"]
 tester = ["kjerne/tester/kunnskapsdatoen.test.ts"]
 utfall = "med videre"
-grunn = "Teknisk regel. Verken feilkode eller feilinnføring. At den ikke kan være senere enn brevet (VS-U146 punkt 17), kontrolleres i delen for kommandoene."
+bygget = [
+  "kjerne/tester/kunnskapsdatoen.test.ts: bare varselet etter § 34.1.3 har datoen, og en dato som ikke finnes, avvises av formen (VS-U86 punkt 12)",
+]
+grunn = "Teknisk regel. At den ikke kan være senere enn brevet (VS-U146 punkt 17), kontrolleres i delen for kommandoene."
 dekning = "mangler"
 i_det_nye = "Datoen for utgiftene: KALENDERDAG prøver bare formen, så 31. februar godtas."
 tema = ["datoene og rettingen av dem"]
 
 [[regel]]
 id = "VK-109"
-regel = "Det egne brevet om datoen for utgiftene må vise til det første varselet etter punkt 34.1.3 i saken. Finnes det ikke noe slikt varsel, avvises brevet."
+regel = "Det egne brevet om datoen for utgiftene viser til det varselet etter punkt 34.1.3 datoen gjelder. Finnes det ikke noe slikt varsel i saken, avvises brevet."
 sted = ["kjerne/spor/vederlag/kommando.ts:kunnskapsdatoen"]
 belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
-endring = "Det viser til det varselet datoen gjelder (VE-23)."
+bygget = [
+  "M:F2012e",
+  "kjerne/tester/kunnskapsdatoen.test.ts: det egne brevet avvises når datoen er uendret, når den er senere enn brevet, og uten varsel å vise til (D-6 i BF-48, VS-U83)",
+  "kjerne/tester/varsleneikravposten.test.ts: har hver sin dato for når utgiftene ble kjent",
+]
 dekning = "mangler"
 i_det_nye = "Datoen for utgiftene: korrigererDatoen gjelder bare forholdet."
 tema = ["datoene og rettingen av dem"]
@@ -1577,17 +1808,21 @@ dekker = [
 [[regel]]
 id = "VK-111"
 regel = "Datoen for utgiftene kan endres også når saken er avsluttet. Er kravet som var varselet falt bort, viser brevet til varselet i det bortfalte."
-sted = ["kjerne/spor/vederlag/kommando.ts:varseletForKunnskapsdatoen"]
+sted = ["kjerne/spor/vederlag/kommando.ts:varsleneMedKunnskapsdato"]
 belegg = ["VS-U146 punkt 17 og 20"]
 tester = ["kjerne/tester/kunnskapsdatoen.test.ts"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. VS-U146 punkt 20 tillater retting av datoer i en avsluttet sak."
+bygget = [
+  "kjerne/tester/kunnskapsdatoen.test.ts: variant E: i en sak lukket etter GR-U27 godtas brevet, og saken står lukket",
+]
+grunn = "VS-U146 punkt 20 tillater retting av datoer i en avsluttet sak."
 dekning = "mangler"
 i_det_nye = "Datoen for utgiftene: stengtTarDatoer gjelder ikke denne datoen."
 tema = ["datoene og rettingen av dem"]
 
 [[regel]]
 id = "VK-112"
+steg = 8
 regel = "Etter en ny versjon av kravet kan totalentreprenøren kreve det byggherren godkjente i svaret på den forrige. Løsningen fyller ut et nytt krav med kravposten slik den var i versjonen byggherren svarte på, med det godkjente beløpet. En godkjent kravpost som er trukket, tas med igjen."
 sted = ["kjerne/spor/vederlag/kommando.ts:godkjentVederlagskrav"]
 belegg = ["KA-U92"]
@@ -1614,6 +1849,10 @@ regel = "Er det siste kravet alt likt det byggherren godkjente, er det ikke noe 
 sted = ["kjerne/spor/vederlag/kommando.ts:godkjentVederlagskrav"]
 belegg = ["KA-U92"]
 utfall = "med videre"
+bygget = [
+  "M:F1651s",
+  "kjerne/tester/enighetsveien.test.ts: GT-05: er bare beløpet for den endret, er det en vei til enighet",
+]
 dekning = "mangler"
 i_det_nye = "Krev det godkjente: Finnes ikke."
 tema = ["skjemaene og hva som tilbys"]
@@ -1621,11 +1860,15 @@ dekker = ["M:F1651s"]
 
 [[regel]]
 id = "VK-115"
-regel = "Totalentreprenøren kan ikke kreve det byggherren godkjente når byggherren har gjort en innsigelse. Det gjelder også et for sent varsel etter punkt 34.4."
+regel = "Totalentreprenøren kan ikke kreve det byggherren godkjente når byggherren har gjort en innsigelse. Merknaden etter punkt 34.4 hindrer det ikke."
 sted = ["kjerne/spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET"]
 belegg = ["KA-U92"]
 utfall = "med videre"
-endring = "Innsigelsen etter punkt 34.4 er bare en merknad og hindrer ikke lenger (VS-U146 punkt 12, VE-12)."
+bygget = [
+  "M:F1651p",
+  "kjerne/tester/enighetsveien.test.ts: GT-07: den eneste kravposten er regningsarbeid med merknaden etter punkt 34.4, så grunnen er at den ikke har noe beløp (VS-U146 V8)",
+  "kjerne/tester/enighetsveien.test.ts: GT-07: varselet for den kom for sent, så byggherren sender et nytt svar først",
+]
 dekning = "mangler"
 i_det_nye = "Krev det godkjente: Finnes ikke."
 tema = ["skjemaene og hva som tilbys"]
@@ -1637,7 +1880,9 @@ regel = "Kravet på det byggherren godkjente oppgir ikke datoen for utgiftene et
 sted = ["kjerne/spor/vederlag/kommando.ts:godkjentVederlagskrav"]
 belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring."
+bygget = [
+  "kjerne/tester/enighetsveien.test.ts: GT-05: beløpet kreves, uten datoen fra den første versjonen (VS-U86 punkt 12)",
+]
 dekning = "mangler"
 i_det_nye = "Krev det godkjente: Finnes ikke."
 tema = ["skjemaene og hva som tilbys"]
@@ -1649,20 +1894,28 @@ sted = ["kjerne/regler/svarkontroll.ts:kontrollerForholdet"]
 belegg = ["NS 8407 punkt 32.3", "GR-U41"]
 tester = ["kjerne/tester/kjerne.test.ts: linje 1564"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/kjerne.test.ts: frafall avvises i %s, som ikke er byggherrens eget pålegg",
+  "kjerne/tester/innsigelsenetter322.test.ts: for %s følger GR-U18",
+]
 grunn = "Ingen egen feilinnføring i delen. Hvilke svar som passer, står i delen for forholdet."
 dekning = "modellen"
 i_det_nye = "kanFrafalles og svaretOmForholdetKanSendes."
 
 [[regel]]
 id = "VK-118"
-regel = "Gjelder varselet etter punkt 32.2, må byggherren si om det kom i tide. Gjelder det ikke, kan de ikke svare på det."
+regel = "Gjelder varselet etter punkt 32.2, må byggherren si om de har en innsigelse. Gjelder det ikke, kan de gjøre innsigelsen likevel. Etter en tidligere innsigelse i saken må de velge på nytt."
 sted = [
   "kjerne/regler/svarkontroll.ts:kontrollerForholdet",
   "kjerne/spor/forhold/kommando.ts:forholdsskjema",
 ]
 belegg = ["VS-U146 punkt 12 og tabellen, V1", "VS-U167", "VS-U178"]
 utfall = "med videre"
-endring = "Også uten varslingsplikt kan byggherren gjøre innsigelse. Etter en tidligere innsigelse i saken må de velge på nytt (FH-34)."
+bygget = [
+  "kjerne/tester/innsigelsenetter322.test.ts: for %s med %o",
+  "kjerne/tester/svarlagene.test.ts: stiller varselet etter punkt 32.2 også der varslingsplikten ikke gjelder, og når det er besvart (VS-U167, #2279)",
+  "M:F794",
+]
 dekning = "delvis"
 i_det_nye = "Varselet etter 32.2: Bare endringer: svaretOmForholdetKanSendes. Mangler at byggherren må svare på spørsmålet."
 tema = ["svaret, varslene og innsigelsene"]
@@ -1694,6 +1947,11 @@ sted = [
 belegg = ["VS-U146 punkt 15", "NS 8407 punkt 33.6.1"]
 utfall = "med videre"
 endring = "Løsningen sperrer aldri innsigelsen etter punkt 33.6.1 og viser bare hva partene har sagt (VS-U154)."
+bygget = [
+  "M:F194",
+  "kjerne/tester/svarlagene.test.ts: fristen: dagene byggherren måtte forstå er et svar kjernen ikke godtar når de er flere enn dagene byggherren godkjenner (VS-U4, D-5, #2156)",
+  "kjerne/tester/svarlagene.test.ts: fristen: når kravet svarer på forespørselen, godtar kjernen innsigelsen om for sen spesifisering med dagene byggherren måtte forstå (VS-U154)",
+]
 dekning = "modellen"
 i_det_nye = "tallKanStemme med 33.6.1. Prøven krever tallet, men godtar negative og brøkdeler."
 tema = ["negative beløp"]
@@ -1815,6 +2073,10 @@ tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/innsigelsenISvaret.test.ts: Mangler uten utpeking etter %s for %j med svar %j",
+  "kjerne/tester/varseldatoogdokument.test.ts: et svar sendt før VS-U173 leses med varslene det gjaldt, også når det første varselet er det samme (MM-U50)",
+]
 endring = "Et sendt svar leses med de varslene det gjaldt, også når et nytt krav nå ville tatt med varselet i et trukket krav (MM-U50)."
 tema = ["svaret, varslene og innsigelsene"]
 dekker = [
