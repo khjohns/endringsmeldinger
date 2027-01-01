@@ -200,9 +200,9 @@ avslått. Byggherren svarer 12. mars likevel 14 dager i sak 2. 16. mars vil tota
 | ID | Det som har skjedd med posten | Aksepten i sak 2 | Posten etterpå | Følger av |
 | --- | --- | --- | --- | --- |
 | AK-01 | Sak 3 bestrider posten 14. mars og krever 18 dager | Tas ikke imot. Løsningen sier at posten er bestridt i sak 3 | 10 dager. Bestridt i sak 3, og bare der | EO-U92 |
-| AK-02 | Som AK-01, men kravet i sak 3 er trukket 15. mars | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, EO-U76 punkt 1, EO-U77 punkt 1 |
-| AK-03 | Som AK-01, men endringsordre 2 ga 12 dager i sak 3 15. mars | Tas ikke imot. Posten er gjort opp | 12 dager. Svaret i sak 2 vises fortsatt | EO-U92, MM-U50 |
-| AK-04 | Ingen annen sak bestrider posten | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, EO-U77 punkt 1 |
+| AK-02 | Som AK-01, men kravet i sak 3 er trukket 15. mars | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, også lesning c, EO-U76 punkt 1, EO-U77 punkt 1 |
+| AK-03 | Som AK-01, men endringsordre 2 ga 12 dager i sak 3 15. mars | Tas ikke imot. Posten er gjort opp | 12 dager. Svaret i sak 2 vises fortsatt | EO-U92, også lesning b og e, MM-U50 |
+| AK-04 | Ingen annen sak bestrider posten | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, også lesning c, EO-U77 punkt 1 |
 | AK-05 | Som AK-01, men endringsordre 2 avslo kravet i sak 3 15. mars | Tas ikke imot. Også avslaget har gjort opp posten | 10 dager | EO-U92, lesning b, EO-U73 punkt 1 |
 
 ## <a id="aapne-rader"></a>Åpne rader
