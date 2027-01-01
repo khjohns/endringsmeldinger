@@ -1091,6 +1091,10 @@ KJENTE_FORHOLD_TIL_OPPHEVET: frozenset = frozenset(
         # HF-U11 presiserer VS-U12 etter forholdet i F6 (#504), som oppdragsgiver svarte ja på.
         # VS-U90 opphever VS-U12 (S-5 A i BF-03, #2442).
         ("hf-u11", "presiserer", "vs-u12", "#2442"),
+        # EO-U83 opphever EO-U63, og EO-U81 opphever EO-U69 (svar 3 A og 1 A 01.01.2027, #3425).
+        ("eo-u72", "presiserer", "eo-u63", "#3425"),
+        ("eo-u73", "endrer", "eo-u63", "#3425"),
+        ("ov-u150", "endrer", "eo-u69", "#3425"),
     }
 )
 _AVVIKSISSUE = re.compile(r"#\d+(?:, steg \d+)?")

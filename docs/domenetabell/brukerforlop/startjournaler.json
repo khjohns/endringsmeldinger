@@ -5643,7 +5643,8 @@
           "forstaaelse": [
             "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda.",
             "Begge partene ser saken den nye kommer fra, og fra den gamle alle de nye. Den nye viser om påberopelsen i den gamle er trukket eller avslaget godtatt, med datoen.",
-            "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13)."
+            "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13).",
+            "Har totalentreprenøren ikke valgt saken den nye kommer fra, viser den nye saken ikke om påberopelsen i den gamle er trukket (D-13)."
           ],
           "neste": null
         }

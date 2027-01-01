@@ -190,6 +190,8 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 **Forventede resultater:** 1. BP-01–BP-10, SL-22 og SL-23 er prøvd. 2. Bestridelsen sier hvilken post som står bak avslaget (#3506). 3. Rapportprosjektet gir de samme tallene som i steg 0, eller hver forskjell har et vedtak. 4. En delvis godkjenning vises med forutsetningen om forholdet. 5. Ingen regel leser visningen. 6. Forløpene fra 6 og 7 kjøres på nytt, der TE bestrider de 10 dagene i skjemaet, og med et fradrag.
 **Merk:** Kan deles i to PR-er: bestridelsen med fradragene, og rapporten med sakslisten.
 
+> **Merknad 1.1.2027.** [EO-U81](../../plans/vedtak.md#eo-u81)–[EO-U84](../../plans/vedtak.md#eo-u84) endrer hva steget bygger: Kravet og svaret sier hva fradraget skal bli, et fradrag kan bestrides sammen med andre poster, alle former kan erstatte det når byggherren bekrefter, og skjemaet fyller ut alle fristene i posten. [EO-U85](../../plans/vedtak.md#eo-u85) endrer verdien fullmakten regnes av i steg 6, også for resultat 5: Et fradrag som blir mindre, har en verdi. De forventede resultatene står i [regnetabellen](../../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md), og BP-10 følger KF-01 der.
+
 ### Steg 9: Kontroller alt
 
 **Forløpet:** Alle forløpene i stegene kjøres etter hverandre i én base, i den vanlige løsningen.
