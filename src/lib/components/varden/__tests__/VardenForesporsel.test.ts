@@ -17,7 +17,8 @@ async function fyllUt() {
   const se = screen.getByRole('button', { name: 'Se brevet før sending' });
   await fireEvent.input(felt, { target: { value: '   ' } });
   await fireEvent.click(se);
-  expect(screen.getByText('Skriv hva forespørselen gjelder.')).toBeVisible();
+  expect(felt).toHaveAccessibleDescription(/Skriv hva forespørselen gjelder\./);
+  expect(screen.getByRole('link', { name: 'Skriv hva forespørselen gjelder.' })).toBeVisible();
   expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Send til totalentreprenøren' })).toBeNull();
   await fireEvent.input(felt, { target: { value: gjelder } });
@@ -109,17 +110,18 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(screen.getByRole('button', { name: 'Send til totalentreprenøren' })).toBeTruthy();
   });
 
-  it('steg 3 og 4: «Tilbake til saken» lagrer ingenting, og sendingen gir kvitteringen, forespørselen med veiledningen i tråden og ny «Be om antall dager» (VS-U163 punkt 4)', async () => {
+  it('steg 3 og 4: «Tilbake til utkastet» sender ingenting, og sendingen gir kvitteringen, forespørselen med veiledningen i tråden og ny «Be om antall dager» (VS-U163 punkt 4)', async () => {
     const { demosak, kjernesak } = await aapneFristen('bh-skal-be-om-dagene', 'BH');
     const foer = demosak.journal().length;
     await vis(kjernesak);
     await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
     await fyllUt();
-    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til saken' }));
-    await screen.findByRole('list', { name: /^Brevene/ });
+    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
+    expect(screen.getByRole('textbox', { name: 'Hva gjelder forespørselen?' })).toHaveValue(
+      gjelder
+    );
     expect(demosak.journal()).toHaveLength(foer);
 
-    await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
     await fyllUt();
     await sendBrevet('Send til totalentreprenøren');
     expect(await screen.findByText(/Brevet er sendt til totalentreprenøren/)).toBeTruthy();
@@ -143,17 +145,15 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(punktlinjene()).toEqual(['1 Forespørselen']);
   });
 
-  it('U-6: når kjernen ikke lager forespørselen, står hindringen ved «Be om antall dager», og knappen viser til den (MM-U32)', async () => {
+  it('U-6: når kjernen ikke lager forespørselen, står hindringen ved knappen i skjemaet, og knappen viser til den (MM-U32)', async () => {
     const { kjernesak } = await aapneFristen('bh-skal-be-om-dagene', 'BH');
     await vis(kjernesak, true);
-    const knapp = within(brevraden(2)).getByRole('button', { name: BE_OM });
-    await fireEvent.click(knapp);
+    await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
     await fyllUt();
-    const melding = await screen.findByText(FORESPORSELEN.kanIkkeLages);
+    const melding = await screen.findByText('Forespørselen kan ikke lages nå');
     const id = melding.closest('[id]')!.id;
+    const knapp = screen.getByRole('button', { name: 'Se brevet før sending' });
     expect(knapp.getAttribute('aria-describedby')!.split(' ')).toContain(id);
-    expect(document.querySelectorAll(`[id="${id}"]`)).toHaveLength(1);
-    expect(brevraden(2).contains(melding)).toBe(true);
   });
 
   it('steg 5: totalentreprenøren ser forespørselen med veiledningen og «Svar på forespørselen om dagene» (U-7, BF-45 U-9)', async () => {

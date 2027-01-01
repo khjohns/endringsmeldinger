@@ -394,6 +394,19 @@ Innleggsvalg
   tittel: string
   vedlegg: [Kjernevedlegg]
 
+UtkastAv<"foresporsel">
+  art: "foresporsel"
+  framlagt?: [{ pakke: string; valg: string; }] | undefined
+  gjelder: string
+  id: string
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Foresporselsvalg
+
+Foresporselsvalg
+  begrunnelse: string
+  hvaGjelder: string
+
 UtkastAv<"korrespondanse">
   art: "korrespondanse"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
