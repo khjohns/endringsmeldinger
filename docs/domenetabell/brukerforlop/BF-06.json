@@ -500,7 +500,9 @@
     "EO-U86",
     "EO-U87",
     "EO-U88",
-    "EO-U89"
+    "EO-U89",
+    "EO-U90",
+    "EO-U91"
   ],
   "venter_paa": [
     "#1525",
@@ -633,6 +635,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U88 og EO-U89, #3425",
       "hva": "Hva fullmakten regnes av når en ny endringsordre erstatter noe, og svaret i KOE-en som er lavere enn det som står."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U90 og EO-U91, #3425",
+      "hva": "D-10: godkjenneren bekrefter også at et fradrag ikke blir mindre når det ikke kan regnes ut. Flere fradrag som blir til ett, regnes samlet."
     }
   ]
 }
