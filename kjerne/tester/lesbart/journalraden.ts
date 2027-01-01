@@ -199,7 +199,7 @@ export const JOURNALRADEN: Lesbar[] = [
   [
     "format/leser.ts:lesSvar(muligVarselsvar ? v : element(v, SVAR, 'spor', sti))",
     'rad',
-    'akseptfrist erstatter gjelder godkjenner_hele_kravet id maa_godtas_paa_nytt paaberopelse regelversjon spor svarplikt_3412 uten_virkning',
+    'akseptfrist erstatter gjelder godkjenner_hele_kravet id maa_godtas_paa_nytt paaberopelse regelversjon spor svarplikt_3412',
     ['format/leser.ts:lesSvar'],
   ],
   ['format/leser.ts:lesSvar(v)', 'rad', 'standpunkter', ['format/leser.ts:lesSvar']],

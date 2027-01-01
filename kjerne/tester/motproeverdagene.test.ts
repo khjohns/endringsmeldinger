@@ -135,6 +135,22 @@ it('et lagret fristsvar med en innsigelse godkjenner ikke hele kravet (MM-U2, MM
   expect(utledJournal(kopi, KJERNE).forstaatt).toBe(false);
 });
 
+it('en innsigelse i et lagret fristsvar kan ikke merkes uten virkning (MM-U2, MM-U79)', () => {
+  const { s, brev } = krav();
+  s.send('BH', brev({ hvis_tapt: 4 }, fire));
+  const kopi = structuredClone(s.journal);
+  expect(utledJournal(kopi, KJERNE).begrensninger).toEqual([]);
+  const [lagret] = kopi.at(-1)!.data.svar as Lagret[];
+  const varsel = lagret!.standpunkter.find((p) => p.hjemmel === '33.4')!;
+  expect(varsel).toMatchObject({ i_tide: false });
+  Object.assign(lagret!, { uten_virkning: [varsel.id] });
+  expect(
+    utledJournal(kopi, KJERNE)
+      .begrensninger.map((b) => b.grunn)
+      .join(' ')
+  ).toContain('.uten_virkning: ukjent felt');
+});
+
 it.each(['gjelder_ikke', 'hvis_tapt', 'mot_varslene'])(
   '33.4 i svaret på kravet. Feil i %s gir en uforstått journal',
   (felt) => {

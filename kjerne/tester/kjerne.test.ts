@@ -376,7 +376,7 @@ describe('formatet (7.1.2, 4.4)', () => {
 
   it.each<[string, (s: Data) => unknown[]]>([
     ['uten innhold', () => []],
-    ['med en innsigelse i svaret', (s) => [(s.standpunkter as Data[])[0]!.id]],
+    ['med et standpunkt i svaret', (s) => [(s.standpunkter as Data[])[0]!.id]],
   ])('er ikke forstått: et fristsvar med uten_virkning %s (MM-U2, MM-U79)', async (_hva, verdi) => {
     const { k, rader } = await forloepA();
     expect(forstaatt(rader), 'kontrollsak').toBe(true);

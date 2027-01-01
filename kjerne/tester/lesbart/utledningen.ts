@@ -665,7 +665,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['Beslutningsgrunnlag', 'frosset', 'godkjenner_hele_kravet maa_godtas_paa_nytt', [UTLED_BREVENE]],
   ['Beslutningsgrunnlag', 'frosset', 'svarplikt_3412', ['spor/vederlag/utledning.ts:utledSvar']],
-  ['Beslutningsgrunnlag', 'frosset', 'uten_virkning', ['spor/frist/utledning.ts:utledSvar']],
   ['Bestridelsen', 'utsagn', 'utsagn', [AVSLAATTE_DAGER]],
   ['Besvart', 'kommando', 'erstatter', [ENDRET_I_BREV]],
   [
@@ -778,7 +777,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'spor/forhold/utledning.ts:forholdssvaretsVirkning',
       'spor/forhold/utledning.ts:utledSvar',
-      'spor/frist/utledning.ts:utledSvar',
       'spor/vederlag/utledning.ts:utledSvar',
       'utledning/aksepten.ts:akseptenStrider',
       'utledning/aksepten.ts:kontrollerAksepter',

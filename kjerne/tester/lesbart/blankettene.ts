@@ -188,13 +188,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD',
     'brevtekst',
-    'akseptfrist fastholdt forbehold forbeholdet sammendrag',
-    ['frosset/blankett.ts'],
-  ],
-  [
-    'BLANKETTENS_ORDLYD.fastholdt',
-    'brevtekst',
-    'avslaget sendesFor sentVarsel',
+    'akseptfrist forbehold forbeholdet sammendrag',
     ['frosset/blankett.ts'],
   ],
   ['BLANKETTENS_ORDLYD.forbeholdet', 'brevtekst', 'BH TE', ['frosset/blankett.ts']],
@@ -205,12 +199,10 @@ export const BLANKETTENE: Lesbar[] = [
     ['frosset/blankett.ts'],
   ],
   ['Dokument', 'relasjon', 'id', ['frosset/blankett.ts']],
-  ['Fastholdelse', 'brevtekst', 'avslaget standpunkt varsel', ['frosset/blankett.ts']],
-  ['Fastholdelse.varsel', 'brevtekst', 'hjemmel id', ['frosset/blankett.ts']],
   ['Partsforbehold', 'brevtekst', 'gjelder ledetekst tekst', ['frosset/blankett.ts']],
   ['Sporsblankett', 'brevtekst', 'krav svar utenForholdet utsagn', ['frosset/blankett.ts']],
   ['Tekst', 'brevtekst', 'j nytt', ['frosset/blankett.ts', 'frosset/blankettdeler.ts']],
-  ['VedSidenAv', 'brevtekst', 'fastholdt forbeholdene utdypninger', ['frosset/blankett.ts']],
+  ['VedSidenAv', 'brevtekst', 'forbeholdene utdypninger', ['frosset/blankett.ts']],
   [
     'format/blanketten.ts',
     'brevtekst',
@@ -254,12 +246,7 @@ export const BLANKETTENE: Lesbar[] = [
     ['frosset/blankettdeler.ts'],
   ],
   ['frosset/blankettdeler.ts:begrunnelser', 'brevtekst', 'noekkel', ['frosset/blankettdeler.ts']],
-  [
-    'frosset/blankettdeler.ts:brevet',
-    'brevtekst',
-    'erklaering storForbokstav',
-    ['frosset/blankettdeler.ts'],
-  ],
+  ['frosset/blankettdeler.ts:brevet', 'brevtekst', 'storForbokstav', ['frosset/blankettdeler.ts']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
@@ -298,9 +285,6 @@ export const BLANKETTENE: Lesbar[] = [
     ['frosset/brevtekst.ts'],
   ],
   ['spor/forhold/frysing.ts', 'predikat', 'grunnerFraForholdet', ['spor/forhold/tekst.ts']],
-  ['spor/forhold/tekst.ts', 'brevtekst', 'avslaget', ['frosset/brevtekst.ts']],
-  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'foresporselen', ['frosset/ordlyd.ts']],
-  ['BREVTEKSTENS_ORDLYD.foresporselen', 'brevtekst', 'sendesForTilfellet', ['frosset/ordlyd.ts']],
   ['Avsnitt', 'brevtekst', 'gjelder laast overskrift punkt', ['frosset/tekst.ts']],
   ['Blankett', 'brevtekst', 'art ruter', ['frosset/tekst.ts']],
   ['Blankettcelle', 'brevtekst', 'tekst', ['frosset/tekst.ts']],
@@ -334,12 +318,10 @@ export const BLANKETTENE: Lesbar[] = [
   ['Saken', 'relasjon', 'paaberopelse', ['spor/forhold/tekst.ts']],
   ['Blankettradrute', 'brevtekst', 'ledetekst tekster', ['frosset/blankettdeler.ts']],
   ['Blankettutdypning', 'brevtekst', 'tekst', ['frosset/blankettdeler.ts']],
-  ['Fastholdelse', 'brevtekst', 'varsel', ['frosset/brevtekst.ts']],
   // BL-20: innsigelsen et svar er lest med, har brevet den sto i som kilde.
   ['Journalen', 'brevtekst', 'dokumenter', ['spor/forhold/tekst.ts']],
   ['Dokument', 'relasjon', 'id', ['spor/forhold/tekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet', ['spor/forhold/tekst.ts']],
-  ['Fastholdelse.varsel', 'brevtekst', 'id', ['frosset/brevtekst.ts']],
   ['format/blanketten.ts', 'brevtekst', 'hjemmelenI medMellomrom', ['frosset/tekst.ts']],
   // Ordene i oppramsingen og bestemmelsen, som ordlyden og teksten i alle sporene kan bruke.
   ['frosset/ordlyd.ts', 'brevtekst', 'skillet'],
@@ -372,7 +354,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD.hode',
     'brevtekst',
-    'byggherrensSvar gjelder i merketBrev paaberopelse svarerPaa umerketBrev',
+    'byggherrensSvar i merketBrev paaberopelse svarerPaa umerketBrev',
     ['frosset/brevtekst.ts'],
   ],
   [
@@ -453,7 +435,6 @@ export const BLANKETTENE: Lesbar[] = [
   ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'aksept', [GODTAKELSEN_I_FRISTEN]],
   ['BREVTEKSTENS_ORDLYD.aksept', 'brevtekst', 'innsigelsen', [GODTAKELSEN_I_FRISTEN]],
   ['Beslutningsgrunnlag', 'frosset', 'maa_godtas_paa_nytt', ['frosset/blankett.ts:svarene']],
-  ['Beslutningsgrunnlag', 'frosset', 'uten_virkning', ['spor/frist/tekst.ts:vilkaarene']],
   [
     'Blankettbygger',
     'brevtekst',
@@ -506,12 +487,7 @@ export const BLANKETTENE: Lesbar[] = [
     'godtatt godtattBegrensning godtattHindring tapt',
     [GODTAKELSEN_I_FRISTEN],
   ],
-  [
-    'FellesSvar',
-    'frosset',
-    'beslutningsgrunnlag',
-    ['frosset/blankett.ts:svarene', 'spor/frist/tekst.ts:vilkaarene'],
-  ],
+  ['FellesSvar', 'frosset', 'beslutningsgrunnlag', ['frosset/blankett.ts:svarene']],
   [
     'FellesSvar',
     'frosset svar',

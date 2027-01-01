@@ -486,7 +486,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Utstedelse',
     'kommando',
-    'sakstittel omfatter beskrivelse konsekvenser',
+    'sakstittel omfatter beskrivelse',
     ['kommandoer/endringsordre.ts:utstedelse'],
   ],
   ['LestAnnenSak', 'relasjon', 'journal sakskode'],
@@ -509,7 +509,6 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/endringsordre.ts'],
   ],
   ['format/format.ts', 'rad', 'SAK_OPPRETTET', ['kommandoer/endringsordre.ts:utstedelse']],
-  ['format/format.ts', 'skjema', 'KONSEKVENSER', ['kommandoer/endringsordre.ts']],
   ['format/leser.ts', 'rad', 'lesJournal', ['kommandoer/endringsordre.ts']],
   ['format/brevet.ts', 'brevtekst', 'sakensKode', ['kommandoer/endringsordre.ts']],
   ['kommandoer/kommando.ts', 'skjema', 'BREVFELT BREVFELTENE', ['kommandoer/endringsordre.ts']],
@@ -1652,6 +1651,14 @@ export const KOMMANDOENE: Lesbar[] = [
     'utenom',
     [FRISTSKJEMA, 'spor/vederlag/kommando.ts:vederlagsutkastet'],
   ],
+  // VS-U182: varselet slik det står i det rettede dokumentet.
+  ['KjentVarsel', 'relasjon', 'varsel', ['kommandoer/varselendring.ts:varseletNaa']],
+  [
+    'utledning/dokumentene.ts',
+    'predikat',
+    'iDetRettedeDokumentet',
+    ['kommandoer/varselendring.ts:varseletNaa'],
+  ],
   [
     'kommandoer/varselendring.ts',
     'kommando',
@@ -1823,7 +1830,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['spor/frist/kommando.ts:?']],
   ['spor/frist/format.ts', 'utsagn', 'vilkaarForFriststandpunkt', [FRISTSKJEMA]],
-  ['spor/frist/frysing.ts', 'frosset', 'virksomInnsigelse', ['spor/frist/kommando.ts:?']],
   [
     'spor/frist/frysing.ts',
     'regelsett',

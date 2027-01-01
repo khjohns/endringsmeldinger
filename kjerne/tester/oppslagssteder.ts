@@ -227,10 +227,11 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     },
   },
   iDetRettedeDokumentet: {
-    'kjerne/kommandoer/varselendring.ts': { valgtVarsel: 1 },
+    'kjerne/kommandoer/varselendring.ts': { valgtVarsel: 1, varseletNaa: 1 },
     'kjerne/spor/forhold/visning.ts': { varsleneSomKanVelges: 2 },
     'kjerne/spor/frist/kommando.ts': { fristvarselIDokument: 1 },
     'kjerne/spor/vederlag/kommando.ts': { valgtVederlagsvarsel: 1 },
+    'src/lib/components/varden/varselbrevet.ts': { varselendringen: 1 },
   },
   varseloppslag: {
     'kjerne/format/varselendringer.ts': {
@@ -239,7 +240,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
       oppslagIBrevene: 1,
       kravMedVarselendringer: 1,
     },
-    'kjerne/frosset/varselendringstekst.ts': { varselendringstekst: 1 },
     'kjerne/kommandoer/handlinger.ts': { kandidater: 1, elementenesSpor: 1 },
     'kjerne/kommandoer/varselendring.ts': { kjentVarsel: 1 },
     'kjerne/spor/forhold/utledning.ts': { varsleneISaken: 1 },
@@ -277,6 +277,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/frosset/brevtekst.ts': { forbeholdetFor: 1, brevetViserTil: 1, typenAv: 1 },
     'kjerne/frosset/brevtittel.ts': { blankettittelen: 1, tittelUtenBrevtittel: 1, tittelen: 3 },
     'kjerne/frosset/varselendringstekst.ts': { varselendringstekst: 1 },
+    'kjerne/kommandoer/skriving.ts': { brevtekstFor: 2 },
     'kjerne/spor/forhold/format.ts': { elementetMedVarselet: 1, varseletEtter322: 1 },
     'kjerne/spor/forhold/utledning.ts': { kildeneIBrevet: 1 },
     'kjerne/spor/frist/tekst.ts': { utsagnetsDel: 1 },
@@ -298,7 +299,10 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/utledning/utled.ts': { utledSporene: 1 },
     'kjerne/utledning/varselendringer.ts': { avvikIFristvarslene: 1, avvikIVarslene: 2 },
     'src/lib/components/varden/lesing.ts': { sporetTilVarselendringen: 2, lesBrevene: 1 },
-    'src/lib/components/varden/varselbrevet.ts': { varselendringen: 2 },
+    'src/lib/components/varden/varselbrevet.ts': {
+      varselendringen: 1,
+      'varselendringen.byttebrevet': 1,
+    },
     'src/lib/kjernesak/vederlagskrav.ts': { varsleneIBrevet: 1 },
   },
 };
