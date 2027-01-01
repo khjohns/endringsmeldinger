@@ -143,6 +143,34 @@ describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#
       );
     }
   );
+
+  it('rettes dokumentet med varselet etter kravet, er varselet fortsatt med', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const retter = varselIDokument(s, hjemmel);
+    krev(s, hjemmel, [FAST]);
+    const rettet = varselIDokument(s, hjemmel, { retter });
+    expect(varslerUtenforKravet(s.u())).toMatchObject([
+      { hjemmel, sted: rettet.hendelse, besvares: 'innlegg' },
+    ]);
+  });
+
+  it('varselet er med når en annen kravpost bygger på et annet varsel etter samme punkt', () => {
+    const { s, varsler } = medVarsler(hjemmel, 2);
+    krev(s, hjemmel, [FAST, { varsel: varsler[1] }]);
+    expect(meldt(s)).toEqual([{ id: varsler[0], besvares: 'for_seg', poster: [] }]);
+  });
+
+  it('varselet er med når kravposten har brukt det samme brevet etter det andre punktet', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    const varsel = varsler[0]!;
+    const annet = HJEMLER.find((h) => h !== hjemmel)!;
+    krev(s, annet, [{ varsel }]);
+    krev(s, annet, [{ id: idene(s)[0], ...FAST }]);
+    expect(varslerUtenforKravet(s.u())).toContainEqual(
+      expect.objectContaining({ id: varsel, hjemmel, besvares: 'for_seg' })
+    );
+  });
 });
 
 describe('innsigelsen etter punkt 34.3.3 mot en kravpost uten et varsel (VS-U189, IK-07)', () => {
@@ -164,5 +192,11 @@ describe('innsigelsen etter punkt 34.3.3 mot en kravpost uten et varsel (VS-U189
       { varslet_i_tide: true },
     ]);
     expect(varslerUtenforKravet(s.u())).toEqual([]);
+  });
+
+  it('et varsel sendt etter at kravposten fikk fast sum, skjuler ikke innsigelsen', () => {
+    const s = innsigelseUtenVarsel();
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.3.3', arbeid: 'Spunting' }] });
+    expect(varslerUtenforKravet(s.u())).toMatchObject([{ innsigelse: 'mangler' }]);
   });
 });

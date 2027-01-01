@@ -11406,7 +11406,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3710d',
     feilklasse: 'et varsel ingen kravpost har vist til, mangler (VS-U189)',
     fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [['if (foerste && !trengs', 'if (!foerste && !trengs']],
+    endringer: [['if (!foerste) continue;', 'continue;']],
     mal: ['varselet er med når det første kravet har fast sum og ikke viser til varselet'],
   },
   {
@@ -11425,6 +11425,26 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/visning.ts`,
     endringer: [["varseletForSeg(u, 'vederlag', id) ? 'for_seg' : 'innlegg'", "'for_seg'"]],
     mal: ['tas opp i et innlegg (OV-U150 punkt 6)'],
+  },
+  {
+    id: 'F3710i',
+    feilklasse: 'varselet faller ut når dokumentet det står i, rettes etter kravet (VS-U189)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['plassen(k.dokument) > plassen(sendtI)', 'plassen(k.dokument) > plassen(v.sted)']],
+    mal: ['rettes dokumentet med varselet etter kravet, er varselet fortsatt med'],
+  },
+  {
+    id: 'F3710j',
+    feilklasse:
+      'et varsel sendt etter at kravposten fikk fast sum, skjuler innsigelsen uten et varsel (VS-U189)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [
+      [
+        '    if (!foerste) continue;\n    foerKravet.add(v.hjemmel);',
+        '    foerKravet.add(v.hjemmel);\n    if (!foerste) continue;',
+      ],
+    ],
+    mal: ['et varsel sendt etter at kravposten fikk fast sum, skjuler ikke innsigelsen'],
   },
   {
     id: 'F3710g',
