@@ -404,8 +404,11 @@ export interface Skrivegrunnlag extends Brevgrunnlag {
    * (punkt 4 i anbefalingen 12.12 i #1423, #2998). Tom når handlingen bare gjelder saken.
    */
   berorte: ReadonlyMap<string, Journalrad[]>;
-  /** EO-saken påberopelsen bestrider utsagn i, låst som sakene i `berorte` (EO-U55). */
-  endringsordren?: LestEndringsordre;
+  /**
+   * EO-saken påberopelsen bestrider utsagn i (EO-U55), eller den saken alt bestrider utsagn i når
+   * kommandoen er et krav eller en aksept (#3325). Låst som sakene i `berorte`.
+   */
+  endringsordren: LestEndringsordre | undefined;
 }
 
 /** En annen sak handlingen berører, med versjonen klienten har lest (#2998). */
@@ -536,7 +539,10 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
  * kommandoens og saken (`henvisningensKommandoId`).
  *
  * `bestrider` er EO-saken påberopelsen bestrider utsagn i (EO-U55). Den låses med de andre, og `lag`
- * får den, uansett hvilken versjon den har.
+ * får den, uansett hvilken versjon den har. Med `kravEllerAksept` gjelder det samme EO-saken saken alt
+ * bestrider utsagn i (#3325). Den står i journalen, som først er lest når saken er låst, så skrivingen
+ * begynner på nytt og låser sakene i rekkefølge. En sak som ikke bestrider noe, leser ikke mer og tar
+ * ingen ny lås.
  *
  * Skrivingen venter på godkjenningene og de andre brevene som kan endre dagene i prosjektet, unntatt når
  * `dageneStaar` er sann (`koe_api.laas_godkjenningene`, #3635).
@@ -560,17 +566,19 @@ export async function skrivHendelse<A>(
     vedlegg: vedleggider,
     berorte = [],
     bestrider,
+    kravEllerAksept = false,
     godkjenning,
     dageneStaar = false,
   }: {
     vedlegg?: readonly string[];
     berorte?: readonly Beroert[];
     bestrider?: string;
+    kravEllerAksept?: boolean;
     godkjenning?: Godkjenningssteg;
     dageneStaar?: boolean;
   } = {}
 ): Promise<Skriveutfall<A> | Gjentatt> {
-  const forsoek = () =>
+  const forsoek = (endringsordren: string | undefined) =>
     transaksjon<Skriveutfall<A> | Gjentatt>(pool, kontekst, async (foresp) => {
       // Etter at transaksjon() har prøvd konteksten, så en ugyldig kontekst gir UgyldigKontekst (#596).
       if (!kontekst.side) throw new SkrivingAvvist('Konteksten har ingen kontraktsside.');
@@ -581,9 +589,9 @@ export async function skrivHendelse<A>(
       for (const b of berorte)
         if (typeof b.sakId !== 'string' || !UUID.test(b.sakId))
           throw new SakFinnesIkke(`Saken ${b.sakId} finnes ikke i prosjektet.`);
-      if (bestrider !== undefined && !UUID.test(bestrider))
-        throw new SakFinnesIkke(`Saken ${bestrider} finnes ikke i prosjektet.`);
-      const andre = [...berorte.map((b) => b.sakId), ...(bestrider ? [bestrider] : [])];
+      if (endringsordren !== undefined && !UUID.test(endringsordren))
+        throw new SakFinnesIkke(`Saken ${endringsordren} finnes ikke i prosjektet.`);
+      const andre = [...berorte.map((b) => b.sakId), ...(endringsordren ? [endringsordren] : [])];
       if (new Set([sakId, ...andre]).size !== andre.length + 1)
         throw new UgyldigKommando('Samme sak er berørt to ganger.');
       // Kvitteringen låses før saken, i samme rekkefølge som opprettelsen.
@@ -596,7 +604,13 @@ export async function skrivHendelse<A>(
         kontekst,
         sakId,
         forventet,
-        { vedlegg: vedleggider, berorte, bestrider, godkjenning },
+        {
+          vedlegg: vedleggider,
+          berorte,
+          bestrider: endringsordren,
+          kravEllerAksept,
+          godkjenning,
+        },
         () => skrivetidspunkt(foresp)
       );
       const utfall = lag(grunnlag);
@@ -619,7 +633,23 @@ export async function skrivHendelse<A>(
       await godkjenning?.etter(foresp, rad);
       return utfall;
     });
-  return medNyttForsoek(forsoek, forventet);
+  return medNyttForsoek(async () => {
+    try {
+      return await forsoek(bestrider);
+    } catch (feil) {
+      if (!(feil instanceof EndringsordrenErIkkeLaast)) throw feil;
+      return forsoek(feil.sakId);
+    }
+  }, forventet);
+}
+
+/** Saken bestrider utsagn i EO-saken `sakId`, som må låses i rekkefølge med den. Ingenting er skrevet. */
+class EndringsordrenErIkkeLaast extends Error {
+  readonly sakId: string;
+  constructor(sakId: string) {
+    super(`Saken bestrider utsagn i ${sakId}, som ikke er låst.`);
+    this.sakId = sakId;
+  }
 }
 
 /** Det skrivingen gjør når svaret sendes ved godkjenningen, i samme transaksjon (GFK-U7). */
@@ -645,11 +675,13 @@ async function lesSkrivegrunnlag(
     vedlegg: vedleggider,
     berorte = [],
     bestrider,
+    kravEllerAksept = false,
     godkjenning,
   }: {
     vedlegg?: readonly string[];
     berorte?: readonly Beroert[];
     bestrider?: string;
+    kravEllerAksept?: boolean;
     godkjenning?: Godkjenningssteg;
   },
   lesTidspunktet: () => Promise<Date>
@@ -672,6 +704,10 @@ async function lesSkrivegrunnlag(
   // Samme skille som lesingen, så GET og POST svarer likt for saken (#716 punkt 1).
   if (!skrevetAvKjernen(journal))
     throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
+  if (kravEllerAksept && bestrider === undefined) {
+    const bestridt = utledJournal(journal, KJERNE).bestridelsen?.endringsordre;
+    if (bestridt !== undefined) throw new EndringsordrenErIkkeLaast(bestridt);
+  }
   for (const [id, j] of await lesJournalene(foresp, etter)) journaler.set(id, j);
   // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
   const maal = await lesLeveringsmaal(foresp, sakId);
