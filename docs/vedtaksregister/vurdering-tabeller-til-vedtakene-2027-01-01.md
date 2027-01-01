@@ -3,7 +3,7 @@
 Tabellene til [EO-U81](../plans/vedtak.md#eo-u81), [EO-U82](../plans/vedtak.md#eo-u82),
 [EO-U83](../plans/vedtak.md#eo-u83), [EO-U84](../plans/vedtak.md#eo-u84),
 [EO-U85](../plans/vedtak.md#eo-u85), [EO-U88](../plans/vedtak.md#eo-u88), [EO-U89](../plans/vedtak.md#eo-u89),
-[EO-U90](../plans/vedtak.md#eo-u90), [EO-U91](../plans/vedtak.md#eo-u91), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189) og
+[EO-U90](../plans/vedtak.md#eo-u90), [EO-U91](../plans/vedtak.md#eo-u91), [EO-U92](../plans/vedtak.md#eo-u92), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189) og
 [KA-U98](../plans/vedtak.md#ka-u98), og til lesningen i [KA-U92](../plans/vedtak.md#ka-u92). Forløpene FF-01 til
 FF-12 er F1 til F12 i [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059)
 som fulgte spørsmålene, regnet på nytt etter svarene.
@@ -191,6 +191,19 @@ kravet sier at svaret ikke gjelder varselet eller innsigelsen. Byggherren kan al
 | IK-05 | P1 er endret fra regningsarbeid til en fast sum | Etter punkt 34.4. Byggherren har ikke svart på det | Ja | VS-U189 |
 | IK-06 | P1 krever fortsatt justerte enhetspriser | Etter punkt 34.3.3. Byggherren mente at det kom for sent | Nei. Byggherren må ta stilling i svaret på kravet | VS-U184, VS-U187 |
 | IK-07 | P1 er blitt en fast sum | Det finnes ikke noe varsel å svare på, men byggherren har selv gjort innsigelsen etter punkt 34.3.3 | Ja. Advarselen viser til et innlegg | VS-U189, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)) |
+
+## <a id="aksepten"></a>Aksepten når posten kan være bestridt i en annen sak (EO-U92)
+
+Endringsordre 1 gir en post på 10 dager. Totalentreprenøren krever 20 dager i sak 2 og godtar 10. mars at kravet er
+avslått. Byggherren svarer 12. mars likevel 14 dager i sak 2. 16. mars vil totalentreprenøren godta de 14 dagene der.
+
+| ID | Det som har skjedd med posten | Aksepten i sak 2 | Posten etterpå | Følger av |
+| --- | --- | --- | --- | --- |
+| AK-01 | Sak 3 bestrider posten 14. mars og krever 18 dager | Tas ikke imot. Løsningen sier at posten er bestridt i sak 3 | 10 dager. Bestridt i sak 3, og bare der | EO-U92 |
+| AK-02 | Som AK-01, men kravet i sak 3 er trukket 15. mars | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, EO-U76 punkt 1, EO-U77 punkt 1 |
+| AK-03 | Som AK-01, men endringsordre 2 ga 12 dager i sak 3 15. mars | Tas ikke imot. Posten er gjort opp | 12 dager. Svaret i sak 2 vises fortsatt | EO-U92, MM-U50 |
+| AK-04 | Ingen annen sak bestrider posten | Tas imot | 10 dager til den nye endringsordren er sendt. Den omfatter sak 2, og de 14 dagene erstatter de 10 | EO-U92, EO-U77 punkt 1 |
+| AK-05 | Som AK-01, men endringsordre 2 avslo kravet i sak 3 15. mars | Tas ikke imot. Også avslaget har gjort opp posten | 10 dager | EO-U92, lesning b, EO-U73 punkt 1 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 
