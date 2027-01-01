@@ -48,6 +48,11 @@
       "dato": "2027-01-01",
       "forhold": "VS-U181, #3670",
       "hva": "Forespørselen viser bare til det byggherren selv skriver i begrunnelsen. I den kjørbare saken er den uten begrunnelse, og brevet nevner ikke innsigelsen."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U186, #3670",
+      "hva": "«Vis til» har bare svar om varslene (D-3). Stegene er uendret."
     }
   ],
   "steg": [
@@ -201,6 +206,12 @@
           "tekst": "Brevet nevner ikke innsigelsen mot varselet etter punkt 33.4, fordi byggherren ikke har skrevet om den i begrunnelsen (D-3).",
           "kilde": [
             "VS-U181"
+          ]
+        },
+        {
+          "tekst": "Lista over tidligere svar har ikke avslaget på forholdet. Byggherren skriver det selv (D-3).",
+          "kilde": [
+            "VS-U186"
           ]
         },
         {
