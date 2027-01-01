@@ -298,11 +298,6 @@ export const BREVTEKSTENS_ORDLYD = {
   /** LV-U98 punkt 2: «derfor», og «derfor uansett» når en innsigelse foran gjør standpunktet subsidiært (V14). */
   derfor: (uansett: boolean) => (uansett ? 'derfor uansett' : 'derfor'),
 
-  /** LV-U76, LV-U77 og LV-U49: forbeholdet i forespørselen etter § 33.6.2. */
-  foresporselen: {
-    sendesForTilfellet: (flere: boolean) =>
-      `Forespørselen sendes for det tilfellet at ${flere ? 'innsigelsene' : 'innsigelsen'} ikke fører frem.`,
-  },
   /** EO-U54, EO-U55, LV-U84 punkt 1. Ordlyden er design. */
   bestridelse: (utsagn: string[], endringsordre: string, brevet: string) =>
     `Totalentreprenøren bestrider ${liste(utsagn)} i ${endringsordre}, sendt i ${brevet}.`,
@@ -504,7 +499,6 @@ export const BLANKETTENS_ORDLYD = {
     fra: 'Fra',
     til: 'Til',
     svarerPaa: 'Svarer på',
-    gjelder: 'Gjelder',
     vedlegg: 'Vedlegg',
     kopi: 'Kopi',
     kontrakten: (deler: string[]) => deler.join(' · '),
@@ -581,35 +575,6 @@ export const BLANKETTENS_ORDLYD = {
     kravISvaret: 'Totalentreprenørens krav',
     krav: 'Totalentreprenørens påberopelse og krav',
     svar: 'Byggherrens svar',
-  },
-
-  /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
-  fastholdt: {
-    /** Innsigelsen mot varselet etter punkt 32.2, der `om` er som i `feiletVedVarselet`. */
-    varsel322: (svaret: Blankettledd, mener: MenerOmVarselet, om: Setning | null): Setning => [
-      'Byggherren fastholder innsigelsen i ',
-      svaret,
-      ' om at ',
-      ...feiletVedVarselet(mener, om),
-      mener === 'for_sent' && om ? ' (punkt 32.2).' : '.',
-    ],
-    sentVarsel: (svaret: Blankettledd, varselbrevet: Blankettledd): Setning => [
-      'Byggherren fastholder innsigelsen i ',
-      svaret,
-      ' om at varselet om fristforlengelse i ',
-      varselbrevet,
-      ' kom for sent (punkt 33.4).',
-    ],
-    sendesFor: BREVTEKSTENS_ORDLYD.foresporselen.sendesForTilfellet,
-    avslaget: (svaret: Blankettledd, hva: 'endringsordren' | 'risikoen' | 'forholdet'): Setning => [
-      `Byggherren fastholder ${hva === 'risikoen' ? 'standpunktet' : 'avslaget'} i `,
-      svaret,
-      {
-        endringsordren: ' av kravet på endringsordre.',
-        risikoen: ' om at byggherren ikke har risikoen for forholdet.',
-        forholdet: ' av forholdet.',
-      }[hva],
-    ],
   },
 };
 

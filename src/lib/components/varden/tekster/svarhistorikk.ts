@@ -134,11 +134,16 @@ export const SVARHISTORIKK = haerdet({
 /**
  * Setningen «Vis til» setter inn i begrunnelsen (VS-U180). Uten en innsigelse nå viser den til svaret,
  * så brevet ikke motsier seg selv. Teksten kan endres av byggherren og har vanlige mellomrom.
+ * `medPunktet` nevner bestemmelsen når feltet gjelder flere.
  */
-export function henvisningssetningen(x: SvarISkjemaet, innsigelseNaa: boolean): string {
+export function henvisningssetningen(
+  x: SvarISkjemaet,
+  innsigelseNaa: boolean,
+  medPunktet = false
+): string {
   const innsigelsen = innsigelseNaa && harInnsigelse(x);
   // Feltet for en kravpost kan gjelde flere bestemmelser.
-  const etter = x.postnavn ? ` etter punkt ${x.standpunkt.hjemmel}` : '';
+  const etter = medPunktet || x.postnavn ? ` etter punkt ${x.standpunkt.hjemmel}` : '';
   const post = postene(x);
   const setning =
     `Byggherren viser til ${innsigelsen ? 'innsigelsen' : 'svaret'}${etter} i ` +

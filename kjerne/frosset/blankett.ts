@@ -15,7 +15,6 @@ import {
   forholdetFraTotalentreprenoeren,
   forutsetningenEtterSvaret,
   forutsetningeneFraForholdet,
-  fastholdtOmForholdet,
 } from '../spor/forhold/tekst.ts';
 import {
   erKravspor,
@@ -58,25 +57,11 @@ export interface Partsforbehold {
   ledetekst?: string;
 }
 
-/**
- * En innsigelse forespørselen etter punkt 33.6.2 fastholder (LV-U76, LV-U77): `standpunkt` er
- * standpunktet eller svaret den står i, med varselet den gjelder eller hva svaret avslo.
- */
-export type Fastholdelse = { standpunkt: string } & (
-  | {
-      varsel: { id: string; hjemmel: '33.4' } | { id: string; hjemmel: '32.2'; svar: string };
-      avslaget?: undefined;
-    }
-  | { avslaget: 'endringsordren' | 'risikoen' | 'forholdet'; varsel?: undefined }
-);
-
 /** Det som står i brevet ved siden av elementene. */
 interface VedSidenAv {
   /** Partens tekster uten forbeholdene. */
   utdypninger: Utdypninger;
   forbeholdene: readonly Partsforbehold[];
-  /** Innsigelsene forespørselen fastholder, i rekkefølgen etter OV-U32. */
-  fastholdt: readonly Fastholdelse[];
 }
 
 /**
@@ -86,7 +71,7 @@ interface VedSidenAv {
 export function lagBlankett(
   t: Tekst,
   regler: Regelsett,
-  { utdypninger, forbeholdene, fastholdt }: VedSidenAv,
+  { utdypninger, forbeholdene }: VedSidenAv,
   blankettene: Blankettene
 ): Avsnitt[] | null {
   const { nytt } = t;
@@ -100,7 +85,6 @@ export function lagBlankett(
     ...foerst,
     ...sammendraget(deler, b),
     ...deler.slice(foerst.length),
-    ...fastholdelsen(fastholdt, b),
     ...forbeholdsdelen(forbeholdene, b),
   ]);
 }
@@ -308,35 +292,3 @@ const forbeholdsdelen = (
       },
     ],
   }));
-
-/**
- * «Forbehold» i forespørselen: innsigelsene byggherren uttrykkelig fastholder, med standpunktet som
- * kilde, og tilfellet forespørselen sendes for (eksempel 12, BL-19, BL-26).
- */
-function fastholdelsen(fastholdt: readonly Fastholdelse[], b: Blankettbygger): Blankettdel[] {
-  const foresporselen = b.t.nytt.utsagn.find((u) => u.art === 'foresporsel');
-  if (!foresporselen || !fastholdt.length) return [];
-  return [
-    {
-      gjelder: foresporselen.id,
-      punkt: FORBEHOLDET,
-      overskrift: ORD.forbehold,
-      ruter: [
-        felt([
-          ...fastholdt.flatMap((f) => {
-            const svaret = b.brevetMed(f.standpunkt, { erklaering: 'fastholder' });
-            return ledd(
-              ...(!f.varsel
-                ? ORD.fastholdt.avslaget(svaret, f.avslaget)
-                : f.varsel.hjemmel === '33.4'
-                  ? ORD.fastholdt.sentVarsel(svaret, b.brevetMed(f.varsel.id))
-                  : fastholdtOmForholdet(svaret, b.t.j.svar(f.varsel.svar), b)),
-              ' '
-            );
-          }),
-          ...ledd(ORD.fastholdt.sendesFor(fastholdt.length > 1)),
-        ]),
-      ],
-    },
-  ];
-}

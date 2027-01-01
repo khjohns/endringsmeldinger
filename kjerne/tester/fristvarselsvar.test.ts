@@ -832,37 +832,6 @@ describe('tidligere svar på varselet etter punkt 33.4 i skjemaet for svaret på
   });
 });
 
-describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på varselet etter punkt 33.4 (VS-U96 punkt 34, LV-U84 punkt 18)', () => {
-  const foresporsel = {
-    type: 'foresporsel',
-    spor: 'frist',
-    hjemmel: '33.6.2',
-    gjelder: 'Forsinket levering av tegninger.',
-  };
-
-  it('forespørselen sier at byggherren fastholder innsigelsen, med brevet den ble gjort gjeldende i', () => {
-    const { s, varsel } = medVarselet();
-    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
-    s.send('BH', foresporsel);
-    expect(brevet(s)).toContain(
-      `Byggherren fastholder innsigelsen i ${brev3} om at varselet om fristforlengelse i ${brev2} kom for sent (punkt\u00a033.4). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.`
-    );
-  });
-
-  it('etter nytt svar uten innsigelse fastholder forespørselen ingen innsigelse (kontrollsak)', () => {
-    const { s, varsel } = medVarselet();
-    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
-    const [svaret] = s.u().spor.frist.svarPaaVarsler;
-    s.send('BH', {
-      type: 'revisjon',
-      erstatter: svaret.id,
-      svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
-    });
-    s.send('BH', foresporsel);
-    expect(brevet(s)).not.toContain('fastholder');
-  });
-});
-
 describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123)', () => {
   const standpunktet = (s: ReturnType<typeof sak>) =>
     tidligereSvar(s.u()).find((x) => x.standpunkt.hjemmel === '33.4');

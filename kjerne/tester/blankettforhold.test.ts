@@ -547,30 +547,6 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
       '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren manglende medvirkning eller leveranser fra byggherren.\n\n2 Varsel\n\nTotalentreprenøren varsler krav.'
     );
   });
-
-  it('forespørselen fastholder innsigelsen med standpunktet som kilde (eksempel 12, BL-19)', () => {
-    const s = sak();
-    s.send('TE', SVIKT);
-    const avslaget = s.send('BH', avslag(s));
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    const r = s.send('BH', {
-      type: 'foresporsel',
-      spor: 'frist',
-      hjemmel: '33.6.2',
-      gjelder: 'Forsinket levering av tegninger.',
-    });
-    expect(brevet(r)).toBe(
-      '1 Forespørselen\n\nByggherren ber om dagene.\n\n2 Forbehold\n\nByggherren fastholder standpunktet i brev 2 av 3. oktober 2026 om at byggherren ikke har risikoen for forholdet. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
-    );
-    expect(henvisningene(r)).toEqual([
-      {
-        art: 'brevhenvisning',
-        tekst: 'brev 2 av 3. oktober 2026',
-        kilde: { dokument: avslaget.event_id, element: (avslaget.data.svar as Data[])[0].id },
-        erklaering: 'fastholder',
-      },
-    ]);
-  });
 });
 
 describe('kilden til en henvisning (BL-20, #3168)', () => {

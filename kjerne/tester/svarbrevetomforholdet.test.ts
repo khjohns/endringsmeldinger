@@ -33,7 +33,6 @@ const PAABEROPELSENE = Object.entries(KATEGORIER).flatMap(([h, under]) =>
   }))
 );
 const PAALEGG = PAABEROPELSENE.find((p) => p.underkategori === 'irregulaer_endring')!;
-const SVIKT = PAABEROPELSENE.find((p) => p.hovedkategori === 'svikt')!;
 
 function paaberopt(innhold: Data = PAALEGG): Sak {
   const s = sak();
@@ -147,32 +146,6 @@ describe('innsigelsen etter punkt 32.2 i svarbrevet (VS-U146 punkt 14)', () => {
     );
     expect(kravet).toContain(
       `I brev 2 av 3. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt 32.2 ${feil}.`
-    );
-  });
-
-  it.each([
-    [PAALEGG, 'for_sent', `${I_BREV_1} kom for sent (punkt 32.2).`],
-    [PAALEGG, 'mangler', `${VARSELET} mangler.`],
-    [
-      PAALEGG,
-      'for_sent_og_mangler',
-      `${VARSELET} mangler, og at ${I_BREV_1} uansett kom for sent.`,
-    ],
-    [SVIKT, 'for_sent', `${VARSELET} kom for sent.`],
-  ] as const)('fastholdes i forespørselen om dagene', (innhold, mener, feil) => {
-    const s = paaberopt(innhold);
-    besvar(s, 'godkjent', mener);
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    const brevet = tekst(
-      s.send('BH', {
-        type: 'foresporsel',
-        spor: 'frist',
-        hjemmel: '33.6.2',
-        gjelder: 'Forsinket levering av tegninger.',
-      })
-    );
-    expect(brevet).toContain(
-      `Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at ${feil}`
     );
   });
 });

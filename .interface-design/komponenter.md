@@ -79,7 +79,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Standpunktliste`](../src/lib/components/varden/Standpunktliste.svelte) | 2 | Standpunktene i kortet «Kravet og svaret» (BF-44 U-2 og BF-45 U-3). |
 | [`Stansetlevering`](../src/lib/components/varden/Stansetlevering.svelte) | 2 | Et brev der leveringen til Catenda er stanset, i kvitteringen og i tråden (LV-U16, LV-U94, skjerm E i prototypen `bf-01-svar.html`). |
 | [`Subsidiaersetning`](../src/lib/components/varden/Subsidiaersetning.svelte) | 4 | Setningen under svaret som gjør svarene under subsidiære (#3024). |
-| [`Svarhistorikk`](../src/lib/components/varden/Svarhistorikk.svelte) | 5 | Byggherrens tidligere svar over spørsmålet om varselet i et brevskjema (VS-U178). |
+| [`Svarhistorikk`](../src/lib/components/varden/Svarhistorikk.svelte) | 6 | Byggherrens tidligere svar over spørsmålet om varselet i et brevskjema (VS-U178). |
 | [`Svarliste`](../src/lib/components/varden/Svarliste.svelte) | 2 | Byggherrens sendte svar om varslene, med datoen, brevet, standpunktet, kravet det gjaldt og begrunnelsen i brevet (VS-U178). |
 | [`Svarskjema`](../src/lib/components/varden/Svarskjema.svelte) | 5 | Byggherrens svar på påberopelsen av forholdet og på et krav om vederlag eller frist, i skallet for brevskjemaene (`Brevskjema`, #1925, #2009, #2119): skjemaet vurderer, panelet viser hovedlinjene slik kjernen forhåndsviser svaret, og brevet viser alt (prinsipp 3). |
 | [`Svarutfelling`](../src/lib/components/varden/Svarutfelling.svelte) | 4 | De tidligere svarene om et varsel på siden for saken, bak «2 tidligere svar» (VS-U178). |
