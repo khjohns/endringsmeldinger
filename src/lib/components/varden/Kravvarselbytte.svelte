@@ -52,7 +52,7 @@
   const varslene = $derived(varsleneIKravbyttet(u, gjelder, poster));
   const til = $derived(varslene.filter((v) => valg.varsler.includes(v.valg.varsel)));
   const valgetErEndret = $derived(til.length !== valg.varsler.length);
-  const svaret = $derived(svaretOmDetGamleIKravet(u, til, poster));
+  const svaret = $derived(svaretOmDetGamleIKravet(u, gjelder, til, poster));
   const virkninger = $derived([
     VARSELBYTTE_I_KRAVET.utfallet,
     ...(svaret

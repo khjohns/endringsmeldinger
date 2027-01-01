@@ -36,15 +36,8 @@
   import Valgfrittvarsel from './Valgfrittvarsel.svelte';
   import Varselvalg from './Varselvalg.svelte';
   import { byggerPaaVarsler, valgteVarsler } from './varselvalget';
-  import {
-    HODET,
-    HOVEDLINJER,
-    KRAVSKJEMA,
-    NYSAK,
-    NYVERSJON,
-    VARSELVALGET,
-    dagensDato,
-  } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON, VARSELVALGET } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
 
   let {
     kjernesak,
@@ -235,7 +228,7 @@
           {u}
           spor="forhold"
           regler={kjernesak.regler}
-          utfylt={[{ naar: dagensDato(), hva: NYSAK.tidslinjeSendes, kilde: NYSAK.naarDuSender }]}
+          utfylt={[{ naar: iDagIOslo(), hva: NYSAK.tidslinjeSendes, kilde: NYSAK.naarDuSender }]}
           aapen={false}
         />
       </div>

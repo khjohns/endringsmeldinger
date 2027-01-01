@@ -30,7 +30,7 @@ import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, kontraktInaktiv, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
 import { lesSaken, lesSakensMaal, type Brevgrunnlag } from './lager.ts';
 import type { Sakslenke } from './catenda.ts';
-import { sakenErAapen } from './kontraktsstatus.ts';
+import { sakenErAapen } from '../kjerne/utledning/predikater.ts';
 import {
   IngenTopicBoard,
   InngaarAlleredeIEndringsordre,

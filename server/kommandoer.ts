@@ -76,7 +76,7 @@ import {
   type Leveringsmaal,
   type Oppdragsrad,
 } from './lager.ts';
-import { sakenErAapen } from './kontraktsstatus.ts';
+import { sakenErAapen } from '../kjerne/utledning/predikater.ts';
 import { saksmapper, type Oppdragsmaal } from './levering.ts';
 
 export { SakFinnesIkke, Versjonskonflikt };

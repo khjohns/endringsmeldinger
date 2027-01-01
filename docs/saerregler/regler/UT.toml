@@ -534,6 +534,7 @@ regel = "Oppslaget viser når totalentreprenøren ble klar over forholdet, når 
 sted = [
   "kjerne/utledning/varselsdatoene.ts:datoeneVedVarselet",
   "kjerne/utledning/varselsdatoene.ts:utsagnetMedDatoen",
+  "kjerne/utledning/varselsdatoene.ts:datoenForDokumentet",
   "kjerne/utledning/varselsdatoene.ts:varselet",
   "kjerne/utledning/varslene.ts:varsleneForVederlagskravet",
   "kjerne/utledning/varslene.ts:varsleneForFristkravet",
@@ -562,7 +563,7 @@ endring = "Datoene gjelder varslene kravet bygger på. For en angitt kravversjon
 dekning = "mangler"
 i_det_nye = "Skjemaene: Skjemaet med datoene er ikke med."
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F3375b"]
+dekker = ["M:F3375b", "M:F3672c", "M:F3672d", "M:F3672f"]
 
 [[regel]]
 id = "UT-37"
@@ -880,14 +881,18 @@ tema = ["rapporten, sakslisten og visningen"]
 [[regel]]
 id = "UT-62"
 regel = "«Trukket» vises når kravet eller påberopelsen er trukket, det var sendt et krav eller varsel i sporet, og ikke noe nytt er sendt. Et spor der ingenting er sendt, får ikke betegnelsen."
-sted = ["kjerne/utledning/visning.ts:erTrukket", "kjerne/utledning/visning.ts:FORELIGGER"]
+sted = [
+  "kjerne/utledning/visning.ts:erTrukket",
+  "kjerne/utledning/visning.ts:trekketISporet",
+  "kjerne/utledning/visning.ts:FORELIGGER",
+]
 belegg = ["KA-U51 designdelen"]
 utfall = "med videre"
 endring = "Et varsel har ikke betegnelsen «Trukket» når påberopelsen er trukket. Løsningen viser trekket med datoen (endringen av designdelen i KA-U51, VS-U146 punkt 10). Trekkes påberopelsen, kommer det ikke noe nytt i saken (punkt 20)."
 dekning = "mangler"
 i_det_nye = "Status og visning: Betegnelsen «Trukket» er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
-dekker = ["M:F342", "M:F351"]
+dekker = ["M:F342", "M:F351", "M:F3672b"]
 
 [[regel]]
 id = "UT-63"
@@ -1164,7 +1169,7 @@ dekker = ["M:F425", "M:F427"]
 id = "UT-86"
 regel = "Om saken var avsluttet da et brev ble laget, leses av journalen før brevet, ikke av hele journalen."
 sted = [
-  "kjerne/utledning/visning.ts:avsluttetAvTeFoer",
+  "kjerne/utledning/visning.ts:varLukketFoer",
   "kjerne/utledning/visning.ts:sakenFoerBrevet",
 ]
 belegg = ["MM-U60"]

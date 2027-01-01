@@ -550,15 +550,15 @@ function utledSporene(
   const virkning = forholdssvaretsVirkning(staar, spor.forhold.svar);
   for (const delen of [staar, bortfalt])
     settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
-  if (spor.forhold.svar.length || staar.vederlag.gjeldendeKrav) {
+  if (spor.forhold.svar.length || spor.vederlag.krav.length) {
     const naa = oppslagVed();
     for (const s of spor.forhold.svar)
       svar[s.id]!.varselendringer = varselendringene(
         varsleneVedForholdssvaret(s),
         naa.forPost(alleKrav.get(s.gjelder)!)
       );
-    if (staar.vederlag.gjeldendeKrav)
-      staar.vederlag.gjeldendeKrav = naa.krav(staar.vederlag.gjeldendeKrav);
+    for (const { vederlag } of [staar, bortfalt])
+      if (vederlag.gjeldendeKrav) vederlag.gjeldendeKrav = naa.krav(vederlag.gjeldendeKrav);
   }
   const frieVarsler = new Map(varsler.map((v) => [v.id, v]));
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {

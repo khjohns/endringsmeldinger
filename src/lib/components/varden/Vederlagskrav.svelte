@@ -61,7 +61,6 @@
   import { brevene, forholdetISaken, type Brevet, type Brevref } from './lesing';
   import {
     HODET,
-    dagensDato,
     dato,
     kalenderdager,
     KRAVSKJEMA,
@@ -69,6 +68,7 @@
     klarOverUtgiftene,
     VARSELVALGET,
   } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
   import {
     DETTE_KRAVET,
     PNS_GRENSE,
@@ -151,7 +151,7 @@
   });
   const kanOppgisIEgetBrev = (varsel: string) =>
     kjernesak.tilbudte.some((h) => h.type === 'oppgi_kunnskapsdato' && h.gjelder === varsel);
-  const iDag = dagensDato();
+  const iDag = $derived(iDagIOslo());
   const kommando = $derived(vederlagskravet(v, varslene, henvisningen));
 
   // Betegnelsen kjernen gir en ny post (KA-U53), lest av et utkast med de samme postene. Den

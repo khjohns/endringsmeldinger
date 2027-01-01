@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
+import { sakMedKrav } from '#kjerne/tester/brevsak.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import Forholdsoversikt from '#lib/components/varden/Forholdsoversikt.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -570,21 +571,27 @@ describe('Brevtråden er felles for sidene, og sporet styrer brevene (#1898 punk
 describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
   const brev = (id: string, art: Brevet['art'], spor: Spor[]): Brevet =>
     ({ id, art, spor, ogsaaLagtTil: [] }) as unknown as Brevet;
-  const alle = [
-    brev('k', 'krav', ['forhold']),
-    brev('v', 'krav', ['vederlag']),
-    brev('tv', 'trekk', ['vederlag']),
-    brev('tf', 'trekk', ['frist']),
-  ];
+  /** Nummeret på brevet linja viser til i vederlaget og fristen, etter trekkene. */
+  const etterTrekk = (...trekk: Spor[]) => {
+    const s = sakMedKrav();
+    for (const spor of trekk) s.send('TE', { type: 'trekk', spor });
+    const u = s.u();
+    return (['vederlag', 'frist'] as const).map(
+      (spor) => brevForLinja(u, brevene(u), spor)?.nummer
+    );
+  };
 
   it('et trukket spor viser til trekket i sporet, ikke et senere trekk i et annet spor', () => {
-    expect(brevForLinja(alle, 'vederlag', true)?.id).toBe('tv');
+    expect(etterTrekk('vederlag', 'frist')).toEqual([4, 5]);
   });
 
-  it('linja viser til det siste av trekket i sporet og trekket av påberopelsen (GR-U5)', () => {
-    const medForhold = [...alle, brev('tp', 'trekk', ['forhold'])];
-    expect(brevForLinja(medForhold, 'vederlag', true)?.id).toBe('tp');
-    expect(brevForLinja([brev('tp', 'trekk', ['forhold'])], 'frist', true)?.id).toBe('tp');
+  it('et krav som falt bort med påberopelsen, viser til trekket av den (GR-U5)', () => {
+    expect(etterTrekk('forhold')).toEqual([4, 4]);
+  });
+
+  it('et krav som er trukket for seg, viser til det trekket også etter trekket av påberopelsen (OV-U144)', () => {
+    expect(etterTrekk('vederlag', 'frist', 'forhold')).toEqual([4, 5]);
+    expect(etterTrekk('vederlag', 'forhold')).toEqual([4, 5]);
   });
 
   it('registrert korrespondanse uten datoen avsenderen oppgir, står ikke som sendt herfra (OV-U85)', () => {
@@ -882,7 +889,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   it('linja viser til registreringen tråden viser, ikke motpartens som står i den (OV-U132)', () => {
     const vist = brev('r2', 2, 'registrert', ['vederlag']);
     const iDen: Brevet = { ...brev('r3', 3, 'registrert', ['vederlag']), vistI: 'r2' };
-    expect(brevForLinja([vist, iDen], 'vederlag', false)?.id).toBe('r2');
+    expect(brevForLinja(sakMedKrav().u(), [vist, iDen], 'vederlag')?.id).toBe('r2');
   });
 
   it('et brev med et krav som gjelder i et annet spor, står ikke som fulgt opp (U-5 i BF-44)', () => {

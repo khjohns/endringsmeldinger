@@ -71,7 +71,8 @@
     type VedleggForNySak,
     vedleggskart,
   } from './nysak';
-  import { NYSAK, USENDT, VARSELVALGET, dagensDato, haerdet, punkt } from './tekster';
+  import { NYSAK, USENDT, VARSELVALGET, haerdet, punkt } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
 
   let {
     sakId,
@@ -162,7 +163,7 @@
       ? utkastetsHode(saken.u, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel)
       : utkastetsHode(null, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
   );
-  const iDag = dagensDato();
+  const iDag = $derived(iDagIOslo());
   // Panelet og tidslinja står fast når de får plass i vinduet, som panelet i vederlagssvaret.
   // Ellers står bare panelet fast, og tidslinja ruller under det (oppdragsgiver 02.11).
   let panel = $state<HTMLElement | null>(null);

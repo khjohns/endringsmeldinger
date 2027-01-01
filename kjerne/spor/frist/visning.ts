@@ -21,7 +21,7 @@ import type { Fristresultat } from '../../regler/typer.ts';
 import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
 import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
-import { avsluttetAvTe, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
+import { sakenErAapen, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
@@ -46,8 +46,7 @@ export type Leveringskvittering = { event_id: string; levert: string | null };
 
 // Et senere krav kan være svar uten at TE har valgt å knytte det til brevet (VS-U163 nr. 4).
 const venterPaaDagene = (u: Utledning, f: Utledning['spor']['frist']['foresporsler'][number]) =>
-  !avsluttetAvTe(u) &&
-  u.inngaarIEndringsordre === null &&
+  sakenErAapen(u) &&
   !u.bortfall[f.foresporsel] &&
   f.kilde === 'sendt_herfra' &&
   !f.kravVedSending &&

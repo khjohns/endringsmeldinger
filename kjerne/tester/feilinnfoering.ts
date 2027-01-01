@@ -1754,7 +1754,7 @@ const MUTASJONER: Mutasjon[] = [
         'u.spor.frist.foresporsler.some((f) => venterPaaDagene(u, f))',
         "beggeDelene(u, 'frist').some((s) => s.foresporsler.some((f) => venterPaaDagene(u, f)))",
       ],
-      ['  !avsluttetAvTe(u) &&\n', ''],
+      ['  sakenErAapen(u) &&\n', '  u.inngaarIEndringsordre === null &&\n'],
       ['  !u.bortfall[f.foresporsel] &&\n', ''],
     ],
     mal: [
@@ -10957,6 +10957,108 @@ const MUTASJONER: Mutasjon[] = [
       '34.1.3 beholder varselets opprinnelige utgiftstype produktivitet når posten gjelder rigg_og_drift (nedsatt produktivitet i dokument)',
     ],
   },
+  {
+    id: 'F3672a',
+    feilklasse:
+      'et svar i et dokument på et krav som er trukket, regnes som svar på det nye (OV-U150 punkt 4)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        '    alleKravene(u, spor)\n      .slice(0, -1)',
+        '    u.spor[spor].krav\n      .slice(0, -1)',
+      ],
+    ],
+    mal: ['et svar på et trukket krav teller ikke; et svar på kravet som gjelder, teller'],
+  },
+  {
+    id: 'F3672b',
+    feilklasse: 'et krav som er trukket for seg, får trekket av påberopelsen som trekk (OV-U144)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        "[bortfalletISporet(u, spor), bortfalletISporet(u, 'forhold')].find",
+        "[bortfalletISporet(u, 'forhold'), bortfalletISporet(u, spor)].find",
+      ],
+    ],
+    mal: [
+      'trekket som gjelder sporet, er det kravet falt bort ved, også når påberopelsen trekkes etterpå',
+    ],
+  },
+  {
+    id: 'F3672c',
+    feilklasse:
+      'tidslinja gir et dokument med to varsler datoen for det ene varselet (VS-U146 punkt 10)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [['return datoene.size === 1 ? datoen! : null;', 'return datoen ?? null;']],
+    mal: [
+      'et dokument med to varsler beholder datoen dokumentet har, når kravet bygger på begge og bare den ene er rettet',
+    ],
+  },
+  {
+    id: 'F3672d',
+    feilklasse:
+      'tidslinja viser datoen dokumentet hadde før totalentreprenøren rettet den (VS-U146 punkt 11)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [['return datoene.size === 1 ? datoen! : null;', 'return null;']],
+    mal: [
+      'et rettet dokument med varselet etter punkt 34.4 har den rettede datoen i varslene, skjemaene og tidslinja',
+    ],
+  },
+  {
+    id: 'F3672f',
+    feilklasse:
+      '«Varsler og datoer» omtaler dokumentet med datoen fra før rettingen (VS-U146 punkt 11)',
+    fil: 'src/lib/components/varden/varsellinjene.ts',
+    endringer: [['brev: brevetMedVarselet(u, b, v.id, v.sendt),', 'brev: b,']],
+    mal: [
+      'et rettet dokument med varselet etter punkt 34.4 har den rettede datoen i varslene, skjemaene og tidslinja',
+    ],
+  },
+  {
+    id: 'F3672e',
+    feilklasse: 'et trukket krav viser varselet fra før byttet eller rettingen (VS-U146 punkt 11)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      ['for (const { vederlag } of [staar, bortfalt])', 'for (const { vederlag } of [staar])'],
+    ],
+    mal: [
+      'et trukket krav har det samme varselet som før trekket når varselet er byttet',
+      'et trukket krav har det samme varselet som før trekket når varselet er rettet',
+    ],
+  },
+  {
+    id: 'F3672g',
+    feilklasse:
+      'en sak som inngår i en endringsordre, regnes som åpen for et nytt svar (EO-U49 punkt 12)',
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [['!avsluttetAvTe(u) && u.inngaarIEndringsordre === null;', '!avsluttetAvTe(u);']],
+    mal: ['en sak som inngår i en endringsordre, er lukket, og byggherren kan ikke svare på nytt'],
+  },
+  {
+    id: 'F3672h',
+    feilklasse:
+      'byttet tilbake til et av varslene i svaret skjuler at kravposten også bygger på et annet (VS-U146 punkt 11)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        '[...staar.map((v) => v.henvisning.element ?? v.id), ...til].map(punkt)',
+        '[...foer.map((v) => v.element ?? v.varsel).filter((id) => !til.includes(id)), ...til].map(punkt)',
+      ],
+    ],
+    mal: [
+      'byttes varselet tilbake og kravposten bygger på flere enn da byggherren svarte, sier skjemaet det samme som kjernen',
+    ],
+  },
+  {
+    id: 'F3672i',
+    feilklasse:
+      'skjemaet beholder dagen det ble åpnet, som den seneste datoen totalentreprenøren kan oppgi (VS-U8)',
+    fil: 'src/lib/components/varden/Korrigering.svelte',
+    endringer: [['const idag = $derived(iDagIOslo());', 'const idag = iDagIOslo();']],
+    mal: [
+      'skjemaet for datoen for pålegget godtar dagens dato når dagen har skiftet siden det ble åpnet',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -10995,8 +11097,11 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varselsvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
+        'src/lib/components/varden/__tests__/byttetilbake.test.ts',
+        'src/lib/components/varden/__tests__/datoenvedmidnatt.test.ts',
         'src/lib/components/varden/__tests__/nykravpost.test.ts',
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
+        'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',

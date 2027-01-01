@@ -4,7 +4,11 @@
 -->
 <script lang="ts">
   import { varselEtterKravet } from '#kjerne/innganger/varselvalget.ts';
-  import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    sakenErAapen,
+    sisteDatoopplysning,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { VARSELSPOR } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -12,7 +16,7 @@
   import Datokontroll from './Datokontroll.svelte';
   import { varselrettingen, type Korrigeringsvalg } from './kommandoer';
   import { VARSELBREVET, VARSELRETTING, VARSELRETTING_I_KRAVET } from './tekster';
-  import { erLukket, svaretMedDatoen, varseletIBrevet, virkningeneAvBrevet } from './varselbrevet';
+  import { svaretMedDatoen, varseletIBrevet, virkningeneAvBrevet } from './varselbrevet';
   import { datokontrollen } from './varselvalget';
 
   let {
@@ -37,7 +41,7 @@
   const det = $derived(varseletIBrevet(u, gjelder)!);
   const spor = $derived(VARSELSPOR[det.hjemmel ?? '32.2']);
   const T = $derived(det.hjemmel ? VARSELRETTING_I_KRAVET : VARSELRETTING);
-  const lukket = $derived(erLukket(u));
+  const lukket = $derived(!sakenErAapen(u));
   const kanGodtas = $derived(kjernesak.handlinger.includes(`godta:${spor}`));
   // En lukket sak får ikke et nytt svar. Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
   const etter = $derived(

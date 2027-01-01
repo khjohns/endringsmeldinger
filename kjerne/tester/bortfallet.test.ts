@@ -20,6 +20,7 @@ import {
   slikDenVises,
   varseletStaar,
   visning,
+  trekketISporet,
 } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -37,9 +38,11 @@ import {
   tilbud,
   VEDERLAG_DELVIS,
   somSvar,
+  vederlagskrav,
 } from './brevsak.ts';
 import { dagenTil } from './innsigelsesforloep.ts';
 import { medKravpostIder } from './klient.ts';
+import { dokument, paaberopt, REGNING } from './omleggingsforloep.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -133,6 +136,47 @@ const medVarselet = () => {
   s.send('TE', FRISTKRAV);
   return s;
 };
+
+it('trekket som gjelder sporet, er det kravet falt bort ved, også når påberopelsen trekkes etterpå (OV-U144)', () => {
+  const s = sakMedKrav();
+  const trekkene = () =>
+    (['vederlag', 'frist'] as const).map((spor) => trekketISporet(s.u(), spor)?.dokument ?? null);
+  const trekk = (spor: Spor) => s.send('TE', { type: 'trekk', spor }).event_id;
+  expect(trekkene()).toEqual([null, null]);
+  const vederlaget = trekk('vederlag');
+  expect(trekkene()).toEqual([vederlaget, null]);
+  const paaberopelsen = trekk('forhold');
+  expect(trekkene()).toEqual([vederlaget, paaberopelsen]);
+});
+
+it.each([
+  ['byttet', '2026-09-25'],
+  ['rettet', '2026-09-18'],
+] as const)(
+  'et trukket krav har det samme varselet som før trekket når varselet er %s (VS-U146 punkt 11)',
+  (endringen, dato) => {
+    const s = paaberopt();
+    const a = dokument(s, '34.4', '2026-09-20', 'Graving');
+    const b = dokument(s, '34.4', '2026-09-25', 'Graving');
+    s.send('TE', vederlagskrav([{ ...REGNING, varsler: [{ hjemmel: '34.4', ...a }] }]));
+    s.send(
+      'TE',
+      endringen === 'byttet'
+        ? { type: 'bytte_av_varsel', fra: a.varsel, til: [b] }
+        : { type: 'retting_av_varseldato', varsel: a.varsel, til: dato }
+    );
+    const varslene = () => {
+      const krav = slikDenVises(s.u()).spor.vederlag.gjeldendeKrav;
+      return (krav ? kravposterI(krav) : []).flatMap((p) =>
+        (p.varsler ?? []).map((v) => [v.id, v.henvisning.dato])
+      );
+    };
+    const ventet = [[endringen === 'byttet' ? b.varsel : a.varsel, dato]];
+    expect(varslene()).toEqual(ventet);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(varslene()).toEqual(ventet);
+  }
+);
 
 describe('den avsluttede saken (VS-U146 punkt 20)', () => {
   const enNySak =

@@ -11,12 +11,13 @@
 
 import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { describe, expect, it } from 'vitest';
+import { handlinger } from '../kommandoer/handlinger.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
-import { avsluttetAvTe, enighetensVirkning } from '../utledning/predikater.ts';
-import { avsluttetAvTeFoer, forseringKanVelges, saksbetegnelse } from '../utledning/visning.ts';
+import { avsluttetAvTe, enighetensVirkning, sakenErAapen } from '../utledning/predikater.ts';
+import { varLukketFoer, forseringKanVelges, saksbetegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { finn, somForloep } from './brukerforloep.ts';
@@ -31,6 +32,8 @@ import {
   sakMedKrav,
   svar,
   FRISTKRAV,
+  INNLEGGET,
+  inngaarIEndringsordre,
 } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -180,9 +183,23 @@ describe('Lukkingen ved et sendt brev (MM-U50, GR-U27, #2523)', () => {
     const brevEtter = dokumenter.at(-1)!;
 
     expect(avsluttetAvTe(u), 'forutsetning: saken er lukket').toBe(true);
-    expect(avsluttetAvTeFoer(u, brevFoer.id)).toBe(false);
-    expect(avsluttetAvTeFoer(u, brevetSomLukket.id)).toBe(false);
-    expect(avsluttetAvTeFoer(u, brevEtter.id)).toBe(true);
-    expect(avsluttetAvTeFoer(u, 'ukjent dokument')).toBe(false);
+    expect(varLukketFoer(u, brevFoer.id)).toBe(false);
+    expect(varLukketFoer(u, brevetSomLukket.id)).toBe(false);
+    expect(varLukketFoer(u, brevEtter.id)).toBe(true);
+    expect(varLukketFoer(u, 'ukjent dokument')).toBe(false);
+  });
+
+  it('en sak som inngår i en endringsordre, er lukket, og byggherren kan ikke svare på nytt (EO-U49 punkt 12)', () => {
+    const s = sakMedKrav();
+    const godkjent = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
+    s.send('BH', { type: 'brev', svar: [utregnet(s, 'forhold', godkjent)] });
+    const revisjonen = () => handlinger(s.u(), 'BH').some((h) => h.startsWith('revidere:'));
+    expect([sakenErAapen(s.u()), revisjonen()]).toEqual([true, true]);
+    inngaarIEndringsordre(s);
+    expect([sakenErAapen(s.u()), revisjonen()]).toEqual([false, false]);
+    const paaberopelsen = [...dokumenterI(s.u().journal)][0]!.id;
+    const innlegget = s.send('TE', { ...INNLEGGET, gjelder: paaberopelsen });
+    expect(varLukketFoer(s.u(), innlegget.event_id)).toBe(true);
+    expect(varLukketFoer(s.u(), paaberopelsen)).toBe(false);
   });
 });

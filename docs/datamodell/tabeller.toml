@@ -979,7 +979,7 @@ beskrivelse = """
 Om saken er åpen, for antallet drift ser før en kontrakt gjøres inaktiv (DL-U20, #3233). Kjernen
 utleder det av journalen, og ingen regel leser det. En endringsordresak har ingen rad.
 `koe_drift.kontraktsstatus` gir bare antallet, og ingen rolle kan lese tabellen direkte."""
-lagres_fra = "Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `server/kontraktsstatus.ts` gir."
+lagres_fra = "Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `kjerne/utledning/predikater.ts` gir."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "ja, fra journalen med kjernen."
 personopplysninger = "Ingen kjente."

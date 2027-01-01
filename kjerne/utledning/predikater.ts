@@ -72,6 +72,14 @@ export function paaberopelseFor(
 export const avsluttetAvTe = (u: Utledning): boolean =>
   paaberopelsenErTrukket(u) || u.forholdAvvist;
 
+/**
+ * Saken er åpen: den inngår ikke i en endringsordre (EO-U49 punkt 12), og totalentreprenøren har ikke
+ * avsluttet den (VS-U146 punkt 20). Er den ikke det, kan byggherren ikke svare på nytt. En sak som ikke
+ * er forstått, er åpen.
+ */
+export const sakenErAapen = (u: Utledning): boolean =>
+  !avsluttetAvTe(u) && u.inngaarIEndringsordre === null;
+
 /** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
 export const harVarsel = (u: Utledning, spor: Spor): boolean => varsleneI(u.spor[spor]).length > 0;
 

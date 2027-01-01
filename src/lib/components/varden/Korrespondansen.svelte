@@ -9,7 +9,8 @@
   import Filvalg from './Filvalg.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Valg from './Valg.svelte';
-  import { dagensDato, KORRESPONDANSEN, type Korrespondansehva } from './tekster';
+  import { KORRESPONDANSEN, type Korrespondansehva } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
   import type { Korrespondansefelt, Korrespondansevalg } from './korrespondansen';
   import type { VedleggForNySak } from './nysak';
 
@@ -43,7 +44,7 @@
     foerBeskrivelsen?: Snippet;
   } = $props();
 
-  const iDag = dagensDato();
+  const iDag = $derived(iDagIOslo());
 </script>
 
 <div class="korrespondansen">

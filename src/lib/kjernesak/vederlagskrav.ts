@@ -4,7 +4,6 @@
  */
 
 import { kravposterI, stedetForVarselet, varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
-import { besvarteKravposter } from '#kjerne/spor/vederlag/utledning.ts';
 import {
   type Krav,
   type Kravpost,
@@ -87,22 +86,6 @@ const medVarselet = (krav: Krav, id: string) =>
  */
 export function svaretGjelderVarselet(u: Utledning, svar: Svar, id: string): boolean {
   return u.varsleneVedSvaret[svar.id]?.some((v) => v.varsel === id || v.varselId === id) ?? false;
-}
-
-/**
- * Svaret gjelder et annet varsel enn det `poster` bygger på når varselet `fra` byttes til `til`
- * (`ValgbartIVederlaget.valg.varsel`). Byttes det tilbake til varselet svaret gjelder, er det ingen forskjell.
- */
-export function svaretGjelderEtAnnetVarsel(
-  u: Utledning,
-  svar: Svar,
-  til: string | null,
-  poster: readonly string[]
-): boolean {
-  return besvarteKravposter(u, svar).some(
-    ({ post }) =>
-      poster.includes(post.id) && !post.varsler?.some((v) => (v.henvisning.element ?? v.id) === til)
-  );
 }
 
 /** Arbeidet varselet `id` etter § 34.3.3 eller § 34.4 gjelder (VS-U87 punkt 27), eller `undefined`. */

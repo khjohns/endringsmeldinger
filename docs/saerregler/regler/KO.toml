@@ -1240,7 +1240,11 @@ belegg = ["VS-U146 punkt 17", "MM-U59 punkt 10"]
 utfall = "med videre"
 dekning = "begge"
 i_det_nye = "ingenDatoErSenere, og DATOEN_ER_FRAM_I_TID og VARSELET_ER_ETTER_KRAVET"
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:oppgittDatoEtterBrevet:DATO_ETTER_BREVET", "M:F250"]
+dekker = [
+  "K:kjerne/kommandoer/nyttelast.ts:oppgittDatoEtterBrevet:DATO_ETTER_BREVET",
+  "M:F250",
+  "M:F3672i",
+]
 
 [[regel]]
 id = "KO-107"

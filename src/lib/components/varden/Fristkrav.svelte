@@ -65,12 +65,12 @@
     VARSELNAVN,
     SKJEMA,
     brevrefStor,
-    dagensDato,
     dato,
     kalenderdager,
     KRAVSKJEMA,
     TIDSLINJE,
   } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
 
   let {
     kjernesak,
@@ -147,7 +147,7 @@
   const svaret = $derived(brevMed(u.spor.frist.gjeldendeSvar?.dokument));
   const varselsdatoer = $derived(varselsdatoene(u, '33.4'));
   const hindringPunkt = $derived(hindringenEtter(u.spor.forhold.gjeldendeKrav));
-  const iDag = dagensDato();
+  const iDag = $derived(iDagIOslo());
   const klarOver = $derived(varselsdatoer.klarOver);
 
   // U-13: varselet alene kan sendes før det første kravet, når kjernen tilbyr det (VS-U15).

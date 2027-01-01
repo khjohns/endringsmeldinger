@@ -75,6 +75,7 @@ import {
   beggeDelene,
   nesteIRekken,
   slikDenVises,
+  trekketISporet,
   tidligereSvar,
   type TidligereSvar,
 } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -85,6 +86,7 @@ import {
   utgifteneIVarselet,
   varsleneMedKunnskapsdato,
 } from '#lib/kjernesak/vederlagskrav.ts';
+import { punktnavnForFristvarsel } from '#lib/kjernesak/kravene.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
@@ -598,6 +600,10 @@ export const brevetMedDatoen = (
       }
     : b;
 
+/** Brevet eller dokumentet `b` varselet `id` står i, med datoen totalentreprenøren sist oppga (VS-U146 punkt 10 og 11). */
+export const brevetMedVarselet = (u: Utledning, b: Brevet, id: string, dato: string): Brevet =>
+  brevetMedDatoen(b, dato, punktnavnForFristvarsel(u, id));
+
 const elementenePerUtledning = new WeakMap<Utledning, Map<string, Brevet>>();
 
 /** Brevet med kravet, svaret eller utsagnet `id`, slått opp én gang per utledning. */
@@ -1003,18 +1009,21 @@ export function standpunktene(
 }
 
 /**
- * Brevet linja for sporet viser til: siste brev i sporet, eller, når sporet er trukket, det
- * siste trekket i sporet selv eller av påberopelsen. Trekket av påberopelsen trekker kravene som
- * bygger på den (GR-U5), men brevet hører til forholdet, så siste brev i kravsporet er et annet.
+ * Brevet linja for sporet viser til: brevet med trekket når sporet er trukket (`trekketISporet`),
+ * og ellers siste brev i sporet.
  */
-export const brevForLinja = (brev: Brevet[], spor: Spor, trukket: boolean): Brevet | undefined =>
-  (trukket
-    ? brev.findLast(
-        (b) => b.art === 'trekk' && (b.spor.includes(spor) || b.spor.includes('forhold'))
-      )
-    : undefined) ??
-  // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
-  brev.filter((b) => !b.vistI && b.spor.includes(spor)).at(-1);
+export function brevForLinja(
+  u: Utledning,
+  brev: readonly Brevet[],
+  spor: Spor
+): Brevet | undefined {
+  const trekket = trekketISporet(u, spor);
+  return (
+    (trekket ? brev.find((b) => b.id === trekket.dokument) : undefined) ??
+    // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
+    brev.findLast((b) => !b.vistI && b.spor.includes(spor))
+  );
+}
 
 /** Innleggene som viser til brevet `id`, i rekkefølgen i journalen (D-8 i BF-03). */
 export const innleggSomViserTil = (brev: Brevet[], id: string): Brevet[] =>

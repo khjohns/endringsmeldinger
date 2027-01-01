@@ -7,7 +7,8 @@
 -->
 <script lang="ts">
   import {
-    avsluttetAvTe,
+    erEtterBrevet,
+    sakenErAapen,
     type Kjernesakkontekst,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -17,7 +18,8 @@
   import Datobrev from './Datobrev.svelte';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
   import { brevMedElement, brevene, kunnskapsdatovarslene, sisteKunnskapsdatoen } from './lesing';
-  import { KUNNSKAPSDATO, dagensDato, klarOverUtgiftene } from './tekster';
+  import { KUNNSKAPSDATO, klarOverUtgiftene } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
 
   let {
     kjernesak,
@@ -47,10 +49,10 @@
     const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
-  const lukket = $derived(avsluttetAvTe(u));
+  const lukket = $derived(!sakenErAapen(u));
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-6).
-  const idag = dagensDato();
+  const idag = $derived(iDagIOslo());
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-6, MM-U32). Kjernen avviser det
   // samme med `DATOEN_ER_UENDRET` og `DATO_ETTER_BREVET`.
@@ -59,7 +61,7 @@
       ? KUNNSKAPSDATO.skrivDatoen
       : siste && valg.dato === siste.dato
         ? KUNNSKAPSDATO.uendret(siste)
-        : valg.dato > idag
+        : erEtterBrevet(valg.dato, idag)
           ? KUNNSKAPSDATO.etterIdag(valg.dato, idag)
           : null
   );

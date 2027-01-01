@@ -11,16 +11,11 @@ import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { fristvarslerIDokumenter, sendteFristvarsler } from '#lib/kjernesak/kravene.ts';
+import { erEtterBrevet } from '#lib/kjernesak/kontekst.svelte.ts';
+import { iDagIOslo } from './dagen.svelte';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
-import {
-  dagensDato,
-  FORESPORSELEN,
-  FRISTKRAV,
-  KORRIGERING,
-  SKJEMA,
-  VARSELRETTING,
-} from './tekster';
+import { FORESPORSELEN, FRISTKRAV, KORRIGERING, SKJEMA, VARSELRETTING } from './tekster';
 import type { Mangel } from './mangler';
 import type { Krav, Foresporselshenvisning } from '#kjerne/typer.ts';
 import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
@@ -257,7 +252,7 @@ export function manglerIFristkravet(
     legg('legg-til', FRISTKRAV.fristeneStrider(strid.grunn));
   for (const { varsel, dato } of dokumenter) {
     if (!dato) legg(`varseldato-${varsel}`, VARSELRETTING.skrivDatoen);
-    else if (dato > dagensDato()) legg(`varseldato-${varsel}`, KORRIGERING.etterIdag);
+    else if (erEtterBrevet(dato, iDagIOslo())) legg(`varseldato-${varsel}`, KORRIGERING.etterIdag);
   }
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
   return ut;

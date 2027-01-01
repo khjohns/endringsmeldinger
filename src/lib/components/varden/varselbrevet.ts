@@ -15,7 +15,8 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   alleKravene,
-  avsluttetAvTe,
+  gjelderAndreVarslerEtterByttet,
+  sakenErAapen,
   varsleneEtterDato,
   varsleneISaken,
   varsleneSomKanVelges,
@@ -24,7 +25,6 @@ import { fristvarslerHenvisningenKanVelge } from '#lib/kjernesak/kravene.ts';
 import type { Henvisningsbrevvalg } from './kommandoer';
 import {
   kjentKravvarsel,
-  svaretGjelderEtAnnetVarsel,
   svaretGjelderVarselet,
   varsleneByttetKanVelge,
   varsleneHenvisningenKanVelge,
@@ -193,30 +193,29 @@ export function virkningeneAvBrevet(
   return [utfallet, VARSELBREVET.svaretGjelder(brevet(etter, svar.dokument)!, gammelt, kanGodtas)];
 }
 
-/** Brevet med svaret som gjelder det gamle varselet når varselet byttes for `poster` i vederlagskravet. */
+/** Brevet med svaret som gjelder det gamle varselet når varselet `fra` byttes for `poster` i vederlagskravet. */
 export function svaretOmDetGamleIKravet(
   u: Utledning,
+  fra: string,
   til: readonly Pick<ValgbartIVederlaget, 'valg'>[],
   poster: readonly string[]
 ): Brevref | null {
   const { gjeldendeSvar } = u.spor.vederlag;
   return gjeldendeSvar &&
-    (til.length ? til.map((v) => v.valg.varsel) : [null]).some((id) =>
-      svaretGjelderEtAnnetVarsel(u, gjeldendeSvar, id, poster)
-    )
+    gjelderAndreVarslerEtterByttet(u, gjeldendeSvar, {
+      fra,
+      til: til.map((v) => v.valg.varsel),
+      poster,
+    })
     ? brevet(u, gjeldendeSvar.dokument)
     : null;
 }
-
-/** Byggherren kan ikke svare på nytt: saken er avsluttet eller inngår i en endringsordre (VS-U146 punkt 20). */
-export const erLukket = (u: Utledning): boolean =>
-  avsluttetAvTe(u) || u.inngaarIEndringsordre !== null;
 
 export interface Varselendringen {
   /** Brevet med svaret. */
   svaret: string;
   gammelt: DetGamle;
-  /** Se `erLukket`. */
+  /** Byggherren kan ikke svare på nytt (`sakenErAapen`). */
   lukket: boolean;
   byttet: { fra: Varselref[]; til: Varselref[]; i: Brevref } | null;
   rettet: { datoer: { fra: string; til: string }[]; i: Brevref } | null;
@@ -242,7 +241,7 @@ export function varselendringen(u: Utledning): Varselendringen | null {
   return {
     svaret: svar.dokument,
     gammelt,
-    lukket: erLukket(u),
+    lukket: !sakenErAapen(u),
     byttet:
       gammelt !== 'datoen'
         ? {

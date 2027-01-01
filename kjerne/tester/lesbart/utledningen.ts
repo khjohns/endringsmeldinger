@@ -157,6 +157,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'kommandoer/forutsetninger.ts:sperret',
       'utledning/predikater.ts:kanInngaaIEo',
+      'utledning/predikater.ts:sakenErAapen',
       'utledning/predikater.ts:venterPaaSvar',
       'utledning/predikater.ts:svarIkkeGodtatt',
     ],

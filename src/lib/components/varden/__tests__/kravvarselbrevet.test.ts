@@ -3,6 +3,7 @@
  * kravpost (VS-U146 punkt 11), henvisningen etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164), og svaret på et varsel for
  * seg (VS-U146 punkt 14 og 16).
  */
+import { gjelderAndreVarslerEtterByttet } from '#kjerne/utledning/visning.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
@@ -11,11 +12,7 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { toEnhetsprisvarsler, postene } from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
-import {
-  svaretGjelderVarselet,
-  svaretGjelderEtAnnetVarsel,
-  varsleneSomKanVelgesEtter,
-} from '#lib/kjernesak/vederlagskrav.ts';
+import { svaretGjelderVarselet, varsleneSomKanVelgesEtter } from '#lib/kjernesak/vederlagskrav.ts';
 import { kravetOgSvaret } from '../vederlagsoversikt';
 import { ikkeSendtSomBrev } from '../dokumentlista';
 import { brevene, brevITraaden, kunnskapsdatovarslene } from '../lesing';
@@ -568,7 +565,11 @@ describe('det korte brevet i visningen (VS-U146 punkt 11)', () => {
       expect(svaretGjelderVarselet(u, svar, varselet(foer).id)).toBe(j === foer);
       expect(svaretGjelderVarselet(u, svar, varselet(byttet).id)).toBe(j === byttet);
       expect(
-        svaretGjelderEtAnnetVarsel(u, svar, varselet(byttet).id, [k.poster[0]!.kravpost.id])
+        gjelderAndreVarslerEtterByttet(u, svar, {
+          fra: varselet(j).id,
+          til: [varselet(byttet).id],
+          poster: [k.poster[0]!.kravpost.id],
+        })
       ).toBe(j === foer);
       expect(k.poster[0]!.kravpost.varsler![0]!.id).toBe(varselet(j).id);
       expect(k.poster[0]!.besvart?.post.varsler![0]!.id).toBe(varselet(j).id);

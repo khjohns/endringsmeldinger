@@ -176,7 +176,10 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/utledning/bortfallet.ts': { varsleneIKravene: 1 },
     'kjerne/utledning/kravendring.ts': { grunnlaget: 1 },
     'kjerne/utledning/utled.ts': { 'utledSporene.varsleneISvaret.alleForPosten': 1 },
-    'kjerne/utledning/visning.ts': { endredeVarselstandpunkter: 1 },
+    'kjerne/utledning/visning.ts': {
+      endredeVarselstandpunkter: 1,
+      gjelderAndreVarslerEtterByttet: 1,
+    },
     'src/lib/components/varden/kommandoer.ts': { varsleneEtter: 1 },
     'src/lib/components/varden/tekster/standpunkt.ts': { medInnsigelsene: 1 },
     'src/lib/components/varden/tekster/standpunktliste.ts': { bareNoenAvVarslene: 1 },
@@ -184,7 +187,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
       varsleneFoerArbeidet: 1,
       varsleneIKravene: 1,
     },
-    'src/lib/kjernesak/vederlagskrav.ts': { medVarselet: 1, svaretGjelderEtAnnetVarsel: 1 },
+    'src/lib/kjernesak/vederlagskrav.ts': { medVarselet: 1 },
   },
   'Dokumentpunkt.varsel_id': {
     'kjerne/format/leser.ts': { lesLagtTil: 2 },
@@ -193,6 +196,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/spor/forhold/utledning.ts': { kildeIDokument: 1, varsleneIDokumentet: 2 },
     'kjerne/spor/vederlag/kommando.ts': { staarIEtDokument: 1, bestemmelseneMedVarsel: 1 },
     'kjerne/utledning/dokumentene.ts': { varseletIDokumentet: 1, avvikIHenvisningene: 2 },
+    'kjerne/utledning/varselsdatoene.ts': { datoenForDokumentet: 2 },
     'src/lib/components/varden/dokumentlista.ts': { ikkeSendtSomBrev: 2 },
     'src/lib/kontroll/nysak.ts': { medVarseletI: 1 },
   },
@@ -242,6 +246,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/spor/forhold/utledning.ts': { varsleneISaken: 1 },
     'kjerne/spor/frist/kommando.ts': { fristpunkter: 1 },
     'kjerne/utledning/varselendringer.ts': { avvikIVarslene: 1 },
+    'kjerne/utledning/varselsdatoene.ts': { datoenForDokumentet: 1 },
     'kjerne/utledning/visning.ts': { varsleneIVederlaget: 1 },
   },
   varseloppslagVedSvaret: {

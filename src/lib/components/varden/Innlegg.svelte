@@ -20,7 +20,8 @@
   import type { Mangel } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
   import { sendeflyt } from './sendeflyt.svelte';
-  import { HODET, INNLEGGET, KRAVSKJEMA, TIDSLINJE, dagensDato } from './tekster';
+  import { HODET, INNLEGGET, KRAVSKJEMA, TIDSLINJE } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
 
   let {
     kjernesak,
@@ -120,7 +121,7 @@
       {spor}
       regler={kjernesak.regler}
       utfylt={[
-        { naar: dagensDato(), hva: TIDSLINJE.innleggetSendes, kilde: KRAVSKJEMA.naarDuSender },
+        { naar: iDagIOslo(), hva: TIDSLINJE.innleggetSendes, kilde: KRAVSKJEMA.naarDuSender },
       ]}
       aapen={false}
     />

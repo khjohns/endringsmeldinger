@@ -27,7 +27,6 @@
   import { sendelinjen } from './tidslinjelinjene';
   import { sendeflyt } from './sendeflyt.svelte';
   import {
-    dagensDato,
     FRISTKRAV,
     HODET,
     KRAVSKJEMA,
@@ -36,6 +35,7 @@
     VARSELNAVN,
     VEDERLAGSVARSEL,
   } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
   import { underlinjen } from './varselrader';
   import {
     manglerIVarslingen,
@@ -61,7 +61,7 @@
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
-  const iDag = dagensDato();
+  const iDag = $derived(iDagIOslo());
 
   const tilbudt = $derived(tilbudteHjemler(kjernesak.handlinger));
   const alleBrev = $derived(brevene(u));
