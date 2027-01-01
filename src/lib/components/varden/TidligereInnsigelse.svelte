@@ -7,15 +7,19 @@
     id,
     tidligere,
     tittel = null,
+    naa = [],
   }: {
     /** Spørsmålet under viser til teksten med `aria-describedby`. */
     id: string;
     tidligere: readonly SvarISkjemaet[];
     /** Navnet på varselet, når spørsmålet ikke har en egen overskrift. */
     tittel?: string | null;
+    /** Brevene og dokumentene med varslene spørsmålet gjelder nå. */
+    naa?: readonly string[];
   } = $props();
-  const flereBrev = $derived(
-    new Set(tidligere.flatMap((x) => x.varselbrev.map((b) => b.id))).size > 1
+  // Kilden skiller varslene når et tidligere svar gjaldt et annet enn det spørsmålet gjelder.
+  const flereKilder = $derived(
+    new Set([...naa, ...tidligere.flatMap((x) => x.varselbrev.map((b) => b.id))]).size > 1
   );
 </script>
 
@@ -25,7 +29,7 @@
       <p>
         {#if tittel && i === 0}<strong>{tittel}</strong>{/if}
         {SKJEMA.tidligereSvar(x)}
-        {#if flereBrev && x.varselbrev.length}{SKJEMA.omVarselbrev(x)}{/if}
+        {#if flereKilder && x.varselbrev.length}{SKJEMA.omVarselbrev(x)}{/if}
       </p>
     {/each}
   </div>

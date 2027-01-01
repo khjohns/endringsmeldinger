@@ -91,6 +91,8 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
     const { s } = medNyKravpost();
     const brev = teksten(svarVederlag(s, { P1: forSent, P2: forSent }));
     // Er standpunktet likt for kravpostene, kan det stå én gang.
+    expect(brev).toMatch(/kom for sent|ikke varslet/);
+    expect(brev).toContain('Innsigelsen gjelder alle kravpostene.');
     expect(brev).not.toContain('jf. innsigelsen i brev 4');
     expect(tidligereSvar(s.u()).map((x) => x.standpunkt.gjelder)).toEqual([
       postene(s)[0].id,
@@ -107,6 +109,27 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
     expect(brev).toMatch(/Innsigelsen gjelder (?:bare )?varselet (?:om )?«Armering»/);
     expect(brev).not.toMatch(/Innsigelsen gjelder[^.]*«Betong»/);
   });
+
+  it.each(['like', 'ulikt omfang'])(
+    'innsigelsen står samlet bare når varslene og avgrensningen er like for kravpostene (%s, VS-U146 punkt 15)',
+    (variant) => {
+      const s = paaberopt();
+      const varsler = varsle(s, hjemmel, 'Betong', 'Armering');
+      const like = variant === 'like';
+      krav(s, ['Vegg', like ? varsler : varsler.slice(0, 1)], ['Tak', varsler]);
+      const brev = teksten(
+        svarVederlag(s, {
+          P1: forSent,
+          P2: like ? forSent : { ...forSent, [motVarslene]: [varsler[0]!.varsel] },
+        })
+      );
+      expect(brev.includes('Innsigelsen gjelder alle kravpostene.')).toBe(like);
+      if (!like)
+        expect(delen(brev, 'P2', 'Tak')).toMatch(
+          /Innsigelsen gjelder (?:bare )?varselet (?:om )?«Betong»/
+        );
+    }
+  );
 
   it('et brev som er sendt med setningen, leses og vises uendret', () => {
     const { s, foerste } = medNyKravpost();

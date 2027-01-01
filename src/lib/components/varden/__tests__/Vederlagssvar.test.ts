@@ -525,7 +525,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
         godtar_justering: true,
       })
     );
-    expect(screen.queryByText(/Du hadde ingen innsigelse mot varselet/)).toBeNull();
+    expect(screen.queryByText(/Du hadde .*ingen innsigelse mot varselet/)).toBeNull();
     expect(tidligere()).toBeUndefined();
     expect(valgene()).toHaveLength(4);
     for (const x of valgene()) expect(x).not.toBeChecked();

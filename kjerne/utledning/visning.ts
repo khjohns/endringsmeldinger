@@ -312,12 +312,6 @@ export function varLukketFoer(
   return foer !== null && !sakenErAapen(foer);
 }
 
-/** Byggherrens svar i vederlaget i brevet `dokument`, også når det er falt bort. */
-export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
-  beggeDelene(u, 'vederlag')
-    .flatMap((s) => [...s.svar, ...s.svarPaaVarsler])
-    .find((s) => s.dokument === dokument);
-
 /**
  * VS-U178. Brevene i saken, i journalrekkefølge.
  */

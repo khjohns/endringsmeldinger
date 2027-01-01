@@ -227,10 +227,12 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     krav(0);
     await svarskjemaet(s, hjemmel);
     expect(valgte(hjemmel)).toEqual([]);
-    expect(document.body).not.toHaveTextContent('Du hadde ingen innsigelse mot varselet i brev 6.');
+    expect(document.body).not.toHaveTextContent(
+      /Du hadde i brev 6 av 7\. oktober 2026 ingen innsigelse mot varselet\./
+    );
     expect(
       screen.getByText(
-        /Du hadde ingen innsigelse mot varselet for P2 Arbeid 2 i brev 6 av 7\. oktober 2026\. Varselet gjaldt «Arbeid 1»\./
+        /Du hadde i brev 6 av 7\. oktober 2026 ingen innsigelse mot varselet for P2 Arbeid 2\. Varselet gjaldt «Arbeid 1»\./
       )
     ).toBeInTheDocument();
   });
@@ -246,7 +248,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await aapne('P2');
     expect(valgte(hjemmel)).toEqual([]);
     expect(spoersmaalet(hjemmel)).toHaveAccessibleDescription(
-      /Du hadde ingen innsigelse mot varselet for P2 Arbeid 2 i brev 6 av 7\. oktober 2026\. Varselet gjaldt «Arbeid 1»\./
+      /Du hadde i brev 6 av 7\. oktober 2026 ingen innsigelse mot varselet for P2 Arbeid 2\. Varselet gjaldt «Arbeid 1»\./
     );
     await seBrevet();
     expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();
