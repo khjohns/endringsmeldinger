@@ -246,6 +246,7 @@ export class Kjoering {
       sakskode: this.bane.sakskode ?? SAKSKODEN,
       kontraktsforkortelse: 'K201',
       kontraktsfrister: FRISTTABELLEN,
+      endringsordren: undefined,
       ...(this.bane.brevhode?.[part] ? { brevhode: this.bane.brevhode[part] } : {}),
       tidspunkt: () => this.klokke.neste(),
       nyId: this.navn.nyId,
@@ -447,9 +448,9 @@ export class Kjoering {
       gjelderVarslingsplikten(k, klientregler)
     )
       k.varsler = ['paaberopelsen'];
-    const endringsordren = await this.endringsordren(h);
+    const endringsordren = await this.endringsordren(h, k, klient);
     // #3175: utsagnene påberopelsen bestrider, med etikettene, i EO-saken med koden i `sak`.
-    if (endringsordren)
+    if (endringsordren && h.bestrider)
       (k as Extract<Kommando, { type: 'krav' }>).bestrider = {
         endringsordre: endringsordren.sakId,
         utsagn: ((h.bestrider as { utsagn: string[] }).utsagn ?? []).map((x) => this.navn.id(x)),
@@ -631,20 +632,28 @@ export class Kjoering {
   }
 
   /**
-   * #3175: EO-saken med koden i `bestrider.sak`, med alle de andre sakene i kjøringen, slik
-   * serveren leser dem i skrivetransaksjonen (`Kontekst.endringsordren`).
+   * EO-saken med koden i `bestrider.sak` (#3175), eller som saken alt bestrider ved et krav og en
+   * aksept (EO-U92), med alle sakene i kjøringen, slik serveren leser dem i skrivetransaksjonen
+   * (`Kontekst.endringsordren`).
    */
-  private async endringsordren(h: Handling): Promise<LestEndringsordre | undefined> {
+  private async endringsordren(
+    h: Handling,
+    k: Kommando,
+    u: Utledning
+  ): Promise<LestEndringsordre | undefined> {
     const b = h.bestrider as { sak?: string } | undefined;
-    if (!b) return undefined;
-    const eo = this.sak(b.sak);
+    const bestrides =
+      k.type === 'krav' || k.type === 'aksept' ? u.bestridelsen?.endringsordre : undefined;
+    const eo = b
+      ? this.sak(b.sak)
+      : [...this.saker.values()].find((bane) => bane.sakId === bestrides);
+    if (!eo) return undefined;
     const saker = new Map<string, LestAnnenSak>();
     for (const bane of this.saker.values())
-      if (bane !== this.bane)
-        saker.set(bane.sakId, {
-          journal: await bane.journal(),
-          sakskode: bane.sakskode ?? SAKSKODEN,
-        });
+      saker.set(bane.sakId, {
+        journal: await bane.journal(),
+        sakskode: bane.sakskode ?? SAKSKODEN,
+      });
     return {
       sakId: eo.sakId,
       sakskode: eo.sakskode ?? SAKSKODEN,

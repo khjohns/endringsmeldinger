@@ -79,6 +79,7 @@
       prosjektId: DEMOPROSJEKT,
       part: demosak.part,
       hent: demosak.hent,
+      lesSak: demosak.lesSak,
       send: demosak.send,
       lastOppVedlegg: demosak.lastOppVedlegg,
       slettVedlegg: demosak.slettVedlegg,

@@ -61,6 +61,7 @@ class Sak {
       sakskode: { kode: 'koe' as const, loepenummer: 17 },
       kontraktsforkortelse: 'K201',
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => naa,
       nyId: randomUUID,
     };

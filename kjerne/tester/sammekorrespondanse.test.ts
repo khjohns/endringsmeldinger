@@ -48,6 +48,7 @@ const kontekst = (part: Part): Kontekst => ({
   sakskode: { kode: 'koe' as const, loepenummer: 17 },
   kontraktsforkortelse: 'K201',
   kontraktsfrister: [],
+  endringsordren: undefined,
   tidspunkt: () => new Date('2026-10-21T10:00:00Z'),
   nyId: randomUUID,
 });

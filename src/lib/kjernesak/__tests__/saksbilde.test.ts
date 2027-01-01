@@ -58,6 +58,7 @@ function skrevet(kommando: unknown, journal: Journalrad[], part: 'TE' | 'BH' = '
       part,
       teamId: null,
       kontraktsfrister: [],
+      endringsordren: undefined,
       ...MERKING,
       tidspunkt: () => new Date('2026-10-16T09:00:00.000Z'),
       nyId: () => crypto.randomUUID(),

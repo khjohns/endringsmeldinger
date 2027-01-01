@@ -50,6 +50,7 @@ const kontekst = (godkjenning?: Godkjenning) => ({
   kontraktsforkortelse: 'K201',
   brevhode: HODE,
   kontraktsfrister: [],
+  endringsordren: undefined,
   tidspunkt: () => new Date('2026-10-05T10:00:00Z'),
   nyId: randomUUID,
   ...(godkjenning ? { godkjenning } : {}),

@@ -362,6 +362,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         kontraktsforkortelse: neste.kontraktsforkortelse,
         brevhode: neste.brevhode,
         kontraktsfrister: fristene,
+        endringsordren: undefined,
         tidspunkt: () => new Date(),
         nyId: randomUUID,
       },

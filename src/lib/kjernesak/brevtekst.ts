@@ -114,7 +114,7 @@ export const brevAvFeltene = (felt: ForhaandsvistBrev): BrevMedTekst => ({
  * frist, som for en ny sak.
  */
 export type Saksmerking = Pick<Kontekst, 'sakskode' | 'kontraktsforkortelse'> &
-  Partial<Pick<Kontekst, 'kontraktsfrister' | 'brevhode'>> & {
+  Partial<Pick<Kontekst, 'kontraktsfrister' | 'brevhode' | 'endringsordren'>> & {
     fristdatoer?: readonly Fristdato[];
     /** Sakene i prosjektet kjernen ikke forstår, som kan ha forlenget en frist (MM-U2, KA-U77). */
     sakerIkkeForstaatt?: readonly string[];
@@ -193,6 +193,7 @@ export const stemplet = (sakId: string, part: Part, merking: Saksmerking): Konte
   tidspunkt: () => tidspunktFor(merking),
   nyId: () => crypto.randomUUID(),
   kontraktsfrister: merking.kontraktsfrister ?? [],
+  endringsordren: merking.endringsordren,
 });
 
 /** Brevet slik kjernen frøs det i raden. */

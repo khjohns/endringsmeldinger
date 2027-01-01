@@ -33,6 +33,7 @@ const kontekst = (part: 'TE' | 'BH' = 'BH'): Kontekst => ({
   sakskode: EO_3,
   kontraktsforkortelse: 'K201',
   kontraktsfrister: [],
+  endringsordren: undefined,
   tidspunkt: () => new Date('2026-10-20T10:00:00Z'),
   nyId: randomUUID,
 });
