@@ -538,14 +538,14 @@ tema = ["fristberegning"]
 [[regel]]
 id = "SR-49"
 steg = 7
-regel = "Fristtabellen viser hver frist med datoen fra kontrakten, forlengelsene i sakene og datoen etter dem. Datoen regnes i dag med dagene partene er enige om, og dagene i en endringsordre som ikke gjengir en enighet, holdes utenfor."
+regel = "Fristtabellen viser hver frist med datoen fra kontrakten, dagene i de sendte endringsordrene og datoen etter dem. Andre godkjente dager vises for seg, også når det er sammenfall om dem."
 sted = [
   "server/kontraktsfrister.ts:fristtabellsvar",
   "kjerne/spor/frist/visning.ts:fristtabellsvaret",
 ]
 belegg = ["EO-U77 punkt 1", "EO-U77 punkt 2", "OV-U150 punkt 7"]
 utfall = "med videre"
-endring = "Datoen regnes bare med dagene i endringsordrer som er sendt, også på papir, og ikke med en post en senere endringsordre har erstattet (EO-U59 regel 1). Alle andre godkjente dager vises for seg, også når det er sammenfall om dem (EO-U77 punkt 2). Se SV-12 og FO-17."
+endring = "Gjelder også en endringsordre på papir (OV-U150 punkt 7)."
 dekning = "utenfor kjernen"
 tema = ["fristberegning", "papirordre", "flere saker"]
 
@@ -562,11 +562,10 @@ dekker = ["M:S114"]
 [[regel]]
 id = "SR-51"
 steg = 6
-regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten. For fullmakten holdes saken svaret gjelder, utenfor."
+regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten: dagene i de sendte endringsordrene for datoen, og de godkjente dagene for fullmakten. For fullmakten holdes dagene i saken svaret gjelder, og i posten den bestrider, utenfor."
 sted = ["server/forlengelser.ts:lesForlengelsene"]
-belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 4"]
+belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 1", "EO-U77 punkt 4", "EO-U73 ledd 2"]
 utfall = "med videre"
-endring = "Lista deles i to: dagene i sendte endringsordrer for datoen, og de godkjente dagene for fullmakten (EO-U77 punkt 1 og 4). Se FO-18."
 dekning = "utenfor kjernen"
 tema = ["fristberegning", "fullmakt", "flere saker"]
 dekker = ["M:S2999c"]

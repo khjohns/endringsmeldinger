@@ -28,7 +28,11 @@ import {
   lesUtledeteSaker,
   type UtledetSak,
 } from './forlengelser.ts';
-import { datoenEtterForlengelsene, type SakensForlengelse } from '../kjerne/spor/frist/visning.ts';
+import {
+  datoenEtterForlengelsene,
+  type Forlengelsene,
+  type SakensForlengelse,
+} from '../kjerne/spor/frist/visning.ts';
 import { fasteBeloepIKravet, krevdSamlet } from '../kjerne/spor/vederlag/format.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { utfallIVederlagsutkastet } from '../kjerne/spor/vederlag/frysing.ts';
@@ -63,8 +67,8 @@ export interface Fristgrunnlag {
    */
   sats: number | null;
   /**
-   * Dagene for fristen i de andre sakene som forlenger den for fullmakten: avtalt og godkjent
-   * (GFK-U26). Skjemaet tar bare med de avtalte (`fristtabellsvaret` i `kjerne/spor/frist/visning.ts`).
+   * Dagene for fristen i de andre sakene som forlenger den for fullmakten (EO-U77 punkt 4,
+   * `ForlengelseneISakene`).
    */
   tattMed: SakensForlengelse[];
   /** Dagene for fristen som ikke er tatt med, for utregningen (svaret på spørsmål 4 i
@@ -336,13 +340,11 @@ function kravverdi(
 export function fristgrunnlaget(
   tabell: Fristtabell,
   {
-    tattMed: alleTattMed,
+    tattMed,
     ikkeTattMed,
   }: { tattMed: readonly SakensForlengelse[]; ikkeTattMed: readonly SakensForlengelse[] },
   ikkeForstaatt: readonly string[]
 ): Fristgrunnlaget {
-  // EO-U50: en KOE-sak i en endringsordre er tatt ut for fullmakten.
-  const tattMed = alleTattMed.filter((f) => !f.ikkeForFullmakten);
   const forFristen = (fristId: number, l: readonly SakensForlengelse[]) =>
     l.filter((x) => x.fristId === fristId);
   return {
@@ -362,6 +364,12 @@ export function fristgrunnlaget(
   };
 }
 
+const grunnlagetAv = (
+  tabell: Fristtabell,
+  { forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene
+): Fristgrunnlaget =>
+  fristgrunnlaget(tabell, { tattMed: forFullmakten, ikkeTattMed }, ikkeForstaatt);
+
 /**
  * Fristgrunnlaget for verdien for fullmakten i saken `sakId`: fristtabellen og forlengelsene i de andre
  * sakene i prosjektet (GFK-U26). Leses når svaret legges fram og igjen når det godkjennes, for et brev
@@ -373,8 +381,7 @@ export async function lesFristgrunnlaget(
   kjerne: Kjerne
 ): Promise<Fristgrunnlaget> {
   const tabell = await lesKontraktsfrister(foresp);
-  const { tattMed, ikkeTattMed, ikkeForstaatt } = await lesForlengelsene(foresp, kjerne, sakId);
-  return fristgrunnlaget(tabell, { tattMed, ikkeTattMed }, ikkeForstaatt);
+  return grunnlagetAv(tabell, await lesForlengelsene(foresp, kjerne, sakId));
 }
 
 /** Sakene i prosjektet, lest én gang, og fristgrunnlaget for hver av dem (`lesFristgrunnlaget`). */
@@ -389,9 +396,6 @@ export async function lesFristgrunnlagene(
   const saker = await lesUtledeteSaker(foresp, kjerne);
   return {
     sakene: new Map(saker.map((s) => [s.sakId, s])),
-    fristgrunnlagetFor: (sakId) => {
-      const f = forlengelseneI(saker.filter((s) => s.sakId !== sakId));
-      return fristgrunnlaget(tabell, f, f.ikkeForstaatt);
-    },
+    fristgrunnlagetFor: (sakId) => grunnlagetAv(tabell, forlengelseneI(saker, sakId)),
   };
 }

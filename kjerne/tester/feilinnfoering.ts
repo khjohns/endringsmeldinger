@@ -4108,10 +4108,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et subsidiært svar uten enighet forlenger fristen (GFK-U26, GFK-U27)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
-      [
-        "const tilForholdet = betingelsenFraForholdet(u, 'frist') !== undefined;",
-        'const tilForholdet = false;',
-      ],
+      ["betingelsenFraForholdet(u, 'frist') === undefined\n          ?", 'true\n          ?'],
     ],
     mal: [
       'subsidiært: et svar uten enighet',
@@ -4133,7 +4130,10 @@ const MUTASJONER: Mutasjon[] = [
       'forlengelsen er dagene i det siste alternativet i stedet for det første (GFK-U26, KA-U78)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
-      ['const foerste = r.godkjent_dager;', 'const foerste = r.alternativer.at(-1)!.dager;'],
+      [
+        'const svarene = dagsvarene(krav, svar);',
+        'const svarene = dagsvarene(krav, svar).map((f, i) => ({ ...f, dager: utregningIFristen(svar.utregning).frister[i]!.alternativer.at(-1)!.dager }));',
+      ],
     ],
     mal: ['første lag er null dager når varselet etter § 33.4 kom for sent'],
   },
@@ -4142,7 +4142,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dager byggherren bare har godkjent subsidiært i fristen, nevnes ikke som ikke tatt med (GFK-U27, U-15 i BF-20)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['    else if (siste > 0)', '    else if (false)']],
+    endringer: [
+      [
+        "registrerte(iFristen, 'subsidiaert_i_fristen')",
+        "registrerte([], 'subsidiaert_i_fristen')",
+      ],
+    ],
     mal: ['første lag er null dager når varselet etter § 33.4 kom for sent'],
   },
   {
@@ -4827,12 +4832,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F765',
     feilklasse:
-      'datoen i fristtabellen tar med dager byggherren har godkjent uten enighet (KA-U77, GR-U38, #2277)',
+      'datoen i fristtabellen tar med dager som ikke står i en sendt endringsordre (EO-U77 punkt 1, #3505)',
     fil: `${K}/spor/frist/visning.ts`,
     endringer: [
-      ["const avtalt = tattMed.filter((f) => f.grunnlag === 'avtalt');", 'const avtalt = tattMed;'],
+      [
+        '        f.fristId,\n        iEndringsordrene,\n',
+        '        f.fristId,\n        [...iEndringsordrene, ...ikkeIEndringsordre],\n',
+      ],
     ],
-    mal: ['KA-U77, GR-U38: dager byggherren har godkjent uten enighet'],
+    mal: ['EO-U77 punkt 2: dagene som ikke står i en endringsordre'],
   },
   {
     id: 'F766',
@@ -7482,23 +7490,18 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999m',
     feilklasse:
-      'KOE-saken i en sendt endringsordre tas ikke ut for fullmakten (EO-U50, EO-U49 beslutningsdelen)',
-    fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['  if (u.inngaarIEndringsordre) {\n', '  if (false) {\n']],
-    mal: ['dager byggherren bare har godkjent, er tatt ut', 'saken er tatt ut for fullmakten'],
-  },
-  {
-    id: 'F2999n',
-    feilklasse:
-      'enigheten i KOE-saken teller i tillegg til posten som gjengir den (EO-U49 beslutningsdelen, EO-U41)',
+      'dagene i KOE-saken i en sendt endringsordre telles i tillegg til dagene i posten (EO-U50, EO-U49 beslutningsdelen)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        '    if (!s.enighet || gjengitt.has(s.enighet.holder)) return { tattMed, ikkeTattMed };',
-        '    if (!s.enighet) return { tattMed, ikkeTattMed };',
+        'if (!krav || !svar || u.inngaarIEndringsordre) return null;',
+        'if (!krav || !svar) return null;',
       ],
     ],
-    mal: ['saken er tatt helt ut når endringsordren gjengir enigheten'],
+    mal: [
+      'dager byggherren bare har godkjent, er tatt ut',
+      'den nye endringsordren er sendt med 14',
+    ],
   },
   {
     id: 'F3175a',
@@ -10579,7 +10582,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'fristen fullmakten i en annen sak regnes fra, flyttes med dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram (GFK-U29 punkt 8, EO-U77 punkt 4)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['dager: foerste,', 'dager: siste,']],
+    endringer: [
+      [
+        'const svarene = dagsvarene(krav, svar);',
+        'const svarene = dagsvarene(krav, svar).map((f, i) => ({ ...f, dager: utregningIFristen(svar.utregning).frister[i]!.subsidiaert_godkjent_dager ?? f.dager }));',
+      ],
+    ],
     mal: [
       'teller dagene byggherren har godkjent, og ikke dagene som bare gjelder hvis innsigelsen',
     ],
@@ -11182,6 +11190,91 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/frosset/brevtekst.ts',
     endringer: [['x.saerskilt && b !== undefined && b < 0', 'false']],
     mal: ['brevet omtaler et fradrag i den særskilte vederlagsjusteringen uten at arbeid går ut'],
+  },
+  {
+    id: 'F3505a',
+    feilklasse:
+      'dagene i en erstattet post telles i tillegg til dagene i den nye (EO-U59 regel 1, #3505)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [["post.spor === 'frist' && !erstattet.has(post.id)", "post.spor === 'frist'"]],
+    mal: ['den nye endringsordren er sendt med'],
+  },
+  {
+    id: 'F3505b',
+    feilklasse:
+      'fullmakten regner med både posten og de godkjente dagene som skal erstatte den (EO-U77 punkt 4, EO-U73 ledd 2)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['(erstattetISakene.has(p.i) ? [] : [p.dager])', '[p.dager]']],
+    mal: ['bygger fristen på 10 med de 14 for seg', 'dagene posten hadde, er ikke med'],
+  },
+  {
+    id: 'F3505c',
+    feilklasse: 'fristdatoen tar ut posten før den nye endringsordren er sendt (EO-U77 punkt 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      [
+        'iEndringsordrene: postene.map((p) => p.dager)',
+        'iEndringsordrene: postene.flatMap((p) => (erstattetISakene.has(p.i) ? [] : [p.dager]))',
+      ],
+    ],
+    mal: ['bygger fristen på 10 med de 14 for seg'],
+  },
+  {
+    id: 'F3505d',
+    feilklasse:
+      'posten tas ut av fullmakten når byggherren avslår hele kravet mot den (EO-U73 ledd 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      ['const staaende = new Set(staar.map((p) => p.id));', 'const staaende = new Set<string>();'],
+    ],
+    mal: ['byggherren avslår hele kravet'],
+  },
+  {
+    id: 'F3505e',
+    feilklasse: 'fristen i posten kjennes igjen på navnet og ikke på ID-en (CF-12)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [
+      ['    const noekkel = fristnoekkel(f);\n', '    const noekkel = f.navn;\n'],
+      ['foer.get(fristnoekkel(frist))', 'foer.get(frist.navn)'],
+    ],
+    mal: ['CF-12'],
+  },
+  {
+    id: 'F3505f',
+    feilklasse:
+      'et godtatt svar om at dagene blir 0, leses som et avslag, så dagene i posten står (EO-U73 ledd 2)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['avslaatt: f.avslaatt && dager === 0', 'avslaatt: dager === 0']],
+    mal: ['dagene skal bli 0'],
+  },
+  {
+    id: 'F3505g',
+    feilklasse:
+      'dagene i posten saken selv bestrider, er med i fristen fullmakten i saken regnes fra (EO-U73 ledd 2)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['of somStaar(bestridtOmFristen(u)))', 'of [] as StaaendePost[])']],
+    mal: ['dagene posten hadde, er ikke med'],
+  },
+  {
+    id: 'F3505i',
+    feilklasse:
+      'dagene for en post telles fra to saker når bestridelsen i den ene er opphevet (EO-U74, EO-U73 ledd 2)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['(bestrides.get(p.id) ?? sakId) !== sakId', 'false']],
+    mal: ['dagene for posten telles én gang', 'før byggherren svarer i den nye saken'],
+  },
+  {
+    id: 'F3505h',
+    feilklasse:
+      'serveren regner fullmakten av dagene som flytter fristdatoen, og ikke av de godkjente dagene (EO-U77 punkt 4)',
+    fil: 'server/fullmakt.ts',
+    endringer: [
+      [
+        '  { forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene',
+        '  { iEndringsordrene: forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene',
+      ],
+    ],
+    mal: ['CF-30: fristen bygger på de 10 dagene i endringsordren'],
   },
 ];
 /** En kopi av arbeidstreet. */

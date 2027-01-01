@@ -1325,19 +1325,18 @@ dekker = ["X:kjerne/regler/hverdager.ts:kalenderdager", "M:F596"]
 [[regel]]
 id = "FT-83"
 steg = 6
-regel = "For fullmakten forlenges fristen med dagene byggherren har godkjent i det første laget i det gjeldende svaret, og med dagene totalentreprenøren har godtatt, i de andre sakene."
-sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken"]
-belegg = ["GFK-U29 punkt 8", "EO-U77 punkt 4"]
+regel = "For fullmakten forlenges fristen med dagene byggherren har godkjent i det første laget i det gjeldende svaret, og med dagene totalentreprenøren har godtatt, i de andre sakene, også før endringsordren er sendt. Bestrider saken en post, kommer dagene i stedet for dagene i posten. Er bestridelsen opphevet, og en annen sak bestrider posten, gjelder den andre saken for fristene i posten."
+sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken", "kjerne/utledning/forlengelsene.ts:oppgjoeretISaken"]
+belegg = ["GFK-U29 punkt 8", "EO-U77 punkt 4", "EO-U73 ledd 2"]
 tester = [
   "kjerne/tester/reglenesvern.test.ts: teller dagene byggherren har godkjent, og ikke dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram",
 ]
+bygget = ["kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14", "kjerne/tester/fristdatoen.test.ts: dagene posten hadde, er ikke med i fristen de 14 regnes fra, og de andre dagene er det"]
 utfall = "med videre"
-endring = "Lista for fullmakten og lista for datoen løsningen regner med, må skilles (EO-U77 punkt 1 og 4, FO-18)."
-grunn = "Feil i dag: Fullmakten teller dagene i en erstattet post i tillegg til dagene i den nye posten (FR-53, #3505)."
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F593", "M:F3647k"]
+dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:F3505h", "M:F3505i"]
 
 [[regel]]
 id = "FT-84"
@@ -1345,6 +1344,7 @@ steg = 6
 regel = "Dager byggherren bare har godkjent subsidiært, i fristen eller fordi forholdet er avslått, forlenger ikke fristen uten at totalentreprenøren har godtatt. Det gjelder også når forholdet blir avslått etter fristsvaret."
 sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken"]
 belegg = ["GFK-U29 punkt 8", "VS-U88 punkt 15"]
+bygget = ["kjerne/tester/fristdatoen.test.ts: 14 er bare godkjent subsidiært: fullmakten bygger på 10 (GFK-U29 punkt 8)"]
 utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Datoen og fullmakten: bareOrdrenEndrerFristen og forholdetMaaAvklares for datoen. Mangler fullmakten."
@@ -1360,9 +1360,9 @@ belegg = ["GR-U39", "GFK-U29 punkt 8"]
 tester = [
   "kjerne/tester/forlengelser.test.ts: avtalt: alle dagene er godkjent subsidiært, og enigheten er betinget (GR-U39)",
 ]
+bygget = ["kjerne/tester/fristdatoen.test.ts: partene er enige om 14, selv om enigheten er betinget: fullmakten bygger på 14 (GR-U39)", "kjerne/tester/godtakelsenogtrekket.test.ts: FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt, men teller for fullmakten (EO-U77 punkt 1, 2 og 4, GR-U39)"]
 utfall = "med videre"
 endring = "Gjelder bare fullmakten og dagene som vises for seg. Datoen flyttes først av endringsordren (EO-U77 punkt 1)."
-grunn = "Verken feilkode eller feilinnføring."
 dekning = "delvis"
 i_det_nye = "Datoen og fullmakten: Spor.sammenfall er uavhengig av forholdet. Mangler fullmakten og dagene for seg."
 tema = ["fullmakt", "fristdatoen og fullmakten"]
@@ -1396,8 +1396,8 @@ belegg = ["HF-U5", "GFK-U29 punkt 8"]
 tester = [
   "kjerne/tester/forlengelser.test.ts: et nytt krav etter svaret avslutter forlengelsen (HF-U5)",
 ]
+bygget = ["kjerne/tester/forlengelser.test.ts: et nytt krav etter svaret avslutter forlengelsen (HF-U5)"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring."
 dekning = "begge"
 i_det_nye = "nyttKravErUbesvart; sporetEtter. Trekk bare i modellen."
 tema = ["fullmakt", "fristberegning"]
@@ -1406,10 +1406,7 @@ tema = ["fullmakt", "fristberegning"]
 id = "FT-88"
 steg = 6
 regel = "Dagene for en frist som ikke er registrert, kobles ikke til fristtabellen. Løsningen regner da ikke ut noen ny dato eller verdi for den."
-sted = [
-  "kjerne/spor/frist/utledning.ts:forlengelseneISaken",
-  "kjerne/spor/frist/utledning.ts:forlengelseneIPostene",
-]
+sted = ["kjerne/spor/frist/utledning.ts:registrerte"]
 belegg = ["VS-U88 punkt 13", "GFK-U29 punkt 9"]
 tester = ["kjerne/tester/forlengelser.test.ts"]
 utfall = "med videre"
@@ -1421,46 +1418,37 @@ tema = ["fristberegning", "fullmakt", "fristdatoen og fullmakten"]
 [[regel]]
 id = "FT-89"
 steg = 6
-regel = "En KOE-sak som er med i en sendt endringsordre, teller ikke for seg i fullmakten. Dagene telles fra endringsordren, så de ikke telles to ganger. Gjengir endringsordren det partene ble enige om, telles enigheten heller ikke for seg i datoen. Endringsordrene i hele prosjektet leses først, så resultatet er det samme uansett hvilken sak som leses først."
-sted = [
-  "kjerne/spor/frist/utledning.ts:forlengelseneISaken",
-  "kjerne/spor/frist/utledning.ts:forlengelseneISakene",
-  "server/fullmakt.ts:fristgrunnlaget",
-]
+regel = "En KOE-sak som er med i en sendt endringsordre, teller ikke for seg, verken i datoen eller i fullmakten. Dagene telles fra endringsordren, så de ikke telles to ganger. Det gjelder også når endringsordren gir andre dager enn partene var enige om."
+sted = ["kjerne/spor/frist/utledning.ts:dageneISaken"]
 belegg = ["EO-U49", "EO-U50", "EO-U77 punkt 1"]
-tester = ["server/tester/fristgrunnlaget.test.ts: enigheten om 10 dager %s (EO-U50)"]
+bygget = ["kjerne/tester/forlengelser.test.ts: dager byggherren bare har godkjent, er tatt ut (EO-U50)", "kjerne/tester/forlengelser.test.ts: dagene partene er enige om, er tatt ut, for de telles fra endringsordren (EO-U50, EO-U77 punkt 1)", "kjerne/tester/fristdatoen.test.ts: den nye endringsordren er sendt med %i dager: begge bygger på dem"]
 utfall = "med videre"
-endring = "Etter EO-U77 punkt 1 flytter bare endringsordrene datoen, så enigheten telles aldri for seg der."
 foerst = "Dagene i en sak som er med i en endringsordre, telles bare én gang."
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F2999m", "M:F2999n", "M:S3647a"]
+dekker = ["M:F2999m"]
 
 [[regel]]
 id = "FT-90"
 steg = 6
 regel = "Gjengir ikke endringsordren det partene ble enige om i KOE-saken, teller enigheten fortsatt i datoen, men ikke for fullmakten."
-sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken"]
 belegg = ["EO-U50", "EO-U52"]
-tester = [
-  "kjerne/tester/forlengelser.test.ts: enigheten teller i datoen, men saken er tatt ut for fullmakten",
-]
 utfall = "faller"
-mangler = "`forlengelseneISaken` teller fortsatt en enighet endringsordren ikke gjengir, som avtalt i datoen, men ikke for fullmakten. Det hører til steg 6 (endringsordren, fristdatoen og fullmakten, EO-U77)."
 grunn = "EO-U77 punkt 1: Bare en endringsordre som er sendt, flytter datoen. Leddet om fullmakten står, se FT-89."
 tema = ["flere saker", "fristberegning"]
 
 [[regel]]
 id = "FT-91"
 steg = 7
-regel = "Dagene i fristpostene i en endringsordre telles for hver registrerte frist. De regnes som avtalt når posten gjengir en enighet, og ellers som godkjent. En post med 0 dager gir ingen forlengelse."
-sted = ["kjerne/spor/frist/utledning.ts:forlengelseneIPostene"]
-belegg = ["EO-U49", "EO-U77 punkt 1"]
-tester = ["kjerne/tester/forlengelser.test.ts: dagene i postene telles fra endringsordren"]
+regel = "Dagene i fristpostene i en sendt endringsordre telles for hver registrerte frist, også uten en enighet. En post med 0 dager gir ingen forlengelse, og en post som er erstattet, telles ikke. Fristen i posten kjennes igjen på ID-en."
+sted = ["kjerne/utledning/forlengelsene.ts:forlengelseneISakene"]
+belegg = ["EO-U49", "EO-U77 punkt 1", "EO-U59 regel 1", "EO-U78"]
+tester = ["kjerne/tester/fristdatoen.test.ts: den nye endringsordren er sendt med %i dager: begge bygger på dem", "kjerne/tester/fristdatoen.test.ts: CF-12: to frister med samme navn: 14 dager for den ene erstatter bare dagene for den", "server/tester/endringsordre.test.ts: EO-U77 punkt 1: dagene i en post om fristen i en sendt endringsordre flytter datoen i fristtabellen, også uten en enighet"]
 utfall = "med videre"
-endring = "Alle fristposter i sendte endringsordrer flytter datoen, også uten en enighet og på papir. En post som er erstattet, telles ikke (EO-U77 punkt 1, EO-U59 regel 1, EO-U78)."
-grunn = "Verken feilkode eller feilinnføring. Feil i dag: En post som er erstattet av en senere endringsordre, telles i tillegg til den nye (FR-53, #3505)."
+endring = "Gjelder også en endringsordre på papir (EO-U78)."
+mangler = "Delvis bygget. En endringsordre på papir flytter ikke datoen (EO-U78)."
+grunn = "Papir bygges i steg 7."
 dekning = "delvis"
 i_det_nye = "Datoen og fullmakten: Ordre.dager gir fristen, også på papir. Mangler flere ordrer og erstattede poster."
 tema = [
@@ -1470,6 +1458,7 @@ tema = [
   "bestridelse og fradrag",
   "fristdatoen og fullmakten",
 ]
+dekker = ["M:F3505a", "M:F3505c", "M:F3505e"]
 
 [[regel]]
 id = "FT-92"
@@ -1488,10 +1477,8 @@ tema = ["flere saker", "fristberegning", "fristdatoen og fullmakten"]
 id = "FT-93"
 steg = 6
 regel = "Fristtabellen regner datoen med dagene partene er enige om i sakene. Dager byggherren bare har godkjent, flytter ikke datoen."
-sted = ["kjerne/spor/frist/visning.ts:fristtabellsvaret"]
 belegg = ["VS-U88 punkt 15", "KA-U77"]
 utfall = "faller"
-mangler = "`fristtabellsvaret` regner fortsatt datoen med de avtalte dagene i sakene, uten at en endringsordre er sendt. Det hører til steg 6 (endringsordren, fristdatoen og fullmakten, EO-U77)."
 grunn = "EO-U77 punkt 1: Bare en endringsordre som er sendt, flytter datoen. At dager som bare er godkjent, ikke flytter den, står i FT-94 og SR-49."
 tema = ["fristberegning", "flere saker"]
 
@@ -1504,8 +1491,8 @@ sted = [
   "kjerne/spor/frist/visning.ts:fristtabellsvaret",
 ]
 belegg = ["EO-U77 punkt 2", "VS-U88 (designdelen)"]
+bygget = ["kjerne/tester/fristtabell.test.ts: EO-U77 punkt 2: dagene som ikke står i en endringsordre, godkjent, avtalt eller subsidiære, flytter ikke datoen og nevnes med grunnen", "kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14"]
 utfall = "med videre"
-endring = "Også dager det er sammenfall om, vises for seg til de står i en endringsordre (EO-U77 punkt 2)."
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
@@ -1544,7 +1531,7 @@ steg = 8
 regel = "Bestrider kravet dagene i en endringsordre, legger skjemaet de krevde dagene til en dato der dagene i den bestridte posten alt kan være med."
 sted = [
   "kjerne/spor/frist/visning.ts:datoenEtterForlengelsene",
-  "kjerne/spor/frist/utledning.ts:forlengelseneIPostene",
+  "kjerne/utledning/forlengelsene.ts:forlengelseneISakene",
 ]
 belegg = ["EO-U73 ledd 2", "EO-U77 punkt 1", "VS-U88 punkt 15"]
 utfall = "med videre"
@@ -2038,3 +2025,14 @@ dekker = ["X:kjerne/spor/frist/frysing.ts:lest"]
 [[ikke_regel]]
 grunn = "Vern mot en umulig tilstand når brevteksten settes sammen. Leseren har alt kontrollert fristene og bestemmelsen."
 dekker = ["X:kjerne/spor/frist/tekst.ts:fristenI", "X:kjerne/spor/frist/tekst.ts:omRettidigheten"]
+
+[[regel]]
+id = "FT-129"
+steg = 6
+regel = "Avslår byggherren hele kravet mot en post om fristen, står dagene i posten, både i datoen og i fullmakten. Svarer byggherren at dagene skal bli 0, er det ikke et avslag, og posten står ikke. En frist i posten som kravet ikke nevner, blir 0 dager når resten godkjennes."
+sted = ["kjerne/utledning/forlengelsene.ts:oppgjoeretISaken"]
+belegg = ["EO-U73 ledd 1", "EO-U73 ledd 2"]
+utfall = "med videre"
+bygget = ["kjerne/tester/fristdatoen.test.ts: byggherren avslår hele kravet: de 10 dagene står for begge (EO-U73 ledd 1)", "kjerne/tester/fristdatoen.test.ts: en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)", "kjerne/tester/fristdatoen.test.ts: byggherren svarer at dagene skal bli 0 for den ene fristen, %s: dagene i posten står ikke (EO-U73 ledd 2)"]
+tema = ["fullmakt", "fristberegning", "flere saker", "bestridelse og fradrag", "fristdatoen og fullmakten"]
+dekker = ["M:F3505d", "M:F3505f"]
