@@ -506,7 +506,8 @@
     "EO-U92",
     "EO-U93",
     "EO-U94",
-    "EO-U95"
+    "EO-U95",
+    "EO-U96"
   ],
   "venter_paa": [
     "#1525",
@@ -659,6 +660,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U95, #3325",
       "hva": "Totalentreprenøren kan trekke bestridelsen av en post eller et avslag for seg. Et trekk av kravet avslutter bare bestridelsen av postene kravet gjelder."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U96, #3325",
+      "hva": "Trekker totalentreprenøren bestridelsen av en post, trekkes kravet for den samtidig, og skjemaet og brevet sier det. Gjelder et fristkrav begge postene samlet, oppgir de i samme brev hvor mange dager de fortsatt krever for den andre posten."
     }
   ]
 }
