@@ -2,6 +2,7 @@ import type { Brevref } from '../lesing';
 import { KORTBREV, VARSELNAVN, brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
 import { dato, haerdet, oppramset } from './format';
 import type { Kravvarselhjemmel, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
+import { VARSELVALGET, hvorOgsaaVarslet, hvorVarslet } from './varselvalget';
 
 /** Et varsel med datoen totalentreprenøren oppgir, og brevet eller dokumentet det står i. */
 export interface Varselref {
@@ -18,6 +19,16 @@ const DET_GAMLE = {
   begge: 'det gamle varselet og den gamle datoen',
 };
 export type DetGamle = keyof typeof DET_GAMLE;
+
+const medFlere = (antall: number, hjelp: string) =>
+  [VARSELVALGET.flere(antall), hjelp].filter(Boolean).join(' ');
+
+/** Varselet totalentreprenøren kan vise til i et kort brev etter kravet. */
+const HENVISNINGEN = {
+  frist: { hjemmel: '33.4', navn: 'Fristforlengelsen' },
+  vederlag: { hjemmel: '34.1.2', navn: 'Vederlagsjusteringen' },
+} as const;
+type Kravspor = keyof typeof HENVISNINGEN;
 
 const LUKKET = 'Saken står lukket.';
 
@@ -49,8 +60,11 @@ export const VARSELBREVET = haerdet({
 export const VARSELBYTTE = haerdet({
   ...KORTBREV,
   utfallet: 'Byttet endrer ikke utfallet, og påberopelsen sendes ikke på nytt.',
-  hjelp: (paaberopelsen: Varselref) =>
-    `Varselet må være sendt senest samme dag som påberopelsen, ${dato(paaberopelsen.dato)}.`,
+  hjelp: (paaberopelsen: Varselref, antall: number) =>
+    medFlere(
+      antall,
+      `Varselet må være sendt senest samme dag som påberopelsen, ${dato(paaberopelsen.dato)}.`
+    ),
   ingen:
     'Saken har ingen andre varsler som er sendt senest samme dag som påberopelsen. Står varselet i et dokument, må du legge til dokumentet i saken først.',
   forklaringHjelp: 'Forklaringen står i brevet under byttet.',
@@ -75,12 +89,11 @@ export const VARSELBYTTE_I_KRAVET = haerdet({
   poster: 'Hvilke kravposter gjelder byttet?',
   endret: 'Ett eller flere av varslene du valgte, kan ikke lenger brukes for disse kravpostene.',
   manglerPost: 'Velg minst én kravpost.',
-  spoersmaal: (poster: string[]) => `Hvilke varsler bygger ${oppramset(poster)} på?`,
-  hjelp: (kravet: Varselref) =>
-    `Varselet må være sendt senest samme dag som kravet, ${dato(kravet.dato)}.`,
-  mangler: (poster: string[]) => `Velg minst ett varsel ${oppramset(poster)} bygger på.`,
+  spoersmaal: hvorVarslet,
+  hjelp: (kravet: Varselref, antall: number) =>
+    medFlere(antall, `Varselet må være sendt senest samme dag som kravet, ${dato(kravet.dato)}.`),
   ingen: (poster: string[]) =>
-    `Saken har ingen andre varsler ${oppramset(poster)} kan bygge på, som er sendt senest samme dag som kravet. Står varselet i et dokument, må du legge til dokumentet i saken først.`,
+    `Saken har ingen andre varsler du kan vise til for ${oppramset(poster)}. Varselet må være sendt senest samme dag som kravet. Står varselet i et dokument, må du legge til dokumentet i saken først.`,
 });
 
 /** Det korte brevet som viser til varsler kravet også bygger på (VS-U163 punkt 2, VS-U164). */
@@ -88,16 +101,17 @@ export const VARSELHENVISNING = haerdet({
   ...KORTBREV,
   visTilFrist: 'Vis til et varsel etter punkt 33.4',
   utfallet: 'Henvisningen endrer ikke utfallet, og kravet sendes ikke på nytt.',
-  spoersmaal: 'Hvilke varsler bygger kravet også på?',
+  spoersmaal: (spor: Kravspor) => hvorOgsaaVarslet(HENVISNINGEN[spor].hjemmel),
   hjelp: VARSELBYTTE_I_KRAVET.hjelp,
-  mangler: 'Velg varselet kravet bygger på.',
+  mangler: VARSELVALGET.mangler,
   ingen:
-    'Saken har ingen andre varsler kravet kan bygge på, som er sendt senest samme dag som kravet. Står varselet i et dokument, må du legge til dokumentet i saken først.',
+    'Saken har ingen andre varsler du kan vise til. Varselet må være sendt senest samme dag som kravet. Står varselet i et dokument, må du legge til dokumentet i saken først.',
   forklaringHjelp: 'Forklaringen står i brevet under henvisningen.',
   forkastTekst: VARSELBYTTE.forkastTekst,
   panel: 'Hovedlinjene i brevet',
   panelTom: 'Velg varselet, så står henvisningen her.',
-  linje: (v: Varselref) => `Kravet bygger også på varselet i ${varselet(v)}`,
+  linje: (spor: Kravspor, v: Varselref) =>
+    `${HENVISNINGEN[spor].navn} er også varslet i ${varselet(v)}`,
   linjeForklaring: 'Forklaringen din står under henvisningen',
   sendTekst: 'Send henvisningen til byggherren',
   kvittering: (varslene: Varselref[]) =>

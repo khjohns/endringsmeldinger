@@ -73,7 +73,7 @@
         : til.length
           ? null
           : varslene.length
-            ? VARSELBYTTE_I_KRAVET.mangler(betegnelser)
+            ? VARSELVALGET.mangler
             : VARSELBYTTE_I_KRAVET.ingen(betegnelser)
   );
 </script>
@@ -132,12 +132,11 @@
       {:else if varslene.length}
         <Avkrysninger
           id={`${id}-varsel`}
-          spoersmaal={VARSELBYTTE_I_KRAVET.spoersmaal(betegnelser)}
-          hjelp={VARSELBYTTE_I_KRAVET.hjelp(kravet)}
+          spoersmaal={VARSELBYTTE_I_KRAVET.spoersmaal(det.hjemmel!, betegnelser)}
+          hjelp={VARSELBYTTE_I_KRAVET.hjelp(kravet, varslene.length)}
           valg={varslene.map((v) => ({
             verdi: v.valg.varsel,
-            tekst: VARSELVALGET.navn(v),
-            forklaring: VARSELVALGET.sted(v.ref.brev, v).join(' · '),
+            ...VARSELVALGET.valget(v.ref.brev, v),
           }))}
           stablet
           erValgt={(x) => valg.varsler.includes(x)}

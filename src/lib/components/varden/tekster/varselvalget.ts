@@ -1,9 +1,38 @@
 import type { ValgbartVarsel } from '#kjerne/utledning/visning.ts';
-import type { OppgittDatofelt } from '#kjerne/typer.ts';
+import type { Kravvarselhjemmel, OppgittDatofelt } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
-import { KRAVET, VARSELNAVN, brevrefMedDatoenStor } from './felles';
-import { dato, haerdet } from './format';
+import { KRAVET, VARSELNAVN, brevrefMedDatoenStor, brevrefStor } from './felles';
+import { dato, haerdet, oppramset } from './format';
 import { DATOEN } from './korrigering';
+
+const DET_VARSLEDE: Record<Kravvarselhjemmel, string> = {
+  '33.4': 'fristforlengelsen',
+  '34.1.2': 'vederlagsjusteringen',
+  '34.1.3': 'den særskilte vederlagsjusteringen',
+  '34.3.3': 'justeringen av enhetsprisene',
+  '34.4': 'regningsarbeidet',
+};
+
+/** Spørsmålet om varslene et krav viser til. `poster` er kravpostene det gjelder. */
+export const hvorVarslet = (hjemmel: Kravvarselhjemmel, poster: string[] = []) =>
+  `Hvor er ${DET_VARSLEDE[hjemmel]}${poster.length ? ` for ${oppramset(poster)}` : ''} varslet?`;
+
+/** Feilmeldingen i vederlagskravet. Det kan mangle flere varsler, så den sier hvilket. */
+export const velgHvorVarslet = (hjemmel: Kravvarselhjemmel) =>
+  `Velg hvor ${DET_VARSLEDE[hjemmel]} er varslet.`;
+
+/** Som `hvorVarslet`, når kravet alt viser til et varsel. */
+export const hvorOgsaaVarslet = (hjemmel: Kravvarselhjemmel) =>
+  `Hvor er ${DET_VARSLEDE[hjemmel]} også varslet?`;
+
+const navnet = (v: Pick<ValgbartVarsel, 'art' | 'hjemmel' | 'spor'>) =>
+  v.art === 'krav'
+    ? v.spor === 'forhold' || v.spor === null
+      ? 'Påberopelse'
+      : `Krav om ${KRAVET[v.spor]}`
+    : v.hjemmel
+      ? VARSELNAVN[v.hjemmel]
+      : 'Varsel';
 
 /** Varselet etter punkt 32.2 påberopelsen bygger på (VS-U146 punkt 9, 10 og 17). */
 export const VARSELVALGET = haerdet({
@@ -21,26 +50,30 @@ export const VARSELVALGET = haerdet({
   tidslinje: 'Varslet',
   tidslinjeKilde: 'Dokumentet du legger ved',
   // Valget i en sak som finnes.
-  spoersmaal: 'Hvilke varsler bygger påberopelsen på?',
-  mangler: 'Velg varselet påberopelsen bygger på.',
-  navn: (v: Pick<ValgbartVarsel, 'art' | 'hjemmel' | 'spor'>) =>
-    v.art === 'krav'
-      ? v.spor === 'forhold' || v.spor === null
-        ? 'Påberopelsen'
-        : `Kravet om ${KRAVET[v.spor]}`
-      : v.hjemmel
-        ? VARSELNAVN[v.hjemmel]
-        : 'Varsel',
-  sted: (
+  spoersmaal: (underkategori: string | null) =>
+    `Hvor er ${underkategori === 'irregulaer_endring' ? 'den irregulære endringen' : 'forholdet'} varslet?`,
+  flere: (antall: number) => (antall > 1 ? 'Du kan velge flere.' : undefined),
+  mangler: 'Velg hvor det er varslet.',
+  laast: 'Varselet følger med i kravet og kan ikke velges bort.',
+  /** Et varsel i lista. Stedet står først, så to varsler med samme navn kan skilles. */
+  valget: (
     b: Brevref,
-    v: Pick<ValgbartVarsel, 'dato' | 'gjelder'>,
+    v: Pick<ValgbartVarsel, 'art' | 'hjemmel' | 'spor' | 'dato' | 'gjelder'>,
     punkt: string | null = null
-  ): string[] => [
-    brevrefMedDatoenStor(b, v.dato) + (punkt ? `, ${punkt}` : ''),
-    ...(v.gjelder ? [v.gjelder] : []),
-  ],
+  ): { tekst: string; forklaring: string[] } => {
+    const gjelder = v.gjelder ? [v.gjelder] : [];
+    return b.nummer !== null
+      ? {
+          tekst: `${brevrefStor(b)}: ${navnet(v)}`,
+          forklaring: [`Sendt ${dato(v.dato)}`, ...gjelder],
+        }
+      : {
+          tekst: brevrefMedDatoenStor(b, v.dato) + (punkt ? `, ${punkt}` : ''),
+          forklaring: [navnet(v), ...gjelder],
+        };
+  },
   detteBrevet: 'Dette brevet',
-  detteBrevetHjelp: 'Velg det når du varsler om noe nytt.',
+  detteBrevetHjelp: 'Velg dette hvis du varsler nå.',
   // Datoen når kategorien kan ha begge.
   byttDato: {
     klar_over_forholdet: 'Totalentreprenøren har ikke mottatt et pålegg',

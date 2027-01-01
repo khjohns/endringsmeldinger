@@ -4,6 +4,7 @@
   avviser det den ikke godtar.
 -->
 <script lang="ts">
+  import { underkategorien } from './lesing';
   import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Avkrysninger from './Avkrysninger.svelte';
@@ -98,12 +99,11 @@
       {:else if varslene.length}
         <Avkrysninger
           id={`${id}-varsel`}
-          spoersmaal={VARSELVALGET.spoersmaal}
-          hjelp={VARSELBYTTE.hjelp(kravet)}
+          spoersmaal={VARSELVALGET.spoersmaal(underkategorien(u))}
+          hjelp={VARSELBYTTE.hjelp(kravet, varslene.length)}
           valg={varslene.map((v) => ({
             verdi: v.valg.varsel,
-            tekst: VARSELVALGET.navn(v),
-            forklaring: VARSELVALGET.sted(v.ref.brev, v).join(' · '),
+            ...VARSELVALGET.valget(v.ref.brev, v),
           }))}
           stablet
           erValgt={(x) => valg.varsler.includes(x)}

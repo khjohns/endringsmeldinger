@@ -27,7 +27,7 @@
   import Skjematidslinje from './Skjematidslinje.svelte';
   import { nyVersjonAvPaaberopelsen, type Versjonsvalg } from './kommandoer';
   import { brevetVedSiden } from './medie.svelte';
-  import { brevene } from './lesing';
+  import { brevene, underkategorien } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
@@ -180,6 +180,7 @@
           <Varselvalg
             id={id('varsler')}
             {u}
+            underkategori={underkategorien(u)}
             bind:valgt={valg.varsler}
             oppgitt={sisteDatoopplysning(u)}
             feil={flyt.forsoekt && manglerVarsel ? VARSELVALGET.mangler : null}

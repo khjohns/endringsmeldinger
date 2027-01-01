@@ -181,9 +181,11 @@ describe('varslene for kravposten (VS-U146 punkt 9)', () => {
     await skriv('Beskrivelse av posten', 'Graving');
     await velg('Regningsarbeid');
     expect(await send()).toBeNull();
-    expect(screen.getAllByText(/Velg varselet etter punkt\s34\.4\./).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Velg hvor regningsarbeidet er varslet\./).length).toBeGreaterThan(
+      0
+    );
 
-    await kryss('Hvilke varsler bygger P1 på?', /^Varsel før regningsarbeidet/);
+    await kryss('Hvor er regningsarbeidet for P1 varslet?', /^Brev 2: Varsel før regningsarbeidet/);
     const { poster } = (await send()) as Sendt;
     const [v] = poster[0].varsler!;
     expect(v.henvisning).toMatchObject({ hendelse: journal.at(-1)!.event_id });
@@ -193,8 +195,8 @@ describe('varslene for kravposten (VS-U146 punkt 9)', () => {
     const send = await skjemaet(saken(varsel('34.4', { arbeid: 'Graving' })));
     await skriv('Beskrivelse av posten', 'Graving');
     await velg('Regningsarbeid');
-    await kryss('Hvilke varsler bygger P1 på?', /^Varsel før regningsarbeidet/);
-    await kryss('Hvilke varsler bygger P1 på?', /^Dette brevet/);
+    await kryss('Hvor er regningsarbeidet for P1 varslet?', /^Brev 2: Varsel før regningsarbeidet/);
+    await kryss('Hvor er regningsarbeidet for P1 varslet?', /^Dette brevet/);
     const { poster, krav: k } = (await send()) as Sendt;
     expect(poster[0].varsler).toHaveLength(2);
     expect(poster[0].varsler![1].henvisning).toMatchObject({ hendelse: k.dokument });
@@ -212,7 +214,10 @@ describe('varslene for kravposten (VS-U146 punkt 9)', () => {
       .closest('li')!;
     expect(rad).toHaveTextContent('Gis i dette brevet.');
     await fireEvent.click(within(rad).getByRole('button', { name: 'Varselet er gitt før' }));
-    await kryss('Hvilke varsler bygger P1 på?', /^Varsel før regningsarbeidet/);
+    await kryss(
+      'Hvor er justeringen av enhetsprisene for P1 varslet?',
+      /^Brev 2: Varsel før regningsarbeidet/
+    );
     const { poster } = (await send()) as Sendt;
     expect(poster[0].varsler).toEqual([
       expect.objectContaining({
@@ -274,9 +279,15 @@ describe('varselet etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164)', () => {
     expect(innholdIVederlaget(((await send()) as Sendt).krav).viser_til).toBeUndefined();
 
     await fireEvent.click(within(raden()).getByRole('button', { name: 'Endre' }));
-    const gruppen = within(screen.getByRole('group', { name: 'Hvilke varsler bygger kravet på?' }));
-    expect(gruppen.getByRole('checkbox', { name: /^Varsel om vederlagsjustering/ })).toBeDisabled();
-    await kryss('Hvilke varsler bygger kravet på?', /^Dette brevet/);
+    const gruppen = within(
+      screen.getByRole('group', { name: 'Hvor er vederlagsjusteringen varslet?' })
+    );
+    expect(
+      gruppen.getByRole('checkbox', {
+        name: /^Brev 2: Varsel om vederlagsjustering.*Varselet følger med i kravet og kan ikke velges bort\.$/,
+      })
+    ).toBeDisabled();
+    await kryss('Hvor er vederlagsjusteringen varslet?', /^Dette brevet/);
     const { krav: k } = (await send()) as Sendt;
     expect(innholdIVederlaget(k).viser_til).toEqual([
       expect.objectContaining({ henvisning: expect.objectContaining({ hendelse: k.dokument }) }),

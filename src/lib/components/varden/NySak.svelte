@@ -63,6 +63,7 @@
     brevet,
     feltene,
     forholdet,
+    kategoriFor,
     kommandoene,
     tomtPaaberopelsesskjema,
     type Forholdsvalg,
@@ -671,6 +672,7 @@
             <Varselvalg
               id={id('varsler')}
               u={saken.u}
+              underkategori={s.forhold && kategoriFor(s.forhold).underkategori}
               bind:valgt={
                 () => s.varsler,
                 (v) => {

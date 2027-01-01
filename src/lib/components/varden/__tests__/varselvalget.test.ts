@@ -213,7 +213,7 @@ const brevteksten = async () => {
 };
 /** Linjene i hvert valg, og om det er krysset av. */
 const avkrysset = () =>
-  within(screen.getByRole('group', { name: 'Hvilke varsler bygger påberopelsen på?' }))
+  within(screen.getByRole('group', { name: 'Hvor er den irregulære endringen varslet?' }))
     .getAllByRole<HTMLInputElement>('checkbox')
     .map((x) => [
       [...x.nextElementSibling!.childNodes].map((n) => n.textContent!.trim()).filter(Boolean),
@@ -226,14 +226,14 @@ describe('en ny versjon av påberopelsen (resultat 5)', () => {
     expect(avkrysset()).toEqual([
       [
         [
-          'Varsel om irregulær endring',
           'Totalentreprenørens e-post av 20. september 2026',
+          'Varsel om irregulær endring',
           'Pelene på akse 4',
         ],
         false,
       ],
-      [['Varsel om irregulær endring', 'Brev 1 av 16. oktober 2026'], true],
-      [['Dette brevet', 'Velg det når du varsler om noe nytt.'], false],
+      [['Brev 1: Varsel om irregulær endring', 'Sendt 16. oktober 2026'], true],
+      [['Dette brevet', 'Velg dette hvis du varsler nå.'], false],
     ]);
     expect(await brevteksten()).toHaveTextContent(
       'Påberopelsen bygger på varselet etter punkt 32.2 i brev 1 av 16. oktober 2026.'
@@ -265,10 +265,9 @@ describe('en ny versjon av påberopelsen (resultat 5)', () => {
       utdypning: 'Fjell høyere enn antatt.',
     });
     await nyVersjon(medEposten(svikt));
-    expect(
-      screen.queryByRole('group', { name: 'Hvilke varsler bygger påberopelsen på?' })
-    ).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Hvor er forholdet varslet?' })).toBeNull();
     await klikk('button', 'Vis til et varsel');
+    expect(screen.getByRole('group', { name: 'Hvor er forholdet varslet?' })).toBeVisible();
     await klikk('checkbox', /e-post/);
     expect(await brevteksten()).toHaveTextContent(
       'i totalentreprenørens e-post av 20. september 2026'
@@ -279,7 +278,7 @@ describe('en ny versjon av påberopelsen (resultat 5)', () => {
     await nyVersjon(medGrunnlag);
     await klikk('checkbox', /Brev 1/);
     await seBrevet();
-    expect(screen.getByText('Velg varselet påberopelsen bygger på.')).toBeTruthy();
+    expect(screen.getByText('Velg hvor det er varslet.')).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
   });
 });

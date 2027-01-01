@@ -262,7 +262,7 @@ it('A3. Henvisningen bruker bare punkt 3 når TE velger det for fristkravet', as
   expect(screen.getByLabelText('Datoen varselet ble sendt')).toHaveAccessibleDescription(
     /punkt\s3 i /i
   );
-  expect(screen.getByText(/Kravet bygger også på varselet i punkt\s3 i /)).toBeVisible();
+  expect(screen.getByText(/^Fristforlengelsen er også varslet i punkt\s3 i /)).toBeVisible();
   await seBrevet();
   const brev = await screen.findByRole('article', {
     name: /^Henvisning til varselet etter punkt\s33\.4/,
