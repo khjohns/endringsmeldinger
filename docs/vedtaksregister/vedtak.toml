@@ -21692,7 +21692,7 @@ forhold = [
   { art = "snevrer inn", vedtak = "vs-u157" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** (a) VS-U146, «Felles for vedtakene»: Et brev som er sendt fra løsningen i en annen sak, er et dokument i den nye saken når en part legger det til der. (b) VS-U146 punkt 10: Varselet fra en annen sak brukes med datoen parten oppgir, og løsningen henter ikke datoen brevet ble sendt. At svaret fra den andre saken ikke følger med, står. I punkt 20 kan varslene fortsatt brukes med datoene de har, men parten oppgir dem. Siste setning i punkt 10, om at løsningen viser at påberopelsen varselet hørte til, er trukket, er ikke nevnt i svaret. Den nye saken viser det når totalentreprenøren har valgt saken den kommer fra. Om det skal vises ellers, er ikke avgjort. (c) VS-U161: Regelen gjelder i saken forespørselen er sendt i. I den nye saken står forespørselen i et dokument, og parten oppgir datoen. (d) VS-U163 punkt 2, 4 og 5: Totalentreprenøren viser til et varsel eller en forespørsel fra en annen sak gjennom dokumentet i den nye saken. Det gjør også byggherren når de viser til en forespørsel i innsigelsen. At løsningen viser når forespørselen ble sendt og levert, og når totalentreprenøren svarte, gjelder i saken den er sendt i. (e) VS-U164: Det samme som for VS-U163 punkt 2 gjelder varselet etter punkt 34.1.2. (f) VS-U154 og VS-U157 står ikke i spørsmålet. Det de sier at løsningen viser om når byggherren ba om dagene og når totalentreprenøren svarte, gjelder ikke fullt ut for en forespørsel fra en annen sak. At løsningen aldri hindrer innsigelsen, og at partene avgjør om den fører fram, står. At den nye og den gamle saken viser til hverandre (GR-U40 punkt 9 og VS-U146 punkt 20), er ikke endret. B er ikke forkastet, for spørsmålet sier at den kan velges senere. Bygges i #3671.'''
+**Lesning, og ikke oppdragsgivers ord:** (a) VS-U146, «Felles for vedtakene»: Et brev som er sendt fra løsningen i en annen sak, er et dokument i den nye saken når en part legger det til der. (b) VS-U146 punkt 10: Varselet fra en annen sak brukes med datoen parten oppgir, og løsningen henter ikke datoen brevet ble sendt. At svaret fra den andre saken ikke følger med, står. I punkt 20 kan varslene fortsatt brukes med datoene de har, men parten oppgir dem. Siste setning i punkt 10, om at løsningen viser at påberopelsen varselet hørte til, er trukket, er ikke nevnt i svaret. Den nye saken viser det når totalentreprenøren har valgt saken den kommer fra. (c) VS-U161: Regelen gjelder i saken forespørselen er sendt i. I den nye saken står forespørselen i et dokument, og parten oppgir datoen. (d) VS-U163 punkt 2, 4 og 5: Totalentreprenøren viser til et varsel eller en forespørsel fra en annen sak gjennom dokumentet i den nye saken. Det gjør også byggherren når de viser til en forespørsel i innsigelsen. At løsningen viser når forespørselen ble sendt og levert, og når totalentreprenøren svarte, gjelder i saken den er sendt i. (e) VS-U164: Det samme som for VS-U163 punkt 2 gjelder varselet etter punkt 34.1.2. (f) VS-U154 og VS-U157 står ikke i spørsmålet. Det de sier at løsningen viser om når byggherren ba om dagene og når totalentreprenøren svarte, gjelder ikke fullt ut for en forespørsel fra en annen sak. At løsningen aldri hindrer innsigelsen, og at partene avgjør om den fører fram, står. At den nye og den gamle saken viser til hverandre (GR-U40 punkt 9 og VS-U146 punkt 20), er ikke endret. B er ikke forkastet, for spørsmålet sier at den kan velges senere. Bygges i #3671.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -21830,6 +21830,37 @@ Må byggherren ta stilling til en innsigelse de selv har hatt mot en kravpost ut
 navn = "B"
 tekst = '''
 Må byggherren ta stilling til en innsigelse de selv har hatt mot en kravpost uten et slikt varsel? Nei. De kan svare uten å nevne den, og brevet sier ingenting om den.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U188"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3670"]
+klasse = "design"
+bindende_i = ["vs-u183"]
+sporsmal = '''
+Spørsmål 2 i [8276613405](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8276613405), ordrett: «Skal den nye saken vise at påberopelsen i den gamle er trukket, når totalentreprenøren ikke har valgt hvilken sak den kommer fra?» Til B sto det også, ordrett: «Endrer VS-U183.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «1 og 2 som anbefalt og arkiver» ([8276613405](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8276613405)). Lest som A, som var anbefalt. «Arkiver» gjelder ikke vedtaket.'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u183" },
+  { art = "snevrer inn", vedtak = "vs-u146" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** Siste setning i VS-U146 punkt 10, om at løsningen viser at påberopelsen varselet hørte til, er trukket, gjelder bare når totalentreprenøren har valgt saken den nye kommer fra. Valget er fortsatt frivillig. Bygges i #3671.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Skal den nye saken vise at påberopelsen i den gamle er trukket, når totalentreprenøren ikke har valgt hvilken sak den kommer fra? Nei. Uten valget vet ikke løsningen at sakene henger sammen. Byggherren ser det gamle brevet og kan åpne den gamle saken selv.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Skal den nye saken vise at påberopelsen i den gamle er trukket, når totalentreprenøren ikke har valgt hvilken sak den kommer fra? Totalentreprenøren må velge saken når de legger til et brev fra en annen sak.'''
 forkastet = true
 
 [[gruppe]]
@@ -26534,7 +26565,7 @@ forhold = [
   { art = "presiserer", vedtak = "vs-u168" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** At enigheten ikke lenger er betinget når byggherren er enig i forholdet uten innsigelsen, står i VS-U168 og KA-U88 punkt 12. Oppdragsgiver ønsker en liten advarsel i skjemaet. Den er design. Orkestratoren har lagt til at den også sier at endringsordren sier at byggherren er enig i forholdet. At enigheten om et krav er betinget, gjelder bare når det er sammenfall om kravet (VS-U168). Ordlyden er ikke bestemt. **Ikke avgjort av svaret:** hva endringsordren sier når byggherren har gjort innsigelsen etter punkt 32.2 og er subsidiært enig i forholdet, og totalentreprenøren ikke har godtatt innsigelsen. Bygges i #3687.'''
+**Lesning, og ikke oppdragsgivers ord:** At enigheten ikke lenger er betinget når byggherren er enig i forholdet uten innsigelsen, står i VS-U168 og KA-U88 punkt 12. Oppdragsgiver ønsker en liten advarsel i skjemaet. Den er design. Orkestratoren har lagt til at den også sier at endringsordren sier at byggherren er enig i forholdet. At enigheten om et krav er betinget, gjelder bare når det er sammenfall om kravet (VS-U168). Ordlyden er ikke bestemt. Bygges i #3687.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -26715,6 +26746,68 @@ Hva skal fullmakten regnes av når en ny endringsordre gjør et fradrag mindre? 
 navn = "B"
 tekst = '''
 Hva skal fullmakten regnes av når en ny endringsordre gjør et fradrag mindre? Av det nye oppgjøret alene, som vedtatt: 0 kr for et nytt fradrag, og 20 000 kr for en post på 20 000 kr.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U86"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3670"]
+klasse = "vedtak"
+designdel = '''
+At skjemaet advarer før sending.'''
+sporsmal = '''
+Spørsmål 1 i [8276613405](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8276613405), ordrett: «Hva sier endringsordren når totalentreprenøren ikke har godtatt innsigelsen etter punkt 32.2?» Bakgrunnen, ordrett: «Byggherren mener varselet kom for sent, men er subsidiært enig i forholdet. Totalentreprenøren har ikke svart på det. Så tar byggherren saken med i en endringsordre.» Til A sto det også, ordrett: «Presiserer EO-U49 punkt 19.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «1 og 2 som anbefalt og arkiver» ([8276613405](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8276613405)). Lest som A, som var anbefalt. «Arkiver» gjelder ikke vedtaket.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u49" },
+  { art = "utvider", vedtak = "eo-u80" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) Regelen er den samme som i EO-U80: Endringsordren sier at byggherren er enig i forholdet når de har gjort innsigelsen etter punkt 32.2 og ellers er enig, uansett om totalentreprenøren har godtatt innsigelsen. De to postene står hver for seg fordi spørsmålene er besvart hver for seg. (b) Setningen er også her byggherrens nye svar uten innsigelsen, så en enighet om kravene er ikke lenger betinget (KA-U88 punkt 12). (c) EO-U49 punkt 19 nevner et forhold som ikke er besvart eller er avslått, og ikke dette tilfellet. Forholdet er derfor ført som en presisering, som i spørsmålet. Bygges i #3687.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva sier endringsordren når totalentreprenøren ikke har godtatt innsigelsen etter punkt 32.2? Det samme som når innsigelsen er godtatt (EO-U80): Byggherren er enig i forholdet, og skjemaet advarer før sending. Det følger tanken om at det er liten grunn til å ta saken med hvis byggherren ikke er enig.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva sier endringsordren når totalentreprenøren ikke har godtatt innsigelsen etter punkt 32.2? Endringsordren sier ikke noe om forholdet. Innsigelsen står, og en enighet om beløpet er fortsatt betinget i den stengte saken.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U87"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3699"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmålet i [#3699](https://github.com/khjohns/endringsmeldinger/issues/3699), ordrett: «Hvordan regnes en sak som bestrider en endringsordre uten pålegg, når den gjøres opp i en ny endringsordre?» Forløpet, ordrett: «EO-1 omfatter bare KOE-17, som gjelder svikt. Byggherren svarer at endringsordren ikke pålegger en endring, og gir 150 000 kr. Totalentreprenøren mener det skal være 200 000 kr, og bestrider beløpet i KOE-18. Byggherren gjør opp KOE-18 i EO-2.» Til A sto det også, ordrett: «Presiserer EO-U71 og EO-U49 punkt 19, og følger EO-U49 punkt 36: «løsningen utvider ikke byggherrens tidligere erkjennelse».»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til anbefalingen i #3699» ([8276726324](https://github.com/khjohns/endringsmeldinger/issues/3699#issuecomment-8276726324)). A var anbefalt.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u71" },
+  { art = "presiserer", vedtak = "eo-u49" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) Regelen gjelder en bestridt endringsordre uten pålegg. Hadde den et pålegg, regnes saken som bestrider den, som en endring, også når den bestridte bare gjaldt svikt. Det følger av de forventede resultatene i #3699. (b) Det samme gjelder i flere ledd, når saken selv bestrides og gjøres opp i en tredje endringsordre. (c) EO-U49 punkt 19 gir en slik sak den faste teksten om et forhold som ikke er en endring, og ikke setningen om at byggherren er enig i forholdet. EO-U80 og EO-U86 gjelder innsigelsen etter punkt 32.2 og endrer ikke det. (d) Har den nye endringsordren et fradrag for arbeid som går ut, må svaret fortsatt være ja (EO-U71). Bygges i #3699.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hvordan regnes en sak som bestrider en endringsordre uten pålegg, når den gjøres opp i en ny endringsordre? Som sakene den bestridte endringsordren gjaldt. Gjaldt de bare svikt eller andre forhold som ikke er en endring, og gjelder det samme de andre sakene i den nye endringsordren, svarer byggherren på om den nye også pålegger en endring. Brevet sier om saken det samme som om en sak om svikt: at endringsordren ikke betyr at byggherren mener forholdet er en endring.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hvordan regnes en sak som bestrider en endringsordre uten pålegg, når den gjøres opp i en ny endringsordre? Alltid som en endring. Skjemaet spør ikke, og brevet har pålegget, som i dag.'''
 forkastet = true
 
 [[gruppe]]

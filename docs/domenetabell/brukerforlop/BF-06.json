@@ -496,7 +496,9 @@
     "EO-U82",
     "EO-U83",
     "EO-U84",
-    "EO-U85"
+    "EO-U85",
+    "EO-U86",
+    "EO-U87"
   ],
   "venter_paa": [
     "#1525",
@@ -619,6 +621,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U81–EO-U85, #3425",
       "hva": "Bestridelsen av fradrag og poster: kravet sier hva fradraget skal bli, alle former kan erstatte det, byggherren bekrefter, skjemaet fyller ut fristene, og fullmakten regnes av det byggherren gir."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U86, #3670 og EO-U87, #3699",
+      "hva": "Endringsordren sier at byggherren er enig i forholdet også når innsigelsen etter punkt 32.2 ikke er godtatt, og en sak som bestrider en endringsordre uten pålegg, regnes som sakene den gjaldt."
     }
   ]
 }

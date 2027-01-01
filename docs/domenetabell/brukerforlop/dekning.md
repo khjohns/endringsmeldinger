@@ -109,11 +109,13 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U76](../../plans/vedtak.md#eo-u76) | — | — | BF-06, BF-53 |
 | [EO-U79](../../plans/vedtak.md#eo-u79) | — | — | BF-06 |
 | [EO-U80](../../plans/vedtak.md#eo-u80) | — | — | BF-06 |
-| [EO-U81](../../plans/vedtak.md#eo-u81) | — | — | BF-06, BF-53 |
+| [EO-U81](../../plans/vedtak.md#eo-u81) | — | — | BF-06, BF-14, BF-53 |
 | [EO-U82](../../plans/vedtak.md#eo-u82) | — | — | BF-06 |
 | [EO-U83](../../plans/vedtak.md#eo-u83) | — | — | BF-06 |
 | [EO-U84](../../plans/vedtak.md#eo-u84) | — | — | BF-06 |
 | [EO-U85](../../plans/vedtak.md#eo-u85) | — | — | BF-06 |
+| [EO-U86](../../plans/vedtak.md#eo-u86) | — | — | BF-06 |
+| [EO-U87](../../plans/vedtak.md#eo-u87) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -553,3 +555,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U185](../../plans/vedtak.md#vs-u185) | — | — | BF-14, BF-20 |
 | [VS-U186](../../plans/vedtak.md#vs-u186) | — | BF-47 te-har-mottatt-foresporselen | BF-20 |
 | [VS-U187](../../plans/vedtak.md#vs-u187) | — | — | BF-14 |
+| [VS-U188](../../plans/vedtak.md#vs-u188) | — | BF-05 paaberopelsen-er-sendt | — |
