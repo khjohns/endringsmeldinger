@@ -55,19 +55,19 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | BL-11 | **Et samlet brev har ruten «Sammendrag» øverst** og så én seksjon per spor. Når byggherren avslår forholdet, står den felles forutsetningen for de øvrige svarene ved avslaget. |
 | BL-12 | **Ordlyden ligger tett på kontraktsteksten.** Ledetekstene og følgesetningene bruker ordene i NS 8407, og sier ikke mer enn bestemmelsen. |
 | BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende ([LV-U109](../../plans/vedtak.md#lv-u109)). Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad ([OV-U141](../../plans/vedtak.md#ov-u141)). |
-| BL-14 | **Prosjektnavn og kontrakt står over tittelen.** Tittelen har sakens kode. «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser motpartens berørte brev i nummerrekkefølge med type, dokumentkode og dato. Et varsel som bestrides får egen linje hvis det står i et annet brev enn kravet. «Gjelder» brukes når en forespørsel fastholder en innsigelse mot et varsel. |
+| BL-14 | **Prosjektnavn og kontrakt står over tittelen.** Tittelen har sakens kode. «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser motpartens berørte brev i nummerrekkefølge med type, dokumentkode og dato. Et varsel som bestrides får egen linje hvis det står i et annet brev enn kravet. En forespørsel har verken «Svarer på» eller «Gjelder» ([VS-U181](../../plans/vedtak.md#vs-u181)). |
 | BL-15 | **Underskriften viser hvem som står bak brevet.** Svar med intern godkjenning viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Prototypen viser én underskriver for totalentreprenøren. Saksbehandlerens telefon står ved navnet når den finnes. Stilling vises bare når den er oppgitt. |
 | BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Kopimottakere står med navn og organisasjon. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
 | BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Sammendrag». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
 | BL-18 | **Overskriften navngir emnet.** Begge parter bruker «Forholdet», «Vederlagsjustering» og «Fristforlengelse». Bruk «Varsler» ved flere varsler, «Varsel om fristforlengelse» ved et slikt enkeltvarsel og «Vilkår for fristforlengelse» om vilkårene. «Innsigelser mot hele kravet» skilles fra «De enkelte kravpostene». Forutsetningene for svaret står fortsatt før tallene. |
-| BL-19 | **Det fremgår hvem som gjør hva og når.** Nye erklæringer står i presens, også når svaret er subsidiært. Tidligere handlinger står i preteritum med henvisning. «Fastholder» og «endrer» krever dekning både i et tidligere brev og i det parten uttrykkelig sier nå. Tabellene kan bruke korte svar når parten er tydelig. |
+| BL-19 | **Det fremgår hvem som gjør hva og når.** Nye erklæringer står i presens, også når svaret er subsidiært. Tidligere handlinger står i preteritum med henvisning. «Fastholder» og «endrer» krever dekning både i et tidligere brev og i det parten uttrykkelig sier nå. Løsningen skriver dem ikke av seg selv i forespørselen ([VS-U181](../../plans/vedtak.md#vs-u181)). Tabellene kan bruke korte svar når parten er tydelig. |
 | BL-20 | **Kilden må gjelde samme spørsmål.** Skill mellom brevet det svares på og kilden til et tidligere standpunkt. Bruk «brev 2» og dato i teksten når nummeret er entydig i saken. Behold full dokumentkode og dato i «Svarer på». Bruk full referanse ved tvil og den registrerte referansen for brev uten nummer. For eksterne brev brukes avsenderens merking, ellers part, brevtype og dato. Mangler kilden, skal blanketten ikke påstå at parten har tatt standpunkt tidligere. |
 | BL-21 | **Godkjenning av fast sum gjelder beløpet og forbeholdene i svaret.** Brevet betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp (KA-U87 punkt 8). Når byggherren ikke aksepterer tilbudet, angis oppgjørsformen byggherren mener gjelder. Det oppgis ikke noe godkjent beløp for posten (OV-U115 punkt 24). |
 | BL-22 | **Én verdi per svarrad i en egen rute.** Den grå kravlinjen viser «Krevd» og beløpet eller antall dager. Svarraden viser «Godkjent beløp» eller «Godkjent fristforlengelse», eventuell forutsetning og verdien én gang til høyre. En uttrykkelig null beholdes. Ved flere frister gjelder BL-5. |
 | BL-23 | **Påberopelse, svar på forholdet og rene varsler kan stå alene.** Oppgi forholdet, hjemlene og de relevante datoene. Svar bare på det som er til behandling. Et rent varsel sier hvilket krav parten varsler, uten tall, tom kravtabell eller erklæring om et tallfestet krav. |
 | BL-24 | **Vis hva som erstattes.** En ny kravversjon identifiserer totalentreprenørens forrige krav i teksten. «Svarer på» viser byggherrens gjeldende svar på akkurat den versjonen ved sending, hvis det finnes. Behold nummeret på videreførte poster. Vis det nye kravet i sin helhet. En ny versjon av påberopelsen nevner brevet med den forrige versjonen, men sier ikke at noe erstattes ([LV-U119](../../plans/vedtak.md#lv-u119)). |
 | BL-25 | **Samle brevet, behold delene.** Sammendraget viser bare de delene totalentreprenøren sender. Legg et samtidig varsel sammen med kravet det gjelder. Oppgi beregning og begrunnelse for beløp og dager hver for seg. |
-| BL-26 | **Forespørselen viser begge svarmåtene, svarfristen og følgen av manglende svar.** Nevn kort innsigelsene som fastholdes, i samme rekkefølge, med kilde og forbehold ([LV-U118](../../plans/vedtak.md#lv-u118)). Den som sender forespørselen, underskriver alene. Svaret viser til forespørselen og angir enten begrunnede dager per frist eller hvorfor grunnlaget mangler. |
+| BL-26 | **Forespørselen viser begge svarmåtene, svarfristen og følgen av manglende svar.** Forespørselen viser bare til tidligere innsigelser når byggherren selv skriver det. Teksten står ordrett under «Byggherrens begrunnelse», og uten tekst er feltet borte ([VS-U181](../../plans/vedtak.md#vs-u181)). Den som sender forespørselen, underskriver alene. Svaret viser til forespørselen og angir enten begrunnede dager per frist eller hvorfor grunnlaget mangler. |
 | BL-27 | **Flere innsigelser må kunne leses i rekkefølge.** Si hvilke forutsetninger som gjelder de neste delene. Ved flere subsidiære tallkolonner forklarer hver fotnote hvilke innsigelser som må falle bort for at kolonnen skal gjelde. I en egen rute navngir «Hvis …»-raden den aktuelle forutsetningen. |
 
 ## Tall og begrunnelser
@@ -106,10 +106,10 @@ ikke at parten uttrykkelig endrer et tidligere standpunkt.
 | --- | --- |
 | Nytt standpunkt | Byggherren aksepterer ikke tilbudet. |
 | Tidligere handling | I brev 2 av 27. oktober 2026 ga byggherren endringsordre for flytting av slukene. |
-| Uttrykkelig opprettholdelse | Byggherren fastholder innsigelsen i brev 3 av 9. oktober 2026 … |
+| Uttrykkelig opprettholdelse, skrevet av parten | Byggherren fastholder innsigelsen i brev 3 av 9. oktober 2026 … |
 | Uttrykkelig endring | Byggherren endrer standpunktet i brev 3 av 8. oktober 2026 og godtar nå regningsarbeid for P3. |
 
-Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrerer en mulig endring.
+I eksempel 12 viser byggherren selv til innsigelsen i begrunnelsen. De to siste formuleringene i tabellen illustrerer mulige ordlyder.
 
 - I eksempel 1 ga byggherren endringsordre i brev 2. I brev 4 godkjenner
   byggherren oppgjør som fast sum med hele det krevde beløpet.
@@ -137,7 +137,8 @@ Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrer
   å vise. Hvis begge innsigelsene faller bort, begrenser punkt 33.6.1 svaret til
   3 og 0 dager. Faller også den innsigelsen bort, godkjenner byggherren 6 dager
   for hver frist. Byggherren har uttrykkelig oppgitt 0 dager for D2 i den første svarkolonnen.
-- I eksempel 12 er forespørselen ingen ny avgjørelse om varselet. Den går utenom
+- I eksempel 12 er forespørselen ingen ny avgjørelse om varselet. Byggherren har skrevet
+  begrunnelsen selv, og brevet har ikke noe fast forbehold (VS-U181). Forespørselen går utenom
   intern godkjenning. Bare alternativ A er et spesifisert krav. Der skal byggherren
   svare etter punkt 33.7 og kan ikke innvende at fristen i punkt 33.6.1 er oversittet.
   Ved B gjelder punkt 33.6.1 videre. Ikke utled av manglende svar alene at kravet

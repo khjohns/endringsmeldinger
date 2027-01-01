@@ -993,19 +993,18 @@ dekker = ["M:F349"]
 
 [[regel]]
 id = "UT-71"
-regel = "Gir dagens regler et sendt svar en annen virkning enn brevet hadde, står brevet, og visningen sier bare at regelen er endret. Sammenlikningen bruker lagene fra forholdet som gjaldt da brevet ble sendt."
-sted = ["kjerne/utledning/visning.ts:regelenErEndret"]
+regel = "Gir dagens regler et sendt svar en annen virkning enn brevet hadde, står brevet, og visningen sier bare at regelen er endret."
 belegg = ["HF-U36 punkt 9", "MM-U60"]
 utfall = "med videre"
+endring = "HF-U36 punkt 9 gjelder, men merknaden er ikke bygget. Den bygges sammen med den første regelendringen som gir et sendt svar en annen virkning (#3666)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: Prøven lagrer regelversjon og godtar endret gitt_opp. Merknaden om endret regel mangler."
 tema = ["journalen og formatet"]
-dekker = ["M:F2438c"]
+dekker = []
 
 [[regel]]
 id = "UT-72"
 regel = "Er svaret lest med en innsigelse fra et tidligere svar, tar sammenlikningen med dagens regler med den innsigelsen."
-sted = ["kjerne/utledning/visning.ts:regelenErEndret"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Innsigelsene står i svaret selv. MM-U69 har ikke noe å gjelde for i et nytt svar."

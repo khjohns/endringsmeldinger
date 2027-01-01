@@ -657,7 +657,6 @@ i_det_nye = "Virkningen av svaret som endringsordre: Ingen av dem sier at godkje
 tema = ["endringsordren og flere saker"]
 dekker = [
   "M:F3552p",
-  "X:kjerne/spor/forhold/tekst.ts:fastholdtOmForholdet",
   "M:F26b",
 ]
 

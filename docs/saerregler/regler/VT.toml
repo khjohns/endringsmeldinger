@@ -1316,11 +1316,8 @@ tema = ["brevet"]
 id = "VT-104"
 regel = "Godtar byggherren regningsarbeid, sier brevet også at byggherren er enig i at det ikke finnes anvendelige enhetspriser."
 sted = ["kjerne/spor/vederlag/ordlyd.ts:VEDERLAGET_I_BLANKETTEN"]
-tester = [
-  "kjerne/tester/blankettvederlag.test.ts: innsigelsen har ingen følge, og oppgjørsformen har ingen forutsetning",
-]
-utfall = "spørsmål"
-grunn = "Skal byggherrens brev alltid si det når de godtar regningsarbeid? Jeg fant ikke noe vedtak om setningen, bare vilkåret i NS 8407 punkt 34.4. Det er et standpunkt byggherren ikke har valgt i skjemaet. Verken feilkode eller feilinnføring."
+utfall = "faller"
+grunn = "MM-U62 punkt 1: Løsningen legger ikke inn et standpunkt byggherren ikke har tatt."
 dekning = "mangler"
 i_det_nye = "Brevtekst: oppgjørsformen: Teksten mangler."
 tema = ["brevet"]

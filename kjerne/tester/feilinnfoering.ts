@@ -18,7 +18,7 @@
  * protesten, påberopt passivitet og den senere begrunnelsen, som avvises etter
  * OV-U7 (#587), og F170 og F304 den leste begrunnelsen og passiviteten etter at
  * kravene er avgjort (OV-U7, #994), og F312–F315 det som foreligger i et lukket spor
- * og etter et frafall (#1050), og F330–F333 tegnene PDF-en av brevet ikke kan vise (#801), og F353–F356 brevet registrert som dokumentasjon (OV-U4, OV-U16, #1045), og F406–F411 forbeholdet for ubesvart forhold og oppgjør som fast sum (GR-U26, LV-U31, OV-U33, #1239, #1240), og F412–F414 postlisten og avsnittene per lag i svarbrevet (#1047, #1267), og F415–F418 beløpsvurderingen som motsier beløpet og brøkdeler av øre (#1301, OV-U58), og F419–F420 «delvis» med det krevde eller 0 kr (KA-U42), og F434 vedleggene ved påberopelsen og kravet (VS-U38, #1487, #1823), og F456–F464 korrigeringen av datoen (MM-U59 punkt 10 og 11, MM-U51, #1308), og F467–F469 lagene svaret på forholdet opptok foran sporet i brevet (OV-U32, OV-U33, #1449), og F470–F473 en ny versjon av påberopelsen og endringsordren som står (LV-U56, GR-U40 punkt 7, #1615), og F475 og F620 kravet en ny kravversjon erstatter (KA-U52 punkt 4, #1823), og F621 vedlegget ved vederlagskravet (VS-U51, #1823), og F622–F627 trekket av den særskilte vederlagsjusteringen (KA-U83, #1823), og F628 et varsel før kravet som også ligger ved kravet (VS-U55, #1823), og F629 et dokument fra kravskjemaet som deler et vedlegg med et varsel i saken (VS-U55, #1993), og F517–F522 varselet om forholdet før datoen i grunnlagskravet (VS-U58, VS-U59, #1730), og F523–F524 et ukjent felt i vurderingene i svaret på forholdet og fristen (MM-U2, #1732), og F525–F526 kravet som er det første varselet, i korrigeringen (VS-U60, #1753), og F552 det tidligste av det egne varselet og kravet (VS-U66, #1754), og F553 formen på merkingen (LV-U48, #1588), og F544–F546 lagene i vederlagssvaret (OV-U32, #1774), og F547–F548 rigg og drift i vederlagskravet (MM-U2, #1775), og F575–F576 rekkefølgen på hjemlene i rettidigheten i svaret på fristen (VS-U24, #1783), og F608–F618 akseptfristen og senkningen i et nytt svar (HF-U23, HF-U29 punkt 8, #502), og F619 saken i merkingen og tittelen (LV-U27, #1588), og F640–F641 utfyllingen i lagene i et svarutkast på vederlaget (OV-U33, VS-U56, #1925), og F740–F741 spørsmålene regelen stiller i et svarutkast på fristen, og F742–F747 svarene kjernen ikke godtar i et svarutkast (#2156), og F748–F750 utfyllingen av oppgjørsformen og datoen for dokumentet (#2140), og F770–F773 forbeholdet i forespørselen etter § 33.6.2 og brevene det bestrider (LV-U76, LV-U77, LV-U49, #2246), og F774, F775 og F778 svaret etter § 34.4 (VS-U179) og F777 tidligere svar (VS-U178), og F2177a–F2177d svaret på et varsel som står alene, og F2177e–F2177k brevet med svaret og svaret på kravposten etter det, og F2177l–F2177o leseren og kommandoen etter Codex-reviewet (VS-U79, #2177), og F2012a–F2012k kunnskapsdatoen etter § 34.1.3 (VS-U82–VS-U86, #2012), og F2410a–F2410f vederlag og frist uten varsel eller krav (OV-U125, #2410), og F2429a, F2429b og F2429d innsigelsen i svaret på varselet etter § 34.1.2 eller § 34.1.3 mot svaret på kravet (VS-U87 punkt 34, #2429), og F1823a–F1823f flere varsler i ett brev med arbeidet (VS-U87 punkt 27 og beslutningsdelen, #1823), og F2654a–F2654b punktene i forespørselen etter § 33.6.2 (U-3 i BF-47, #2654). Én mutasjon om gangen per arbeidskopi, Vitest over hele `kjerne/`
+ * og etter et frafall (#1050), og F330–F333 tegnene PDF-en av brevet ikke kan vise (#801), og F353–F356 brevet registrert som dokumentasjon (OV-U4, OV-U16, #1045), og F406–F411 forbeholdet for ubesvart forhold og oppgjør som fast sum (GR-U26, LV-U31, OV-U33, #1239, #1240), og F412–F414 postlisten og avsnittene per lag i svarbrevet (#1047, #1267), og F415–F418 beløpsvurderingen som motsier beløpet og brøkdeler av øre (#1301, OV-U58), og F419–F420 «delvis» med det krevde eller 0 kr (KA-U42), og F434 vedleggene ved påberopelsen og kravet (VS-U38, #1487, #1823), og F456–F464 korrigeringen av datoen (MM-U59 punkt 10 og 11, MM-U51, #1308), og F467–F469 lagene svaret på forholdet opptok foran sporet i brevet (OV-U32, OV-U33, #1449), og F470–F473 en ny versjon av påberopelsen og endringsordren som står (LV-U56, GR-U40 punkt 7, #1615), og F475 og F620 kravet en ny kravversjon erstatter (KA-U52 punkt 4, #1823), og F621 vedlegget ved vederlagskravet (VS-U51, #1823), og F622–F627 trekket av den særskilte vederlagsjusteringen (KA-U83, #1823), og F628 et varsel før kravet som også ligger ved kravet (VS-U55, #1823), og F629 et dokument fra kravskjemaet som deler et vedlegg med et varsel i saken (VS-U55, #1993), og F517–F522 varselet om forholdet før datoen i grunnlagskravet (VS-U58, VS-U59, #1730), og F523–F524 et ukjent felt i vurderingene i svaret på forholdet og fristen (MM-U2, #1732), og F525–F526 kravet som er det første varselet, i korrigeringen (VS-U60, #1753), og F552 det tidligste av det egne varselet og kravet (VS-U66, #1754), og F553 formen på merkingen (LV-U48, #1588), og F544–F546 lagene i vederlagssvaret (OV-U32, #1774), og F547–F548 rigg og drift i vederlagskravet (MM-U2, #1775), og F575–F576 rekkefølgen på hjemlene i rettidigheten i svaret på fristen (VS-U24, #1783), og F608–F618 akseptfristen og senkningen i et nytt svar (HF-U23, HF-U29 punkt 8, #502), og F619 saken i merkingen og tittelen (LV-U27, #1588), og F640–F641 utfyllingen i lagene i et svarutkast på vederlaget (OV-U33, VS-U56, #1925), og F740–F741 spørsmålene regelen stiller i et svarutkast på fristen, og F742–F747 svarene kjernen ikke godtar i et svarutkast (#2156), og F748–F750 utfyllingen av oppgjørsformen og datoen for dokumentet (#2140), og F774, F775 og F778 svaret etter § 34.4 (VS-U179) og F777 tidligere svar (VS-U178), og F2177a–F2177d svaret på et varsel som står alene, og F2177e–F2177k brevet med svaret og svaret på kravposten etter det, og F2177l–F2177o leseren og kommandoen etter Codex-reviewet (VS-U79, #2177), og F2012a–F2012k kunnskapsdatoen etter § 34.1.3 (VS-U82–VS-U86, #2012), og F2410a–F2410f vederlag og frist uten varsel eller krav (OV-U125, #2410), og F2429a, F2429b og F2429d innsigelsen i svaret på varselet etter § 34.1.2 eller § 34.1.3 mot svaret på kravet (VS-U87 punkt 34, #2429), og F1823a–F1823f flere varsler i ett brev med arbeidet (VS-U87 punkt 27 og beslutningsdelen, #1823), og F2654a–F2654b punktene i forespørselen etter § 33.6.2 (U-3 i BF-47, #2654). Én mutasjon om gangen per arbeidskopi, Vitest over hele `kjerne/`
  * og `sprakprove/kjernelagring/` uten isolasjon mellom filene, og originalteksten
  * settes tilbake etterpå. Med `FEILINNFOERING_UTVALG=1`, som workflowen setter på en
  * PR, kjører hver mutasjon bare filene med målene sine (#934), og hvert slikt utvalg
@@ -140,14 +140,10 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'return kontrollerI(s.spor).utledSvar(s, krav, foer);',
-        'return kontrollerI(s.spor).utledSvar({ ...s, beslutningsgrunnlag: { ...b, regelversjon: regler.versjon, uten_virkning: [] } }, krav, foer);',
+        'return kontrollerI(s.spor).utledSvar({ ...s, beslutningsgrunnlag: { ...b, regelversjon: regler.versjon } }, krav, foer);',
       ],
     ],
-    mal: [
-      'F-MM-C3b',
-      'F-MM-AC',
-      'beholder virkningen brevet hadde, og viser forskjellen som en merknad',
-    ],
+    mal: ['F-MM-C3b', 'F-MM-AC'],
   },
   {
     id: 'F5',
@@ -1272,8 +1268,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        '!svar.standpunkter.some((p) => virksomInnsigelse(p, svar))',
-        "!svar.standpunkter.some((p) => p.art !== 'spesifisering' && virksomInnsigelse(p, svar))",
+        '!svar.standpunkter.some(erInnsigelseIFristen)',
+        "!svar.standpunkter.some((p) => p.art !== 'spesifisering' && erInnsigelseIFristen(p))",
       ],
     ],
     mal: [
@@ -2237,8 +2233,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        '    if (utenVirkning.includes(p.id)) continue;',
-        "    if (utenVirkning.includes(p.id) || (punkt.art === 'dager' && p.art === 'hindring' && foran.length)) continue;",
+        '    if (felles.length) foran.push(',
+        "    if (felles.length && !(punkt.art === 'dager' && p.art === 'hindring' && foran.length)) foran.push(",
       ],
     ],
     mal: ['§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3'],
@@ -2327,8 +2323,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        '!svar.standpunkter.some((p) => virksomInnsigelse(p, svar))',
-        "!svar.standpunkter.some((p) => (p.art === 'spesifisering' && p.iTide) || virksomInnsigelse(p, svar))",
+        '!svar.standpunkter.some(erInnsigelseIFristen)',
+        "!svar.standpunkter.some((p) => (p.art === 'spesifisering' && p.iTide) || erInnsigelseIFristen(p))",
       ],
     ],
     mal: ['F-MM-A', 'innsigelse hindrer sammenfall selv ved 20 av 20 dager'],
@@ -4881,35 +4877,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et krav er ikke et varsel uten krav'],
   },
   {
-    id: 'F771',
-    feilklasse:
-      'forbeholdet i forespørselen snur rekkefølgen på innsigelsene (LV-U77, OV-U32, #2246)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [['...fastholdt.flatMap((f)', '...[...fastholdt].reverse().flatMap((f)']],
-    mal: ['LV-U77: preklusjonen etter § 32.2 og avslaget står i rekkefølgen etter OV-U32'],
-  },
-  {
-    id: 'F772',
-    feilklasse:
-      'forespørselen viser ikke til brevene med varslene forbeholdet bestrider under «Deres ref.» (LV-U49, #2246)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['    ...bestrider.map(id),\n', '']],
-    mal: ['LV-U49: brevene med varslene forbeholdet sier kom for sent'],
-  },
-  {
-    id: 'F773',
-    feilklasse:
-      'forbeholdet leser preklusjonen etter § 32.2 bare av svaret på gjeldende påberopelsesversjon (LV-U77, arbeidsvalget 15.10 i #500, #2246)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        "(hjemmel === '32.2' || erSvarPaaVarselet(svar, j))",
-        "(hjemmel === '32.2' ? svar.id === saken.svarPaaPaaberopelsen : erSvarPaaVarselet(svar, j))",
-      ],
-    ],
-    mal: ['LV-U77: preklusjonen etter § 32.2 i svaret på en tidligere påberopelsesversjon'],
-  },
-  {
     id: 'F774',
     feilklasse:
       'første svar på varselet alene etter punkt 34.4 slipper gjennom vurderingskontrollen uten innsigelse (VS-U179)',
@@ -5761,14 +5728,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F2456f',
-    feilklasse:
-      'forespørselen etter punkt 33.6.2 fastholder ikke påberopelsen i svaret på varselet etter punkt 33.4 (VS-U96 punkt 34, LV-U84 punkt 18, #2456)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (etter334)', '  if (false)']],
-    mal: ['forespørselen sier at byggherren fastholder innsigelsen'],
-  },
-  {
     id: 'F2456g',
     feilklasse:
       'svaret på varselet etter punkt 33.4 tas imot uten standpunktet til varselet (VS-U96 punkt 32, #2456)',
@@ -5956,19 +5915,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/format.ts`,
     endringer: [["(s.art === 'hindring' && !s.oppfylt)", "s.art === 'hindring'"]],
     mal: ['varselet i tide og hindret er uten virkning og ingen forutsetning for dagene'],
-  },
-  {
-    id: 'F2438c',
-    feilklasse:
-      'visningen sier at regelen er endret når dagene i fristsvaret er betinget av forholdet (MM-U9, LV-U85 punkt 11, VS-U169)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        'if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length)',
-        "if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length || (spor === 'frist' && s.gjeldendeSvar && s.subsidiaer.length))",
-      ],
-    ],
-    mal: ['LV-U85 punkt 11: med forholdet avslått står hindringen i samme del som dagene'],
   },
   {
     id: 'F2438d',
@@ -7897,13 +7843,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['«Beløp eks. mva.» står i kravet og svaret om vederlaget'],
   },
   {
-    id: 'F3164f',
-    feilklasse: 'forespørselen sier at den svarer på varselet (BL-14, BL-26)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['foresporsel ? ord.gjelder : ord.svarerPaa', 'ord.svarerPaa']],
-    mal: ['forespørselen gjelder varselet'],
-  },
-  {
     id: 'F3164g',
     feilklasse: 'hodet viser til brevet uten kravet som er kilden (BL-20, #3168)',
     fil: `${K}/frosset/brevtekst.ts`,
@@ -8027,13 +7966,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/blankettdeler.ts`,
     endringer: [['.length === 1;\n    const tekst', '.length >= 1;\n    const tekst']],
     mal: ['to brev med samme nummer i saken'],
-  },
-  {
-    id: 'F3168f',
-    feilklasse: 'forespørselen fastholder innsigelsen uten å si det i kilden (BL-19)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [["{ erklaering: 'fastholder' }", '{}']],
-    mal: ['forespørselen fastholder innsigelsen'],
   },
   {
     id: 'F3161g',
@@ -8919,9 +8851,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'det byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      ['svar.standpunkter.some((p) => innsigelse(p, svar))', 'svar.standpunkter.length === 0'],
-    ],
+    endringer: [['svar.standpunkter.some(innsigelse)', 'svar.standpunkter.length === 0']],
     mal: [
       'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
       'GT-07: varselet kom for sent, og beløpet er godkjent subsidiært',
@@ -11108,6 +11038,27 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       '«Vis til» setter inn én setning per svar, og brevet har teksten slik byggherren endret den',
     ],
+  },
+  {
+    id: 'F3658a',
+    feilklasse:
+      'de korte brevene om bytte og rettet dato viser til dokumentet slik det var før rettingen (VS-U182)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [['varsel: iDetRettedeDokumentet(u, kjent.varsel) }', 'varsel: kjent.varsel }']],
+    mal: ['viser til punkt 2 i det rettede dokumentet'],
+  },
+  {
+    id: 'F3658b',
+    feilklasse:
+      'punktnummeret i de korte brevene står bare for varslene etter punkt 32.2 og 33.4 (VS-U182)',
+    fil: `${K}/frosset/varselendringstekst.ts`,
+    endringer: [
+      [
+        "'dokument' in v.henvisning\n",
+        "'dokument' in v.henvisning && (v.hjemmel === '32.2' || v.hjemmel === '33.4')\n",
+      ],
+    ],
+    mal: ['viser til punkt 2 i det rettede dokumentet'],
   },
 ];
 /** En kopi av arbeidstreet. */
