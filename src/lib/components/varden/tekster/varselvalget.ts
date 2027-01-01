@@ -60,7 +60,7 @@ export const VARSELVALGET = haerdet({
     const gjelder = v.gjelder ? [v.gjelder] : [];
     return b.nummer !== null
       ? {
-          tekst: `${brevrefStor(b)}${punkt ? `, ${punkt}` : ''}: ${navnet(v)}`,
+          tekst: `${brevrefStor(b)}: ${navnet(v)}`,
           forklaring: [`Sendt ${dato(v.dato)}`, ...gjelder],
         }
       : {

@@ -94,7 +94,7 @@ it('valget av punkt 2 sender bare det punktet til brevkontrollen', async () => {
   const journal = medDokument(2);
   const d = journal.at(-1)!;
   const kontroll = await fyllUt(2, journal);
-  await klikk('checkbox', /punkt\s2\b/i);
+  await klikk('checkbox', /, punkt\s2/);
   await klikk('button', 'Se brevet før sending');
   expect(kontroll.mock.lastCall![0].kommando.varsler).toEqual([
     {
