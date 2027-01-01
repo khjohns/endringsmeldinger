@@ -440,6 +440,11 @@
       "dato": "2027-01-01",
       "forhold": "VS-U183, #3670",
       "hva": "Et varsel eller en forespørsel fra den gamle saken legges til som dokument i den nye (D-13). Teksten i U-17 er godkjent. Stegene er uendret."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U188, #3670",
+      "hva": "D-13: uten valget av sak viser den nye saken ikke om påberopelsen i den gamle er trukket. Stegene er uendret."
     }
   ],
   "steg": [
@@ -627,6 +632,12 @@
           "tekst": "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13).",
           "kilde": [
             "VS-U183"
+          ]
+        },
+        {
+          "tekst": "Har totalentreprenøren ikke valgt saken den nye kommer fra, viser den nye saken ikke om påberopelsen i den gamle er trukket (D-13).",
+          "kilde": [
+            "VS-U188"
           ]
         }
       ]
