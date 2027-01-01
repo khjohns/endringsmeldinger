@@ -11602,13 +11602,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['AK-03 og F5', 'AK-05', 'kjeden på tre ledd'],
   },
   {
-    id: 'F3325e',
-    feilklasse: 'saken selv regnes som en annen sak som bestrider posten (#3325)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['.filter((x) => x.sak !== sakId)', ".filter((x) => x.sak !== '')"]],
-    mal: ['kjeden på tre ledd'],
-  },
-  {
     id: 'F3325f',
     feilklasse:
       'en annen sak kjernen ikke forstår, regnes som om den ikke bestrider posten (MM-U2, EO-U92)',

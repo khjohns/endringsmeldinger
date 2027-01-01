@@ -404,8 +404,13 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
   });
 
   it('kaster når kalleren ikke har lest EO-saken, eller har lest en annen', async () => {
-    await expect(sperren(() => undefined)).rejects.toThrow('Kalleren leste ikke EO-saken');
-    await expect(sperren((eo) => ({ ...eo, sakId: 'en-annen' }))).rejects.toThrow(
+    const feilen = (endre: Parameters<typeof sperren>[0]) =>
+      sperren(endre).then(
+        () => 'ingen feil',
+        (feil: Error) => feil.message
+      );
+    expect(await feilen(() => undefined)).toContain('Kalleren leste ikke EO-saken');
+    expect(await feilen((eo) => ({ ...eo, sakId: 'en-annen' }))).toContain(
       'ikke den KOE-en bestrider'
     );
   });
