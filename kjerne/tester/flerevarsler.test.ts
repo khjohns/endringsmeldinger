@@ -501,8 +501,7 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
       })
     ).toEqual({
       regel: 'FEIL_KRAVREFERANSE',
-      melding:
-        'Flere svar om vederlagsjustering i samme brev må gjelde hvert sitt varsel. Varslene kan ikke være med i et krav.',
+      melding: 'Brevet har flere svar om vederlagsjustering som ikke kan sendes sammen.',
     });
   });
 });

@@ -622,7 +622,7 @@ function svarbrevet(
   if (utenEgetVarsel)
     return avvis(
       'FEIL_KRAVREFERANSE',
-      `Flere svar om ${TITLENES_ORDLYD.VARSLET_I_SPORET[utenEgetVarsel.spor]} i samme brev må gjelde hvert sitt varsel. Varslene kan ikke være med i et krav.`
+      `Brevet har flere svar om ${TITLENES_ORDLYD.VARSLET_I_SPORET[utenEgetVarsel.spor]} som ikke kan sendes sammen.`
     );
   const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
   for (const s of k.svar) {

@@ -659,7 +659,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
       if (valg.dato !== henvisning.dato)
         return avvis(
           'VARSELDATOEN_KAN_IKKE_ENDRES',
-          `Totalentreprenøren har alt oppgitt at varselet ble sendt ${norskDato(henvisning.dato)}. Rett datoen i et eget brev hvis den er feil.`
+          `Datoen for varselet er allerede oppgitt som ${norskDato(henvisning.dato)}. Oppgi den samme datoen her.`
         );
     }
     return iDetRettedeDokumentet(u, brukt) as unknown as Lest<H>;
@@ -876,7 +876,7 @@ function varsleneIHenvisningen(
     const v = valgtVederlagsvarsel(valg, '34.1.2', brukte, u, nyId);
     if ('regel' in v) return v;
     if (iKravet.has(v.henvisning.element ?? v.id) || sammeVarsel(til, v))
-      return avvis('SAMME_VARSEL', 'Varselet er alt med i kravet, eller det er valgt to ganger.');
+      return avvis('SAMME_VARSEL', 'Varselet er allerede tatt med.');
     if (v.henvisning.dato > sendt)
       return avvis(
         'VARSEL_ETTER_KRAVET',

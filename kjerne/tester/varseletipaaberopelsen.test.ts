@@ -187,7 +187,7 @@ describe('dokumentet rettes etter at påberopelsen viser til det (OV-U150 punkt 
     expect(s.avvisning('TE', paaberop([den(d, '2026-09-25')]))).toEqual({
       regel: 'VARSELDATOEN_KAN_IKKE_ENDRES',
       melding:
-        'Totalentreprenøren har alt oppgitt at varselet ble sendt 20. september 2026. Rett datoen i et eget brev hvis den er feil.',
+        'Datoen for varselet er allerede oppgitt som 20. september 2026. Oppgi den samme datoen her.',
     });
   });
 

@@ -101,7 +101,7 @@ describe('to krav og to dokumenter i samme sak (VS-U163 punkt 2 og VS-U164)', ()
       name: /^Henvisning til varselet etter punkt\s34\.1\.2/,
     });
     expect(tekst(brev)).toContain(
-      'varselet etter NS 8407 punkt 34.1.2 i totalentreprenørens brev av 2. september 2026.'
+      'ble også varslet i totalentreprenørens brev av 2. september 2026 (NS 8407 punkt 34.1.2).'
     );
     expect(tekst(brev)).not.toContain('33.4');
     const k = await send(vist, 'Send henvisningen til byggherren');
@@ -267,7 +267,7 @@ it('A3. Henvisningen bruker bare punkt 3 når TE velger det for fristkravet', as
   const brev = await screen.findByRole('article', {
     name: /^Henvisning til varselet etter punkt\s33\.4/,
   });
-  expect(tekst(brev)).toContain('punkt 33.4 i punkt 3 i ');
+  expect(tekst(brev)).toContain('ble også varslet i punkt 3 i ');
   expect(tekst(brev)).not.toContain('punkt 2 i ');
   const k = await send(vist, 'Send henvisningen til byggherren');
   expect(k).toMatchObject({ type: 'viser_til_varsel', spor: 'frist', til: [b] });

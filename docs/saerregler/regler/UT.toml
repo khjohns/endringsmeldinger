@@ -1089,7 +1089,7 @@ dekker = ["M:F352"]
 [[regel]]
 id = "UT-70"
 steg = 8
-regel = "Er kravene avgjort, sier statusen hva som har skjedd: Byggherren har godkjent hvert krav, eller totalentreprenøren har godtatt svaret eller trukket kravet. Den bruker ikke ordet «oppgjort»."
+regel = "Er kravene avgjort, sier statusen hva som har skjedd: For hvert krav som er sendt i løsningen, har byggherren godkjent kravet, eller totalentreprenøren har godtatt svaret eller trukket kravet. Den bruker ikke ordet «oppgjort»."
 sted = ["kjerne/utledning/visning.ts:STATUSTEKST"]
 belegg = ["OV-U99 punkt 6", "OV-U3"]
 utfall = "med videre"

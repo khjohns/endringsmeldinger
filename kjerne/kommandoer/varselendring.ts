@@ -59,7 +59,7 @@ export function valgtVarsel(
     return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
       ? avvis(
           'VARSELDATOEN_KAN_IKKE_ENDRES',
-          `Totalentreprenøren har alt oppgitt at varselet ble sendt ${norskDato(brukt.henvisning.dato)}. Rett datoen i et eget brev hvis den er feil.`
+          `Datoen for varselet er allerede oppgitt som ${norskDato(brukt.henvisning.dato)}. Oppgi den samme datoen her.`
         )
       : iDetRettedeDokumentet(u, brukt);
   if (iBrevet) {
@@ -123,7 +123,7 @@ export function byttet(fra: string, u: Utledning): Avvisning | null {
   return vederlagspostene(u, fra).length ||
     varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)
     ? null
-    : avvis('UKJENT_VARSEL', 'Velg et varsel påberopelsen eller en kravpost viser til.');
+    : avvis('UKJENT_VARSEL', 'Bare et varsel for påberopelsen eller en kravpost kan byttes.');
 }
 
 /** Utgiftene varselet etter punkt 34.1.3 gjelder i byttet (FM-18). */
@@ -139,7 +139,10 @@ function varsleneIByttet(
   const mulige = vederlagspostene(u, k.fra);
   const poster = k.poster ? mulige.filter((p) => k.poster!.includes(p.id)) : mulige;
   if (k.poster && poster.length !== k.poster.length)
-    return avvis('UKJENT_VARSEL', 'Velg kravposter som viser til varselet som skal byttes.');
+    return avvis(
+      'UKJENT_VARSEL',
+      'Varselet som skal byttes, må gjelde alle kravpostene som er valgt.'
+    );
   if (poster.length) {
     const krav = u.spor.vederlag.gjeldendeKrav!;
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
@@ -230,7 +233,11 @@ export function varsleneByttetKanVelge(
  */
 export function rettingen(varsel: string, u: Utledning): Avvisning | null {
   const kjent = kjentVarsel(u, varsel);
-  if (!kjent) return avvis('UKJENT_VARSEL', 'Velg et varsel påberopelsen eller et krav viser til.');
+  if (!kjent)
+    return avvis(
+      'UKJENT_VARSEL',
+      'Datoen kan bare rettes for et varsel påberopelsen eller et krav viser til.'
+    );
   return 'dokument' in kjent.varsel.henvisning
     ? null
     : avvis(

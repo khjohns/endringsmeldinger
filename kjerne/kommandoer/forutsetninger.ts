@@ -304,7 +304,7 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
       if (enighetenOm(s, svaret))
         return avvis(
           'ENIGHET_I_SPORET',
-          `Totalentreprenøren trenger ikke å godta svaret på ${kravet(h.spor)}. Svaret er alt godtatt, eller det stemmer med det totalentreprenøren har krevd.`
+          `Totalentreprenøren trenger ikke å godta svaret på ${kravet(h.spor)}. Svaret er allerede godtatt, eller det stemmer med det totalentreprenøren har krevd.`
         );
       return forutsetningerI(h.spor).aksepten(u);
     }

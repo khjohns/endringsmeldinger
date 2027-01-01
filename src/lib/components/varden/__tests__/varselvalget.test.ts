@@ -249,8 +249,10 @@ describe('en ny versjon av påberopelsen (resultat 5)', () => {
     expect(paaminnelsen()).toBeTruthy();
     const brevet = await brevteksten();
     expect(brevet).toHaveTextContent('Brevet er varsel etter NS 8407 punkt 32.2.');
-    expect(brevet).toHaveTextContent('i totalentreprenørens e-post av 20. september 2026.');
-    expect(brevet).not.toHaveTextContent('punkt 32.2 i brev 1');
+    expect(brevet).toHaveTextContent(
+      'Forholdet ble varslet i totalentreprenørens e-post av 20. september 2026 (punkt 32.2).'
+    );
+    expect(brevet).not.toHaveTextContent('varslet i brev 1');
   });
 
   it('kan vise til et varsel når påberopelsen ikke bygger på et fra før (VS-U167)', async () => {

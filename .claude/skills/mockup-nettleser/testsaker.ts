@@ -1502,7 +1502,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Kontroller datoene').waitFor(vent);
       await bilde(te, 'ny-sak-gitt-foer');
       await send('ny-sak', 'Send til byggherren', [
-        'bygger på varselet etter punkt 32.2 i totalentreprenørens e-post av 8. september 2026',
+        'Forholdet ble varslet i totalentreprenørens e-post av 8. september 2026',
       ]);
       await te.waitForURL(/\/[0-9a-f-]{36}$/, vent);
       await te.getByText('Påberopelsen er sendt.').waitFor(vent);

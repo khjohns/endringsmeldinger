@@ -1407,7 +1407,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | UT-66 | «Varslet» vises bare når totalentreprenøren har varslet og ikke krevd i sporet. | gjenstår |  |
 | UT-67 | Forholdet er «enige» når avslaget på det er godtatt, også når det ble godtatt etter en ny versjon av påberopelsen. | gjenstår |  |
 | UT-68 | Har vederlaget eller fristen verken krav eller varsel, sier sporet det. Forholdet får aldri betegnelsen, og den vises ikke når totalentreprenøren har avsluttet saken. | gjenstår |  |
-| UT-70 | Er kravene avgjort, sier statusen hva som har skjedd: Byggherren har godkjent hvert krav, eller totalentreprenøren har godtatt svaret eller trukket kravet. Den bruker ikke ordet «oppgjort». | gjenstår |  |
+| UT-70 | Er kravene avgjort, sier statusen hva som har skjedd: For hvert krav som er sendt i løsningen, har byggherren godkjent kravet, eller totalentreprenøren har godtatt svaret eller trukket kravet. Den bruker ikke ordet «oppgjort». | gjenstår |  |
 | UT-80 | Er saken ikke forstått, sier en merknad at et varsel med frist må sendes utenfor løsningen. | gjenstår |  |
 | UT-82 | Har en part oppgitt når et brev ble sendt, men ikke når det ble mottatt, viser løsningen at mottaksdatoen mangler. Hver opplysning vises med parten som ga den. | gjenstår |  |
 | UT-88 | Et varsel uten krav telles for seg i nøkkeltallene. Det telles ikke når sporet har et krav, også et trukket, eller når saken er avsluttet, med i en endringsordre eller ikke forstått. | gjenstår |  |

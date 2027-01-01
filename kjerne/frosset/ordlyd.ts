@@ -493,7 +493,7 @@ export const ENDRINGSORDRENS_ORD = {
     gjengir: (brevet: string) => `Dagene i posten ble avklart i ${brevet}.`,
     tilbud: 'Postene er byggherrens tilbud.',
     tilbudUtenomGjengivelsen:
-      'Postene er byggherrens tilbud, unntatt poster med dager som ble avklart i et tidligere brev.',
+      'Postene er byggherrens tilbud, unntatt der det står at dagene i posten ble avklart i et tidligere brev.',
     /** Punkt 69 og 70, «avslår» etter P5. */
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>
