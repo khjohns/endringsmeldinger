@@ -256,6 +256,7 @@
           "tekst": "TE ser gjeldende frist for hver registrerte frist, og den nye fristen ved dagene i kravet og i hvert lag. Brevet angir bare dagene, så datoene er regnet av visningen.",
           "kilde": [
             "KA-U77",
+            "EO-U77",
             "GFK-U26",
             "KA-U79"
           ]
@@ -423,6 +424,16 @@
       "dato": "2027-01-01",
       "forhold": "KA-U97, #3670",
       "hva": "Brevet sier hva som trekkes, ikke at trekket av hele kravet er et avkall."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U77, #3687",
+      "hva": "U-5: fristen har bare dagene i endringsordrer som er sendt. Dagene endringsordren gir for kravet i saken, telles ikke to ganger i ny frist."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "Oppdragsgiver 01.01 i #3417",
+      "hva": "U-16: veiledningen om punkt 33.7 og punkt 5 står én gang, og bare i det åpne brevet."
     }
   ],
   "prototype": {

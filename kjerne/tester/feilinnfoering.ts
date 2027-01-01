@@ -11340,6 +11340,50 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['CF-30: fristen bygger på de 10 dagene i endringsordren'],
   },
   {
+    id: 'F3687a',
+    feilklasse:
+      'dagene i endringsordren legges til kravet de er svaret på, så de telles to ganger i den nye datoen (KA-U77)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['    } else tillegg.push(f);', '    }\n    tillegg.push(f);']],
+    mal: ['endringsordren har en post for hver sak', 'dagene telles én gang i begge sakene'],
+  },
+  {
+    id: 'F3687b',
+    feilklasse:
+      'dagene i en post som svarer på krav i to saker, regnes som svaret på bare det ene kravet (#3687)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['krevd && !felles', 'krevd']],
+    mal: ['én post svarer på krav i to saker', 'erstatter postene for KOE-1 og KOE-3'],
+  },
+  {
+    id: 'F3687c',
+    feilklasse:
+      'kravet bak en erstattet post kjennes ikke igjen i den nye posten, så dagene telles to ganger (EO-U59 regel 1, KA-U77)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['for (const x of alle) for (const y of byggerPaa(x)) alle.add(y);', '']],
+    mal: ['dagene telles én gang i begge sakene', 'slås sammen med en post uten krav'],
+  },
+  {
+    id: 'F3687d',
+    feilklasse:
+      'et avslag som er bestridt, regnes som dager for et annet krav når det senere gis dager (EO-U73 ledd 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      [
+        'byggerPaa: [...(kravsaker.find((s) => s.krav.has(post.gjelder))?.bestrider ?? [])],',
+        'byggerPaa: [],',
+      ],
+    ],
+    mal: ['avslaget av bestridelsen i KOE-2 bestrides i KOE-3'],
+  },
+  {
+    id: 'F3687e',
+    feilklasse: 'et krav om en annen frist i samme post gjør dagene felles (#3687)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['kravene.get(k)?.has(fristId) ?? true', 'true']],
+    mal: ['KOE-2 krever bare den andre fristen'],
+  },
+  {
     id: 'F3686a',
     feilklasse:
       'byggherren må ta stilling til varselet for en vanlig kravpost uten et slikt varsel (VS-U184)',

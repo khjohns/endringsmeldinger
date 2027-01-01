@@ -1054,6 +1054,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
     brevet som venter på parten. En lukket rad har datolinja, tittelen, antall vedlegg (versjon 3
     under) og akseptfristen med handlingene, som alltid står ved brevet de gjelder. Datoopplysningen med «ifølge …» står bare i det åpne brevet.
+    Veiledningen om byggherrens svarfrist og om et sent svar (`varden/Svarveiledning.svelte`) står også bare i det
+    åpne brevet: den første ved det siste kravet til byggherren har svart, den andre for totalentreprenøren
+    ved byggherrens siste svar (oppdragsgiver 01.01 i #3417).
   - **Påberopelsen og svaret står i et kort under tråden**, ikke i raden: «Påberopelsen og
     svaret» på siden for forholdet, med samme form som «Kravet og svaret». Kortet har byggherrens
     standpunkter i svaret på den gjeldende påberopelsen som hele setninger, per lag med

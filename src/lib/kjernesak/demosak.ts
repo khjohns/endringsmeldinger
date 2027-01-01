@@ -44,7 +44,7 @@ import type { Varselposten } from '#kjerne/kommandoer/kommando.ts';
  * Koden, kontraktsforkortelsen og fristtabellen i demoen, de samme som startjournalene er skrevet
  * med i `kjerne/tester/kjoerer.ts`, så teksten i demoen er den forløpet har. Fristtabellen
  * (`FRISTTABELLEN`) kommer med startjournalene (#2691). Datoene for fristene i den, og en
- * forlengelse i en annen sak, er eksempeldata for gjeldende frist på siden for
+ * endringsordre i en annen sak, er eksempeldata for gjeldende frist på siden for
  * fristforlengelsen (BF-45 U-5).
  */
 export const DEMOMERKING = {
@@ -57,7 +57,12 @@ export const DEMOMERKING = {
       dato: '2027-08-16',
       dagmulktbelagt: true,
       forlengelser: [
-        { sakId: 'demo-annen-sak', sakskode: { kode: 'koe', loepenummer: 9 }, dager: 10 },
+        {
+          sakId: 'demo-annen-sak',
+          sakskode: { kode: 'eo', loepenummer: 3 },
+          dager: 10,
+          gjelder: [],
+        },
       ],
     },
     { fristId: 2, dato: '2027-06-01', dagmulktbelagt: false, forlengelser: [] },

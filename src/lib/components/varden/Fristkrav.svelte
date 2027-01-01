@@ -2,7 +2,7 @@
   TE krever fristforlengelse (G-3 i BF-20, prototypen `fristkrav-te.html#nytt-krav`): én rad per
   frist i kontrakten med dagene for den fristen (U-1, KA-U74), og fristen fra fristtabellen for
   prosjektet eller en frist som ikke er registrert (KA-U79). Hver frist har gjeldende frist og ny
-  dato, regnet med forlengelsene partene er enige om i andre saker (U-2, D-9, KA-U77). En ny versjon
+  dato, regnet med endringsordrene som er sendt (U-2, D-9, EO-U77). En ny versjon
   har fristene fra forrige versjon, og en frist som tas ut, trekkes (U-10). Skjemaet sender også varselet etter punkt 33.4 alene (U-13), med et
   varsel gitt før utenfor løsningen (U-6), og svaret på forespørselen etter punkt 33.6.2 (U-11).
   Fristene står før varselet og begrunnelsen, og panelet har ikke brevets numre (U-6 og U-8).
@@ -588,7 +588,7 @@
       const n = p ? heleDager(p.dager) : undefined;
       const g = gjeldendeFor(f.fristId);
       const naa = datoenNaa(g) ?? d.dato;
-      const krav = n ? datoVedFristkrav(d, u.bestridelsen, n) : null;
+      const krav = n ? datoVedFristkrav(d, n) : null;
       const ny = krav?.nyDato;
       const kilde = [
         n && krav?.erstatter
@@ -679,14 +679,15 @@
   {@const fFeil = feil(`frist-${p.noekkel}`)}
   {@const d = datoFor(p)}
   {@const g = gjeldendeFor(typeof p.frist === 'number' ? p.frist : null)}
-  {@const krav = d && datoVedFristkrav(d, u.bestridelsen, heleDager(p.dager))}
+  {@const krav = d && datoVedFristkrav(d, heleDager(p.dager))}
   {@const nyDato = krav?.nyDato}
   {@const deler = delene(p)}
   {@const aapnet = aapen === p.noekkel && !p.trukket}
   {@const velges = !fastFrist(p) && tabell.length > 0}
   <!-- Valget har datoen, så linja om gjeldende frist står bare når den sier mer (#2700). -->
   {@const gjeldendeLinje =
-    p.frist !== null && !(velges && d && g?.art === 'kjent' && !g.forlengelser.length)}
+    p.frist !== null &&
+    !(velges && d && g?.art === 'kjent' && !g.forlengelser.length && !g.utenfor.length)}
   <li
     class="frist"
     id={id(`rad-${p.noekkel}`)}
@@ -800,6 +801,15 @@
               g.forlengelser.map((f) => ({
                 dager: f.dager,
                 sak: sakensNavn(f),
+              }))
+            )}
+          </p>{/if}
+        {#if g?.utenfor.length && !p.trukket}<p class="under">
+            {FRISTKRAV.utenforDatoen(
+              g.utenfor.map((f) => ({
+                dager: f.dager,
+                sak: sakensNavn(f),
+                subsidiaert: f.grunnlag.startsWith('subsidiaert'),
               }))
             )}
           </p>{/if}

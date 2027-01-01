@@ -154,14 +154,21 @@ async function medFristtabell(merking: Saksmerking, prosjektId: string): Promise
             nummer,
             navn,
           })),
-          fristdatoer: tabell.frister.map(({ frist_id, dato, dagmulktbelagt, forlengelser }) => ({
-            fristId: frist_id,
-            dato,
-            dagmulktbelagt,
-            forlengelser: forlengelser.map(({ sak_id, sakskode, dager }) => ({
+          fristdatoer: tabell.frister.map((f) => ({
+            fristId: f.frist_id,
+            dato: f.dato,
+            dagmulktbelagt: f.dagmulktbelagt,
+            forlengelser: f.forlengelser.map(({ sak_id, sakskode, dager, gjelder }) => ({
               sakId: sak_id,
               sakskode,
               dager,
+              gjelder: gjelder.map(({ sak_id, art, felles }) => ({ sakId: sak_id, art, felles })),
+            })),
+            utenforDatoen: f.ikke_tatt_med.map(({ sak_id, sakskode, dager, grunnlag }) => ({
+              sakId: sak_id,
+              sakskode,
+              dager,
+              grunnlag,
             })),
           })),
           sakerIkkeForstaatt: tabell.saker_ikke_forstaatt.map((s) => s.sak_id),

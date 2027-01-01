@@ -15,8 +15,8 @@
   - Kravet sier ikke særskilt om forlengelsen gjelder deler av arbeidene. Andelen av rigg og drift står i
     vederlagskravet (OV-U39), der formelen reduserer A forholdsmessig (Del II, tillegget til punkt 34.1.3).
   - Begrunnelsen er ett punkt for hele kravet (KA-U33), med punkt 33.5 som veiledning (VS-U18).
-  - Dagene regnes fra den gjeldende fristen, med en forlengelse fra en annen sak (E-009 i eksempelet).
-    Bare forlengelser partene er enige om, tas med (svaret på S-3).
+  - Dagene regnes fra den gjeldende fristen, med en forlengelse fra en endringsordre (EO-3 i eksempelet).
+    Bare endringsordrer som er sendt, tas med (EO-U77).
   - Tidslinja under panelet viser datoene i sporet og fristene i den rekkefølgen de får med kravet.
   - En lenke forlenger de senere fristene med like mange dager som den seneste fristen i kravet.
   - Brevet har «Når du sender» under seg, med virkningen og bestemmelsen den følger av.
@@ -747,18 +747,18 @@ const tilListe = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' og ' + a.at(-
 const radio = (navn, verdi, valgt, tekst) => `<label><input type="radio" name="${navn}" value="${verdi}"${verdi === valgt ? ' checked' : ''}> ${tekst}</label>`;
 
 // Fristene i kontrakten, Del II punkt E.1. Eksempeldata; dagmulkt etter punkt E.2.1.
-// «tidligere» er en forlengelse partene er enige om i en annen sak. «dato» er den gjeldende fristen.
+// «tidligere» er en forlengelse i en endringsordre som er sendt. «dato» er den gjeldende fristen.
 const FRISTER = {
   5: { navn: 'Mekanisk ferdigstillelse', avtalt: '2027-06-01', mulkt: false },
   6: { navn: 'Godkjent fullskalatest', avtalt: '2027-06-22', mulkt: false },
-  7: { navn: 'Overtakelse', avtalt: '2027-08-16', mulkt: true, tidligere: { sak: 'E-009', dager: 10, naar: 'enige 3. september 2026' } },
+  7: { navn: 'Overtakelse', avtalt: '2027-08-16', mulkt: true, tidligere: { sak: 'EO-3', dager: 10, naar: 'sendt 3. september 2026' } },
   8: { navn: 'Overtakelse av utomhusarbeider', avtalt: '2027-09-13', mulkt: true },
   10: { navn: 'Godkjent prøvedrift', avtalt: '2027-11-01', mulkt: false },
 };
 const iso = x => x.toISOString().slice(0, 10);
 Object.values(FRISTER).forEach(x => { x.dato = x.tidligere ? iso(pluss(x.avtalt, x.tidligere.dager)) : x.avtalt; });
 const OVERTAKELSE = 7;
-const forlenget = F => F.tidligere ? `avtalt ${lang(dato(F.avtalt))}, forlenget ${dg(F.tidligere.dager)} i sak ${F.tidligere.sak}` : '';
+const forlenget = F => F.tidligere ? `avtalt ${lang(dato(F.avtalt))}, forlenget ${dg(F.tidligere.dager)} i endringsordre ${F.tidligere.sak}` : '';
 
 // Eksempeldata. «forrige» er verdiene i brev 5, som en ny versjon sammenlignes med.
 const BEGR = 'Ny føringsvei for rørene i kjeller gir fire ukers tillegg i rørarbeidet. Rørarbeidet ligger på kritisk linje i fremdriftsplanen (vedlegg 1): himlinger og tekniske anlegg i kjeller kan ikke monteres før det er ferdig. Virkningen er regnet med avbrudd i rørarbeidet mens ny føringsvei ble prosjektert. Buffer i planen før overtakelsen tar opp fem dager.';
@@ -845,7 +845,7 @@ function fristSkjema(f) {
   return `<article class="postskjema" data-id="${id}" id="frist-${id}" aria-label="Frist ${f.frist}">
     <div class="hode"><b>Frist ${f.frist} · ${F.navn}</b>${endretKort(f) ? `<span class="endret">${endretKort(f)}</span>` : ''}</div>
     <fieldset class="oppgj" data-spor="U-2 · D-9"><legend>Fristen</legend><span class="hjelp">Fristene i kontrakten, Del II punkt E.1, med datoen som gjelder nå.</span><div class="valg lett liste">${valg}</div>
-      <p class="oppgitt">Gjeldende frist: <b>${lang(dato(F.dato))}</b>${F.tidligere ? ` (${forlenget(F)}, ${F.tidligere.naar}). Den nye datoen forutsetter at dagene du krever, kommer i tillegg til forlengelsen som er avtalt.` : ', som avtalt.'}</p></fieldset>
+      <p class="oppgitt">Gjeldende frist: <b>${lang(dato(F.dato))}</b>${F.tidligere ? ` (${forlenget(F)}, ${F.tidligere.naar}). Den nye datoen forutsetter at dagene du krever, kommer i tillegg til forlengelsen.` : ', som avtalt.'}</p></fieldset>
     <div class="felt" data-spor="D-1"><label for="d-${id}">Dagene du krever</label><span class="hjelp">Kalenderdager.</span><span class="inndata" style="width:140px"><input id="d-${id}" inputmode="numeric" data-felt="dager" value="${f.dager || ''}" aria-required="true" aria-describedby="nyd-${id}"><span aria-hidden="true">d</span></span><span class="hjelp" id="nyd-${id}" aria-live="polite">${nyDatoTekst(f)}</span></div>
     ${del}
     <div class="felt"><label for="m-${id}">Kort om denne fristen (valgfritt)</label><span class="hjelp">Står ved fristen i brevet. Begrunnelsen for hele kravet står i punktet Begrunnelse.</span><textarea id="m-${id}" class="tekstfelt" data-felt="merk">${esc(f.merk)}</textarea></div>

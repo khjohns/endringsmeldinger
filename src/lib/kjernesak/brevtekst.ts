@@ -10,6 +10,8 @@ import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/ko
 import { maaGodkjennes } from '#kjerne/innganger/godkjenning.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { SakenIPosten } from '#kjerne/utledning/forlengelsene.ts';
+import type { Fristtabellinje } from '#kjerne/spor/frist/visning.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { blankettrammeI, brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
 import type {
@@ -133,8 +135,21 @@ export type Fristdato = {
   fristId: number;
   dato: string;
   dagmulktbelagt: boolean;
-  /** Dagene partene er enige om i sakene i prosjektet, også denne saken (KA-U77). */
-  forlengelser?: readonly { sakId: string; sakskode: Sakskode | null; dager: number }[];
+  /** Dagene i de sendte endringsordrene i prosjektet, også i denne saken (EO-U77 punkt 1). */
+  forlengelser?: readonly {
+    sakId: string;
+    sakskode: Sakskode | null;
+    dager: number;
+    /** Sakene posten svarer på eller er bestridt i. */
+    gjelder: readonly SakenIPosten[];
+  }[];
+  /** Dagene som ikke flytter datoen, med grunnen, også i denne saken (EO-U77 punkt 2). */
+  utenforDatoen?: readonly {
+    sakId: string;
+    sakskode: Sakskode | null;
+    dager: number;
+    grunnlag: Fristtabellinje['ikke_tatt_med'][number]['grunnlag'];
+  }[];
 };
 
 /**
@@ -143,8 +158,12 @@ export type Fristdato = {
  * sakene som datoen er regnet med. Lesepunktet regner begge av samme utvalg.
  */
 export type GjeldendeFristdato = Fristdato & {
+  /** Saken fristen vises i. */
+  sakId: string;
   gjeldende: string | null;
   forlengelserIAndreSaker: NonNullable<Fristdato['forlengelser']>;
+  /** Dagene i de andre sakene som ikke er med i `gjeldende` (EO-U77 punkt 2). */
+  utenforDatoenIAndreSaker: NonNullable<Fristdato['utenforDatoen']>;
 };
 
 /**
