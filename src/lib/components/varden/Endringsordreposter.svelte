@@ -330,9 +330,7 @@
           : iPosten.length > 1
             ? ENDRINGSORDREN.antallDagerSamlet
             : ENDRINGSORDREN.antallDager}
-        hjelp={avtalt !== undefined
-          ? ENDRINGSORDREN.harGodkjent(dager(avtalt), f.betegnelse)
-          : null}
+        hjelp={avtalt !== undefined ? ENDRINGSORDREN.svaretGa(dager(avtalt), f.betegnelse) : null}
         enhet="dager"
         bredde="tall"
         inputmode="numeric"
