@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1518 | 297 | 139 | 778 | 304 | 111 |
+| **Kjernen** | 1519 | 297 | 139 | 779 | 304 | 111 |
 | **Serveren og basen** | 481 | 173 | 0 | 290 | 18 | 64 |
 
 ## Per del
@@ -14,7 +14,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
 | [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 137 | 23 | 15 | 68 | 31 | 8 |
-| [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 128 | 16 | 4 | 88 | 20 | 5 |
+| [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 129 | 16 | 4 | 89 | 20 | 5 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 142 | 22 | 11 | 87 | 22 | 10 |
 | [Fristen (FT)](#ft) | 129 | 18 | 10 | 77 | 24 | 5 |
 | [Hva partene kan sende (KO)](#ko) | 187 | 16 | 2 | 112 | 57 | 9 |
@@ -62,7 +62,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Forsering | 13 | 8 | 0 | 5 | 0 | 4 |
 | Forholdslista | 13 | 7 | 6 | 0 | 0 | 2 |
 | Oppgjørsformene og kravpostene | 16 | 6 | 0 | 10 | 0 | 4 |
-| Skjemaene og hva som tilbys | 55 | 5 | 3 | 47 | 0 | 3 |
+| Skjemaene og hva som tilbys | 56 | 5 | 3 | 48 | 0 | 3 |
 | Samme dag | 52 | 3 | 0 | 20 | 29 | 1 |
 | Trekk | 14 | 2 | 0 | 11 | 1 | 0 |
 | Akseptfristen | 16 | 0 | 1 | 15 | 0 | 0 |
@@ -326,7 +326,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | VK-82 | Et lagret svar på vederlagskravet har punkt 34.1.2 først og så hver kravpost samlet: punkt 34.1.3, oppgjørsformen, varselet etter punkt 34.3.3, justeringen og beløpet. Hvert standpunkt står høyst én gang. Kravpostene kan stå i hvilken som helst rekkefølge. Ellers er saken ikke forstått. Rekkefølgen på vilkårene er lagret på beløpet. | bygget | kjerne/tester/kjerne.test.ts: %s er ikke forstått<br>kjerne/tester/kjerne.test.ts: kravpostene kan stå i omvendt rekkefølge (OV-U152) |
 | VK-83 | Et lagret svar har ikke en utregning. Det må ha ett standpunkt til beløpet for hver kravpost i kravet og ingen andre, og vilkårene må stemme med standpunktene. Ellers er saken ikke forstått. | bygget | kjerne/tester/sendtVederlag.test.ts: en lagret utregning med postlag avvises (MM-U79, OV-U155)<br>kjerne/tester/ekstra-kravpost.test.ts: saken er ikke forstått når vederlagssvaret har et ekstra beløp for en %s kravpost (OV-U23, KA-U57 (c), OV-U152) |
 | VK-89 | Byggherren kan svare på et varsel om vederlaget før kravet kommer. Svaret må gjelde et varsel etter punkt 34.1.2, 34.1.3, 34.3.3 eller 34.4 i saken. | bygget | kjerne/tester/varselsvar.test.ts: VS-U110: svaret på varselet etter punkt %s som bare sier at varselet kom i tide, avvises<br>kjerne/tester/varselsvar.test.ts: et eget svar uten innsigelse krever en tidligere innsigelse etter 34.4 (VS-U179)<br>kjerne/tester/varselbyttev6.test.ts: avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 punkt 6) |
-| VK-91 | Byggherren må svare på varselet sammen med vederlagskravet så lenge kravet bygger på det. Etter trekk kan et varsel i et sendt brev besvares for seg. Et varsel i et dokument kan ikke besvares for seg. | bygget |  |
+| VK-91 | Byggherren må svare på varselet sammen med vederlagskravet så lenge kravet bygger på det. En kravpost med fast sum bygger ikke på et varsel etter punkt 34.3.3 eller 34.4. Etter trekk kan et varsel i et sendt brev besvares for seg. Et varsel i et dokument kan ikke besvares for seg. | bygget |  |
 | VK-92 | En rettet dato på varselet åpner ikke for å svare bare på det, så lenge et krav som bygger på varselet, står i saken. | bygget | M:F2456a<br>M:F3324af<br>kjerne/tester/varselsvar.test.ts: svaret på varselet avvises straks kravet bygger på det (VS-U146 punkt 16) |
 | VK-93 | Byggherren har ett svar om gangen på hvert varsel. Har de svart, sender de et nytt svar som erstatter det forrige på det samme varselet. Et nytt svar krever at det finnes et svar. | bygget |  |
 | VK-94 | I et eget svar etter punkt 34.3.3 må byggherren ta stilling til justeringen av enhetsprisene. Svaret har ingen pris. Brevet meddeler også «ingen innsigelse» når byggherren svarer det uten å ha hatt en innsigelse før. | bygget | M:F2177d<br>M:F2333e<br>kjerne/tester/varselsvar.test.ts: eget svar etter punkt 34.3.3 meddeler også ingen innsigelse med godtar_justering %s (VS-U178) |
@@ -356,6 +356,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | VK-126 | Et kort brev kan knytte et varsel etter punkt 34.1.2 til gjeldende krav. Varselet må være sendt senest på kravdagen og kan ikke allerede være med. Henvisningen gjelder neste svar og endrer ikke det sendte svaret. | bygget |  |
 | VK-127 | Innsigelsen etter punkt 34.1.2 gjelder varslene for kravet samlet. For den enkelte kravposten må utpekte varsler være ulike og høre til posten og bestemmelsen. Ved «Mangler» uten utpeking gjelder innsigelsen alle varslene etter bestemmelsen for posten. | bygget | kjerne/tester/innsigelsenISvaret.test.ts: Mangler uten utpeking etter %s for %j med svar %j<br>kjerne/tester/varseldatoogdokument.test.ts: et svar sendt før VS-U173 leses med varslene det gjaldt, også når det første varselet er det samme (MM-U50) |
 | VK-128 | Svarutkastet knytter vilkår om oppgjørsform og justering til kravposten og skiller dem fra innsigelser mot varslene. | bygget |  |
+| VK-129 | Har kravposten fast sum, sier skjemaet for svaret på vederlagskravet at svaret ikke gjelder varselet etter punkt 34.3.3 eller 34.4, til byggherren har svart på varselet etter at posten fikk fast sum. Har ingen av kravpostene i kravet vist til varselet, også når kravet som viste til det, er trukket, gjelder det når varselet er sendt før et krav med fast sum. Står varselet i et dokument, viser skjemaet til et innlegg. Det gjør det også når byggherren har innsigelsen mot en kravpost som ikke har hatt et varsel. | bygget |  |
 | VK-11 | En kravpost fra et krav lagt til med en eldre dato beholder betegnelsen den har der. | faller | OV-U150 punkt 1 (samler OV-U119): Et krav lagt til er bare dokumentasjon og har ingen kravposter i løsningen. |
 | VK-19 | Et krav lagt til med en eldre dato prøves mot versjonene og varslene som var sendt da. Et eldre krav lagt til kan selv være varselet for en kravpost når det er sendt en tidligere dag, ikke samme dag. | faller | OV-U150 punkt 1 og VS-U146 punkt 9 og 10: Et krav lagt til virker ikke, og totalentreprenøren sier selv hvilket brev eller dokument som er varselet (VE-02). |
 | VK-24 | For et krav lagt til teller bare varslene sendt senest samme dag som kravet når totalentreprenøren må velge varsel. | faller | OV-U150 punkt 1: Et krav lagt til virker ikke og velger ikke varsel. |

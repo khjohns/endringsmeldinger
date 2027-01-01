@@ -25,7 +25,9 @@ import {
   type Svar,
   type Dokument,
   type Krav,
+  type Kravpost,
   erFristvarsler,
+  etterBeregningsregel,
   type VarselOmVederlaget,
   type VarselOmFristen,
   VARSELSPOR,
@@ -474,6 +476,12 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
 export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning =>
   avvis('KRAVET_BYGGER_PAA_VARSELET', `${hva} må gis i svaret på kravet, som bygger på varselet.`);
 
+/** Svaret på en kravpost med fast sum tar ikke stilling til varslene etter punkt 34.3.3 og 34.4 (VS-U189). */
+export const kravpostenByggerPaa = (post: Kravpost, varsel: string): boolean =>
+  !!post.varsler?.some(
+    (v) => v.id === varsel && (v.hjemmel === '34.1.3' || etterBeregningsregel(post))
+  );
+
 export const byggerPaaVarselet = (
   u: Utledning,
   krav: Krav,
@@ -485,7 +493,7 @@ export const byggerPaaVarselet = (
       ? varsleneForFristkravet(u, krav).some((v) => v.id === varsel.id)
       : varsel.hjemmel === '34.1.2'
         ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
-        : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
+        : kravposterI(krav).some((post) => kravpostenByggerPaa(post, varsel.id));
 
 /** VS-U146 punkt 16: varselet besvares i svaret på kravet som bygger på det. */
 export function hindrerSvarForSeg(

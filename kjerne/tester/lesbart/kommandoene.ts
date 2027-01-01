@@ -1089,7 +1089,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:byggerPaa',
       'spor/vederlag/kommando.ts:godkjentVederlagskrav.somValg',
       VARSEL_FOR_KRAVPOSTENE_I_SVARET,
-      'spor/vederlag/kommando.ts:varseletIDokument',
     ],
   ],
   ['Kravpostutkast', 'kommando', 'varsler', [VARSLENE_I_KRAVET]],
@@ -1143,7 +1142,6 @@ export const KOMMANDOENE: Lesbar[] = [
       VARSEL_FOR_KRAVPOSTENE_I_SVARET,
       OMTALEN,
       VARSELET_I_BREVET,
-      'spor/vederlag/kommando.ts:varseletIDokument',
       VARSLENE_I_HENVISNINGEN,
       VARSLENE_I_KRAVET,
       'spor/vederlag/kommando.ts:varsleneMedKunnskapsdato',
@@ -2279,6 +2277,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'predikat',
     'hjemmelForFristutkast',
     ['kommandoer/kommando.ts:svareneIBrevet'],
+  ],
+  [
+    'utledning/varslene.ts',
+    'predikat',
+    'kravpostenByggerPaa',
+    ['spor/vederlag/kommando.ts:varseletIDokument'],
   ],
   [
     'utledning/varslene.ts',

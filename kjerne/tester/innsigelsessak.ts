@@ -119,3 +119,28 @@ export const svaretPaaVarselet = (
     ),
   ],
 });
+
+/**
+ * P1 etter vanlige enhetspriser uten et varsel. Byggherren svarer med `svarene` om varselet etter
+ * punkt 34.3.3, og så får P1 fast sum.
+ */
+export function innsigelseUtenVarsel(
+  svarene: Data[] = [{ varslet_i_tide: false, mener_om_varselet: 'mangler' }]
+): Sak {
+  const { s } = medVarsler('34.3.3', 0);
+  const enhetspriser = { beskrivelse: 'Arbeid 1', oppgjoersform: 'enhetspriser' };
+  const krev = (post: Data) =>
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: { kravposter: [post] } });
+  krev(enhetspriser);
+  for (const svaret of svarene) {
+    const krav = gjeldende(s);
+    const [id] = idene(s);
+    const v = { kravposter: [{ gjelder: id, aksepterer: true, ...svaret }] };
+    const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
+    const resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler);
+    s.send('BH', { type: 'brev', svar: [svar('vederlag', krav.id, v, resultat)] });
+    krev({ id, ...enhetspriser });
+  }
+  s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], hjemmel: null }]));
+  return s;
+}

@@ -83,6 +83,8 @@ export {
   varsleneISaken,
 } from '#kjerne/spor/forhold/utledning.ts';
 export { varsleneSomKanVelges } from '#kjerne/utledning/visning.ts';
+/** Varslene svaret på vederlagskravet ikke gjelder (VS-U189). */
+export { varslerUtenforKravet, type VarselUtenforKravet } from '#kjerne/utledning/visning.ts';
 export {
   grunnerFraForholdet,
   betingelsenVedVisning,

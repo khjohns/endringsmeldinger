@@ -5714,6 +5714,75 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendEndringsordren(bh, `${ut}/uten-paalegg-2`);
     },
   },
+  'varselet-ved-fast-sum': {
+    tittel: 'Mengdeøkning i sprengning ved akse F',
+    formaal:
+      '#3710: kravposten er endret fra justerte enhetspriser til fast sum. Svaret på kravet viser til svaret på varselet etter punkt 34.3.3, og utkastet til svaret på kravet står.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Sprengningen omfatter mer fjell enn mengdelisten.',
+      },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.3.3', arbeid: 'Sprengning ved akse F', navn: 'V-1' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { beskrivelse: 'Sprengning ved akse F', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D-v1',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            kravposter: [{ post: 'P1', aksepterer: true, varslet_i_tide: false, godtar_justering: false }],
+            utdypning: 'Varselet kom etter at sprengningen var ferdig.',
+          },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v2',
+        kravposter: [{ post: 'P1', beskrivelse: 'Sprengning ved akse F', belop: 180000 }],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut, sendSvaret }) {
+      const vent = { timeout: 30_000 };
+      const forklaringen = bh.getByText(/Svaret på kravet gjelder derfor ikke varselet om justering av enhetsprisene/);
+      const hele = bh.getByRole('group', { name: /Hvor mye av beløpet/ }).getByRole('radio', { name: 'Hele', exact: true });
+      const vis = async (navn: string) => {
+        await bilderIToBredder(bh, `${ut}/fast-sum-${navn}`);
+        await kontrollerAxe(bh, navn);
+      };
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).click(vent);
+      await forklaringen.waitFor(vent);
+      await hele.check();
+      await vis('svaret-paa-kravet');
+      await bh.getByRole('button', { name: 'Svar på varselet om justering av enhetsprisene', exact: true }).click();
+      await bh.getByRole('radio', { name: 'Varselet kom for sent', exact: true }).check(vent);
+      await bh.getByRole('radio', { name: 'Bestrider justeringen' }).check();
+      await vis('svaret-paa-varselet');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await tilFramleggingen(bh);
+      await sendSvaret();
+      await bh.getByRole('button', { name: /^(Svar på kravet|Fortsett)/ }).first().click(vent);
+      await hele.waitFor(vent);
+      if (!(await hele.isChecked())) throw new Error('Utkastet til svaret på kravet er borte');
+      if (await forklaringen.count()) throw new Error('Forklaringen står etter at varselet er besvart');
+      await vis('etter-svaret-paa-varselet');
+    },
+  },
 };
 /** BH åpner skjemaet for endringsordren, legger til saken med tittelen `sak` og fyller ut tekstene. */
 async function skjemaetForEndringsordren(bh: Side, saksrute: string, sak: RegExp) {

@@ -1449,13 +1449,14 @@ dekker = ["M:F2409b"]
 
 [[regel]]
 id = "VK-91"
-regel = "Byggherren må svare på varselet sammen med vederlagskravet så lenge kravet bygger på det. Etter trekk kan et varsel i et sendt brev besvares for seg. Et varsel i et dokument kan ikke besvares for seg."
+regel = "Byggherren må svare på varselet sammen med vederlagskravet så lenge kravet bygger på det. En kravpost med fast sum bygger ikke på et varsel etter punkt 34.3.3 eller 34.4. Etter trekk kan et varsel i et sendt brev besvares for seg. Et varsel i et dokument kan ikke besvares for seg."
 sted = [
   "kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet",
   "kjerne/spor/vederlag/kommando.ts:varseletIDokument",
   "kjerne/utledning/varslene.ts:hindrerSvarForSeg",
   "kjerne/utledning/varslene.ts:kravetByggerPaaVarselet",
   "kjerne/utledning/varslene.ts:byggerPaaVarselet",
+  "kjerne/utledning/varslene.ts:kravpostenByggerPaa",
   "kjerne/utledning/varslene.ts:trukneKravSomVarsler",
   "kjerne/utledning/varslene.ts:varslenesIderEtter3412",
 ]
@@ -1464,6 +1465,7 @@ tester = [
   "kjerne/tester/barevarselet.test.ts: en revisjon av varselsvaret avvises etter at kravet er sendt (VS-U163 punkt 2)",
   "kjerne/tester/varselbyttev6.test.ts: avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 punkt 6)",
   "kjerne/tester/varselbyttev6.test.ts: svarer på varselet etter punkt 34.1.2 i et trukket krav",
+  "kjerne/tester/varslerutenforkravet.test.ts: en kravpost med fast sum som viser til varselet, hindrer ikke svaret på varselet",
 ]
 utfall = "med videre"
 dekning = "modellen"
@@ -1476,6 +1478,7 @@ dekker = [
   "K:kjerne/utledning/varslene.ts:kravetByggerPaaVarselet:KRAVET_BYGGER_PAA_VARSELET",
   "M:F2456n",
   "M:F2766f",
+  "M:F3710a",
 ]
 
 [[regel]]
@@ -2100,6 +2103,21 @@ tester = [
 utfall = "med videre"
 tema = ["skjemaene og hva som tilbys"]
 dekker = ["X:kjerne/spor/vederlag/kommando.ts:viserTil"]
+
+[[regel]]
+id = "VK-129"
+regel = "Har kravposten fast sum, sier skjemaet for svaret på vederlagskravet at svaret ikke gjelder varselet etter punkt 34.3.3 eller 34.4, til byggherren har svart på varselet etter at posten fikk fast sum. Har ingen av kravpostene i kravet vist til varselet, også når kravet som viste til det, er trukket, gjelder det når varselet er sendt før et krav med fast sum. Står varselet i et dokument, viser skjemaet til et innlegg. Det gjør det også når byggherren har innsigelsen mot en kravpost som ikke har hatt et varsel."
+sted = ["kjerne/spor/vederlag/visning.ts:varslerUtenforKravet"]
+belegg = ["VS-U189", "VS-U146 punkt 16", "OV-U150 punkt 6"]
+tester = [
+  "kjerne/tester/varslerutenforkravet.test.ts: byggherren får vite at varselet må besvares for seg, og kan gjøre det",
+  "kjerne/tester/varslerutenforkravet.test.ts: et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres",
+  "kjerne/tester/varslerutenforkravet.test.ts: varselet er med når det første kravet har fast sum og ikke viser til varselet",
+  "kjerne/tester/varslerutenforkravet.test.ts: byggherren får vite at innsigelsen må stå i et innlegg når kravposten får fast sum",
+]
+utfall = "med videre"
+tema = ["skjemaene og hva som tilbys"]
+dekker = ["M:F3710b", "M:F3710c", "M:F3710d", "M:F3710e", "M:F3710f", "M:F3710g", "M:F3710h", "M:F3710i", "M:F3710j", "M:F3710k", "M:F3710l"]
 
 [[ikke_regel]]
 grunn = "Teknisk vern: et lagret krevd beløp som ikke kan leses, er en feil på serveren og ikke i byggherrens svar."

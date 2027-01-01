@@ -11,7 +11,12 @@ import {
 } from '../../utledning/slikdenvises.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
-import { falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
+import { alleKravene, beggeDelene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
+import { iDetRettedeDokumentet, varseletIDokumentet } from '../../utledning/dokumentene.ts';
+import { tidligereSvar } from '../../utledning/innsigelser.ts';
+import { byggerPaaVarselet, varseletForSeg } from '../../utledning/varslene.ts';
+import { varseloppslag } from '../../format/varselendringer.ts';
+import { brevene, muligeVarsler } from '../forhold/utledning.ts';
 import { beloepsresultatet, besvarteKravposter, sisteUtgaver } from './utledning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import {
@@ -35,6 +40,7 @@ import {
   type Standpunktsvilkaar,
   kravposterI,
   standpunkteneMedVilkaar,
+  stedetForVarselet,
   svarenePaaKravpostene,
   svaretGjelderEtVarsel,
   utregningIVederlaget,
@@ -42,9 +48,15 @@ import {
   type FasteBeloep,
 } from './format.ts';
 import {
+  erKravpostvarselhjemmel,
   etterBeregningsregel,
   type Beregningsregel,
   type Formutfall,
+  type Krav,
+  type Kravpost,
+  type Kravpostvarsel,
+  type Kravpostvarselhjemmel,
+  type MenerOmVarselet,
   type Part,
   type Svar,
   type Vederlagsledd,
@@ -483,4 +495,127 @@ export function vederlagetIRapporten(
       ({ enighet, kravet, virkning }) => enighetenIVederlaget(u, enighet, [kravet], virkning) ?? []
     ),
   };
+}
+
+/** Et varsel etter punkt 34.3.3 eller 34.4 som svaret på vederlagskravet ikke gjelder (VS-U189). */
+export interface VarselUtenforKravet {
+  id: string;
+  hjemmel: Kravpostvarselhjemmel;
+  /** Brevet eller dokumentet varselet står i, eller brevet med innsigelsen når varselet ikke finnes. */
+  sted: string;
+  /** Kravpostene med fast sum det gjelder. Tom når ingen kravpost har vist til varselet. */
+  poster: Kravpost[];
+  /** Uten et varsel i et brev er det ikke noe eget svar å gi (OV-U150 punkt 6). */
+  besvares: 'for_seg' | 'innlegg';
+  /** Byggherrens innsigelse mot kravposter som ikke har hatt et slikt varsel. */
+  innsigelse?: MenerOmVarselet;
+}
+
+/**
+ * VS-U189: varslene byggherren ikke har svart på etter at kravposten fikk fast sum, og innsigelsene
+ * mot kravposter uten et slikt varsel. Et varsel ingen av kravpostene har vist til, er med når det er
+ * sendt før et krav med fast sum: saken sier da ikke hvilken kravpost det gjelder.
+ */
+export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const fasteSummer = krav ? kravposterI(krav).filter((p) => !etterBeregningsregel(p)) : [];
+  if (!krav || !fasteSummer.length) return [];
+  const plass = new Map(u.journal.map((h, i) => [h.id, i]));
+  const plassen = (brev: string) => plass.get(brev) ?? -1;
+  const oppslag = varseloppslag(brevene(u));
+  const kravene = alleKravene(u, 'vederlag').sort(
+    (a, b) => plassen(a.dokument) - plassen(b.dokument)
+  );
+  const svarene = beggeDelene(u, 'vederlag').flatMap((s) => s.svarPaaVarsler);
+  const besvartEtter = (id: string, k: Krav) =>
+    svarene.some((s) => s.gjelder === id && plassen(s.dokument) > plassen(k.dokument));
+
+  const funnet = new Map<string, VarselUtenforKravet>();
+  const ta = (noekkel: string, v: Omit<VarselUtenforKravet, 'poster'>, post?: Kravpost) => {
+    const poster = funnet.get(noekkel)?.poster ?? [];
+    if (post && !poster.includes(post)) poster.push(post);
+    funnet.set(noekkel, { ...v, poster });
+  };
+  const taVarselet = (
+    { id, hjemmel, sted }: Pick<VarselUtenforKravet, 'id' | 'hjemmel' | 'sted'>,
+    fikkFastSum: Krav,
+    post?: Kravpost
+  ) => {
+    if (besvartEtter(id, fikkFastSum)) return;
+    if (byggerPaaVarselet(u, krav, { id, hjemmel, dokument: sted })) return;
+    const besvares = varseletForSeg(u, 'vederlag', id) ? 'for_seg' : 'innlegg';
+    ta(id, { id, hjemmel, sted, besvares }, post);
+  };
+
+  const medSted = (v: Kravpostvarsel) => ({
+    id: v.id,
+    hjemmel: v.hjemmel,
+    sted: stedetForVarselet(iDetRettedeDokumentet(u, v)),
+  });
+  const varsleneTil = (k: Krav) =>
+    kravposterI(k).flatMap((p) => oppslag.historikkForPost(p, k.dokument));
+  const brukte = new Set(u.spor.vederlag.krav.flatMap(varsleneTil).map((v) => v.id));
+  // VS-U146 punkt 16: varslene i et krav som er trukket for seg, kan besvares for seg.
+  const trukne = u.bortfalt.vederlag.krav.filter((k) => falletVedEgetTrekk(u, 'vederlag', k.id));
+  const mulige = [
+    ...trukne.flatMap(varsleneTil).map(medSted),
+    ...muligeVarsler(u).flatMap(({ art, hjemmel, valg, sted }) =>
+      art === 'varsel' && hjemmel
+        ? [
+            {
+              id: valg.varsel,
+              hjemmel,
+              sted: 'dokument' in sted ? sted.dokument : sted.hendelse,
+            },
+          ]
+        : []
+    ),
+  ];
+  const foerKravet = new Set<string>();
+  for (const { id, hjemmel, sted } of mulige) {
+    if (!erKravpostvarselhjemmel(hjemmel) || brukte.has(id) || u.bortfall[id]) continue;
+    const v = { id, hjemmel, sted };
+    // En retting av dokumentet etter kravet flytter ikke varselet til etter kravet.
+    const sendtI =
+      u.dokumentene.find((d) =>
+        varseletIDokumentet({ ...v, henvisning: { dokument: d.id, dato: d.sendt } }, d)
+      )?.id ?? v.sted;
+    const foerste = kravene.find(
+      (k) =>
+        plassen(k.dokument) > plassen(sendtI) &&
+        kravposterI(k).some((p) => !etterBeregningsregel(p))
+    );
+    if (!foerste) continue;
+    foerKravet.add(v.hjemmel);
+    taVarselet(v, foerste);
+  }
+
+  const tidligere = tidligereSvar(u);
+  for (const post of fasteSummer) {
+    const varslene: Kravpostvarsel[] = [];
+    let fikkFastSum: Krav | undefined;
+    for (const k of kravene) {
+      const p = kravposterI(k).find((x) => x.id === post.id);
+      if (!p) continue;
+      varslene.push(...oppslag.historikkForPost(p, k.dokument));
+      fikkFastSum = etterBeregningsregel(p) ? undefined : (fikkFastSum ?? k);
+    }
+    for (const { id, hjemmel, sted } of varslene.map(medSted))
+      if (erKravpostvarselhjemmel(hjemmel)) taVarselet({ id, hjemmel, sted }, fikkFastSum!, post);
+    for (const hjemmel of ['34.3.3', '34.4'] as const) {
+      const siste = tidligere
+        .filter(({ standpunkt: p }) => p.gjelder === post.id && p.hjemmel === hjemmel)
+        .at(-1);
+      if (siste?.standpunkt.art !== 'rettidighet' || siste.standpunkt.iTide) continue;
+      if (foerKravet.has(hjemmel) || varslene.some((v) => v.hjemmel === hjemmel)) continue;
+      const { dokument: sted, standpunkt } = siste;
+      const innsigelse = standpunkt.mener ?? 'for_sent';
+      ta(
+        `${sted} ${hjemmel} ${innsigelse}`,
+        { id: standpunkt.id, hjemmel, sted, besvares: 'innlegg', innsigelse },
+        post
+      );
+    }
+  }
+  return [...funnet.values()].sort((a, b) => plassen(a.sted) - plassen(b.sted));
 }
