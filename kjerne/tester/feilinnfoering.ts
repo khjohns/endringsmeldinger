@@ -11061,6 +11061,17 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['viser til punkt 2 i det rettede dokumentet'],
   },
   {
+    id: 'F3670a',
+    feilklasse:
+      'de tidligere svarene omtaler dokumentet med varselet med datoen det ble registrert med (VS-U180, VS-U146 punkt 10 og 11)',
+    fil: 'src/lib/components/varden/innsigelser.ts',
+    endringer: [['b && v.sendt ? brevetMedDatoen(b, v.sendt)', 'b && v.sendt ? b']],
+    mal: [
+      'setningen har datoen totalentreprenøren oppga i kravet, som svarbrevet',
+      'lista har datoen som var rettet før svaret',
+    ],
+  },
+  {
     id: 'F3671a',
     feilklasse:
       'den gamle saken blir ikke forstått når en ny er opprettet fra den (GR-U40 punkt 10, #3671)',
@@ -11128,6 +11139,7 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
         'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
+        'src/lib/components/varden/__tests__/visTil.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,

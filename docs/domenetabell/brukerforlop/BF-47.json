@@ -1,11 +1,11 @@
 {
   "id": "BF-47",
   "tittel": "Byggherren ber om antall dager i fristforlengelsen",
-  "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
+  "brukerhistorie": "BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2, med byggherrens begrunnelse når den er skrevet, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "TE har påberopt forholdet i brev 1 og varslet etter punkt 33.4 i brev 2, uten dager. Byggherren har ikke svart på forholdet. Først har byggherren ikke gjort noen innsigelse gjeldende (variant A). Så gjør byggherren gjeldende i brev 3 at varselet etter punkt 33.4 kom for sent (variant B), og sender forespørselen etter punkt 33.6.2 i brev 4 med forbeholdet for innsigelsen."
+    "beskrivelse": "TE har påberopt forholdet i brev 1 og varslet etter punkt 33.4 i brev 2, uten dager. Byggherren har ikke svart på forholdet. Først har byggherren ikke gjort noen innsigelse gjeldende (variant A). Så gjør byggherren gjeldende i brev 3 at varselet etter punkt 33.4 kom for sent (variant B), og sender forespørselen etter punkt 33.6.2 i brev 4, uten begrunnelse."
   },
   "bestilling": "BF-47.md",
   "bevis_saker": [],
@@ -43,6 +43,11 @@
       "dato": "2026-12-31",
       "forhold": "VS-U172, #3649",
       "hva": "Forståelsen sier hvordan byggherren gjør innsigelse mot begrunnelsen når et krav med dager står."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U181, #3670",
+      "hva": "Forespørselen viser bare til det byggherren selv skriver i begrunnelsen. I den kjørbare saken er den uten begrunnelse, og brevet nevner ikke innsigelsen."
     }
   ],
   "steg": [
@@ -166,7 +171,7 @@
       "id": "te-har-mottatt-foresporselen",
       "etter": 4,
       "part": "TE",
-      "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 med forbeholdet for innsigelsen mot varselet.",
+      "beskrivelse": "Byggherren har sendt forespørselen etter punkt 33.6.2 uten begrunnelse.",
       "kontroller": [
         {
           "rolle": "mal",
@@ -193,11 +198,9 @@
           ]
         },
         {
-          "tekst": "Brevet sier at byggherren fastholder at varselet etter punkt 33.4 kom for sent, og at forespørselen sendes for det tilfellet at innsigelsen ikke fører frem (D-3).",
+          "tekst": "Brevet nevner ikke innsigelsen mot varselet etter punkt 33.4, fordi byggherren ikke har skrevet om den i begrunnelsen (D-3).",
           "kilde": [
-            "LV-U18",
-            "LV-U76",
-            "LV-U77"
+            "VS-U181"
           ]
         },
         {
@@ -219,13 +222,6 @@
           "kilde": [
             "VS-U88",
             "LV-U18"
-          ]
-        },
-        {
-          "tekst": "Brevet viser til varselet etter punkt 33.4 og innsigelsen med merkingen og datoen til brevene (D-3).",
-          "kilde": [
-            "LV-U39",
-            "LV-U53"
           ]
         },
         {

@@ -492,7 +492,8 @@
     "EO-U76",
     "OV-U146",
     "OV-U147",
-    "VS-U146"
+    "VS-U146",
+    "EO-U79"
   ],
   "venter_paa": [
     "#1525",
@@ -600,6 +601,11 @@
       "dato": "2026-12-26",
       "forhold": "VS-U146 punkt 20, #3524",
       "hva": "En avsluttet sak åpnes ikke igjen. Forholdet tas opp i en ny sak."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U79, #3670",
+      "hva": "Spørsmålet om konsekvenser er tatt ut. Byggherren skriver følgene for SHA og kvalitet i beskrivelsen."
     }
   ]
 }
