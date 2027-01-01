@@ -26486,6 +26486,44 @@ tekst = '''
 Skal endringsordren ha et eget spørsmål om konsekvenser for SHA, kvalitet eller annet? Ja, som i dag og i malen. Velg denne hvis byggherren er pålagt å bruke malen, eller hvis påminnelsen om sikkerhet er viktigst.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "EO-U80"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3639"]
+klasse = "vedtak"
+designdel = '''
+At skjemaet viser setningen før sending, og advarselen om at enigheten er betinget.'''
+sporsmal = '''
+Spørsmålet i [8276130983](https://github.com/khjohns/endringsmeldinger/issues/3639#issuecomment-8276130983), ordrett: «Hva skal endringsordren si om forholdet når totalentreprenøren har godtatt innsigelsen etter punkt 32.2?» Forløpet, ordrett: «2. oktober påberoper totalentreprenøren en irregulær endring. 3. oktober svarer byggherren at varselet kom for sent, og er subsidiært enig i forholdet. 4. oktober godtar totalentreprenøren innsigelsen, og saken er åpen. 5. oktober krever de 100 000 kr, og 6. oktober godkjenner byggherren beløpet. Enigheten er betinget (VS-U168). 20. november sender byggherren en endringsordre på 100 000 kr.» og «I dag har brevet pålegget og posten, men sier ikke at byggherren er enig i forholdet. Enigheten er fortsatt betinget, og saken er stengt.» Til A sto det også, ordrett: «**Presiserer** EO-U49 punkt 19 og VS-U168.» Til B sto det også, ordrett: «**Presiserer** EO-U49 punkt 19.» Til C sto det også, ordrett: «**Endrer** EO-U49 punkt 19 for dette tilfellet.» Om belegget sto det, ordrett: «Belegget for A: VS-U168 sier at «Reglene er de samme som når forholdet ikke er avklart.» Argumentet mot er at byggherren gir opp en innsigelse totalentreprenøren alt har godtatt.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Jeg tenker A da jeg ser liten grunn til å inkludere i EO hvis BH ikke er enig i forholdet. BHs skjema burde gi en liten advarsel om at saken er betinget eller liknende» ([8276226908](https://github.com/khjohns/endringsmeldinger/issues/3639#issuecomment-8276226908)).'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u49" },
+  { art = "presiserer", vedtak = "vs-u168" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** At enigheten ikke lenger er betinget når byggherren er enig i forholdet uten innsigelsen, står i VS-U168 og KA-U88 punkt 12. Advarselen er oppdragsgivers ønske og er design: Når byggherren tar med en slik sak i endringsordren, sier skjemaet kort at enigheten er betinget, og at endringsordren sier at byggherren er enig i forholdet. Ordlyden er ikke bestemt. Bygges i #3687.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva skal endringsordren si om forholdet når totalentreprenøren har godtatt innsigelsen etter punkt 32.2? Endringsordren sier uttrykkelig at byggherren er enig i forholdet, som når forholdet ikke er besvart eller er avslått (EO-U49 punkt 19). Det er byggherrens nye svar uten innsigelsen, og enigheten er ikke lenger betinget. Skjemaet viser setningen før sending.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva skal endringsordren si om forholdet når totalentreprenøren har godtatt innsigelsen etter punkt 32.2? Endringsordren sier ikke noe om forholdet. Innsigelsen står, og enigheten er fortsatt betinget i den stengte saken.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Hva skal endringsordren si om forholdet når totalentreprenøren har godtatt innsigelsen etter punkt 32.2? Byggherren velger mellom A og B i skjemaet.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''
