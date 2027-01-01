@@ -2,6 +2,7 @@ import {
   varselEtterKravet,
   varseloppslag,
   varselpunkt,
+  type KjentVarsel,
   type VarselMedSted,
 } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -111,6 +112,13 @@ const vederlagspostene = (u: Utledning, fra: string) => {
   return krav ? kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === fra)) : [];
 };
 export const kjentVarsel = (u: Utledning, id: string) => varseloppslag(brevene(u)).kjente.get(id);
+
+/** VS-U182. Som `kjentVarsel`, med varselet i det rettede dokumentet. Brevteksten og skjemaet leser det her. */
+export function varseletNaa(u: Utledning, id: string): KjentVarsel<VarselMedSted> | undefined {
+  const kjent = kjentVarsel(u, id);
+  return kjent && { ...kjent, varsel: iDetRettedeDokumentet(u, kjent.varsel) };
+}
+
 export function byttet(fra: string, u: Utledning): Avvisning | null {
   return vederlagspostene(u, fra).length ||
     varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)

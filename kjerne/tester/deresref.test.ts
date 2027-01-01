@@ -61,6 +61,7 @@ const SAKEN: Saken = {
   avklartVedFrafall: false,
   gjeldendeKrav: { vederlag: null, frist: null },
   tidligereSvar: [],
+  endredeVarsler: {},
   varseletISvaret: {},
   vederlagsvarsler: [],
   paaberopelse: null,

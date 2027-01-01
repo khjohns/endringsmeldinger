@@ -1,6 +1,6 @@
 import type { Dokument, Utsagn } from '../typer.ts';
-import { KanIkkeUttrykkes, norskDato, type Journalen } from './brevdeler.ts';
-import { varseloppslag, type VarselMedSted } from '../format/varselendringer.ts';
+import { KanIkkeUttrykkes, norskDato, type Journalen, type Saken } from './brevdeler.ts';
+import type { VarselMedSted } from '../format/varselendringer.ts';
 import { stedetForVarselet as stedet, kravposterI } from '../spor/vederlag/format.ts';
 import { utgiftstypeFoer } from '../spor/vederlag/tekst.ts';
 import { VEDERLAGET_I_BLANKETTEN as VEDERLAG } from '../spor/vederlag/ordlyd.ts';
@@ -9,17 +9,20 @@ import { VARSELENDRINGENES_ORDLYD } from '../spor/forhold/ordlyd.ts';
 /** Det korte brevet om varselet (VS-U146 punkt 11). `j` er brevene før det og brevet selv. */
 export function varselendringstekst(
   u: Extract<Utsagn, { art: 'bytte_av_varsel' | 'retting_av_varseldato' }>,
-  { j, nytt }: { j: Journalen; nytt: Pick<Dokument, 'id'> }
+  {
+    j,
+    nytt,
+    saken,
+  }: { j: Journalen; nytt: Pick<Dokument, 'id'>; saken: Pick<Saken, 'endredeVarsler'> }
 ): string {
   const brevene = j.dokumenter.filter((d) => d.id !== nytt.id);
-  const kjente = varseloppslag(brevene).kjente;
   const kjent = (id: string) => {
-    const k = kjente.get(id);
+    const k = saken.endredeVarsler[id];
     if (!k) throw new KanIkkeUttrykkes(`${id} er ikke et varsel påberopelsen bygger på`);
     return k;
   };
   const omtalt = (v: VarselMedSted) =>
-    (v.hjemmel === '32.2' || v.hjemmel === '33.4') && 'dokument' in v.henvisning
+    'dokument' in v.henvisning
       ? j.varselIDokument(v).tekst
       : j.brevet(stedet(v), v.henvisning.dato);
   const medArbeidet = (v: VarselMedSted) => {

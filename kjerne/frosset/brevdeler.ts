@@ -11,7 +11,12 @@ import {
  */
 
 import { partensTekster } from '../format/blanketten.ts';
-import { varselpunkt, oppslagIBrevene } from '../format/varselendringer.ts';
+import {
+  varselpunkt,
+  oppslagIBrevene,
+  type KjentVarsel,
+  type VarselMedSted,
+} from '../format/varselendringer.ts';
 import { gjelderBareVarselet, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -26,8 +31,6 @@ import type {
   LagtTil,
   Kravpost,
   VarselOmVederlaget,
-  VarselOmFristen,
-  VarselIPaaberopelsen,
   Kravspor,
   Hjemmel,
   Sakskode,
@@ -81,6 +84,8 @@ export interface Saken {
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
   gjeldendeKrav: Record<Kravspor, string | null>;
   tidligereSvar: readonly TidligereSvar[];
+  /** VS-U182: varslene brevet bytter eller retter datoen for, etter ID (`varseletNaa`). */
+  endredeVarsler: Readonly<Record<string, KjentVarsel<VarselMedSted>>>;
   /**
    * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
    * brevet har bestridelsen (`omtaleneIBestridelsen`).
@@ -244,11 +249,7 @@ export class Journalen {
   }
 
   /** Samme punkt i krav, svar, kortbrev og retting. Blanketten lenker til punktets egen ID. */
-  varselIDokument({
-    id,
-    hjemmel,
-    henvisning: h,
-  }: VarselOmFristen | VarselIPaaberopelsen): Brevhenvisning {
+  varselIDokument({ id, hjemmel, henvisning: h }: VarselMedSted): Brevhenvisning {
     const d = 'dokument' in h && this.lagtTil.get(h.dokument);
     const punkt = d && varselpunkt(d, h.element ?? id);
     if (!d || !punkt) throw new KanIkkeUttrykkes(`Ukjent varsel i dokument: ${id}`);
