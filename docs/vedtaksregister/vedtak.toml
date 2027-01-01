@@ -21925,6 +21925,43 @@ tekst = '''
 Hva skal skje når byggherren svarer på kravet om den faste summen, og varselet ikke er besvart etter at posten ble endret? Spørsmålet stilles i svaret på kravet. Da må leseregelen og brevteksten endres, og innsigelsen får ingen virkning på beløpet.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U190"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3710", "#3670"]
+klasse = "vedtak"
+designdel = '''
+At advarselen står i skjemaet, og hvor den viser til.'''
+sporsmal = '''
+Spørsmål 6 i [8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398), ordrett: «Kravet har fast sum, og et varsel om enhetspriser eller regningsarbeid er ikke besvart. Hvilke varsler skal byggherren minnes om?» Spørsmålet sto først i [8284414747](https://github.com/khjohns/endringsmeldinger/issues/3710#issuecomment-8284414747), ordrett: «Hvilke varsler skal advarselen vise når kravet har fast sum?» B og C er ordrett derfra. Om bakgrunnen står det der, ordrett: «**Roten** er at funksjonen prøver å finne ut hvilken kravpost et varsel gjelder, og om det kom før kravet. Det sier ikke alltid saken.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja, og med det er jeg enig i alle dine anbefalinger og godtar merge av PRs inkludert kjernen» ([8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398)). Anbefalingen var A på alle spørsmålene, også spørsmål 6.'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u189" },
+]
+folge = '''
+**Alternativ A i [8284414747](https://github.com/khjohns/endringsmeldinger/issues/3710#issuecomment-8284414747), ordrett:** «Alle varsler etter punkt 34.3.3 og 34.4 i saken som svaret på kravet ikke gjelder, og som ikke er besvart etter at kravet fikk fast sum. Løsningen gjetter ikke hvilken kravpost de gjelder. Ulempen er at advarselen også kan vise et varsel om et annet arbeid.» Der står det også, ordrett: «Byggherrens innsigelse uten et varsel (IK-07) vises fortsatt ved kravposten, uavhengig av andre varsler.» **Godkjent av oppdragsgiver 1.1** (svar 1, [8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714)): «Ja» på spørsmålet «Godkjenner du vedtakene i #3721?» Følgene av lesning c, d og f var lagt fram. **Lesning, og ikke oppdragsgivers ord:** (a) Endrer bare hvilke varsler advarselen i VS-U189 gjelder. At den er en advarsel og ikke en sperre, og at den viser til et innlegg når varselet ikke kan besvares for seg, står. Det gjør også første setning i lesning c der. Punkt 1 i «Forventede resultater ved A» i [#3710](https://github.com/khjohns/endringsmeldinger/issues/3710) bandt advarselen til kravposten som var endret, og gjelder ikke lenger. (b) Det har ingen betydning om varselet er sendt før eller etter kravet, om kravposten det gjaldt, er trukket, eller om kravet det sto i, er falt bort. (c) Et varsel byggherren svarte på før kravet fikk fast sum, er med, også når det gjelder et annet arbeid. (d) Har kravet ingen kravpost med fast sum, gjelder ikke regelen. (e) Et varsel en annen kravpost i kravet bygger på, er ikke med. Byggherren tar stilling til det i svaret på kravet (VS-U146 punkt 16). (f) Får flere kravposter fast sum på ulike dager, regnes det fra den siste. Ellers ville advarselen i VS-U189 falle bort for den kravposten. En ny versjon av kravet der ingen ny kravpost har fått fast sum, gir ikke advarselen på nytt. **Ikke avgjort av svaret:** Om advarselen som viser til et innlegg, faller bort når byggherren har sendt innlegget. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#innsigelsen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3710.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Kravet har fast sum, og et varsel om enhetspriser eller regningsarbeid er ikke besvart. Hvilke varsler skal byggherren minnes om? Alle slike varsler i saken, også om de kan gjelde et annet arbeid.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kravet har fast sum, og et varsel om enhetspriser eller regningsarbeid er ikke besvart. Hvilke varsler skal byggherren minnes om? Bare varsler for en kravpost som er endret til fast sum. Da mangler advarselen når totalentreprenøren sendte varselet før kravet uten å vise til det.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Kravet har fast sum, og et varsel om enhetspriser eller regningsarbeid er ikke besvart. Hvilke varsler skal byggherren minnes om? Som i #3716, med de to feilene rettet.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -27037,6 +27074,82 @@ forkastet = true
 navn = "D"
 tekst = '''
 En ny sak kan ikke bestride posten så lenge den første er åpen. Totalentreprenøren krever 18 i sak 2, og spørsmålet oppstår ikke. Én post kan da ikke skilles ut i en egen sak. Det endrer EO-U49 punkt 38, EO-U56, EO-U59 regel 6 og EO-U76 punkt 4.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U93"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3325", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 7 i [8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398), ordrett: «Totalentreprenøren godtar at hele kravet er avslått, mens forholdet er omtvistet. Når er bestridelsen av posten over?» Spørsmålet med eksempelet sto først i [8283117469](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283117469). Eksempelet, ordrett: «Posten er på 180 000 kr, og totalentreprenøren krever 300 000 kr i sak 2. Byggherren avslår både forholdet og kravet. 4. mars godtar totalentreprenøren avslaget på kravet. 6. mars godkjenner byggherren forholdet, og 8. mars avslår de det igjen.» B og C er ordrett derfra.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja, og med det er jeg enig i alle dine anbefalinger og godtar merge av PRs inkludert kjernen» ([8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398)). Anbefalingen var A på alle spørsmålene, også spørsmål 7.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u76" },
+  { art = "presiserer", vedtak = "eo-u74" },
+  { art = "snevrer inn", vedtak = "ka-u88" },
+  { art = "snevrer inn", vedtak = "gr-u34" },
+  { art = "bygger på", vedtak = "hf-u35" },
+]
+folge = '''
+**Alternativ A i [8283117469](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283117469), ordrett:** «Straks, 4. mars. Bare totalentreprenøren kan starte den igjen, med et nytt krav eller ved å godta et nytt svar.» **Kjent ulempe**, ordrett fra «Mot A» der: «Totalentreprenøren godtar avslaget 4. mars fordi de tror forholdet er tapt, og bestrider posten i sak 3 dagen etter med 260 000 kr. Tilbyr byggherren så 290 000 kr i sak 2, må totalentreprenøren trekke kravet i sak 3 før de kan godta det.» **Godkjent av oppdragsgiver 1.1** (svar 1, [8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714)): «Ja» på spørsmålet «Godkjenner du vedtakene i #3721?» Følgene av lesning b for regningsarbeid uten beløp, og av lesning e, var lagt fram. **Lesning, og ikke oppdragsgivers ord:** (a) Etter den tidligere lesningen av [GR-U7](#gr-u7), gjengitt i 8283117469, er posten bestridt til forholdet er avklart. Det gjelder ikke lenger når totalentreprenøren godtar at hele kravet mot posten er avslått. HF-U35 punkt 1 sier det samme om avkallet. (b) Godtar de et beløp eller dager for posten, er regelen uendret: Posten er til oppgjør i saken, og sammenfallet er betinget til forholdet er avklart (KA-U88 punkt 12 og GR-U34 punkt 12). Det samme gjelder når de godtar at posten gjøres opp som regningsarbeid eller etter enhetspriser uten et samlet beløp. Det er ikke et avslag av kravet (OV-U115 punkt 24 og 25). Gjelder svaret flere poster, avgjøres det for hver post (EO-U76 punkt 1). (c) Et nytt svar fra byggherren, om kravet eller forholdet, starter ikke bestridelsen igjen. Det gjør heller ikke en ny versjon av påberopelsen (EO-U55). Godtar totalentreprenøren et nytt avslag av hele kravet, starter det heller ikke noe. (d) Et nytt krav om posten, sendt etter godtakelsen, gjør posten bestridt igjen, også når forholdet avklares etterpå. Om det tas imot, følger EO-U76 punkt 4. Om et nytt svar kan godtas, følger EO-U92. (e) Om en ny endringsordre har gjort opp posten, avgjøres av det saken bestred rett før endringsordren ble sendt, og ikke av det endringsordren sier om forholdet. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#bestridelsen-er-over) viser eksempler, også forløp 1 til 7 i [8283040710](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283040710). Teksten her gjelder ved motstrid. Bygges i #3325.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Totalentreprenøren godtar at hele kravet er avslått, mens forholdet er omtvistet. Når er bestridelsen av posten over? Straks. Bare totalentreprenøren kan starte den igjen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Totalentreprenøren godtar at hele kravet er avslått, mens forholdet er omtvistet. Når er bestridelsen av posten over? 6. mars, når forholdet er avklart. Den begynner ikke igjen 8. mars.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Totalentreprenøren godtar at hele kravet er avslått, mens forholdet er omtvistet. Når er bestridelsen av posten over? Som i dag: over 6. mars, og i gang igjen 8. mars. Da må det også avgjøres hva som skjer når en annen sak har bestridt posten i mellomtiden.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U94"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3325", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 8 i [8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398), ordrett: «En sak bestrider to poster, men har bare krav for post 1. Totalentreprenøren godtar at varselet etter punkt 32.2 kom for sent, og kravet faller bort. Hva skjer med bestridelsen?» Spørsmålet med eksempelet sto først i [8283117469](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283117469). Eksempelet, ordrett: «Sak 2 bestrider post 1 og post 2, men har bare et krav for post 1. Byggherren sier at varselet etter punkt 32.2 kom for sent, og totalentreprenøren godtar det. Kravet faller bort, og saken er fortsatt åpen (avgjort før).» B og C er ordrett derfra.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja, og med det er jeg enig i alle dine anbefalinger og godtar merge av PRs inkludert kjernen» ([8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398)). Anbefalingen var A på alle spørsmålene, også spørsmål 8.'''
+forhold = [
+  { art = "utvider", vedtak = "eo-u76" },
+  { art = "presiserer", vedtak = "eo-u56" },
+  { art = "presiserer", vedtak = "vs-u146" },
+]
+folge = '''
+**Alternativ A i [8283117469](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283117469), ordrett:** «Bestridelsen er over for post 1, som om kravet var trukket. Post 2 er fortsatt bestridt, til totalentreprenøren sier noe annet.» **Godkjent av oppdragsgiver 1.1** (svar 1, [8287142714](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8287142714)): «Ja» på spørsmålet «Godkjenner du vedtakene i #3721?» Følgen av lesning c var lagt fram. **Lesning, og ikke oppdragsgivers ord:** (a) «Som om kravet var trukket» viser til EO-U76 punkt 1 a, som gjelder hver post for seg. Regelen i EO-U56 om at et trekk av hele vederlagskravet eller hele fristkravet opphever bestridelsen av alle postene i sporet, står for trekket. Den gjelder ikke når kravet faller bort på denne måten. (b) Har saken krav for begge postene, faller begge kravene bort, og bestridelsen er over for begge. (c) Bestridelsen av post 1 kommer ikke tilbake om byggherren svarer på nytt uten innsigelsen. Totalentreprenøren må kreve på nytt, som i [EO-U93](#eo-u93). Om kravet tas imot, følger EO-U76 punkt 4 og VS-U168. (d) Godtar totalentreprenøren også at forholdet er avslått, er saken avsluttet, og bestridelsen er over for begge postene (OV-U151). **Ikke avgjort av svaret:** Hvordan totalentreprenøren sier at post 2 ikke lenger er bestridt når saken ikke har noe krav. EO-U76 punkt 1 a sier at det står i en ny versjon av kravet. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#innsigelsen-er-godtatt) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+En sak bestrider to poster, men har bare krav for post 1. Totalentreprenøren godtar at varselet etter punkt 32.2 kom for sent, og kravet faller bort. Hva skjer med bestridelsen? Den er over for post 1, men ikke for post 2.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En sak bestrider to poster, men har bare krav for post 1. Totalentreprenøren godtar at varselet etter punkt 32.2 kom for sent, og kravet faller bort. Hva skjer med bestridelsen? Bestridelsen er over for begge.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+En sak bestrider to poster, men har bare krav for post 1. Totalentreprenøren godtar at varselet etter punkt 32.2 kom for sent, og kravet faller bort. Hva skjer med bestridelsen? Begge er fortsatt bestridt, uten krav.'''
 forkastet = true
 
 [[gruppe]]
@@ -51773,7 +51886,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u73" },
 ]
 folge = '''
-Endrer EO-U59 regel 6 første kulepunkt, som ikke nevner aksept av at kravet om vederlag eller frist er avslått, og regel 4 for uenigheten etter aksepten. Utvider det EO-U56 sier opphever bestridelsen. Uenigheten er 0 kr etter aksepten også når posten er uten beløp, der den ellers ikke kan regnes (EO-U64). Regel 6 annet kulepunkt står, så et nytt krav i gruppen kan ikke tas inn igjen i samme KOE når bestridelsen har opphørt. Det går foran KA-U52 punkt 5. Etter en aksept av et beløp gjelder kontrollen i regel 6 tredje kulepunkt fortsatt. Presiserer EO-U73 ledd 1 for når totalentreprenøren godtar avslaget. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Fra 23.12 gjelder ikke setningene over om regel 6 annet kulepunkt og KA-U52 punkt 5: et nytt krav for posten kan sendes i samme KOE (EO-U76 ledd 4). Bygges i #3280.'''
+Endrer EO-U59 regel 6 første kulepunkt, som ikke nevner aksept av at kravet om vederlag eller frist er avslått, og regel 4 for uenigheten etter aksepten. Utvider det EO-U56 sier opphever bestridelsen. Uenigheten er 0 kr etter aksepten også når posten er uten beløp, der den ellers ikke kan regnes (EO-U64). Etter en aksept av et beløp gjelder kontrollen i regel 6 tredje kulepunkt fortsatt. Presiserer EO-U73 ledd 1 for når totalentreprenøren godtar avslaget. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Et nytt krav for posten kan sendes i samme KOE (EO-U76 ledd 4). Bygges i #3280.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -52333,7 +52446,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u62" },
 ]
 folge = '''
-«Ledd» er punkt 1–4 i teksten. Endrer EO-U59 regel 4 og 6: bestridelsen og uenigheten følger posten og ikke vederlagsgruppen, og sperren i regel 6 annet kulepunkt gjelder ikke lenger for et nytt krav i samme sak, med unntakene i ledd 4. Endrer det EO-U74 og EO-U75 sier om gruppen, og presiserer EO-U74 for en aksept som legges til i ettertid. Endrer EO-U49 punkt 38 annen setning. Utvider EO-U56 med at totalentreprenøren kan si at en post ikke lenger bestrides. Presiserer EO-U55, der en ny versjon av påberopelsen fortsatt ikke kan endre bestridelsen, og EO-U62: et krav for en post som var bestridt i saken, hører til i den. Står: trekk av hele vederlagskravet eller hele fristkravet, hver for seg (EO-U56), trekk av påberopelsen og godtatt avslag på forholdet (EO-U59 regel 6), GR-U7, EO-U49 punkt 35, 39, 40, 56 og 57, EO-U58, EO-U64 og EO-U74 om uenigheten etter enighet. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Et avslag i en ny endringsordre har også gjort opp posten i ledd 4. Tas en KOE som bestrider, opp igjen etter OV-U144, er en post bestridt igjen når totalentreprenøren krever noe for den. Et krav sendt en senere dag enn en aksept av avslaget på forholdet som legges til i ettertid, holder på samme måte posten bestridt. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3314.'''
+«Ledd» er punkt 1–4 i teksten. Endrer EO-U59 regel 4 og 6: bestridelsen og uenigheten følger posten og ikke vederlagsgruppen, og sperren i regel 6 annet kulepunkt gjelder ikke lenger for et nytt krav i samme sak, med unntakene i ledd 4. Endrer det EO-U74 og EO-U75 sier om gruppen, og presiserer EO-U74 for en aksept som legges til i ettertid. Endrer EO-U49 punkt 38 annen setning. Utvider EO-U56 med at totalentreprenøren kan si at en post ikke lenger bestrides. Presiserer EO-U55, der en ny versjon av påberopelsen fortsatt ikke kan endre bestridelsen, og EO-U62: et krav for en post som var bestridt i saken, hører til i den. Står: trekk av hele vederlagskravet eller hele fristkravet, hver for seg (EO-U56), trekk av påberopelsen og godtatt avslag på forholdet (EO-U59 regel 6), GR-U7 (for et godtatt avslag, se EO-U93), EO-U49 punkt 35, 39, 40, 56 og 57, EO-U58, EO-U64 og EO-U74 om uenigheten etter enighet. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Et avslag i en ny endringsordre har også gjort opp posten i ledd 4. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3314.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"

@@ -224,7 +224,8 @@
     "EO-U89",
     "EO-U90",
     "KA-U98",
-    "VS-U189"
+    "VS-U189",
+    "VS-U190"
   ],
   "venter_paa": [
     "#1299",
@@ -382,6 +383,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U90 og KA-U98, #3425 og VS-U189, #3710",
       "hva": "D-13: når byggherren bekrefter et svar som ikke kan regnes ut. U-21: når «Krev det byggherren godkjente» vises. D-21: advarselen når kravposten er endret til en fast sum."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U190, #3710",
+      "hva": "D-21: advarselen viser alle varsler etter punkt 34.3.3 og 34.4 som svaret på kravet ikke gjelder."
     }
   ]
 }
