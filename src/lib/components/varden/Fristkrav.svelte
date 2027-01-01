@@ -720,7 +720,11 @@
           {g}
           registrert={p.frist !== 'annen' || kjernesak.kontraktsfrister === null}
           {sakslenke}
-          tillegg={krav?.erstatter ? FRISTKRAV.erstatter(krav.erstatter) : FRISTKRAV.iTillegg}
+          tillegg={krav?.erstatter
+            ? FRISTKRAV.erstatter(krav.erstatter)
+            : d?.utenNyFrist
+              ? null
+              : FRISTKRAV.iTillegg}
           id={`${sid}-gjeldende`}
         />
       {/if}

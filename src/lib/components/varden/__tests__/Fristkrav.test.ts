@@ -843,8 +843,8 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
         dato: '2027-03-01',
         dagmulktbelagt: false,
         forlengelser: [
-          { sakId: 'sak-a', sakskode: null, dager: 10, gjelder: [] },
-          { sakId: SAK, sakskode: null, dager: 5, gjelder: [] },
+          { sakId: 'sak-a', sakskode: null, dager: 10, bestridtAv: [] },
+          { sakId: SAK, sakskode: null, dager: 5, bestridtAv: [] },
         ],
       },
       { fristId: 2, dato: '2027-03-20', dagmulktbelagt: false },

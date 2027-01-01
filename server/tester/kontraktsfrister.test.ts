@@ -290,6 +290,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
             },
           ],
           saker_ikke_forstaatt: [],
+          saker_uten_ny_frist: [],
         });
       }
     });

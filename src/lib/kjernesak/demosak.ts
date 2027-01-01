@@ -61,7 +61,7 @@ export const DEMOMERKING = {
           sakId: 'demo-annen-sak',
           sakskode: { kode: 'eo', loepenummer: 3 },
           dager: 10,
-          gjelder: [],
+          bestridtAv: [],
         },
       ],
     },

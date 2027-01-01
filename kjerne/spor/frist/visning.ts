@@ -20,7 +20,7 @@ import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag
 import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { sakenErAapen, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
-import type { ForlengelseneISakene, SakenIPosten } from '../../utledning/forlengelsene.ts';
+import type { ForlengelseneISakene } from '../../utledning/forlengelsene.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
@@ -382,9 +382,9 @@ export interface Forlengelseslinje extends SakIFristtabellen {
   dager: number;
 }
 
-/** Dagene i en post i en sendt endringsordre, med sakene den gjelder (`SakenIPosten`). */
+/** Dagene i en post i en sendt endringsordre, med ID-ene til sakene som bestrider posten. */
 export interface Endringsordrelinje extends Forlengelseslinje {
-  gjelder: { sak_id: string; art: SakenIPosten['art']; felles: boolean }[];
+  bestridt_av: string[];
 }
 
 /**
@@ -422,6 +422,8 @@ export interface Fristtabellinje {
 export interface Fristtabellsvar {
   frister: Fristtabellinje[];
   saker_ikke_forstaatt: SakIFristtabellen[];
+  /** ID-ene til sakene der ny frist ikke vises ved kravet (FT-96). */
+  saker_uten_ny_frist: string[];
 }
 
 /** Dagene i saken `sakId` for en frist i fristtabellen (`forlengelseneISaken`). */
@@ -486,35 +488,25 @@ export const datoenEtterForlengelsene = (
 ): string | null => fristUtenSaken(dato, fristId, forlengelser, ikkeForstaatt, utenom).gjeldende;
 
 /**
- * Den nye datoen et fristkrav i saken `sakId` gir: uten dagene en endringsordre gir for det samme
- * kravet (`gitt`, KA-U77), og uten dagene kravet skal erstatte (`erstatter`, FT-97, EO-U73 ledd 2).
- * Kan ikke dagene deles mellom sakene (`felles`), er det ingen ny dato.
+ * Den nye datoen et fristkrav i saken `sakId` gir, uten dagene i postene saken bestrider, som kravet
+ * skal erstatte (`erstatter`, FT-97, EO-U73 ledd 2), eller `null` når ny frist ikke vises (FT-96).
  */
 export function datoVedFristkrav(
   frist: {
     sakId: string;
     dato: string;
     gjeldende: string | null;
-    forlengelserIAndreSaker: readonly { dager: number; gjelder: readonly SakenIPosten[] }[];
+    utenNyFrist: boolean;
+    forlengelserIAndreSaker: readonly { dager: number; bestridtAv: readonly string[] }[];
   },
   krevd: number | undefined
 ) {
-  if (frist.gjeldende === null) return null;
-  const sum = { svart: 0, bestridt: 0 };
-  const tillegg: { dager: number }[] = [];
-  let felles = false;
-  for (const f of frist.forlengelserIAndreSaker) {
-    const saken = f.gjelder.find((s) => s.sakId === frist.sakId);
-    if (saken) {
-      sum[saken.art] += f.dager;
-      felles ||= saken.felles;
-    } else tillegg.push(f);
-  }
+  if (frist.gjeldende === null || frist.utenNyFrist) return null;
+  const bestridt = frist.forlengelserIAndreSaker.filter((f) => f.bestridtAv.includes(frist.sakId));
+  const staar = frist.forlengelserIAndreSaker.filter((f) => !bestridt.includes(f));
   return {
-    gitt: sum.svart,
-    erstatter: sum.bestridt,
-    felles,
-    nyDato: krevd && !felles ? forlengetFrist(datoMedTillegg(frist.dato, tillegg), krevd) : null,
+    erstatter: bestridt.reduce((sum, f) => sum + f.dager, 0),
+    nyDato: krevd ? forlengetFrist(datoMedTillegg(frist.dato, staar), krevd) : null,
   };
 }
 
@@ -525,7 +517,14 @@ export function datoVedFristkrav(
  */
 export function fristtabellsvaret(
   frister: readonly FristIKontrakten[],
-  { iEndringsordrene, ikkeIEndringsordre, ikkeTattMed, ikkeForstaatt, sakskoder }: Forlengelsene
+  {
+    iEndringsordrene,
+    ikkeIEndringsordre,
+    ikkeTattMed,
+    utenNyFrist,
+    ikkeForstaatt,
+    sakskoder,
+  }: Forlengelsene
 ): Fristtabellsvar {
   const sak = (sakId: string): SakIFristtabellen => ({
     sak_id: sakId,
@@ -550,7 +549,7 @@ export function fristtabellsvaret(
         .filter((x) => x.fristId === f.fristId)
         .map((x) => ({
           ...linje(x),
-          gjelder: x.gjelder.map(({ sakId, ...s }) => ({ sak_id: sakId, ...s })),
+          bestridt_av: x.bestridtAv,
         })),
       ikke_tatt_med: utenforDatoen.flatMap((x) =>
         x.fristId === f.fristId && x.grunnlag !== 'i_endringsordre'
@@ -559,5 +558,6 @@ export function fristtabellsvaret(
       ),
     })),
     saker_ikke_forstaatt: ikkeForstaatt.map(sak),
+    saker_uten_ny_frist: utenNyFrist,
   };
 }

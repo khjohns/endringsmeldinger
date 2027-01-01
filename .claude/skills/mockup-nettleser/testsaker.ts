@@ -745,20 +745,22 @@ export const TESTSAKER: Record<string, Testsak> = {
             throw new Error(`${steg.handling} ble avvist: ${JSON.stringify(utfall)}`);
         }
       }
-      const vis = async (navn: string, ...tekster: string[]) => {
+      const vis = async (navn: string, adressen: string, nyFrist: string | null, ...tekster: string[]) => {
         for (const [hvem, side] of [['te', te], ['bh', bh]] as const) {
-          await side.goto(fristsiden);
+          await side.goto(adressen);
           const kortet = side.getByRole('region', { name: /Overtakelse$/ }).first();
           await kortet.waitFor(vent);
           const tekst = (await kortet.innerText()).replace(/\s+/g, ' ');
           for (const t of tekster)
             if (!tekst.includes(t)) throw new Error(`Mangler «${t}» ved fristen for ${hvem}: ${tekst}`);
+          const vist = tekst.match(/ny frist (\d+\. \w+ \d{4})/)?.[1] ?? null;
+          if (vist !== nyFrist) throw new Error(`Ny frist for ${hvem} er ${vist}, ikke ${nyFrist}: ${tekst}`);
           await bildene(side, ut, navn)(hvem);
         }
       };
       const betinget =
         'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent. Fristen flyttes først når dagene står i en endringsordre som er sendt.';
-      await vis('avtalt', `Byggherren har godkjent 5 dager i sak KOE-2. ${betinget}`);
+      await vis('avtalt', fristsiden, '26. august 2027', `Byggherren har godkjent 5 dager i sak KOE-2. ${betinget}`);
 
       await te.goto(fristsiden);
       await te.getByRole('button', { name: /^Oppdater kravet/ }).first().click(vent);
@@ -780,15 +782,43 @@ export const TESTSAKER: Record<string, Testsak> = {
       await trykk('Fyll ut F1');
       await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
       await trykk('Ferdig');
-      await trykk('Se brevet før sending');
-      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som lukkes' }).check(vent);
-      await trykk(/^Send til totalentreprenøren/);
-      await bh.getByText('Endringsordren er sendt til totalentreprenøren.').waitFor(vent);
+      const eoSak = await sendEndringsordren(bh, `${ut}/endringsordren`);
       await vis(
-        'endringsordren',
-        'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.',
-        'Endringsordren har alt gitt 10 dager for kravet i denne saken. De er ikke lagt til en gang til i de nye datoene.',
-        betinget, 'ny frist 31. august 2027'
+        'endringsordren', fristsiden, null,
+        'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.', betinget
+      );
+
+      // Totalentreprenøren bestrider posten på 10 dager. Visningen har ikke handlingen.
+      const opprettet = await kall('TE', '/api/kjerne/saker', {
+        kommando_id: crypto.randomUUID(),
+        kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om dagene for sjakten' },
+      });
+      const koe = (opprettet.kropp as { sak_id: string }).sak_id;
+      const k = await iSaken(koe);
+      for (const bane of (await iSaken(eoSak)).saker.values())
+        k.saker.set('EO-1', { ...bane, skriv: async () => {} });
+      const posten = (await k.saker.get('EO-1')!.journal())
+        .flatMap((r) => (r.data.utsagn ?? []) as { id: string; frister?: { dager: number }[] }[])
+        .find((p) => p.frister?.some((f) => f.dager === 10));
+      k.navn.sett('F1', posten!.id);
+      for (const handling of [
+        {
+          handling: 'krav',
+          spor: 'forhold',
+          underkategori: 'endringsordre',
+          navn: 'K-g1',
+          bestrider: { sak: 'EO-1', utsagn: ['F1'] },
+        },
+        { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 14 }], navn: 'K-f1' },
+      ] as Handling[]) {
+        const utfall = await k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      // 16. august med de 5 dagene som står, og de 14 i kravet.
+      await vis(
+        'bestridt', `${origin}${prosjektet}/${koe}?spor=frist`, '4. september 2027',
+        'Fristen er 31. august 2027',
+        '10 av dagene er bestridt i denne saken, og kravet erstatter dem.'
       );
     },
   },

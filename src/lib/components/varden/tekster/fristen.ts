@@ -55,17 +55,14 @@ export const FRISTEN = haerdet({
   /** Dagene i kravet i registreringene i høyre kolonne, i rekkefølgen i brevet (U-12). */
   kravdagene: (frister: { nummer: string | null; navn: string; dager: number }[]) =>
     frister.map((f) => `${f.nummer ? `Frist ${f.nummer}` : f.navn}: ${dager(f.dager)}.`).join(' '),
-  kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra fristen slik den er før kravet.',
-  erstatter: (n: number) =>
-    `${dager(n)} i endringsordren er bestridt i denne saken. ${n === 1 ? 'Den' : 'De'} er ikke lagt til i de nye datoene.`,
-  /** Når endringsordren alt har svart på kravet i saken (KA-U77). */
-  gitt: (n: number) =>
-    `Endringsordren har alt gitt ${dager(n)} for kravet i denne saken. ${n === 1 ? 'Den' : 'De'} er ikke lagt til en gang til i de nye datoene.`,
-  /** Når en annen post i endringsordren bare erstatter den bestridte (EO-U59 regel 1). */
-  gittOgErstatter: (gitt: number, erstatter: number) =>
-    `Endringsordren har alt gitt ${dager(gitt)} for kravet i denne saken. Ytterligere ${dager(erstatter)} er bestridt eller erstatter det som er bestridt. De ${gitt + erstatter} dagene er ikke lagt til en gang til i de nye datoene.`,
-  /** Når posten i endringsordren også svarer på krav i andre saker. */
-  fellesPost: 'Ny frist vises ikke, fordi dagene i endringsordren gjelder krav i flere saker.',
+  kalenderdager: 'Dagene er kalenderdager.',
+  nyFristRegnes: 'Ny frist er regnet fra fristen slik den er før kravet.',
+  /** Dagene i endringsordrene som saken bestrider, av `alle` dagene i setningene foran (U-5). */
+  erstatter: (n: number, alle: number) => {
+    const en = n === 1;
+    const dagene = n < alle ? `${n} av dagene` : en ? 'Dagen' : 'Dagene';
+    return `${dagene} er bestridt i denne saken, og kravet erstatter ${en ? 'den' : 'dem'}.`;
+  },
   /** Gjeldende frist uten forlengelser i endringsordrer (U-5). */
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
   /** Gjeldende frist med forlengelsene i endringsordrene, før lenkene til dem (U-5, EO-U77 punkt 1). */

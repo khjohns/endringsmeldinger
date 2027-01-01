@@ -29,6 +29,7 @@ describe('fristtabellsvaret', () => {
     forFullmakten: [],
     ikkeIEndringsordre: [],
     ikkeTattMed: [],
+    utenNyFrist: [],
     ikkeForstaatt: [],
     sakskoder: new Map([
       ['a', kode],
@@ -43,9 +44,9 @@ describe('fristtabellsvaret', () => {
       tabell,
       lest({
         iEndringsordrene: [
-          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'i_endringsordre', gjelder: [] },
-          { sakId: 'b', fristId: 1, dager: 2, grunnlag: 'i_endringsordre', gjelder: [] },
-          { sakId: 'b', fristId: 2, dager: 5, grunnlag: 'i_endringsordre', gjelder: [] },
+          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'i_endringsordre', bestridtAv: [] },
+          { sakId: 'b', fristId: 1, dager: 2, grunnlag: 'i_endringsordre', bestridtAv: [] },
+          { sakId: 'b', fristId: 2, dager: 5, grunnlag: 'i_endringsordre', bestridtAv: [] },
         ],
       })
     );
@@ -55,8 +56,8 @@ describe('fristtabellsvaret', () => {
       [2, '2026-12-15', '2026-12-20'],
     ]);
     expect(frister[0]!.forlengelser).toEqual([
-      { sak_id: 'a', sakskode: kode, dager: 3, gjelder: [] },
-      { sak_id: 'b', sakskode: null, dager: 2, gjelder: [] },
+      { sak_id: 'a', sakskode: kode, dager: 3, bestridt_av: [] },
+      { sak_id: 'b', sakskode: null, dager: 2, bestridt_av: [] },
     ]);
     expect(frister[0]!.ikke_tatt_med).toEqual([]);
   });
@@ -92,14 +93,14 @@ describe('fristtabellsvaret', () => {
       tabell,
       lest({
         iEndringsordrene: [
-          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'i_endringsordre', gjelder: [] },
+          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'i_endringsordre', bestridtAv: [] },
         ],
         ikkeForstaatt: ['c'],
       })
     );
     expect(frister.map((f) => f.dato_etter_forlengelsene)).toEqual([null, null]);
     expect(frister[0]!.forlengelser).toEqual([
-      { sak_id: 'a', sakskode: kode, dager: 3, gjelder: [] },
+      { sak_id: 'a', sakskode: kode, dager: 3, bestridt_av: [] },
     ]);
     expect(ikkeForstaatt).toEqual([{ sak_id: 'c', sakskode: null }]);
   });

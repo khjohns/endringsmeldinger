@@ -46,6 +46,12 @@
   const tidligere = $derived(svareneFoer(u, 'frist', k.svarbrev?.id ?? null));
 
   const svart = $derived(k.svarbrev !== null);
+  const medNyFrist = $derived(
+    k.frister.some((f) => {
+      const d = fristtabell.datoer.find((d) => d.fristId === f.fristId);
+      return d && datoVedFristkrav(d, f.krevd)?.nyDato;
+    })
+  );
   const stoerst = $derived(stoerstAntall(k));
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
 </script>
@@ -68,7 +74,9 @@
       <p class="dempet">{VEDERLAGET.betinget}</p>
       {#if endringsordrenSvarer}<p class="dempet">{VEDERLAGET.endringsordrenErSvaret}</p>{/if}
     {/if}
-    <p class="dempet">{FRISTEN.kalenderdager}</p>
+    <p class="dempet">
+      {FRISTEN.kalenderdager}{medNyFrist ? ` ${FRISTEN.nyFristRegnes}` : ''}
+    </p>
 
     {#each k.frister as f (f.id)}
       {@const alternativer = f.dager?.alternativer ?? []}
@@ -84,15 +92,12 @@
           {g}
           registrert={f.fristId !== null}
           sakslenke={fristtabell.sakslenke}
-          tillegg={krav?.felles
-            ? FRISTEN.fellesPost
-            : krav?.gitt
-              ? krav.erstatter
-                ? FRISTEN.gittOgErstatter(krav.gitt, krav.erstatter)
-                : FRISTEN.gitt(krav.gitt)
-              : krav?.erstatter
-                ? FRISTEN.erstatter(krav.erstatter)
-                : null}
+          tillegg={krav?.erstatter
+            ? FRISTEN.erstatter(
+                krav.erstatter,
+                d!.forlengelserIAndreSaker.reduce((sum, x) => sum + x.dager, 0)
+              )
+            : null}
         />
         {#each f.gjelderIkke as hjemmel (hjemmel)}
           <p class="dempet">{FRISTSVAR.gjelderIkke(hjemmel)}.</p>

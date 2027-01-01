@@ -370,10 +370,11 @@ describe('fristene i kravet i byggherrens skjema (U-14)', () => {
       {
         fristId: 1,
         sakId: 'denne',
+        utenNyFrist: false,
         dato: '2027-08-16',
         gjeldende,
         dagmulktbelagt: true,
-        forlengelserIAndreSaker: [{ sakId: 'eo-1', sakskode: null, dager: 10, gjelder: [] }],
+        forlengelserIAndreSaker: [{ sakId: 'eo-1', sakskode: null, dager: 10, bestridtAv: [] }],
         utenforDatoenIAndreSaker: [],
       },
     ],

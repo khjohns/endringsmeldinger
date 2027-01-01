@@ -12,12 +12,8 @@ import { brevene, fristtabellen } from '../lesing';
 
 afterEach(cleanup);
 
-type Posten = { dager: number; art: 'svart' | 'bestridt' };
-
-async function bestridtFrist(
-  medSvar: boolean,
-  poster: readonly Posten[] = [{ dager: 10, art: 'bestridt' }]
-) {
+/** `andre` er dagene i en annen endringsordre, som saken ikke bestrider. */
+async function bestridtFrist(medSvar: boolean, { bestridt = 10, andre = 4 } = {}) {
   const sakskode = { kode: 'eo', loepenummer: 1 } as const;
   const eo = minnebane({ sakskode, tom: true });
   const sak = minnebane();
@@ -100,13 +96,10 @@ async function bestridtFrist(
             dato: '2027-03-01',
             dagmulktbelagt: false,
             forlengelser: [
-              ...poster.map(({ dager, art }) => ({
-                sakId: eo.sakId,
-                sakskode,
-                dager,
-                gjelder: [{ sakId: sak.sakId, art, felles: false }],
-              })),
-              { sakId: 'annen-sak', sakskode: null, dager: 4, gjelder: [] },
+              { sakId: eo.sakId, sakskode, dager: bestridt, bestridtAv: [sak.sakId] },
+              ...(andre
+                ? [{ sakId: 'annen-sak', sakskode: null, dager: andre, bestridtAv: [] }]
+                : []),
             ],
           },
         ],
@@ -120,8 +113,8 @@ async function bestridtFrist(
 }
 
 /** Kortet «Kravet og svaret» med kravet på 14 dager. */
-async function visKortet(poster?: readonly Posten[]) {
-  const { kjernesak, u } = await bestridtFrist(true, poster);
+async function visKortet(dagene?: { bestridt?: number; andre?: number }) {
+  const { kjernesak, u } = await bestridtFrist(true, dagene);
   const alle = brevene(u);
   render(KravetOgSvaretIFristen, {
     u,
@@ -154,26 +147,31 @@ describe('10 dager i EO-1 erstattes, og 4 andre dager står (FT-97, EO-U73 ledd 
 
   it.each([
     [
-      [{ dager: 10, art: 'bestridt' }],
-      '10 dager i endringsordren er bestridt i denne saken. De er ikke lagt til i de nye datoene.',
+      { bestridt: 10, andre: 4 },
+      '10 av dagene er bestridt i denne saken, og kravet erstatter dem.',
+      '19. mars 2027',
     ],
     [
-      [{ dager: 25, art: 'svart' }],
-      'Endringsordren har alt gitt 25 dager for kravet i denne saken. De er ikke lagt til en gang til i de nye datoene.',
+      { bestridt: 1, andre: 4 },
+      '1 av dagene er bestridt i denne saken, og kravet erstatter den.',
+      '19. mars 2027',
     ],
     [
-      [
-        { dager: 25, art: 'svart' },
-        { dager: 10, art: 'bestridt' },
-      ],
-      'Endringsordren har alt gitt 25 dager for kravet i denne saken. Ytterligere 10 dager er bestridt eller erstatter det som er bestridt. De 35 dagene er ikke lagt til en gang til i de nye datoene.',
+      { bestridt: 10, andre: 0 },
+      'forlenget fristen med 10 dager. Dagene er bestridt i denne saken, og kravet erstatter dem.',
+      '15. mars 2027',
     ],
-  ] as const)(
-    'BF-45 U-5 forklarer alle dagene ny frist er regnet uten: %j',
-    async (poster, tekst) => {
-      const kortet = await visKortet(poster);
+    [
+      { bestridt: 1, andre: 0 },
+      'forlenget fristen med 1 dag. Dagen er bestridt i denne saken, og kravet erstatter den.',
+      '15. mars 2027',
+    ],
+  ])(
+    'BF-45 U-5 sier hvilke dager i fristen kravet på 14 dager erstatter: %j',
+    async (dagene, tekst, nyFrist) => {
+      const kortet = await visKortet(dagene);
       expect(kortet).toHaveTextContent(tekst);
-      expect(kortet).toHaveTextContent(/14 dager.*ny frist 19\. mars 2027/);
+      expect(kortet).toHaveTextContent(`14 dager · ny frist ${nyFrist}`);
     }
   );
 });

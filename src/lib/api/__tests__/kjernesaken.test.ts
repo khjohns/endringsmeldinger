@@ -29,7 +29,7 @@ describe('saken med merkingen (review av #2202)', () => {
     const sakskode = { kode: 'koe', loepenummer: 17 };
     vi.mocked(apiFetch)
       .mockResolvedValueOnce({ ...SAKEN, part, sakskode, kontraktsforkortelse: null })
-      .mockResolvedValueOnce({ frister: [], saker_ikke_forstaatt: [] });
+      .mockResolvedValueOnce({ frister: [], saker_ikke_forstaatt: [], saker_uten_ny_frist: [] });
     const sak = await hentKjernesakMedMerking('s-1', 'p-1');
     expect(sak.merking?.sakskode).toEqual(sakskode);
     expect(vi.mocked(apiFetch).mock.calls.map(([sti]) => sti)).toEqual([
@@ -58,7 +58,7 @@ describe('saken med merkingen (review av #2202)', () => {
     expect((await hentSaksmerkingForNySak('p-1')).brevhode).toEqual(brevhode);
   });
 
-  it('dagene i endringsordrene har kravene de svarer på, og dagene utenfor datoen har grunnen (EO-U77, #3687)', async () => {
+  it('dagene i endringsordrene har sakene som bestrider dem, og dagene utenfor datoen har grunnen (EO-U77, #3687)', async () => {
     const sakskode = { kode: 'eo', loepenummer: 1 };
     vi.mocked(apiFetch)
       .mockResolvedValueOnce({
@@ -80,15 +80,18 @@ describe('saken med merkingen (review av #2202)', () => {
                 sak_id: 'eo-1',
                 sakskode,
                 dager: 10,
-                gjelder: [{ sak_id: 's-1', art: 'svart', felles: false }],
+                bestridt_av: ['s-1'],
               },
             ],
             ikke_tatt_med: [{ sak_id: 'koe-2', sakskode: null, dager: 5, grunnlag: 'avtalt' }],
           },
         ],
         saker_ikke_forstaatt: [],
+        saker_uten_ny_frist: ['s-2'],
       });
-    expect((await hentKjernesakMedMerking('s-1', 'p-1')).merking?.fristdatoer).toEqual([
+    const { merking } = await hentKjernesakMedMerking('s-1', 'p-1');
+    expect(merking?.sakerUtenNyFrist).toEqual(['s-2']);
+    expect(merking?.fristdatoer).toEqual([
       {
         fristId: 1,
         dato: '2027-03-01',
@@ -98,7 +101,7 @@ describe('saken med merkingen (review av #2202)', () => {
             sakId: 'eo-1',
             sakskode,
             dager: 10,
-            gjelder: [{ sakId: 's-1', art: 'svart', felles: false }],
+            bestridtAv: ['s-1'],
           },
         ],
         utenforDatoen: [{ sakId: 'koe-2', sakskode: null, dager: 5, grunnlag: 'avtalt' }],

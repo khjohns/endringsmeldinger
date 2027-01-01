@@ -428,7 +428,7 @@
     {
       "dato": "2027-01-01",
       "forhold": "EO-U77, #3687",
-      "hva": "U-5: fristen har bare dagene i endringsordrer som er sendt. Dagene endringsordren gir for kravet i saken, telles ikke to ganger i ny frist."
+      "hva": "U-5: fristen har bare dagene i endringsordrer som er sendt. Ny frist vises ikke når en endringsordre har svart på kravet."
     },
     {
       "dato": "2027-01-01",

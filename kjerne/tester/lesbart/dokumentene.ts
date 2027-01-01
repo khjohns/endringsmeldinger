@@ -11,9 +11,7 @@ const DAGENE_I_SAKEN = 'spor/frist/utledning.ts:dageneISaken';
 const OPPGJOERET = 'utledning/forlengelsene.ts:oppgjoeretISaken';
 const I_SAKENE = 'utledning/forlengelsene.ts:forlengelseneISakene';
 const FRISTENE_I_POSTEN = 'utledning/forlengelsene.ts:fristeneI';
-const SAKENE_I_POSTEN = 'utledning/forlengelsene.ts:sakeneIPosten';
-const KRAVSAKEN = 'utledning/forlengelsene.ts:kravsaken';
-const FRISTENE_TIL = 'utledning/forlengelsene.ts:fristeneTil';
+const UTEN_NY_FRIST = 'utledning/forlengelsene.ts:sakeneUtenNyFrist';
 const BESTRIDT = 'utledning/forlengelsene.ts:bestridtOmFristen';
 
 export const DOKUMENTENE: Lesbar[] = [
@@ -138,16 +136,10 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Forholdsordene', 'frosset', 'endringsordre varslingsplikt risiko', ['spor/forhold/tekst.ts']],
   // EO-U77 og EO-U59 regel 1: dagene i postene, det som erstatter dem, og KOE-saken i endringsordren.
   ['Endringsordrepost', 'utsagn', 'erstatter frister id spor', [I_SAKENE]],
-  // KA-U77, EO-U73: kravene posten svarer på, utsagnene den bygger på, og sakene som bestrider dem.
-  ['Endringsordrepost', 'utsagn', 'gjelder', [I_SAKENE]],
-  ['Posten', 'utsagn', 'byggerPaa frister gjelder', ['utledning/forlengelsene.ts']],
-  ['Kravsaken', 'relasjon', 'bestrider krav', [SAKENE_I_POSTEN, I_SAKENE]],
-  ['Kravsaken', 'relasjon', 'sakId', [SAKENE_I_POSTEN]],
-  [FRISTENE_TIL, 'utsagn', 'frist_id', [FRISTENE_TIL]],
-  ['utledning/bortfallet.ts', 'predikat', 'alleKravene', [KRAVSAKEN]],
-  ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', [KRAVSAKEN]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [KRAVSAKEN]],
-  ['BestridtUtsagn', 'frosset', 'id', [KRAVSAKEN]],
+  // KA-U77, EO-U73: sakene som bestrider en post, og sakene der ny frist ikke vises.
+  ['utledning/oppgjoeret.ts', 'predikat', 'erstattesMed', [UTEN_NY_FRIST]],
+  ['Utledning', 'relasjon', 'inngaarIEndringsordre', [UTEN_NY_FRIST]],
+  [UTEN_NY_FRIST, 'relasjon', 'sakId u', [UTEN_NY_FRIST]],
   ['Bestridelsen', 'utsagn', 'utsagn', [BESTRIDT]],
   ['Utledning', 'relasjon', 'bestridelsen', [BESTRIDT]],
   ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [BESTRIDT, I_SAKENE]],
@@ -177,7 +169,7 @@ export const DOKUMENTENE: Lesbar[] = [
   [DAGENE_I_SAKEN, 'frosset svar', 'frister', [FORLENGELSENE, OPPGJOERET]],
   [DAGENE_I_SAKEN, 'relasjon', 'grunnlag', [FORLENGELSENE, OPPGJOERET]],
   ['Utledning', 'relasjon', 'journal', [I_SAKENE]],
-  [I_SAKENE, 'relasjon', 'dager i post sakId u', [I_SAKENE]],
+  [I_SAKENE, 'relasjon', 'dager i post poster sakId u', [I_SAKENE]],
   ['Endringsordrepost', 'utsagn', 'frister spor', [FRISTENE_I_POSTEN]],
   ['Postfrist', 'utsagn', 'frist_id', [FRISTENE_I_POSTEN]],
   ['Forlengelse', 'frosset svar', 'fristId', [I_SAKENE]],

@@ -11342,62 +11342,31 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3687a',
     feilklasse:
-      'dagene i endringsordren legges til kravet de er svaret på, så de telles to ganger i den nye datoen (KA-U77)',
-    fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['    } else tillegg.push(f);', '    }\n    tillegg.push(f);']],
-    mal: ['endringsordren har en post for hver sak', 'dagene telles én gang i begge sakene'],
+      'dagene i kravet legges til en gang til etter at en endringsordre har svart på det (KA-U77)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['u.inngaarIEndringsordre || erstattesMed', 'erstattesMed']],
+    mal: ['endringsordren har svart på kravene', 'kravet i KOE-1 er besvart'],
   },
   {
     id: 'F3687b',
     feilklasse:
-      'dagene i en post som svarer på krav i to saker, regnes som svaret på bare det ene kravet (#3687)',
-    fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['krevd && !felles', 'krevd']],
-    mal: ['én post svarer på krav i to saker', 'erstatter postene for KOE-1 og KOE-3'],
+      'posten saken bestrider, er erstattet, og dagene i kravet legges til dagene i den nye posten (EO-U59 regel 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [[' || erstattesMed(bestridtOmFristen(u)).some((id) => erstattet.has(id))', '']],
+    mal: ['EO-2 svarer på kravet i KOE-3 og erstatter posten KOE-2 også har bestridt'],
   },
   {
     id: 'F3687c',
     feilklasse:
-      'kravet bak en erstattet post kjennes ikke igjen i den nye posten, så dagene telles to ganger (EO-U59 regel 1, KA-U77)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['for (const x of alle) for (const y of byggerPaa(x)) alle.add(y);', '']],
-    mal: ['dagene telles én gang i begge sakene', 'slås sammen med en post uten krav'],
-  },
-  {
-    id: 'F3687d',
-    feilklasse:
-      'et avslag som er bestridt, regnes som dager for et annet krav når det senere gis dager (EO-U73 ledd 1)',
-    fil: `${K}/utledning/forlengelsene.ts`,
+      'dagene i kravet legges til dagene i posten saken bestrider, i stedet for å erstatte dem (EO-U73 ledd 2)',
+    fil: `${K}/spor/frist/visning.ts`,
     endringer: [
-      [
-        'byggerPaa: [...(kravsaker.find((s) => s.krav.has(post.gjelder))?.bestrider ?? [])],',
-        'byggerPaa: [],',
-      ],
+      ['datoMedTillegg(frist.dato, staar)', 'datoMedTillegg(frist.dato, [...staar, ...bestridt])'],
     ],
-    mal: ['avslaget av bestridelsen i KOE-2 bestrides i KOE-3'],
-  },
-  {
-    id: 'F3687e',
-    feilklasse: 'et krav om en annen frist i samme post gjør dagene felles (#3687)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['kravene.get(k)?.has(fristId) ?? true', 'true']],
-    mal: ['KOE-2 krever bare den andre fristen'],
-  },
-  {
-    id: 'F3687f',
-    feilklasse:
-      'et nytt krav i en annen sak i posten som erstatter, regnes som en del av bestridelsen, så dagene ser ut til å gjelde bare den første saken (EO-U59 regel 1)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['gjelder.every((k) => foer.some((y) => staarMot.get(k)?.has(y)))', 'true']],
-    mal: ['svarer i samme post bare på et nytt krav i KOE-3'],
-  },
-  {
-    id: 'F3687g',
-    feilklasse:
-      'dagene posten erstatter i en annen sak, regnes som dager for det nye kravet posten svarer på (EO-U59 regel 1)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['if (!foer.every(bareSaken)) return false;', '']],
-    mal: ['svarer i samme post bare på et nytt krav i KOE-3'],
+    mal: [
+      'dagene i den andre posten står',
+      'kravet erstatter de 10 dagene posten bak avslaget har',
+    ],
   },
   {
     id: 'F3687h',

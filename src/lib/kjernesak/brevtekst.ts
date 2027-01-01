@@ -10,7 +10,6 @@ import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/ko
 import { maaGodkjennes } from '#kjerne/innganger/godkjenning.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { SakenIPosten } from '#kjerne/utledning/forlengelsene.ts';
 import type { Fristtabellinje } from '#kjerne/spor/frist/visning.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { blankettrammeI, brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
@@ -119,6 +118,8 @@ export type Saksmerking = Pick<Kontekst, 'sakskode' | 'kontraktsforkortelse'> &
     fristdatoer?: readonly Fristdato[];
     /** Sakene i prosjektet kjernen ikke forstår, som kan ha forlenget en frist (MM-U2, KA-U77). */
     sakerIkkeForstaatt?: readonly string[];
+    /** ID-ene til sakene der ny frist ikke vises ved kravet (FT-96). */
+    sakerUtenNyFrist?: readonly string[];
     /**
      * Klokka i basen, som serveren daterer brevet med, og nettleserens klokke da den ble lest
      * (U-5 i BF-46, svar C 25.11 i #2340). Demoruta gir klokka i demoen. Uten den brukes nettleserens
@@ -140,8 +141,8 @@ export type Fristdato = {
     sakId: string;
     sakskode: Sakskode | null;
     dager: number;
-    /** Sakene posten svarer på eller er bestridt i. */
-    gjelder: readonly SakenIPosten[];
+    /** ID-ene til sakene som bestrider posten. */
+    bestridtAv: readonly string[];
   }[];
   /** Dagene som ikke flytter datoen, med grunnen, også i denne saken (EO-U77 punkt 2). */
   utenforDatoen?: readonly {
@@ -161,6 +162,8 @@ export type GjeldendeFristdato = Fristdato & {
   /** Saken fristen vises i. */
   sakId: string;
   gjeldende: string | null;
+  /** Ny frist vises ikke ved kravet i saken (FT-96). */
+  utenNyFrist: boolean;
   forlengelserIAndreSaker: NonNullable<Fristdato['forlengelser']>;
   /** Dagene i de andre sakene som ikke er med i `gjeldende` (EO-U77 punkt 2). */
   utenforDatoenIAndreSaker: NonNullable<Fristdato['utenforDatoen']>;
