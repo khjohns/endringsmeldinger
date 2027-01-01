@@ -4662,7 +4662,7 @@
     },
     {
       "id": "EO-33",
-      "tilfelle": "Byggherren sender en endringsordre som omfatter saker, og ingen av dem gjelder en endring.",
+      "tilfelle": "Byggherren sender en endringsordre som omfatter saker, og ingen av dem gjelder en endring. En sak som bestrider en endringsordre uten pålegg, regnes som sakene den endringsordren gjaldt.",
       "forventet": "Byggherren svarer på om endringsordren også pålegger en endring, og svaret lagres. Uten svaret avvises den. Er svaret nei, har brevet ikke noe pålegg. Har endringsordren et fradrag for arbeid som går ut av kontrakten, må svaret være ja. Omfatter endringsordren ingen saker, eller minst én sak som gjelder en endring, står pålegget, og et svar avvises.",
       "bh_standpunkt": "Byggherren sier om endringsordren også pålegger en endring.",
       "rettslig_virkning": "Løsningen avgjør ikke om forholdet er en endring.",
@@ -4670,6 +4670,7 @@
       "tidsakse": "registrering",
       "kilder": [
         "EO-U71",
+        "EO-U87",
         "EO-U49",
         "EO-U67"
       ],

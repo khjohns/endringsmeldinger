@@ -24,6 +24,9 @@ import {
 } from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { minnebane } from '#kjerne/tester/bane.ts';
+import { sakskodeFra } from '#kjerne/tester/brukerforloep.ts';
+import { kjoer, MAALMODELL } from '#kjerne/tester/kjoerer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Sakskode } from '#kjerne/typer.ts';
 import {
@@ -105,7 +108,9 @@ function aapne(...sakene: SakIProsjektet[]) {
     sakId: EO_SAK,
     send,
     hentMerking: async () => MERKING,
-    kandidater: sakene.map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
+    kandidater: sakene
+      .filter((s) => s.sakskode?.kode === 'koe')
+      .map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
     hentSak: async (id: string) => sakene.find((s) => s.sakId === id)!,
     onsendt,
     onavbrutt: vi.fn(),
@@ -509,6 +514,67 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     const { kommando } = send.mock.calls[0][0];
     expect(kommando).toMatchObject({ paalegger_endring: false });
     expect(provdAvKjernen(kommando, svikt)).toMatchObject({ godtatt: true });
+  });
+
+  /** KOE-18, som krever 200 000 kr og bestrider EO-1 på 150 000 kr, og EO-1 (bevis-saken F-3699-1). */
+  async function bestridelsen(paalegg: boolean): Promise<SakIProsjektet[]> {
+    const forloep = MAALMODELL.forlop.find((f) => f.id === 'F-3699-1')!;
+    const baner = forloep.saker!.map(({ kode, tittel }) => {
+      const sakskode = sakskodeFra(kode);
+      return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
+    });
+    const steg = forloep.steg
+      .slice(0, 5)
+      .map((s) => (s.sak === 'EO-1' ? { ...s, paalegger_endring: paalegg } : s));
+    await kjoer({ ...forloep, steg, kontroller: [] }, minnebane(), { saker: baner });
+    return Promise.all(
+      ['KOE-18', 'EO-1'].map(async (kode) => {
+        const i = forloep.saker!.findIndex((s) => s.kode === kode);
+        const journal = await baner[i].journal();
+        const sakskode = sakskodeFra(kode);
+        const { tittel } = forloep.saker![i];
+        return { sakId: journal[0].sak_id, tittel, sakskode, versjon: journal.length, journal };
+      })
+    );
+  }
+  const fyllUtPosten = async () => {
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut V1' }));
+    await fireEvent.input(screen.getByLabelText('Beløp'), { target: { value: '180000' } });
+  };
+
+  it('EO-U87: for en sak som bestrider en endringsordre uten pålegg, svarer byggherren på om den nye pålegger en endring, og brevet sier at forholdet ikke er en endring', async () => {
+    const [koe, eo] = await bestridelsen(false);
+    const { send: sendt } = aapne(koe, eo);
+    await fyllUt();
+    await fyllUtPosten();
+    await seBrevet();
+    expect(
+      await screen.findByRole('link', {
+        name: 'Svar på om endringsordren også pålegger en endring.',
+      })
+    ).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    await seBrevet();
+    expect(
+      await screen.findByText(
+        /påberoper totalentreprenøren en endringsordre\. .*Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/Byggherren pålegger totalentreprenøren/)).toBeNull();
+    await send();
+    await vi.waitFor(() => expect(sendt).toHaveBeenCalledTimes(1));
+    expect(sendt.mock.calls[0][0].kommando).toMatchObject({ paalegger_endring: false });
+  });
+
+  it('EO-U87: hadde endringsordren saken bestrider, et pålegg, spør ikke skjemaet, og brevet har pålegget', async () => {
+    const [koe, eo] = await bestridelsen(true);
+    aapne(koe, eo);
+    await fyllUt();
+    await fyllUtPosten();
+    expect(screen.queryByRole('group', { name: /Pålegger endringsordren/ })).toBeNull();
+    await seBrevet();
+    expect(await screen.findByText(/Byggherren pålegger totalentreprenøren/)).toBeTruthy();
+    expect(screen.getByText(/Posten erstatter V1 i endringsordre EO-1/)).toBeTruthy();
   });
 
   it('MM-U32: svaret om pålegget fjerner ikke at beskrivelsen mangler', async () => {

@@ -671,11 +671,13 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['ENDRINGSORDRENS_ORD.erstatter', 'brevtekst', 'avslag post', ['kommandoer/endringsordre.ts']],
   ['Endringsordrepost', 'utsagn', 'beloep saerskilt spor', ['kommandoer/bestridelse.ts']],
+  // EO-U87: bestridelsen fryser at endringsordren ikke hadde noe pålegg.
+  ['Utsagn', 'utsagn', 'paalegger_endring', ['kommandoer/bestridelse.ts:bestridelsen']],
   ['Endringsordrepost', 'utsagn', 'erstatter', ['kommandoer/poster.ts']],
   [
     'GodtattBestridelse',
     'predikat',
-    'deresRef endringsordre omtale utsagn',
+    'deresRef endringsordre omtale utenPaalegg utsagn',
     ['kommandoer/skriving.ts'],
   ],
   ['Henvisning', 'relasjon', 'utsagn', ['kommandoer/henvisning.ts']],

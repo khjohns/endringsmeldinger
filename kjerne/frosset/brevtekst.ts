@@ -704,6 +704,12 @@ export interface Oppgjoersomtaler {
   staar: ReadonlyMap<string, string[]>;
 }
 
+/** Det påberopte forholdet inne i setningen om en sak som ikke gjelder en endring (EO-U49 punkt 19, EO-U87). */
+const paaberoptISaken = (krav: Krav): string =>
+  innholdIForholdet(krav).underkategori === 'endringsordre'
+    ? ENDRINGSORDRENS_ORD.sakene.enEndringsordre
+    : navnetPaaForholdet(krav).toLowerCase();
+
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
 export const endringsordretittel = (sakskode: Sakskode): string =>
   ENDRINGSORDRENS_ORD.tittel(sakensKode(sakskode));
@@ -752,7 +758,7 @@ export function endringsordretekst(
             ? [
                 ord.sakene.ikkeEnEndring(
                   omtalt[i],
-                  navnetPaaForholdet(s.ikkeEnEndring),
+                  paaberoptISaken(s.ikkeEnEndring),
                   (['vederlag', 'frist'] as const).filter((spor) =>
                     poster.some(
                       (p) =>

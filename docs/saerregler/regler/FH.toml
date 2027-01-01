@@ -1455,15 +1455,15 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Endringsordren som svar: medOrdre gjør det motsatte: Svaret blir godkjent uten innsigelsen etter 32.2."
 tema = ["endringsordren og flere saker"]
-dekker = ["M:F3639b", "M:F3639e"]
+dekker = ["M:F3639b", "M:F3639e", "M:F3639f"]
 
 [[regel]]
 id = "FH-105"
 steg = 6
-regel = "Er forholdet svikt eller et annet forhold og ikke en endring, har endringsordren en fast tekst om at byggherren ikke dermed mener at det er en endring."
+regel = "Er forholdet svikt eller et annet forhold og ikke en endring, eller bestrider saken en endringsordre uten pålegg, har endringsordren en fast tekst om at byggherren ikke dermed mener at det er en endring."
 sted = ["kjerne/spor/forhold/utledning.ts:forholdetErEnEndring"]
-belegg = ["EO-U49 punkt 19"]
-tester = ["kjerne/tester/endringsordre.test.ts"]
+belegg = ["EO-U49 punkt 19", "EO-U87"]
+tester = ["kjerne/tester/endringsordre.test.ts: EO-U49 punkt 19 (EO-U47): en sak om svikt uten krav tas med, med den faste teksten og uten setningen om sporene"]
 utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Utstedelse av endringsordren: Den faste teksten i endringsordren finnes ikke."

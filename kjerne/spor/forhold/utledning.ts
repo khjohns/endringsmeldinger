@@ -333,11 +333,19 @@ export function forholdssvaretsVirkning(
 /**
  * EO-U49 punkt 19, EO-U22: forholdet totalentreprenøren påberoper, er en endring. En sak om svikt
  * eller et annet forhold som ikke er en endring, får den faste teksten (EO-U47), som nevner
- * sporene endringsordren har poster for.
+ * sporene endringsordren har poster for. Det samme gjelder en sak som bestrider en endringsordre
+ * uten pålegg (EO-U87).
  */
-export function forholdetErEnEndring(u: Pick<Utledning, 'spor'>): boolean {
-  const krav = u.spor.forhold.gjeldendeKrav;
-  return krav !== null && innholdIForholdet(krav).hovedkategori === 'endring';
+export function forholdetErEnEndring({
+  spor,
+  bestridelsen,
+}: Pick<Utledning, 'spor' | 'bestridelsen'>): boolean {
+  const krav = spor.forhold.gjeldendeKrav;
+  return (
+    krav !== null &&
+    innholdIForholdet(krav).hovedkategori === 'endring' &&
+    !bestridelsen?.utenPaalegg
+  );
 }
 
 /**
@@ -345,5 +353,6 @@ export function forholdetErEnEndring(u: Pick<Utledning, 'spor'>): boolean {
  * byggherrens svar på det. `forholdAvklart` er slik saken var før endringsordren. Et prinsipalt
  * frafall har avklart forholdet (GR-U41 punkt 3).
  */
-export const endringsordrenGirEnighet = (u: Pick<Utledning, 'spor' | 'forholdAvklart'>): boolean =>
-  !u.forholdAvklart && forholdetErEnEndring(u);
+export const endringsordrenGirEnighet = (
+  u: Pick<Utledning, 'spor' | 'bestridelsen' | 'forholdAvklart'>
+): boolean => !u.forholdAvklart && forholdetErEnEndring(u);

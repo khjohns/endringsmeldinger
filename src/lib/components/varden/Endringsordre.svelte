@@ -10,6 +10,7 @@
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import type { Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
   import {
+    bestridtEndringsordre,
     endretStandpunkt,
     endringsordreMotNySak,
     endringsordrensHode,
@@ -43,6 +44,7 @@
   import type { Kontrollbrev } from './nysak';
   import {
     alleKravene,
+    bestridteEndringsordrer,
     kommandoen,
     kravnavn,
     kravomtale,
@@ -266,7 +268,8 @@
         hentefeil = kravene.melding;
         return;
       }
-      const sak = { ...lest, kravene };
+      const eo = bestridtEndringsordre(lest.journal);
+      const sak = { ...lest, kravene, ...(eo ? { bestrider: await hentSak(eo) } : {}) };
       sakene = [...sakene, sak];
       glemSvaretOmPaalegget();
       valg = medSaken(valg, sak, () => crypto.randomUUID());
@@ -310,7 +313,13 @@
       return null;
     }
     try {
-      return endringsordreMotNySak(g.kommando, sakId, merking, omfattet(g.sakene));
+      return endringsordreMotNySak(
+        g.kommando,
+        sakId,
+        merking,
+        omfattet(g.sakene),
+        bestridteEndringsordrer(g.sakene)
+      );
     } catch (e) {
       console.error(e);
       return { programfeil: PROGRAMFEIL };

@@ -233,19 +233,23 @@ tema = ["papirordre", "endringsordren og flere saker"]
 [[regel]]
 id = "EB-16"
 steg = 6
-regel = "Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post. Gjelder ingen av sakene en endring, svarer byggherren på om endringsordren også pålegger en, og uten det har brevet ikke noe pålegg. Et fradrag for arbeid som går ut, krever svaret ja."
+regel = "Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post. En sak som bestrider en endringsordre uten pålegg, regnes som sakene den endringsordren gjaldt, og det lagres i bestridelsen. Gjelder ingen av sakene en endring, svarer byggherren på om endringsordren også pålegger en, og uten det har brevet ikke noe pålegg. Et fradrag for arbeid som går ut, krever svaret ja."
 sted = ["kjerne/kommandoer/endringsordre.ts:hindrer", "kjerne/kommandoer/endringsordre.ts:hindrerPaalegget"]
-belegg = ["EO-U49 punkt 19", "EO-U47", "EO-U22", "EO-U71"]
+belegg = ["EO-U49 punkt 19", "EO-U47", "EO-U22", "EO-U71", "EO-U87"]
 tester = [
   "kjerne/tester/endringsordre.test.ts: EO-U49 punkt 19 (EO-U47): en sak om svikt uten krav tas med, med den faste teksten og uten setningen om sporene",
   "kjerne/tester/endringsordreposter.test.ts: svaret nei lagres, og brevet har beskrivelsen uten pålegg",
+  "kjerne/tester/utenpaalegg.test.ts: brevet i EO-2 har ikke noe pålegg og har den faste teksten om KOE-18",
 ]
 utfall = "med videre"
-grunn = "Den faste teksten har verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Utstedelse av endringsordren: Den faste teksten og spørsmålet om endring mangler."
 tema = ["endringsordren og flere saker"]
 dekker = [
+  "M:F3699a",
+  "M:F3699b",
+  "M:F3699c",
+  "M:F3699d",
   "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:PAALEGGET_ER_IKKE_BESVART",
   "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:PAALEGGET_ER_IKKE_ET_VALG",
   "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:FRADRAG_UTEN_PAALEGG",

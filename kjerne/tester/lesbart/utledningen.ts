@@ -382,6 +382,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
   ['Bestridelsen', 'utsagn', 'utsagn', ['utledning/bestridelsen.ts']],
+  ['Bestridelsen', 'utsagn', 'utenPaalegg', ['spor/forhold/utledning.ts:forholdetErEnEndring']],
+  ['Utledning', 'relasjon', 'bestridelsen', ['spor/forhold/utledning.ts:forholdetErEnEndring']],
   ['Differansen', 'predikat', 'beloep', ['utledning/telling.ts:summene']],
   ['Differansen.kravposter', 'relasjon', 'gjelder', ['utledning/telling.ts:krevdFor']],
   [
@@ -438,7 +440,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['SakITellingen', 'predikat', 'lest sakId u', ['utledning/telling.ts']],
   ['Utledning', 'utsagn', 'bestridelsen inngaarIEndringsordre', ['utledning/bestridelsen.ts']],
   ['Utledning', 'utsagn', 'inngaarIEndringsordre', ['utledning/telling.ts']],
-  ['Utsagn', 'utsagn', 'endringsordre utsagn', ['utledning/utled.ts']],
+  ['Utsagn', 'utsagn', 'endringsordre uten_paalegg utsagn', ['utledning/utled.ts']],
   ['spor/vederlag/format.ts', 'utsagn', 'vederlagskravetErAvslaatt', ['utledning/bestridelsen.ts']],
   [
     'spor/vederlag/format.ts',

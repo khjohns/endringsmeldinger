@@ -686,7 +686,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'spor/forhold/tekst.ts',
     'brevtekst',
     'navnetPaaForholdet',
-    ['frosset/brevtekst.ts:endringsordretekst'],
+    ['frosset/brevtekst.ts:paaberoptISaken'],
   ],
   [
     'frosset/ordlyd.ts',
@@ -708,7 +708,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'ENDRINGSORDRENS_ORD.sakene',
     'brevtekst',
-    'overskrift omfatter enigIForholdet ikkeEnEndring utenKode',
+    'overskrift omfatter enEndringsordre enigIForholdet ikkeEnEndring utenKode',
   ],
   [
     'format/brevet.ts',

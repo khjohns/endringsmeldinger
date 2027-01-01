@@ -87,16 +87,19 @@ export const sakskortet =
  * Brevet med endringsordren i en ny EO-sak (EO-U49 punkt 1 og 20, #3000), laget av kjernen med
  * `utstedelse` slik serveren lager det, mot KOE-sakene slik skjemaet har lest dem. Avvisningen
  * står ved skjemaet før brevkontrollen. Serveren prøver sakene igjen med versjonene skjemaet
- * leste, og brevet må stemme med det byggherren så (MM-U58).
+ * leste, og brevet må stemme med det byggherren så (MM-U58). `endringsordrene` er EO-sakene KOE-sakene
+ * bestrider utsagn i (`bestridtEndringsordre`).
  */
 export function endringsordreMotNySak(
   kommando: object,
   sakId: string,
   merking: Saksmerking,
-  omfattet: ReadonlyMap<string, LestKoeSak>
+  omfattet: ReadonlyMap<string, LestKoeSak>,
+  endringsordrene: ReadonlyMap<string, LestKoeSak> = new Map()
 ): Brev {
   const utfall = utstedelse(kommando, stemplet(sakId, 'BH', merking), omfattet, KJERNE, {
     sendes: false,
+    endringsordrene,
   });
   if (!utfall.godtatt) return { avvisning: utfall.avvisning };
   return brevFraRad(utfall.brev);
@@ -157,6 +160,10 @@ export const spoerOmPaalegget = (sakene: readonly Pick<SakIProsjektet, 'journal'
       return !u.forstaatt || forholdetErEnEndring(u);
     })
   );
+
+/** EO-saken KOE-saken bestrider utsagn i, eller `null` (EO-U54). */
+export const bestridtEndringsordre = (journal: Journalrad[]): string | null =>
+  utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler).bestridelsen?.endringsordre ?? null;
 
 /** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */
 export interface EndretStandpunkt {

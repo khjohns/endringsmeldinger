@@ -221,6 +221,8 @@ export interface InngaarIEndringsordre {
  */
 export interface Bestridelsen {
   endringsordre: string;
+  /** Endringsordren hadde ikke noe pålegg (EO-U87). */
+  utenPaalegg: boolean;
   utsagn: BestridtUtsagn[];
 }
 

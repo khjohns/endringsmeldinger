@@ -490,6 +490,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     {
       ...artfelt('bestridelse_av_utsagn'),
       endringsordre: ID,
+      uten_paalegg: { const: true },
       utsagn: {
         type: 'array',
         minItems: 1,

@@ -1492,10 +1492,10 @@ tema = ["flere saker", "endringsordren og flere saker"]
 [[regel]]
 id = "TK-103"
 steg = 6
-regel = "Gjelder en omfattet sak svikt eller et annet forhold som ikke er en endring, sier endringsordren at byggherren ikke dermed mener at forholdet er en endring. Den nevner vederlag og frist bare når en post for saken gjelder det."
+regel = "Gjelder en omfattet sak svikt eller et annet forhold som ikke er en endring, eller bestrider den en endringsordre uten pålegg, sier endringsordren at byggherren ikke dermed mener at forholdet er en endring. Den nevner vederlag og frist bare når en post for saken gjelder det."
 sted = ["kjerne/frosset/brevtekst.ts:endringsordretekst"]
-belegg = ["EO-U49 punkt 19", "EO-U22"]
-tester = ["kjerne/tester/endringsordre.test.ts"]
+belegg = ["EO-U49 punkt 19", "EO-U22", "EO-U87"]
+tester = ["kjerne/tester/utenpaalegg.test.ts: brevet i EO-2 har ikke noe pålegg og har den faste teksten om KOE-18"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"

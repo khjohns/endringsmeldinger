@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1517 | 298 | 139 | 776 | 304 | 111 |
+| **Kjernen** | 1517 | 297 | 140 | 776 | 304 | 111 |
 | **Serveren og basen** | 481 | 173 | 0 | 290 | 18 | 64 |
 
 ## Per del
@@ -22,7 +22,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 46 | 1 | 90 | 19 | 17 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 64 | 78 | 4 | 7 | 39 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 35 | 10 | 46 | 47 | 7 |
-| [Brevet og blanketten (TK)](#tk) | 155 | 31 | 6 | 90 | 28 | 5 |
+| [Brevet og blanketten (TK)](#tk) | 155 | 30 | 7 | 90 | 28 | 5 |
 | [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 78 | 0 | 118 | 9 | 49 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 12 | 0 | 51 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 38 | 0 | 66 | 6 | 13 |
@@ -34,7 +34,7 @@ Radene stegene som ikke er bygget, skal ta. [Stegene](../vedlegg/maalbilde-kjern
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Steg 6 | 127 | 71 | 40 | 10 | 6 | 25 |
+| Steg 6 | 127 | 70 | 41 | 10 | 6 | 25 |
 | Steg 7 | 53 | 38 | 3 | 0 | 12 | 11 |
 | Steg 8 | 238 | 127 | 96 | 5 | 10 | 34 |
 
@@ -46,8 +46,8 @@ En rad kan ha flere temaer, og noen har ingen.
 | --- | --- | --- | --- | --- | --- | --- |
 | Rapporten, sakslisten og visningen | 110 | 69 | 39 | 2 | 0 | 13 |
 | Bestridelse og fradrag | 144 | 67 | 62 | 6 | 9 | 25 |
-| Flere saker | 115 | 55 | 17 | 36 | 7 | 19 |
-| Endringsordren og flere saker | 76 | 52 | 22 | 1 | 1 | 20 |
+| Flere saker | 115 | 54 | 18 | 36 | 7 | 19 |
+| Endringsordren og flere saker | 76 | 51 | 23 | 1 | 1 | 20 |
 | Papirordre | 56 | 40 | 3 | 1 | 12 | 14 |
 | Fristberegning | 102 | 34 | 13 | 46 | 9 | 11 |
 | Godkjenning | 59 | 30 | 0 | 23 | 6 | 18 |
@@ -136,7 +136,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FH-55 | Et svar som ikke er godtatt i vederlaget eller fristen, vises også når byggherren har frafalt pålegget. | venter |  |
 | FH-92 | Kravene i saken er avgjort når forholdet er avklart, minst ett krav om vederlag eller frist er sendt, og hvert av dem er trukket eller har et virksomt sammenfall. Er bare det ene sendt, hindrer ikke det andre. Et varsel er ikke et krav. | venter |  |
 | FH-100 | En sak som alt er omfattet av en endringsordre, kan ikke tas med i en ny. | venter |  |
-| FH-105 | Er forholdet svikt eller et annet forhold og ikke en endring, har endringsordren en fast tekst om at byggherren ikke dermed mener at det er en endring. | venter |  |
+| FH-105 | Er forholdet svikt eller et annet forhold og ikke en endring, eller bestrider saken en endringsordre uten pålegg, har endringsordren en fast tekst om at byggherren ikke dermed mener at det er en endring. | venter |  |
 | FH-106 | Godtar totalentreprenøren at et krav mot en post i en endringsordre er avslått, står posten som før. Visningen sier hvilke poster det er, og viser ikke sammenfallet som 0 kr. | venter |  |
 | FH-108 | Et sammenfall der ingen kravpost har et fast beløp, for eksempel bare regningsarbeid, har ukjent beløp og ikke 0 kr. | venter |  |
 | FH-118 | Beskriver påberopelsen ikke pålegget, kan godkjenningen ikke sendes fra løsningen, for da sier brevet ikke hva endringen går ut på. Er påberopelsen lagt til, sendes godkjenningen uten å gjengi beskrivelsen. | venter |  |
@@ -1293,7 +1293,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-05 | Endringsordren sendes bare når brevet er likt det byggherren så i forhåndsvisningen. | venter |  |
 | EB-06 | En endringsordre kan sendes uten å omfatte noen sak, og uten poster. | venter |  |
 | EB-14 | Endringsordren viser til brevet med påberopelsen og til brevene med de gjeldende kravene med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede. | venter |  |
-| EB-16 | Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post. Gjelder ingen av sakene en endring, svarer byggherren på om endringsordren også pålegger en, og uten det har brevet ikke noe pålegg. Et fradrag for arbeid som går ut, krever svaret ja. | venter |  |
+| EB-16 | Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post. En sak som bestrider en endringsordre uten pålegg, regnes som sakene den endringsordren gjaldt, og det lagres i bestridelsen. Gjelder ingen av sakene en endring, svarer byggherren på om endringsordren også pålegger en, og uten det har brevet ikke noe pålegg. Et fradrag for arbeid som går ut, krever svaret ja. | venter |  |
 | EB-22 | Et krav kan bare inngå i én post, og ikke både i en post og et avslag. | venter |  |
 | EB-23 | Et fristkrav kan bare inngå i en post om fristen, og en kravpost om vederlag bare i en post om vederlag. | venter |  |
 | EB-24 | En post eller et avslag kan bare gjelde et gjeldende krav i sakene endringsordren omfatter. En post om særskilt vederlagsjustering gjelder bare krav om det. | venter |  |
@@ -1548,7 +1548,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-99 | Bestrider totalentreprenøren en post eller et avslag i en endringsordre, står det i brevet med påberopelsen av den nye saken. Brevet nevner hver post og hvert avslag, endringsordren og brevet den ble sendt i. | gjenstår |  |
 | TK-100 | En endringsordre etter punkt 31.3 sendes som sitt eget brev i sin egen sak, med tittelen endringsordre og sakens kode. | gjenstår |  |
 | TK-101 | Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, eller bare beskrivelsen når byggherren har svart at den ikke pålegger en endring (EO-U71), og viser til sakene den omfatter med koden, tittelen, brevet med gjeldende påberopelse og brevene med de gjeldende kravene (LV-U117). En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, vederlaget og fristen. Følgene for SHA og kvalitet skriver byggherren i beskrivelsen. | gjenstår |  |
-| TK-103 | Gjelder en omfattet sak svikt eller et annet forhold som ikke er en endring, sier endringsordren at byggherren ikke dermed mener at forholdet er en endring. Den nevner vederlag og frist bare når en post for saken gjelder det. | gjenstår |  |
 | TK-104 | Hver post i endringsordren sier beløpet og oppgjørsformen, eller dagene for hver frist, og hvilke kravposter eller krav i hvilke saker den svarer på. Dagene summeres ikke. Et overslag nevnes som en opplysning og ikke et tilbud. | gjenstår |  |
 | TK-105 | Et fradrag for arbeid som går ut, står som et fradrag i posten, med eller uten beløp. Et beløp under null regnes som et fradrag. Brevet skriver størrelsen på fradraget uten minustegn. | gjenstår |  |
 | TK-106 | Postene er byggherrens tilbud, og endringsordren sier det. En post som gjengir en tidligere enighet om dagene, viser til brevet og er unntatt fra setningen om tilbudet. | gjenstår |  |
@@ -1562,6 +1561,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-138 | Hodet på en påberopelse som bestrider en endringsordre, viser til endringsordren og brevet den ble sendt i, selv om den står i en annen sak. | gjenstår |  |
 | TK-86 | Svarer byggherren med en endringsordre på en påberopelse, gjengis totalentreprenørens beskrivelse av forholdet fra påberopelsen, i begge brevformene. | venter |  |
 | TK-102 | Er forholdet i en omfattet sak ikke besvart, avslått eller møtt med en innsigelse etter punkt 32.2, sier endringsordren at byggherren er enig i forholdet, slik ordren beskriver og omfatter det. | venter |  |
+| TK-103 | Gjelder en omfattet sak svikt eller et annet forhold som ikke er en endring, eller bestrider den en endringsordre uten pålegg, sier endringsordren at byggherren ikke dermed mener at forholdet er en endring. Den nevner vederlag og frist bare når en post for saken gjelder det. | venter |  |
 | TK-111 | Brevet sier hva den bestridte posten, fradraget eller fristforlengelsen blir, og hvor mye mer eller mindre det er enn før. Det gjelder både en endringsordre, et krav og et svar, og brevet sier hvem som mener det. | venter |  |
 | TK-115 | Avslår byggherren hele kravet mot en bestridt post, sier brevet at posten, fradraget eller dagene står som før. Det gjelder både i en ny endringsordre og i et svar på kravet. Avslås bare en del, sier brevet hva posten blir. | venter |  |
 | TK-130 | Deres ref. er merkingen på motpartens brev som dette brevet svarer på, godtar, bestrider eller viser til i et innlegg, i rekkefølge etter brevnummeret. Egne brev og dokumenter uten merking står ikke der. | venter |  |

@@ -11400,6 +11400,48 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['staar[n].subsidiaer = [];', ';']],
     mal: ['enigheten er ikke lenger betinget når endringsordren er sendt'],
   },
+  {
+    id: 'F3639f',
+    feilklasse:
+      'skjemaet sier ikke at enigheten er betinget når endringsordren er et nytt svar på forholdet (EO-U80, #3639)',
+    fil: 'src/lib/kjernesak/endringsordre.ts',
+    endringer: [["enighetensVirkning(u, spor) === 'betinget'", 'false']],
+    mal: ['skjemaet sier at endringsordren er et nytt svar'],
+  },
+  {
+    id: 'F3699a',
+    feilklasse: 'bestridelsen lagrer ikke at endringsordren var uten pålegg (DM-06, EO-U87, #3699)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [['...(bestridt.utenPaalegg ? { uten_paalegg: true } : {}),', '']],
+    mal: ['brevet i EO-2 har ikke noe pålegg', 'i tredje ledd har heller ikke EO-3'],
+  },
+  {
+    id: 'F3699b',
+    feilklasse:
+      'en sak som bestrider en endringsordre med pålegg, regnes som en sak om svikt (EO-U87, #3699)',
+    fil: 'kjerne/kommandoer/bestridelse.ts',
+    endringer: [['endringsordreutsagnet.paalegger_endring === false', 'true']],
+    mal: ['hadde EO-1 et pålegg, har EO-2 pålegget'],
+  },
+  {
+    id: 'F3699c',
+    feilklasse:
+      'en sak som bestrider en endringsordre uten pålegg, regnes som en endring (EO-U87, #3699)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['!bestridelsen?.utenPaalegg', 'true']],
+    mal: [
+      'enigheten i KOE-18 er fortsatt betinget når EO-2 er sendt',
+      'omfatter EO-2 også en sak om en endring',
+    ],
+  },
+  {
+    id: 'F3699d',
+    feilklasse:
+      'skjemaet leser ikke endringsordren saken bestrider, så brevet ikke kan lages (EO-U87, #3699)',
+    fil: 'src/lib/components/varden/Endringsordre.svelte',
+    endringer: [['...(eo ? { bestrider: await hentSak(eo) } : {})', '']],
+    mal: ['for en sak som bestrider en endringsordre uten pålegg, svarer byggherren'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -11435,6 +11477,7 @@ function testnavn(): Test[] {
         'kjerne/',
         'sprakprove/kjernelagring/',
         'src/lib/kjernesak/__tests__/varseletforposten.test.ts',
+        'src/lib/components/varden/__tests__/Endringsordre.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varselsvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',

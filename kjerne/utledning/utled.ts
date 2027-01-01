@@ -324,6 +324,7 @@ function utledSporene(
       case 'bestridelse_av_utsagn':
         bestridelsen = {
           endringsordre: u.endringsordre,
+          utenPaalegg: u.uten_paalegg === true,
           utsagn: u.utsagn,
         };
         return;
@@ -555,7 +556,10 @@ function utledSporene(
   for (const delen of [staar, bortfalt])
     settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
   // SU-52, EO-U49 punkt 15 og 19: endringsordren er byggherrens svar på forholdet.
-  if (inngaarIEndringsordre && endringsordrenGirEnighet({ spor: staar, ...virkning })) {
+  if (
+    inngaarIEndringsordre &&
+    endringsordrenGirEnighet({ spor: staar, bestridelsen, ...virkning })
+  ) {
     virkning.forholdAvklart = true;
     for (const n of KRAVSPOR) staar[n].subsidiaer = [];
   }
