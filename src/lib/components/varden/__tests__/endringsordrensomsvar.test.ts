@@ -118,6 +118,11 @@ describe('når byggherren avslo forholdet før endringsordren', () => {
     expect(tekst(k).includes('Endringsordre EO-1 er byggherrens svar på påberopelsen.')).toBe(
       erSvaret
     );
+    expect(tekst(k).includes('og svaret i brev 2')).toBe(!erSvaret);
+    // Overskriften sier hvor avslaget står når endringsordren er svaret.
+    expect(tekst(k)).toMatch(
+      erSvaret ? /Byggherrens standpunkt i brev 2 Byggherren/ : /Byggherrens standpunkt Byggherren/
+    );
   });
 });
 
@@ -144,9 +149,10 @@ describe('«Tilknyttede krav»', () => {
 
   it.each([
     ['endring', () => medKravene(paaberopt())],
+    ['avslått endring', () => medKravene(paaberopt(), avslaa)],
     ['svikt', () => medKravene(svikt())],
     ['avslått svikt', () => medKravene(svikt(), avslaa)],
-  ] as const)('viser kravene med endringsordren som svar ved %s', async (_, sak) => {
+  ] as const)('viser kravene med endringsordren som svar ved %s', async (navn, sak) => {
     const s = sak();
     inngaarIEndringsordre(s);
     await vis(s.journal, 'forhold');
@@ -155,6 +161,8 @@ describe('«Tilknyttede krav»', () => {
     await waitFor(() => expect(within(r).getAllByRole('link', { name: 'EO-1' })).toHaveLength(2));
     expect(tekst(r)).toContain('Byggherren Svar i endringsordre EO-1');
     expect(tekst(r)).not.toMatch(/Svar ikke registrert|blir subsidiært/);
+    // Ved svikt er svaret i brev 2 fortsatt byggherrens svar på forholdet.
+    expect(tekst(r).includes('· Brev 2:')).toBe(navn === 'avslått svikt');
   });
 });
 

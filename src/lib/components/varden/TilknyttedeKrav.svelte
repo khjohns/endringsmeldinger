@@ -94,7 +94,11 @@
     return rader && b ? { rader, brev: b } : null;
   });
   const rot = $derived(
-    FORHOLDET.forholdsrot(forholdetISaken(u)?.navn ?? FORHOLDET.utenNavn, forholdssvaret)
+    FORHOLDET.forholdsrot(
+      forholdetISaken(u)?.navn ?? FORHOLDET.utenNavn,
+      // EO-U80: endringsordren er byggherrens nye svar på forholdet.
+      iEndringsordren('forhold') ? null : forholdssvaret
+    )
   );
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.

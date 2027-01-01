@@ -16,7 +16,7 @@
   import Varselendring from './Varselendring.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
   import { ENDRINGSORDREN, FORHOLDET } from './tekster';
-  import { standpunktoverskrift } from './tekster/standpunktliste';
+  import { standpunktetI, standpunktoverskrift } from './tekster/standpunktliste';
   import { avslagetSomErGodtatt } from './tidligeresvar';
   import { varselendringen } from './varselbrevet';
 
@@ -43,6 +43,8 @@
   // Avslaget kan være godtatt etter en ny versjon, som da står uten et svar (KA-U92).
   const avslaget = $derived(avslagetSomErGodtatt(u));
   const endringen = $derived(varselendringen(u));
+  /** Endringsordren er byggherrens nye svar (EO-U80, EO-U86). */
+  const erErstattet = $derived(endringsordrenFor(u, 'forhold') === 'svaret');
   /** Standpunkter med samme vilkår, i rekkefølgen i brevet (OV-U32). */
   const grupper = $derived.by(() => {
     const ut: Brevinnholdet['standpunkter'][] = [];
@@ -60,10 +62,12 @@
 </script>
 
 {#if paaberopelse}
-  <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
+  <Kravkort
+    tittel={FORHOLDET.kortet}
+    kilde={FORHOLDET.kilde(paaberopelse, erErstattet ? null : svar)}
+  >
     {#if svar}
-      <!-- EO-U80, EO-U86: endringsordren er byggherrens nye svar på et forhold det er en innsigelse mot. -->
-      {#if endringsordrenFor(u, 'forhold') === 'svaret'}
+      {#if erErstattet}
         <p class="ikke-svart endret">
           <Endringsordrenavn eo={endringsordren} />
           {ENDRINGSORDREN.erSvaret('forhold')}
@@ -75,10 +79,12 @@
       {#each grupper as linjer, i (i)}
         <section class="gruppe" class:dempet={!!linjer[0]!.vilkaar?.length}>
           <h3>
-            {standpunktoverskrift({
-              vilkaar: linjer[0]!.vilkaar ?? [],
-              heller: !!linjer[0]!.heller,
-            })}
+            {erErstattet && !linjer[0]!.vilkaar?.length
+              ? standpunktetI(svar)
+              : standpunktoverskrift({
+                  vilkaar: linjer[0]!.vilkaar ?? [],
+                  heller: !!linjer[0]!.heller,
+                })}
           </h3>
           <ul>
             {#each linjer as l (l.standpunkt.id)}
