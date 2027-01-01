@@ -54,7 +54,7 @@
         {#each g.utenfor as f, i (i)}
           {FRISTEN.utenfor(f.dager, f.grunnlag)}
           {@render sak(f)}{`${FRISTEN.utenforGrunn(f.grunnlag)} `}
-        {/each}{FRISTEN.ikkeMedIDatoen}
+        {/each}{FRISTEN.flyttesFoerst}
       </p>
     {/if}
   </div>

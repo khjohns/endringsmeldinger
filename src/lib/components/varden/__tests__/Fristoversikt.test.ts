@@ -375,7 +375,7 @@ describe('Dager som ikke står i en sendt endringsordre (EO-U77 punkt 2, FT-94)'
     render(Gjeldendefrist, { g, registrert: true, sakslenke: (id: string) => `/p/${id}` })
       .container.textContent!.replace(/\s+/g, ' ')
       .trim();
-  const IKKE_MED = 'Dagene er ikke med i datoen, fordi de ikke står i en sendt endringsordre.';
+  const IKKE_MED = 'Fristen flyttes først når dagene står i en endringsordre som er sendt.';
   const uendret = (utenfor: readonly DagerUtenforDatoen[]): GjeldendeFrist => ({
     art: 'kjent',
     dato: '2027-08-16',
@@ -476,7 +476,7 @@ describe('Ny frist når endringsordren har svart på kravet (KA-U77, FT-96, #368
     const fristen = await visKravet(false);
     expect(fristen).toHaveTextContent('Fristen er 26. august 2027');
     expect(fristen).toHaveTextContent(
-      'De nye datoene er regnet uten 10 dager som endringsordren gir for kravet i denne saken.'
+      'Endringsordren har alt gitt 10 dager for kravet i denne saken. De er ikke lagt til en gang til i de nye datoene.'
     );
     expect(fristen).toHaveTextContent('ny frist 5. september 2027');
   });

@@ -902,7 +902,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
       expect(raden).toHaveTextContent(
-        'ikke med i datoen: 7 dager i sak sak-a, 4 dager subsidiært godkjent i sak sak-b og 6 dager subsidiært godkjent i sak sak-c'
+        '7 dager i sak sak-a, 4 dager subsidiært godkjent i sak sak-b og 6 dager subsidiært godkjent i sak sak-c flytter ikke fristen ennå'
       );
       expect(raden).not.toHaveTextContent(SAK);
     });
