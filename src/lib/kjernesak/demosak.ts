@@ -36,6 +36,7 @@ import type {
   Vedlegg,
 } from '#kjerne/typer.ts';
 import {
+  bestridtEndringsordre,
   lesEndringsordrenSakenBestrider,
   sakensKode,
   type SakIProsjektet,
@@ -381,6 +382,9 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
         error: 'VERSJONSKONFLIKT',
       });
     const { aktor_id, aktor_team_id } = forloep.aktoerer[demosak.part];
+    const endringsordren = bestridtEndringsordre(rader)
+      ? await lesEndringsordrenSakenBestrider(sakId, rader, lesSak)
+      : undefined;
     const utfall = vurder(
       kommando,
       {
@@ -391,7 +395,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
         tidspunkt: () => new Date((klokke += 60_000)),
         nyId,
         ...merkingen(demosak.part),
-        endringsordren: await lesEndringsordrenSakenBestrider(sakId, rader, lesSak),
+        endringsordren,
       },
       rader,
       KJERNE,

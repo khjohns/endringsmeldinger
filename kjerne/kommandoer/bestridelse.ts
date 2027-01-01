@@ -321,12 +321,12 @@ export function bestridelsen(
 /** Det sperren sier om kravet eller aksepten den stopper. */
 const SPERREN = {
   krav: {
-    hindret: 'Kravet kan ikke sendes i denne saken nå.',
+    gjortOpp: 'Kravet kan derfor ikke sendes i denne saken.',
     bestridt:
       'Du kan sende kravet her når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.',
   },
   aksept: {
-    hindret: 'Svaret kan ikke godtas nå.',
+    gjortOpp: 'Svaret kan derfor ikke godtas.',
     bestridt:
       'Du kan godta svaret når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.',
   },
@@ -365,13 +365,13 @@ export function sperrenForPosten(
   if (!mine.length) return null;
 
   const eoKode = sakensKode(endringsordren.sakskode);
-  const { hindret, bestridt } = SPERREN[k.type];
+  const { gjortOpp, bestridt } = SPERREN[k.type];
   const lest = lesJournal(endringsordren.journal, kjerne.leserformat);
   const brevet = endringsordrebrevet(lest);
   if (!brevet || !utled(lest, kjerne.regler).forstaatt)
     return avvis(
       'SAK_IKKE_FORSTAATT',
-      `${hindret} Endringsordre ${eoKode} har hendelser denne versjonen ikke kan tolke, så det er ikke avklart om en annen sak bestrider den samme posten. Last siden på nytt og prøv igjen.`
+      `Noe av innholdet i endringsordre ${eoKode} kan ikke leses her, så det er ikke avklart om en annen sak bestrider den samme posten. Last siden på nytt og prøv igjen.`
     );
   const andre = bestridelseneIEndringsordren(lest)
     .filter((x) => x.sak !== sakId)
@@ -382,7 +382,7 @@ export function sperrenForPosten(
     if (!annen.u.forstaatt)
       return avvis(
         'SAK_IKKE_FORSTAATT',
-        `${hindret} I ${annen.omtalt} er det hendelser denne versjonen ikke kan tolke, så det er ikke avklart om den saken bestrider den samme posten. Last siden på nytt og prøv igjen.`
+        `Noe av innholdet i ${annen.omtalt} kan ikke leses her, så det er ikke avklart om den saken bestrider den samme posten. Last siden på nytt og prøv igjen.`
       );
     for (const b of mine) {
       const art = postenISaken(b, annen.u);
@@ -395,11 +395,11 @@ export function sperrenForPosten(
   return hinder.art === 'gjort_opp'
     ? avvis(
         'UTSAGNET_ER_GJORT_OPP',
-        `${hindret} ${hinder.post} er gjort opp i en ny endringsordre, etter at totalentreprenøren bestred den i ${hinder.sak}. Er totalentreprenøren uenig i den nye endringsordren, kan den bestrides i en ny KOE.`
+        `${hinder.post} er gjort opp i en ny endringsordre etter bestridelsen i ${hinder.sak}. ${gjortOpp} Er totalentreprenøren uenig i den nye endringsordren, kan den bestrides i en ny KOE.`
       )
     : avvis(
         'UTSAGNET_ER_BESTRIDT',
-        `${hindret} ${hinder.post} er bestridt i ${hinder.sak}, og en post kan bare være bestridt i én sak om gangen. ${bestridt}`
+        `${hinder.post} er bestridt i ${hinder.sak}, og en post kan bare være bestridt i én sak om gangen. ${bestridt}`
       );
 }
 

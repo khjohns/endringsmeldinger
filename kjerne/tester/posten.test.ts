@@ -149,18 +149,16 @@ const FJORTEN_DAGER: Handling[] = [
 const I_KOE_3: Handling[] = [bestridelsen(3, 1, ['F1']), fristkravet(3, [18])];
 const AKSEPTEN = aksepten(2, 'S2b');
 
-const KRAVET_ER_HINDRET = 'Kravet kan ikke sendes i denne saken nå.';
-const SVARET_ER_HINDRET = 'Svaret kan ikke godtas nå.';
 const BESTRIDT_I_KOE_3 =
   'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»), og en post kan bare være bestridt i én sak om gangen.';
-const GJORT_OPP_I_KOE_3 =
-  'Post F1 i endringsordre EO-1 er gjort opp i en ny endringsordre, etter at totalentreprenøren bestred den i sak KOE-3 («Saken KOE-3»). Er totalentreprenøren uenig i den nye endringsordren, kan den bestrides i en ny KOE.';
+const gjortOppIKoe3 = (hindret: string) =>
+  `Post F1 i endringsordre EO-1 er gjort opp i en ny endringsordre etter bestridelsen i sak KOE-3 («Saken KOE-3»). ${hindret} Er totalentreprenøren uenig i den nye endringsordren, kan den bestrides i en ny KOE.`;
 
 describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () => {
   it('AK-01 og F4: svaret i den eldre saken kan ikke godtas mens en nyere sak bestrider posten', async () => {
     expect(await avvisningen([...FJORTEN_DAGER, ...I_KOE_3], AKSEPTEN)).toEqual({
       regel: 'UTSAGNET_ER_BESTRIDT',
-      melding: `${SVARET_ER_HINDRET} ${BESTRIDT_I_KOE_3} Du kan godta svaret når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.`,
+      melding: `${BESTRIDT_I_KOE_3} Du kan godta svaret når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.`,
     });
     expect(await bestrider([...FJORTEN_DAGER, ...I_KOE_3], 'KOE-2')).toEqual([]);
     expect(await bestrider([...FJORTEN_DAGER, ...I_KOE_3], 'KOE-3')).toEqual(['F1']);
@@ -176,7 +174,7 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
     const eo2 = endringsordren(2, ['KOE-3'], { poster: [fristpost('F2', 1, 12, ['K3-f'])] });
     expect(await avvisningen([...FJORTEN_DAGER, ...I_KOE_3, eo2], AKSEPTEN)).toEqual({
       regel: 'UTSAGNET_ER_GJORT_OPP',
-      melding: `${SVARET_ER_HINDRET} ${GJORT_OPP_I_KOE_3}`,
+      melding: gjortOppIKoe3('Svaret kan derfor ikke godtas.'),
     });
   });
 
@@ -233,7 +231,7 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15])];
     expect(await avvisningen(steg, fristkravet(2, [16, 3], 'K2-f2'))).toEqual({
       regel: 'UTSAGNET_ER_BESTRIDT',
-      melding: `${KRAVET_ER_HINDRET} ${BESTRIDT_I_KOE_3} Du kan sende kravet her når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.`,
+      melding: `${BESTRIDT_I_KOE_3} Du kan sende kravet her når den andre saken ikke lenger bestrider posten, for eksempel etter at totalentreprenøren har trukket kravet der.`,
     });
   });
 
@@ -251,7 +249,7 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15]), eo2];
     expect(await avvisningen(steg, fristkravet(2, [16, 3], 'K2-f2'))).toEqual({
       regel: 'UTSAGNET_ER_GJORT_OPP',
-      melding: `${KRAVET_ER_HINDRET} ${GJORT_OPP_I_KOE_3}`,
+      melding: gjortOppIKoe3('Kravet kan derfor ikke sendes i denne saken.'),
     });
   });
 
@@ -419,7 +417,7 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
     });
     expect(avvist).toEqual({
       regel: 'SAK_IKKE_FORSTAATT',
-      melding: `${SVARET_ER_HINDRET} I sak KOE-3 («Saken KOE-3») er det hendelser denne versjonen ikke kan tolke, så det er ikke avklart om den saken bestrider den samme posten. Last siden på nytt og prøv igjen.`,
+      melding: `Noe av innholdet i sak KOE-3 («Saken KOE-3») kan ikke leses her, så det er ikke avklart om den saken bestrider den samme posten. Last siden på nytt og prøv igjen.`,
     });
   });
 });

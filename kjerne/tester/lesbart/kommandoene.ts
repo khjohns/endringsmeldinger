@@ -2365,7 +2365,12 @@ export const KOMMANDOENE: Lesbar[] = [
   ['FellesSvar', 'relasjon', 'gjelder', ['kommandoer/bestridelse.ts:kravetSvaretGjelder']],
   ['Bestridelsen', 'relasjon', 'endringsordre', ['kommandoer/bestridelse.ts:sperrenForPosten']],
   ['SPERREN', 'brevtekst', 'krav aksept', ['kommandoer/bestridelse.ts:sperrenForPosten']],
-  ['SPERREN.krav', 'brevtekst', 'hindret bestridt', ['kommandoer/bestridelse.ts:sperrenForPosten']],
+  [
+    'SPERREN.krav',
+    'brevtekst',
+    'gjortOpp bestridt',
+    ['kommandoer/bestridelse.ts:sperrenForPosten'],
+  ],
   [
     'kommandoer/bestridelse.ts:sperrenForPosten',
     'predikat',
