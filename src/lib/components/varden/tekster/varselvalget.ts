@@ -54,7 +54,7 @@ export const VARSELVALGET = haerdet({
     `Hvor er ${underkategori === 'irregulaer_endring' ? 'den irregulære endringen' : 'forholdet'} varslet?`,
   flere: (antall: number) => (antall > 1 ? 'Du kan velge flere.' : undefined),
   mangler: 'Velg hvor det er varslet.',
-  laast: 'Varselet gjelder også dette kravet.',
+  laast: 'Varselet følger med i kravet og kan ikke velges bort.',
   /** Et varsel i lista. Stedet står først, så to varsler med samme navn kan skilles. */
   valget: (
     b: Brevref,

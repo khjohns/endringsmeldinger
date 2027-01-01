@@ -284,7 +284,7 @@ describe('varselet etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164)', () => {
     );
     expect(
       gruppen.getByRole('checkbox', {
-        name: /^Brev 2: Varsel om vederlagsjustering.*Varselet gjelder også dette kravet\.$/,
+        name: /^Brev 2: Varsel om vederlagsjustering.*Varselet følger med i kravet og kan ikke velges bort\.$/,
       })
     ).toBeDisabled();
     await kryss('Hvor er vederlagsjusteringen varslet?', /^Dette brevet/);
