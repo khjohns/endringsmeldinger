@@ -68,9 +68,9 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-46a | Godkjenner. Totalentreprenøren har varslet to ganger etter punkt 32.2, og byggherren mener at det siste varselet kom for sent, men ikke det første | Nei | – | Avklart med en gang, som SU-32. Byggherren svarer samlet | 12, svar 80 A, **VS-U166** |
 | SU-47 | Avslo, og totalentreprenøren har godtatt avslaget | Ja eller nei | Totalentreprenøren vil trekke påberopelsen | Tas ikke imot. Saken er alt avsluttet | 19 og 20 |
 | SU-48 | Saken er avsluttet | – | En part sender et krav, et varsel, et bytte av varsel, en forespørsel, et svar eller en godtakelse | Tas ikke imot. Dokumenter, innlegg og rettinger av dokumenter og datoer tas imot, og endrer ikke utfallet | 20 |
-| SU-49 | Saken er avsluttet | – | Totalentreprenøren starter en ny sak om det samme forholdet | Sakene viser til hverandre. Den nye viser hva som er trukket eller godtatt, med datoen. Varslene kan brukes med datoene de har. Krav og byggherrens svar følger ikke med | 10 og 20 |
-| SU-50 | Saken er avsluttet, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Totalentreprenøren krever dager i den nye saken | Byggherren kan vise til forespørselen og gjøre innsigelsen etter V4. Den nye saken viser når forespørselen ble sendt og levert, og når totalentreprenøren svarte | Svar 76 D, **VS-U163** punkt 5 |
-| SU-50a | Saken er åpen, eller en endringsordre omfatter den, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Totalentreprenøren krever dager i en annen sak | Som SU-50. Byggherrens svar på varselet følger ikke med, så de tar stilling til det på nytt | 10, svar 76 D, **VS-U163** punkt 5 |
+| SU-49 | Saken er avsluttet | – | Totalentreprenøren starter en ny sak om det samme forholdet | Sakene viser til hverandre. Den nye viser hva som er trukket eller godtatt, med datoen. Varslene kan brukes med datoene de har. Totalentreprenøren legger dem til som dokumenter i den nye saken og oppgir datoene. Krav og byggherrens svar følger ikke med | 10 og 20, **VS-U183** |
+| SU-50 | Saken er avsluttet, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Totalentreprenøren krever dager i den nye saken | Byggherren kan vise til forespørselen og gjøre innsigelsen etter V4, når den er lagt til som dokument i den nye saken. Den nye saken viser datoen parten har oppgitt, men ikke når forespørselen ble levert, og kan vise feil dag for svaret | Svar 76 D, **VS-U163** punkt 5 og **VS-U183** |
+| SU-50a | Saken er åpen, eller en endringsordre omfatter den, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Totalentreprenøren krever dager i en annen sak | Som SU-50. Byggherrens svar på varselet følger ikke med, så de tar stilling til det på nytt | 10, svar 76 D, **VS-U163** punkt 5 og **VS-U183** |
 | SU-50b | Totalentreprenøren har krevd dager, i saken eller i en annen | – | Byggherren vil be om dagene | Forespørselen tas imot så lenge saken ikke er avsluttet eller stengt. Er dagene krevd i saken, sier brevet det, og løsningen viser hva punkt 33.6.2 sier om det | Svar 76 D, **VS-U163** punkt 4 |
 | SU-50c | Saken er avsluttet | – | Byggherren legger inn en endringsordre på papir med dager for forholdet, også når den ble sendt før saken ble avsluttet | Posten legges inn uten å ta med saken, og fristen får dagene. Saken endres ikke | 20, svar 64 A, **EO-U78** |
 | SU-50d | Byggherren har sendt forespørselen fra løsningen | – | – | Løsningen viser når den ble sendt, og når den ble levert til prosjekthotellet. Mener totalentreprenøren at de mottok den senere, skriver de det i begrunnelsen. Løsningen avgjør ikke når den ble mottatt | V4, svar 75 A, **VS-U161** |
@@ -354,13 +354,13 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, og «Av
 
 ### <a id="forespoerselen-i-en-annen-sak"></a>Forespørselen når dagene kreves i en annen sak
 
-Byggherren ba om dagene i KOE-1, og totalentreprenøren krever dager i KOE-2. Det er det samme om KOE-1 er åpen, stengt eller avsluttet (SU-50 og SU-50a, svar 76 D, **VS-U163** punkt 4 og 5).
+Byggherren ba om dagene i KOE-1, og totalentreprenøren krever dager i KOE-2. Det er det samme om KOE-1 er åpen, stengt eller avsluttet (SU-50 og SU-50a, svar 76 D, **VS-U163** punkt 4 og 5). Forespørselen er lagt til som dokument i KOE-2, med datoen parten oppgir (**VS-U183**).
 
 ```mermaid
 flowchart TD
     A["BH ber om dagene i KOE-1"] --> B["TE krever dager i KOE-2"]
     B --> C{"Sier TE at brevet svarer på forespørselen?"}
-    C -->|"Ja"| D["Løsningen viser svaret med datoen"]
+    C -->|"Ja"| D["Løsningen viser kravet i KOE-2 som svaret, med datoen for kravet. Det kan være feil dag når totalentreprenøren svarte i KOE-1"]
     C -->|"Nei"| E["Løsningen viser kravet og sier ikke at svaret mangler"]
     D --> F["BH kan vise til forespørselen i KOE-2 og gjøre innsigelsen etter V4. Partene avgjør om den fører fram"]
     E --> F

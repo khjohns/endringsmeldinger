@@ -5642,7 +5642,8 @@
           "versjon": 2,
           "forstaaelse": [
             "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda.",
-            "Begge partene ser saken den nye kommer fra, og fra den gamle alle de nye. Den nye viser om påberopelsen i den gamle er trukket eller avslaget godtatt, med datoen."
+            "Begge partene ser saken den nye kommer fra, og fra den gamle alle de nye. Den nye viser om påberopelsen i den gamle er trukket eller avslaget godtatt, med datoen.",
+            "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13)."
           ],
           "neste": null
         }
@@ -13648,6 +13649,7 @@
           "forstaaelse": [
             "Begge partene ser forespørselen i tråden med tittelen «Forespørsel om spesifisert krav», datoen og veiledningen (U-3, U-7, BF-45 U-9).",
             "Brevet nevner ikke innsigelsen mot varselet etter punkt 33.4, fordi byggherren ikke har skrevet om den i begrunnelsen (D-3).",
+            "Lista over tidligere svar har ikke avslaget på forholdet. Byggherren skriver det selv (D-3).",
             "Forespørselen gir ingen virkning av seg selv; virkningen av at totalentreprenøren ikke svarer, står som veiledning (D-4).",
             "Byggherren kan fortsatt be om antall dager mens saken er åpen, og skriver hva forespørselen gjelder.",
             "TE ser «Svar på forespørselen» under forespørselen (BF-45 steg 7, M-5).",

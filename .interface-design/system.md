@@ -740,7 +740,8 @@ punktet. Det juridiske står i vedtakene, ikke her.
   et krav uten svar i en lukket sak. Byggherrens resultat, enighetens virkning,
   innsigelser, protester og passivitet står i linja under. Ligger det et innlegg etter siste
   brev i sporet, står det i linja under, uten tolkning ([OV-U99](../docs/plans/vedtak.md#ov-u99)
-  punkt 6). Presiserer [MM-U22](#mm-u22) og
+  punkt 6). Et krav som er falt bort, har «Falt bort» ([MM-U78](../docs/plans/vedtak.md#mm-u78)). Er det trukket først, står
+  «Trukket» ([MM-U80](../docs/plans/vedtak.md#mm-u80)). Presiserer [MM-U22](#mm-u22) og
   [MM-U24](#mm-u24) (snevret inn av [MM-U31](#mm-u31) og [MM-U37](../docs/plans/vedtak.md#mm-u37); presisert av
   [OV-U43](../docs/plans/vedtak.md#ov-u43)).
 - <a id="mm-u31"></a>**MM-U31** Betegnelsen gjelder til forespørselen er besvart, og bare så lenge saken ikke er lukket. Etter et godtatt
