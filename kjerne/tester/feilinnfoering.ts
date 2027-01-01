@@ -11213,7 +11213,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3288d',
     feilklasse: 'byggherren kan svare nei også når en av sakene gjelder en endring (EO-U71, #3288)',
     fil: 'kjerne/kommandoer/endringsordre.ts',
-    endringer: [['!gjelderEndring.includes(true)', 'gjelderEndring.includes(false)']],
+    endringer: [
+      ['!forstaatte.some((s) => s.gjelderEndring)', 'forstaatte.some((s) => !s.gjelderEndring)'],
+    ],
     mal: ['med en sak om en endring og en om svikt står pålegget'],
   },
   {
