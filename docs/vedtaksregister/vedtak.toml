@@ -21542,22 +21542,23 @@ hvem = "oppdragsgiver"
 kilde = ["#3661"]
 klasse = "vedtak"
 designdel = '''
-«Vis til» setter inn en setning i begrunnelsen.'''
+At «Vis til» fyller inn dato og brev i begrunnelsen.'''
 sporsmal = '''
-Hvordan skal byggherren vise til et tidligere svar? Direkte beskjed fra oppdragsgiver om krav 2, 6 og 9 i #3661.'''
-valgt = "Vis til"
+Oppfølgingsspørsmål til VS-U178 i [8265848627](https://github.com/khjohns/endringsmeldinger/issues/3661#issuecomment-8265848627), ordrett: «Skal avkryssingen utgå? Vilkår 1 i VS-U178 sier at byggherren krysser av, og at brevet henter dato og innhold fra det sendte brevet. Med skissen skriver byggherren henvisningen selv, og kan derfor skrive feil dato eller brev. Jeg anbefaler ja. ‹Vis til› fyller inn riktig dato og brev.»'''
+valgt = "Ja"
 svar = '''
-Oppdragsgiver 31.12, ordrett ([#3661](https://github.com/khjohns/endringsmeldinger/issues/3661#issuecomment-8265897889)): «Oppdragsgiver har valgt en enklere løsning enn vilkår 1 i VS-U178. Skjemaet viser fortsatt byggherrens tidligere svar. «Vis til» setter inn en vanlig setning i begrunnelsen, som byggherren kan endre. Ingen henvisning lagres.»'''
+Ja. Oppdragsgiver 31.12, ordrett: «1 ja» ([8265848627](https://github.com/khjohns/endringsmeldinger/issues/3661#issuecomment-8265848627)).'''
 forhold = [
   { art = "endrer", vedtak = "vs-u178" },
 ]
 folge = '''
-Erstatter vilkår 1 om avkryssing i VS-U178. Vilkår 2 og VS-U179 står. Ved revisjon identifiserer brevet fortsatt svaret det erstatter, uten å gjenta standpunktet (HF-U36 punkt 5). En retting av et omtalt dokument utløser ikke i seg selv ny vurdering av et framlagt svar.'''
+**Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** I vilkår 1 i VS-U178 utgår avkryssingen, og at brevet henter dato og innhold fra det byggherren har krysset av. At skjemaet viser de tidligere svarene med dato og hva de gjaldt, står. Det gjør også vilkår 2 og VS-U179. Kravene i #3661 leses slik: (krav 1) «Vis til» setter inn en vanlig setning i begrunnelsen, som byggherren kan endre. (krav 2) Brevet viser bare til tidligere svar når byggherren har skrevet det i begrunnelsen. (krav 6) Byggherren skriver selv henvisningen til et innlegg, et dokument eller en annen sak, også for fristen. (krav 9) Ingen henvisninger lagres, og leseren kontrollerer dem ikke. At feltene for første dato er borte, står. Løsningen har derfor ingen særregel for at et omtalt dokument rettes. I (f) i lesningen av VS-U178 sier brevet nå bare det byggherren selv skriver om tidligere svar. Ved revisjon sier brevet fortsatt hvilket svar det erstatter (HF-U36 punkt 5). Oppdragsgiver sendte selv beskjeden til Codex, som gjengir den i [8265897889](https://github.com/khjohns/endringsmeldinger/issues/3661#issuecomment-8265897889). Etter opplysning fra orkestratoren var teksten der orkestratorens utkast. Skjemaet bygges senere.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "Vis til"
+navn = "Ja"
+anbefalt = true
 tekst = '''
-Skjemaet viser fortsatt byggherrens tidligere svar med dato og hva de gjaldt. «Vis til» setter inn en vanlig setning i begrunnelsen som byggherren kan endre. Bare det byggherren skriver i begrunnelsen, omtaler tidligere standpunkter. Byggherren skriver selv henvisninger til innlegg, dokumenter og andre saker, også for fristen. Løsningen lagrer og kontrollerer ingen egne henvisninger på svaret.'''
+Avkryssingen utgår. Med skissen skriver byggherren henvisningen selv, og kan derfor skrive feil dato eller brev. «Vis til» fyller inn riktig dato og brev.'''
 
 [[gruppe]]
 tittel = "Endringsordre og forsering"

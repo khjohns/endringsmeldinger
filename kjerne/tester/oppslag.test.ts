@@ -2,6 +2,8 @@
  * #3661 punkt 11. TypeScript finner leserne av kildene til de to oppslagene.
  * Det omfatter også alias, destrukturering og oppslag med strenglitteraler.
  * Svelte-mapperen tar med skriptet og uttrykkene i malen i samme typekontroll.
+ * Utvalget av varsler blant utsagnene finnes bare ved en sammenligning av `art` med en strenglitteral,
+ * ikke ved `switch`, `includes`, destrukturering eller en navngitt konstant.
  * Kompilatoren ser ikke hensikten med en tillatt lesing, dynamiske nøkler
  * eller utypede kopier.
  */

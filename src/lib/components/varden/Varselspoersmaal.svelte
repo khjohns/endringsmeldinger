@@ -26,6 +26,7 @@
     valgfri,
     valgfriHjelp = SKJEMA.innsigelsenIkkeVentet(hjemmel),
     tidligere = [],
+    naa,
     varslene = [],
     mot = $bindable([]),
     aapen = false,
@@ -48,6 +49,8 @@
     /** Hjelpen når svaret er valgfritt, eller `null` når spørsmålet gjelder et varsel som er gitt. */
     valgfriHjelp?: string | null;
     tidligere?: readonly SvarISkjemaet[];
+    /** Se `TidligereInnsigelse`. */
+    naa?: readonly string[];
     /** Varslene kravposten bygger på etter bestemmelsen. */
     varslene?: readonly { id: string; tekst: string }[];
     /** Varslene innsigelsen gjelder. Tom er alle. */
@@ -85,7 +88,7 @@
 {#if aapent}
   <div class="varselet" class:lett>
     {@render foran?.()}
-    <TidligereInnsigelse id={`${navn}-foer`} {tidligere} {tittel} />
+    <TidligereInnsigelse id={`${navn}-foer`} {tidligere} {tittel} {naa} />
     {#if kompakt}
       <Knapperad
         {navn}

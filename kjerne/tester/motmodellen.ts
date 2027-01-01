@@ -1256,6 +1256,14 @@ function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boole
   );
 }
 
+const harKrav = (v: OmVederlaget | null | undefined): v is Vederlagskrav =>
+  !!v && typeof v === 'object' && 'krever' in v;
+
+const viserTil = (krav: Vederlagskrav, varsel: Varsel) =>
+  [...krav.viserTil, ...krav.krever.flatMap((p) => p.varsler)].some(
+    (v) => JSON.stringify(v) === JSON.stringify(varsel)
+  );
+
 /** Et svar på et varsel uten innsigelse, etter en innsigelse mot et annet varsel etter samme bestemmelse. */
 function ingenInnsigelseEtterEnAnnen({ brev, utfall }: Vederlagskjede): boolean {
   const siste = brev.at(-1)!;
@@ -1268,12 +1276,37 @@ function ingenInnsigelseEtterEnAnnen({ brev, utfall }: Vederlagskjede): boolean 
         (p) => ({ p34_1_3: p.mot34_1_3, p34_3_3: p.mot34_3_3, p34_4: p.merknad344 })[punkt] != null
       );
     });
+  const kravet = brev
+    .map((b) => b.vederlaget)
+    .filter((v) => v === 'trekker' || harKrav(v))
+    .at(-1);
+  // Bygger kravet på varselet, skal svaret stå i svaret på kravet, som i modellen.
+  const kravetByggerPaa = (varsel: Varsel) => harKrav(kravet) && viserTil(kravet, varsel);
+  // Modellen avviser også et svar på et varsel som ikke er sendt. Det skal kjernen også gjøre.
+  const erSendt = (varsel: Varsel) =>
+    brev
+      .slice(0, -1)
+      .some(
+        ({ fra, nr, varsler, vederlaget: v }) =>
+          fra === 'TE' &&
+          (varsler.some(
+            (x) =>
+              'brev' in varsel.sted &&
+              varsel.sted.brev === nr &&
+              x.punkt === varsel.punkt &&
+              x.gjelder === varsel.gjelder
+          ) ||
+            (harKrav(v) && viserTil(v, varsel)))
+      );
   return (
     utfall === null &&
     siste.forholdet === null &&
     siste.vederlaget === null &&
     siste.omVarsler.length > 0 &&
-    siste.omVarsler.every((x) => !x.innsigelse && harHatt(x.varsel.punkt))
+    siste.omVarsler.every(
+      (x) =>
+        !x.innsigelse && erSendt(x.varsel) && harHatt(x.varsel.punkt) && !kravetByggerPaa(x.varsel)
+    )
   );
 }
 
