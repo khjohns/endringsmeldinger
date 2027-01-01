@@ -385,7 +385,11 @@ describe('Dager som ikke står i en sendt endringsordre (EO-U77 punkt 2, FT-94)'
   });
 
   it.each([
-    ['avtalt', 'Partene er enige om 5 dager i sak KOE-9.'],
+    ['avtalt', 'Byggherren har godkjent 5 dager i sak KOE-9.'],
+    [
+      'avtalt_betinget',
+      'Byggherren har bare godkjent 5 dager subsidiært i sak KOE-9, fordi forholdet ikke er godkjent.',
+    ],
     ['godkjent', 'Byggherren har godkjent 5 dager i sak KOE-9.'],
     [
       'subsidiaert_til_forholdet',
@@ -404,7 +408,7 @@ describe('Dager som ikke står i en sendt endringsordre (EO-U77 punkt 2, FT-94)'
 
   it('dager i to saker har én setning hver, og grunnen til at de ikke er med, står én gang', () => {
     expect(visFristen(uendret([dagene('avtalt'), dagene('godkjent', 11)]))).toBe(
-      `Fristen er 16. august 2027 etter kontrakten. Partene er enige om 5 dager i sak KOE-9. Byggherren har godkjent 5 dager i sak KOE-11. ${IKKE_MED}`
+      `Fristen er 16. august 2027 etter kontrakten. Byggherren har godkjent 5 dager i sak KOE-9. Byggherren har godkjent 5 dager i sak KOE-11. ${IKKE_MED}`
     );
   });
 

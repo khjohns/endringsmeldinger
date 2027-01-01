@@ -544,4 +544,51 @@ describe('ny dato for et krav endringsordren har svart på (KA-U77, FT-96, #3687
     ] as const)
       expect(await datoene(steg, sak, krevd), sak).toMatchObject({ felles: true, nyDato: null });
   });
+
+  it('EO-2 erstatter posten KOE-2 bestrider, og svarer i samme post bare på et nytt krav i KOE-3: ingen av sakene har ny dato (EO-U59 regel 1)', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      gir('EO-1', 'KOE-1', 10),
+      bestridelsen('KOE-2', 'EO-1', ['F-EO-1'], {})[0]!,
+      ...koe('KOE-3', 5),
+      endringsordre(
+        'EO-2',
+        ['KOE-2', 'KOE-3'],
+        [post('F2', { 1: 15 }, { gjelder: ['KOE-3-f'], erstatter: ['F-EO-1'] })]
+      ),
+    ];
+    for (const [sak, krevd] of [
+      ['KOE-1', 10],
+      ['KOE-2', 15],
+      ['KOE-3', 5],
+    ] as const)
+      expect.soft(await datoene(steg, sak, krevd), sak).toMatchObject({
+        gjeldende: '2027-03-16',
+        felles: true,
+        nyDato: null,
+      });
+  });
+
+  it('EO-2 deler svaret på KOE-2 i en post for kravet og en som bare erstatter den bestridte: begge holdes utenfor ny dato (EO-U59 regel 1 og 8)', async () => {
+    const steg = [
+      ...koe('KOE-1', 20),
+      gir('EO-1', 'KOE-1', 20),
+      ...bestridelsen('KOE-2', 'EO-1', ['F-EO-1'], { 1: 40 }),
+      endringsordre(
+        'EO-2',
+        ['KOE-2'],
+        [
+          post('F2', { 1: 25 }, { gjelder: ['KOE-2-f'] }),
+          post('F3', { 1: 10 }, { erstatter: ['F-EO-1'] }),
+        ]
+      ),
+    ];
+    expect(await datoene(steg, 'KOE-2', 40)).toEqual({
+      gjeldende: '2027-04-05',
+      gitt: 25,
+      erstatter: 10,
+      felles: false,
+      nyDato: '2027-04-10',
+    });
+  });
 });

@@ -243,6 +243,7 @@
     "OV-U39",
     "KA-U77",
     "EO-U77",
+    "VS-U146",
     "KA-U78",
     "KA-U84",
     "KA-U79",
@@ -390,6 +391,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U77, #3687",
       "hva": "U-2, D-9 og S-3: fristen har bare dagene i endringsordrer som er sendt, og de andre dagene vises for seg."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U146, #3687",
+      "hva": "U-2: fristen sier at byggherren har godkjent dagene, også ved sammenfall. Er sammenfallet betinget, står det at dagene bare er godkjent subsidiært."
     }
   ]
 }
