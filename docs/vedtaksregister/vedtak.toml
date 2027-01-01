@@ -26504,7 +26504,7 @@ forhold = [
   { art = "presiserer", vedtak = "vs-u168" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** At enigheten ikke lenger er betinget når byggherren er enig i forholdet uten innsigelsen, står i VS-U168 og KA-U88 punkt 12. Advarselen er oppdragsgivers ønske og er design: Når byggherren tar med en slik sak i endringsordren, sier skjemaet kort at enigheten er betinget, og at endringsordren sier at byggherren er enig i forholdet. Ordlyden er ikke bestemt. Bygges i #3687.'''
+**Lesning, og ikke oppdragsgivers ord:** At enigheten ikke lenger er betinget når byggherren er enig i forholdet uten innsigelsen, står i VS-U168 og KA-U88 punkt 12. Oppdragsgiver ønsker en liten advarsel i skjemaet. Den er design. Orkestratoren har lagt til at den også sier at endringsordren sier at byggherren er enig i forholdet. At enigheten om et krav er betinget, gjelder bare når det er sammenfall om kravet (VS-U168). Ordlyden er ikke bestemt. **Ikke avgjort av svaret:** hva endringsordren sier når byggherren har gjort innsigelsen etter punkt 32.2 og er subsidiært enig i forholdet, og totalentreprenøren ikke har godtatt innsigelsen. Bygges i #3687.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
