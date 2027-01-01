@@ -121,7 +121,7 @@ describe('når byggherren avslo forholdet før endringsordren', () => {
     expect(tekst(k).includes('og svaret i brev 2')).toBe(!erSvaret);
     // Overskriften sier hvor avslaget står når endringsordren er svaret.
     expect(tekst(k)).toMatch(
-      erSvaret ? /Byggherrens standpunkt i brev 2 Byggherren/ : /Byggherrens standpunkt Byggherren/
+      erSvaret ? /Tidligere svar i brev 2 Byggherren/ : /Byggherrens standpunkt Byggherren/
     );
   });
 });

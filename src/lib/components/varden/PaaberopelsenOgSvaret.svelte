@@ -16,7 +16,7 @@
   import Varselendring from './Varselendring.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
   import { ENDRINGSORDREN, FORHOLDET } from './tekster';
-  import { standpunktetI, standpunktoverskrift } from './tekster/standpunktliste';
+  import { tidligereSvarI, standpunktoverskrift } from './tekster/standpunktliste';
   import { avslagetSomErGodtatt } from './tidligeresvar';
   import { varselendringen } from './varselbrevet';
 
@@ -80,7 +80,7 @@
         <section class="gruppe" class:dempet={!!linjer[0]!.vilkaar?.length}>
           <h3>
             {erErstattet && !linjer[0]!.vilkaar?.length
-              ? standpunktetI(svar)
+              ? tidligereSvarI(svar)
               : standpunktoverskrift({
                   vilkaar: linjer[0]!.vilkaar ?? [],
                   heller: !!linjer[0]!.heller,
