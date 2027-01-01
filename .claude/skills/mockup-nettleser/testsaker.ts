@@ -6181,16 +6181,16 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('textbox', { name: /^Beløp/ }).fill('150000');
       const eoSak = await sendEndringsordren(bh, `${ut}/uten-paalegg-1`);
       // Totalentreprenøren bestrider V1. Visningen har ikke handlingen, så den går rett til serveren.
-      const sakId = randomUUID();
       const opprettet = await kall('TE', '/api/kjerne/saker', {
         kommando_id: randomUUID(),
-        ny_sak_id: sakId,
         kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om beløpet i endringsordren' },
       });
+      if (opprettet.status !== 201) throw new Error(`Saken ble ikke opprettet: ${JSON.stringify(opprettet.kropp)}`);
       const koe = (opprettet.kropp as { sak_id: string }).sak_id;
       const k = await iSaken(koe);
       const eo = await iSaken(eoSak);
-      for (const bane of eo.saker.values()) k.saker.set('EO-1', bane);
+      // Serveren har alt skrevet henvisningen i EO-saken, så kjøreren skriver den ikke.
+      for (const bane of eo.saker.values()) k.saker.set('EO-1', { ...bane, skriv: async () => {} });
       const [v1] = (await k.saker.get('EO-1')!.journal())
         .flatMap((r) => (r.data.utsagn ?? []) as { id: string; art: string }[])
         .filter((u) => u.art === 'post');

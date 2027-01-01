@@ -153,6 +153,7 @@ export function ikkeForstaatt(
     bortfalt: tommeSpor(),
     bortfall: {},
     forholdAvklart: false,
+    avklartVedEndringsordren: false,
     forholdAvvist: false,
     inngaarIEndringsordre: null,
     bestridelsen: null,
@@ -556,10 +557,10 @@ function utledSporene(
   for (const delen of [staar, bortfalt])
     settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
   // SU-52, EO-U49 punkt 15 og 19: endringsordren er byggherrens svar på forholdet.
-  if (
-    inngaarIEndringsordre &&
-    endringsordrenGirEnighet({ spor: staar, bestridelsen, ...virkning })
-  ) {
+  const avklartVedEndringsordren =
+    inngaarIEndringsordre !== null &&
+    endringsordrenGirEnighet({ spor: staar, bestridelsen, ...virkning });
+  if (avklartVedEndringsordren) {
     virkning.forholdAvklart = true;
     for (const n of KRAVSPOR) staar[n].subsidiaer = [];
   }
@@ -692,6 +693,7 @@ function utledSporene(
     bortfalt,
     bortfall: Object.fromEntries(falt),
     ...virkning,
+    avklartVedEndringsordren,
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412,

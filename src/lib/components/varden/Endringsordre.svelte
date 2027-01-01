@@ -514,7 +514,7 @@
               <div aria-live="polite">
                 {#if nyeSvar.length}
                   <Melding art="info" levende={false}>
-                    {#each nyeSvar as tekst (tekst)}<p>{tekst}</p>{/each}
+                    {#each nyeSvar as tekst, i (i)}<p>{tekst}</p>{/each}
                   </Melding>
                 {/if}
               </div>

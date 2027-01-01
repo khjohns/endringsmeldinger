@@ -11431,6 +11431,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['skjemaet sier at endringsordren er et nytt svar'],
   },
   {
+    id: 'F3639g',
+    feilklasse:
+      'et utsagn endringsordren har gjort opp, kan bestrides igjen når avslaget var godtatt med vilkår (EO-U49 punkt 40, #3639)',
+    fil: 'kjerne/utledning/bestridelsen.ts',
+    endringer: [['u.avklartVedEndringsordren && siste', 'false && siste']],
+    mal: ['er avslaget i KOE-18 godtatt med vilkår om forholdet, har EO-2 gjort opp utsagnet'],
+  },
+  {
     id: 'F3699a',
     feilklasse: 'bestridelsen lagrer ikke at endringsordren var uten pålegg (DM-06, EO-U87, #3699)',
     fil: 'kjerne/kommandoer/skriving.ts',

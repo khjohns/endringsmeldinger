@@ -1455,7 +1455,7 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Endringsordren som svar: medOrdre gjør det motsatte: Svaret blir godkjent uten innsigelsen etter 32.2."
 tema = ["endringsordren og flere saker"]
-dekker = ["M:F3639b", "M:F3639e", "M:F3639f"]
+dekker = ["M:F3639b", "M:F3639e", "M:F3639f", "M:F3639g"]
 
 [[regel]]
 id = "FH-105"

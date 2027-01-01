@@ -268,6 +268,8 @@ export interface Utledning {
    * saken, avklarer det når forholdet er en endring (`endringsordrenGirEnighet`).
    */
   forholdAvklart: boolean;
+  /** Endringsordren saken inngår i, avklarte forholdet (`endringsordrenGirEnighet`). */
+  avklartVedEndringsordren: boolean;
   /**
    * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens avslag på forholdet, også subsidiært til en
    * påberopt preklusjon, og det er byggherrens siste svar. Saken er da avsluttet (VS-U146
