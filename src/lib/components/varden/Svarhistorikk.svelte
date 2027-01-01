@@ -15,7 +15,7 @@
     tidligere,
     felt = null,
     innsigelse = false,
-    flereBestemmelser = false,
+    utenSpoersmaal = false,
   }: {
     /** ID-en til svarene i korte linjer, som spørsmålet under viser til med `aria-describedby`. */
     id: string;
@@ -23,19 +23,24 @@
     felt?: Begrunnelsesfeltet | null;
     /** Byggherren gjør gjeldende en innsigelse i svaret som skrives. */
     innsigelse?: boolean;
-    /** Feltet gjelder svar etter flere bestemmelser, så tittelen og setningen nevner punktet. */
-    flereBestemmelser?: boolean;
+    /**
+     * Brevet har ikke noe spørsmål om varselet, og feltet gjelder svar etter flere bestemmelser. Da
+     * nevner tittelen og setningen punktet, og setningen byttes ikke ut etter et valg (VS-U181).
+     */
+    utenSpoersmaal?: boolean;
   } = $props();
 
   async function visTil(x: SvarISkjemaet) {
     if (!felt) return;
     const { id } = felt;
     felt.skriv(
-      medSetningen(
-        felt.tekst,
-        henvisningssetningen(x, innsigelse, flereBestemmelser),
-        henvisningssetningen(x, !innsigelse, flereBestemmelser)
-      )
+      utenSpoersmaal
+        ? medSetningen(felt.tekst, henvisningssetningen(x, true, true))
+        : medSetningen(
+            felt.tekst,
+            henvisningssetningen(x, innsigelse),
+            henvisningssetningen(x, !innsigelse)
+          )
     );
     await tick();
     const el = document.getElementById(id);
@@ -48,7 +53,7 @@
 {#if tidligere.length}
   <div class="historikk">
     <p id={`${id}-tittel`} class="tittel">
-      {SVARHISTORIKK.tittel}<span class:visually-hidden={!flereBestemmelser}
+      {SVARHISTORIKK.tittel}<span class:visually-hidden={!utenSpoersmaal}
         >{SVARHISTORIKK.etter(tidligere[0]!.standpunkt.hjemmel)}</span
       >
     </p>

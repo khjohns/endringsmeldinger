@@ -832,8 +832,7 @@
             tekst: utkast.begrunnelse,
             skriv: (tekst) => (utkast.begrunnelse = tekst),
           }}
-          innsigelse
-          flereBestemmelser
+          utenSpoersmaal
         />
       {/each}
       <Tekstomraade

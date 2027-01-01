@@ -149,6 +149,17 @@ it('en forespørsel som ble lagret uten at svaret kom fram, sendes ikke en gang 
   expect(tekst(document.body)).toMatch(/[Ss]endt til totalentreprenøren/);
 });
 
+it('et nytt trykk på «Vis til» bytter ikke ut det byggherren har skrevet om', async () => {
+  await skjemaet(medInnsigelser());
+  await fireEvent.click(visTil()[0]!);
+  const endret = begrunnelsen()
+    .value.replace('til innsigelsen', 'til svaret')
+    .replace(' mot ', ' på ');
+  await fireEvent.input(begrunnelsen(), { target: { value: endret } });
+  await fireEvent.click(visTil()[0]!);
+  expect(begrunnelsen().value.startsWith(endret)).toBe(true);
+});
+
 it('uten tidligere svar står bare feltet for begrunnelsen', async () => {
   const s = sak();
   s.send('TE', PAABEROPELSE);
