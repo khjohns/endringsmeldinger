@@ -9,11 +9,13 @@
   import { svareneFoer } from './innsigelser';
   import Svarutfelling from './Svarutfelling.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
+  import { endringsordrenFor, type EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Kravkort from './Kravkort.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Varselendring from './Varselendring.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
-  import { FORHOLDET } from './tekster';
+  import { ENDRINGSORDREN, FORHOLDET } from './tekster';
   import { standpunktoverskrift } from './tekster/standpunktliste';
   import { avslagetSomErGodtatt } from './tidligeresvar';
   import { varselendringen } from './varselbrevet';
@@ -23,6 +25,7 @@
     alle,
     innhold,
     sporvisning,
+    endringsordren = null,
   }: {
     u: Utledning;
     /** Brevene i saken (`brevene(u)`). */
@@ -30,6 +33,7 @@
     /** Innholdet i brevene om forholdet (`brevinnholdene(u)`). */
     innhold: Map<string, Brevinnholdet>;
     sporvisning: Sideprops['sporvisning'];
+    endringsordren?: EndringsordrenISaken | null;
   } = $props();
 
   const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
@@ -58,6 +62,13 @@
 {#if paaberopelse}
   <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
     {#if svar}
+      <!-- EO-U80, EO-U86: endringsordren er byggherrens nye svar på et forhold det er en innsigelse mot. -->
+      {#if endringsordrenFor(u, 'forhold') === 'svaret'}
+        <p class="ikke-svart endret">
+          <Endringsordrenavn eo={endringsordren} />
+          {ENDRINGSORDREN.erSvaret('forhold')}
+        </p>
+      {/if}
       {#if endringen?.svaret === svar.id}
         <div class="endret"><Varselendring {endringen} /></div>
       {/if}
@@ -87,6 +98,7 @@
             {u}
             spor="forhold"
             ikkeBesvart={FORHOLDET.ikkeBesvart}
+            {endringsordren}
           />{/if}
       </p>
     {/if}
