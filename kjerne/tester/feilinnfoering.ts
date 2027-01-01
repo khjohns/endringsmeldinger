@@ -11116,6 +11116,7 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
         'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
+        'src/lib/components/varden/__tests__/visTil.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,
