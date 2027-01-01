@@ -178,15 +178,24 @@ dekker = ["K:kjerne/kommandoer/endringsordre.ts:hindrer:PAABEROPELSE_IKKE_SENDT"
 
 [[regel]]
 id = "EB-14"
-regel = "Endringsordren viser til brevet med påberopelsen med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede."
+regel = "Endringsordren viser til brevet med påberopelsen og til brevene med de gjeldende kravene med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede."
 sted = ["kjerne/kommandoer/endringsordre.ts:hindrer"]
-belegg = ["LV-U44", "LV-U53"]
+belegg = ["LV-U44", "LV-U53", "LV-U88 punkt 9", "LV-U117"]
+tester = [
+  "kjerne/tester/endringsordreposter.test.ts: viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet, som er avslått (#3509)",
+  "kjerne/tester/endringsordre.test.ts: LV-U88 punkt 9: et krav uten merking avvises og nevnes, også når påberopelsen har den",
+]
 utfall = "med videre"
 grunn = "Den rettede datoen har verken egen feilkode eller feilinnføring i denne delen."
 dekning = "mangler"
 i_det_nye = "Utstedelse av endringsordren: Henvisningen til påberopelsen mangler."
 tema = ["endringsordren og flere saker"]
-dekker = ["K:kjerne/kommandoer/endringsordre.ts:hindrer:PAABEROPELSEN_KAN_IKKE_OMTALES"]
+dekker = [
+  "K:kjerne/kommandoer/endringsordre.ts:hindrer:BREVET_KAN_IKKE_OMTALES",
+  "M:F3509a",
+  "M:F3509b",
+  "M:F3509c",
+]
 
 [[regel]]
 id = "EB-15"

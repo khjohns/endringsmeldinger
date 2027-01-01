@@ -387,6 +387,12 @@ export const OPPGJOERETS_ORD = {
 
 // ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
 
+/** Brevet med det gjeldende kravet i sporet i en sak endringsordren omfatter, omtalt. */
+export interface Kravbrev {
+  spor: 'vederlag' | 'frist';
+  brev: string;
+}
+
 /** EO-U49 punkt 17, 19 og 20, og EO-U22. */
 export const ENDRINGSORDRENS_ORD = {
   tittel: (sakensKode: string) => `Endringsordre ${sakensKode}`,
@@ -400,9 +406,24 @@ export const ENDRINGSORDRENS_ORD = {
     overskrift: 'Sakene endringsordren omfatter',
     /** En KOE-sak uten kode, fordi den ikke har brev fra løsningen (LV-U47). */
     utenKode: (tittel: string) => `saken «${tittel}»`,
-    /** Én setning per sak, med brevet med påberopelsen (LV-U44, LV-U53). */
-    omfatter: (sak: string, paaberopelsen: string) =>
-      `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.`,
+    /**
+     * Saken med brevet med påberopelsen og brevene med kravene (LV-U44, LV-U53, LV-U88 punkt 9,
+     * LV-U117). Krav i samme brev nevnes sammen.
+     */
+    omfatter: (sak: string, paaberopelsen: string, kravbrevene: readonly Kravbrev[]) => {
+      const navnene = new Map<string, string[]>();
+      for (const { spor, brev } of kravbrevene)
+        navnene.set(brev, [
+          ...(navnene.get(brev) ?? []),
+          spor === 'vederlag' ? 'vederlagskravet' : 'fristkravet',
+        ]);
+      const ledd = [...navnene].map(([brev, navn], i) =>
+        i ? `${liste(navn)} i ${brev}` : `${stor(liste(navn))} står i ${brev}`
+      );
+      return `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.${
+        ledd.length ? ` ${ledd.join(', og ')}.` : ''
+      }`;
+    },
     /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
       `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,

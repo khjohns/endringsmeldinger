@@ -9,7 +9,7 @@
 import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import type { LestAnnenSak } from './bestridelse.ts';
-import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
+import { ENDRINGSORDRENS_ORD, type Kravbrev } from '../frosset/ordlyd.ts';
 import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import {
   endringsordrebrevet,
@@ -55,6 +55,7 @@ import {
   type Avvisning,
   type Dokument,
   type Journalrad,
+  type Krav,
   type Sakskode,
   type Utsagn,
 } from '../typer.ts';
@@ -275,20 +276,29 @@ function hindrer(
     };
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
-  const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
-  // LV-U44, LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
-  const paaberopelsen = omtalen(brevet);
-  if (paaberopelsen === null)
-    return {
-      avvisning: avvis(
-        'PAABEROPELSEN_KAN_IKKE_OMTALES',
-        `Brevet med påberopelsen i ${omtalt} har ingen merking endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
-      ),
-    };
-  // Saken omtalt inne i en setning, i avvisningene for postene.
+  // Saken omtalt inne i en setning, i avvisningene under.
   const iSetningen = omtalt[0].toLowerCase() + omtalt.slice(1);
+  // LV-U44, LV-U53: brevet viser til et brev i saken med merkingen og datoen (#3060).
+  const brevetMed = (k: Krav): string | null =>
+    omtalen(dokumentene.find((d) => d.id === k.dokument) as Dokument);
+  const utenMerking = (det: string) => ({
+    avvisning: avvis(
+      'BREVET_KAN_IKKE_OMTALES',
+      `Brevet med ${det} i ${iSetningen} har ingen merking endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
+    ),
+  });
+  const paaberopelsen = brevetMed(krav);
+  if (paaberopelsen === null) return utenMerking('påberopelsen');
   const kravene = kraveneISaken(u, iSetningen);
   if (!Array.isArray(kravene)) return { avvisning: kravene };
+  // LV-U88 punkt 9, LV-U117: brevene med kravene byggherren tar stilling til.
+  const kravbrevene: Kravbrev[] = [];
+  for (const spor of ['vederlag', 'frist'] as const) {
+    if (!kravene.some((k) => k.spor === spor)) continue;
+    const brev = brevetMed(u.spor[spor].gjeldendeKrav!);
+    if (brev === null) return utenMerking(spor === 'frist' ? 'fristkravet' : 'vederlagskravet');
+    kravbrevene.push({ spor, brev });
+  }
   // EO-U49 punkt 21 og 25: brevet med enigheten om dagene, som en post kan gjengi. Holderen er
   // hendelsen med aksepten, eller svaret ved sammenfall (`Enighet.holder`).
   const enighet = enighetenOmDagene(u);
@@ -317,6 +327,7 @@ function hindrer(
       sakskode,
       tittel: sak.tittel,
       paaberopelsen,
+      kravbrevene,
       kravene,
       enigheten,
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.

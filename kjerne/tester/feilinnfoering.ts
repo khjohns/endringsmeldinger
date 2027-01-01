@@ -11094,6 +11094,36 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["else if (betegnelse === 'avslaget_paa_forholdet_godtatt')", 'else if (false)']],
     mal: ['avslaget på forholdet som er godtatt, med dagen godtakelsen ble sendt'],
   },
+  {
+    id: 'F3509a',
+    feilklasse: 'endringsordren viser ikke brevene med kravene (LV-U88 punkt 9, #3509)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['    kravbrevene.push({ spor, brev });\n', '']],
+    mal: [
+      'viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet',
+      'viser hver sak med sine egne krav',
+    ],
+  },
+  {
+    id: 'F3509b',
+    feilklasse:
+      'endringsordren viser den første versjonen av kravet i stedet for den gjeldende (LV-U88 punkt 9, #3509)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['brevetMed(u.spor[spor].gjeldendeKrav!)', 'brevetMed(u.spor[spor].krav[0]!)']],
+    mal: ['viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet'],
+  },
+  {
+    id: 'F3509c',
+    feilklasse: 'et krav uten merking stopper ikke endringsordren (LV-U53, #3509)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [
+      [
+        "if (brev === null) return utenMerking(spor === 'frist' ? 'fristkravet' : 'vederlagskravet');",
+        'if (brev === null) continue;',
+      ],
+    ],
+    mal: ['et krav uten merking avvises og nevnes'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

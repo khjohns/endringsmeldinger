@@ -39,6 +39,7 @@ import {
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
+  type Kravbrev,
 } from './ordlyd.ts';
 import { registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
@@ -668,6 +669,8 @@ export interface OmfattetSak {
    * brevet viser til (LV-U44, LV-U53, MM-U50, LV-U92).
    */
   paaberopelsen: string;
+  /** Brevet med det gjeldende kravet i hvert spor byggherren tar stilling til, omtalt på samme måte. */
+  kravbrevene: readonly Kravbrev[];
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
   /**
@@ -732,7 +735,9 @@ export function endringsordretekst(
     s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)
   );
   if (sakene.length) {
-    const referanser = sakene.map((s, i) => ord.sakene.omfatter(omtalt[i], s.paaberopelsen));
+    const referanser = sakene.map((s, i) =>
+      ord.sakene.omfatter(omtalt[i], s.paaberopelsen, s.kravbrevene)
+    );
     avsnitt.push(
       punkt(sakpunktet, ord.sakene.overskrift, [
         ...referanser,

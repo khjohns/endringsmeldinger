@@ -547,10 +547,11 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning.begrensninger', 'predikat', 'grunn', ['kommandoer/endringsordre.ts:utstedelse']],
   // LV-U47: en KOE-sak uten kode omtales med tittelen i avvisningen.
   ['Domenehendelse', 'utsagn', 'sakstype tittel', ['kommandoer/endringsordre.ts:hindrer']],
-  ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts:hindrer']],
-  ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts:hindrer']],
-  // LV-U53, #3060: endringsordren viser til påberopelsen med merkingen og datoen.
-  ['frosset/brevdeler.ts', 'brevtekst', 'omtalen', ['kommandoer/endringsordre.ts:hindrer']],
+  ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts']],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts']],
+  ['Kravet', 'relasjon', 'spor', ['kommandoer/endringsordre.ts']],
+  // LV-U53, #3060: endringsordren viser til påberopelsen og kravene med merkingen og datoen.
+  ['frosset/brevdeler.ts', 'brevtekst', 'omtalen', ['kommandoer/endringsordre.ts']],
   ['Journalrad', 'rad', 'data', ['kommandoer/endringsordre.ts:utstedelse']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE KRAV_OM_ENDRINGSORDRE', ['kommandoer/endringsordre.ts']],
   // EO-U49 punkt 1: handlingene i en KOE-sak avvises i en EO-sak.

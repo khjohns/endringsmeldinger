@@ -16,7 +16,7 @@ import { utled } from '../sakstyper/register.ts';
 import type { Journalrad, Sakskode } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { medKravpostIder } from './klient.ts';
-import { type Data, KLAR_OVER, PAABEROPELSE, medFristen, sak, svar } from './brevsak.ts';
+import { type Data, FRISTKRAV, KLAR_OVER, PAABEROPELSE, medFristen, sak, svar } from './brevsak.ts';
 
 const EO_SAK = '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20';
 const EO_3: Sakskode = { kode: 'eo', loepenummer: 3 };
@@ -258,7 +258,30 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
     ).toMatchObject({
       godtatt: false,
       feil: 'REGELBRUDD',
-      avvisning: { regel: 'PAABEROPELSEN_KAN_IKKE_OMTALES' },
+      avvisning: { regel: 'BREVET_KAN_IKKE_OMTALES' },
+    });
+  });
+
+  it('LV-U88 punkt 9: et krav uten merking avvises og nevnes, også når påberopelsen har den', () => {
+    const koe = paaberopt();
+    koe.endreForkortelse('');
+    koe.send('TE', FRISTKRAV);
+    const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
+    expect(
+      utstedelse(
+        kommando(['koe-17'], { avslag: [{ gjelder: koe.krav('frist') }] }),
+        kontekst(),
+        omfattet,
+        KJERNE,
+        { sendes: false }
+      )
+    ).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: {
+        regel: 'BREVET_KAN_IKKE_OMTALES',
+        melding: expect.stringContaining('Brevet med fristkravet i sak KOE-17 har ingen merking'),
+      },
     });
   });
 

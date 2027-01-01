@@ -535,6 +535,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `BESTRIDELSE_UTEN_ENDRINGSORDRE` | EO-30 | — |
 | `BESTRIDELSE_UTEN_PAABEROPELSE` | EO-30 | — |
 | `BESTRIDT_UTEN_ERSTATNING` | EO-31 | — |
+| `BREVET_KAN_IKKE_OMTALES` | — | Kontrollen av kommandoen: endringsordren viser til brevene med påberopelsen og kravene med merkingen og datoen (LV-U53, LV-U88 punkt 9), og et brev uten merking kan den ikke vise til (#3060). Serveren sender ikke et brev uten merking, så avvisningen gjelder bare en journal fra før det. Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts`. |
 | `BREVTEKST_MANGLER` | — | Avvisningen av en kommando uten den låste teksten avsenderen har sett (LV-U2). Ingen rad sier den; bevis-saken `F-MM-LV-U2-uten-tekst` står ved KA-51, som har LV-U2 som kilde, og prøver den med opsjonen `brevtekst: false` i kjøreren (#877). Den prøves også i `kjerne/tester/brevtekst.test.ts` og `kjerne/tester/opprettelse.test.ts`. |
 | `DATOEN_ER_UENDRET` | GR-36, GR-38 | — |
 | `DATOEN_KAN_IKKE_ENDRES` | GR-37 | — |
@@ -584,7 +585,6 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `KRAV_TRUKKET` | KA-39 | — |
 | `KRAV_UTENFOR_BESTRIDELSEN` | EO-30 | — |
 | `KRAV_UTEN_VALG` | EO-29 | — |
-| `PAABEROPELSEN_KAN_IKKE_OMTALES` | — | Kontrollen av kommandoen: endringsordren viser til brevet med påberopelsen med merkingen og datoen (LV-U53), og et brev uten merking kan den ikke vise til (#3060). Serveren sender ikke et brev uten merking, så avvisningen gjelder bare en journal fra før det. Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts`. |
 | `PAABEROPELSE_IKKE_SENDT` | VS-06 | — |
 | `PAALEGGET_IKKE_BESKREVET` | GR-35 | — |
 | `POST_MOT_FRADRAGET_UTEN_BELOEP` | EO-31 | — |

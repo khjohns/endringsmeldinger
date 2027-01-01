@@ -671,9 +671,11 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'OmfattetSak',
     'relasjon',
-    'sakskode tittel paaberopelsen enigIForholdet ikkeEnEndring',
+    'sakskode tittel paaberopelsen kravbrevene enigIForholdet ikkeEnEndring',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
+  // LV-U88 punkt 9: brevene med kravene ved hver sak.
+  ['Kravbrev', 'brevtekst', 'spor brev', ['frosset/ordlyd.ts']],
   // EO-U49 punkt 19 (EO-U47): den faste teksten for en sak om svikt nevner forholdet.
   [
     'spor/forhold/tekst.ts',

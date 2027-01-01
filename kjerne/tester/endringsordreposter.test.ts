@@ -116,6 +116,68 @@ function enigOmFristen(s: Sak): Sak {
   return s;
 }
 
+describe('LV-U88 punkt 9 og LV-U117: brevene med kravene står ved hver sak i endringsordren', () => {
+  /** Punktet om sakene i brevet, ett avsnitt per setning. */
+  const sakene = (u: ReturnType<typeof utsted>) => {
+    if (!u.godtatt) throw new Error(u.avvisning.melding);
+    const { brevtekst, deres_ref } = u.brev.data as {
+      brevtekst: { punkt: string; laast: string }[];
+      deres_ref?: string[];
+    };
+    return {
+      avsnitt: brevtekst.find((a) => a.punkt === 'sakene')!.laast.split('\n\n'),
+      deresRef: deres_ref,
+    };
+  };
+
+  /** Påberopelsen er brev 1, vederlagskravet 2, fristkravet 3 og den nye versjonen av vederlagskravet 4. */
+  function revidert(): Sak {
+    const s = sakMedKrav();
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(150000) });
+    return s;
+  }
+
+  it('viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet, som er avslått (#3509)', () => {
+    const s = revidert();
+    const { avsnitt, deresRef } = sakene(
+      utsted([['koe-17', s, KOE_17]], {
+        poster: [vederlagspost([p1(s)], { beloep: 120000 })],
+        avslag: [{ gjelder: fristkravet(s) }],
+      })
+    );
+    expect(avsnitt[1]).toMatch(
+      /^Endringsordren omfatter sak KOE-17 \(«Endret fundamentering»\), påberopt i brev K201-KOE-017-01 av [^.]*\. [^.]* 2026\. Vederlagskravet står i brev K201-KOE-017-04 av [^.]*\. [^.]* 2026, og fristkravet i brev K201-KOE-017-03 av [^.]*\. [^.]* 2026\.$/
+    );
+    expect(avsnitt.join('\n')).not.toContain('K201-KOE-017-02');
+    expect(deresRef ?? []).toEqual([]);
+  });
+
+  it('viser hver sak med sine egne krav, og ingen krav for saken som ikke har noen', () => {
+    const a = revidert();
+    const b = sak(undefined, KOE_18);
+    b.send('TE', PAABEROPELSE);
+    b.send('TE', FRISTKRAV);
+    const c = sak(undefined, { kode: 'koe', loepenummer: 19 });
+    c.send('TE', PAABEROPELSE);
+    const { avsnitt } = sakene(
+      utsted(
+        [
+          ['koe-17', a, KOE_17],
+          ['koe-18', b, KOE_18],
+          ['koe-19', c, { kode: 'koe', loepenummer: 19 }],
+        ],
+        { avslag: [p1(a), fristkravet(a), fristkravet(b)].map((gjelder) => ({ gjelder })) }
+      )
+    );
+    const kodene = avsnitt.slice(1, 4).map((x) => x.match(/K201-KOE-\d{3}-\d{2}/g));
+    expect(kodene).toEqual([
+      ['K201-KOE-017-01', 'K201-KOE-017-04', 'K201-KOE-017-03'],
+      ['K201-KOE-018-01', 'K201-KOE-018-02'],
+      ['K201-KOE-019-01'],
+    ]);
+  });
+});
+
 describe('EO-U49 punkt 69: hvert krav inngår i en post eller avslås', () => {
   it('stopper uten et valg for hvert krav og sier hvilke krav som mangler (KRAV_UTEN_VALG)', () => {
     const s = sakMedKrav();
