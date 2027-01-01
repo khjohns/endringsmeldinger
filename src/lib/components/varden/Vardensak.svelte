@@ -847,8 +847,9 @@
     const aapnet =
       arbeid.art !== 'les' && (arbeid.art === 'utkast' ? arbeid.id : arbeid.utkast) === id;
     brevetErSendt(x, sendt.forsoek.kommando.type);
-    if (!aapnet) return;
-    tilArbeid(LES, valgt, true);
+    // Arbeider parten med noe annet, blir parten der. Etter en ny lasting står saken åpen.
+    if (aapnet) tilArbeid(LES, valgt, true);
+    else if (arbeid.art !== 'les') return;
     melding = { tekst: MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'), art: 'sendt' };
   }
   /** Brevet i `k` sendes ikke mens et tidligere brev fra det samme utkastet kan være lagret. */

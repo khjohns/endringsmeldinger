@@ -129,8 +129,27 @@ it('en forespørsel som ble lagret uten at svaret kom fram, er ikke et utkast n�
   const { s, vist } = await lagretUtenSvar();
   const etter = await aapne(s);
   await waitFor(() => expect(lagrede()).toHaveLength(0));
+  expect(await screen.findByText(/^Brevet er sendt til totalentreprenøren/)).toBeVisible();
   expect(screen.queryByRole('button', { name: SAKEN.fortsettUtkastet })).toBeNull();
   expect(new Set([...vist.kommandoIder, ...etter.kommandoIder]).size).toBe(1);
+});
+
+it('et avsluttende mellomrom etter sendingen gir ikke et nytt utkast av et brev som er lagret', async () => {
+  const { s } = await lagretUtenSvar();
+  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
+  await fireEvent.input(hvaFeltet()!, { target: { value: `${GJELDER} ` } });
+  await aapne(s);
+  await waitFor(() => expect(lagrede()).toHaveLength(0));
+});
+
+it('en ny tekst etter sendingen står som et nytt utkast når brevet er lagret', async () => {
+  const { s } = await lagretUtenSvar();
+  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
+  await fireEvent.input(hvaFeltet()!, { target: { value: 'Noe annet.' } });
+  const { kommandoIder } = await aapne(s);
+  await waitFor(() => expect(kommandoIder).toHaveLength(1));
+  await knapp(SAKEN.fortsettUtkastet);
+  expect(hvaFeltet()).toHaveValue('Noe annet.');
 });
 
 it('når påberopelsen er trukket, står begge tekstene med forklaringen til byggherren forkaster utkastet', async () => {

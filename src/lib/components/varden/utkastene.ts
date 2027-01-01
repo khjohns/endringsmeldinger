@@ -82,9 +82,12 @@ export interface Sending {
 
 /** Det skjemaene holder rede på selv: opplastingen, og postene slik de sto i brevet. */
 const IKKE_VALGT = ['opplasting', 'iBrevet'];
-/** Det parten har valgt og skrevet, slik det står nå. */
+/** Det parten har valgt og skrevet, slik det står nå. Mellomrom rundt en tekst gir ikke et annet brev. */
 export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
-  JSON.stringify(x.valg, (felt, v: unknown) => (IKKE_VALGT.includes(felt) ? undefined : v));
+  JSON.stringify(x.valg, (felt, v: unknown) => {
+    if (IKKE_VALGT.includes(felt)) return undefined;
+    return typeof v === 'string' ? v.trim() : v;
+  });
 
 /** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */
 export function utenOpplasting(x: Utkast): Utkast {
