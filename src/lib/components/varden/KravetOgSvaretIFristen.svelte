@@ -12,6 +12,7 @@
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
+  import type { EndringsordrenISaken } from './endringsordresvaret';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
@@ -23,6 +24,7 @@
     k,
     u,
     alle,
+    endringsordren = null,
     fristtabell,
     onforholdet,
     sporvisning = null,
@@ -31,6 +33,7 @@
     u: Utledning;
     /** Brevene i saken (`brevene(u)`). */
     alle: Brevet[];
+    endringsordren?: EndringsordrenISaken | null;
     fristtabell: Fristtabellen;
     /** Brukeren går til siden for forholdet fra forbeholdet. */
     onforholdet?: () => void;
@@ -138,7 +141,7 @@
       </section>
     {/each}
     {#if !svart}<p class="ikke-svart">
-        <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} />
+        <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} {endringsordren} />
       </p>
       {#each fordelSvarene([], tidligere).resten as svar (svar[0]!.standpunkt.id)}
         <Svarutfelling {svar} />

@@ -9,12 +9,14 @@
   import { svareneFoer } from './innsigelser';
   import Svarutfelling from './Svarutfelling.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
+  import { endringsordrenFor, type EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Kravkort from './Kravkort.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Varselendring from './Varselendring.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
-  import { FORHOLDET } from './tekster';
-  import { standpunktoverskrift } from './tekster/standpunktliste';
+  import { ENDRINGSORDREN, FORHOLDET } from './tekster';
+  import { tidligereSvarI, standpunktoverskrift } from './tekster/standpunktliste';
   import { avslagetSomErGodtatt } from './tidligeresvar';
   import { varselendringen } from './varselbrevet';
 
@@ -23,6 +25,7 @@
     alle,
     innhold,
     sporvisning,
+    endringsordren = null,
   }: {
     u: Utledning;
     /** Brevene i saken (`brevene(u)`). */
@@ -30,6 +33,7 @@
     /** Innholdet i brevene om forholdet (`brevinnholdene(u)`). */
     innhold: Map<string, Brevinnholdet>;
     sporvisning: Sideprops['sporvisning'];
+    endringsordren?: EndringsordrenISaken | null;
   } = $props();
 
   const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
@@ -39,6 +43,8 @@
   // Avslaget kan være godtatt etter en ny versjon, som da står uten et svar (KA-U92).
   const avslaget = $derived(avslagetSomErGodtatt(u));
   const endringen = $derived(varselendringen(u));
+  /** Endringsordren er byggherrens nye svar (EO-U80, EO-U86). */
+  const erErstattet = $derived(endringsordrenFor(u, 'forhold') === 'svaret');
   /** Standpunkter med samme vilkår, i rekkefølgen i brevet (OV-U32). */
   const grupper = $derived.by(() => {
     const ut: Brevinnholdet['standpunkter'][] = [];
@@ -56,18 +62,29 @@
 </script>
 
 {#if paaberopelse}
-  <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
+  <Kravkort
+    tittel={FORHOLDET.kortet}
+    kilde={FORHOLDET.kilde(paaberopelse, erErstattet ? null : svar)}
+  >
     {#if svar}
+      {#if erErstattet}
+        <p class="ikke-svart endret">
+          <Endringsordrenavn eo={endringsordren} />
+          {ENDRINGSORDREN.erSvaret('forhold')}
+        </p>
+      {/if}
       {#if endringen?.svaret === svar.id}
         <div class="endret"><Varselendring {endringen} /></div>
       {/if}
       {#each grupper as linjer, i (i)}
         <section class="gruppe" class:dempet={!!linjer[0]!.vilkaar?.length}>
           <h3>
-            {standpunktoverskrift({
-              vilkaar: linjer[0]!.vilkaar ?? [],
-              heller: !!linjer[0]!.heller,
-            })}
+            {erErstattet && !linjer[0]!.vilkaar?.length
+              ? tidligereSvarI(svar)
+              : standpunktoverskrift({
+                  vilkaar: linjer[0]!.vilkaar ?? [],
+                  heller: !!linjer[0]!.heller,
+                })}
           </h3>
           <ul>
             {#each linjer as l (l.standpunkt.id)}
@@ -87,6 +104,7 @@
             {u}
             spor="forhold"
             ikkeBesvart={FORHOLDET.ikkeBesvart}
+            {endringsordren}
           />{/if}
       </p>
     {/if}

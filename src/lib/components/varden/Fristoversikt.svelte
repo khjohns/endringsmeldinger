@@ -36,6 +36,7 @@
     type Sideprops,
   } from './lesing';
   import { FRISTEN, FRISTSVAR, dagensDato, kalenderdager } from './tekster';
+  import { endringsordrenFor } from './endringsordresvaret';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
 
   let {
@@ -59,6 +60,7 @@
     forslag,
     levering,
     vedleggslevering,
+    endringsordren = null,
   }: Sideprops = $props();
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
@@ -160,6 +162,9 @@
     erKrav={harKrav}
     kravTil={kravVedSvaret}
     svarfrist={FRISTEN.svarfrist}
+    besvartIEndringsordren={endringsordrenFor(u, 'frist') === 'svaret'
+      ? u.spor.frist.gjeldendeKrav?.dokument
+      : undefined}
     {oninnlegg}
   />
   <Datolinjer {b} {akseptfrist} />
@@ -203,6 +208,7 @@
     {k}
     {u}
     {alle}
+    {endringsordren}
     {fristtabell}
     {sporvisning}
     onforholdet={onspor && (() => onspor('forhold'))}
