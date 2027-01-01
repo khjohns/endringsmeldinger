@@ -903,30 +903,28 @@
     tilSaken(harUtkast(valgt) ? tekst : MOTTATT.forkastet, 'forkastet');
 
   /**
-   * Etter en avvist sending kan saken være lastet på nytt. Har den fått en ny versjon, kan
-   * «Svarer på», «Dette sender du» og virkningene være endret, og de regnes i skjemaet. Avsenderen
-   * går da tilbake dit med valgene i behold, og brevkontrollen bygges på nytt derfra (oppdragsgiver
-   * 07.11, punkt 2 i #1596). Er versjonen uendret, kan en annen sak ha fått nummeret. Brevet lages
-   * da igjen av den samme kommandoen, så teksten og hodet avsenderen godkjenner, er det som sendes
-   * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, står brevet og meldingen fra
-   * sendingen. Hindret en annen sak brevet (EO-U92), går avsenderen tilbake til skjemaet med serverens
-   * grunn, også når sakene ikke kunne hentes på nytt.
+   * Etter en avvist sending står brevkontrollen bare når brevet er laget på nytt mot saken slik den er
+   * hentet nå, så teksten og hodet avsenderen godkjenner, er det som sendes (LV-U2, LV-U51, D-5 i
+   * BF-07). Ellers går avsenderen tilbake til skjemaet med valgene i behold og grunnen: saken har fått
+   * en ny versjon, så virkningene regnes i skjemaet (oppdragsgiver 07.11, punkt 2 i #1596), eller
+   * brevet kan ikke lages på nytt.
    */
   async function byggPaaNytt(k: Kontroll, endret: string = MOTTATT.sakenEndret) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
-    const annenSak = kjernesak.sendeavvisning?.annenSak;
-    if (annenSak || kjernesak.versjon !== k.versjon) {
-      kjernesak.fjernFeil();
-      tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      const tekst = annenSak ? `${IKKE_SENDT} ${annenSak}` : usendt ? IKKE_SENDT : endret;
-      melding = { tekst, art: 'endret' };
-      await fokuser(() => meldingen);
-      return;
-    }
-    const { brevet } = brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
-    if (!brevet) return;
-    // LV-U2.
-    tilArbeid({ ...arbeid, ...brevet }, valgt, true);
+    const nyVersjon = kjernesak.versjon !== k.versjon;
+    const avvist = kjernesak.sendeavvisning;
+    const { brevet } =
+      nyVersjon || (kjernesak.utdatert && avvist?.grunnen)
+        ? { brevet: null }
+        : brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
+    if (brevet) return tilArbeid({ ...arbeid, ...brevet }, valgt, true);
+    kjernesak.fjernFeil();
+    tilArbeid(tilUtkastet(k.utkast), valgt, true);
+    const erEndret = !avvist || (nyVersjon && avvist.status === 409);
+    const avvisningen = avvist?.grunnen ? `${IKKE_SENDT} ${avvist.grunnen}` : IKKE_SENDT;
+    const tekst = !erEndret ? avvisningen : usendt ? IKKE_SENDT : endret;
+    melding = { tekst, art: 'endret' };
+    await fokuser(() => meldingen);
   }
 
   // Godkjenningen av byggherrens svar (#3533, BF-56).

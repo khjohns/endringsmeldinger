@@ -59,96 +59,104 @@ const trykk = async (navn: string | RegExp) =>
 const GRUNNEN =
   'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Kravet kan ikke sendes så lenge posten er bestridt der.';
 
+const ENDRET_TEKST = 'Brevet er endret siden du kontrollerte det.';
+
 it.each([
-  ['sakene hentes på nytt', null],
-  ['saken selv ikke kan hentes på nytt', 'KOE-2'],
-  ['den andre saken ikke kan hentes på nytt', 'KOE-3'],
-  ['endringsordren ikke kan hentes på nytt', 'EO-1'],
-])('serverens grunn står i skjemaet, og brevkontrollen er lukket, når %s', async (_, feiler) => {
-  const konsollen = vi.spyOn(console, 'error').mockImplementation(() => {});
-  let avvist = false;
-  const ellerFeil = (sakId: string) => {
-    if (avvist && k.kodeFor(sakId) === feiler) throw new ApiError(503, 'Serveren svarte ikke.');
-  };
-  const bane = (kode: 'eo' | 'koe', loepenummer: number) =>
-    minnebane({
-      sakstittel: `Saken ${kode.toUpperCase()}-${loepenummer}`,
-      sakskode: { kode, loepenummer },
-      tom: kode === 'eo',
-    });
-  const k = await kjoer(
-    { id: 'posten', rader: [], start: null, kontroller: [], steg: STEG },
-    minnebane(),
-    { saker: [bane('eo', 1), bane('koe', 2), bane('koe', 3)] }
-  );
-  const koe2 = k.sak('KOE-2');
-  const kjernesak = lagKjernesak({
-    sakId: koe2.sakId,
-    prosjektId: 'p-1',
-    part: 'TE',
-    lesSak: async (id) => {
-      ellerFeil(id);
-      const annen = [...k.saker.values()].find((b: Bane) => b.sakId === id)!;
-      const journal = await annen.journal();
-      return {
-        sakId: id,
-        tittel: null,
-        sakskode: annen.sakskode!,
-        versjon: journal.length,
-        journal,
-      };
-    },
-    hent: async () => {
-      ellerFeil(koe2.sakId);
-      const journal = await koe2.journal();
-      return {
-        versjon: journal.length,
-        part: 'TE',
-        visning: null as never,
-        journal: journal.map(linje),
-        leveringsoppdrag: [],
-        catenda_lenke: null,
-        sakskode: null,
-        kontraktsforkortelse: null,
-        kan_foreslaa_sakskode: false,
-        merking: { ...MERKING, sakskode: koe2.sakskode!, kontraktsfrister: FRISTTABELLEN },
-      };
-    },
-    send: async () => {
-      // Den andre saken bestrider posten etter at brevet ble laget.
-      await k.send(bestridelsen('KOE-3'));
-      avvist = true;
-      const message = GRUNNEN;
-      throw new ApiError(400, message, {
-        success: false,
-        error: 'REGELBRUDD',
-        rule: 'UTSAGNET_ER_BESTRIDT',
-        message,
+  ['sakene hentes på nytt', 'UTSAGNET_ER_BESTRIDT', null],
+  ['saken selv ikke kan hentes på nytt', 'UTSAGNET_ER_BESTRIDT', 'KOE-2'],
+  ['den andre saken ikke kan hentes på nytt', 'UTSAGNET_ER_BESTRIDT', 'KOE-3'],
+  ['endringsordren ikke kan hentes på nytt', 'UTSAGNET_ER_BESTRIDT', 'EO-1'],
+  ['teksten er endret, og saken selv ikke kan hentes på nytt', 'ANNEN_BREVTEKST', 'KOE-2'],
+  ['teksten er endret, og endringsordren ikke kan hentes på nytt', 'ANNEN_BREVTEKST', 'EO-1'],
+])(
+  'serverens grunn står i skjemaet, og brevkontrollen er lukket, når %s',
+  async (_, rule, feiler) => {
+    const grunnen = rule === 'ANNEN_BREVTEKST' ? ENDRET_TEKST : GRUNNEN;
+    const konsollen = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let avvist = false;
+    const ellerFeil = (sakId: string) => {
+      if (avvist && k.kodeFor(sakId) === feiler) throw new ApiError(503, 'Serveren svarte ikke.');
+    };
+    const bane = (kode: 'eo' | 'koe', loepenummer: number) =>
+      minnebane({
+        sakstittel: `Saken ${kode.toUpperCase()}-${loepenummer}`,
+        sakskode: { kode, loepenummer },
+        tom: kode === 'eo',
       });
-    },
-  });
-  await kjernesak.last();
-  render(Vardensak, { kjernesak, spor: 'frist' });
+    const k = await kjoer(
+      { id: 'posten', rader: [], start: null, kontroller: [], steg: STEG },
+      minnebane(),
+      { saker: [bane('eo', 1), bane('koe', 2), bane('koe', 3)] }
+    );
+    const koe2 = k.sak('KOE-2');
+    const kjernesak = lagKjernesak({
+      sakId: koe2.sakId,
+      prosjektId: 'p-1',
+      part: 'TE',
+      lesSak: async (id) => {
+        ellerFeil(id);
+        const annen = [...k.saker.values()].find((b: Bane) => b.sakId === id)!;
+        const journal = await annen.journal();
+        return {
+          sakId: id,
+          tittel: null,
+          sakskode: annen.sakskode!,
+          versjon: journal.length,
+          journal,
+        };
+      },
+      hent: async () => {
+        ellerFeil(koe2.sakId);
+        const journal = await koe2.journal();
+        return {
+          versjon: journal.length,
+          part: 'TE',
+          visning: null as never,
+          journal: journal.map(linje),
+          leveringsoppdrag: [],
+          catenda_lenke: null,
+          sakskode: null,
+          kontraktsforkortelse: null,
+          kan_foreslaa_sakskode: false,
+          merking: { ...MERKING, sakskode: koe2.sakskode!, kontraktsfrister: FRISTTABELLEN },
+        };
+      },
+      send: async () => {
+        // Den andre saken bestrider posten etter at brevet ble laget.
+        await k.send(bestridelsen('KOE-3'));
+        avvist = true;
+        const message = grunnen;
+        throw new ApiError(400, message, {
+          success: false,
+          error: 'REGELBRUDD',
+          rule,
+          message,
+        });
+      },
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'frist' });
 
-  await trykk('Send krav om fristforlengelse');
-  await fireEvent.click(screen.getByRole('radio', { name: /^2 Overtakelse/ }));
-  await fireEvent.input(screen.getByLabelText('Antall dager du krever'), {
-    target: { value: '16' },
-  });
-  await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
-    target: { value: 'Pelingen forsinker overtakelsen.' },
-  });
-  await trykk('Ferdig');
-  await trykk(HOVEDLINJER.seBrevet);
-  await fireEvent.click(
-    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-  );
-  await trykk('Send til byggherren');
+    await trykk('Send krav om fristforlengelse');
+    await fireEvent.click(screen.getByRole('radio', { name: /^2 Overtakelse/ }));
+    await fireEvent.input(screen.getByLabelText('Antall dager du krever'), {
+      target: { value: '16' },
+    });
+    await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
+      target: { value: 'Pelingen forsinker overtakelsen.' },
+    });
+    await trykk('Ferdig');
+    await trykk(HOVEDLINJER.seBrevet);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await trykk('Send til byggherren');
 
-  expect(await screen.findByText(`Brevet ble ikke sendt. ${GRUNNEN}`)).toBeVisible();
-  expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
-  expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(
-    'Pelingen forsinker overtakelsen.'
-  );
-  konsollen.mockRestore();
-});
+    expect(await screen.findByText(`Brevet ble ikke sendt. ${grunnen}`)).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(
+      'Pelingen forsinker overtakelsen.'
+    );
+    konsollen.mockRestore();
+  }
+);

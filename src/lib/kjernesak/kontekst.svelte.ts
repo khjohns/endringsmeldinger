@@ -163,8 +163,8 @@ export interface Sendeavvisning {
   status: number;
   /** Forklaringen når lista over teamene hindret sendingen (DL-U21). */
   teamhindring?: string;
-  /** Serverens grunn når en annen sak eller EO-saken hindret brevet (EO-U92). */
-  annenSak?: string;
+  /** Serverens grunn når brevet eller saken hindret sendingen, ikke tilgangen eller en serverfeil. */
+  grunnen?: string;
 }
 
 export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
@@ -172,7 +172,7 @@ export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
     ? {
         status: feil.status,
         teamhindring: teamhindring(feil) ?? undefined,
-        annenSak: ANNEN_SAK_ER_GRUNNEN.has(regelen(feil)) ? feil.message : undefined,
+        grunnen: feil.status === 400 || feil.status === 409 ? feil.message : undefined,
       }
     : null;
 }
