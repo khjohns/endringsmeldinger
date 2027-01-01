@@ -678,6 +678,10 @@ export interface OmfattetSak {
    * er en endring, og ellers `null`.
    */
   ikkeEnEndring: Krav | null;
+  /** Utsagnene saken bestrider, med postene bak dem, som en post uten krav kan erstatte (EO-U49 punkt 39). */
+  bestridt: readonly string[];
+  /** Endringsordren saken bestrider, med koden, som «endringsordre EO-1». */
+  bestridtEndringsordre: string | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
   kravene: readonly Kravet[];
   /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25). */
@@ -703,12 +707,6 @@ export interface Oppgjoersomtaler {
   /** Postene som står etter et avslag (EO-U73 ledd 1). */
   staar: ReadonlyMap<string, string[]>;
 }
-
-/** Det påberopte forholdet inne i setningen om en sak som ikke gjelder en endring (EO-U49 punkt 19, EO-U87). */
-const paaberoptISaken = (krav: Krav): string =>
-  innholdIForholdet(krav).underkategori === 'endringsordre'
-    ? ENDRINGSORDRENS_ORD.sakene.enEndringsordre
-    : navnetPaaForholdet(krav).toLowerCase();
 
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
 export const endringsordretittel = (sakskode: Sakskode): string =>
@@ -758,12 +756,13 @@ export function endringsordretekst(
             ? [
                 ord.sakene.ikkeEnEndring(
                   omtalt[i],
-                  paaberoptISaken(s.ikkeEnEndring),
+                  s.bestridtEndringsordre ?? navnetPaaForholdet(s.ikkeEnEndring).toLowerCase(),
                   (['vederlag', 'frist'] as const).filter((spor) =>
                     poster.some(
                       (p) =>
                         p.spor === spor &&
-                        s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder))
+                        (s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder)) ||
+                          p.erstatter?.some((id) => s.bestridt.includes(id)))
                     )
                   )
                 ),

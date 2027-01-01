@@ -235,7 +235,12 @@
   <Tidligeresvar {u} spor="vederlag" {sporvisning} svarbrev={k.svarbrev} />
 
   {#if k.forbehold && k.svarbrev}
-    <Forbeholdet svarbrev={k.svarbrev} forholdssvar={forhold.brev} {onforholdet} />
+    <Forbeholdet
+      svarbrev={k.svarbrev}
+      forholdssvar={forhold.brev}
+      avklartVedEndringsordren={u.avklartVedEndringsordren}
+      {onforholdet}
+    />
   {/if}
 </Kravkort>
 

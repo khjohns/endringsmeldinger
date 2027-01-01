@@ -316,6 +316,10 @@ function hindrer(
   // EO-U49 punkt 39, EO-U59 regel 6: de bestridte utsagnene som virker, med utsagnet i endringsordren.
   const bestridt = bestridteUtsagn(u, endringsordrene, kjerne);
   if (!Array.isArray(bestridt)) return { avvisning: bestridt };
+  const bestridtSak = u.bestridelsen && endringsordrene.get(u.bestridelsen.endringsordre)?.sakskode;
+  if (u.bestridelsen && !bestridtSak)
+    throw new Error(`Serveren har ikke lest EO-saken ${u.bestridelsen.endringsordre}.`);
+  const bestridtKode = bestridtSak ? sakensKode(bestridtSak) : null;
   return {
     forPostene: {
       omtalt: iSetningen,
@@ -333,6 +337,9 @@ function hindrer(
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
       enigIForholdet: endringsordrenGirEnighet(u),
       ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,
+      bestridt: erstattesMed(bestridt.map((x) => x.b)),
+      bestridtEndringsordre:
+        bestridtKode && ENDRINGSORDRENS_ORD.bestridt.endringsordre(bestridtKode),
     },
   };
 }

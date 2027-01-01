@@ -6141,7 +6141,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.goto(saksrute);
       await te.getByText('Betinget enighet').first().waitFor({ timeout: 30_000 });
       await skjemaetForEndringsordren(bh, saksrute, /Omlegging av ventilasjon/);
-      await bh.getByText(/og enigheten er betinget/).waitFor();
+      await bh.getByText(/og enigheten om vederlagsjusteringen er betinget/).waitFor();
       await bilderIToBredder(bh, `${ut}/nytt-svar-skjema-bh`);
       await kontrollerAxe(bh, 'skjemaet for endringsordren med det nye svaret');
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();

@@ -20,6 +20,7 @@ import {
   innholdIVederlaget,
   KJERNE,
   kraveneISaken,
+  kravposterI,
   kravetsNoekkel,
   kroner,
   lesJournal,
@@ -28,6 +29,7 @@ import {
   sakensKode,
   sakstittelen,
   utled,
+  venterPaaTilbud,
   utstedelse,
 } from '#kjerne/innganger/endringsordre.ts';
 import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
@@ -37,6 +39,7 @@ import {
   KRAVSPOR,
   type Avvisning,
   type Journalrad,
+  type Kravspor,
   type Oppgjoersform,
   type Sakskode,
 } from '#kjerne/typer.ts';
@@ -169,8 +172,8 @@ export const bestridtEndringsordre = (journal: Journalrad[]): string | null =>
 export interface EndretStandpunkt {
   /** Byggherrens siste svar på forholdet, som endringsordren erstatter. */
   svaret: 'innsigelse' | 'avslag';
-  /** Partene er enige om et krav, men enigheten er betinget. */
-  betinget: boolean;
+  /** Sporene der partene er enige om kravet, eller noen av kravpostene, og enigheten er betinget. */
+  betinget: Kravspor[];
 }
 
 /** Standpunktet endringsordren endrer, eller `null` når byggherren ikke har svart eller ikke endrer svaret. */
@@ -182,7 +185,16 @@ export function endretStandpunkt(journal: Journalrad[]): EndretStandpunkt | null
   if (!innsigelse && !avslaarForholdet(svar)) return null;
   return {
     svaret: innsigelse ? 'innsigelse' : 'avslag',
-    betinget: KRAVSPOR.some((spor) => enighetensVirkning(u, spor) === 'betinget'),
+    betinget: KRAVSPOR.filter((spor) => {
+      const { gjeldendeKrav: krav, gjeldendeSvar } = u.spor[spor];
+      if (spor === 'frist' || !krav || !gjeldendeSvar)
+        return enighetensVirkning(u, spor) === 'betinget';
+      // OV-U115 punkt 25: kravpostene som venter på tilbud, er ikke med i enigheten.
+      const poster = kravposterI(krav).flatMap((p) =>
+        venterPaaTilbud(gjeldendeSvar, p.id) ? [] : [p.id]
+      );
+      return poster.length > 0 && enighetensVirkning(u, spor, poster) === 'betinget';
+    }),
   };
 }
 

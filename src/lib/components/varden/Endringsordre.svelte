@@ -135,7 +135,9 @@
   const nyeSvar = $derived(
     sakene.flatMap((s) => {
       const endret = endretStandpunkt(s.journal);
-      return endret ? [ENDRINGSORDREN.nyttSvar(sakensNavn(s), endret)] : [];
+      return endret
+        ? [{ sakId: s.sakId, tekst: ENDRINGSORDREN.nyttSvar(sakensNavn(s), endret) }]
+        : [];
     })
   );
 
@@ -511,10 +513,10 @@
                 <p class="dempet">{ENDRINGSORDREN.ingenSaker}</p>
               {/if}
               <!-- Den levende regionen står før saken legges til (system.md, «Meldingene har tre former»). -->
-              <div aria-live="polite">
+              <div aria-live="polite" class:tom={!nyeSvar.length}>
                 {#if nyeSvar.length}
                   <Melding art="info" levende={false}>
-                    {#each nyeSvar as tekst, i (i)}<p>{tekst}</p>{/each}
+                    {#each nyeSvar as { sakId, tekst } (sakId)}<p>{tekst}</p>{/each}
                   </Melding>
                 {/if}
               </div>
@@ -708,6 +710,10 @@
     justify-content: space-between;
     gap: var(--spacing-3);
     padding: var(--spacing-4) 0;
+  }
+  /* Den tomme regionen får ikke mellomrommet i `.maal`. */
+  .tom {
+    margin-top: calc(-1 * var(--spacing-3));
   }
   .navn {
     display: flex;

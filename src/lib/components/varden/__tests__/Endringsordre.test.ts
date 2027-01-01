@@ -463,7 +463,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       'godkjent',
       false,
       true,
-      'I KOE-18 har byggherren en innsigelse etter punkt 32.2, og enigheten er betinget. Endringsordren sier at byggherren er enig i forholdet. Da er enigheten ikke lenger betinget.',
+      'I KOE-18 har byggherren en innsigelse etter punkt 32.2, og enigheten om vederlagsjusteringen er betinget. Endringsordren sier at byggherren er enig i forholdet. Da er enigheten om vederlagsjusteringen ikke lenger betinget.',
     ],
     [
       'avslaatt',
@@ -557,7 +557,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     await seBrevet();
     expect(
       await screen.findByText(
-        /påberoper totalentreprenøren en endringsordre\. .*Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
+        /påberoper totalentreprenøren endringsordre EO-1\. .*Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
       )
     ).toBeTruthy();
     expect(screen.queryByText(/Byggherren pålegger totalentreprenøren/)).toBeNull();

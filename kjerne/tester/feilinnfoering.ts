@@ -11427,7 +11427,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'skjemaet sier ikke at enigheten er betinget når endringsordren er et nytt svar på forholdet (EO-U80, #3639)',
     fil: 'src/lib/kjernesak/endringsordre.ts',
-    endringer: [["enighetensVirkning(u, spor) === 'betinget'", 'false']],
+    endringer: [["enighetensVirkning(u, spor, poster) === 'betinget'", 'false']],
     mal: ['skjemaet sier at endringsordren er et nytt svar'],
   },
   {

@@ -65,8 +65,8 @@ const bestridelsen = (journal: Journalrad[]) =>
 
 const TIL_KRAVET = [SVIKTEN, SVIKTKRAVET, EO_1, KOE_18, KRAVET_I_18];
 const PAALEGGET = 'Byggherren pålegger totalentreprenøren endringen';
-const FAST_TEKST = (sak: string) =>
-  `I sak ${sak} («Saken ${sak}») påberoper totalentreprenøren en endringsordre. For dette forholdet gjelder endringsordren vederlagsjustering. Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`;
+const FAST_TEKST = (sak: string, eo = 'EO-1') =>
+  `I sak ${sak} («Saken ${sak}») påberoper totalentreprenøren endringsordre ${eo}. For dette forholdet gjelder endringsordren vederlagsjustering. Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`;
 const ENIG = 'Byggherren er enig i forholdet';
 
 describe('en sak som bestrider en endringsordre uten pålegg (EO-U87)', () => {
@@ -75,6 +75,15 @@ describe('en sak som bestrider en endringsordre uten pålegg (EO-U87)', () => {
     expect(brev).not.toContain(PAALEGGET);
     expect(brev).toContain(FAST_TEKST('KOE-18'));
     expect(brev).not.toContain(ENIG);
+  });
+
+  it('brevet nevner vederlagsjusteringen også når posten erstatter utsagnet og KOE-18 ikke har noe krav (EO-U49 punkt 19 og 39)', async () => {
+    const utenKrav = {
+      ...EO_2,
+      poster: (EO_2.poster as object[]).map((p) => ({ ...p, gjelder: [], omtale: 'Ventingen.' })),
+    } as Steg;
+    const brev = brevet((await etter(SVIKTEN, SVIKTKRAVET, EO_1, KOE_18, utenKrav)).get('EO-2')!);
+    expect(brev).toContain(FAST_TEKST('KOE-18'));
   });
 
   it('enigheten i KOE-18 er fortsatt betinget når EO-2 er sendt', async () => {
@@ -90,7 +99,7 @@ describe('en sak som bestrider en endringsordre uten pålegg (EO-U87)', () => {
     expect(bestridelsen(j.get('KOE-19')!)).toMatchObject({ uten_paalegg: true });
     const brev = brevet(j.get('EO-3')!);
     expect(brev).not.toContain(PAALEGGET);
-    expect(brev).toContain(FAST_TEKST('KOE-19'));
+    expect(brev).toContain(FAST_TEKST('KOE-19', 'EO-2'));
   });
 
   it('omfatter EO-2 også en sak om en endring, har brevet pålegget, og KOE-18 får den faste teksten', async () => {
@@ -137,5 +146,6 @@ describe('en sak som bestrider en endringsordre uten pålegg (EO-U87)', () => {
     const u = utledet(j.get('KOE-18')!);
     expect(u.spor.vederlag.enighet, 'forutsetning: avslaget er godtatt').not.toBeNull();
     expect(gjortOpp(u)).toHaveLength(1);
+    expect(u.avklartVedEndringsordren).toBe(true);
   });
 });

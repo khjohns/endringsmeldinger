@@ -19,6 +19,6 @@ export { betegnelsen, fristnoekkel, innholdIFristen } from '../spor/frist/format
 export { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 export { endringsordrenGirEnighet, forholdetErEnEndring } from '../spor/forhold/utledning.ts';
 export { enighetenOmDagene } from '../spor/frist/utledning.ts';
-export { innholdIVederlaget } from '../spor/vederlag/format.ts';
+export { innholdIVederlaget, kravposterI, venterPaaTilbud } from '../spor/vederlag/format.ts';
 export { enighetensVirkning } from '../utledning/predikater.ts';
 export { KJERNE } from '../versjon.ts';

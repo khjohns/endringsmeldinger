@@ -429,7 +429,6 @@ export const ENDRINGSORDRENS_ORD = {
     /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
       `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
-    enEndringsordre: 'en endringsordre',
     /**
      * EO-U49 punkt 19 (EO-U47, EO-U22): den faste teksten. Setningen om sporene nevner sporene med en
      * post for saken, og står ikke uten.
