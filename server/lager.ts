@@ -269,10 +269,18 @@ export interface KnyttedeSaker {
 }
 
 /** En sak leseren ikke når i konteksten, er ikke med (RV-07). */
-async function lesKnyttedeSaker(foresp: Foresp, sakId: string): Promise<KnyttedeSaker> {
+async function lesKnyttedeSaker(
+  foresp: Foresp,
+  sakId: string,
+  journalen: readonly Journalrad[]
+): Promise<KnyttedeSaker> {
   let opprettetFra: KnyttetSak | null = null;
   const nyeSaker: KnyttetSak[] = [];
-  for (const r of await lesRelasjoner(foresp, sakId)) {
+  const versjonen = new Map(journalen.map((h) => [h.event_id, h.versjon]));
+  const relasjoner = (await lesRelasjoner(foresp, sakId)).sort(
+    (a, b) => (versjonen.get(a.eventId) ?? 0) - (versjonen.get(b.eventId) ?? 0)
+  );
+  for (const r of relasjoner) {
     if (r.art !== 'ny_sak_opprettet') continue;
     // Henvisningsraden står i saken den nye kommer fra.
     const erNy = r.sakId === sakId;
@@ -283,7 +291,6 @@ async function lesKnyttedeSaker(foresp: Foresp, sakId: string): Promise<Knyttede
     if (erNy) nyeSaker.push(sak);
     else opprettetFra = sak;
   }
-  nyeSaker.sort((a, b) => a.journal[0].tidsstempel.localeCompare(b.journal[0].tidsstempel));
   return { opprettetFra, nyeSaker };
 }
 
@@ -351,7 +358,7 @@ export async function lesSaken(
       brevhode: brevgrunnlag?.brevhode ?? null,
       klokkaIBasen: merking ? await lesKlokkaIBasen(foresp) : null,
       navn: new Map<string, string>(),
-      ...(knyttede ? { knyttede: await lesKnyttedeSaker(foresp, sakId) } : {}),
+      ...(knyttede ? { knyttede: await lesKnyttedeSaker(foresp, sakId, journal) } : {}),
     };
     if (!navn) return lest;
     try {

@@ -7356,8 +7356,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/utledning/utled.ts',
     endringer: [
       [
-        "    if (h.art === 'henvisning') {\n      // MM-U2",
-        "    if (h.art === 'henvisning') {\n      if (h.art) continue;\n      // MM-U2",
+        "    if (h.art === 'henvisning') {\n      // GR-U40",
+        "    if (h.art === 'henvisning') {\n      if (h.art) continue;\n      // GR-U40",
       ],
     ],
     mal: ['leses av KOE-saken, som er forstått og inngår i endringsordren'],
