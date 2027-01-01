@@ -40,6 +40,7 @@ const kontekst = (): Kontekst => ({
   sakskode: { kode: 'eo', loepenummer: 3 },
   kontraktsforkortelse: 'K201',
   kontraktsfrister: [{ fristId: 4, nummer: 'F4', navn: 'Ferdigstillelse' }],
+  endringsordren: undefined,
   tidspunkt: () => new Date('2026-10-20T10:00:00Z'),
   nyId: randomUUID,
 });

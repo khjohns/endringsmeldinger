@@ -559,6 +559,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
               sakskode: { kode: sakskode.kode, loepenummer: sakskode.loepenummer },
               kontraktsforkortelse,
               kontraktsfrister: [],
+              endringsordren: undefined,
               tidspunkt: () => tidspunkt,
               nyId: randomUUID,
             },

@@ -110,6 +110,7 @@ export function sak(
       kontraktsforkortelse,
       brevhode,
       kontraktsfrister,
+      endringsordren: undefined,
       tidspunkt: () => tid,
       nyId: randomUUID,
     };

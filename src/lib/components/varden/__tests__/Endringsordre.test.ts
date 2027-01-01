@@ -175,6 +175,7 @@ function provdAvKjernen(kommando: object, ...sakene: SakIProsjektet[]) {
       sakskode: EO_3,
       kontraktsforkortelse: 'K201',
       kontraktsfrister: [],
+      endringsordren: undefined,
       tidspunkt: () => new Date(MERKING.klokka!.iBasen),
       nyId: () => crypto.randomUUID(),
     },

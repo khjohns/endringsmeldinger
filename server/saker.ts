@@ -786,6 +786,7 @@ async function utstedEndringsordren(
             kontraktsforkortelse,
             brevhode,
             kontraktsfrister,
+            endringsordren: undefined,
           },
           omfattet,
           avh.kjerne,
