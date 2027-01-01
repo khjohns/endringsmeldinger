@@ -360,7 +360,7 @@ Byggherren ba om dagene i KOE-1, og totalentreprenøren krever dager i KOE-2. De
 flowchart TD
     A["BH ber om dagene i KOE-1"] --> B["TE krever dager i KOE-2"]
     B --> C{"Sier TE at brevet svarer på forespørselen?"}
-    C -->|"Ja"| D["Løsningen viser kravet i KOE-2 som svaret, med datoen for kravet"]
+    C -->|"Ja"| D["Løsningen viser kravet i KOE-2 som svaret, med datoen for kravet. Det kan være feil dag når totalentreprenøren svarte i KOE-1"]
     C -->|"Nei"| E["Løsningen viser kravet og sier ikke at svaret mangler"]
     D --> F["BH kan vise til forespørselen i KOE-2 og gjøre innsigelsen etter V4. Partene avgjør om den fører fram"]
     E --> F

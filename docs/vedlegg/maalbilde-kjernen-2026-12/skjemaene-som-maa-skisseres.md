@@ -2,6 +2,8 @@
 
 26.12.2026, rettet etter svarene 76 D, 77 D, 78 C, 80 A, 81 A, 82 B og 83 A. Skissene lages etterpå, etter skillen `brukerforlop`. Prøven av kjernen viste at skjemaene for vederlaget med fast sum er til å bruke. Ingen brukere har prøvd dem.
 
+> **Merknad 1.1.2027.** Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken, så skissene trenger ikke vise hvordan en part velger i en annen sak ([VS-U183](../../plans/vedtak.md#vs-u183)). Byggherren tar stilling til varselet etter punkt 34.1.3 og 34.3.3 bare for kravpostene [VS-U184](../../plans/vedtak.md#vs-u184) nevner. «Ingen innsigelse» kan være fylt ut fra forrige svar på det samme kravet ([VS-U185](../../plans/vedtak.md#vs-u185)).
+
 | Skjemaet | Avklart | Det skissen må svare på |
 | --- | --- | --- |
 | **Kravskjemaet** (vederlag) | Varselet om vederlagsjustering (punkt 34.1.2) velges ikke: Kravet viser til alle i saken (77 D). Varslene etter punkt 34.1.3, 34.3.3 og 34.4 velges for hver kravpost. Er det ett varsel etter bestemmelsen, er det valgt på forhånd | Hvordan velger totalentreprenøren varsler når saken har mange, uten en liste for hver kravpost? Hvordan velges «kravet er selv varselet» og et eldre varsel samtidig? Når foreslås varselet for rigg og drift, og når for nedsatt produktivitet? Hvordan vises varslene kravet viser til av seg selv? Hvor viser de til et varsel fra en annen sak eller en e-post? |

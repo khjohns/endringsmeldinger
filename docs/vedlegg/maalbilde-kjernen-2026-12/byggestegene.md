@@ -75,7 +75,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 | **Et dokument har alltid en fil** (OV-U153) | Dokumentet endrer ikke utfallet, og ingen merker at filen mangler | Skjemaet, serveren og leseren avviser hver for seg et dokument uten fil. Det samme med et notat godtas (N66) | 2 |
 | **BH svarer på varselet i svaret på kravet** (VS-U146 punkt 16) | `standpunkter.ts` er merket uendret, uten rader, og lar BH svare på varselet alene | BH svarer på varselet alene før kravet, og det godtas. Etter kravet avvises det. Fila må leses og endres | 3 |
 | **Avslag på justeringen, og et sent varsel** (VS-U158) | De to virker hver for seg, men sammen blir de avvist, står i feil rekkefølge eller blir et beløp | N65, RS-46 og CF-21: kjernen, det lagrede svaret og brevet sier det samme, uten beløp | 3 |
-| **BH kan alltid vise til forespørselen** (76 D punkt 4 og 5) | Skjemaet viser bare forespørselen kravet sier at det svarer på | N64 og D-9: Skjemaet tilbyr alle forespørslene BH har sendt, også i en annen sak, og også når TE ikke sier at kravet svarer. Begge ser når BH spurte, og hva forespørselen gjelder | 4 |
+| **BH kan alltid vise til forespørselen** (76 D punkt 4 og 5) | Skjemaet viser bare forespørselen kravet sier at det svarer på | N64 og D-9: Skjemaet tilbyr alle forespørslene BH har sendt, også i en annen sak når den er lagt til som dokument i saken ([VS-U183](../../plans/vedtak.md#vs-u183), 1.1.2027), og også når TE ikke sier at kravet svarer. Begge ser når BH spurte, og hva forespørselen gjelder | 4 |
 | **Dagene i en post som er erstattet** (SU-54 og EO-U77) | Prøvene bruker kroner, og skjemaet eller fullmakten regner på sin egen måte | 10 dager i en sendt endringsordre, bestridt, og 14 godkjent, men ikke sendt. **Fristen bygger på 10, og fullmakten i andre saker på 14.** Når den nye er sendt, bygger begge på 14, og aldri på 24 (CF-30). Igjen på papir med en avsluttet sak | 6, 7 og 8 |
 
 ---
@@ -151,7 +151,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 
 ### Steg 5: Bygg den nye saken og varselet som brukes i flere saker
 
-> **Merknad 1.1.2027.** [VS-U183](../../plans/vedtak.md#vs-u183) endrer hva steget krever. Parten legger varselet eller forespørselen fra en annen sak til som dokument i den nye saken og oppgir datoen. Resultat 2 og 6 bygges derfor ikke, og resultat 5 gjelder ikke på tvers av saker: Dokumentet legges til i hver sak. I resultat 4 gjelder avvisningen henvisningen til saken den nye kommer fra, og en henvisning til et dokument i en annen sak. Det samme gjelder «også i en annen sak» for N64 og D-9 i steg 4, og resultat 8 i steg 6.
+> **Merknad 1.1.2027.** [VS-U183](../../plans/vedtak.md#vs-u183) endrer hva steget krever. Parten legger varselet eller forespørselen fra en annen sak til som dokument i den nye saken og oppgir datoen. Resultat 2 og 6 bygges derfor ikke, og resultat 5 gjelder ikke på tvers av saker: Dokumentet legges til i hver sak. I resultat 4 gjelder avvisningen henvisningen til saken den nye kommer fra, og en henvisning til et dokument i en annen sak. Det samme gjelder resultat 8 i steg 6.
 
 **Forløpet:** BH ber om dagene for stein. TE svarer ikke, og trekker påberopelsen. TE tar forholdet opp igjen i en ny sak med varselet, og sier at kravet svarer på forespørselen i den gamle (N49).
 **Fasit:** VS-U146 punkt 10 og 20, 76 D punkt 2, 4 og 5, GR-U40 punkt 9, SU-49 til SU-50b slik 76 D endrer dem.

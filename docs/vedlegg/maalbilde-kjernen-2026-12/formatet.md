@@ -338,6 +338,8 @@ De to forløpene er avgjort som [arbeidsvalg 1 og 2](https://github.com/khjohns/
 
 **Forespørselen etter 33.6.2 er et brev der byggherren skriver hva den gjelder** (76 D punkt 4). Ingen regel hindrer den i en åpen sak, og ingen regel hindrer innsigelsene etter 33.6.1 og 33.6.2 (67 B og 71 B). Formatet har bare det partene sier, og det løsningen viser.
 
+> **Merknad 1.1.2027.** Etter [VS-U183](../../plans/vedtak.md#vs-u183) legges en forespørsel fra en annen sak til som dokument i den nye saken. Der tabellen sier «en annen sak» (N49, N53, N74 og D-9), gjelder det dokumentet.
+
 | Regelen | I formatet |
 | --- | --- |
 | Byggherren kan be om dagene så lenge saken ikke er avsluttet eller stengt | Utsagnet `foresporsel` med `gjelder` (FM-41, D-13) |
