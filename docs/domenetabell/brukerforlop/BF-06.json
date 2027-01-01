@@ -479,12 +479,9 @@
     "EO-U60",
     "EO-U61",
     "EO-U62",
-    "EO-U63",
     "EO-U64",
-    "EO-U65",
     "EO-U66",
     "EO-U68",
-    "EO-U69",
     "EO-U70",
     "EO-U71",
     "EO-U73",
@@ -494,7 +491,12 @@
     "OV-U147",
     "VS-U146",
     "EO-U79",
-    "EO-U80"
+    "EO-U80",
+    "EO-U81",
+    "EO-U82",
+    "EO-U83",
+    "EO-U84",
+    "EO-U85"
   ],
   "venter_paa": [
     "#1525",
@@ -612,6 +614,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U80, #3639",
       "hva": "Endringsordren sier at byggherren er enig i forholdet også når totalentreprenøren har godtatt innsigelsen etter punkt 32.2. Skjemaet advarer om at en enighet om kravene er betinget."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U81–EO-U85, #3425",
+      "hva": "Bestridelsen av fradrag og poster: kravet sier hva fradraget skal bli, alle former kan erstatte det, byggherren bekrefter, skjemaet fyller ut fristene, og fullmakten regnes av det byggherren gir."
     }
   ]
 }

@@ -122,7 +122,7 @@ BP-01 til BP-06 er rad 1–6 i spørsmålet. «Ledd» er leddene i EO-U76. Endri
 | BP-07 | Lagt til: Som BP-05, men kravet på 90 000 kr er sendt 4. mars, samme dag som aksepten | Post 2 er ikke lenger bestridt. Kravet på 90 000 kr holder den ikke bestridt og må sendes på nytt hvis totalentreprenøren holder fast på det | Ledd 1 b og 2. Lesning for kravet |
 | BP-08 | Lagt til: KOE-3 bestrider post 2 etter BP-01, og endringsordre 2 avslår kravet. Totalentreprenøren krever så 80 000 kr for post 2 i KOE-2 | Kravet avvises i KOE-2. Endringsordre 2 har gjort opp posten, og avslaget bestrides i en ny KOE | Ledd 4, EO-U49 punkt 35 og 40 |
 | BP-09 | Lagt til: Som BP-02, og hele vederlagskravet trekkes | Verken post 1 eller post 2 er bestridt. Totalentreprenøren kan kreve noe for dem igjen i KOE-2 | EO-U56, ledd 4 |
-| BP-10 | Lagt til: KOE-2 bestrider et fradrag på 100 000 kr med et krav på 40 000 kr | Uenigheten er 40 000 kr. Kravet er det totalentreprenøren krever i tillegg, så fradraget trekkes ikke fra | EO-U58, EO-U59 regel 4 |
+| BP-10 | Lagt til: KOE-2 bestrider et fradrag på 100 000 kr med et krav på 40 000 kr | Uenigheten er 40 000 kr. Kravet er det totalentreprenøren krever i tillegg, så fradraget trekkes ikke fra | EO-U58, EO-U59 regel 4. **Endret 1.1.2027:** kravet er et fradrag på 60 000 kr, og uenigheten er −60 000 − (−100 000) = 40 000 kr (EO-U81, [KF-01](vurdering-tabeller-til-vedtakene-2027-01-01.md#bestridelsen)) |
 
 ## <a id="fullmakten-endres"></a>Når bare fullmakten et brev krever, endres (GFK-U43)
 

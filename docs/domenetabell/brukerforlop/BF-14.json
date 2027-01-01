@@ -165,8 +165,6 @@
     "MM-U33",
     "EO-U38",
     "EO-U49",
-    "EO-U65",
-    "EO-U69",
     "B-17",
     "OV-U27",
     "GR-U7",
@@ -219,7 +217,8 @@
     "VS-U178",
     "VS-U179",
     "VS-U184",
-    "VS-U185"
+    "VS-U185",
+    "VS-U187"
   ],
   "venter_paa": [
     "#1299",
@@ -362,6 +361,11 @@
       "dato": "2027-01-01",
       "forhold": "#3670, VS-U184, VS-U185",
       "hva": "D-21: hvilke kravposter byggherren tar stilling til varselet for, og når «ingen innsigelse» er fylt ut."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U187, #3686 og EO-U81, #3425",
+      "hva": "D-21: byggherren tar stilling på nytt til en innsigelse de selv har hatt. D-15: unntaket for en kravpost mot et fradrag uten beløp er opphevet."
     }
   ]
 }

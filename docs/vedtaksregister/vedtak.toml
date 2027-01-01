@@ -21802,6 +21802,36 @@ tekst = '''
 Skal «Vis til» også gjelde når byggherren har avslått selve forholdet? Ja, avslaget kommer med i lista.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U187"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3686"]
+klasse = "vedtak"
+sporsmal = '''
+Det åpne spørsmålet i forkontrollen av #3686 ([8276411114](https://github.com/khjohns/endringsmeldinger/issues/3686#issuecomment-8276411114)), ordrett: «Må byggherren ta stilling til en innsigelse de selv har hatt mot en kravpost uten et slikt varsel?» Eksempelet, ordrett: «P2 er en vanlig fast sum. 2. oktober skrev byggherren selv at varselet etter punkt 34.1.3 mangler for P2. 8. oktober svarer de på nytt.» Til A sto det også, ordrett: «Presiserer VS-U184, og følger VS-U178 vilkår 2.» Til B sto det også, ordrett: «Følger ordlyden i VS-U184.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til alle anbefalingene» ([8276560717](https://github.com/khjohns/endringsmeldinger/issues/3686#issuecomment-8276560717)). A var anbefalt.'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u184" },
+  { art = "bygger på", vedtak = "vs-u178" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** Et «slikt varsel» er et varsel etter den bestemmelsen innsigelsen gjaldt, punkt 34.1.3 eller 34.3.3. Kravpostene skjemaet krever et valg for, er da de VS-U184 nevner, og de byggherren selv har gjort innsigelsen mot i et brev i saken. For de andre kravpostene står VS-U184. Svarer byggherren på nytt på det samme kravet, og hadde de ingen innsigelse i forrige svar, er «ingen innsigelse» fylt ut også her (VS-U185). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#innsigelsen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3686.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Må byggherren ta stilling til en innsigelse de selv har hatt mot en kravpost uten et slikt varsel? Ja. Har byggherren selv hatt innsigelsen mot kravposten, må de ta stilling til den på nytt.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Må byggherren ta stilling til en innsigelse de selv har hatt mot en kravpost uten et slikt varsel? Nei. De kan svare uten å nevne den, og brevet sier ingenting om den.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -26522,6 +26552,169 @@ forkastet = true
 navn = "C"
 tekst = '''
 Hva skal endringsordren si om forholdet når totalentreprenøren har godtatt innsigelsen etter punkt 32.2? Byggherren velger mellom A og B i skjemaet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U81"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 1 i [8276464059](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059), ordrett: «Hva skal beløpet i et krav og et svar bety når totalentreprenøren bestrider et fradrag?» Til A sto det også, ordrett: «Endrer EO-U58, EO-U59 regel 4, siste setning i EO-U72, KA-U94 og HF-U35 punkt 5 (krav på 0 kr). Velger det forkastede alternativet i EO-U73 for lagringen. Presiserer KA-U88 punkt 3 og 4, VS-U146 punkt 15 og GFK-U29 punkt 2, så fullmakten fortsatt regnes av det byggherren gir. Opphever EO-U65 og EO-U69.» Før svaret spurte oppdragsgiver, ordrett: «Kan man be om fradrag i KOE? Antar det er en forutsetning for å velge anbefalte alternativer». Orkestratoren svarte at svaret er nei i en vanlig KOE (KA-U94), og at 1 A «bare endrer KA-U94 når totalentreprenøren bestrider et fradrag byggherren alt har ført i en endringsordre. Alle andre vederlagskrav må fortsatt være over 0 kr.» ([8276560418](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276560418))'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til alle anbefalingene» ([8276560418](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276560418)). A var anbefalt.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u58" },
+  { art = "endrer", vedtak = "eo-u59" },
+  { art = "endrer", vedtak = "eo-u72" },
+  { art = "endrer", vedtak = "eo-u73" },
+  { art = "endrer", vedtak = "ka-u94" },
+  { art = "endrer", vedtak = "hf-u35" },
+  { art = "presiserer", vedtak = "ka-u88" },
+  { art = "presiserer", vedtak = "vs-u146" },
+  { art = "presiserer", vedtak = "gfk-u29" },
+  { art = "opphever", vedtak = "eo-u65" },
+  { art = "opphever", vedtak = "eo-u69" },
+]
+folge = '''
+De to siste setningene i vedtaket er lagt til da svaret ble ført: avgrensningen av KA-U94, som oppdragsgiver fikk før svaret, og fullmakten, som står blant forholdene i A. **Lesning, og ikke oppdragsgivers ord:** (a) EO-U58: Leddene om at kravet er det totalentreprenøren krever i tillegg, at det er over 0 kr, og at det er uten samlet beløp når fradraget er det, går ut. EO-U49 punkt 36 gjelder da også for et fradrag. Om KOE-en kan bestride noe mer enn fradraget, står i [EO-U82](#eo-u82). (b) EO-U59 regel 4: «Et krav mot et fradrag (K-J5 A) teller med hele beløpet» går ut. Uenigheten er summen av kravene minus det som står, som for en post (EO-U76 punkt 3). For et fradrag på 100 000 kr og et krav om 60 000 kr er det −60 000 − (−100 000) = 40 000 kr. Er fradraget eller kravet uten beløp, kan den ikke regnes. (c) EO-U72: De to siste setningene, om et krav med fast beløp, går ut. (d) EO-U73: Det forkastede alternativet B gjelder for lagringen. Punkt 1–3 står. At 0 kr eller 0 dager i et svar ikke er et avslag, var orkestratorens lesning 22.12 og er nå en del av svaret. (e) KA-U94: For et krav mot et fradrag gjelder leddene om fortegn og fradrag i KA-U88 punkt 3 og siste setning i punkt 4. Ellers står KA-U94, også for et krav mot en post. (f) HF-U35 punkt 5: Et krav på 0 kr tas imot bare mot et fradrag. Et krav på 0 kr mot en post, og et krav på 0 dager, avvises fortsatt. (g) KA-U88 punkt 4: «avslått» ved 0 kr gjelder ikke et krav mot en post eller et fradrag i en endringsordre. (h) VS-U146 punkt 15: At det første tallet er 0 når kravet er tapt, gjelder ikke et slikt krav. Da står posten, fradraget eller dagene som før. (i) GFK-U29 punkt 2: Svarer byggherren at et fradrag på 100 000 kr skal bli 80 000 kr, er verdien 20 000 kr. Gjelder totalentreprenørens krav om 60 000 kr, er den 40 000 kr. For en post er regelen som før. (j) EO-U65 og EO-U69: At byggherren har bedt om tilbud, avgjør ikke lenger om totalentreprenøren kan kreve et fast beløp. Siste setning i OV-U115 punkt 5a gjelder da uten unntak. EO-U66, EO-U68 og EO-U70, som OV-U150 samler, gjorde unntak fra regelen om formen og har ikke lenger noe å gjelde for. (k) Totalentreprenøren kan ikke kreve et større fradrag enn det som står. **Ikke avgjort av svaret:** om kravet mot et fradrag også kan være regningsarbeid eller enhetspriser til totalentreprenøren, uten samlet beløp, og hva «Krev det byggherren godkjente» (KA-U92) gjør når byggherren har svart at posten, fradraget eller dagene skal bli 0. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#bestridelsen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva skal beløpet i et krav og et svar bety når totalentreprenøren bestrider et fradrag? Det samme som for en post: det fradraget skal bli. Totalentreprenøren kan kreve et mindre fradrag, 0 kr eller et beløp til seg, også når fradraget står uten beløp. De kan også kreve et fradrag uten beløp etter enhetsprisene, men ikke i den særskilte vederlagsjusteringen (EO-U67). Er kravet avslått eller tapt fordi varselet kom for sent, står fradraget som før. Avslag er et eget valg for byggherren, og 0 kr er aldri et avslag av et krav mot en post, et fradrag eller dager i en endringsordre. Andre vederlagskrav må fortsatt være over 0 kr. Det endrer KA-U94 bare når totalentreprenøren bestrider et fradrag byggherren alt har ført i en endringsordre. Fullmakten regnes fortsatt av det byggherren gir.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva skal beløpet i et krav og et svar bety når totalentreprenøren bestrider et fradrag? Det totalentreprenøren krever i tillegg, som i dag. Skjemaet regner om. Mot et fradrag uten beløp kan de bare kreve fast sum når byggherren har bedt om tilbud.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U82"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 2 i [8276464059](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059), ordrett: «Kan totalentreprenøren bestride et fradrag og en annen post i samme sak?» Til A sto det også, ordrett: «Endrer EO-U58 og EO-U59 regel 7.» Spørsmålet forutsetter 1 A, som er [EO-U81](#eo-u81).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til alle anbefalingene» ([8276560418](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276560418)). A var anbefalt.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u58" },
+  { art = "endrer", vedtak = "eo-u59" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) EO-U58, første setning, og EO-U59 regel 7, første kulepunkt: At KOE-en bare bestrider fradraget, går ut. (b) EO-U49 punkt 40 gjelder da også når et fradrag er bestridt sammen med en post: Et utsagn som gjør opp flere bestridte utsagn samlet, erstatter dem alle. (c) EO-U54 og EO-U62 står: KOE-en kan ikke også gjelde noe nytt. **Ikke avgjort av svaret:** hva fullmakten regnes av når én ny post erstatter både en post og et fradrag ([EO-U85](#eo-u85)). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#forlopene) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Kan totalentreprenøren bestride et fradrag og en annen post i samme sak? Ja. Hvert krav sier hvilken post det gjelder (EO-U75).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kan totalentreprenøren bestride et fradrag og en annen post i samme sak? Nei, fradraget må ha sin egen sak, som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U83"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425"]
+klasse = "vedtak"
+designdel = '''
+Hvordan skjemaet viser hva som står, hva totalentreprenøren krever, og hva det blir, og hvordan byggherren bekrefter.'''
+sporsmal = '''
+Spørsmål 3 i [8276464059](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059), ordrett: «Hva skal hindre at byggherren fører feil oppgjør i en ny endringsordre?» Det sto også, ordrett: «Eksempel: Fradraget er 100 000 kr, og totalentreprenøren krever at det blir 60 000 kr. Byggherren fører 40 000 kr til totalentreprenøren, men mente 40 000 kr mindre i fradrag.» Til A sto det også, ordrett: «Opphever EO-U63 og endrer EO-U59 regel 7 og EO-U72, så alle former kan erstatte et fradrag.» Spørsmålet forutsetter 1 A, som er [EO-U81](#eo-u81).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til alle anbefalingene» ([8276560418](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276560418)). A var anbefalt.'''
+forhold = [
+  { art = "opphever", vedtak = "eo-u63" },
+  { art = "endrer", vedtak = "eo-u59" },
+  { art = "endrer", vedtak = "eo-u72" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) EO-U63: At et bestridt fradrag bare kan erstattes av et fradrag, og unntaket når kravet er like stort eller større, går ut. (b) EO-U59 regel 7, andre kulepunkt: At kravposten ikke får en egen post, går ut. Det som erstatter fradraget, er fortsatt svaret på kravet mot det, også når det er et fradrag uten beløp, som ellers ikke gjelder noen kravpost (EO-U49 punkt 23). (c) EO-U72: De tre formene er ikke lenger de eneste. At det byggherren fører, erstatter hele fradraget, og at skjemaet sier det, står. (d) Bekreftelsen hindrer ikke at endringsordren sendes. Den gjelder den nye endringsordren, og ikke svaret i KOE-en, der KA-U88 punkt 3 står. Et avslag trenger ingen bekreftelse, for da står posten, fradraget eller dagene som før (EO-U73 punkt 1). (e) EO-U67 står. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#bekreftelsen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva skal hindre at byggherren fører feil oppgjør i en ny endringsordre? En bekreftelse. Skjemaet viser hva som står, hva totalentreprenøren krever, og hva det blir. Byggherren må bekrefte når oppgjøret blir lavere enn det som står, høyere enn kravet, eller når et fradrag faller bort og forskjellen ikke kan regnes. Det gjelder poster, fradrag og dager.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva skal hindre at byggherren fører feil oppgjør i en ny endringsordre? En sperre, som i dag: Et fradrag erstattes av et fradrag, unntatt når kravet er like stort eller større. Står fradraget uten beløp, kan det også erstattes av en post på 0 kr eller mer, uansett krav. Sperren stopper eksempelet, men ikke at byggherren øker fradraget til 130 000 kr.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U84"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425"]
+klasse = "vedtak"
+designdel = '''
+At skjemaet fyller ut fristene og dagene.'''
+sporsmal = '''
+Spørsmål 4 i [8276464059](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059), ordrett: «Hva betyr det at kravet ikke nevner en frist som står i den bestridte posten?» Det sto også, ordrett: «Eksempel: Posten gir 20 dager for frist 1 og 5 dager for frist 2. Totalentreprenøren krever 40 dager for frist 1 og nevner ikke frist 2.» Til A sto det også, ordrett: «Presiserer EO-U73 punkt 2 og EO-U76 punkt 1.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til alle anbefalingene» ([8276560418](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276560418)). A var anbefalt.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u73" },
+  { art = "presiserer", vedtak = "eo-u76" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) «Totalentreprenøren endre dem» leses som at totalentreprenøren kan endre dem. (b) EO-U73 punkt 2: Kravet viser alle fristene i posten, også dem som står uendret. Punkt 3 står: Setter totalentreprenøren en frist lavere, også til 0 dager, må de bekrefte det. Et krav som bare er 0 dager, avvises fortsatt (HF-U35 punkt 5). (c) EO-U76 punkt 1: En frist som står uendret, regnes som en frist uten krav. Bestridelsen opphører når kravene om de andre fristene er trukket eller avslaget på dem er godtatt. (d) Byggherren svarer ikke på en frist som står uendret, og den har ingen verdi for fullmakten. (e) Arbeidsvalget i EO-U73 om to bestridte poster med dager for den samme fristen står. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fristene) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva betyr det at kravet ikke nevner en frist som står i den bestridte posten? Det kan ikke skje. Skjemaet fyller ut alle fristene i posten med dagene som står, og totalentreprenøren endre dem de er uenige i. Brevet viser alle. En frist som står uendret, regnes ikke som et krav og holder ikke bestridelsen i gang.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva betyr det at kravet ikke nevner en frist som står i den bestridte posten? At den skal bli 0 dager, som i dag. Totalentreprenøren må bekrefte det før sendingen.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U85"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3425"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 5 i [8276464059](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059), ordrett: «Hva skal fullmakten regnes av når en ny endringsordre gjør et fradrag mindre?» Det sto også, ordrett: «Gjelder uansett svar på 1. Eksempel: Fradraget går fra 100 000 til 10 000 kr.» Til A sto det også, ordrett: «Endrer «Fullmakt og verdi» i EO-U49, som samler GFK-U37 og GFK-U38.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Ja til alle anbefalingene» ([8276560418](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276560418)). A var anbefalt.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u49" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord:** (a) I «Fullmakt og verdi» gjelder disse setningene ikke lenger når utsagnet erstatter et bestridt fradrag: at et fradrag teller 0 kr og ikke trenger anslag (GFK-U37 og GFK-U38), og at et utsagn som erstatter et bestridt utsagn, verdsettes med det samlede beløpet i tilbudet. Verdien er da det nye beløpet minus fradraget som sto. (b) Blir fradraget like stort eller større, gir byggherren ikke noe, og verdien er 0 kr. (c) Anslaget er av det byggherren gir. Uten anslag må godkjenneren ha ubegrenset fullmakt, som ellers. (d) Et fradrag som ikke erstatter noe, teller fortsatt 0 kr. Når en post erstattes av en ny, regnes verdien fortsatt av hele den nye posten. **Ikke avgjort av svaret:** hva verdien er når én ny post erstatter både en post og et fradrag, og om byggherren også kan oppgi et anslag når de svarer i KOE-en på et krav mot et fradrag og beløpet er ukjent. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva skal fullmakten regnes av når en ny endringsordre gjør et fradrag mindre? Av det byggherren gir, her 90 000 kr. Er beløpet ukjent, oppgir byggherren et anslag. Blir fradraget til 20 000 kr til totalentreprenøren, er verdien 120 000 kr.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva skal fullmakten regnes av når en ny endringsordre gjør et fradrag mindre? Av det nye oppgjøret alene, som vedtatt: 0 kr for et nytt fradrag, og 20 000 kr for en post på 20 000 kr.'''
 forkastet = true
 
 [[gruppe]]

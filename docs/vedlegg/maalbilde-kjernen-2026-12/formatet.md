@@ -35,6 +35,8 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 
 ## Feltene
 
+> **Merknad 1.1.2027.** Etter [EO-U81](../../plans/vedtak.md#eo-u81) kan `beloep` i en kravpost som bestrider et fradrag, være 0 kr eller et fradrag, og kravet og svaret sier hva fradraget skal bli. Ellers er det fortsatt over 0 kr (FM-35). Avslag er et eget valg, så `blir_null` (FM-53) må vurderes på nytt når dette bygges.
+
 | ID | Hendelse og felt i dag (fil og linje) | Utfall | Må bli | Vedtaket | Modellens type | Kan det legges til senere uten migrering? Hva er tapt hvis det mangler i den første ekte saken? | Hvem leser feltet |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **Brevet og dokumentet** | | | | | | | |
