@@ -16,7 +16,7 @@ import { reaktiv } from './reaktiv.svelte';
 
 const lager = () => utkastlager<UtkastAv<'fristkrav'>>('te', 'p-1', SAK, 'TE')!;
 const punkt = { avsender: 'TE', art: 'varsel', hjemmel: '33.4', spor: 'frist' } as const;
-const selv = /Gi et nytt varsel i dette brevet/;
+const selv = /^Dette brevet/;
 const dato = 'Datoen varselet ble sendt';
 const skriv = (felt: HTMLElement, value: string) => fireEvent.input(felt, { target: { value } });
 

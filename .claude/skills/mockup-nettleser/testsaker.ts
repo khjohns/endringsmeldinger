@@ -1686,7 +1686,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, bh, saksrute, ut, sendSvaret }) {
       // Påberopelsen ble sendt før e-posten ble lagt til, så totalentreprenøren bytter varselet (VS-U146 punkt 11).
       await te.goto(saksrute);
-      await te.getByRole('button', { name: /^Bytt varselet påberopelsen bygger på/ }).click({ timeout: 30_000 });
+      await te.getByRole('button', { name: /^Bytt varselet om irregulær endring/ }).click({ timeout: 30_000 });
       await te.getByRole('checkbox', { name: /e-post av 18\.\s+september/ }).check({ timeout: 30_000 });
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check({ timeout: 30_000 });
@@ -2509,12 +2509,12 @@ export const TESTSAKER: Record<string, Testsak> = {
       await posten.getByRole('textbox', { name: 'Beløpet du krever' }).fill('40000');
       await ferdig(posten);
 
-      await velg(regning, /^Varsel før regningsarbeidet.*møtereferat av 18\.\s+september/);
+      await velg(regning, /møtereferat av 18\.\s+september.*Varsel før regningsarbeidet/);
       await smalt('varselet-aapent-te');
       await ferdig(regning);
-      await velg(saerskilt, /^Varsel om særskilt.*møtereferat av 18\.\s+september/);
+      await velg(saerskilt, /møtereferat av 18\.\s+september.*Varsel om særskilt/);
       await ferdig(saerskilt);
-      await velg(hoved, /^Varsel om vederlagsjustering.*e-post av 17\.\s+september/);
+      await velg(hoved, /e-post av 17\.\s+september.*Varsel om vederlagsjustering/);
       await ferdig(hoved);
       await smalt('varslene-ferdige-te');
 
@@ -4039,7 +4039,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByLabel('Beskrivelse av posten', { exact: true }).fill('Ekstra graving ved kum 4');
       await te.getByRole('radio', { name: /^Regningsarbeid/ }).check();
       await te.getByRole('button', { name: 'Ferdig' }).first().click();
-      const valget = te.getByRole('group', { name: 'Hvilke varsler bygger P1 på?' });
+      const valget = te.getByRole('group', { name: 'Hvor er regningsarbeidet for P1 varslet?' });
       await valget.scrollIntoViewIfNeeded();
       await te.screenshot({ path: `${ut}/varselvalg-uten-valg.png` });
       await valget.getByRole('checkbox', { name: /Ekstra graving i grøften ved kum 4$/ }).check();
@@ -4688,8 +4688,11 @@ export const TESTSAKER: Record<string, Testsak> = {
       await post('Armering', /[Ee]nhetspriser/, true);
       // Varslene fra før trekket kan velges (VS-U146 punkt 9).
       const varslene = te.getByRole('region', { name: 'Varslene' });
-      for (const [post, varselet] of [['P3', /Ekstra graving i akse D$/], ['P4', /Armering i akse D$/]] as const) {
-        const valget = varslene.getByRole('group', { name: `Hvilke varsler bygger ${post} på?` });
+      for (const [det, varselet] of [
+        ['regningsarbeidet for P3', /Ekstra graving i akse D$/],
+        ['justeringen av enhetsprisene for P4', /Armering i akse D$/],
+      ] as const) {
+        const valget = varslene.getByRole('group', { name: `Hvor er ${det} varslet?` });
         await valget.getByRole('checkbox', { name: varselet }).check(vent);
       }
       await te.screenshot({ path: `${ut}/krav-paa-nytt-valget-te.png`, fullPage: true });
@@ -5534,7 +5537,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       };
 
       await te.goto(saksrute);
-      await te.getByRole('button', { name: /^Bytt varselet påberopelsen bygger på/ }).click(vent);
+      await te.getByRole('button', { name: /^Bytt varselet om irregulær endring/ }).click(vent);
       await skjemaet(
         'byttet',
         () => te.getByRole('checkbox', { name: /e-post av 18\.\s+september/ }).check(),

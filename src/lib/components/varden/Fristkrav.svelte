@@ -69,6 +69,7 @@
     kalenderdager,
     KRAVSKJEMA,
     TIDSLINJE,
+    VARSELVALGET,
   } from './tekster';
   import { iDagIOslo } from './dagen.svelte';
 
@@ -222,7 +223,15 @@
         ...(gjelder ? [gjelder] : []),
       ],
     })),
-    ...(harKilde ? [{ verdi: 'kravet', tekst: FRISTKRAV.nyttVarsel }] : []),
+    ...(harKilde
+      ? [
+          {
+            verdi: 'kravet',
+            tekst: VARSELVALGET.detteBrevet,
+            forklaring: FRISTKRAV.nyttVarselHjelp,
+          },
+        ]
+      : []),
   ]);
   function velgVarsel(verdi: string, paa: boolean) {
     if (verdi === 'kravet') {
@@ -995,7 +1004,8 @@
       {#if medDagene && varselvalg.length}
         <Avkrysninger
           id={id('varsler')}
-          spoersmaal={FRISTKRAV.varselvalg}
+          spoersmaal={FRISTKRAV.varselvalg(sendte.length > 0)}
+          hjelp={VARSELVALGET.flere(varselvalg.length)}
           valg={varselvalg}
           stablet
           erValgt={(x) =>

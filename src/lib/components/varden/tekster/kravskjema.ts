@@ -9,6 +9,7 @@ import { dato, punkt, haerdet, oppramset } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
 import { SKJEMA } from './svaret';
+import { hvorVarslet } from './varselvalget';
 
 const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 const IKKE_VALGT = 'Ikke valgt ennå.';
@@ -137,9 +138,7 @@ export const KRAVSKJEMA = haerdet({
   },
   virkningVarselet: 'Kravet kan tapes hvis varselet kommer for sent.',
   gittFoerNavn: FRISTKRAV.gittFoer,
-  /** Varslene kravposten eller kravet bygger på (VS-U146 punkt 9, VS-U164), som i `VARSELVALGET`. */
-  hvilkeVarsler: (hva: string) => `Hvilke varsler bygger ${hva} på?`,
-  kravet: 'kravet',
+  hvorVarslet,
   /** Kunnskapsdatoen for et varsel gitt før (VS-U146 punkt 17). */
   klarOverUtgiftene: (d: string, b: Brevref | null, utgifter: Utgiftene) =>
     `${klarOverUtgiftene(utgifter)} ${dato(d)}${b ? `, oppgitt i ${brevref(b)}` : ''}.`,

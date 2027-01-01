@@ -348,7 +348,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
         'Varslet 18. september 2026 brev 2',
         'Varslet 19. september 2026 brev 3',
       ]);
-      await fireEvent.click(screen.getByLabelText(/nytt varsel/i));
+      await fireEvent.click(screen.getByLabelText(/^Dette brevet/));
       const { kommando, tekst } = await vis();
       expect(kommando).toMatchObject({ innhold: { viser_til: [{ kravet: true }] } });
       expect(tekst).toContain('varsler krav om fristforlengelse');
@@ -1232,7 +1232,7 @@ describe('Årsaken til et nytt varsel i fristkravet (VS-U163 punkt 1 og 2)', () 
       utkast = reaktiv(startvalg(u));
       return utkast;
     });
-    const nytt = screen.getByLabelText(/gi et nytt varsel/i);
+    const nytt = screen.getByLabelText(/^Dette brevet/);
     expect(screen.queryByRole('group', { name: samme })).not.toBeInTheDocument();
     await fireEvent.click(nytt);
     const gruppe = screen.getByRole('group', { name: samme });

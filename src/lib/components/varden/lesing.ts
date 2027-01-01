@@ -23,6 +23,7 @@ import {
   datoenIPaaberopelsen,
   innholdIForholdet,
   innsigelsenIForholdet,
+  kategori,
 } from '#kjerne/spor/forhold/format.ts';
 import {
   FORHOLDSGRUPPER,
@@ -1024,6 +1025,10 @@ export function brevForLinja(
 /** Innleggene som viser til brevet `id`, i rekkefølgen i journalen (D-8 i BF-03). */
 export const innleggSomViserTil = (brev: Brevet[], id: string): Brevet[] =>
   brev.filter((b) => b.art === 'innlegg' && b.viserTil === id);
+
+/** Koden for forholdet påberopelsen gjelder. */
+export const underkategorien = (u: Utledning) =>
+  kategori(u.spor.forhold.gjeldendeKrav).underkategori;
 
 /**
  * Forholdet TE påberoper i gjeldende krav, med gruppen fra kjernens liste (OV-U77, OV-U78).

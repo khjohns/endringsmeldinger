@@ -28,8 +28,7 @@ export const byggerPaaVarsler = (u: Utledning) =>
 export const varselvalgene = (u: Utledning) => [
   ...varsleneSomKanVelges(u).map((v) => ({
     verdi: v.valg.varsel,
-    tekst: VARSELVALGET.navn(v),
-    forklaring: VARSELVALGET.sted(
+    ...VARSELVALGET.valget(
       brevet(u, stedet(v.sted))!,
       v,
       'dokument' in v.sted ? punktnavnIDokument(u, v.sted.dokument, v.valg.varsel) : null

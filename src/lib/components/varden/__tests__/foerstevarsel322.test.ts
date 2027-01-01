@@ -68,7 +68,7 @@ it('TE må velge før første påberopelse når et varsel etter punkt 32.2 finne
   const kontroll = await fyllUt(1);
   await klikk('button', 'Se brevet før sending');
   expect(kontroll).not.toHaveBeenCalled();
-  expect(screen.getByText('Velg varselet påberopelsen bygger på.')).toBeTruthy();
+  expect(screen.getByText('Velg hvor det er varslet.')).toBeTruthy();
   await klikk('checkbox', /Dette brevet/);
   await klikk('button', 'Se brevet før sending');
   await waitFor(() => expect(kontroll).toHaveBeenCalled());

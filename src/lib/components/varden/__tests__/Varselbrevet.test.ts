@@ -104,7 +104,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
       )
     );
     const s = await visSaken(journal, 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    await aapne(/^Bytt varselet om irregulær endring/);
     for (const dag of [19, 18]) {
       await fireEvent.click(
         await screen.findByLabelText(new RegExp(`e-post av ${dag}\\. september`))
@@ -202,7 +202,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
       'Ett eller flere av varslene du valgte, kan ikke lenger brukes'
     );
     await aapne(/^Velg varslene på nytt/);
-    const felt = await screen.findByRole('checkbox', { name: /Brev 1 av/ });
+    const felt = await screen.findByRole('checkbox', { name: /^Brev 1: / });
     expect(felt).not.toBeChecked();
     await fireEvent.click(felt);
     await seBrevet();
@@ -215,7 +215,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
 
   it('fjerner datokontrollen når bare det senere varselet står igjen (punkt 17)', async () => {
     await visSaken(medEposten(medBegge, 'TE', VARSEL, { sendt: '2026-09-18' }), 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    await aapne(/^Bytt varselet om irregulær endring/);
     const tidlig = await screen.findByLabelText(/e-post av 18\. september/);
     await fireEvent.click(await screen.findByLabelText(/e-post av 5\. oktober/));
     await fireEvent.click(tidlig);
@@ -233,7 +233,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
   it('sender byttet til varselet i e-posten, og skjemaet sier hva svaret gjelder', async () => {
     const journal = besvart(medBegge);
     const s = await visSaken(journal, 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    await aapne(/^Bytt varselet om irregulær endring/);
     const siden = () => tekst(document.body);
     expect(siden()).toContain('Byttet endrer ikke utfallet');
     await fireEvent.click(
@@ -258,9 +258,9 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
 
   it('sier ikke at svaret gjelder det gamle varselet når totalentreprenøren bytter tilbake til det', async () => {
     await visSaken(byttetTil(besvart(medBegge), iEposten(medBegge)), 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    await aapne(/^Bytt varselet om irregulær endring/);
     const gammelt = () => screen.queryAllByText(/gjelder det gamle varselet/).length;
-    await fireEvent.click(await screen.findByRole('checkbox', { name: /Brev 1 av/ }));
+    await fireEvent.click(await screen.findByRole('checkbox', { name: /^Brev 1: / }));
     expect(gammelt()).toBe(0);
   });
 
@@ -271,7 +271,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
     'ber om en kontroll av datoene bare når varselet er sendt %s (punkt 17)',
     async (_, sendt, ber) => {
       await visSaken(medEposten(paaberopt([opprettet]), 'TE', VARSEL, { sendt }), 'TE', 'forhold');
-      await aapne(/^Bytt varselet påberopelsen bygger på/);
+      await aapne(/^Bytt varselet om irregulær endring/);
       const paaminnelsen = () => /Kontroller datoene/.test(tekst(document.body));
       const valget = await screen.findByRole('checkbox', { name: /e-post av/ });
       expect(paaminnelsen()).toBe(false);
@@ -286,10 +286,10 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
 
   it('sier hva som mangler når totalentreprenøren ikke har valgt, og sender ikke noe', async () => {
     await visSaken(medBegge, 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
-    expect(screen.queryByText('Velg varselet påberopelsen bygger på.')).toBeNull();
+    await aapne(/^Bytt varselet om irregulær endring/);
+    expect(screen.queryByText('Velg hvor det er varslet.')).toBeNull();
     await seBrevet();
-    expect(await screen.findByText('Velg varselet påberopelsen bygger på.')).toBeTruthy();
+    expect(await screen.findByText('Velg hvor det er varslet.')).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
   });
 
@@ -303,7 +303,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
       '2026-10-17'
     );
     await visSaken(senere, 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    await aapne(/^Bytt varselet om irregulær endring/);
     const avkrysningene = await screen.findAllByRole('checkbox');
     expect(avkrysningene).toHaveLength(1);
     expect(tekst(avkrysningene[0]!.closest('label'))).toContain('e-post av 5. oktober 2026');
@@ -311,7 +311,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
 
   it('sier at dokumentet må legges til når saken ikke har et annet varsel', async () => {
     await visSaken(paaberopt([opprettet]), 'TE', 'forhold');
-    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    await aapne(/^Bytt varselet om irregulær endring/);
     expect(await screen.findByText(/må du legge til dokumentet i saken først/)).toBeTruthy();
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
@@ -326,7 +326,7 @@ describe('totalentreprenøren retter datoen for varselet (VS-U146 punkt 11 og 17
 
   it('tilbys bare for et varsel i et dokument', async () => {
     await visSaken(medBegge, 'TE', 'forhold');
-    await knappen(/^Bytt varselet påberopelsen bygger på/);
+    await knappen(/^Bytt varselet om irregulær endring/);
     expect(screen.queryByRole('button', { name: /^Rett datoen for varselet/ })).toBeNull();
   });
 

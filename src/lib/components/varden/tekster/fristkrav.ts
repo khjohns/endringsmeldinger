@@ -3,6 +3,7 @@ import { dager } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref } from './felles';
 import { dato, haerdet, kalenderdager } from './format';
+import { hvorOgsaaVarslet, hvorVarslet } from './varselvalget';
 
 /** TEs krav om fristforlengelse (G-3 i BF-20, prototypen `fristkrav-te.html#nytt-krav`). */
 const DAGMULKT = 'dagmulkt';
@@ -21,8 +22,8 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
-  varselvalg: 'Hvilke varsler vil du ta med i kravet?',
-  nyttVarsel: 'Gi et nytt varsel i dette brevet',
+  varselvalg: (harVarslet: boolean) => (harVarslet ? hvorOgsaaVarslet : hvorVarslet)('33.4'),
+  nyttVarselHjelp: 'Velg dette hvis du varsler på nytt.',
   sammeAarsak: 'Er årsaken til at fremdriften hindres den samme som i et tidligere varsel?',
   nySak: 'Vi foreslår at du oppretter en ny sak. Du kan også varsle i denne saken.',
   varseldato: 'Datoen varselet ble sendt',
