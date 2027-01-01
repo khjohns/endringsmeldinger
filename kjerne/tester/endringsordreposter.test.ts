@@ -64,7 +64,7 @@ function utsted(omfatter: [string, Sak, Sakskode][], mer: Data = {}) {
 }
 
 function godtatt(u: ReturnType<typeof utsted>) {
-  if (!u.godtatt) throw new Error(u.avvisning.melding);
+  if (!u.godtatt) expect.fail(u.avvisning.melding);
   const utsagn = (u.brev.data as { utsagn: Utsagn[] }).utsagn;
   const tekst = (u.brev.data as { brevtekst: { laast: string }[] }).brevtekst
     .map((a) => a.laast)
@@ -119,7 +119,7 @@ function enigOmFristen(s: Sak): Sak {
 describe('LV-U88 punkt 9 og LV-U117: brevene med kravene står ved hver sak i endringsordren', () => {
   /** Punktet om sakene i brevet, ett avsnitt per setning. */
   const sakene = (u: ReturnType<typeof utsted>) => {
-    if (!u.godtatt) throw new Error(u.avvisning.melding);
+    if (!u.godtatt) expect.fail(u.avvisning.melding);
     const { brevtekst, deres_ref: deresRef } = u.brev.data as {
       brevtekst: { punkt: string; laast: string }[];
       deres_ref?: string[];
