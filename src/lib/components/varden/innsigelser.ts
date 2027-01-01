@@ -22,9 +22,7 @@ export function svarISkjemaet(u: Utledning): SvarISkjemaet[] {
     ...x,
     brev: brev.get(x.dokument)!,
     begrunnelsesbrev: x.begrunnelser?.flatMap((id) => brev.get(u.elementer[id]!.hendelse) ?? []),
-    varselbrev: x.varsler.flatMap(
-      (v) => (v.kilde === 'brev' && v.dokument && brev.get(v.dokument)) || []
-    ),
+    varselbrev: x.varsler.flatMap((v) => (v.dokument && brev.get(v.dokument)) || []),
   }));
 }
 

@@ -303,7 +303,11 @@
         hjemmel={varseltittelen.hjemmel}
       >
         {#if datoene.length}<Datorader rader={datoene} />{/if}
-        <TidligereInnsigelse id={`${uid}-foer`} tidligere={motVarselet} />
+        <TidligereInnsigelse
+          id={`${uid}-foer`}
+          tidligere={motVarselet}
+          naa={varslene.map((v) => v.brev.id)}
+        />
         <Valg
           navn={`${uid}-varsel`}
           spoersmaal={FORHOLDSSVAR.varselSpoersmaal(flereVarsler)}

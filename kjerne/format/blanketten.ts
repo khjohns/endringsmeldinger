@@ -383,17 +383,11 @@ export const erBlankett = (brevtekst: readonly Avsnitt[]): boolean =>
 /**
  * MM-U50. Tell standpunktsfeltene i det frosne punktet eller på den bestemte
  * kravposten. Bruk blankettens nøkler (BL-1, BL-2), aldri ordene i svaret.
- * Uten en frosset blankett finnes det ingen felt å kontrollere.
+ * Et svar står bare i et brev i blankettform.
  */
-export function standpunktsfelt(
-  d: Dokument,
-  svar: string,
-  punkt: string,
-  post?: string
-): number | undefined {
-  if (!d.brevtekst || !erBlankett(d.brevtekst)) return undefined;
+export function standpunktsfelt(d: Dokument, svar: string, punkt: string, post?: string): number {
   let antall = 0;
-  for (const a of d.brevtekst) {
+  for (const a of d.brevtekst ?? []) {
     if (a.gjelder !== svar || a.oppbygning?.art !== 'blankett') continue;
     for (const r of a.oppbygning.ruter) {
       if (post === undefined) {

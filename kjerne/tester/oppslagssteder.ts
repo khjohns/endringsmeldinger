@@ -67,7 +67,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
       'utledSporene.forholdssvarFoer': 1,
     },
     'kjerne/utledning/visning.ts': {
-      vederlagssvaretIBrevet: 1,
       endredeVarselstandpunkter: 1,
       senkningen: 1,
       brevtraaden: 2,
@@ -84,7 +83,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/utledning/slikdenvises.ts': { medVarslene: 2 },
     'kjerne/utledning/utled.ts': { 'utledSporene.lesBrevet': 1, utledSporene: 1 },
     'kjerne/utledning/varslene.ts': { hindrerSvarForSeg: 1 },
-    'kjerne/utledning/visning.ts': { vederlagssvaretIBrevet: 1, brevtraaden: 1 },
+    'kjerne/utledning/visning.ts': { brevtraaden: 1 },
     'src/lib/components/varden/Fristoversikt.svelte': { '-': 1 },
     'src/lib/components/varden/Varselbrevsvar.svelte': { nyeSvar: 1 },
     'src/lib/components/varden/lesing.ts': { lesBrevene: 1 },

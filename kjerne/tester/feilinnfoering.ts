@@ -3698,7 +3698,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'const fellesRuter: Blankettradrute[] = [];',
-        "const fellesRuter: Blankettradrute[] = [];\n  for (const x of s.standpunkter) {\n    if (x.art !== 'rettidighet' || x.hjemmel !== '34.3.3' || x.iTide) continue;\n    fellesVarsler.add(x.id);\n    fellesRuter.push(...varselruten(x, null, false, sammenhengen), felt(ledd(BLANKETT.innsigelsenGjelderAlle)));\n  }",
+        "const fellesRuter: Blankettradrute[] = [];\n  for (const x of s.standpunkter) {\n    if (x.art !== 'rettidighet' || x.hjemmel !== '34.3.3' || x.iTide) continue;\n    fellesVarsler.add(x.id);\n    fellesRuter.push(...varselruten(x, false, sammenhengen), felt(ledd(BLANKETT.innsigelsenGjelderAlle)));\n  }",
       ],
     ],
     mal: [
@@ -8443,7 +8443,7 @@ const MUTASJONER: Mutasjon[] = [
       'en innsigelse for P1 i samme brev får et taust valg for P2 til å fremstå som meddelt (VS-U178, MM-U60 punkt 7)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['!meddeles(p, tidligere, svar.spor', '!meddeles(p, [...tidligere, ...iBrevet], svar.spor'],
+      ['if (!felt) continue;', 'if (!felt && !meddeles(p, [...tidligere, ...iBrevet])) continue;'],
     ],
     mal: [
       'IV-34: P1 og P2 er tatt med, og en ny kravpost er kommet til',
@@ -10929,7 +10929,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);',
-        'const felt = undefined;',
+        'const felt = meddeles(p, tidligere) ? 1 : 0;',
       ],
     ],
     mal: ['F1 · brevet 6. oktober fra før VS-U178'],
