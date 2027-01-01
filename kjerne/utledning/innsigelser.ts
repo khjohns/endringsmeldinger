@@ -84,12 +84,7 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
           // Et ja i skjemaet kan ha vært taust da brevet ble sendt (MM-U60 punkt 7).
           const punkt = p.art === 'spesifisering' ? 'spesifisering' : p.hjemmel;
           const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);
-          if (
-            felt === 0 ||
-            (felt === undefined &&
-              !meddeles(p, tidligere, svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar)))
-          )
-            continue;
+          if (!felt) continue;
         }
         const hoved = p.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(svar);
         const unntatt =
@@ -121,7 +116,7 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
               : [],
           ...(post && { postnavn: post.betegnelse + ' ' + post.beskrivelse }),
           utenInnsigelse:
-            unntatt.length && (standpunktsfelt(d, svar.id, '34.1.2') ?? 0) > 1
+            unntatt.length && standpunktsfelt(d, svar.id, '34.1.2') > 1
               ? unntatt.map((x) => x.betegnelse)
               : [],
           dokument: d.id,

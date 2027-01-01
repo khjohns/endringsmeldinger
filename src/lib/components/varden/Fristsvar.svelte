@@ -52,6 +52,7 @@
   import Avkrysninger from './Avkrysninger.svelte';
   import Valg from './Valg.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { varsleneIFristkravet } from './varselsdatoene';
   import {
     fristsvaret,
     valgteInnsigelser,
@@ -865,6 +866,7 @@
           valg={SVAR_OM_VARSELET}
           bind:verdi={valg.varselITide}
           tidligere={varslene['33.4']}
+          naa={varsleneIFristkravet(u, krav.id).map((v) => v.brev.id)}
           feil={feil(`${uid}-varsel`)}
         />
         {#if varselITide === false}

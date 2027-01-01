@@ -178,7 +178,7 @@ export const SKJEMA = haerdet({
           : s.hjemmel === '33.6.2'
             ? 'svaret på forespørselen'
             : `varselet${post ? ` for ${post}` : ''}`;
-      return `Du hadde ingen innsigelse mot ${mot} ${i}.${om}`;
+      return `Du hadde ${i} ingen innsigelse mot ${mot}.${om}`;
     }
     const ordene = innsigelsesordene(s.hjemmel, {
       post,
@@ -199,6 +199,8 @@ export const SKJEMA = haerdet({
         opplistet(kilder) +
         '.'
       );
+    // Punkt 33.6.1 gjelder når kravet ble spesifisert, ikke et varsel.
+    if (standpunkt.hjemmel === '33.6.1') return `Kravet står i ${opplistet(kilder)}.`;
     return `${brev.length === 1 ? 'Varselet' : 'Varslene'} står i ${opplistet(kilder)}.`;
   },
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',

@@ -921,7 +921,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
   it('kontrollsak: etter et svar uten innsigelse vises begge svar og valget står tomt (S1-A, U-14)', async () => {
     await svarskjemaet(kravEtter(paaVarselet(true)));
     expect(screen.getByText(/^Du har gjort gjeldende i brev/)).toBeVisible();
-    expect(screen.getByText(/^Du hadde ingen innsigelse mot varselet i brev/)).toBeVisible();
+    expect(screen.getByText(/^Du hadde i brev .* ingen innsigelse mot varselet/)).toBeVisible();
     expect(svaret(VARSELET, 'Ja')).not.toBeChecked();
     expect(svaret(VARSELET, 'Nei, kravet er tapt')).not.toBeChecked();
   });
