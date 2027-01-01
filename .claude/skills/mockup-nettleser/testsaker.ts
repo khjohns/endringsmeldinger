@@ -757,12 +757,12 @@ export const TESTSAKER: Record<string, Testsak> = {
         }
       };
       const betinget =
-        'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent. Dagene er ikke med i datoen';
+        'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent. Fristen flyttes først når dagene står i en endringsordre som er sendt.';
       await vis('avtalt', `Byggherren har godkjent 5 dager i sak KOE-2. ${betinget}`);
 
       await te.goto(fristsiden);
       await te.getByRole('button', { name: /^Oppdater kravet/ }).first().click(vent);
-      await te.getByText('ikke med i datoen: 5 dager i sak KOE-2 og 4 dager subsidiært godkjent i sak KOE-3').waitFor(vent);
+      await te.getByText('5 dager i sak KOE-2 og 4 dager subsidiært godkjent i sak KOE-3 flytter ikke fristen ennå').waitFor(vent);
       await bildene(te, ut, 'skjemaet')('raden');
       await te.getByRole('button', { name: /^Endre .*Overtakelse/ }).click(vent);
       await te.getByText(/^Byggherren har godkjent 5 dager i sak/).waitFor(vent);
@@ -787,7 +787,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await vis(
         'endringsordren',
         'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.',
-        'De nye datoene er regnet uten 10 dager som endringsordren gir for kravet i denne saken.',
+        'Endringsordren har alt gitt 10 dager for kravet i denne saken. De er ikke lagt til en gang til i de nye datoene.',
         betinget, 'ny frist 31. august 2027'
       );
     },

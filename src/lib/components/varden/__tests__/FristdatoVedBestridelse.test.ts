@@ -153,23 +153,26 @@ describe('10 dager i EO-1 erstattes, og 4 andre dager står (FT-97, EO-U73 ledd 
   });
 
   it.each([
-    [[{ dager: 10, art: 'bestridt' }], 'uten 10 dager som er bestridt.'],
+    [
+      [{ dager: 10, art: 'bestridt' }],
+      '10 dager i endringsordren er bestridt i denne saken. De er ikke lagt til i de nye datoene.',
+    ],
     [
       [{ dager: 25, art: 'svart' }],
-      'uten 25 dager som endringsordren gir for kravet i denne saken.',
+      'Endringsordren har alt gitt 25 dager for kravet i denne saken. De er ikke lagt til en gang til i de nye datoene.',
     ],
     [
       [
         { dager: 25, art: 'svart' },
         { dager: 10, art: 'bestridt' },
       ],
-      'uten 25 dager som endringsordren gir for kravet i denne saken, og uten 10 dager som er bestridt eller erstatter det som er bestridt.',
+      'Endringsordren har alt gitt 25 dager for kravet i denne saken. Ytterligere 10 dager er bestridt eller erstatter det som er bestridt. De 35 dagene er ikke lagt til en gang til i de nye datoene.',
     ],
   ] as const)(
     'BF-45 U-5 forklarer alle dagene ny frist er regnet uten: %j',
     async (poster, tekst) => {
       const kortet = await visKortet(poster);
-      expect(kortet).toHaveTextContent(`De nye datoene er regnet ${tekst}`);
+      expect(kortet).toHaveTextContent(tekst);
       expect(kortet).toHaveTextContent(/14 dager.*ny frist 19\. mars 2027/);
     }
   );
