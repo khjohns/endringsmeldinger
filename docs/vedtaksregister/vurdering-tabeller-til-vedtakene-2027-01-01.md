@@ -3,7 +3,8 @@
 Tabellene til [EO-U81](../plans/vedtak.md#eo-u81), [EO-U82](../plans/vedtak.md#eo-u82),
 [EO-U83](../plans/vedtak.md#eo-u83), [EO-U84](../plans/vedtak.md#eo-u84),
 [EO-U85](../plans/vedtak.md#eo-u85), [EO-U88](../plans/vedtak.md#eo-u88), [EO-U89](../plans/vedtak.md#eo-u89),
-[EO-U90](../plans/vedtak.md#eo-u90), [EO-U91](../plans/vedtak.md#eo-u91), [EO-U92](../plans/vedtak.md#eo-u92), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189) og
+[EO-U90](../plans/vedtak.md#eo-u90), [EO-U91](../plans/vedtak.md#eo-u91), [EO-U92](../plans/vedtak.md#eo-u92), [EO-U93](../plans/vedtak.md#eo-u93),
+[EO-U94](../plans/vedtak.md#eo-u94), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189), [VS-U190](../plans/vedtak.md#vs-u190) og
 [KA-U98](../plans/vedtak.md#ka-u98), og til lesningen i [KA-U92](../plans/vedtak.md#ka-u92). Forløpene FF-01 til
 FF-12 er F1 til F12 i [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059)
 som fulgte spørsmålene, regnet på nytt etter svarene.
@@ -172,7 +173,7 @@ frist, med satsen for den (GFK-U29 punkt 3 og 6).
 totalentreprenøren bestrider på nytt (EO-U88). Går fradraget fra 100 000 til 50 000 kr og så til 0 kr, er verdien
 50 000 kr hver gang.
 
-## <a id="innsigelsen"></a>Innsigelsen byggherren selv har hatt (VS-U187 og VS-U189)
+## <a id="innsigelsen"></a>Innsigelsen byggherren selv har hatt (VS-U187, VS-U189 og VS-U190)
 
 P1 krever særskilt justering etter punkt 34.1.3. P2 er en vanlig fast sum og viser ikke til noe varsel.
 
@@ -191,6 +192,18 @@ kravet sier at svaret ikke gjelder varselet eller innsigelsen. Byggherren kan al
 | IK-05 | P1 er endret fra regningsarbeid til en fast sum | Etter punkt 34.4. Byggherren har ikke svart på det | Ja | VS-U189 |
 | IK-06 | P1 krever fortsatt justerte enhetspriser | Etter punkt 34.3.3. Byggherren mente at det kom for sent | Nei. Byggherren må ta stilling i svaret på kravet | VS-U184, VS-U187 |
 | IK-07 | P1 er blitt en fast sum | Det finnes ikke noe varsel å svare på, men byggherren har selv gjort innsigelsen etter punkt 34.3.3 | Ja. Advarselen viser til et innlegg | VS-U189, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)) |
+| IK-08 | P1 har hele tiden vært en fast sum, krevd 5. mars | Etter punkt 34.4, om et annet arbeid. Det er sendt 2. mars, og kravet viser ikke til det. Byggherren har ikke svart på det | Ja. Løsningen gjetter ikke hvilken kravpost det gjelder | VS-U190 |
+| IK-09 | Som IK-08 | Etter punkt 34.4, om et annet arbeid. Det er sendt 6. mars, etter kravet | Ja | VS-U190, lesning b |
+| IK-10 | P1 er en fast sum. P2, som var regningsarbeid, er trukket for seg | Etter punkt 34.4, for P2. Byggherren har ikke svart på det | Ja | VS-U190, lesning b |
+| IK-11 | P1 er en fast sum | Etter punkt 34.3.3, i et dokument som er lagt til etter kravet | Ja. Advarselen viser til et innlegg | VS-U190, lesning a og b, OV-U150 punkt 6 |
+| IK-12 | P1 er en fast sum i et nytt krav. Det forrige kravet falt bort da totalentreprenøren godtok innsigelsen etter punkt 32.2 | Etter punkt 34.3.3. Det sto i kravet som falt bort, og byggherren har ikke svart på det | Ja | VS-U190, lesning b |
+| IK-13 | P1 er en fast sum. P2 er regningsarbeid og bygger på varselet | Etter punkt 34.4, for P2 | Nei. Byggherren tar stilling i svaret på kravet | VS-U190, lesning e, VS-U146 punkt 16 |
+| IK-14 | Som IK-08 | Etter punkt 34.4, om et annet arbeid. Byggherren svarte på det 3. mars, før kravet | Ja. Det er ikke besvart etter at kravet fikk fast sum | VS-U190, lesning c |
+| IK-15 | Som IK-08 | Etter punkt 34.4, om et annet arbeid. Byggherren svarte på det 7. mars, etter kravet | Nei | VS-U190 |
+| IK-16 | Kravet har ikke noen kravpost med fast sum | Etter punkt 34.4, om et annet arbeid. Byggherren har ikke svart på det | Nei | VS-U190, lesning d |
+| IK-17 | Som IK-07, og saken har også et ubesvart varsel etter punkt 34.3.3 om et annet arbeid | Det ubesvarte varselet, og innsigelsen mot P1 uten et varsel | Ja, for begge. Innsigelsen vises ved P1 | VS-U190, VS-U189 |
+| IK-18 | P1 har hatt fast sum fra 5. mars. P2 er endret fra regningsarbeid til en fast sum 10. mars | Etter punkt 34.4, for P2. Byggherren svarte på det 7. mars | Ja. Det er ikke besvart etter at den siste kravposten fikk fast sum | VS-U190, lesning f, VS-U189 |
+| IK-19 | P1 har hatt fast sum fra 5. mars. 10. mars sender totalentreprenøren en ny versjon der bare beløpet er endret | Etter punkt 34.4, om et annet arbeid. Byggherren svarte på det 7. mars | Nei | VS-U190, lesning f |
 
 ## <a id="aksepten"></a>Aksepten når posten kan være bestridt i en annen sak (EO-U92)
 
@@ -207,6 +220,54 @@ avslått. Byggherren svarer 12. mars likevel 14 dager i sak 2. 16. mars vil tota
 | AK-06 | Som AK-01, men endringsordre 1 har også en post på 3 dager. Kravet og svaret i sak 2 gjelder begge postene, og sak 3 bestrider bare den på 10 dager | Tas ikke imot, heller ikke for posten på 3 dager. Totalentreprenøren kan trekke kravet i sak 3, eller sende et nytt krav for posten på 3 dager i sak 2 | 10 og 3 dager. Den på 10 dager er bestridt i sak 3, og bare der | EO-U92, tilfelle 1, VS-U146 punkt 12 |
 | AK-07 | Som AK-01, men byggherren svarer 15. mars 20 dager i sak 2, som krevd | Tas ikke imot. Totalentreprenøren har alt godtatt et svar på det samme kravet, så de må godta det nye, og det kan de ikke nå | 10 dager. Bestridt i sak 3, og gjøres bare opp der. Svaret i sak 2 vises | EO-U92, tilfelle 2, VS-U146 punkt 12 |
 | AK-08 | Ingen annen sak bestrider posten 16. mars. 17. mars vil totalentreprenøren bestride den i sak 3, før endringsordren er sendt | Tas imot 16. mars. Sak 3 kan ikke bestride posten før en ny endringsordre er sendt | 10 dager til den nye endringsordren er sendt. Posten er til oppgjør i sak 2 | EO-U92, tilfelle 3 |
+
+## <a id="bestridelsen-er-over"></a>Når bestridelsen er over etter et godtatt avslag (EO-U93)
+
+Post 1 i endringsordre 1 er på 180 000 kr. 1. mars bestrider totalentreprenøren den i sak 2 og krever 300 000 kr.
+3. mars avslår byggherren både forholdet og kravet. 4. mars godtar totalentreprenøren avslaget på kravet, når raden
+ikke sier noe annet. «Forløp» er nummeret i [sparringen](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8283040710).
+
+| ID | Det som skjer etterpå | Post 1 | Følger av |
+| --- | --- | --- | --- |
+| BO-01 | Ingenting. Forholdet er fortsatt omtvistet | Ikke bestridt fra 4. mars. 180 000 kr står | EO-U93, EO-U73 punkt 1 |
+| BO-02 | Forløp 1: Byggherren godkjenner forholdet 6. mars. Sak 3 bestrider posten 7. mars og krever 260 000 kr. Byggherren avslår forholdet i sak 2 igjen 8. mars | Bestridt i sak 3, og bare der | EO-U93, lesning c |
+| BO-03 | Forløp 2: Som BO-02, men 8. mars godkjenner byggherren forholdet i sak 2 med innsigelsen etter punkt 32.2 | Bestridt i sak 3, og bare der | EO-U93, lesning c |
+| BO-04 | Forløp 3: Som BO-02 til 7. mars. Totalentreprenøren sender en ny versjon av påberopelsen i sak 2 8. mars | Bestridt i sak 3, og bare der | EO-U93, lesning c, EO-U55 |
+| BO-05 | Forløp 4: Som BO-02 til 7. mars. Endringsordre 2 gjør opp sak 3 med 260 000 kr 8. mars. Byggherren avslår forholdet i sak 2 igjen 9. mars | 260 000 kr. Posten er gjort opp én gang, og sak 2 bestrider den ikke | EO-U93, lesning c, EO-U49 punkt 40 |
+| BO-06 | Totalentreprenøren angrer: De krever 280 000 kr i sak 2 5. mars, og ingen annen sak bestrider posten | Bestridt igjen i sak 2 fra 5. mars. Kravet er ubesvart | EO-U93, EO-U76 punkt 4 |
+| BO-07 | Totalentreprenøren angrer: De krever 280 000 kr i sak 2 7. mars, men sak 3 har bestridt posten 5. mars | Kravet i sak 2 tas ikke imot. Bestridt i sak 3, og bare der | EO-U76 punkt 4 |
+| BO-08 | Forløp 5: Som BO-06. Byggherren godkjenner forholdet 6. mars. Sak 3 vil bestride posten 7. mars. Byggherren godkjenner hele kravet på 280 000 kr i sak 2 8. mars | Sak 3 kan ikke bestride den. Det nye kravet gjelder, og ikke den eldre godtakelsen. Posten er til oppgjør i sak 2 med 280 000 kr | EO-U93, lesning d, EO-U49 punkt 38, VS-U146 punkt 12 |
+| BO-09 | Forløp 6: Som BO-08, men byggherren svarer 250 000 kr 7. mars og 280 000 kr 9. mars. Sak 3 vil bestride posten 8. mars | Sak 3 kan ikke bestride den. Posten er bestridt i sak 2 fra 5. mars, og til oppgjør der med 280 000 kr fra 9. mars | EO-U93, lesning d, EO-U49 punkt 38, VS-U146 punkt 12 |
+| BO-10 | Forløp 7: Endringsordre 2 omfatter sak 2 6. mars og sier at byggherren er enig i forholdet. Byggherren vil erstatte posten med 240 000 kr. Sak 3 vil bestride posten 7. mars | Endringsordre 2 kan ikke erstatte posten, for sak 2 bestred den ikke. 180 000 kr står, og sak 3 kan bestride den | EO-U93, lesning e, EO-U59 regel 6 |
+| BO-11 | Forløp 7 med et beløp: Byggherren avslo forholdet, men svarte subsidiært 240 000 kr. Det godtok totalentreprenøren 4. mars. Endringsordre 2 som i BO-10 | 240 000 kr. Posten er gjort opp, også etter at forholdet er avklart. Sak 3 kan bare bestride den nye posten i endringsordre 2 | EO-U93, lesning b og e, EO-U49 punkt 39 og 40 |
+| BO-12 | Som BO-11, men uten endringsordre 2. Sak 3 vil bestride posten 7. mars | Til oppgjør i sak 2, og sammenfallet er betinget. Sak 3 kan ikke bestride den | EO-U93, lesning b, KA-U88 punkt 12, EO-U92, tilfelle 3 |
+| BO-13 | Sak 3 bestrider posten 5. mars og krever 260 000 kr. Byggherren svarer 290 000 kr i sak 2 6. mars | Bestridt i sak 3. Totalentreprenøren må trekke kravet der før de kan godta de 290 000 kr | EO-U93, kjent ulempe, EO-U92 |
+| BO-14 | Ingen annen sak bestrider posten. Byggherren svarer 290 000 kr i sak 2 6. mars, og totalentreprenøren godtar det 8. mars | Ikke bestridt fra 4. til 8. mars. Fra 8. mars til oppgjør i sak 2 med 290 000 kr | EO-U93, lesning c og d, EO-U92 |
+| BO-15 | Ingen annen sak bestrider posten. Byggherren godkjenner hele kravet på 300 000 kr i sak 2 6. mars | Fortsatt ikke bestridt. Totalentreprenøren må godta svaret | EO-U93, lesning c, VS-U146 punkt 12 |
+| BO-16 | Byggherren avslår hele kravet i et nytt svar 6. mars, og totalentreprenøren godtar det | Fortsatt ikke bestridt | EO-U93, lesning c |
+| BO-17 | Sak 2 bestrider også post 2 på 50 000 kr og krever 80 000 kr for den. Byggherren svarte subsidiært 240 000 kr for post 1 og avslo kravet for post 2. Totalentreprenøren godtok svaret 4. mars | Post 1 er til oppgjør i sak 2, og sammenfallet er betinget. Post 2 er ikke bestridt, og 50 000 kr står | EO-U93, lesning b, EO-U76 punkt 1 |
+| BO-18 | Byggherren avslo forholdet, men svarte subsidiært at posten skal bli 0 kr. Det godtok totalentreprenøren 4. mars | Til oppgjør i sak 2 med 0 kr. Svaret er ikke et avslag | EO-U93, lesning b, EO-U81 |
+| BO-19 | Byggherren avslo forholdet, men svarte subsidiært at posten skal gjøres opp som regningsarbeid, uten et samlet beløp. Det godtok totalentreprenøren 4. mars. Sak 3 vil bestride posten 7. mars | Til oppgjør i sak 2, og sammenfallet er betinget. Sak 3 kan ikke bestride den | EO-U93, lesning b, OV-U115 punkt 24 og 25, KA-U88 punkt 12, EO-U59 regel 6 |
+
+## <a id="innsigelsen-er-godtatt"></a>Bestridelsen når innsigelsen etter punkt 32.2 er godtatt (EO-U94)
+
+Endringsordre 1 har post 1 på 180 000 kr og post 2 på 50 000 kr. 1. mars bestrider totalentreprenøren begge i sak 2, men
+krever bare noe for post 1, 300 000 kr. 3. mars sier byggherren at varselet etter punkt 32.2 kom for sent, og er
+ellers enig i forholdet. 4. mars godtar totalentreprenøren det. Kravet faller bort, og saken er åpen.
+
+| ID | Det som skjer | Post 1 | Post 2 | Følger av |
+| --- | --- | --- | --- | --- |
+| PI-01 | Ingenting mer | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U94 |
+| PI-02 | Totalentreprenøren hadde også krevd 80 000 kr for post 2 | Ikke bestridt | Ikke bestridt. 50 000 kr står | EO-U94, lesning b |
+| PI-03 | Totalentreprenøren angrer og krever 300 000 kr for post 1 igjen 6. mars | Bestridt igjen fra 6. mars | Bestridt uten krav | EO-U94, lesning c, EO-U76 punkt 4, VS-U168 |
+| PI-04 | Som PI-03, men sak 3 har bestridt post 1 5. mars | Kravet i sak 2 tas ikke imot. Bestridt i sak 3 | Bestridt uten krav i sak 2 | EO-U94, EO-U76 punkt 4 |
+| PI-05 | Sak 3 vil bestride post 2 5. mars | Ikke bestridt | Sak 3 kan ikke bestride den. Den er bestridt i sak 2 | EO-U94, EO-U49 punkt 38 |
+| PI-06 | Totalentreprenøren krever 80 000 kr for post 2 i sak 2 6. mars | Ikke bestridt | Bestridt, nå med krav | EO-U94, VS-U168 |
+| PI-07 | Byggherren svarer på nytt uten innsigelsen 6. mars | Ikke bestridt. Totalentreprenøren må kreve på nytt | Bestridt uten krav | EO-U94, lesning c |
+| PI-08 | Før 4. mars hadde totalentreprenøren godtatt 240 000 kr for post 1 | Ikke bestridt. 180 000 kr står, for sammenfallet får ingen virkning | Bestridt uten krav | EO-U94, GR-U34 punkt 12 |
+| PI-09 | Byggherren avslo forholdet i samme svar, og totalentreprenøren godtok avslaget 4. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U94, lesning d, OV-U151 |
+| PI-10 | Totalentreprenøren trakk hele vederlagskravet 4. mars i stedet for å godta innsigelsen | Ikke bestridt | Ikke bestridt | EO-U56, EO-U94, lesning a |
+| PI-11 | Endringsordre 2 omfatter sak 2 10. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U94, EO-U59 regel 6 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 

@@ -122,6 +122,8 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U90](../../plans/vedtak.md#eo-u90) | — | — | BF-06, BF-14, BF-56 |
 | [EO-U91](../../plans/vedtak.md#eo-u91) | — | — | BF-06 |
 | [EO-U92](../../plans/vedtak.md#eo-u92) | — | — | BF-06 |
+| [EO-U93](../../plans/vedtak.md#eo-u93) | — | — | BF-06 |
+| [EO-U94](../../plans/vedtak.md#eo-u94) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -564,3 +566,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U187](../../plans/vedtak.md#vs-u187) | — | — | BF-14 |
 | [VS-U188](../../plans/vedtak.md#vs-u188) | — | BF-05 paaberopelsen-er-sendt | — |
 | [VS-U189](../../plans/vedtak.md#vs-u189) | — | — | BF-14 |
+| [VS-U190](../../plans/vedtak.md#vs-u190) | — | — | BF-14 |
