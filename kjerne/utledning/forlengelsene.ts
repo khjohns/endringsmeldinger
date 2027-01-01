@@ -10,7 +10,7 @@ import {
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
 import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
-import { virksommeBestridelser } from './bestridelsen.ts';
+import { ikkeOpphevet, virksommeBestridelser } from './bestridelsen.ts';
 import { bestridtAvKravet, dageneEtterSvaret, erstattesMed, somStaar } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
@@ -119,6 +119,7 @@ export function forlengelseneISakene(
   const bestridelsene = saker.map(({ sakId, u }) => ({
     sakId,
     alle: posteneBak(bestridtOmFristen(u)),
+    ikkeOpphevet: posteneBak(bestridtAvKravet(ikkeOpphevet(u), { spor: 'frist' })),
     virksomme: posteneBak(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' })),
   }));
   const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));
@@ -139,14 +140,11 @@ export function forlengelseneISakene(
   const ikkeTattMed: MedSaken[] = [];
   const iSakene: MedSaken[] = [];
   const erstattetISakene = new Set<string>();
-  // EO-U74 og EO-U76: en annen sak kan bestride posten når bestridelsen i den første er opphevet.
-  const bestrides = new Map(
-    saker.flatMap(({ sakId, u }) =>
-      somStaar(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' })).map(
-        (p) => [p.id, sakId] as const
-      )
-    )
-  );
+  // EO-U76 punkt 4 og EO-U92: en annen sak bestrider posten, eller har fått den gjort opp, og denne
+  // bestrider den ikke.
+  const gjoeresOppIEnAnnen = (post: string, sakId: string): boolean =>
+    !bestridelsene.some((s) => s.sakId === sakId && s.virksomme.has(post)) &&
+    bestridelsene.some((s) => s.sakId !== sakId && s.ikkeOpphevet.has(post));
   for (const { sakId, u } of saker) {
     if (sakId === verdsettes) {
       for (const p of somStaar(bestridtOmFristen(u)))
@@ -160,7 +158,7 @@ export function forlengelseneISakene(
     const oppgjoeret = oppgjoeretISaken(u);
     const iEnAnnenSak = new Set(
       somStaar(bestridtOmFristen(u))
-        .filter((p) => (bestrides.get(p.id) ?? sakId) !== sakId)
+        .filter((p) => gjoeresOppIEnAnnen(p.id, sakId))
         .flatMap(fristeneI)
     );
     iSakene.push(...oppgjoeret.dager.filter((f) => !iEnAnnenSak.has(f.fristId)).map(medSaken));

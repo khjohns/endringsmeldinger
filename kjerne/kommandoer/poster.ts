@@ -16,7 +16,6 @@ import {
   dageneMotDetSomStaar,
   erFradrag,
   erstattesMed,
-  fellesPoster,
   gjelderSammePost,
   kravetMotDetSomStaar,
   somStaar,
@@ -150,8 +149,7 @@ export function postene(
       kravene.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), { kravet, sak });
     for (const x of sak.bestridt) bestridt.set(x.b.id, { x, sak });
   }
-  const dobbelt = bestridtIFlereSaker(sakene);
-  if (dobbelt) return brudd(dobbelt);
+  kontrollerBestridtIEnSak(sakene);
 
   for (const [i, p] of poster.entries()) {
     const n = `$.poster[${i}]`;
@@ -315,23 +313,15 @@ export function posteneSomEmne(
   return { emne: stor(emne), ordet: postene.length > 1 ? 'postene' : 'posten' };
 }
 
-/** EO-U49 punkt 38, EO-U76 punkt 4: to saker bestrider den samme posten, så den ville bli gjort opp to ganger. */
-function bestridtIFlereSaker(sakene: readonly SakenForPostene[]): Avvisning | null {
+/**
+ * To saker bestrider aldri den samme posten: bestridelsen, kravet og aksepten stoppes når en annen sak
+ * gjør det (EO-U49 punkt 38, EO-U76 punkt 4, EO-U92). Ellers ville posten bli gjort opp to ganger.
+ */
+function kontrollerBestridtIEnSak(sakene: readonly SakenForPostene[]): void {
   for (const [i, sak] of sakene.entries())
     for (const annen of sakene.slice(i + 1))
-      for (const x of sak.bestridt) {
-        if (!annen.bestridt.some((y) => gjelderSammePost(x.b, y.b))) continue;
-        const utsagnene = (s: SakenForPostene) => s.bestridt.map(({ b }) => b);
-        const { emne, ordet } = posteneSomEmne(
-          fellesPoster(utsagnene(sak), utsagnene(annen)),
-          x.omtale
-        );
-        return avvis(
-          'BESTRIDT_I_FLERE_SAKER',
-          `${emne} er bestridt både i ${sak.omtalt} og i ${annen.omtalt}. ${stor(ordet)} kan bare gjøres opp i én av dem. Fjern en av sakene fra endringsordren.`
-        );
-      }
-  return null;
+      if (sak.bestridt.some((x) => annen.bestridt.some((y) => gjelderSammePost(x.b, y.b))))
+        throw new Error(`${sak.omtalt} og ${annen.omtalt} bestrider den samme posten`);
 }
 
 type Kravene = ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>;

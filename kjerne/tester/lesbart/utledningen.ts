@@ -75,12 +75,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Sporelement', 'relasjon', 'id spor', [BORTFALLET]],
   ['Sporelement', 'utsagn', 'erKrav', [BORTFALLET]],
   // Et nytt krav regnes ikke av det som er falt bort: betegnelsene og fristene brukes ikke på nytt
-  // (OV-U119), kategorien står (GR-U40), og bestridelsen er opphevet (EO-U59 regel 6).
+  // (OV-U119), og kategorien står (GR-U40).
   [
     'Utledning',
     'relasjon',
     'bortfalt',
-    ['utledning/bortfallet.ts', 'utledning/bestridelsen.ts', 'utledning/telling.ts:stillingen'],
+    ['utledning/bortfallet.ts', 'utledning/telling.ts:stillingen'],
   ],
   // Det er ikke noe å svare på eller godta når kravet er falt bort.
   [
@@ -382,7 +382,20 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
   ['Bestridelsen', 'utsagn', 'utsagn', ['utledning/bestridelsen.ts']],
-  ['Utledning', 'predikat', 'avklartVedEndringsordren', ['utledning/bestridelsen.ts']],
+  ['Utledning', 'relasjon', 'journal', ['utledning/bestridelsen.ts:sagtOmPostene']],
+  ['format/leser.ts', 'rad', 'dokumenterI', ['utledning/bestridelsen.ts:sagtOmPostene']],
+  // EO-U94 og EO-U95: kravene som falt bort med utsagnet.
+  [
+    'Utledning',
+    'relasjon',
+    'bortfall bortfall.*',
+    ['utledning/bestridelsen.ts:sagtOmPostene.bortfallet'],
+  ],
+  ['Avslutning', 'relasjon', 'utsagn', ['utledning/bestridelsen.ts:sagtOmPostene.bortfallet']],
+  ['Utledning', 'relasjon', 'svar svar.*', ['utledning/bestridelsen.ts:sagtOmPostene.aksepten']],
+  ['OmPostene', 'utsagn', 'bestridt gjelder', ['utledning/bestridelsen.ts:ikkeOpphevet']],
+  ['utledning/bortfallet.ts', 'relasjon', 'alleKravene', ['utledning/bestridelsen.ts']],
+  ['utledning/predikater.ts', 'predikat', 'avsluttetAvTe', ['utledning/bestridelsen.ts']],
   ['Bestridelsen', 'utsagn', 'utenPaalegg', ['spor/forhold/utledning.ts:forholdetErEnEndring']],
   ['Utledning', 'relasjon', 'bestridelsen', ['spor/forhold/utledning.ts:forholdetErEnEndring']],
   ['Differansen', 'predikat', 'beloep', ['utledning/telling.ts:summene']],
@@ -421,6 +434,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/telling.ts:bestridelseneGjortOpp'],
   ],
   ['Kravet', 'relasjon', 'gjelder', ['utledning/telling.ts:bestridelseneGjortOpp']],
+  ['Kravet', 'relasjon', 'spor', ['utledning/telling.ts:koen']],
   ['utledning/predikater.ts', 'predikat', 'enighetensVirkning', ['utledning/telling.ts']],
   // EO-U49 punkt 69: kravene og kravpostene endringsordren tar stilling til.
   ['KrevdPost', 'predikat', 'krevd post', ['utledning/telling.ts']],
@@ -452,7 +466,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/bestridelsen.ts',
     'predikat',
-    'gjortOpp godtattAvslaatt kraveneSomStaar virksommeBestridelser',
+    'gjortOpp kraveneSomStaar virksommeBestridelser',
     ['utledning/telling.ts'],
   ],
   [
@@ -521,20 +535,13 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Endringsordrepost', 'relasjon', 'erstatter', ['utledning/endringsordre.ts']],
   ['BeloepIPosten', 'utsagn', 'beloep bestrider gjelder saerskilt', ['utledning/oppgjoeret.ts']],
   ['BeloepIPosten', 'utsagn', 'beloep gjelder saerskilt', ['utledning/telling.ts']],
-  ['Sporutledning', 'predikat', 'enigheterOmEldreSvar', ['utledning/bestridelsen.ts']],
-  ['Enighetsgrunnlag', 'relasjon', 'svar', ['utledning/bestridelsen.ts']],
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'gjelderSammePost gruppen utsagneneDetGjelder',
+    'gjelderSammePost utsagneneDetGjelder',
     ['utledning/bestridelsen.ts'],
   ],
-  [
-    'utledning/endringsordre.ts',
-    'predikat',
-    'gjeldendeKravene kraveneIVersjonen',
-    ['utledning/bestridelsen.ts'],
-  ],
+  ['utledning/endringsordre.ts', 'predikat', 'gjeldendeKravene', ['utledning/bestridelsen.ts']],
   ['Kravet', 'relasjon', 'bestrider', ['utledning/bestridelsen.ts']],
   ['Dagsvaret', 'frosset svar', 'avslaatt', ['utledning/oppgjoeret.ts']],
   [
@@ -545,12 +552,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['StaaendePost', 'frosset', 'id', ['utledning/telling.ts']],
   ['Differansen.kravposter', 'relasjon', 'gjelder', ['utledning/telling.ts']],
-  [
-    'utledning/bestridelsen.ts:avslagetErGodtatt',
-    'predikat',
-    'e svaret versjonen',
-    ['utledning/bestridelsen.ts'],
-  ],
   // MM-U43 punkt 6: om brevet strider mot journalen før det.
   ['utledning/striden.ts', 'predikat', 'kanStride strid', [UTLED_BREVENE]],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerI', ['utledning/striden.ts:kravetStrider']],
@@ -826,7 +827,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       BESVARTE_KRAVPOSTER,
       'utledning/aksepten.ts:akseptenStrider',
       'utledning/aksepten.ts:harGodtattSvarPaaKravet',
-      'utledning/bestridelsen.ts:avslagetErGodtatt',
+      'utledning/bestridelsen.ts:sagtOmPostene.aksepten',
       'utledning/bortfallet.ts:del.velg',
       'utledning/bortfallet.ts:svaretGjelder',
       VED_FRISTKRAVET,
@@ -862,7 +863,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/aksepten.ts:akseptenStrider',
       'utledning/aksepten.ts:enighetenOm',
       'utledning/aksepten.ts:harGodtattSvarPaaKravet',
-      'utledning/bestridelsen.ts:avslagetErGodtatt',
       'utledning/bortfallet.ts:akseptenIForholdet',
       VED_FRISTKRAVET,
       'utledning/gjeldende.ts:grunnlagFraForholdet',
@@ -1097,7 +1097,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'saerskilt',
     [
       'spor/vederlag/utledning.ts:kravposteneStrider',
-      'utledning/bestridelsen.ts:trukkedeGrupper.gruppene',
       'utledning/endringsordre.ts:kraveneIVersjonen',
     ],
   ],
@@ -1871,6 +1870,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/oppgjoeret.ts:dageneMotDetSomStaar',
       'utledning/oppgjoeret.ts:dageneSomStaar',
       'utledning/oppgjoeret.ts:gjelderFristen',
+      'utledning/oppgjoeret.ts:utsagneneDetGjelder',
     ],
   ],
   [
@@ -1975,7 +1975,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utsagn',
     'kravposterI',
     [
-      'utledning/bestridelsen.ts:trukkedeGrupper.gruppene',
       VARSLENE_I_KRAVENE,
       'utledning/endringsordre.ts:kraveneIVersjonen',
       'utledning/kravendring.ts:grunnlaget',
@@ -2160,11 +2159,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/gjeldende.ts',
     'predikat',
     'enighetenErBetinget',
-    [
-      'spor/frist/utledning.ts:dageneISaken',
-      'utledning/bestridelsen.ts:avslagetErGodtatt',
-      'utledning/predikater.ts:enighetensVirkning',
-    ],
+    ['spor/frist/utledning.ts:dageneISaken', 'utledning/predikater.ts:enighetensVirkning'],
   ],
   [
     'utledning/gjeldende.ts',

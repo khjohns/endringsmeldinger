@@ -7540,24 +7540,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3175b',
-    feilklasse:
-      'bestridelsen av den særskilte vederlagsjusteringen oppheves ikke når kravet trekkes (EO-U56, EO-U59 regel 6)',
+    feilklasse: 'en post som er ute av kravet, er fortsatt bestridt (EO-U76 punkt 1, EO-U97)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [
-      [
-        'if (!naa.has(g)) trukket.add(g);',
-        "if (g !== 'produktivitet' && !naa.has(g)) trukket.add(g);",
-      ],
-    ],
-    mal: ['F-3175-K1'],
-  },
-  {
-    id: 'F3175c',
-    feilklasse:
-      'et krav i en gruppe der bestridelsen er opphevet, tas inn igjen i samme KOE (EO-U59 regel 6, BM-9)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [["if (iGruppen('produktivitet') && saerskilte.length)", 'if (false)']],
-    mal: ['F-3175-K1'],
+    endringer: [['gjelder: krevdI(tidligere)', 'gjelder: []']],
+    mal: ['F-3175-K1', 'F-3175-K2', 'TB-23'],
   },
   {
     id: 'F3175d',
@@ -8837,7 +8823,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'posten er fortsatt bestridt når totalentreprenøren har godtatt at hele kravet er avslått (EO-U74)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [[' && !godtatt.has(b)', '']],
+    endringer: [['!avslaatt.includes(b)', 'b']],
     mal: ['RT-03 og RT-50', 'RT-32: varselet kom for sent'],
   },
   {
@@ -9061,13 +9047,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['GT-05: er bare beløpet for den endret'],
   },
   {
-    id: 'F1651t',
-    feilklasse: 'forslaget tar inn igjen et trukket krav serveren avviser (KA-U92, EO-U59 regel 6)',
-    fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [["if (kravsperren(kravet, u) !== null) return nyttSvar('sperret');", '']],
-    mal: ['er trukket og kan ikke tas inn igjen, så byggherren'],
-  },
-  {
     id: 'F1058a',
     feilklasse:
       'en sakstype skifter navn i både skriveren og leseren, så lagrede saker ikke blir forstått (MM-U43 punkt 1)',
@@ -9091,20 +9070,18 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3280l',
     feilklasse:
-      'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i avslaget (EO-U74, GR-U7)',
+      'bestridelsen varer til forholdet er avklart når avslaget på kravet er godtatt (EO-U93)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [[' || enighetenErBetinget(u, siste.e)', '']],
-    mal: ['GR-U7: godtar totalentreprenøren avslaget på kravet'],
+    endringer: [['!avslaatt.includes(b)', '!u.forholdAvklart || !avslaatt.includes(b)']],
+    mal: ['BO-01', 'BO-02: avslår forholdet igjen'],
   },
   {
     id: 'F3280m',
     feilklasse:
-      'kravet kan tas inn igjen i den samme KOE-en etter at avslaget er godtatt (EO-U74, EO-U59 regel 6)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [
-      ['  if (!mot.length) return null;\n  const staar', '  if (mot) return null;\n  const staar'],
-    ],
-    mal: ['kan ikke tas inn igjen i den samme KOE-en'],
+      'et nytt krav starter ikke bestridelsen igjen etter at avslaget er godtatt eller kravet er trukket (EO-U76 punkt 4)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['bestridt: krevdI([k])', 'bestridt: []']],
+    mal: ['BO-06 og BO-07', 'TB-04', 'TB-09'],
   },
   {
     id: 'F3280n',
@@ -9147,10 +9124,11 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3280s',
-    feilklasse: 'endringsordren må ta stilling til et krav der avslaget er godtatt (EO-U74)',
+    feilklasse:
+      'endringsordren må ta stilling til et krav der bestridelsen er over (EO-U74, EO-U76 punkt 1)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [['!k.bestrider.every((id) => godtatt.has(id))', 'k']],
-    mal: ['en ny endringsordre omfatter KOE-en uten å ta stilling', 'RT-42'],
+    endringer: [['bestrider.some((id) => krevd.has(id)) ?', 'true ?']],
+    mal: ['en ny endringsordre omfatter KOE-en uten å ta stilling', 'RT-42', 'TB-22', 'TB-23'],
   },
   {
     id: 'F3324e',
@@ -11333,7 +11311,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dagene for en post telles fra to saker når bestridelsen i den ene er opphevet (EO-U74, EO-U73 ledd 2)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['(bestrides.get(p.id) ?? sakId) !== sakId', 'false']],
+    endringer: [['gjoeresOppIEnAnnen(p.id, sakId)', 'false']],
     mal: ['dagene for posten telles én gang', 'før byggherren svarer i den nye saken'],
   },
   {
@@ -11508,14 +11486,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['skjemaet sier at endringsordren er et nytt svar'],
   },
   {
-    id: 'F3639g',
-    feilklasse:
-      'et utsagn endringsordren har gjort opp, kan bestrides igjen når avslaget var godtatt med vilkår (EO-U49 punkt 40, #3639)',
-    fil: 'kjerne/utledning/bestridelsen.ts',
-    endringer: [['u.avklartVedEndringsordren && siste', 'false && siste']],
-    mal: ['er avslaget i KOE-18 godtatt med vilkår om forholdet, har EO-2 gjort opp utsagnet'],
-  },
-  {
     id: 'F3699a',
     feilklasse: 'bestridelsen lagrer ikke at endringsordren var uten pålegg (DM-06, EO-U87, #3699)',
     fil: 'kjerne/kommandoer/skriving.ts',
@@ -11583,7 +11553,7 @@ const MUTASJONER: Mutasjon[] = [
         "k.type !== 'aksept') return null;",
       ],
     ],
-    mal: ['F3 og FF-08F', 'F-3325-2'],
+    mal: ['F3 og FF-08F', 'BO-06 og BO-07'],
   },
   {
     id: 'F3325c',
@@ -11613,8 +11583,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325g',
     feilklasse: 'en endringsordre gjør opp den samme posten i to saker (EO-U49 punkt 38)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['  if (dobbelt) return brudd(dobbelt);\n', '']],
-    mal: ['en endringsordre kan ikke gjøre opp posten i begge sakene'],
+    endringer: [['  kontrollerBestridtIEnSak(sakene);\n', '']],
+    mal: ['to avslag som lot den samme posten stå, er den samme posten'],
   },
   {
     id: 'F3325h',
@@ -11638,6 +11608,100 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [['    if (bestredAnnet) continue;\n', '']],
     mal: ['når den bestred et avslag uten den samme posten bak seg'],
+  },
+  {
+    id: 'F3325k',
+    feilklasse:
+      'et trekk av kravet og et godtatt avslag avslutter også bestridelsen av en post uten krav (EO-U94, EO-U95, EO-U97)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [
+      [
+        'krav.flatMap((k) => utsagneneDetGjelder(alle, { krav: k }))',
+        'krav.flatMap((k) => alle.filter((b) => b.spor === k.spor))',
+      ],
+    ],
+    mal: ['TB-01 og PI-10', 'PI-01', 'TB-19 og TB-24'],
+  },
+  {
+    id: 'F3325l',
+    feilklasse: 'bestridelsen er ikke over når innsigelsen etter punkt 32.2 er godtatt (EO-U94)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [
+      [
+        'u.bortfall[k.id]?.utsagn === utsagn',
+        "u.bortfall[k.id]?.utsagn === utsagn && u.bortfall[k.id]?.art === 'trekk'",
+      ],
+    ],
+    mal: ['PI-01', 'PI-06'],
+  },
+  {
+    id: 'F3325m',
+    feilklasse: 'posten er fortsatt bestridt når saken er avsluttet (OV-U151)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [[' || avsluttetAvTe(u)', '']],
+    mal: ['PI-09 og TB-11'],
+  },
+  {
+    id: 'F3325n',
+    feilklasse: 'en frist som står uendret, holder bestridelsen av posten i gang (EO-U84)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['!(f.avslaatt || f.dager === somStaar)', 'true']],
+    mal: ['FR-03'],
+  },
+  {
+    id: 'F3325o',
+    feilklasse: 'avslaget avslutter bestridelsen av en post kravet ikke gjelder (EO-U97)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['iKravet.filter((b) => avslaatt.includes(b))', 'avslaatt']],
+    mal: ['TB-19 og TB-24', 'TB-21', 'TB-22'],
+  },
+  {
+    id: 'F3325p',
+    feilklasse: 'to avslag som lot den samme posten stå, avsluttes hver for seg (EO-U76 punkt 3)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['bestridt.some((x) => gjelderSammePost(b, x))', 'bestridt.includes(b)']],
+    mal: [
+      'er én post, som er bestridt så lenge',
+      'er bestridt når bare kravet mot det ene avslaget er trukket',
+    ],
+  },
+  {
+    id: 'F3325q',
+    feilklasse:
+      'kravet i endringsordren gjelder også poster saken ikke lenger bestrider (EO-U76 punkt 1)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [
+      ['k.bestrider.filter((id) => bestridt.has(id))', 'k.bestrider.filter(() => bestridt)'],
+    ],
+    mal: [
+      'en endringsordre som avslår kravet, lar bare posten',
+      'én endringsordre kan gjøre opp F1 i KOE-2',
+    ],
+  },
+  {
+    id: 'F3325r',
+    feilklasse:
+      'fullmakten regner med svaret i den eldre saken etter at posten er gjort opp i en nyere (EO-U92)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['s.ikkeOpphevet.has(post)', 's.virksomme.has(post)']],
+    mal: ['svaret i KOE-2 teller ikke når en ny endringsordre'],
+  },
+  {
+    id: 'F3325s',
+    feilklasse: 'fullmakten regner ikke med svaret i saken som bestrider avslaget (EO-U92)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      ['    !bestridelsene.some((s) => s.sakId === sakId && s.virksomme.has(post)) &&\n', ''],
+    ],
+    mal: ['svaret i saken som bestrider avslaget, teller'],
+  },
+  {
+    id: 'F3325t',
+    feilklasse:
+      'et fristkrav som er avslått, teller som et krav mot det bestridte når en annen post står bestridt uten krav (EO-U97)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [["somStaar.some((k) => k.spor === 'frist')", 'true']],
+    mal: ['TB-19: fristkravet teller ikke'],
   },
 ];
 /** En kopi av arbeidstreet. */

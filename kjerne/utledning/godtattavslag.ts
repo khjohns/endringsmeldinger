@@ -1,7 +1,7 @@
 /**
  * Det visningen sier om en enighet der kravet mot det bestridte er avslått: postene som står som før
  * (EO-U73 ledd 1). Ingen regel leser det. Hvilke bestridelser som er opphevet, avgjør
- * `godtattAvslaatt` i `bestridelsen.ts`.
+ * `ikkeOpphevet` i `bestridelsen.ts`.
  */
 
 import { betegnelsen, dagsvarene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';

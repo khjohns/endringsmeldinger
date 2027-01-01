@@ -764,12 +764,6 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/bestridelsen.ts',
     'predikat',
-    'godtattAvslaatt opphevedeGrupper',
-    ['kommandoer/bestridelse.ts'],
-  ],
-  [
-    'utledning/bestridelsen.ts',
-    'predikat',
     'virksommeBestridelser',
     ['kommandoer/endringsordre.ts'],
   ],

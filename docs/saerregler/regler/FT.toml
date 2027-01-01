@@ -1325,7 +1325,7 @@ dekker = ["X:kjerne/regler/hverdager.ts:kalenderdager", "M:F596"]
 [[regel]]
 id = "FT-83"
 steg = 6
-regel = "For fullmakten forlenges fristen med dagene byggherren har godkjent i det første laget i det gjeldende svaret, og med dagene totalentreprenøren har godtatt, i de andre sakene, også før endringsordren er sendt. Bestrider saken en post, kommer dagene i stedet for dagene i posten. Er bestridelsen opphevet, og en annen sak bestrider posten, gjelder den andre saken for fristene i posten."
+regel = "For fullmakten forlenges fristen med dagene byggherren har godkjent i det første laget i det gjeldende svaret, og med dagene totalentreprenøren har godtatt, i de andre sakene, også før endringsordren er sendt. Bestrider saken en post, kommer dagene i stedet for dagene i posten. Er bestridelsen over, og en annen sak bestrider posten eller har fått den gjort opp, gjelder den andre saken for fristene i posten."
 sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken", "kjerne/utledning/forlengelsene.ts:oppgjoeretISaken"]
 belegg = ["GFK-U29 punkt 8", "EO-U77 punkt 4", "EO-U73 ledd 2"]
 tester = [
@@ -1336,7 +1336,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:F3505h", "M:F3505i"]
+dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:F3505h", "M:F3505i", "M:F3325r", "M:F3325s"]
 
 [[regel]]
 id = "FT-84"

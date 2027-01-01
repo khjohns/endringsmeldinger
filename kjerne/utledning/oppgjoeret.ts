@@ -303,7 +303,7 @@ export type KravSvarEllerAvslag =
  * - kravet: utsagnene det står mot. En frist som står uendret, er ikke et krav (EO-U84).
  * - svaret: utsagnene kravet gjelder, og dem svaret endrer dagene i (EO-U92 tilfelle 1, VS-U146
  *   punkt 12).
- * - avslaget: utsagnene der hele kravet er avslått (EO-U73 ledd 1).
+ * - avslaget: utsagnene kravet gjelder, der hele kravet er avslått (EO-U73 ledd 1).
  */
 export function utsagneneDetGjelder(
   bestridt: readonly BestridtUtsagn[],
@@ -322,12 +322,21 @@ export function utsagneneDetGjelder(
       );
     });
   }
-  if ('avslag' in x) return avslaattOmFristen(dagsvarene(x.krav, x.avslag), bestridt);
   const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
-  const iKravet = medEndretFrist(
-    bestridt,
-    dageneMotDetSomStaar(innholdIFristen(krav).frister, staar)
-  );
+  const dagene = dageneMotDetSomStaar(innholdIFristen(krav).frister, staar);
+  const iKravet = medEndretFrist(bestridt, dagene);
+  if ('avslag' in x) {
+    // En uendret frist som svaret lar stå, er ikke et krav svaret kan avslå eller godkjenne (EO-U84).
+    const uendret = new Map(
+      dagene.flatMap((d) => (d.forskjellen ? [] : [[fristnoekkel(d.frist), d.blir] as const]))
+    );
+    const svarene = dagsvarene(x.krav, x.avslag).filter((f) => {
+      const somStaar = uendret.get(fristnoekkel(f));
+      return somStaar === undefined || !(f.avslaatt || f.dager === somStaar);
+    });
+    const avslaatt = avslaattOmFristen(svarene, bestridt);
+    return iKravet.filter((b) => avslaatt.includes(b));
+  }
   if (!('svar' in x)) return iKravet;
   const endringer = dageneEtterSvaret(dagsvarene(x.krav, x.svar), bestridt).endringer;
   const iSvaret = medEndretFrist(

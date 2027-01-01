@@ -2328,16 +2328,16 @@ dekker = ["M:F1651o"]
 [[regel]]
 id = "KO-179"
 steg = 8
-regel = "Ville kravet eller trekket løsningen foreslår, blitt avvist, må byggherren svare på nytt i stedet."
+regel = "Ville kravet eller trekket løsningen foreslår, blitt avvist, må byggherren svare på nytt i stedet. At kravet er trukket før, stopper ikke et nytt krav i den samme saken."
 sted = ["kjerne/kommandoer/handlinger.ts:enighetsveien"]
-belegg = ["KA-U92", "EO-U59 regel 6"]
+belegg = ["KA-U92", "EO-U76 punkt 4"]
 utfall = "med videre"
-endring = "Etter EO-U76 kan et krav for posten sendes på nytt når bare kravet er trukket (FO-19). Da er det ikke sperret."
-mangler = "Delvis bygget. Kjernen foreslår et nytt svar når kravet eller trekket ville blitt avvist. Endringen mangler: kravetIBestridelsen avviser fortsatt et nytt krav for posten med KRAVET_ER_TRUKKET når bare kravet er trukket (EO-U76 punkt 4)."
+bygget = [
+  "kjerne/tester/regnetabellen.test.ts: kravet om særskilt vederlagsjustering er trukket, og det byggherren godkjente, kan kreves igjen (EO-U76 punkt 4)",
+]
 dekning = "mangler"
 i_det_nye = "Forslag til sammenfall: Ingen forslag i modellen eller prøven"
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F1651t"]
 
 [[regel]]
 id = "KO-180"

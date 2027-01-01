@@ -56,7 +56,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/kommandoer/handlinger.ts': { elementenesSpor: 1 },
     'kjerne/spor/vederlag/utledning.ts': { byggherrenHarBedtOmTilbud: 1 },
     'kjerne/utledning/aksepten.ts': { harGodtattSvarPaaKravet: 1 },
-    'kjerne/utledning/bestridelsen.ts': { avslagetErGodtatt: 1 },
     'kjerne/utledning/bortfallet.ts': { 'del.velg': 1 },
     'kjerne/utledning/foresporsler.ts': { vedFristkravet: 2 },
     'kjerne/utledning/kontroller.ts': { kontrollerSvarkjedene: 1 },
@@ -90,6 +89,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'src/lib/kjernesak/vederlagskrav.ts': { sisteVarselsvar: 1 },
   },
   'Svarberegning.svar': {
+    'kjerne/utledning/bestridelsen.ts': { 'sagtOmPostene.aksepten': 1 },
     'kjerne/utledning/varslene.ts': { settDokumenteneVedSvaret: 1 },
     'kjerne/kommandoer/nyttelast.ts': { aksepten: 1 },
     'kjerne/spor/vederlag/visning.ts': { enighetenIVederlaget: 1 },

@@ -12,8 +12,8 @@ import { innholdIForholdet } from '../spor/forhold/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
-import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, liste, stor } from '../frosset/ordlyd.ts';
-import { endringsteksten, omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
+import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
+import { endringsteksten } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
@@ -28,12 +28,7 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import {
-  godtattAvslaatt,
-  ikkeOpphevet,
-  opphevedeGrupper,
-  postenISaken,
-} from '../utledning/bestridelsen.ts';
+import { ikkeOpphevet, postenISaken } from '../utledning/bestridelsen.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
@@ -469,8 +464,8 @@ export function henvisningForBestridelsen(rad: Journalrad): {
 
 /**
  * Det som hindrer et krav om vederlag eller frist i en KOE som bestrider: kravet er i en
- * vederlagsgruppe, eller i fristen, uten et bestridt utsagn (EO-U54, EO-U62), eller det
- * tar inn igjen et krav der bestridelsen er opphevet (EO-U59 regel 6, BM-9, EO-U74).
+ * vederlagsgruppe, eller i fristen, uten et bestridt utsagn (EO-U54, EO-U62). En post som ikke lenger
+ * er bestridt, kan kreves igjen (EO-U76 punkt 4).
  */
 export function kravetIBestridelsen(
   k: Extract<Kommando, { type: 'krav' }>,
@@ -491,13 +486,7 @@ export function kravetIBestridelsen(
       'KRAV_UTENFOR_BESTRIDELSEN',
       `KOE-en bestrider ikke noe utsagn om ${k.spor === 'frist' ? 'fristen' : 'vederlaget'}, så kravet gjelder noe nytt og sendes i en ny KOE.`
     );
-  const godtatt = godtattAvslaatt(u);
-  if (k.spor !== 'vederlag')
-    return (
-      avslagetErGodtatt(bestridtAvKravet(godtatt, { spor: 'frist' }), 'Fristkravet') ??
-      kravetErLavere(k, u)
-    );
-  const opphevet = opphevedeGrupper(u);
+  if (k.spor !== 'vederlag') return kravetErLavere(k, u);
   const saerskilte = kravposter.filter((p) => p.saerskilt);
   const vanlige = kravposter.filter((p) => !p.saerskilt);
   const bestrider = (g: 'vederlagsjustering' | 'produktivitet') =>
@@ -512,17 +501,6 @@ export function kravetIBestridelsen(
       'KRAV_UTENFOR_BESTRIDELSEN',
       'KOE-en bestrider ikke noe utsagn om særskilt vederlagsjustering, så kravet om den hører ikke til i den. Gjelder det en post eller et avslag i endringsordren, bestrides utsagnet i en ny KOE, eller denne KOE-en trekkes og sendes på nytt med bestridelsen av begge. Gjelder det noe nytt, sendes det i en ny KOE.'
     );
-  const iGruppen = (g: 'vederlagsjustering' | 'produktivitet') => opphevet.has(g) && bestrider(g);
-  if (iGruppen('vederlagsjustering') && vanlige.length)
-    return avvis(
-      'KRAVET_ER_TRUKKET',
-      'Totalentreprenøren har trukket kravpostene, og bestridelsen av postene om vederlagsjusteringen er opphevet. Kravpostene kan ikke tas inn igjen i denne KOE-en.'
-    );
-  if (iGruppen('produktivitet') && saerskilte.length)
-    return avvis(
-      'KRAVET_ER_TRUKKET',
-      'Totalentreprenøren har trukket kravet om særskilt vederlagsjustering, og bestridelsen av postene om den er opphevet. Kravet kan ikke tas inn igjen i denne KOE-en.'
-    );
   // EO-U75.
   for (const [i, p] of kravposter.entries()) {
     const id = utsagnetKravpostenBestrider(b.utsagn, p.bestrider, p.saerskilt);
@@ -533,26 +511,7 @@ export function kravetIBestridelsen(
         `Kravpost nr. ${i + 1} sier ikke hvilken av postene KOE-en bestrider, den gjelder. Oppgi posten.`
       );
   }
-  return (
-    avslagetErGodtatt(
-      kravposter.flatMap((p) =>
-        bestridtAvKravposten(b.utsagn, p).filter((x) => godtatt.includes(x))
-      )
-    ) ?? kravetErLavere(k, u)
-  );
-}
-
-/**
- * EO-U74 med EO-U59 regel 6: kravet mot de bestridte utsagnene `mot` er avslått ved enighet. For
- * fristen gjelder det hele gruppen, fordi den har ett krav.
- */
-function avslagetErGodtatt(mot: readonly BestridtUtsagn[], hva = 'Kravet'): Avvisning | null {
-  if (!mot.length) return null;
-  const staar = somStaar(mot).map(omtalenAvPosten);
-  return avvis(
-    'AVSLAGET_ER_GODTATT',
-    `Totalentreprenøren har godtatt at hele kravet${staar.length ? ` mot ${liste(staar)}` : ''} er avslått. ${hva} kan ikke tas inn igjen i denne KOE-en.`
-  );
+  return kravetErLavere(k, u);
 }
 
 /**

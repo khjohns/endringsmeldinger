@@ -16,126 +16,26 @@ import type { Kommando } from '../kommandoer/kommando.ts';
 import { postene, type SakenForPostene } from '../kommandoer/poster.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { BestridtUtsagn } from '../typer.ts';
-import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import { bestridelseneIEndringsordren } from '../utledning/endringsordre.ts';
 import { utsagneneDetGjelder } from '../utledning/oppgjoeret.ts';
 import { KJERNE } from '../versjon.ts';
-import { minnebane, type Bane } from './bane.ts';
-import { sakskodeFra } from './brukerforloep.ts';
-import { kjoer, type Kjoering } from './kjoerer.ts';
+import type { Bane } from './bane.ts';
 import type { Handling } from './klient.ts';
-
-type Data = Record<string, unknown>;
-
-async function kjoert(steg: readonly Handling[], neste: Handling[] = []): Promise<Kjoering> {
-  const koder = [...new Set([...steg, ...neste].map((h) => h.sak as string))];
-  const saker = koder.map((kode) => {
-    const sakskode = sakskodeFra(kode);
-    return minnebane({ sakstittel: `Saken ${kode}`, sakskode, tom: sakskode.kode === 'eo' });
-  });
-  const forloep = { id: 'posten', rader: [], start: null, steg: [...steg], kontroller: [] };
-  return kjoer(forloep, minnebane(), { saker });
-}
-
-/** Avvisningen av `siste` etter `steg`, eller `null` når den godtas. */
-async function avvisningen(steg: readonly Handling[], siste: Handling) {
-  const utfall = await (await kjoert(steg, [siste])).prov(siste);
-  return utfall.godtatt ? null : utfall.avvisning;
-}
-
-/** Etikettene på de bestridte utsagnene som virker i saken. */
-async function bestrider(steg: readonly Handling[], sak: string): Promise<unknown> {
-  const k = await kjoert(steg);
-  const u = utledJournal(await k.sak(sak).journal(), KJERNE);
-  return k.navn.navngi(virksommeBestridelser(u).map((b) => b.id));
-}
-
-const fristpost = (navn: string, fristId: number, dager: number, gjelder: string[] = []): Data => ({
-  spor: 'frist',
-  gjelder,
-  frister: [{ frist_id: fristId, dager }],
-  navn,
-  omtale: `Arbeidet i ${navn}.`,
-});
-const vederlagspost = (navn: string, beloep: number): Data => ({
-  spor: 'vederlag',
-  gjelder: [],
-  oppgjoersform: 'tilbud',
-  beloep,
-  navn,
-  omtale: `Arbeidet i ${navn}.`,
-});
-const endringsordren = (
-  n: number,
-  omfatter: string[],
-  { poster, avslag }: { poster?: Data[]; avslag?: Data[] }
-) =>
-  ({
-    handling: 'utstede_endringsordre',
-    sak: `EO-${n}`,
-    sakstittel: `Endringsordren EO-${n}`,
-    omfatter,
-    beskrivelse: 'Endringen byggherren pålegger.',
-    ...(poster ? { poster } : {}),
-    ...(avslag ? { avslag } : {}),
-  }) as Handling;
-const bestridelsen = (n: number, eo: number, utsagn: string[]): Handling => ({
-  handling: 'krav',
-  sak: `KOE-${n}`,
-  spor: 'forhold',
-  navn: `K${n}-g`,
-  underkategori: 'endringsordre',
-  bestrider: { sak: `EO-${eo}`, utsagn },
-});
-const fristkravet = (n: number, dager: number[], navn = `K${n}-f`, mer: Data = {}): Handling => ({
-  handling: 'krav',
-  sak: `KOE-${n}`,
-  spor: 'frist',
-  navn,
-  frister: dager.map((d, i) => ({ frist_id: i + 1, dager: d })),
-  ...mer,
-});
-const vederlagskravet = (n: number, belop: number, navn = `K${n}-v`): Handling => ({
-  handling: 'krav',
-  sak: `KOE-${n}`,
-  spor: 'vederlag',
-  navn,
-  kravposter: [{ ...(navn.endsWith('v2') ? { post: 'P1' } : {}), belop }],
-});
-const trekket = (n: number, spor = 'frist'): Handling => ({
-  handling: 'trekk',
-  sak: `KOE-${n}`,
-  spor,
-});
-const vurderingene = (dager: number[]): Data => ({
-  spor: 'frist',
-  varsel_i_tide: true,
-  spesifisering_i_tide: true,
-  hindring: true,
-  frister: dager.map((d) => ({ dager: d })),
-});
-const svaret = (n: number, dager: number[]): Handling => ({
-  handling: 'brev',
-  sak: `KOE-${n}`,
-  navn: `S${n}`,
-  svar: [
-    { spor: 'forhold', navn: `S${n}-g`, resultat: 'godkjent' },
-    { navn: `S${n}-f`, ...vurderingene(dager) },
-  ],
-});
-const nyttSvar = (n: number, dager: number[], navn: string, erstatter: string): Handling => ({
-  handling: 'revisjon',
-  sak: `KOE-${n}`,
-  navn,
-  erstatter,
-  ...vurderingene(dager),
-});
-const aksepten = (n: number, svar: string): Handling => ({
-  handling: 'aksept',
-  sak: `KOE-${n}`,
-  spor: 'frist',
-  svar,
-});
+import {
+  aksepten,
+  avvisningen,
+  bestrider,
+  bestridelsen,
+  endringsordren,
+  fristkravet,
+  fristpost,
+  kjoert,
+  nyttSvar,
+  svaret,
+  trekket,
+  vederlagspost,
+  type Data,
+} from './postforloep.ts';
 
 /** EO-1 gir 10 dager. Avslaget i KOE-2 er godtatt, og byggherren svarer så 14 dager. */
 const FJORTEN_DAGER: Handling[] = [
@@ -206,11 +106,15 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
     expect(await avvisningen([...steg, trekket(3)], AKSEPTEN)).toBeNull();
   });
 
-  /** To poster, der kravet bare endrer dagene i F2. Avslagene er godtatt, og byggherren svarer `dager`. */
+  /**
+   * To poster, der kravet om F1 er satt tilbake til dagene som står, så KOE-2 bare bestrider F2.
+   * Avslaget er godtatt, og byggherren svarer `dager`.
+   */
   const bareF2ErKrevd = (dager: number[]): Handling[] => [
     endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
     bestridelsen(2, 1, ['F1', 'F2']),
-    fristkravet(2, [10, 6]),
+    fristkravet(2, [20, 6]),
+    fristkravet(2, [10, 6], 'K2-f2'),
     svaret(2, [0, 0]),
     aksepten(2, 'S2-f'),
     nyttSvar(2, dager, 'S2b', 'S2-f'),
@@ -315,66 +219,7 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
   });
 });
 
-describe('to saker som bestrider den samme posten samtidig', () => {
-  /**
-   * Byggherren endrer svaret på forholdet fram og tilbake, så bestridelsen i KOE-2 begynner igjen
-   * (#3325). Tilstanden er en feil som rettes med EO-U93, og kommandoene må tåle at den er lagret.
-   */
-  const forholdet = (navn: string, erstatter: string, resultat: string): Handling => ({
-    handling: 'revisjon',
-    sak: 'KOE-2',
-    spor: 'forhold',
-    navn,
-    erstatter,
-    resultat,
-  });
-  const iBegge: Handling[] = [
-    endringsordren(1, [], { poster: [vederlagspost('V1', 180_000)] }),
-    bestridelsen(2, 1, ['V1']),
-    vederlagskravet(2, 300_000),
-    {
-      handling: 'brev',
-      sak: 'KOE-2',
-      navn: 'S2',
-      svar: [
-        { spor: 'forhold', navn: 'S2-g', resultat: 'avslaatt' },
-        { spor: 'vederlag', navn: 'S2-v', vurdering: 'avslaatt' },
-      ],
-    },
-    { handling: 'aksept', sak: 'KOE-2', spor: 'vederlag', svar: 'S2-v' },
-    forholdet('S2-g2', 'S2-g', 'godkjent'),
-    bestridelsen(3, 1, ['V1']),
-    vederlagskravet(3, 240_000),
-    forholdet('S2-g3', 'S2-g2', 'avslaatt'),
-  ];
-
-  it('begge bestrider posten', async () => {
-    expect(await bestrider(iBegge, 'KOE-2')).toEqual(['V1']);
-    expect(await bestrider(iBegge, 'KOE-3')).toEqual(['V1']);
-  });
-
-  it.each([2, 3])('et nytt vederlagskrav i KOE-%i stoppes', async (n) => {
-    const avvist = await avvisningen(iBegge, vederlagskravet(n, 260_000, `K${n}-v2`));
-    expect(avvist?.regel).toBe('UTSAGNET_ER_BESTRIDT');
-  });
-
-  it('en endringsordre kan ikke gjøre opp posten i begge sakene', async () => {
-    const utfall = await avvisningen(
-      iBegge,
-      endringsordren(2, ['KOE-2', 'KOE-3'], {
-        poster: [
-          { ...vederlagspost('V2', 240_000), gjelder: ['K2-v#P1'] },
-          { ...vederlagspost('V3', 240_000), gjelder: ['K3-v#P1'] },
-        ],
-      })
-    );
-    expect(utfall).toEqual({
-      regel: 'BESTRIDT_I_FLERE_SAKER',
-      melding:
-        'Post V1 i endringsordre EO-1 er bestridt både i sak KOE-2 og i sak KOE-3. Posten kan bare gjøres opp i én av dem. Fjern en av sakene fra endringsordren.',
-    });
-  });
-
+describe('to saker i samme endringsordre som bestrider den samme posten (EO-U49 punkt 38)', () => {
   it('to avslag som lot den samme posten stå, er den samme posten', () => {
     const avslaget = (id: string): BestridtUtsagn => ({
       id,
@@ -396,11 +241,9 @@ describe('to saker som bestrider den samme posten samtidig', () => {
       enighet: null,
       bestridt: [{ b: avslaget(id), omtale: 'et avslag i endringsordre EO-2', krevd: null }],
     });
-    const utfall = postene([], [], [saken(2, 'a1'), saken(3, 'a2')], {
-      kontraktsfrister: [],
-      nyId: () => '',
-    });
-    expect(utfall).toMatchObject({ avvisning: { regel: 'BESTRIDT_I_FLERE_SAKER' } });
+    const begge = () =>
+      postene([], [], [saken(2, 'a1'), saken(3, 'a2')], { kontraktsfrister: [], nyId: () => '' });
+    expect(begge).toThrow('sak KOE-2 og sak KOE-3 bestrider den samme posten');
   });
 });
 
@@ -627,24 +470,5 @@ describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
       ...enige([avslaget('P1'), andre]),
     ];
     expect(await bestrider(steg, 'KOE-2')).toEqual(staar);
-  });
-
-  it('et nytt krav avvises med postene avslaget er godtatt for, i rekkefølgen i kravet (EO-U74)', async () => {
-    const steg = [
-      toPoster,
-      bestridelsen(2, 1, ['V1', 'V2']),
-      krav(2, [mot('V1', 300_000), mot('V2', 80_000)]),
-      ...enige([avslaget('P1'), avslaget('P2')]),
-    ];
-    const nytt = krav(
-      2,
-      [mot('V2', 90_000, { post: 'P2' }), mot('V1', 310_000, { post: 'P1' })],
-      'K2-v2'
-    );
-    expect(await avvisningen(steg, nytt)).toEqual({
-      regel: 'AVSLAGET_ER_GODTATT',
-      melding:
-        'Totalentreprenøren har godtatt at hele kravet mot V2 i endringsordre EO-1 og V1 i endringsordre EO-1 er avslått. Kravet kan ikke tas inn igjen i denne KOE-en.',
-    });
   });
 });
