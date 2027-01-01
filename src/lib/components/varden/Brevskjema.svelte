@@ -83,8 +83,8 @@
     onforkast: () => void;
     /** Knappen til brevkontrollen nederst i skjemaet, eller `null` når skjemaet ikke kan sendes nå. */
     knapp: { tekst: string; onclick: () => void; opptatt?: boolean } | null;
-    /** Panelet i høyre kolonne. */
-    panel: Snippet;
+    /** Panelet i høyre kolonne. Uten det står bare hodet, som på smal skjerm står over arket. */
+    panel?: Snippet;
     tidslinje: Snippet;
     children: Snippet;
     /** Et kort i høyre kolonne under panelet, som svarene fra forrige brev (VS-U65). */
@@ -199,15 +199,17 @@
           onlukk={lukkBrevet}
         />
       {:else}
-        <Panelramme
-          bind:element={panelet}
-          fast={plass.faarPlass}
-          stegene={sendes}
-          {merke}
-          onkontroll={sendes ? tilKontroll : undefined}
-        >
-          {@render panel()}
-        </Panelramme>
+        {#if panel || !side.smal}
+          <Panelramme
+            bind:element={panelet}
+            fast={plass.faarPlass}
+            stegene={sendes}
+            {merke}
+            onkontroll={sendes ? tilKontroll : undefined}
+          >
+            {@render panel?.()}
+          </Panelramme>
+        {/if}
         {@render stoettekort?.()}
         {@render tidslinje()}
       {/if}

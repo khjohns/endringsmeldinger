@@ -646,12 +646,16 @@ export const aksepten = (spor: Spor, svar: string, regelversjon: number) => ({
 export const trekket = (spor: Spor) => ({ type: 'trekk' as const, spor });
 
 /** BHs forespørsel om antall dager etter punkt 33.6.2 (VS-U88, OV-U99 punkt 1). */
-export const foresporselen = (gjelder: string, begrunnelse: string) =>
+export interface Foresporselsvalg {
+  hvaGjelder: string;
+  begrunnelse: string;
+}
+export const foresporselen = ({ hvaGjelder, begrunnelse }: Foresporselsvalg) =>
   ({
     type: 'foresporsel',
     spor: 'frist',
     hjemmel: '33.6.2',
-    gjelder: gjelder.trim(),
+    gjelder: hvaGjelder.trim(),
     ...(begrunnelse.trim() ? { utdypning: begrunnelse } : {}),
   }) as const;
 
