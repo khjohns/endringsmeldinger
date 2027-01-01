@@ -39,6 +39,7 @@ import {
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
+  type Kravbrev,
 } from './ordlyd.ts';
 import { registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
@@ -668,6 +669,8 @@ export interface OmfattetSak {
    * brevet viser til (LV-U44, LV-U53, MM-U50, LV-U92).
    */
   paaberopelsen: string;
+  /** Brevet med det gjeldende kravet i hvert spor byggherren tar stilling til, omtalt på samme måte. */
+  kravbrevene: readonly Kravbrev[];
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
   /**
@@ -726,13 +729,18 @@ export function endringsordretekst(
     ...(utdypning === undefined ? {} : { utdypning }),
   });
   const avsnitt = [
-    punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
+    // EO-U71: bare byggherrens nei tar bort pålegget.
+    e.paalegger_endring === false
+      ? punkt(endringen, ord.endringen.overskriftUtenPaalegg, [], e.beskrivelse)
+      : punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
   ];
   const omtalt = sakene.map((s) =>
     s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)
   );
   if (sakene.length) {
-    const referanser = sakene.map((s, i) => ord.sakene.omfatter(omtalt[i], s.paaberopelsen));
+    const referanser = sakene.map((s, i) =>
+      ord.sakene.omfatter(omtalt[i], s.paaberopelsen, s.kravbrevene)
+    );
     avsnitt.push(
       punkt(sakpunktet, ord.sakene.overskrift, [
         ...referanser,
@@ -810,11 +818,13 @@ export function endringsordretekst(
             : p.oppgjoer[x.oppgjoersform];
         const b = x.beloep;
         foerst.push(
-          x.fradrag || (b !== undefined && b < 0)
-            ? p.fradrag(navn, b === undefined ? null : kroner(-b), oppgjoer)
-            : b !== undefined
-              ? p.beloep(navn, kroner(b), oppgjoer)
-              : p.utenBeloep(navn, oppgjoer)
+          x.saerskilt && b !== undefined && b < 0
+            ? p.saerskiltFradrag(navn, kroner(-b), oppgjoer)
+            : x.fradrag || (b !== undefined && b < 0)
+              ? p.fradrag(navn, b === undefined ? null : kroner(-b), oppgjoer)
+              : b !== undefined
+                ? p.beloep(navn, kroner(b), oppgjoer)
+                : p.utenBeloep(navn, oppgjoer)
         );
         if (x.overslag !== undefined) foerst.push(p.overslag(kroner(x.overslag)));
       } else

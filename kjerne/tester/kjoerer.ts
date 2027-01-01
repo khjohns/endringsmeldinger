@@ -358,6 +358,7 @@ export class Kjoering {
       sakstittel: h.sakstittel,
       omfatter: [...omfattet.keys()],
       beskrivelse: h.beskrivelse,
+      ...(h.paalegger_endring === undefined ? {} : { paalegger_endring: h.paalegger_endring }),
       ...(h.poster ? { poster: medId(h.poster) } : {}),
       ...(h.avslag ? { avslag: medId(h.avslag) } : {}),
     };

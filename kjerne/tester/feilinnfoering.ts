@@ -11094,6 +11094,95 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["else if (betegnelse === 'avslaget_paa_forholdet_godtatt')", 'else if (false)']],
     mal: ['avslaget på forholdet som er godtatt, med dagen godtakelsen ble sendt'],
   },
+  {
+    id: 'F3509a',
+    feilklasse: 'endringsordren viser ikke brevene med kravene (LV-U88 punkt 9, #3509)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['    kravbrevene.push({ spor, brev });\n', '']],
+    mal: [
+      'viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet',
+      'viser hver sak med sine egne krav',
+    ],
+  },
+  {
+    id: 'F3509b',
+    feilklasse:
+      'endringsordren viser den første versjonen av kravet i stedet for den gjeldende (LV-U88 punkt 9, #3509)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['brevetMed(u.spor[spor].gjeldendeKrav!)', 'brevetMed(u.spor[spor].krav[0]!)']],
+    mal: ['viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet'],
+  },
+  {
+    id: 'F3509c',
+    feilklasse: 'et krav uten merking stopper ikke endringsordren (LV-U53, #3509)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [
+      [
+        "if (brev === null) return utenMerking(spor === 'frist' ? 'fristkravet' : 'vederlagskravet');",
+        'if (brev === null) continue;',
+      ],
+    ],
+    mal: ['et krav uten merking avvises og nevnes'],
+  },
+  {
+    id: 'F3288a',
+    feilklasse: 'endringsordren sendes uten svaret på om den pålegger en endring (EO-U71, #3288)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['if (k.paalegger_endring === undefined)', 'if (false)']],
+    mal: ['uten svaret avvises kommandoen, også med to saker'],
+  },
+  {
+    id: 'F3288b',
+    feilklasse: 'brevet har pålegget også når byggherren svarer nei (EO-U71, #3288)',
+    fil: 'kjerne/frosset/brevtekst.ts',
+    endringer: [['e.paalegger_endring === false', 'false']],
+    mal: ['svaret nei lagres, og brevet har beskrivelsen uten pålegg'],
+  },
+  {
+    id: 'F3288c',
+    feilklasse: 'et fradrag for arbeid som går ut, kan stå uten pålegg (EO-U71, #3288)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['return utgaar && !k.paalegger_endring', 'return false']],
+    mal: [
+      'uten beløp for arbeid som går ut, krever svaret ja',
+      'med beløp for arbeid som går ut, krever svaret ja',
+    ],
+  },
+  {
+    id: 'F3288d',
+    feilklasse: 'byggherren kan svare nei også når en av sakene gjelder en endring (EO-U71, #3288)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [['!gjelderEndring.includes(true)', 'gjelderEndring.includes(false)']],
+    mal: ['med en sak om en endring og en om svikt står pålegget'],
+  },
+  {
+    id: 'F3288e',
+    feilklasse:
+      'svaret på om endringsordren pålegger en endring, lagres ikke (DM-06, EO-U71, #3288)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [
+      [
+        '...(k.paalegger_endring === undefined ? {} : { paalegger_endring: k.paalegger_endring }),',
+        '',
+      ],
+    ],
+    mal: ['svaret nei lagres', 'svaret ja lagres'],
+  },
+  {
+    id: 'F3288f',
+    feilklasse: 'et fradrag i den særskilte vederlagsjusteringen krever et pålegg (EO-U67, #3288)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [["p.spor === 'vederlag' && !p.saerskilt && erFradrag(p)", 'erFradrag(p)']],
+    mal: ['et fradrag i den særskilte vederlagsjusteringen, kan stå uten pålegg'],
+  },
+  {
+    id: 'F3288g',
+    feilklasse:
+      'et fradrag i den særskilte vederlagsjusteringen omtales som arbeid som går ut (EO-U67, #3288)',
+    fil: 'kjerne/frosset/brevtekst.ts',
+    endringer: [['x.saerskilt && b !== undefined && b < 0', 'false']],
+    mal: ['brevet omtaler et fradrag i den særskilte vederlagsjusteringen uten at arbeid går ut'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

@@ -488,8 +488,28 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Utstedelse',
     'kommando',
-    'sakstittel omfatter beskrivelse',
+    'sakstittel omfatter beskrivelse paalegger_endring',
     ['kommandoer/endringsordre.ts:utstedelse'],
+  ],
+  // EO-U71: pålegget når ingen av sakene gjelder en endring.
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'erFradrag',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
+  ],
+  [
+    'Utstedelse',
+    'kommando',
+    'paalegger_endring poster',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
+  ],
+  ['OmfattetSak', 'relasjon', 'ikkeEnEndring', ['kommandoer/endringsordre.ts:hindrerPaalegget']],
+  [
+    'Endringsordrepost',
+    'kommando',
+    'spor saerskilt',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
   ],
   ['LestAnnenSak', 'relasjon', 'journal sakskode'],
   [
@@ -547,10 +567,11 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning.begrensninger', 'predikat', 'grunn', ['kommandoer/endringsordre.ts:utstedelse']],
   // LV-U47: en KOE-sak uten kode omtales med tittelen i avvisningen.
   ['Domenehendelse', 'utsagn', 'sakstype tittel', ['kommandoer/endringsordre.ts:hindrer']],
-  ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts:hindrer']],
-  ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts:hindrer']],
-  // LV-U53, #3060: endringsordren viser til påberopelsen med merkingen og datoen.
-  ['frosset/brevdeler.ts', 'brevtekst', 'omtalen', ['kommandoer/endringsordre.ts:hindrer']],
+  ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts']],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts']],
+  ['Kravet', 'relasjon', 'spor', ['kommandoer/endringsordre.ts']],
+  // LV-U53, #3060: endringsordren viser til påberopelsen og kravene med merkingen og datoen.
+  ['frosset/brevdeler.ts', 'brevtekst', 'omtalen', ['kommandoer/endringsordre.ts']],
   ['Journalrad', 'rad', 'data', ['kommandoer/endringsordre.ts:utstedelse']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE KRAV_OM_ENDRINGSORDRE', ['kommandoer/endringsordre.ts']],
   // EO-U49 punkt 1: handlingene i en KOE-sak avvises i en EO-sak.

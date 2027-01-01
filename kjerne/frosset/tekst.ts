@@ -43,7 +43,8 @@ export function ledeteksten(
   if (!a.utdypning || a.punkt === undefined) return null;
   // BF-06: beskrivelsen i endringsordren er byggherrens pålegg, ikke en begrunnelse.
   const [endringen] = ENDRINGSORDREPUNKTENE;
-  if (a.punkt === endringen) return ENDRINGSORDRENS_ORD.endringen.ledetekst;
+  if (a.punkt === endringen && a.laast !== a.overskrift)
+    return ENDRINGSORDRENS_ORD.endringen.ledetekst;
   return a.punkt !== FORBEHOLDET && a.laast !== a.overskrift ? LEDETEKSTEN_FOR_BEGRUNNELSEN : null;
 }
 

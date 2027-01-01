@@ -195,15 +195,24 @@ dekker = ["K:kjerne/kommandoer/endringsordre.ts:hindrer:PAABEROPELSE_IKKE_SENDT"
 [[regel]]
 id = "EB-14"
 steg = 6
-regel = "Endringsordren viser til brevet med påberopelsen med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede."
+regel = "Endringsordren viser til brevet med påberopelsen og til brevene med de gjeldende kravene med merkingen og datoen. Kan den ikke det, sendes den ikke. Er sendedatoen rettet, brukes den rettede."
 sted = ["kjerne/kommandoer/endringsordre.ts:hindrer"]
-belegg = ["LV-U44", "LV-U53"]
+belegg = ["LV-U44", "LV-U53", "LV-U88 punkt 9", "LV-U117"]
+tester = [
+  "kjerne/tester/endringsordreposter.test.ts: viser brevet med den siste versjonen av vederlagskravet og brevet med fristkravet, som er avslått (#3509)",
+  "kjerne/tester/endringsordre.test.ts: LV-U88 punkt 9: et krav uten merking avvises og nevnes, også når påberopelsen har den",
+]
 utfall = "med videre"
 grunn = "Den rettede datoen har verken egen feilkode eller feilinnføring i denne delen."
 dekning = "mangler"
 i_det_nye = "Utstedelse av endringsordren: Henvisningen til påberopelsen mangler."
 tema = ["endringsordren og flere saker"]
-dekker = ["K:kjerne/kommandoer/endringsordre.ts:hindrer:PAABEROPELSEN_KAN_IKKE_OMTALES"]
+dekker = [
+  "K:kjerne/kommandoer/endringsordre.ts:hindrer:BREVET_KAN_IKKE_OMTALES",
+  "M:F3509a",
+  "M:F3509b",
+  "M:F3509c",
+]
 
 [[regel]]
 id = "EB-15"
@@ -223,18 +232,30 @@ tema = ["papirordre", "endringsordren og flere saker"]
 [[regel]]
 id = "EB-16"
 steg = 6
-regel = "Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post."
-sted = ["kjerne/kommandoer/endringsordre.ts:hindrer"]
-belegg = ["EO-U49 punkt 19", "EO-U47", "EO-U22"]
+regel = "Gjelder saken svikt eller et annet forhold som ikke er en endring, får den den faste teksten om at byggherren ikke mener at forholdet er en endring, også når saken ikke har noen post. Gjelder ingen av sakene en endring, svarer byggherren på om endringsordren også pålegger en, og uten det har brevet ikke noe pålegg. Et fradrag for arbeid som går ut, krever svaret ja."
+sted = ["kjerne/kommandoer/endringsordre.ts:hindrer", "kjerne/kommandoer/endringsordre.ts:hindrerPaalegget"]
+belegg = ["EO-U49 punkt 19", "EO-U47", "EO-U22", "EO-U71"]
 tester = [
   "kjerne/tester/endringsordre.test.ts: EO-U49 punkt 19 (EO-U47): en sak om svikt uten krav tas med, med den faste teksten og uten setningen om sporene",
+  "kjerne/tester/endringsordreposter.test.ts: svaret nei lagres, og brevet har beskrivelsen uten pålegg",
 ]
 utfall = "med videre"
-endring = "Er ingen av sakene en endring, må byggherren svare på om endringsordren også pålegger en endring. Har den et fradrag for arbeid som går ut, må svaret være ja (EO-U71)."
-grunn = "Verken feilkode eller feilinnføring. Feil i dag: Brevet har alltid et pålegg, også når ingen av sakene gjelder en endring (BR-70, #3288)."
+grunn = "Den faste teksten har verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Utstedelse av endringsordren: Den faste teksten og spørsmålet om endring mangler."
 tema = ["endringsordren og flere saker"]
+dekker = [
+  "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:PAALEGGET_ER_IKKE_BESVART",
+  "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:PAALEGGET_ER_IKKE_ET_VALG",
+  "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:FRADRAG_UTEN_PAALEGG",
+  "M:F3288a",
+  "M:F3288b",
+  "M:F3288c",
+  "M:F3288d",
+  "M:F3288e",
+  "M:F3288f",
+  "M:F3288g",
+]
 
 [[regel]]
 id = "EB-17"

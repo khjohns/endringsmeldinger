@@ -404,12 +404,15 @@ export type Utsagn =
   /**
    * Endringsordren etter punkt 31.3 i en EO-sak (EO-U49 punkt 1, 5 og 20). `omfatter` er KOE-sakene
    * den omfatter, som `sak_id`-er, og `beskrivelse` er byggherrens pålegg. Bare i en EO-sak.
+   * `paalegger_endring` er byggherrens svar når ingen av sakene gjelder en endring, og finnes bare da
+   * (EO-U71).
    */
   | {
       id: string;
       art: 'endringsordre';
       omfatter: string[];
       beskrivelse: string;
+      paalegger_endring?: boolean;
     }
   | Endringsordrepost
   /**

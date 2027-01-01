@@ -6002,6 +6002,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh
         .getByRole('textbox', { name: 'Beskrivelse av endringen' })
         .fill('Ventilasjonen legges om i akse C–F etter tegning V-301 rev. C.');
+      await bh.getByRole('radio', { name: 'Nei' }).check();
       await bh.screenshot({ path: `${ut}/eo-poster-utkast-bh.png`, fullPage: true });
       // V1 med fast sum (#vederlagspost i skissen).
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
