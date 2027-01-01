@@ -7,9 +7,12 @@
  */
 
 import {
+  avslaarForholdet,
   betegnelsen,
   dager,
+  endringsordrenGirEnighet,
   endringsordretittel,
+  enighetensVirkning,
   enighetenOmDagene,
   forholdetErEnEndring,
   fristnoekkel,
@@ -21,6 +24,7 @@ import {
   kroner,
   lesJournal,
   paaleggetErEtValg,
+  preklusjonPaaberopt,
   sakensKode,
   sakstittelen,
   utled,
@@ -29,7 +33,13 @@ import {
 import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { hentKjernesak } from '#lib/api/kjerne.ts';
 import { brevFraRad, stemplet, type Brev, type Saksmerking } from './brevtekst';
-import type { Avvisning, Journalrad, Oppgjoersform, Sakskode } from '#kjerne/typer.ts';
+import {
+  KRAVSPOR,
+  type Avvisning,
+  type Journalrad,
+  type Oppgjoersform,
+  type Sakskode,
+} from '#kjerne/typer.ts';
 import { somJournal } from './journal';
 
 /** Saken med journalen, den tildelte koden og versjonen som ble lest (EO-U25, LV-U47). */
@@ -147,6 +157,27 @@ export const spoerOmPaalegget = (sakene: readonly Pick<SakIProsjektet, 'journal'
       return !u.forstaatt || forholdetErEnEndring(u);
     })
   );
+
+/** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */
+export interface EndretStandpunkt {
+  /** Byggherrens siste svar på forholdet, som endringsordren erstatter. */
+  svaret: 'innsigelse' | 'avslag';
+  /** Partene er enige om et krav, men enigheten er betinget. */
+  betinget: boolean;
+}
+
+/** Standpunktet endringsordren endrer, eller `null` når byggherren ikke har svart eller ikke endrer svaret. */
+export function endretStandpunkt(journal: Journalrad[]): EndretStandpunkt | null {
+  const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
+  const svar = u.spor.forhold.sisteSvar;
+  if (!u.forstaatt || !svar || !endringsordrenGirEnighet(u)) return null;
+  const innsigelse = preklusjonPaaberopt(svar);
+  if (!innsigelse && !avslaarForholdet(svar)) return null;
+  return {
+    svaret: innsigelse ? 'innsigelse' : 'avslag',
+    betinget: KRAVSPOR.some((spor) => enighetensVirkning(u, spor) === 'betinget'),
+  };
+}
 
 /**
  * Kravene i KOE-saken byggherren tar stilling til i skjemaet, eller avvisningen kjernen gir for

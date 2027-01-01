@@ -39,6 +39,7 @@ import {
   erStandpunktTilVarsel,
   type Part,
   type Spor,
+  KRAVSPOR,
   SPOR,
   type Svar,
   type Utsagn as Utsagnet,
@@ -47,6 +48,7 @@ import {
 import { avvikIVarslene } from './varselendringer.ts';
 import {
   varselendringene,
+  endringsordrenGirEnighet,
   forholdssvaretsVirkning,
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
@@ -552,6 +554,11 @@ function utledSporene(
   const virkning = forholdssvaretsVirkning(staar, spor.forhold.svar);
   for (const delen of [staar, bortfalt])
     settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
+  // SU-52, EO-U49 punkt 15 og 19: endringsordren er byggherrens svar på forholdet.
+  if (inngaarIEndringsordre && endringsordrenGirEnighet({ spor: staar, ...virkning })) {
+    virkning.forholdAvklart = true;
+    for (const n of KRAVSPOR) staar[n].subsidiaer = [];
+  }
   if (spor.forhold.svar.length || spor.vederlag.krav.length) {
     const naa = oppslagVed();
     for (const s of spor.forhold.svar)

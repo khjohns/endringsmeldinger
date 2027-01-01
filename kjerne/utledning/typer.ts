@@ -262,7 +262,8 @@ export interface Utledning {
    * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter
    * § 32.2, eller frafalt pålegget, etter brevet eller enigheten om det. Venter en ny
    * påberopelsesversjon på svar, og var det siste svaret et frafall, er
-   * forholdet avklart ved frafallet (GR-U23).
+   * forholdet avklart ved frafallet (GR-U23). En endringsordre fra løsningen som omfatter
+   * saken, avklarer det når forholdet er en endring (`endringsordrenGirEnighet`).
    */
   forholdAvklart: boolean;
   /**

@@ -349,7 +349,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/forhold/utledning.ts',
     'predikat',
-    'kontrollerKorrigeringene opplysningerOmDatoen forholdssvaretsVirkning',
+    'endringsordrenGirEnighet kontrollerKorrigeringene opplysningerOmDatoen forholdssvaretsVirkning',
     ['utledning/utled.ts:utledSporene'],
   ],
   // GR-U9: en aksept av et frafall, også i et svar som ikke er gjeldende (#2022 punkt 3).
@@ -557,7 +557,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/forhold/utledning.ts',
     'predikat',
-    'forholdetErEnEndring forholdetErIkkeBesvartEllerAvslaatt',
+    'endringsordrenGirEnighet forholdetErEnEndring',
     ['kommandoer/endringsordre.ts:hindrer'],
   ],
   ['utledning/predikater.ts', 'predikat', 'kanInngaaIEo', ['kommandoer/endringsordre.ts:hindrer']],

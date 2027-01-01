@@ -1480,12 +1480,11 @@ tema = ["flere saker", "endringsordren og flere saker"]
 [[regel]]
 id = "TK-102"
 steg = 6
-regel = "Er forholdet i en omfattet sak ikke besvart eller avslått, sier endringsordren at byggherren er enig i forholdet, slik ordren beskriver og omfatter det."
+regel = "Er forholdet i en omfattet sak ikke besvart, avslått eller møtt med en innsigelse etter punkt 32.2, sier endringsordren at byggherren er enig i forholdet, slik ordren beskriver og omfatter det."
 sted = ["kjerne/frosset/brevtekst.ts:endringsordretekst"]
-belegg = ["EO-U49 punkt 19"]
-tester = ["kjerne/tester/endringsordre.test.ts"]
+belegg = ["EO-U49 punkt 19", "EO-U80", "EO-U86"]
+tester = ["kjerne/tester/endringsordre.test.ts: sier det når forholdet ikke er besvart"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring."
 dekning = "delvis"
 i_det_nye = "Endringsordren: ordrenGodkjennerForholdet har virkningen. Brevet mangler"
 tema = ["flere saker", "endringsordren og flere saker"]

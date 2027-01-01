@@ -23,6 +23,7 @@ import {
   type SakIProsjektet,
 } from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Sakskode } from '#kjerne/typer.ts';
 import {
@@ -31,8 +32,10 @@ import {
   KLAR_OVER,
   PAABEROPELSE,
   sak,
+  svar,
   tilbud,
   vederlagskrav,
+  vederlagssvar,
 } from '#kjerne/tester/brevsak.ts';
 
 afterEach(cleanup);
@@ -60,12 +63,32 @@ function koeSak(
     innhold = PAABEROPELSE.innhold,
     vederlag = false,
     frist = false,
-  }: { sakskode?: Sakskode; innhold?: object; vederlag?: boolean; frist?: boolean } = {}
+    svaret,
+  }: {
+    sakskode?: Sakskode;
+    innhold?: object;
+    vederlag?: boolean;
+    frist?: boolean;
+    /** Byggherrens svar på forholdet, og en full godkjenning av vederlagskravet når saken har det. */
+    svaret?: { resultat: string; iTide: boolean };
+  } = {}
 ): SakIProsjektet {
   const s = sak(undefined, sakskode);
   s.send('TE', { ...PAABEROPELSE, innhold });
   if (vederlag) s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
   if (frist) s.send('TE', FRISTKRAV);
+  if (svaret) {
+    const krav = s.u().spor.forhold.gjeldendeKrav!;
+    const v = { resultat: svaret.resultat, grunnlag_varslet_i_tide: svaret.iTide };
+    const utregning = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
+    s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, utregning)] });
+    const beloepet = s.u().spor.vederlag.gjeldendeKrav;
+    if (beloepet)
+      s.send('BH', {
+        type: 'brev',
+        svar: [vederlagssvar(s, { P1: { vurdering: 'godkjent', aksepterer: true } })],
+      });
+  }
   return {
     sakId,
     tittel: 'Endret fundamentering',
@@ -422,6 +445,39 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       )
     ).toBeTruthy();
   });
+
+  // EO-U80 og EO-U86, og advarselen oppdragsgiver ba om 1.1.2027 (#3639).
+  it.each([
+    [
+      'godkjent',
+      false,
+      false,
+      'I KOE-18 har byggherren en innsigelse etter punkt 32.2. Endringsordren sier at byggherren er enig i forholdet.',
+    ],
+    [
+      'godkjent',
+      false,
+      true,
+      'I KOE-18 har byggherren en innsigelse etter punkt 32.2, og enigheten er betinget. Endringsordren sier at byggherren er enig i forholdet. Da er enigheten ikke lenger betinget.',
+    ],
+    [
+      'avslaatt',
+      true,
+      false,
+      'I KOE-18 har byggherren avslått forholdet. Endringsordren sier at byggherren er enig i forholdet.',
+    ],
+    ['godkjent', true, false, null],
+  ])(
+    'skjemaet sier at endringsordren er et nytt svar når byggherren har svart «%s» (varslet i tide: %s, betinget enighet: %s)',
+    async (resultat, iTide, betinget, melding) => {
+      aapne(koeSak('koe-18', { vederlag: betinget, svaret: { resultat, iTide } }));
+      await leggTil('KOE-18');
+      if (melding) expect(screen.getByText(melding)).toBeTruthy();
+      else expect(screen.queryByText(/enig i forholdet/)).toBeNull();
+      await fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-18' }));
+      expect(screen.queryByText(/enig i forholdet/)).toBeNull();
+    }
+  );
 
   it('EO-U71: gjelder ingen av sakene en endring, må byggherren svare på om endringsordren pålegger en, og nei gir brevet uten pålegg', async () => {
     const svikt = koeSak('koe-b', {

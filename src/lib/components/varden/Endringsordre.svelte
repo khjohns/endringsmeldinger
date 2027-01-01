@@ -10,6 +10,7 @@
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import type { Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
   import {
+    endretStandpunkt,
     endringsordreMotNySak,
     endringsordrensHode,
     kraveneIKoeSaken,
@@ -29,6 +30,7 @@
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Manglene from './Manglene.svelte';
+  import Melding from './Melding.svelte';
   import Panelramme from './Panelramme.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
@@ -126,6 +128,14 @@
     merking ? endringsordrensHode(merking) : { tittel: ENDRINGSORDREN.tittel, nummer: 1 }
   );
   $effect(() => onpanel?.({ tittel: u.tittel }));
+
+  /** Sakene der endringsordren er byggherrens nye svar på forholdet (EO-U80, EO-U86). */
+  const nyeSvar = $derived(
+    sakene.flatMap((s) => {
+      const endret = endretStandpunkt(s.journal);
+      return endret ? [ENDRINGSORDREN.nyttSvar(sakensNavn(s), endret)] : [];
+    })
+  );
 
   const spoerres = $derived(spoerOmPaalegget(sakene));
   const utenPaalegg = $derived(spoerres && u.paaleggerEndring === false);
@@ -491,6 +501,14 @@
               {:else}
                 <p class="dempet">{ENDRINGSORDREN.ingenSaker}</p>
               {/if}
+              <!-- Den levende regionen står før saken legges til (system.md, «Meldingene har tre former»). -->
+              <div aria-live="polite">
+                {#if nyeSvar.length}
+                  <Melding art="info" levende={false}>
+                    {#each nyeSvar as tekst (tekst)}<p>{tekst}</p>{/each}
+                  </Melding>
+                {/if}
+              </div>
               {#if hentefeil}<p class="feil" role="alert">{hentefeil}</p>{/if}
               {#if velgerAapen}
                 <div

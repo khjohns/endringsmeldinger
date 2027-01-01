@@ -168,12 +168,14 @@ export const UTLEDNINGEN: Lesbar[] = [
   // Hvorfor saken ikke er forstått, i meldingen når kjernen ikke forstår det den skriver.
   ['Utledning', 'predikat', 'begrensninger', ['utledning/utled.ts:utledKravOmEndringsordre']],
   // MM-U13. Avklart etter GR-U7 brukes i vilkåret fra forholdet (GR-U34, VS-U168),
-  // i vilkåret for enigheten (KA-U88 punkt 12) og ved avgjorte krav (OV-U3).
+  // i vilkåret for enigheten (KA-U88 punkt 12), ved avgjorte krav (OV-U3) og når endringsordren
+  // er svaret på forholdet (EO-U49 punkt 19).
   [
     'Utledning',
     'predikat',
     'forholdAvklart',
     [
+      'spor/forhold/utledning.ts:endringsordrenGirEnighet',
       'utledning/gjeldende.ts:betingelsenFraForholdet',
       'utledning/gjeldende.ts:enighetenErBetinget',
       'utledning/predikater.ts:kraveneErAvgjort',
@@ -1779,7 +1781,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'avslaarForholdet',
     [
-      'spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt',
       'spor/forhold/utledning.ts:forholdssvaretsVirkning',
       'spor/forhold/utledning.ts:godtattForholdssvar',
       'utledning/bortfallet.ts:akseptenIForholdet',

@@ -1934,6 +1934,27 @@
       "radetikett": "EO-U76: 1. Bestridelsen av en post eller et avslag i en endringsordre opphører for seg"
     },
     {
+      "id": "EO-U80",
+      "type": "vedtak",
+      "dato": "2027-01-01",
+      "ref": "../plans/vedtak.md#eo-u80",
+      "radetikett": "EO-U80: Hva skal endringsordren si om forholdet når totalentreprenøren har godtatt innsigelsen etter punkt 32.2?"
+    },
+    {
+      "id": "EO-U86",
+      "type": "vedtak",
+      "dato": "2027-01-01",
+      "ref": "../plans/vedtak.md#eo-u86",
+      "radetikett": "EO-U86: Hva sier endringsordren når totalentreprenøren ikke har godtatt innsigelsen etter punkt 32.2?"
+    },
+    {
+      "id": "EO-U87",
+      "type": "vedtak",
+      "dato": "2027-01-01",
+      "ref": "../plans/vedtak.md#eo-u87",
+      "radetikett": "EO-U87: Hvordan regnes en sak som bestrider en endringsordre uten pålegg, når den gjøres opp i en ny endringsordre?"
+    },
+    {
       "id": "VS-U146",
       "type": "vedtak",
       "dato": "2026-12-25",
@@ -3521,17 +3542,19 @@
       "tilfelle": "Byggherren utsteder en endringsordre i en ny EO-sak med én beskrivelse og ingen, én eller flere hele KOE-saker i prosjektet. En av sakene inngår alt i en sendt endringsordre, eller to utstedelser med samme sak sendes samtidig.",
       "forventet": "EO-saken opprettes med `sak_opprettet` og brevet med endringsordren, og hver KOE-sak får henvisningsraden, samlet. En sak som alt inngår i en endringsordre, avvises med `INNGAAR_ALLEREDE_I_ENDRINGSORDRE`, og meldingen nevner endringsordren. Ved samtidige utstedelser skrives bare den ene. En sak som er avsluttet og ikke åpen igjen (OV-U146 punkt 3), ikke er forstått, ikke har påberopelsen eller har en påberopelse brevet ikke kan vise til, avvises. En sak om svikt eller et annet forhold som ikke er en endring, tas med.",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Sakene inngår i endringsordren fra den er sendt, og en sak inngår i høyst én (EO-U49 punkt 5–8). Forholdet som ikke er besvart eller er avslått, omtales med at byggherren er enig i det slik endringsordren beskriver og omfatter det. En sak om svikt eller et annet forhold som ikke er en endring, får den faste teksten om at endringsordren ikke betyr at byggherren mener forholdet er en endring (EO-U49 punkt 19).",
+      "rettslig_virkning": "Sakene inngår i endringsordren fra den er sendt, og en sak inngår i høyst én (EO-U49 punkt 5–8). Forholdet som ikke er besvart, er avslått eller er møtt med en innsigelse etter punkt 32.2, omtales med at byggherren er enig i det slik endringsordren beskriver og omfatter det. Da er enigheten om kravene i saken ikke lenger betinget. En sak om svikt eller et annet forhold som ikke er en endring, får den faste teksten om at endringsordren ikke betyr at byggherren mener forholdet er en endring (EO-U49 punkt 19).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "EO-U49"
+        "EO-U49",
+        "EO-U80",
+        "EO-U86"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/endringsordre.ts#utstedelse",
         "kjerne/utledning/predikater.ts#kanInngaaIEo",
-        "kjerne/spor/forhold/utledning.ts#forholdetErIkkeBesvartEllerAvslaatt"
+        "kjerne/spor/forhold/utledning.ts#endringsordrenGirEnighet"
       ],
       "regelkoder": [
         "INNGAAR_ALLEREDE_I_ENDRINGSORDRE"

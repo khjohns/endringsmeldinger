@@ -11357,6 +11357,49 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['    !valgfri(skjemaet, felt, p.id) ||\n', '    true ||\n']],
     mal: ['spørsmålet står ikke ved P2, og svaret kan sendes uten'],
   },
+  {
+    id: 'F3639a',
+    feilklasse:
+      'endringsordren sier at byggherren er enig i forholdet også når det er avklart (EO-U49 punkt 19, GR-U41 punkt 3, #3639)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['!u.forholdAvklart && forholdetErEnEndring(u)', 'forholdetErEnEndring(u)']],
+    mal: ['sier det ikke når byggherren har godkjent forholdet'],
+  },
+  {
+    id: 'F3639b',
+    feilklasse:
+      'endringsordren sier ikke at byggherren er enig når svaret har en innsigelse etter punkt 32.2 (EO-U80, EO-U86, #3639)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [
+      [
+        '!u.forholdAvklart && forholdetErEnEndring(u)',
+        '!u.forholdAvklart && !u.spor.forhold.gjeldendeSvar?.innsigelser?.length && forholdetErEnEndring(u)',
+      ],
+    ],
+    mal: ['subsidiært svart «godkjent»', 'når innsigelsen er godtatt'],
+  },
+  {
+    id: 'F3639c',
+    feilklasse: 'enigheten er fortsatt betinget etter endringsordren (SU-52, EO-U80, #3639)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [['    virkning.forholdAvklart = true;\n', '']],
+    mal: ['enigheten er ikke lenger betinget når endringsordren er sendt'],
+  },
+  {
+    id: 'F3639d',
+    feilklasse:
+      'endringsordren avklarer forholdet også i en sak om svikt (EO-U49 punkt 19, EO-U47, #3639)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['!u.forholdAvklart && forholdetErEnEndring(u)', '!u.forholdAvklart']],
+    mal: ['enigheten er fortsatt betinget når endringsordren omfatter en sak om svikt'],
+  },
+  {
+    id: 'F3639e',
+    feilklasse: 'kravene står som subsidiære etter endringsordren med enigheten (EO-U80, #3639)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [['staar[n].subsidiaer = [];', ';']],
+    mal: ['enigheten er ikke lenger betinget når endringsordren er sendt'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

@@ -1430,27 +1430,32 @@ i_det_nye = "Forhold.aapent i ordrenKanGis."
 id = "FH-103"
 steg = 7
 regel = "Omfatter endringsordren en sak om en endring der forholdet er ubesvart eller avslått, sier den at byggherren er enig i forholdet. Er pålegget frafalt, sier den det ikke, heller ikke mens en ny versjon venter på svar."
-sted = ["kjerne/spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt"]
+sted = ["kjerne/spor/forhold/utledning.ts:endringsordrenGirEnighet"]
 belegg = ["EO-U49 punkt 15 og 19", "GR-U41 punkt 3"]
 tester = ["kjerne/tester/endringsordre.test.ts"]
 utfall = "med videre"
 endring = "Endringsordren fra løsningen er da svaret på forholdet, og sammenfallet er ikke lenger betinget. En endringsordre på papir er ikke et svar (FO-44, OV-U150 punkt 7)."
-grunn = "Verken feilkode eller feilinnføring."
+mangler = "Delvis bygget: Endringsordren fra løsningen er svaret på forholdet (#3639). Endringsordren på papir bygges i steg 7."
 dekning = "delvis"
 i_det_nye = "Endringsordren som svar: medOrdre gjør endringsordren til svaret, men skriver også over et frafall med «godkjent»."
 tema = ["papirordre", "endringsordren og flere saker"]
+dekker = ["M:F3639a", "M:F3639c"]
 
 [[regel]]
 id = "FH-104"
 steg = 6
-regel = "Har byggherren godkjent forholdet, men ment at varselet etter punkt 32.2 kom for sent, sier endringsordren ikke noe om forholdet eller innsigelsen."
-sted = ["kjerne/spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt"]
-belegg = ["EO-U49 punkt 19", "VS-U146 punkt 12", "VS-U178"]
-utfall = "spørsmål"
-grunn = "EO-U49 punkt 19 nevner bare et ubesvart eller avslått forhold. Etter FO-44 er endringsordren svaret på forholdet. Det er uavklart om den da må si «ingen innsigelse» etter punkt 32.2. VS-U178 gir ikke grunnlag for å si at innsigelsen er frafalt."
+regel = "Har byggherren godkjent forholdet, men ment at varselet etter punkt 32.2 kom for sent eller mangler, sier endringsordren at byggherren er enig i forholdet, også når totalentreprenøren ikke har godtatt innsigelsen. Enigheten om kravene i saken er da ikke lenger betinget. Skjemaet sier fra før sending."
+sted = ["kjerne/spor/forhold/utledning.ts:endringsordrenGirEnighet"]
+belegg = ["EO-U80", "EO-U86", "VS-U168"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/endringsordre.test.ts: sier det når byggherren har gjort innsigelsen etter punkt 32.2 gjeldende og subsidiært svart «%s», også når innsigelsen er godtatt (EO-U80, EO-U86)",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: enigheten er ikke lenger betinget når endringsordren er sendt, når %s",
+]
 dekning = "mangler"
 i_det_nye = "Endringsordren som svar: medOrdre gjør det motsatte: Svaret blir godkjent uten innsigelsen etter 32.2."
 tema = ["endringsordren og flere saker"]
+dekker = ["M:F3639b", "M:F3639e"]
 
 [[regel]]
 id = "FH-105"
@@ -1460,10 +1465,10 @@ sted = ["kjerne/spor/forhold/utledning.ts:forholdetErEnEndring"]
 belegg = ["EO-U49 punkt 19"]
 tester = ["kjerne/tester/endringsordre.test.ts"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Utstedelse av endringsordren: Den faste teksten i endringsordren finnes ikke."
 tema = ["endringsordren og flere saker"]
+dekker = ["M:F3639d"]
 
 [[regel]]
 id = "FH-106"

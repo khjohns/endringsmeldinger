@@ -331,22 +331,19 @@ export function forholdssvaretsVirkning(
 }
 
 /**
- * EO-U49 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da
- * sier endringsordren uttrykkelig at byggherren er enig i forholdet. Et frafall er et svar, også
- * mens en ny versjon av påberopelsen venter på svar (GR-U41 punkt 3, svar A 16.12 i #2999).
- */
-export function forholdetErIkkeBesvartEllerAvslaatt(u: Utledning): boolean {
-  const g = u.spor.forhold.gjeldendeSvar;
-  if (g === null) return !u.frafalt;
-  return avslaarForholdet(g);
-}
-
-/**
  * EO-U49 punkt 19, EO-U22: forholdet totalentreprenøren påberoper, er en endring. En sak om svikt
  * eller et annet forhold som ikke er en endring, får den faste teksten (EO-U47), som nevner
  * sporene endringsordren har poster for.
  */
-export function forholdetErEnEndring(u: Utledning): boolean {
+export function forholdetErEnEndring(u: Pick<Utledning, 'spor'>): boolean {
   const krav = u.spor.forhold.gjeldendeKrav;
   return krav !== null && innholdIForholdet(krav).hovedkategori === 'endring';
 }
+
+/**
+ * EO-U49 punkt 19, EO-U80, EO-U86: endringsordren sier at byggherren er enig i forholdet, og er da
+ * byggherrens svar på det. `forholdAvklart` er slik saken var før endringsordren. Et prinsipalt
+ * frafall har avklart forholdet (GR-U41 punkt 3).
+ */
+export const endringsordrenGirEnighet = (u: Pick<Utledning, 'spor' | 'forholdAvklart'>): boolean =>
+  !u.forholdAvklart && forholdetErEnEndring(u);

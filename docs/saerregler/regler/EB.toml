@@ -217,13 +217,14 @@ dekker = [
 [[regel]]
 id = "EB-15"
 steg = 7
-regel = "Er forholdet i saken ubesvart eller avslått, sier endringsordren at byggherren er enig i forholdet. Setningen er ikke med når forholdet er godkjent eller pålegget er frafalt."
+regel = "Er forholdet i saken ubesvart, avslått eller møtt med en innsigelse etter punkt 32.2, sier endringsordren at byggherren er enig i forholdet. Setningen er ikke med når forholdet er godkjent eller pålegget er frafalt."
 sted = [
   "kjerne/kommandoer/endringsordre.ts:hindrer",
-  "kjerne/spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt",
+  "kjerne/spor/forhold/utledning.ts:endringsordrenGirEnighet",
 ]
-belegg = ["EO-U49 punkt 15 og 19", "GR-U41 punkt 3"]
+belegg = ["EO-U49 punkt 15 og 19", "GR-U41 punkt 3", "EO-U80", "EO-U86"]
 utfall = "med videre"
+mangler = "Delvis bygget: Endringsordren fra løsningen er svaret på forholdet (#3639). Endringsordren på papir bygges i steg 7."
 endring = "Endringsordren sendt fra løsningen er da også svaret på forholdet i saken, så det ikke lenger er avslått eller betinget (FO-44). En endringsordre på papir er ikke svaret (OV-U150 punkt 7)."
 dekning = "delvis"
 i_det_nye = "Endringsordren som svar: medOrdre gjør endringsordren til svaret, ikke papirordren. Den gjør det også ved frafall, og setningen mangler."

@@ -44,10 +44,7 @@ import {
   type PostIKommandoen,
   type SakenForPostene,
 } from './poster.ts';
-import {
-  forholdetErEnEndring,
-  forholdetErIkkeBesvartEllerAvslaatt,
-} from '../spor/forhold/utledning.ts';
+import { endringsordrenGirEnighet, forholdetErEnEndring } from '../spor/forhold/utledning.ts';
 import {
   avvis,
   ENDRINGSORDRE,
@@ -334,7 +331,7 @@ function hindrer(
       kravene,
       enigheten,
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
-      enigIForholdet: forholdetErEnEndring(u) && forholdetErIkkeBesvartEllerAvslaatt(u),
+      enigIForholdet: endringsordrenGirEnighet(u),
       ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,
     },
   };
