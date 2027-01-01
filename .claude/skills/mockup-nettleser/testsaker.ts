@@ -5484,6 +5484,57 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kontrollerAxe(bh, 'ingen innsigelse i svaret på det særskilte varselet');
     },
   },
+  'varselet-i-kravposten': {
+    tittel: 'Omlegging av overvann',
+    formaal:
+      '#3686 (VS-U184): totalentreprenøren krever særskilt vederlagsjustering for én kravpost, og den andre er en vanlig fast sum. Byggherren har hatt innsigelsen mot det særskilte varselet, og har den ikke lenger. Skjemaet spør bare ved den særskilte kravposten, og brevet sier ingenting om et varsel for den andre.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Overvannet er lagt om.',
+      },
+      { handling: 'varsel', spor: 'vederlag', varsler: [{ hjemmel: '34.1.3' }], navn: 'V-1' },
+      svaret('D-svar', {
+        spor: 'vederlag',
+        navn: 'S-v1',
+        gjelder: 'V-1#varsel',
+        varslet_i_tide: false,
+      }),
+      { handling: 'krav', spor: 'vederlag', belop: 125000, produktivitet: 40000, navn: 'K-v1' },
+    ],
+    async iNettleseren({ bh, saksrute, ut, sendSvaret }) {
+      const vent = { timeout: 30_000 };
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: 'Svar på kravet' }).first().click(vent);
+      const spoersmaalet = bh.getByRole('group', { name: /^Har du en innsigelse mot varselet om særskilt/ });
+      const godkjenn = async () => {
+        await bh.getByRole('group', { name: 'Oppgjørsform' }).getByRole('radio', { name: /^Fast sum/ }).check(vent);
+        await bh.getByRole('group', { name: /^Hvor mye av beløpet/ }).getByRole('radio', { name: 'Hele' }).check(vent);
+      };
+      await bh.getByRole('group', { name: 'Oppgjørsform' }).waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/varselet-i-kravposten-p1`);
+      await kontrollerAxe(bh, 'kravposten uten et varsel');
+      if (await spoersmaalet.count()) throw new Error('Skjemaet spør om et varsel for P1');
+      await bh.getByRole('button', { name: /^Legg til innsigelse mot varselet etter punkt.34\.1\.3/ }).waitFor(vent);
+      await godkjenn();
+      await bh.getByRole('button', { name: /^(Svar på|Endre svaret på|Endre) P2/ }).click(vent);
+      await spoersmaalet.getByRole('radio', { name: 'Ingen innsigelse' }).check(vent);
+      await godkjenn();
+      await bilderIToBredder(bh, `${ut}/varselet-i-kravposten-p2`);
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await tilFramleggingen(bh);
+      await bilderIToBredder(bh, `${ut}/varselet-i-kravposten-brev`);
+      const brevet = await bh.getByTestId('laast-tekst').filter({ visible: true }).allInnerTexts();
+      const ingen = brevet.join(' ').split(/Byggherren har ingen innsigelse mot varselet/).length - 1;
+      if (ingen !== 1) throw new Error(`Brevet sier ${ingen} ganger at byggherren ikke har noen innsigelse`);
+      await sendSvaret();
+    },
+  },
   'innsigelsen-ikke-for-p2': {
     tittel: 'Graving og spunting i akse D',
     formaal:
