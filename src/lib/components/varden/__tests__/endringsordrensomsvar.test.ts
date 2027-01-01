@@ -221,7 +221,12 @@ describe('når byggherren svarte på kravet i et brev før endringsordren (#3728
       );
       expect(tekst(k)).toMatch(/er byggherrens svar på kravet\..*Tidligere svar i brev 4 /);
       expect(tekst(k)).toContain('Byggherren godkjente');
-      expect(tekst(k)).toContain('Per post, med tidligere svar i brev 4');
+      expect(tekst(k)).toMatch(/Per post ?Kravpost ?Krevd ?Godkjent i brev 4/);
+      // Forbeholdet om forholdet står én gang, i fortid.
+      expect(
+        tekst(k).split('Svaret i brev 4 gjaldt bare hvis forholdet ga grunnlag for kravet.')
+      ).toHaveLength(2);
+      expect(tekst(k)).not.toContain('gis under forutsetning');
       expect(tekst(k)).not.toMatch(
         /og svaret i brev 4|Byggherrens standpunkt|Byggherren godkjenner/
       );

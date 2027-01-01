@@ -115,7 +115,9 @@ it.each([
     await visSaken(s.journal, 'BH', 'vederlag');
     const kortet = tekst(await screen.findByRole('region', { name: 'Kravet og svaret' }));
     expect(kortet).toContain(
-      `gis under forutsetning av at forholdet gir grunnlag for kravet. ${stillingen}`
+      iEndringsordre
+        ? `Svaret i brev 3 gjaldt bare hvis forholdet ga grunnlag for kravet. ${stillingen}`
+        : `gis under forutsetning av at forholdet gir grunnlag for kravet. ${stillingen}`
     );
   }
 );
@@ -154,10 +156,9 @@ describe.each(['vederlag', 'frist'] as const)('vilkåret i svaret i %s', (spor) 
       cleanup();
       inngaarIEndringsordre(s);
       const etter = await kortet();
-      // #3728: ved fristene står vilkåret utenfor det tidligere svaret, og sier hvilket brev det er.
-      expect(etter).toContain(
-        spor === 'frist' ? VILKAARET.replace('Svaret', 'Svaret i brev 4') : VILKAARET
-      );
+      // #3728: svaret i brevet er et tidligere svar.
+      expect(etter).toContain('Svaret i brev 4 gjaldt bare hvis forholdet ga grunnlag for kravet.');
+      expect(etter).not.toMatch(/Svaret gjelder bare|gis under forutsetning/);
       expect(etter.includes(SVARET)).toBe(erSvaret);
     }
   );

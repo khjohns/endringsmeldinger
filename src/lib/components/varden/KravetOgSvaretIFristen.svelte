@@ -92,10 +92,12 @@
 
   <section class="del" aria-labelledby={svart ? `${uid}-per` : undefined}>
     {#if svart}<h3 id={`${uid}-per`}>{FRISTEN.perFrist}</h3>{/if}
-    {#if k.forbehold && forhold.vilkaar.length}
-      <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar, erstattet)}</p>
+    {#if k.forbehold && forhold.vilkaar.length && !erstattet}
+      <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
     {:else if (forhold.betingelse || endringsordrenSvarer) && !k.forbehold}
-      <p class="dempet">{erstattet ? VEDERLAGET.betingetI(erstattet) : VEDERLAGET.betinget}</p>
+      <p class="dempet">
+        {erstattet ? VEDERLAGET.tidligereBetinget(erstattet) : VEDERLAGET.betinget}
+      </p>
       {#if endringsordrenSvarer}<p class="dempet">{VEDERLAGET.endringsordrenErSvaret}</p>{/if}
     {/if}
     <p class="dempet">
@@ -179,6 +181,7 @@
       svarbrev={k.svarbrev}
       forholdssvar={forhold.brev}
       avklartVedEndringsordren={u.avklartVedEndringsordren}
+      tidligere={erstattet !== null}
       {onforholdet}
     />
   {/if}

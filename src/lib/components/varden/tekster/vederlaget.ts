@@ -49,11 +49,11 @@ export const VEDERLAGET = haerdet({
   betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
   /** EO-U49 punkt 15: ved vilkåret svaret ble sendt med, og i forbeholdet. */
   endringsordrenErSvaret: 'Endringsordren er byggherrens svar på forholdet.',
-  /** `svaret` er brevet når endringsordren er det siste svaret, og teksten ikke står under det. */
-  betingetI: (svaret: Brevref) =>
-    `Svaret i ${brevref(svaret)} gjelder bare dersom forholdet gir grunnlag for kravet.`,
-  senereVilkaar: (vilkaar: Innsigelsen[], svaret: Brevref | null = null): string =>
-    `Svaret${svaret ? ` i ${brevref(svaret)}` : ''} gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
+  /** Vilkåret for svaret i brevet når endringsordren er det siste svaret på kravet (#3728). */
+  tidligereBetinget: (svaret: Brevref) =>
+    `Svaret i ${brevref(svaret)} gjaldt bare hvis forholdet ga grunnlag for kravet.`,
+  senereVilkaar: (vilkaar: Innsigelsen[]): string =>
+    `Svaret gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
 
   godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + midtISetning(vilkaar),
@@ -139,8 +139,15 @@ export const VEDERLAGET = haerdet({
           ? 'Justerte enhetspriser (pkt. 34.3.2)'
           : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
-  forbehold: (svar: Brevref, forholdssvar: Brevref | null, avklartVedEndringsordren: boolean) =>
-    `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +
+  forbehold: (
+    svar: Brevref,
+    forholdssvar: Brevref | null,
+    avklartVedEndringsordren: boolean,
+    tidligere = false
+  ) =>
+    (tidligere
+      ? `${VEDERLAGET.tidligereBetinget(svar)} `
+      : `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. `) +
     (avklartVedEndringsordren
       ? VEDERLAGET.endringsordrenErSvaret
       : forholdssvar

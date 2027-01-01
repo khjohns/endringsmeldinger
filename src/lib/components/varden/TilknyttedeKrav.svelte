@@ -110,8 +110,8 @@
     if (k.svaret) {
       const betingelse = betingelsenVedVisning(u, k.spor);
       if (!betingelse) return null;
-      if (betingelse === 'ubesvart' || !k.grunner.length)
-        return iEndringsordren(k.spor) ? VEDERLAGET.betingetI(k.svaret.brev) : VEDERLAGET.betinget;
+      if (iEndringsordren(k.spor)) return VEDERLAGET.tidligereBetinget(k.svaret.brev);
+      if (betingelse === 'ubesvart' || !k.grunner.length) return VEDERLAGET.betinget;
     }
     if (!k.grunner.length) return null;
     return k.svaret

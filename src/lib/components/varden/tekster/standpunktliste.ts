@@ -21,9 +21,12 @@ interface Standpunktrad {
 export const BYGGHERRENS_STANDPUNKT = 'Byggherrens standpunkt';
 /** Svaret før endringsordren, som er byggherrens svar nå (EO-U80, #3720). */
 export const tidligereSvarI = (svar: Brevref) => `Tidligere svar i ${brevref(svar)}`;
-/** Tabellen med postene har kravet og det tidligere svaret (#3728). */
-export const perPostMedTidligereSvar = (svar: Brevref) =>
-  `Per post, med tidligere svar i ${brevref(svar)}`;
+/**
+ * Kolonnen med det godkjente i et tidligere svar: «Godkjent i brev 4» (#3728). En kolonne som heter
+ * etter et vilkår, står slik brevet har den.
+ */
+export const kolonnenITidligereSvar = (kolonne: string, svar: Brevref) =>
+  kolonne.startsWith('Godkjent') ? `${kolonne} i ${brevref(svar)}` : kolonne;
 
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
 export function standpunktoverskrift({ vilkaar, heller }: Vilkaaret): string {

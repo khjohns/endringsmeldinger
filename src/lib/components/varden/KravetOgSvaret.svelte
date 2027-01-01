@@ -20,7 +20,7 @@
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
   import { ENDRINGSORDREN, VEDERLAGET } from './tekster';
-  import { perPostMedTidligereSvar, tidligereSvarI } from './tekster/standpunktliste';
+  import { kolonnenITidligereSvar, tidligereSvarI } from './tekster/standpunktliste';
   import { postIRaden, varsleneFoerArbeidet, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -59,7 +59,10 @@
     if (k.tabell && fast.length) {
       const [kolonner, ...rader] = k.tabell;
       return {
-        kolonner,
+        kolonner:
+          erErstattet && k.svarbrev
+            ? kolonner!.map((c) => kolonnenITidligereSvar(c, k.svarbrev!))
+            : kolonner!,
         rader: rader.map((celler, r) => ({
           celler,
           post: postIRaden(k, r),
@@ -114,10 +117,13 @@
     {/if}
     {#if k.svarbrev}
       {#if erErstattet}<h3 class="tidligere-svar">{tidligereSvarI(k.svarbrev)}</h3>{/if}
-      {#if k.forbehold && forhold.vilkaar.length}
+      <!-- Forbeholdet nederst sier det samme om svaret i brevet. -->
+      {#if erErstattet && k.forbehold}{:else if k.forbehold && forhold.vilkaar.length}
         <p>{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
       {:else if k.liste.grunner.length}
-        <p>{VEDERLAGET.betinget}</p>
+        <p>
+          {erErstattet ? VEDERLAGET.tidligereBetinget(k.svarbrev) : VEDERLAGET.betinget}
+        </p>
         {#if u.avklartVedEndringsordren && !k.forbehold}
           <p>{VEDERLAGET.endringsordrenErSvaret}</p>
         {/if}
@@ -173,11 +179,7 @@
              skjerm (WCAG 1.3.1). -->
       <!-- svelte-ignore a11y_no_redundant_roles -->
       <table role="table">
-        <caption id={`${uid}-perpost`}
-          >{erErstattet && k.tabell
-            ? perPostMedTidligereSvar(k.svarbrev!)
-            : VEDERLAGET.perPost}</caption
-        >
+        <caption id={`${uid}-perpost`}>{VEDERLAGET.perPost}</caption>
         <!-- svelte-ignore a11y_no_redundant_roles -->
         <thead role="rowgroup">
           <!-- svelte-ignore a11y_no_redundant_roles -->
@@ -271,6 +273,7 @@
       svarbrev={k.svarbrev}
       forholdssvar={forhold.brev}
       avklartVedEndringsordren={u.avklartVedEndringsordren}
+      tidligere={erErstattet}
       {onforholdet}
     />
   {/if}
