@@ -4,7 +4,12 @@
  * (`varselendringer`).
  */
 
-import { punktnavnIDokument, varseletNaa } from '#kjerne/innganger/varselvalget.ts';
+import {
+  iDetRettedeDokumentet,
+  punktnavnIDokument,
+  varseletNaa,
+  type VarselMedSted,
+} from '#kjerne/innganger/varselvalget.ts';
 import type {
   Dokument,
   Svar,
@@ -12,8 +17,6 @@ import type {
   Kravspor,
   Kravvarselhjemmel,
 } from '#kjerne/typer.ts';
-import type { VarselMedSted } from '#kjerne/format/varselendringer.ts';
-import { iDetRettedeDokumentet } from '#kjerne/utledning/dokumentene.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   alleKravene,

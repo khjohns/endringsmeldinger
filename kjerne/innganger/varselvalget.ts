@@ -19,8 +19,8 @@ export {
   varslerSelv,
 } from '../spor/frist/kommando.ts';
 export { foerstSendt, sendteFristvarsler } from '../utledning/varslene.ts';
-export { punktnavnIDokument } from '../utledning/dokumentene.ts';
-export { varselEtterKravet } from '../format/varselendringer.ts';
+export { iDetRettedeDokumentet, punktnavnIDokument } from '../utledning/dokumentene.ts';
+export { varselEtterKravet, type VarselMedSted } from '../format/varselendringer.ts';
 export { maaVelgeVarsel } from '../spor/forhold/utledning.ts';
 
 /** NS 8407 punkt 33.6.2. Forespørslene partene kan vise til, og svarene på dem. */
