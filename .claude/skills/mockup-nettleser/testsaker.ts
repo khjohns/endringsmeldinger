@@ -3687,7 +3687,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         dato: '2026-08-18',
       },
       { handling: 'varsel', spor: 'frist', navn: 'V-f1', sendt: '2026-08-27', korrespondansetype: 'e_post' },
-      { handling: 'varsel', spor: 'vederlag', navn: 'V-v1', hjemmel: '34.1.3', sendt: '2026-08-28', korrespondansetype: 'e_post' },
+      { handling: 'varsel', spor: 'vederlag', navn: 'V-v1', hjemmel: '34.1.3' },
       { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }], viser_til: [{ varsel: 'V-f1#varsel', dokument: 'V-f1', dato: '2026-08-27' }] },
     ],
     async iNettleseren({ te, saksrute, ut }) {
@@ -3725,7 +3725,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         'rettingen'
       );
 
-      await handlingen('vederlag', 'sendt 28. august 2026', /^Oppgi når utgiftene ble kjent/);
+      await handlingen('vederlag', /[Vv]arsel om særskilt/, /^Oppgi når utgiftene ble kjent/);
       await skjemaet(
         /^Når ble totalentreprenøren klar over/,
         '2026-08-25',
