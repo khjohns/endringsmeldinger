@@ -712,31 +712,38 @@ export const TESTSAKER: Record<string, Testsak> = {
       const { origin, pathname } = new URL(saksrute);
       const prosjektet = pathname.split('/').slice(0, -1).join('/');
       const fristsiden = `${origin}${pathname}?spor=frist`;
-      const opprettet = await kall('TE', '/api/kjerne/saker', {
-        kommando_id: crypto.randomUUID(),
-        kommando: { type: 'opprett_sak', sakstittel: 'Ny trasé for overvann' },
-      });
-      const annen = await iSaken((opprettet.kropp as { sak_id: string }).sak_id);
-      for (const steg of [
-        ...FRISTKRAVET('Byggherren har pålagt ny trasé for overvannet.', 5),
-        {
-          handling: 'brev',
-          navn: 'D1',
-          svar: [
-            { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true },
-            {
-              spor: 'frist',
-              navn: 'S-f1',
-              varsel_i_tide: true,
-              spesifisering_i_tide: true,
-              hindring: true,
-              frister: [{ dager: 5 }],
-            },
-          ],
-        },
-      ]) {
-        const utfall = await annen.send(steg);
-        if (!utfall?.godtatt) throw new Error(`${steg.handling} ble avvist: ${JSON.stringify(utfall)}`);
+      // KOE-2 er godkjent. I KOE-3 er forholdet avslått, så sammenfallet om dagene er betinget.
+      for (const [sakstittel, beskrivelse, dager, resultat] of [
+        ['Ny trasé for overvann', 'Byggherren har pålagt ny trasé for overvannet.', 5, 'godkjent'],
+        ['Ny plassering av sluk', 'Byggherren har pålagt ny plassering av slukene.', 4, 'avslaatt'],
+      ] as const) {
+        const opprettet = await kall('TE', '/api/kjerne/saker', {
+          kommando_id: crypto.randomUUID(),
+          kommando: { type: 'opprett_sak', sakstittel },
+        });
+        const annen = await iSaken((opprettet.kropp as { sak_id: string }).sak_id);
+        for (const steg of [
+          ...FRISTKRAVET(beskrivelse, dager),
+          {
+            handling: 'brev',
+            navn: 'D1',
+            svar: [
+              { spor: 'forhold', navn: 'S-g1', resultat, varslet_i_tide: true },
+              {
+                spor: 'frist',
+                navn: 'S-f1',
+                varsel_i_tide: true,
+                spesifisering_i_tide: true,
+                hindring: true,
+                frister: [{ dager }],
+              },
+            ],
+          },
+        ]) {
+          const utfall = await annen.send(steg);
+          if (!utfall?.godtatt)
+            throw new Error(`${steg.handling} ble avvist: ${JSON.stringify(utfall)}`);
+        }
       }
       const vis = async (navn: string, ...tekster: string[]) => {
         for (const [hvem, side] of [['te', te], ['bh', bh]] as const) {
@@ -749,14 +756,16 @@ export const TESTSAKER: Record<string, Testsak> = {
           await bildene(side, ut, navn)(hvem);
         }
       };
-      await vis('avtalt', 'Partene er enige om 5 dager i sak KOE-2. Dagene er ikke med i datoen');
+      const betinget =
+        'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent. Dagene er ikke med i datoen';
+      await vis('avtalt', `Byggherren har godkjent 5 dager i sak KOE-2. ${betinget}`);
 
       await te.goto(fristsiden);
       await te.getByRole('button', { name: /^Oppdater kravet/ }).first().click(vent);
-      await te.getByText('ikke med i datoen: 5 dager i sak KOE-2').waitFor(vent);
+      await te.getByText('ikke med i datoen: 5 dager i sak KOE-2 og 4 dager subsidiært godkjent i sak KOE-3').waitFor(vent);
       await bildene(te, ut, 'skjemaet')('raden');
       await te.getByRole('button', { name: /^Endre .*Overtakelse/ }).click(vent);
-      await te.getByText(/^Partene er enige om 5 dager i sak/).waitFor(vent);
+      await te.getByText(/^Byggherren har godkjent 5 dager i sak/).waitFor(vent);
       await bildene(te, ut, 'skjemaet')('posten');
 
       await bh.goto(`${origin}${prosjektet}/endringsordre`);
@@ -767,7 +776,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
       await bh.getByLabel('Tittel').fill('Sjakten og overvannet');
       await bh.getByLabel(/^Beskrivelse|^Byggherrens beskrivelse/).first().fill('Sjakten flyttes, og overvannet får ny trasé.');
-      // Posten for KOE-2 har de 5 dagene partene er enige om.
+      // Posten for KOE-2 har de 5 dagene byggherren har godkjent.
       await trykk('Fyll ut F1');
       await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
       await trykk('Ferdig');
@@ -779,7 +788,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         'endringsordren',
         'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.',
         'De nye datoene er regnet uten 10 dager som endringsordren gir for kravet i denne saken.',
-        'ny frist 31. august 2027'
+        betinget, 'ny frist 31. august 2027'
       );
     },
   },

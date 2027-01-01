@@ -186,8 +186,8 @@ describe('forlengelsene i saken (GFK-U26)', () => {
     expect(
       await forlengelsene([PAABEROPELSE, FRISTKRAVET, brevet(forholdet('avslaatt'), fristen())])
     ).toEqual([
-      { fristId: 1, dager: 10, grunnlag: 'avtalt' },
-      { fristId: 2, dager: 6, grunnlag: 'avtalt' },
+      { fristId: 1, dager: 10, grunnlag: 'avtalt_betinget' },
+      { fristId: 2, dager: 6, grunnlag: 'avtalt_betinget' },
     ]);
   });
 
@@ -227,8 +227,8 @@ describe('forlengelsene i saken (GFK-U26)', () => {
     expect(
       await forlengelsene([PAABEROPELSE, FRISTKRAVET, brevet(fristen({ dager: 3 })), AKSEPT])
     ).toEqual([
-      { fristId: 1, dager: 3, grunnlag: 'avtalt' },
-      { fristId: 2, dager: 3, grunnlag: 'avtalt' },
+      { fristId: 1, dager: 3, grunnlag: 'avtalt_betinget' },
+      { fristId: 2, dager: 3, grunnlag: 'avtalt_betinget' },
     ]);
   });
 

@@ -87,7 +87,9 @@
           tillegg={krav?.felles
             ? FRISTEN.fellesPost
             : krav?.gitt
-              ? FRISTEN.gitt(krav.gitt)
+              ? krav.erstatter
+                ? FRISTEN.gittOgErstatter(krav.gitt, krav.erstatter)
+                : FRISTEN.gitt(krav.gitt)
               : krav?.erstatter
                 ? FRISTEN.erstatter(krav.erstatter)
                 : null}

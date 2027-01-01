@@ -884,6 +884,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
           utenforDatoen: [
             { ...utenfor, sakId: 'sak-a' },
             { ...utenfor, sakId: 'sak-b', dager: 4, grunnlag: 'subsidiaert_i_fristen' },
+            { ...utenfor, sakId: 'sak-c', dager: 6, grunnlag: 'avtalt_betinget' },
             { ...utenfor, sakId: SAK, dager: 3 },
           ],
         },
@@ -893,7 +894,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       );
       const feltet = screen.getByLabelText('Antall dager du krever');
       expect(feltet).toHaveAccessibleDescription(
-        expect.stringMatching(/Partene er enige om 7 dager i sak\s+sak-a\./)
+        expect.stringMatching(/Byggherren har godkjent 7 dager i sak\s+sak-a\./)
       );
       expect(screen.queryByText(new RegExp(`3 dager i sak|${SAK}`))).toBeNull();
       await skriv(feltet, '20');
@@ -901,7 +902,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
       expect(raden).toHaveTextContent(
-        'ikke med i datoen: 7 dager i sak sak-a og 4 dager subsidiært godkjent i sak sak-b'
+        'ikke med i datoen: 7 dager i sak sak-a, 4 dager subsidiært godkjent i sak sak-b og 6 dager subsidiært godkjent i sak sak-c'
       );
       expect(raden).not.toHaveTextContent(SAK);
     });

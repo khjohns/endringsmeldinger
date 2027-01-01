@@ -809,7 +809,7 @@
               g.utenfor.map((f) => ({
                 dager: f.dager,
                 sak: sakensNavn(f),
-                subsidiaert: f.grunnlag.startsWith('subsidiaert'),
+                subsidiaert: f.grunnlag !== 'avtalt' && f.grunnlag !== 'godkjent',
               }))
             )}
           </p>{/if}

@@ -60,6 +60,9 @@ export const FRISTEN = haerdet({
   /** Når endringsordren alt har svart på kravet i saken (KA-U77). */
   gitt: (n: number) =>
     `De nye datoene er regnet uten ${dager(n)} som endringsordren gir for kravet i denne saken.`,
+  /** Når en annen post i endringsordren bare erstatter den bestridte (EO-U59 regel 1). */
+  gittOgErstatter: (gitt: number, erstatter: number) =>
+    `De nye datoene er regnet uten ${dager(gitt)} som endringsordren gir for kravet i denne saken, og uten ${dager(erstatter)} som er bestridt eller erstatter det som er bestridt.`,
   /** Når posten i endringsordren også svarer på krav i andre saker. */
   fellesPost: 'Ny frist vises ikke, fordi dagene i endringsordren gjelder krav i flere saker.',
   /** Gjeldende frist uten forlengelser i endringsordrer (U-5). */
@@ -73,9 +76,9 @@ export const FRISTEN = haerdet({
   utenfor: (n: number, grunnlag: DagerUtenforDatoen['grunnlag']) => {
     switch (grunnlag) {
       case 'avtalt':
-        return `Partene er enige om ${dager(n)} i sak`;
       case 'godkjent':
         return `Byggherren har godkjent ${dager(n)} i sak`;
+      case 'avtalt_betinget':
       case 'subsidiaert_til_forholdet':
       case 'subsidiaert_i_fristen':
         return `Byggherren har bare godkjent ${dager(n)} subsidiært i sak`;
@@ -83,7 +86,7 @@ export const FRISTEN = haerdet({
   },
   /** Grunnen til at dagene bare er godkjent subsidiært, etter lenken til saken (FT-94). */
   utenforGrunn: (grunnlag: DagerUtenforDatoen['grunnlag']) =>
-    grunnlag === 'subsidiaert_til_forholdet'
+    grunnlag === 'avtalt_betinget' || grunnlag === 'subsidiaert_til_forholdet'
       ? ', fordi forholdet ikke er godkjent.'
       : grunnlag === 'subsidiaert_i_fristen'
         ? ', fordi kravet er avslått.'

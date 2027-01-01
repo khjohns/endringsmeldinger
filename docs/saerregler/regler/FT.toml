@@ -1497,7 +1497,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F597", "M:F765"]
+dekker = ["M:F597", "M:F765", "M:F3687h"]
 
 [[regel]]
 id = "FT-95"
@@ -1529,11 +1529,12 @@ bygget = [
   "kjerne/tester/fristdatoen.test.ts: endringsordren har en post for hver sak: dagene for %s telles én gang, og dagene for den andre saken står",
   "kjerne/tester/fristdatoen.test.ts: én post svarer på krav i to saker: fristen er flyttet, og kravet har ingen ny dato",
   "kjerne/tester/fristdatoen.test.ts: KOE-2 bestrider posten for KOE-1, og EO-2 erstatter den: dagene telles én gang i begge sakene (EO-U59 regel 1)",
+  "kjerne/tester/fristdatoen.test.ts: EO-2 erstatter posten KOE-2 bestrider, og svarer i samme post bare på et nytt krav i KOE-3: ingen av sakene har ny dato (EO-U59 regel 1)",
 ]
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b", "M:F3687c", "M:F3687d", "M:F3687e"]
+dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b", "M:F3687c", "M:F3687d", "M:F3687e", "M:F3687f", "M:F3687g"]
 
 [[regel]]
 id = "FT-97"

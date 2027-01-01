@@ -11384,6 +11384,29 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['KOE-2 krever bare den andre fristen'],
   },
   {
+    id: 'F3687f',
+    feilklasse:
+      'et nytt krav i en annen sak i posten som erstatter, regnes som en del av bestridelsen, så dagene ser ut til å gjelde bare den første saken (EO-U59 regel 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['gjelder.every((k) => foer.some((y) => staarMot.get(k)?.has(y)))', 'true']],
+    mal: ['svarer i samme post bare på et nytt krav i KOE-3'],
+  },
+  {
+    id: 'F3687g',
+    feilklasse:
+      'dagene posten erstatter i en annen sak, regnes som dager for det nye kravet posten svarer på (EO-U59 regel 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['if (!foer.every(bareSaken)) return false;', '']],
+    mal: ['svarer i samme post bare på et nytt krav i KOE-3'],
+  },
+  {
+    id: 'F3687h',
+    feilklasse: 'kjernen sier ikke at enigheten om dagene er betinget av forholdet (GR-U39)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [["enighetenErBetinget(u, enighet) ? 'avtalt_betinget' : 'avtalt'", "'avtalt'"]],
+    mal: ['og enigheten er betinget'],
+  },
+  {
     id: 'F3686a',
     feilklasse:
       'byggherren må ta stilling til varselet for en vanlig kravpost uten et slikt varsel (VS-U184)',

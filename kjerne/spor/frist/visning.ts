@@ -410,7 +410,7 @@ export interface Fristtabellinje {
   /** Dagene i postene i de sendte endringsordrene (EO-U77 punkt 1). */
   forlengelser: Endringsordrelinje[];
   /**
-   * Dagene som ikke flytter datoen, med grunnen: `avtalt` og `godkjent` står ikke i en endringsordre
+   * Dagene som ikke flytter datoen, med grunnen: de avtalte og `godkjent` står ikke i en endringsordre
    * ennå (EO-U77 punkt 2), og de subsidiære er bare godkjent subsidiært (`Forlengelse`).
    */
   ikke_tatt_med: (Forlengelseslinje & {

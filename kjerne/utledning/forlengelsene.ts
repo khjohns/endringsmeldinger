@@ -113,6 +113,10 @@ function sakeneIPosten(
   saker: readonly Kravsaken[]
 ): SakenIPosten[] {
   const kravene = new Map(saker.flatMap((s) => [...s.krav]));
+  /** Det saken til hvert krav bestrider. */
+  const staarMot = new Map(
+    saker.flatMap((s) => [...s.krav.keys()].map((k) => [k, s.bestrider] as const))
+  );
   const svarerPaa = (x: string): string[] =>
     (utsagnene.get(x)?.gjelder ?? []).filter((k) => kravene.get(k)?.has(fristId) ?? true);
   const byggerPaa = (x: string): string[] =>
@@ -128,10 +132,11 @@ function sakeneIPosten(
     const bareSaken = (x: string): boolean => {
       if (bestrider.has(x)) return true;
       const gjelder = svarerPaa(x);
-      if (gjelder.some((k) => krav.has(k))) return gjelder.every((k) => krav.has(k));
       const foer = byggerPaa(x);
-      // To andre krav i samme post: det ene er nytt og har dager saken ikke har noe med.
-      return gjelder.length < 2 && foer.length > 0 && foer.every(bareSaken);
+      if (!foer.every(bareSaken)) return false;
+      if (gjelder.some((k) => krav.has(k))) return gjelder.every((k) => krav.has(k));
+      // Et krav i en annen sak må stå mot det posten bygger på. Ellers har det egne dager.
+      return foer.length > 0 && gjelder.every((k) => foer.some((y) => staarMot.get(k)?.has(y)));
     };
     return [{ sakId, art: svart ? 'svart' : 'bestridt', felles: !bareSaken(id) }];
   });
