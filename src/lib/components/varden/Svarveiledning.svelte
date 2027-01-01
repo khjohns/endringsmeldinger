@@ -1,6 +1,6 @@
 <!--
   Veiledningen ved kravet og svaret i brevtråden (#3417). Den står bare i det åpne brevet: fristen
-  for svaret ved det siste kravet til byggherren har svart, og punkt 5 ved byggherrens siste svar,
+  for svaret ved det siste kravet til byggherren har svart i et brev eller en endringsordre, og punkt 5 ved byggherrens siste svar,
   for totalentreprenøren. Siden gir brevene og det som er eget for sporet.
 -->
 <script lang="ts">
@@ -18,6 +18,7 @@
     erKrav,
     kravTil,
     svarfrist,
+    besvartIEndringsordren,
     oninnlegg,
   }: {
     b: Brevet;
@@ -30,6 +31,8 @@
     kravTil: (b: Brevet) => readonly Brevet[] | null;
     /** Hva kontrakten krever av byggherrens svar i sporet. */
     svarfrist: string;
+    /** Brevet med kravet endringsordren svarer på. */
+    besvartIEndringsordren?: string;
     oninnlegg?: (brev: string) => void;
   } = $props();
 
@@ -39,13 +42,14 @@
   const sisteSvar = $derived(ordnet.findLast((x) => kravTil(x) !== null));
   const besvart = $derived(
     !!sisteKrav &&
-      ordnet.some((x, i) => {
-        const krav = kravTil(x);
-        return (
-          krav &&
-          (krav.length ? krav.some((k) => k.id === sisteKrav.id) : i > ordnet.indexOf(sisteKrav))
-        );
-      })
+      (sisteKrav.id === besvartIEndringsordren ||
+        ordnet.some((x, i) => {
+          const krav = kravTil(x);
+          return (
+            krav &&
+            (krav.length ? krav.some((k) => k.id === sisteKrav.id) : i > ordnet.indexOf(sisteKrav))
+          );
+        }))
   );
 </script>
 

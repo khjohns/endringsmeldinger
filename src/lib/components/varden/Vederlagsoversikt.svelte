@@ -50,6 +50,7 @@
     ondatohandling,
     varselblokk,
     forslag,
+    endringsordren = null,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -157,6 +158,7 @@
     {k}
     {u}
     {alle}
+    {endringsordren}
     {sporvisning}
     onforholdet={onspor && (() => onspor('forhold'))}
   />{/if}

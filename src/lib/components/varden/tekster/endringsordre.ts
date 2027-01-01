@@ -1,3 +1,4 @@
+import type { Spor } from '#kjerne/typer.ts';
 import { haerdet, oppramset } from './format';
 
 const TALLORD = ['null', 'ett', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti'];
@@ -177,4 +178,11 @@ export const ENDRINGSORDREN = haerdet({
   // Saksomslaget (#3000, «Knyttet til» i `grunnlagsoversikt-v2.html`).
   knyttetTil: 'Knyttet til',
   omfatterDenne: 'Endringsordren omfatter denne saken',
+  /** Endringsordren i kortene i saken den omfatter (#3720), med en av setningene etter navnet. */
+  navnet: { foerNummeret: 'Endringsordre', utenNummer: 'Endringsordren' },
+  /** Raden for byggherren i «Tilknyttede krav». */
+  svarI: { foerNummeret: 'Svar i endringsordre', utenNummer: 'Svar i endringsordren' },
+  erSvaret: (spor: Spor) =>
+    `er byggherrens svar på ${spor === 'forhold' ? 'påberopelsen' : 'kravet'}.`,
+  omfatterSaken: 'omfatter saken.',
 });

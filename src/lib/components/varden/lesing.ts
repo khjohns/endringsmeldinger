@@ -90,6 +90,7 @@ import {
 import { punktnavnForFristvarsel } from '#lib/kjernesak/kravene.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
+import type { EndringsordrenISaken } from './endringsordresvaret';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';
@@ -1103,6 +1104,8 @@ export interface Sideprops {
   betegnelser: Record<Spor, Betegnelse | null>;
   /** Fristtabellen, til siden for fristen. */
   fristtabell?: Fristtabellen;
+  /** Endringsordren saken inngår i. */
+  endringsordren?: EndringsordrenISaken | null;
   /** Opplysningene om datoen TE kan korrigere (`korrigere:<id>`), til siden for forholdet. */
   korrigerbare?: string[];
   /** Brevet som vises ved siden av tråden, eller i raden når `smal`. */

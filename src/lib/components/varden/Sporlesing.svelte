@@ -122,6 +122,7 @@
     onikkeisaken,
     nySak,
     sakslenke,
+    endringsordren = null,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -157,6 +158,7 @@
     onikkeisaken?: (b: Brevet) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (BF-45 U-5). */
     sakslenke?: (sakId: string) => string;
+    endringsordren?: Sideprops['endringsordren'];
   } = $props();
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
@@ -990,6 +992,7 @@
       sporvisning={kjernesak.visning?.spor[spor] ?? null}
       {betegnelser}
       {fristtabell}
+      {endringsordren}
       vist={visesId}
       {smal}
       {uleste}
