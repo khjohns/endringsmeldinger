@@ -366,7 +366,9 @@
     "RP-U1",
     "VS-U96",
     "VS-U97",
-    "EO-U76"
+    "EO-U76",
+    "MM-U80",
+    "MM-U81"
   ],
   "venter_paa": [
     "#3098",
@@ -440,6 +442,11 @@
       "dato": "2026-12-24",
       "forhold": "EO-U73, #3308",
       "hva": "Er enigheten at kravet mot en post i en endringsordre er avslått, viser rapporten og Excel-fila «Avslaget godtatt» og posten som ble stående, ikke 0 kr eller 0 dager (U-6). Skissen er uendret."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "MM-U80, MM-U81, #3670",
+      "hva": "U-8: «Trukket» står også når påberopelsen siden trekkes, og «Falt bort» står også ved fristkravet. Skissen er uendret."
     }
   ]
 }

@@ -8,7 +8,7 @@
  * X6 er forløpene i #3671. Hvert forløp leser utfallet i den nye saken, og at den gamle er uendret.
  *
  * Serveren stempler brevene med klokka i basen, så brevene i den gamle saken har dagens dato.
- * Dokumentene har datoene i forløpet. Løsningen sammenligner dem ikke (svar 3 i #3670).
+ * Dokumentene har datoene i forløpet. Løsningen sammenligner dem ikke (VS-U183).
  * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 

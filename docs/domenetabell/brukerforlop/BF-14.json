@@ -217,7 +217,9 @@
     "LV-U109",
     "KA-U92",
     "VS-U178",
-    "VS-U179"
+    "VS-U179",
+    "VS-U184",
+    "VS-U185"
   ],
   "venter_paa": [
     "#1299",
@@ -355,6 +357,11 @@
       "dato": "2026-12-31",
       "forhold": "#3659, VS-U179",
       "hva": "D-20: har byggherren ikke lenger innsigelsen etter punkt 34.4, sier brevet at de ikke har noen innsigelse mot varselet."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "#3670, VS-U184, VS-U185",
+      "hva": "D-21: hvilke kravposter byggherren tar stilling til varselet for, og når «ingen innsigelse» er fylt ut."
     }
   ]
 }

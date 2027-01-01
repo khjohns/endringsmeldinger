@@ -435,6 +435,11 @@
       "dato": "2027-01-01",
       "forhold": "#3671, GR-U40, VS-U146",
       "hva": "TE kan velge saken den nye kommer fra, og begge sakene viser den andre (steg 3a, U-17 og D-13). Stegene her er uendret, fordi forløpet har én sak. Saksruta prøver det med testsaken ny-sak-fra-en-annen."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "VS-U183, #3670",
+      "hva": "Et varsel eller en forespørsel fra den gamle saken legges til som dokument i den nye (D-13). Teksten i U-17 er godkjent. Stegene er uendret."
     }
   ],
   "steg": [
@@ -616,6 +621,12 @@
             "GR-U40",
             "VS-U146",
             "OV-U151"
+          ]
+        },
+        {
+          "tekst": "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13).",
+          "kilde": [
+            "VS-U183"
           ]
         }
       ]
