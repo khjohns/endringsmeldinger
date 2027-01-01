@@ -1900,16 +1900,18 @@ grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før 
 
 [[regel]]
 id = "D1-108"
-regel = "Basen kjenner bare én art av henvisning mellom saker: at saken inngår i en endringsordre. Kjernen kan også lese og lage en henvisning om at en post eller et avslag er bestridt, men basen avviser den."
+regel = "Basen godtar bare artene av henvisning mellom saker som står i listen: at saken inngår i en endringsordre, at en ny sak er opprettet fra den, og at en annen sak bestrider noe i endringsordren."
 sted = [
   "database/migrasjoner/20261216100000_henvisning_fra_sak.sql",
+  "database/migrasjoner/20270101120000_bestridt_i_krav_om_endringsordre.sql",
   "kjerne/format/format.ts:HENVISNING_FRA_SAK",
   "kjerne/kommandoer/bestridelse.ts",
 ]
 belegg = ["EO-U54", "EO-U55"]
 utfall = "med videre"
-endring = "Arten for bestridelsen må legges til i basen i en migrasjon før serveren kan skrive henvisningen i EO-saken (SR-28)."
-grunn = "Feil i dag: Listen over arter i basen mangler arten. Følger av at bestridelsen ikke er bygget i serveren."
+tester = [
+  "server/tester/bestridelse.test.ts: oppretter saken, skriver henvisningen med utsagnet i EO-saken, og en ny endringsordre kan erstatte posten",
+]
 dekning = "utenfor kjernen"
 tema = ["bestridelse og fradrag", "flere saker"]
 

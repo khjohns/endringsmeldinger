@@ -6,8 +6,8 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1516 | 1190 | 24 | 302 | 244 |
-| **Serveren og basen** | 481 | 216 | 247 | 18 | 75 |
+| **Kjernen** | 1516 | 1190 | 24 | 302 | 242 |
+| **Serveren og basen** | 481 | 214 | 249 | 18 | 73 |
 
 ## Per del
 
@@ -20,12 +20,12 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Hva partene kan sende (KO)](#ko) | 187 | 126 | 4 | 57 | 49 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 192 | 136 | 7 | 49 | 20 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 134 | 3 | 19 | 30 |
-| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
+| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 40 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 88 | 3 | 47 | 10 |
 | [Brevet og blanketten (TK)](#tk) | 155 | 128 | 1 | 26 | 15 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 95 | 101 | 9 | 58 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 94 | 102 | 9 | 57 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
-| [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 62 | 42 | 6 | 15 |
+| [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 61 | 43 | 6 | 14 |
 | [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 46 | 54 | 2 | 2 |
 
 ## Per tema
@@ -34,10 +34,10 @@ En rad kan ha flere temaer, og noen har ingen.
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| Bestridelse og fradrag | 143 | 133 | 1 | 9 | 31 |
+| Bestridelse og fradrag | 143 | 131 | 3 | 9 | 27 |
 | Brevet | 120 | 115 | 0 | 5 | 12 |
 | Rapporten, sakslisten og visningen | 110 | 108 | 2 | 0 | 13 |
-| Flere saker | 114 | 101 | 6 | 7 | 23 |
+| Flere saker | 114 | 99 | 8 | 7 | 21 |
 | Svaret, varslene og innsigelsene | 97 | 92 | 0 | 5 | 14 |
 | Fristberegning | 101 | 80 | 12 | 9 | 18 |
 | Endringsordren og flere saker | 76 | 75 | 0 | 1 | 22 |
@@ -1235,7 +1235,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-45 | En post kan bare erstatte noe om det samme: en post om fristen erstatter noe om fristen, og en post om vederlag noe om vederlaget. | gjenstår, **uten test** |  |
 | EB-62 | Løsningen forstår bare en endringsordre som begynner med opprettelsen av saken og ett brev fra byggherren med endringsordren først, og deretter bare poster og avslag, uten krav og svar. Er saken bare opprettet, er den forstått, men den er ikke en utstedt endringsordre og telles ikke. | gjenstår, **uten test** |  |
 | EB-66 | Sakstypen som ble lagret da saken ble opprettet, avgjør hvilke regler saken følger. Det finnes to sakstyper: krav om endringsordre og endringsordre. | gjenstår, **uten test** |  |
-| EB-69 | Er totalentreprenøren uenig i noe i en endringsordre, sender de en ny sak. De sier i brevet med den første påberopelsen hvilke poster eller avslag de bestrider, og i hvilken endringsordre. Bestridelsen kan ikke sendes i et krav om vederlag eller frist. | gjenstår, **uten test** |  |
 | EB-70 | En ny versjon av påberopelsen kan ikke legge til, endre eller ta bort en bestridelse. Et annet utsagn bestrides i en ny sak. | gjenstår, **uten test** |  |
 | EB-71 | Er påberopelsen trukket eller avslaget på forholdet godtatt, kan heller ikke en ny påberopelse i den samme saken bestride noe annet. | gjenstår, **uten test** |  |
 | EB-72 | En sak som bestrider noe i en endringsordre, må gjelde forholdet «endringsordre». | gjenstår, **uten test** |  |
@@ -1243,7 +1242,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-75 | Totalentreprenøren kan bare bestride en post eller et avslag i endringsordren, ikke beskrivelsen eller endringsordren som helhet. | gjenstår, **uten test** |  |
 | EB-76 | Bestrider totalentreprenøren et avslag, må løsningen kunne tolke alle sakene endringsordren omfatter. Det samme gjelder saker som alt har bestridt det samme. | gjenstår, **uten test** |  |
 | EB-77 | Bestridelsen av en post eller et avslag om vederlag, særskilt vederlagsjustering eller frist hører til den gruppen posten eller kravet hører til. En bestridelse av et avslag følger kravet avslaget gjaldt. | gjenstår, **uten test** |  |
-| EB-83 | Endringsordren får en henvisning til hver sak som bestrider noe i den, og til hva saken bestrider. | gjenstår, **uten test** |  |
 | EB-88 | En kravpost kan bare si at den gjelder en post i en endringsordre, når saken bestrider noe i den. | gjenstår, **uten test** |  |
 | EB-90 | Fristkravet og kravet om særskilt vederlagsjustering gjelder alt saken bestrider om det samme. Totalentreprenøren sier ikke hvilken post de gjelder. | gjenstår, **uten test** |  |
 | EB-95 | Kravposter mot det samme summeres før de sammenlignes med posten. Avslag på hver sin kravpost som lot den samme posten stå, er ett oppgjør. | gjenstår, **uten test** |  |
@@ -1303,11 +1301,13 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-65 | Handlingene i en sak om krav kan ikke brukes i saken om endringsordren. | gjenstår |  |
 | EB-67 | Kan løsningen ikke lese hvilken sak det gjelder, er saken ikke forstått. Den viser likevel hva den ikke kunne tolke, og hvilke brev som ikke er vurdert. | gjenstår |  |
 | EB-68 | Løsningen må kunne lese både formatet den skriver, og de eldre formatene. En sak i et format den ikke kjenner, er ikke forstått. | gjenstår |  |
+| EB-69 | Er totalentreprenøren uenig i noe i en endringsordre, sender de en ny sak. De sier i brevet med den første påberopelsen hvilke poster eller avslag de bestrider, og i hvilken endringsordre. Bestridelsen kan ikke sendes i et krav om vederlag eller frist. | gjenstår |  |
 | EB-78 | Bestridelsen lagrer postene som står, med navnet, beløpet, oppgjørsformen, fradraget og dagene slik de var da den ble sendt. For et avslag er det posten avslaget lot stå. Senere regning bruker det som er lagret. | gjenstår |  |
 | EB-79 | Et utsagn kan bare bestrides av én sak om gangen. En ny sak kan bestride det når den første bestridelsen er opphørt. | gjenstår |  |
 | EB-80 | Har en ny endringsordre gjort opp det som er bestridt, kan bare posten eller avslaget i den nye endringsordren bestrides. | gjenstår |  |
 | EB-81 | Et avslag og posten det lot stå, regnes som det samme. Bestrider én sak avslaget, kan en annen ikke bestride posten bak det. Det gjelder også to avslag i samme endringsordre som lot den samme posten stå. | gjenstår |  |
 | EB-82 | En sak som bestrider et fradrag, bestrider bare fradraget. Det gjelder også når fradraget står bak et avslag som er bestridt. | gjenstår |  |
+| EB-83 | Endringsordren får en henvisning til hver sak som bestrider noe i den, og til hva saken bestrider. | gjenstår |  |
 | EB-84 | Brevet med bestridelsen sier hva som er bestridt, med navnet på posten eller kravet avslaget gjaldt, og viser til brevet med endringsordren. Merkingen på det brevet er «Deres ref.». | gjenstår |  |
 | EB-85 | En sak som bestrider noe i en endringsordre, kan bare ha krav om det den bestrider: vederlag når den bestrider noe om vederlag, og frist når den bestrider noe om fristen. Noe nytt sendes i en ny sak. | gjenstår |  |
 | EB-86 | Bestrider saken bare den særskilte vederlagsjusteringen, kan den ikke ha kravposter om vederlagsjusteringen. | gjenstår |  |
@@ -1685,7 +1685,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-20 | Totalentreprenøren oppretter en KOE-sak og sender den første påberopelsen i én handling. Avviser kjernen påberopelsen, finnes ingen sak, ingen hendelse og ingen topic. | gjenstår, **uten test** |  |
 | SR-26 | Saks-ID-en for en ny sak kommer fra skjemaet, fordi brevteksten bruker den. Er den brukt før, også i et annet prosjekt, avvises opprettelsen eller endringsordren. | gjenstår, **uten test** |  |
 | SR-27 | En ny sak eller endringsordre avvises når prosjektet ikke har et topic-board i Catenda. | gjenstår, **uten test** |  |
-| SR-28 | En påberopelse som bestrider en post eller et avslag i en endringsordre, må vurderes mot endringsordren. Serveren gir ikke kjernen endringsordren, så påberopelsen avvises alltid, og henvisningen i EO-saken skrives ikke. | gjenstår, **uten test** |  |
 | SR-30 | En KOE-sak kan bare inngå i én endringsordre. Sendes to samtidig, avvises den siste, og meldingen sier hvilken sak og hvilken endringsordre det gjelder. | gjenstår, **uten test** |  |
 | SR-33 | Har en annen sak fått nummeret før brevet sendes, sendes ikke brevet. Avsenderen må se over brevet med det nye nummeret og godkjenne det på nytt. | gjenstår, **uten test** |  |
 | SR-36 | Mangler prosjektet kontraktsforkortelsen, sendes ikke brevet, fordi det ikke kan merkes. | gjenstår, **uten test** |  |
@@ -1746,7 +1745,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-23 | Varslet totalentreprenøren etter punkt 32.2 før påberopelsen, skrives dokumentet som et eget varsel i versjon 3, etter påberopelsen, i samme transaksjon. Avvises det, finnes ingen sak. | gjenstår |  |
 | SR-24 | Dokumentet med varselet etter punkt 32.2 må også ligge ved påberopelsen, og varselet må ha minst ett dokument. | gjenstår |  |
 | SR-25 | Sakstittelen er også navnet på forholdet i den første påberopelsen, så påberopelsen kan ikke ha en egen tittel. Tittelen kan ikke være tom eller begynne eller slutte med mellomrom. | gjenstår |  |
-| SR-29 | Byggherren sender en endringsordre i en ny EO-sak med en henvisning i hver KOE-sak den omfatter, i én transaksjon. Er en av sakene endret siden byggherren leste den, eller finnes den ikke i prosjektet, sendes ingenting. | gjenstår |  |
+| SR-29 | Byggherren sender en endringsordre i en ny EO-sak med en henvisning i hver KOE-sak den omfatter, i én transaksjon. Er en av sakene endret siden byggherren leste den, eller finnes den ikke i prosjektet, sendes ingenting. Bestrider en av sakene en post i en tidligere endringsordre, kan den nye erstatte posten. | gjenstår |  |
 | SR-31 | Versjonene i kroppen må gjelde nøyaktig de sakene endringsordren omfatter. | gjenstår |  |
 | SR-38 | Opplysningene i brevhodet er låst til brevet er lagret, så en samtidig endring gjelder først for neste brev. | gjenstår |  |
 | SR-40 | Siden for saken viser hvem som står bak hver hendelse, for alle som kan lese saken. Feiler oppslaget av navnet, vises identiteten, og saken kan fortsatt leses. | gjenstår |  |
@@ -1791,6 +1790,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-17 | Jobbkjøreren vekkes når brevet er lagret, ikke før. Feiler vekkingen, står brevet, og leveringen tas i neste runde. | bygget |  |
 | SR-18 | Er kontrakten inaktiv, avvises alle brev unntatt innlegg, og meldingen sier at et varsel med frist må sendes på en annen avtalt måte. Leserollen og vedleggene til en ny sak kan heller ikke endres. Et nytt forsøk på et brev som ble lagret mens kontrakten var aktiv, får likevel den første kvitteringen, og et innlegg kan ha vedlegg. | bygget |  |
 | SR-22 | Bare totalentreprenøren oppretter en KOE-sak, og bare byggherren sender en endringsordre i en EO-sak. Serveren avviser den andre siden også om kjernen skulle godta kommandoen. | bygget |  |
+| SR-28 | En påberopelse som bestrider en post eller et avslag i en endringsordre, vurderes mot endringsordren. Serveren låser EO-saken, leser sakene den omfatter og sakene som har bestridt utsagn i den, og skriver henvisningen i EO-saken i samme transaksjon. To samtidige bestridelser av det samme gir én avvisning. | bygget |  |
 | SR-32 | Saken får koden og det neste løpenummeret for koden i prosjektet når det første brevet fra løsningen sendes. Noe som bare er lagt til, gir ingen kode. | bygget |  |
 | SR-34 | Brevkontrollen viser nummeret saken har eller vil få, og om det er tildelt. For en ny sak er koden KOE for totalentreprenøren og EO for byggherren. | bygget |  |
 | SR-35 | Siden for saken og sakslisten viser koden først når saken har fått den. Bare den som kan sende i prosjektet, får vite at en sak uten kode vil få et foreslått nummer. | bygget |  |
@@ -1976,7 +1976,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D1-80 | Formkrav til godkjenningen: brevet og grunnlaget for fullmakten er JSON, handlingen er godkjent, returnert eller trukket, handlingene er nummerert fra 1, og teamet, siden og kontrakten har fast form. | gjenstår, **uten test** |  |
 | D1-87 | Når kontrakten har saker, kan datoen, navnet, nummeret og verdien av delen for en frist fortsatt rettes, og nye frister legges til. Kontraktssummen kan også endres. | gjenstår, **uten test** | Ingen har avgjort hva en rettet dato eller ny kontraktssum betyr for saker og svar til godkjenning. Kontraktssummen og verdien av delen endrer dagmulkten like mye som satsen, men satsen er sperret når kontrakten har saker (T-2 i BF-54). Verken feilkode eller feilinnføring. |
 | D1-94 | Formkrav til en frist: navnet er høyst 200 tegn og nummeret høyst 20, på én linje uten mellomrom i endene. | gjenstår, **uten test** |  |
-| D1-108 | Basen kjenner bare én art av henvisning mellom saker: at saken inngår i en endringsordre. Kjernen kan også lese og lage en henvisning om at en post eller et avslag er bestridt, men basen avviser den. | gjenstår, **uten test** |  |
 | D1-109 | Et internt notat gjelder forholdet, vederlaget, fristen eller hele saken. Sporet har samme navn som i journalen, og eldre notater er rettet til det. | gjenstår, **uten test** |  |
 | D1-110 | En ny kontrakt registreres enten på et prosjekt som finnes, eller på et nytt. Oppgis begge, avvises registreringen. | gjenstår, **uten test** |  |
 | D1-01 | En lagret hendelse kan aldri endres eller slettes, heller ikke av databaseeieren. En feil rettes med en ny hendelse. | gjenstår |  |
@@ -2068,6 +2067,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D1-96 | Navnene på partene, representantene og kopilisten leses bare av et medlem av kontrakten. Et inaktivt medlem får ingenting. | bygget |  |
 | D1-98 | Partene kan ikke endres mens et brev er i ferd med å sendes, så brevet og merkingen har de samme opplysningene. | bygget |  |
 | D1-104 | Alt som skriver eller leser i en kontrakt, må skje i en transaksjon der den innloggede personen, kontrakten, siden og teamet er satt av serveren. | bygget |  |
+| D1-108 | Basen godtar bare artene av henvisning mellom saker som står i listen: at saken inngår i en endringsordre, at en ny sak er opprettet fra den, og at en annen sak bestrider noe i endringsordren. | bygget |  |
 | D1-69 | Teamet kunne trekke en pakke også etter at den var godkjent. | faller | GFK-U7: Godkjenningen sender svaret med det samme, og en pakke som er godkjent, er lukket. |
 | D1-75 | Basen har plass til flere godkjennere etter hverandre i en pakke. Det lages alltid bare ett steg, og bare det leses. | faller | GFK-U34 punkt 1 og E1: én godkjenner, og lederkjeden faller bort. Stegene er rester etter GFK-U30. At saksbehandleren og godkjenneren er to personer, står i en egen regel. |
 | D1-76 | En godkjenner som ikke er medlem av kontrakten, når likevel saken og pakken så lenge pakken er åpen. | faller | GFK-U34 E3: Godkjenneren er medlem av et kontraktsteam på byggherrens side og har den samme tilgangen som andre i teamet, og tilgangen uten medlemskap er fjernet. GFK-U9 står likevel som gjeldende i registeret, og DL-U17 punkt 1 viser til den. |
