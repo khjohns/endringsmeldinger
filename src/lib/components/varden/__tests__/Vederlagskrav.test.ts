@@ -169,7 +169,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(within(rad).getByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeTruthy();
     expect(rad).not.toHaveTextContent('etter at totalentreprenøren ble klar over');
     await fireEvent.click(within(rad).getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(within(rad).getByRole('checkbox', { name: /^Påberopelsen\s*Brev 1 av/ })).toBeChecked();
+    expect(within(rad).getByRole('checkbox', { name: /^Brev 1: Påberopelse/ })).toBeChecked();
     expect(within(rad).getByText('Gitt i brev 1.')).toBeTruthy();
     expect(within(rad).queryByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeNull();
   });

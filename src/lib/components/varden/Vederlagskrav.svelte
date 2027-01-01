@@ -65,6 +65,7 @@
     kalenderdager,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
+    hjemmelsmerke,
     klarOverUtgiftene,
     VARSELVALGET,
   } from './tekster';
@@ -384,15 +385,18 @@
   /** Varslene som kan krysses av. Kravet selv står sist, for det sendes sist. */
   const avkrysninger = (alle: readonly ValgbartIVederlaget[], laast: readonly string[] = []) => [
     ...alle.map((x) => {
+      const valget = VARSELVALGET.valget(brevMed(stedet(x))!, x);
+      const erLaast = laast.includes(x.valg.varsel);
       const poster = x.bruktAv.flatMap((post) => betegnelsenPaa(u, post) ?? []);
       return {
         verdi: x.valg.varsel,
-        tekst: VARSELVALGET.navn(x),
+        tekst: valget.tekst,
         forklaring: [
-          ...VARSELVALGET.sted(brevMed(stedet(x))!, x),
+          ...valget.forklaring,
           ...(poster.length ? [KRAVSKJEMA.gjelderPoster(poster)] : []),
+          ...(erLaast ? [VARSELVALGET.laast] : []),
         ],
-        laast: laast.includes(x.valg.varsel),
+        laast: erLaast,
       };
     }),
     {
@@ -693,7 +697,7 @@
 {#snippet varselvalget(
   rad: string,
   navn: string,
-  hva: string,
+  spoersmaal: string,
   alle: readonly ValgbartIVederlaget[],
   valgte: string[],
   velg: (valgte: string[]) => void,
@@ -701,14 +705,16 @@
 )}
   {@const andre = alle.filter((x) => !laast.includes(x.valg.varsel))}
   {@const uvalgt = !valgte.length && !laast.length}
+  {@const valgene = avkrysninger(alle, laast)}
   {#if radene.erAapen(rad) || uvalgt}
     <div class="varselvalgene">
       <div class="varselvalg" id={id(`gittfoer-${rad}`)} role="group" aria-labelledby={navn}>
         <div>
           <Avkrysninger
             id={id(`varsel-${rad}`)}
-            spoersmaal={KRAVSKJEMA.hvilkeVarsler(hva)}
-            valg={avkrysninger(alle, laast)}
+            {spoersmaal}
+            hjelp={VARSELVALGET.flere(valgene.length)}
+            valg={valgene}
             stablet
             erValgt={(x) => valgte.includes(x) || laast.includes(x)}
             onendre={(x, paa) => {
@@ -905,7 +911,7 @@
           <ul class="varsler">
             {#if harVederlagsvarsel}
               <li class="varselrad" id={id('varsel-34.1.2')}>
-                <span class="punkt">34.1.2</span>
+                <span class="punkt">{hjemmelsmerke('34.1.2')}</span>
                 <div class="hva">
                   <h4 id={id('varselnavn-34.1.2')}>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
                   <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
@@ -938,7 +944,7 @@
                   {@render varselvalget(
                     HELE,
                     id('varselnavn-34.1.2'),
-                    KRAVSKJEMA.kravet,
+                    KRAVSKJEMA.hvorVarslet('34.1.2'),
                     henvisningen.varslene,
                     valgtForKravet,
                     (x) => (v.viserTil = x),
@@ -950,7 +956,7 @@
             {#each varselradene as { p, valget, rad, valgte } (rad)}
               {@const h = valget.hjemmel}
               <li class="varselrad" id={id(`varselrad-${rad}`)}>
-                <span class="punkt">{h}</span>
+                <span class="punkt">{hjemmelsmerke(h)}</span>
                 <div class="hva">
                   <h4 id={id(`varselnavn-${rad}`)}>{KRAVSKJEMA.varselnavn[h]}</h4>
                   <p class="dempet" id={id(`gjelder-${rad}`)}>
@@ -968,7 +974,7 @@
                 {@render varselvalget(
                   rad,
                   `${id(`varselnavn-${rad}`)} ${id(`gjelder-${rad}`)}`,
-                  navnet(p),
+                  KRAVSKJEMA.hvorVarslet(h, [navnet(p)]),
                   valget.varslene,
                   valgte,
                   (x) => (p.varsler[h] = x)
@@ -990,7 +996,7 @@
             {/each}
             {#each utenKravpost as x (x.valg.varsel)}
               <li class="varselrad">
-                <span class="punkt">{x.hjemmel}</span>
+                <span class="punkt">{hjemmelsmerke(x.hjemmel!)}</span>
                 <div class="hva">
                   <h4>{KRAVSKJEMA.varselnavn[x.hjemmel!]}</h4>
                   {#if x.gjelder}<p class="dempet">{x.gjelder}</p>{/if}
@@ -1062,7 +1068,7 @@
     text-align: right;
   }
   .varselkolonner {
-    grid-template-columns: 56px minmax(0, 1.4fr) minmax(0, 1.6fr) 56px;
+    grid-template-columns: 80px minmax(0, 1.4fr) minmax(0, 1.6fr) 56px;
   }
   .poster,
   .varsler {
@@ -1215,7 +1221,7 @@
   .varselrad {
     display: grid;
     align-items: first baseline;
-    grid-template-columns: 56px minmax(0, 1.4fr) minmax(0, 1.6fr) 56px;
+    grid-template-columns: 80px minmax(0, 1.4fr) minmax(0, 1.6fr) 56px;
     column-gap: var(--spacing-3);
     row-gap: var(--spacing-3);
     align-items: start;

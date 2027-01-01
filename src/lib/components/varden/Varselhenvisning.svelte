@@ -71,7 +71,7 @@
   iBrevkontrollen={[VARSELHENVISNING.utfallet]}
   mangel={feilDato ??
     (valgte.length ? null : varslene.length ? VARSELHENVISNING.mangler : VARSELHENVISNING.ingen)}
-  linjer={valgte.map((v) => VARSELHENVISNING.linje(v.ref))}
+  linjer={valgte.map((v) => VARSELHENVISNING.linje(spor, v.ref))}
   kommando={varselhenvisningen(valg, henvisning)}
   bind:forklaring={valg.forklaring}
   onbrevkontroll={(k) =>
@@ -87,12 +87,11 @@
       {#if varslene.length}
         <Avkrysninger
           id={`${id}-varslene`}
-          spoersmaal={VARSELHENVISNING.spoersmaal}
-          hjelp={VARSELHENVISNING.hjelp(kravet)}
+          spoersmaal={VARSELHENVISNING.spoersmaal(spor)}
+          hjelp={VARSELHENVISNING.hjelp(kravet, varslene.length)}
           valg={varslene.map((v) => ({
             verdi: v.valg.varsel,
-            tekst: VARSELVALGET.navn(v),
-            forklaring: VARSELVALGET.sted(v.ref.brev, v),
+            ...VARSELVALGET.valget(v.ref.brev, v),
           }))}
           erValgt={(x) => valg.varsler.includes(x)}
           onendre={(x, paa) =>
