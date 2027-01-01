@@ -4,6 +4,7 @@
  * visningen i svaret. Serveren vurderer kommandoen på nytt og avgjør.
  */
 
+import { harForbeholdOmForholdet } from '#kjerne/kommandoer/nyttelast.ts';
 import { getContext, setContext } from 'svelte';
 import { createSubscriber, SvelteSet } from 'svelte/reactivity';
 import { ApiError, teamhindring } from '#lib/api/client.ts';
@@ -23,7 +24,6 @@ import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
 import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
-import { grunnlagetForSvaret } from './vederlagssvar';
 import {
   erUsikkertUtfall,
   hentKjernesak,
@@ -55,7 +55,7 @@ import type { Part, Spor, SvarbarVarselhjemmel } from '#kjerne/typer.ts';
 
 /** Sporet kjernen gir hvert element i saken, for brevene i Varden (#1663). */
 export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
-export { harForbeholdOmForholdet } from '#kjerne/kommandoer/nyttelast.ts';
+export { harForbeholdOmForholdet };
 export { datoenDetBleSendt } from '#kjerne/utledning/dagene.ts';
 export { varseletFoerBrevet, varsleneForFristkravet } from '#kjerne/utledning/varslene.ts';
 /** Byggherrens tidligere svar om varslene (VS-U178, #3661). */
@@ -759,7 +759,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     },
     /** Brevet setter forbeholdet etter GR-U26 foran et svar på vederlag eller frist (#1393). */
     get forbehold() {
-      return utledning ? grunnlagetForSvaret(utledning).forbehold : false;
+      return !!utledning && harForbeholdOmForholdet(utledning, [{ spor: 'vederlag' }]);
     },
     vederlagsutkastet(utkast: Svarutkast) {
       if (!utledning) return null;

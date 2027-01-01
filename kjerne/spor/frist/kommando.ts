@@ -8,6 +8,7 @@ import { standpunkterISvaret } from '../../format/leser.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { DokumentISaken, Utledning } from '../../utledning/typer.ts';
+import { grunneneForNyttSvar } from '../../utledning/gjeldende.ts';
 import {
   byggerPaaVarselet,
   kravetByggerPaaVarselet,
@@ -578,7 +579,7 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
     utregning: {},
   };
   const medIBrevet = iBrevet(svar, p);
-  const grunner = p.spor.frist.subsidiaer;
+  const grunner = grunneneForNyttSvar(p);
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
   );
