@@ -66,7 +66,7 @@ describe('kommandoene som ikke venter på godkjenningene (#3635)', () => {
     }
     // Hver type som slipper å vente, er prøvd, og sammenligningen ser et brev som endrer dagene.
     expect([...proevd].sort()).toEqual([...UTEN_VIRKNING_FOR_DAGENE, 'krav'].sort());
-    expect([...endret].sort()).toEqual(['aksept', 'brev']);
+    expect([...endret].sort()).toEqual(['aksept', 'brev', 'revisjon']);
   });
 
   it.each([

@@ -17,17 +17,21 @@ import Fristkrav from '../Fristkrav.svelte';
 import { startvalg } from '../fristkrav';
 import { reaktiv } from './reaktiv.svelte.ts';
 
+type Lesingen = NonNullable<Parameters<typeof lagKjernesak>[0]['lesSak']>;
+
 afterEach(cleanup);
 
 async function vis(
   journal: Journalrad[],
   forlengelser: Fristdato['forlengelser'] = [],
-  varsel = false
+  varsel = false,
+  saker: Awaited<ReturnType<Lesingen>>[] = []
 ) {
   const kjernesak = lagKjernesak({
     sakId: journal[0]!.sak_id,
     prosjektId: 'p-1',
     part: 'TE',
+    lesSak: async (id) => saker.find((s) => s.sakId === id)!,
     hent: async () => ({
       versjon: journal.at(-1)!.versjon,
       part: 'TE',
@@ -118,18 +122,39 @@ describe('Datoen i fristkravet mot en endringsordre (#3513, FT-97, EO-U73 ledd 2
       expect((await k.utledning()).bestridelsen?.endringsordre ?? null).toBe(
         bestrider ? eo.sakId : null
       );
-      const brev = await vis(await sak.journal(), [
-        {
-          sakId: eo.sakId,
-          sakskode: eo.sakskode!,
-          dager: 10,
-          erstattesAv: bestrider ? [(await sak.journal())[0]!.sak_id] : [],
-          bestridtAv: bestrider ? [(await sak.journal())[0]!.sak_id] : [],
-        },
-        ...(andre
-          ? [{ sakId: 'annen-sak', sakskode: null, dager: andre, erstattesAv: [], bestridtAv: [] }]
-          : []),
-      ]);
+      const brev = await vis(
+        await sak.journal(),
+        [
+          {
+            sakId: eo.sakId,
+            sakskode: eo.sakskode!,
+            dager: 10,
+            erstattesAv: bestrider ? [(await sak.journal())[0]!.sak_id] : [],
+            bestridtAv: bestrider ? [(await sak.journal())[0]!.sak_id] : [],
+          },
+          ...(andre
+            ? [
+                {
+                  sakId: 'annen-sak',
+                  sakskode: null,
+                  dager: andre,
+                  erstattesAv: [],
+                  bestridtAv: [],
+                },
+              ]
+            : []),
+        ],
+        false,
+        [
+          {
+            sakId: eo.sakId,
+            tittel: 'Peling',
+            sakskode: eo.sakskode!,
+            versjon: 3,
+            journal: await eo.journal(),
+          },
+        ]
+      );
       await overtakelse();
       await dager('14');
       expect.soft(screen.getByText(/^Ny dato: /)).toHaveTextContent('Ny dato: ' + dato);

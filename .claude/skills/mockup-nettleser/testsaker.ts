@@ -759,15 +759,16 @@ export const TESTSAKER: Record<string, Testsak> = {
         }
       };
       const betinget =
-        'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent. Fristen flyttes først når dagene står i en endringsordre som er sendt.';
-      await vis('avtalt', fristsiden, '26. august 2027', `Byggherren har godkjent 5 dager i sak KOE-2. ${betinget}`);
+        'Byggherren har bare godkjent 4 dager subsidiært i sak KOE-3, fordi forholdet ikke er godkjent.';
+      const senere = 'Fristen flyttes først når dagene står i en endringsordre som er sendt.';
+      await vis('avtalt', fristsiden, '26. august 2027', 'Byggherren har godkjent 5 dager i sak KOE-2.', betinget, senere);
 
       await te.goto(fristsiden);
       await te.getByRole('button', { name: /^Oppdater kravet/ }).first().click(vent);
-      await te.getByText('5 dager i sak KOE-2 og 4 dager subsidiært godkjent i sak KOE-3 flytter ikke fristen ennå').waitFor(vent);
+      await te.getByText(/^(5 dager i sak KOE-2 og 4 dager subsidiært godkjent i sak KOE-3|4 dager subsidiært godkjent i sak KOE-3 og 5 dager i sak KOE-2) flytter ikke fristen ennå$/).waitFor(vent);
       await bildene(te, ut, 'skjemaet')('raden');
       await te.getByRole('button', { name: /^Endre .*Overtakelse/ }).click(vent);
-      await te.getByText(/^Byggherren har godkjent 5 dager i sak/).waitFor(vent);
+      await te.getByText(/Byggherren har godkjent 5 dager i sak/).first().waitFor(vent);
       await bildene(te, ut, 'skjemaet')('posten');
 
       await bh.goto(`${origin}${prosjektet}/endringsordre`);
@@ -785,41 +786,84 @@ export const TESTSAKER: Record<string, Testsak> = {
       const eoSak = await sendEndringsordren(bh, `${ut}/endringsordren`);
       await vis(
         'endringsordren', fristsiden, null,
-        'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.', betinget
+        'Fristen er 31. august 2027', 'Endringsordre EO-1 forlenget fristen med 15 dager.', betinget, senere
       );
 
       // Totalentreprenøren bestrider posten på 10 dager. Visningen har ikke handlingen.
-      const opprettet = await kall('TE', '/api/kjerne/saker', {
-        kommando_id: crypto.randomUUID(),
-        kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om dagene for sjakten' },
-      });
-      const koe = (opprettet.kropp as { sak_id: string }).sak_id;
-      const k = await iSaken(koe);
-      for (const bane of (await iSaken(eoSak)).saker.values())
-        k.saker.set('EO-1', { ...bane, skriv: async () => {} });
-      const posten = (await k.saker.get('EO-1')!.journal())
-        .flatMap((r) => (r.data.utsagn ?? []) as { id: string; frister?: { dager: number }[] }[])
-        .find((p) => p.frister?.some((f) => f.dager === 10));
-      k.navn.sett('F1', posten!.id);
-      for (const handling of [
-        {
-          handling: 'krav',
-          spor: 'forhold',
-          underkategori: 'endringsordre',
-          navn: 'K-g1',
-          bestrider: { sak: 'EO-1', utsagn: ['F1'] },
-        },
-        { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 14 }], navn: 'K-f1' },
-      ] as Handling[]) {
-        const utfall = await k.send(handling);
-        if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
-      }
+      const bestrid = async (sakstittel: string, dager: number, foer: Awaited<ReturnType<typeof iSaken>>[] = []) => {
+        const opprettet = await kall('TE', '/api/kjerne/saker', {
+          kommando_id: crypto.randomUUID(),
+          kommando: { type: 'opprett_sak', sakstittel },
+        });
+        const koe = (opprettet.kropp as { sak_id: string }).sak_id;
+        const k = await iSaken(koe);
+        for (const bane of (await iSaken(eoSak)).saker.values())
+          k.saker.set('EO-1', { ...bane, skriv: async () => {} });
+        // Kjernen leser også sakene som har bestridt posten før.
+        for (const [i, f] of foer.entries()) k.saker.set(`før ${i}`, f.bane);
+        const posten = (await k.saker.get('EO-1')!.journal())
+          .flatMap((r) => (r.data.utsagn ?? []) as { id: string; frister?: { dager: number }[] }[])
+          .find((p) => p.frister?.some((f) => f.dager === 10));
+        k.navn.sett('F1', posten!.id);
+        for (const handling of [
+          {
+            handling: 'krav',
+            spor: 'forhold',
+            underkategori: 'endringsordre',
+            navn: 'K-g1',
+            bestrider: { sak: 'EO-1', utsagn: ['F1'] },
+          },
+          { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager }], navn: 'K-f1' },
+        ] as Handling[]) {
+          const utfall = await k.send(handling);
+          if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
+        }
+        return { koe, k };
+      };
+      const { koe, k } = await bestrid('Uenighet om dagene for sjakten', 14);
       // 16. august med de 5 dagene som står, og de 14 i kravet.
       await vis(
         'bestridt', `${origin}${prosjektet}/${koe}?spor=frist`, '4. september 2027',
         'Fristen er 31. august 2027',
         '10 av dagene er bestridt i denne saken, og kravet erstatter dem.'
       );
+
+      // EO-U92 (#3325): kravet er trukket, og en annen sak bestrider posten. Et nytt krav stoppes her.
+      const trekket = await k.send({ handling: 'trekk', spor: 'frist' });
+      if (!trekket?.godtatt) throw new Error(`Trekket ble avvist: ${JSON.stringify(trekket)}`);
+      const nyere = await bestrid('Ny uenighet om dagene for sjakten', 18, [k]);
+      await te.goto(`${origin}${prosjektet}/${koe}?spor=frist`);
+      const paaTe = (navn: string) => te.getByRole('button', { name: navn, exact: true }).click(vent);
+      await paaTe('Send krav om fristforlengelse');
+      await te.getByRole('radio', { name: /^2 Overtakelse/ }).check(vent);
+      await te.getByLabel('Antall dager du krever').fill('16');
+      await te.getByRole('textbox', { name: 'Begrunnelse' }).fill('Flyttingen av sjakten forsinker overtakelsen.');
+      await paaTe('Ferdig');
+      await paaTe('Se brevet før sending');
+      await te
+        .getByText(/er bestridt i sak KOE-5 \(«Ny uenighet om dagene for sjakten»\)/)
+        .first()
+        .waitFor(vent);
+      await bildene(te, ut, 'posten-i-en-annen-sak')('te');
+
+      // EO-U92: avslaget er godtatt, byggherren svarer så 12 dager, og en tredje sak bestrider posten.
+      const [avslaget] = fristsvaret(1, 0).svar as Record<string, unknown>[];
+      for (const handling of [
+        fristsvaret(1, 0, true),
+        { handling: 'aksept', spor: 'frist', svar: 'S-f1' },
+        { handling: 'revisjon', ...avslaget, navn: 'S-f2', erstatter: 'S-f1', frister: [{ dager: 12 }] },
+      ] as Handling[]) {
+        const utfall = await nyere.k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`${handling.handling} ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      await bestrid('Tredje uenighet om dagene for sjakten', 16, [k, nyere.k]);
+      await te.goto(`${origin}${prosjektet}/${nyere.koe}?spor=frist`);
+      await te.getByRole('button', { name: /^Godta svaret/ }).first().click(vent);
+      await te
+        .getByText(/er bestridt i sak KOE-6 \(«Tredje uenighet om dagene for sjakten»\)/)
+        .first()
+        .waitFor(vent);
+      await bildene(te, ut, 'aksepten-av-posten-i-en-annen-sak')('te');
     },
   },
   'endringsordren-som-svar': endringsordrenSomSvar('endring'),

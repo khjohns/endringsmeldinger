@@ -87,6 +87,7 @@ function brevfeltene(
         brevhode,
         kontraktsforkortelse,
         kontraktsfrister: [],
+        endringsordren: undefined,
         tidspunkt: () => new Date(),
         nyId: randomUUID,
       },

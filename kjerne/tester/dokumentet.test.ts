@@ -119,6 +119,7 @@ function medDokumenter(bane: Bane, nyId: () => string): Bane & { lagtTil: Set<st
           sakskode: bane.sakskode ?? { kode: 'koe', loepenummer: 17 },
           kontraktsforkortelse: 'K201',
           kontraktsfrister: [],
+          endringsordren: undefined,
           tidspunkt: () => new Date(siste.tidsstempel),
           nyId,
         },

@@ -60,6 +60,7 @@ const kontekst = {
   nyId: () => crypto.randomUUID(),
   ...MERKING,
   kontraktsfrister: [],
+  endringsordren: undefined,
 };
 
 /** Raden kjernen selv skriver for kommandoen, som versjonen etter `journal`. */

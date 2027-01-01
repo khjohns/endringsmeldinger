@@ -43,6 +43,7 @@ export function skrevet(
     {
       ...MERKING,
       kontraktsfrister,
+      endringsordren: undefined,
       sakId: SAK,
       aktoerId: part.toLowerCase(),
       part,

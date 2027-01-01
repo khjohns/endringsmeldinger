@@ -10,7 +10,12 @@ import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
 import { kjentVarsel, varseletNaa } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
-import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
+import {
+  bestridelsen,
+  sperrenForPosten,
+  type GodtattBestridelse,
+  type LestEndringsordre,
+} from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -145,10 +150,11 @@ export interface Kontekst {
    */
   kontraktsfrister: readonly Registrertfrist[];
   /**
-   * EO-U54, #3175: EO-saken påberopelsen bestrider utsagn i, med sakene den omfatter og KOE-sakene
-   * som har bestridt utsagn i den, lest i skrivetransaksjonen. Bare med `bestrider` i kommandoen.
+   * EO-saken påberopelsen bestrider utsagn i (EO-U54), eller som KOE-en alt bestrider, ved et krav og en
+   * aksept (EO-U92), med sakene den omfatter og KOE-sakene som har bestridt utsagn i den, lest i
+   * skrivetransaksjonen. Ellers `undefined`.
    */
-  endringsordren?: LestEndringsordre;
+  endringsordren: LestEndringsordre | undefined;
 }
 
 /**
@@ -695,6 +701,8 @@ function skriv(
       : null;
   if (bestridt && 'regel' in bestridt)
     return { godtatt: false, feil: 'REGELBRUDD', avvisning: bestridt };
+  const iEnAnnenSak = sperrenForPosten(k, kontekst.sakId, u, kontekst.endringsordren, kjerne);
+  if (iEnAnnenSak) return { godtatt: false, feil: 'REGELBRUDD', avvisning: iEnAnnenSak };
   // LV-U14: brevet lagrer ID-en, filnavnet og summen fra mellomlageret.
   let bundne: Vedlegg[] = [];
   for (const id of vedleggI(k)) {

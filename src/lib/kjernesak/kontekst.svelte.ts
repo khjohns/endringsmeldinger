@@ -18,9 +18,17 @@ import {
   utledetMed,
   type Brev,
   type GjeldendeFristdato,
+  type Saksmerking,
 } from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
 import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
+import { SakErIkkeLest } from '#kjerne/innganger/endringsordre.ts';
+import {
+  bestridtEndringsordre,
+  lesEndringsordrenSakenBestrider,
+  lesSakIProsjektet,
+  type SakIProsjektet,
+} from './endringsordre';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
 import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
@@ -155,11 +163,17 @@ export interface Sendeavvisning {
   status: number;
   /** Forklaringen når lista over teamene hindret sendingen (DL-U21). */
   teamhindring?: string;
+  /** Serverens grunn når en annen sak eller EO-saken hindret brevet (EO-U92). */
+  annenSak?: string;
 }
 
 export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
   return feil instanceof ApiError && !erUsikkertUtfall(feil)
-    ? { status: feil.status, teamhindring: teamhindring(feil) ?? undefined }
+    ? {
+        status: feil.status,
+        teamhindring: teamhindring(feil) ?? undefined,
+        annenSak: ANNEN_SAK_ER_GRUNNEN.has(regelen(feil)) ? feil.message : undefined,
+      }
     : null;
 }
 
@@ -180,6 +194,8 @@ export interface Kjernesakvalg {
   part?: Part | null;
   /** Saken og merkingen brevteksten lages med (LV-U44). */
   hent?: typeof hentKjernesakMedMerking;
+  /** En annen sak i prosjektet, til EO-saken saken bestrider noe i (`lesEndringsordrenSakenBestrider`). */
+  lesSak?: (sakId: string) => Promise<SakIProsjektet>;
   send?: typeof sendKommando;
   lastOppVedlegg?: typeof lastOppKjernevedlegg;
   slettVedlegg?: typeof slettKjernevedlegg;
@@ -189,13 +205,23 @@ export interface Kjernesakvalg {
   ventende?: Ventende | null;
 }
 
+/** Reglene der en annen sak, eller EO-saken, er grunnen til avvisningen (`sperrenForPosten`, EO-U92). */
+const ANNEN_SAK_ER_GRUNNEN = new Set<unknown>([
+  'UTSAGNET_ER_BESTRIDT',
+  'UTSAGNET_ER_GJORT_OPP',
+  'SAK_IKKE_FORSTAATT',
+]);
+
+const regelen = (e: ApiError) => (e.data as { rule?: unknown } | undefined)?.rule;
+
 /**
- * En konflikt, eller et brev serveren ville laget annerledes (`ANNEN_BREVTEKST`), for
- * eksempel fordi en annen sak har fått nummeret (LV-U46). Saken lastes da på nytt, og
- * serverens melding står.
+ * En konflikt, et brev serveren ville laget annerledes (`ANNEN_BREVTEKST`), for eksempel fordi en
+ * annen sak har fått nummeret (LV-U46), eller en annen sak som hindrer brevet. Saken lastes da på
+ * nytt, og serverens melding står.
  */
 const maaLastesPaaNytt = (e: unknown) =>
-  (e instanceof ApiError && e.status === 409) || tekstenKanVaereUtdatert(e);
+  (e instanceof ApiError && (e.status === 409 || ANNEN_SAK_ER_GRUNNEN.has(regelen(e)))) ||
+  tekstenKanVaereUtdatert(e);
 
 /**
  * Brevet eller nummeret kan være utdatert (MM-U58, LV-U46). Kjernen avviser brevet (regelen
@@ -204,8 +230,8 @@ const maaLastesPaaNytt = (e: unknown) =>
  */
 export const tekstenKanVaereUtdatert = (e: unknown) => {
   if (!(e instanceof ApiError)) return false;
-  const svar = e.data as { error?: unknown; rule?: unknown } | undefined;
-  return svar?.rule === 'ANNEN_BREVTEKST' || svar?.error === 'LOEPENUMMER_TATT';
+  const svar = e.data as { error?: unknown } | undefined;
+  return regelen(e) === 'ANNEN_BREVTEKST' || svar?.error === 'LOEPENUMMER_TATT';
 };
 
 const meldingFra = (e: unknown, reserve: string | null) =>
@@ -219,6 +245,14 @@ export type Programfeil = { programfeil: string };
 
 export const PROGRAMFEIL =
   'Appen kunne ikke lage brevet på grunn av en feil i appen. Kravet er ikke avvist, men det kan ikke sendes nå.';
+
+/** EO-saken saken bestrider noe i, kunne ikke leses, så sperren for posten kan ikke prøves (EO-U92). */
+export const ENDRINGSORDREN_IKKE_LEST =
+  'Endringsordren som er bestridt i denne saken, kunne ikke hentes. Brevet kan derfor ikke lages nå. Last siden på nytt og prøv igjen.';
+
+/** En annen sak som kan ha bestridt den samme posten, kunne ikke leses (EO-U92). */
+export const SAKEN_IKKE_LEST =
+  'En annen sak som har bestridt noe i den samme endringsordren, kunne ikke hentes. Det er derfor uklart om det samme er bestridt der. Last siden på nytt og prøv igjen.';
 
 /**
  * Årsaken til at brevet ikke kan sendes, før det er vist (#1264); `null` når det kan sendes.
@@ -282,6 +316,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   const hent = valg.hent ?? hentKjernesakMedMerking;
   // Leveringen trenger ikke merkingen og fristtabellen.
   const hentLeveringsoppdrag = valg.hent ?? hentKjernesak;
+  const lesSak = valg.lesSak ?? ((id: string) => lesSakIProsjektet(id, valg.prosjektId));
   const send = valg.send ?? sendKommando;
   const kjerne = valg.kjerne ?? KJERNE;
 
@@ -400,12 +435,40 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   const staaende = () => (ventende ? USIKKERT : utdatertAarsak);
 
   /**
+   * Saken med EO-saken den bestrider noe i, som kjernen prøver et krav og en aksept mot (EO-U92).
+   * Kan den ikke leses, lastes saken likevel, og `brev` sier det når brevet må prøves mot den.
+   */
+  async function medEndringsordren(
+    hentet: LastetKjernesak,
+    merking: Saksmerking
+  ): Promise<LastetKjernesak> {
+    try {
+      const endringsordren = await lesEndringsordrenSakenBestrider(
+        sakId,
+        somJournal(sakId, hentet.journal),
+        lesSak
+      );
+      return { ...hentet, merking: { ...merking, endringsordren } };
+    } catch (e) {
+      console.error(e);
+      return hentet;
+    }
+  }
+
+  /**
    * `etterLagring` er lastingen etter et lagret brev. Feiler den, eller en senere lasting
    * mens saken er utdatert, er årsaken til at saken er utdatert den siste lastefeilen.
    */
   async function hentOgSkriv(nr: number, etterLagring: boolean): Promise<boolean> {
     try {
-      const hentet = await hent(sakId, valg.prosjektId);
+      const svaret = await hent(sakId, valg.prosjektId);
+      const avsenderen = valg.part === undefined ? svaret.part : valg.part;
+      const hentet =
+        svaret.merking &&
+        avsenderen === 'TE' &&
+        bestridtEndringsordre(somJournal(sakId, svaret.journal))
+          ? await medEndringsordren(svaret, svaret.merking)
+          : svaret;
       if (nr !== lastinger) return gjeldende;
       sak = hentet;
       finnes = true;
@@ -453,6 +516,10 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     try {
       return brevFor(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg, sendes);
     } catch (e) {
+      if (e instanceof SakErIkkeLest)
+        return {
+          programfeil: e.hva === 'endringsordren' ? ENDRINGSORDREN_IKKE_LEST : SAKEN_IKKE_LEST,
+        };
       console.error(e);
       return { programfeil: PROGRAMFEIL };
     }
@@ -532,7 +599,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     try {
       return utledetMed(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg);
     } catch (e) {
-      console.error(e);
+      if (!(e instanceof SakErIkkeLest)) console.error(e);
       return null;
     }
   }
