@@ -10,6 +10,8 @@
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import type { Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
   import {
+    bestridtEndringsordre,
+    endretStandpunkt,
     endringsordreMotNySak,
     endringsordrensHode,
     kraveneIKoeSaken,
@@ -29,6 +31,7 @@
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Manglene from './Manglene.svelte';
+  import Melding from './Melding.svelte';
   import Panelramme from './Panelramme.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
@@ -41,6 +44,7 @@
   import type { Kontrollbrev } from './nysak';
   import {
     alleKravene,
+    bestridteEndringsordrer,
     kommandoen,
     kravnavn,
     kravomtale,
@@ -126,6 +130,16 @@
     merking ? endringsordrensHode(merking) : { tittel: ENDRINGSORDREN.tittel, nummer: 1 }
   );
   $effect(() => onpanel?.({ tittel: u.tittel }));
+
+  /** Sakene der endringsordren er byggherrens nye svar på forholdet (EO-U80, EO-U86). */
+  const nyeSvar = $derived(
+    sakene.flatMap((s) => {
+      const endret = endretStandpunkt(s.journal);
+      return endret
+        ? [{ sakId: s.sakId, tekst: ENDRINGSORDREN.nyttSvar(sakensNavn(s), endret) }]
+        : [];
+    })
+  );
 
   const spoerres = $derived(spoerOmPaalegget(sakene));
   const utenPaalegg = $derived(spoerres && u.paaleggerEndring === false);
@@ -256,7 +270,8 @@
         hentefeil = kravene.melding;
         return;
       }
-      const sak = { ...lest, kravene };
+      const eo = bestridtEndringsordre(lest.journal);
+      const sak = { ...lest, kravene, ...(eo ? { bestrider: await hentSak(eo) } : {}) };
       sakene = [...sakene, sak];
       glemSvaretOmPaalegget();
       valg = medSaken(valg, sak, () => crypto.randomUUID());
@@ -300,7 +315,13 @@
       return null;
     }
     try {
-      return endringsordreMotNySak(g.kommando, sakId, merking, omfattet(g.sakene));
+      return endringsordreMotNySak(
+        g.kommando,
+        sakId,
+        merking,
+        omfattet(g.sakene),
+        bestridteEndringsordrer(g.sakene)
+      );
     } catch (e) {
       console.error(e);
       return { programfeil: PROGRAMFEIL };
@@ -491,6 +512,14 @@
               {:else}
                 <p class="dempet">{ENDRINGSORDREN.ingenSaker}</p>
               {/if}
+              <!-- Den levende regionen står før saken legges til (system.md, «Meldingene har tre former»). -->
+              <div aria-live="polite" class:tom={!nyeSvar.length}>
+                {#if nyeSvar.length}
+                  <Melding art="info" levende={false}>
+                    {#each nyeSvar as { sakId, tekst } (sakId)}<p>{tekst}</p>{/each}
+                  </Melding>
+                {/if}
+              </div>
               {#if hentefeil}<p class="feil" role="alert">{hentefeil}</p>{/if}
               {#if velgerAapen}
                 <div
@@ -681,6 +710,10 @@
     justify-content: space-between;
     gap: var(--spacing-3);
     padding: var(--spacing-4) 0;
+  }
+  /* Den tomme regionen får ikke mellomrommet i `.maal`. */
+  .tom {
+    margin-top: calc(-1 * var(--spacing-3));
   }
   .navn {
     display: flex;

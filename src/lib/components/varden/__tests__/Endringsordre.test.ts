@@ -23,6 +23,11 @@ import {
   type SakIProsjektet,
 } from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { minnebane } from '#kjerne/tester/bane.ts';
+import { sakskodeFra } from '#kjerne/tester/brukerforloep.ts';
+import { kjoer, MAALMODELL } from '#kjerne/tester/kjoerer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Sakskode } from '#kjerne/typer.ts';
 import {
@@ -31,8 +36,10 @@ import {
   KLAR_OVER,
   PAABEROPELSE,
   sak,
+  svar,
   tilbud,
   vederlagskrav,
+  vederlagssvar,
 } from '#kjerne/tester/brevsak.ts';
 
 afterEach(cleanup);
@@ -60,12 +67,56 @@ function koeSak(
     innhold = PAABEROPELSE.innhold,
     vederlag = false,
     frist = false,
-  }: { sakskode?: Sakskode; innhold?: object; vederlag?: boolean; frist?: boolean } = {}
+    svaret,
+    venterPaaTilbud = [],
+  }: {
+    sakskode?: Sakskode;
+    innhold?: object;
+    /** P1 med fast sum, eller kravpostene. */
+    vederlag?: boolean | Parameters<typeof vederlagskrav>[0];
+    frist?: boolean;
+    /** Byggherrens svar på forholdet, og en full godkjenning av vederlagskravet når saken har det. */
+    svaret?: { resultat: string; iTide: boolean };
+    /** Kravpostene byggherren krever tilbud for. Totalentreprenøren godtar svaret på de andre. */
+    venterPaaTilbud?: string[];
+  } = {}
 ): SakIProsjektet {
   const s = sak(undefined, sakskode);
   s.send('TE', { ...PAABEROPELSE, innhold });
-  if (vederlag) s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+  if (Array.isArray(vederlag)) s.send('TE', vederlagskrav(vederlag));
+  else if (vederlag) s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
   if (frist) s.send('TE', FRISTKRAV);
+  if (svaret) {
+    const krav = s.u().spor.forhold.gjeldendeKrav!;
+    const v = { resultat: svaret.resultat, grunnlag_varslet_i_tide: svaret.iTide };
+    const utregning = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
+    s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, utregning)] });
+    const beloepet = s.u().spor.vederlag.gjeldendeKrav;
+    if (beloepet)
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          vederlagssvar(
+            s,
+            Object.fromEntries(
+              kravposterI(beloepet).map(({ betegnelse: p }) => [
+                p,
+                venterPaaTilbud.includes(p)
+                  ? { aksepterer: false, krever_tilbud: true, varslet_i_tide: true }
+                  : { vurdering: 'godkjent', aksepterer: true },
+              ])
+            )
+          ),
+        ],
+      });
+    if (venterPaaTilbud.length)
+      s.send('TE', {
+        type: 'aksept',
+        spor: 'vederlag',
+        svar: s.u().spor.vederlag.gjeldendeSvar!.id,
+        regelversjon: KJERNE.regler.versjon,
+      });
+  }
   return {
     sakId,
     tittel: 'Endret fundamentering',
@@ -82,7 +133,9 @@ function aapne(...sakene: SakIProsjektet[]) {
     sakId: EO_SAK,
     send,
     hentMerking: async () => MERKING,
-    kandidater: sakene.map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
+    kandidater: sakene
+      .filter((s) => s.sakskode?.kode === 'koe')
+      .map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
     hentSak: async (id: string) => sakene.find((s) => s.sakId === id)!,
     onsendt,
     onavbrutt: vi.fn(),
@@ -423,6 +476,109 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     ).toBeTruthy();
   });
 
+  // EO-U80 og EO-U86, og advarselen oppdragsgiver ba om 1.1.2027 (#3639).
+  it.each([
+    [
+      'godkjent',
+      false,
+      false,
+      'I KOE-18 har byggherren en innsigelse etter punkt 32.2. Endringsordren sier at byggherren er enig i forholdet.',
+    ],
+    [
+      'godkjent',
+      false,
+      true,
+      'I KOE-18 har byggherren en innsigelse etter punkt 32.2, og enigheten om vederlagsjusteringen er betinget. Endringsordren sier at byggherren er enig i forholdet. Da er enigheten om vederlagsjusteringen ikke lenger betinget.',
+    ],
+    [
+      'avslaatt',
+      true,
+      false,
+      'I KOE-18 har byggherren avslått forholdet. Endringsordren sier at byggherren er enig i forholdet.',
+    ],
+    ['godkjent', true, false, null],
+  ])(
+    'skjemaet sier at endringsordren er et nytt svar når byggherren har svart «%s» (varslet i tide: %s, betinget enighet: %s)',
+    async (resultat, iTide, betinget, melding) => {
+      aapne(koeSak('koe-18', { vederlag: betinget, svaret: { resultat, iTide } }));
+      await leggTil('KOE-18');
+      if (melding) expect(screen.queryByText(melding)).not.toBeNull();
+      else expect(screen.queryByText(/enig i forholdet/)).toBeNull();
+      await fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-18' }));
+      expect(screen.queryByText(/enig i forholdet/)).toBeNull();
+    }
+  );
+
+  // OV-U115 punkt 25: en kravpost som venter på tilbud, er ikke med i enigheten.
+  it.each([
+    [['P1'], true],
+    [['P1', 'P2'], false],
+  ])(
+    'skjemaet nevner den betingede enigheten når %j venter på tilbud og P1 og P2 er krevd: %s',
+    async (venterPaaTilbud, nevnt) => {
+      aapne(
+        koeSak('koe-18', {
+          vederlag: [
+            { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' },
+            nevnt
+              ? fastSum('Betong', 100000)
+              : { beskrivelse: 'Betong', oppgjoersform: 'regningsarbeid' },
+          ],
+          svaret: { resultat: 'godkjent', iTide: false },
+          venterPaaTilbud,
+        })
+      );
+      await leggTil('KOE-18');
+      expect(
+        screen.getByText(/Endringsordren sier at byggherren er enig i forholdet\./)
+      ).toBeTruthy();
+      expect(screen.queryAllByText(/enigheten om vederlagsjusteringen er betinget/)).toHaveLength(
+        nevnt ? 1 : 0
+      );
+    }
+  );
+
+  // MM-U2: kjernen sier ikke hva forholdet er i en sak den ikke forstår.
+  it.each([
+    ['en sak om svikt', 'svikt', true],
+    ['en sak om en endring', 'endring', false],
+    ['ingen annen sak', null, false],
+  ])(
+    'en sak kjernen ikke forstår, teller ikke med når skjemaet har den sammen med %s, og brevet lages ikke',
+    async (_, kategori, spoerres) => {
+      const ukjent = koeSak('koe-c', { sakskode: KOE_19 });
+      ukjent.journal.push({
+        ...ukjent.journal.at(-1)!,
+        event_id: crypto.randomUUID(),
+        event_type: 'ukjent_type',
+        versjon: ukjent.journal.length + 1,
+      });
+      const andre = kategori
+        ? [
+            koeSak(
+              'koe-b',
+              kategori === 'svikt'
+                ? {
+                    innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+                  }
+                : {}
+            ),
+          ]
+        : [];
+      aapne(...andre, ukjent);
+      await fyllUt(...andre.map(() => 'KOE-18'), 'KOE-19');
+      const gruppen = screen.queryByRole('group', { name: /Pålegger endringsordren/ });
+      expect(gruppen !== null).toBe(spoerres);
+      if (spoerres) await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+      await seBrevet();
+      expect(
+        (await screen.findAllByText(/Sak KOE-19 har hendelser denne versjonen ikke kan tolke/))
+          .length
+      ).toBeGreaterThan(0);
+      expect(screen.queryByRole('checkbox', { name: /kontrollert brevet/ })).toBeNull();
+    }
+  );
+
   it('EO-U71: gjelder ingen av sakene en endring, må byggherren svare på om endringsordren pålegger en, og nei gir brevet uten pålegg', async () => {
     const svikt = koeSak('koe-b', {
       innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
@@ -453,6 +609,71 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     const { kommando } = send.mock.calls[0][0];
     expect(kommando).toMatchObject({ paalegger_endring: false });
     expect(provdAvKjernen(kommando, svikt)).toMatchObject({ godtatt: true });
+  });
+
+  /** KOE-18, som krever 200 000 kr og bestrider EO-1 på 150 000 kr, og EO-1 (bevis-saken F-3699-1). */
+  async function bestridelsen(paalegg: boolean): Promise<SakIProsjektet[]> {
+    const forloep = MAALMODELL.forlop.find((f) => f.id === 'F-3699-1')!;
+    const baner = forloep.saker!.map(({ kode, tittel }) => {
+      const sakskode = sakskodeFra(kode);
+      return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
+    });
+    const steg = forloep.steg
+      .slice(0, 5)
+      .map((s) => (s.sak === 'EO-1' ? { ...s, paalegger_endring: paalegg } : s));
+    await kjoer({ ...forloep, steg, kontroller: [] }, minnebane(), { saker: baner });
+    return Promise.all(
+      ['KOE-18', 'EO-1'].map(async (kode) => {
+        const i = forloep.saker!.findIndex((s) => s.kode === kode);
+        const journal = await baner[i].journal();
+        const sakskode = sakskodeFra(kode);
+        const { tittel } = forloep.saker![i];
+        return { sakId: journal[0].sak_id, tittel, sakskode, versjon: journal.length, journal };
+      })
+    );
+  }
+  const fyllUtPosten = async () => {
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut V1' }));
+    await fireEvent.input(screen.getByLabelText('Beløp'), { target: { value: '180000' } });
+  };
+
+  it('EO-U87: for en sak som bestrider en endringsordre uten pålegg, svarer byggherren på om den nye pålegger en endring, og brevet sier at forholdet ikke er en endring', async () => {
+    const [koe, eo] = await bestridelsen(false);
+    const { send: sendt } = aapne(koe, eo);
+    await fyllUt();
+    await fyllUtPosten();
+    await seBrevet();
+    expect(
+      await screen.findByRole('link', {
+        name: 'Svar på om endringsordren også pålegger en endring.',
+      })
+    ).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    await seBrevet();
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByText(
+          /påberoper totalentreprenøren endringsordre EO-1\. .*Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
+        )
+      ).not.toBeNull()
+    );
+    expect(screen.queryByText(/Byggherren pålegger totalentreprenøren/)).toBeNull();
+    await send();
+    await vi.waitFor(() => expect(sendt).toHaveBeenCalledTimes(1));
+    expect(sendt.mock.calls[0][0].kommando).toMatchObject({ paalegger_endring: false });
+  });
+
+  it('EO-U87: hadde endringsordren saken bestrider, et pålegg, spør ikke skjemaet, og brevet har pålegget', async () => {
+    const [koe, eo] = await bestridelsen(true);
+    aapne(koe, eo);
+    await fyllUt();
+    await fyllUtPosten();
+    expect(screen.queryByRole('group', { name: /Pålegger endringsordren/ })).toBeNull();
+    await seBrevet();
+    await vi.waitFor(() =>
+      expect(screen.queryByText(/Byggherren pålegger totalentreprenøren/)).not.toBeNull()
+    );
+    expect(screen.getByText(/Posten erstatter V1 i endringsordre EO-1/)).toBeTruthy();
   });
 
   it('MM-U32: svaret om pålegget fjerner ikke at beskrivelsen mangler', async () => {
@@ -584,7 +805,8 @@ describe('postene i kommandoen fra skjemaet for endringsordren (#3000)', () => {
       },
       EO_SAK,
       MERKING,
-      new Map([[lest.sakId, { journal: lest.journal, sakskode: lest.sakskode }]])
+      new Map([[lest.sakId, { journal: lest.journal, sakskode: lest.sakskode }]]),
+      new Map()
     );
     expect(brev).not.toHaveProperty('avvisning');
   });

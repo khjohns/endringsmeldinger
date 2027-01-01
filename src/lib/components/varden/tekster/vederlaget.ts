@@ -47,6 +47,8 @@ export const VEDERLAGET = haerdet({
     besvart: '',
   },
   betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+  /** EO-U49 punkt 15: ved vilkåret svaret ble sendt med, og i forbeholdet. */
+  endringsordrenErSvaret: 'Endringsordren er byggherrens svar på forholdet.',
   senereVilkaar: (vilkaar: Innsigelsen[]): string =>
     `Svaret gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
@@ -132,11 +134,13 @@ export const VEDERLAGET = haerdet({
           ? 'Justerte enhetspriser (pkt. 34.3.2)'
           : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
-  forbehold: (svar: Brevref, forholdssvar: Brevref | null) =>
+  forbehold: (svar: Brevref, forholdssvar: Brevref | null, avklartVedEndringsordren: boolean) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +
-    (forholdssvar
-      ? `Byggherren har senere svart på forholdet i ${brevref(forholdssvar)}.`
-      : 'Svar på forholdet er ikke registrert.'),
+    (avklartVedEndringsordren
+      ? VEDERLAGET.endringsordrenErSvaret
+      : forholdssvar
+        ? `Byggherren har senere svart på forholdet i ${brevref(forholdssvar)}.`
+        : 'Svar på forholdet er ikke registrert.'),
   tilForholdet: 'Gå til forholdet',
   /** Regningsarbeid som liste, uten tabell (U-13). */
   regning: {

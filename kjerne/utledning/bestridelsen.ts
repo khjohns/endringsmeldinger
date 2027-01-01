@@ -69,6 +69,8 @@ function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
   });
   const siste = enighetene.at(-1);
   if (!siste || enighetenErBetinget(u, siste.e)) return false;
+  // EO-U49 punkt 40: endringsordren gjorde opp utsagnet mens enigheten om avslaget var betinget.
+  if (u.avklartVedEndringsordren && siste.e.grunnlag.vilkaar !== null) return false;
   const { svaret, versjonen, mot } = siste;
   return b.spor === 'frist'
     ? avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b)
