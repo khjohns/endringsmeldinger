@@ -26990,6 +26990,55 @@ anbefalt = true
 tekst = '''
 Flere fradrag som blir til ett, regnes samlet. Eksempel: 100 000 kr og 50 000 kr blir til 120 000 kr, og fullmakten regnes av 30 000 kr.'''
 
+[[gruppe.vedtak]]
+id = "EO-U92"
+dato = 2027-01-01
+hvem = "oppdragsgiver"
+kilde = ["#3325", "#3670"]
+klasse = "vedtak"
+designdel = '''
+At løsningen sier hvilken sak som bestrider posten, og hvor det står.'''
+beslutningsdel = '''
+«Modell 2» i svaret, om hvordan kjernen regner ut hvem som bestrider en post.'''
+sporsmal = '''
+Spørsmålet i [8281545847](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8281545847), ordrett: «Kan totalentreprenøren godta et svar i en eldre sak når en nyere sak bestrider den samme posten?» Eksempelet, ordrett: «En endringsordre gir 10 dager. Totalentreprenøren krever 20 i sak 2 og godtar 10. mars at kravet er avslått. Byggherren svarer 12. mars likevel 14 dager i sak 2. Totalentreprenøren bestrider 14. mars den samme posten i sak 3 og krever 18. 16. mars vil totalentreprenøren godta de 14 dagene i sak 2.» Til A sto det også, ordrett: «Løsningen sier at posten er bestridt i sak 3.» og «Det er samme regel som for et nytt krav (EO-U76 punkt 4).»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 1.1, ordrett: «Modell 2 med svar A» ([8282447129](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8282447129)). A var anbefalt.'''
+forhold = [
+  { art = "utvider", vedtak = "eo-u76" },
+  { art = "presiserer", vedtak = "eo-u49" },
+  { art = "presiserer", vedtak = "eo-u59" },
+  { art = "snevrer inn", vedtak = "ov-u144" },
+  { art = "snevrer inn", vedtak = "vs-u146" },
+]
+folge = '''
+**Lagt fram for oppdragsgiver, som fikk opplyst at den føres i vedtaket ved A** ([8282447129](https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8282447129)), ordrett: «Godtar totalentreprenøren de 14 dagene, og ingen annen sak bestrider posten, gjøres posten opp i sak 2, og de 14 dagene erstatter de 10.» **Kjent ulempe**, ordrett fra alternativ A slik det er gjengitt der: «Ulempen er at løsningen stopper noe totalentreprenøren kunne sagt i et vanlig brev.» **Godkjent av oppdragsgiver 1.1** (svar 5, [8284681398](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8284681398)), ordrett slik det ble stilt: «Godkjenner du vedtaket om bestridelsen (#3717), med regelen «En post gjøres bare opp i den saken som bestrider den nå»? Gjelder et svar to poster, og en annen sak bestrider den ene, kan totalentreprenøren ikke godta svaret før den saken er trukket.» Svaret var A: «Ja.» **Tilfellene som sto i [#3717](https://github.com/khjohns/endringsmeldinger/pull/3717) da den ble godkjent, ordrett:** (1) «Svaret gjelder flere poster, og bare én er bestridt i en annen sak.» «Hele aksepten stoppes, fordi totalentreprenøren godtar hele svaret (VS-U146 punkt 12). De kan sende et nytt krav for den andre posten, eller trekke kravet i den nyere saken.» (2) «Byggherren godkjenner hele kravet i den eldre saken.» «Svaret vises, men posten gjøres bare opp i saken som bestrider den.» Det følger også av VS-U146 punkt 12, ordrett: «Har totalentreprenøren alt godtatt et svar på det samme kravet, må de likevel godta det nye.» (3) «Totalentreprenøren godtar de 14 dagene, og bestrider så posten i en ny sak før endringsordren er sendt.» «Posten er til oppgjør i den eldre saken, og den nye saken kan ikke bestride den før en ny endringsordre er sendt.» Oppdragsgiver fikk også opplyst at OV-U144 punkt 1 snevres inn. **Lesning, og ikke oppdragsgivers ord:** (a) EO-U76 punkt 4 gjelder et nytt krav. Den samme sperren gjelder nå en aksept, også når den andre saken bestrider et avslag som lot posten stå. (b) EO-U49 punkt 38 til 40: At bare én sak om gangen kan bestride posten, står. Har en ny endringsordre erstattet posten, er svaret på den gamle posten ikke lenger et oppgjør totalentreprenøren kan godta. Det gjelder også når den nye endringsordren avslo kravet. (c) EO-U59 regel 6: Godtar totalentreprenøren et beløp eller dager for en post ingen annen sak bestrider, må den nye endringsordren ha et utsagn som erstatter posten, også når bestridelsen i saken var opphørt før aksepten. (d) OV-U144 punkt 1: For en post en annen sak bestrider, er ikke endringsordren som omfatter saken, lenger det eneste som sperrer for en aksept. Det gjelder så lenge den andre saken bestrider posten, og når en ny endringsordre har gjort opp posten uten å omfatte den eldre saken. VS-U146 punkt 12: At totalentreprenøren godtar hele det siste svaret, gjelder ikke i de to tilfellene. (e) MM-U50 står: Svaret i den eldre saken betyr det det sa da det ble sendt, og vises fortsatt. (f) OV-U150 punkt 1 og OV-U151 står: En godtakelse i et dokument kan legges til, men endrer ikke utfallet. Er saken avsluttet fordi påberopelsen er trukket eller avslaget på forholdet er godtatt, kan ikke svaret godtas der uansett. **Beslutningsdelen:** «Modell 2» er formen i kjernen og ikke en regel mellom partene. Saken svarer for hver post på om den selv fortsatt bestrider den, og posten svarer på resten. Ingenting av det lagres. Oppdragsgiver fikk opplyst ulempen, slik den er gjengitt med svaret: «serveren må lese flere saker, og at en sak løsningen ikke forstår, kan stoppe en annen sak om den samme posten». Modellen er beskrevet i [#3325](https://github.com/khjohns/endringsmeldinger/issues/3325). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#aksepten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Kan totalentreprenøren godta et svar i en eldre sak når en nyere sak bestrider den samme posten? Eksempel: En endringsordre gir 10 dager. Totalentreprenøren krever 20 i sak 2 og godtar 10. mars at kravet er avslått. Byggherren svarer 12. mars likevel 14 dager i sak 2. Totalentreprenøren bestrider 14. mars den samme posten i sak 3 og krever 18. 16. mars vil totalentreprenøren godta de 14 dagene i sak 2. Nei, ikke så lenge sak 3 bestrider posten. Totalentreprenøren kan trekke kravet i sak 3 og så godta de 14. Har en ny endringsordre alt gjort opp posten, kan svaret i sak 2 ikke godtas.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, men det endrer ikke posten. Sak 2 viser at de 14 dagene er godtatt, og sak 3 bestrider fortsatt posten og krever 18. Byggherren fører bare oppgjøret i sak 3.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Ja, og da er posten ikke lenger bestridt i sak 3. De 14 dagene gjelder. Løsningen avslutter da et krav totalentreprenøren ikke har trukket.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "D"
+tekst = '''
+En ny sak kan ikke bestride posten så lenge den første er åpen. Totalentreprenøren krever 18 i sak 2, og spørsmålet oppstår ikke. Én post kan da ikke skilles ut i en egen sak. Det endrer EO-U49 punkt 38, EO-U56, EO-U59 regel 6 og EO-U76 punkt 4.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''
