@@ -85,6 +85,7 @@
     {levering}
     {vedleggslevering}
     deler={traaddelene(u)}
+    {endringsordren}
     {innhold}
     paaberopelse={saken.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}

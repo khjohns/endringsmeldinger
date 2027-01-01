@@ -213,6 +213,26 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
     );
   });
 
+  it('heter handlingen etter forholdet når påberopelsen ikke gjelder en irregulær endring', async () => {
+    const j = medEposten([opprettet], 'TE', VARSEL);
+    const svikt = skrevet(j, 'TE', {
+      type: 'krav',
+      spor: 'forhold',
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        klar_over_forholdet: '2026-10-01',
+      },
+      varsler: [iEposten(j)],
+      utdypning: 'Fjell høyere enn antatt.',
+    });
+    await visSaken(medEposten(svikt, 'TE', VARSEL, { sendt: '2026-10-06' }), 'TE', 'forhold');
+    expect(
+      await screen.findByRole('button', { name: /^Bytt varselet om forholdet/ })
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: /irregulær endring/ })).toBeNull();
+  });
+
   it('fjerner datokontrollen når bare det senere varselet står igjen (punkt 17)', async () => {
     await visSaken(medEposten(medBegge, 'TE', VARSEL, { sendt: '2026-09-18' }), 'TE', 'forhold');
     await aapne(/^Bytt varselet om irregulær endring/);

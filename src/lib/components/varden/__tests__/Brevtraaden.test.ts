@@ -69,7 +69,10 @@ const brevet = (...svar: Record<string, unknown>[]): Handling => ({
 function datolinja(u: Utledning, dokument: string, spor: Spor): string[] {
   const alle = new Map(brevene(u).map((b) => [b.id, b]));
   return TRAADEN.datolinja(brevtraaden(u).get(dokument) ?? [], spor, (id) => alle.get(id)).map(
-    (ledd) => ledd.map((l) => ('brev' in l ? brevref(l.brev) : l.tekst)).join('')
+    (ledd) =>
+      ledd
+        .map((l) => ('brev' in l ? brevref(l.brev) : 'tekst' in l ? l.tekst : 'endringsordren'))
+        .join('')
   );
 }
 

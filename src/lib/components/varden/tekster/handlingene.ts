@@ -30,6 +30,9 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
 
 export const ukjentHandling = (noekkel: string) => `Handlingen ${noekkel}`;
 
+/** Byttet av varselet når påberopelsen gjelder noe annet enn en irregulær endring (språkfila, «Hvor noe er varslet»). */
+export const BYTT_VARSELET_OM_FORHOLDET = 'Bytt varselet om forholdet';
+
 /** Varselet med hjemmelen kjernen gir handlingen (OV-U5, #1703). */
 export const varselet = (type: string, hjemmel: string) =>
   `${type === 'sende_varsel' ? 'Send varsel' : 'Registrer et varsel som er sendt på annen måte'} etter ${punkt(hjemmel)}`;

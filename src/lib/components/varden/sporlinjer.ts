@@ -1,3 +1,4 @@
+import { endringsordrenFor } from './endringsordresvaret';
 import { akseptfristen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -82,7 +83,10 @@ export function sporlinjene(
       brev:
         kode === 'enige' && enige[s].length
           ? SAKEN.brevene(enige[s])
-          : kode !== 'ingen_varsel_eller_krav' && b
+          : // Endringsordren er det siste svaret, så brevet med svaret vises ikke her (#3728).
+            kode !== 'ingen_varsel_eller_krav' &&
+              b &&
+              !(u && kode === 'byggherren_har_svart' && endringsordrenFor(u, s) === 'svaret')
             ? brevref(b)
             : null,
       tillegg: [
