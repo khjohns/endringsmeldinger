@@ -8,8 +8,8 @@
  * X6 er forløpene i #3671. Hvert forløp leser utfallet i den nye saken, og at den gamle er uendret.
  *
  * Serveren stempler brevene med klokka i basen, så brevene i den gamle saken har dagens dato.
- * Dokumentene har datoene i forløpet. Løsningen sammenligner dem ikke. N53 b, der en endringsordre
- * omfatter den gamle saken, er ikke med. Krever `KOE_SQLSERVER_TILKOBLING`.
+ * Dokumentene har datoene i forløpet. Løsningen sammenligner dem ikke (svar 3 i #3670).
+ * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -22,6 +22,7 @@ import { veggklokke } from '../../kjerne/tester/testmiljoe.ts';
 import type { Foresporselshenvisning, Journalrad } from '../../kjerne/typer.ts';
 import { varsleneForFristkravet } from '../../kjerne/utledning/varslene.ts';
 import { sql } from '../datalag.ts';
+import { endringsordrekroppen } from './endringsordrekropp.ts';
 import { lesSaken } from '../lager.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
 import {
@@ -53,6 +54,7 @@ const ENDRING = { ...FORHOLDET, underkategori: 'irregulaer_endring' };
 const SVIKT = { ...FORHOLDET, hovedkategori: 'svikt', underkategori: 'medvirkning' };
 const TREKKET = { handling: 'trekk', spor: 'forhold' };
 const SAK_AVSLUTTET = { kropp: { rule: 'SAK_AVSLUTTET' } };
+const SAK_I_ENDRINGSORDRE = { kropp: { rule: 'INNGAAR_I_ENDRINGSORDRE' } };
 const FORESPORSELEN = { handling: 'foresporsel' };
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak med det gamle brevet (#3671)', () => {
@@ -443,6 +445,29 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak med det gamle brevet (#3671)',
       return ny;
     });
     expect(await gammel.foresporslene()).toMatchObject([{ svar: null, venterPaaDagene: true }]);
+  });
+
+  it('N53 b: har en endringsordre stengt den gamle saken, kan totalentreprenøren bruke varselet og byggherren forespørselen i den nye', async () => {
+    const gammel = await gammelMedForesporsel();
+    const utstedt = await kall(baner.server.url, '/api/kjerne/endringsordrer', {
+      bruker: o.bh,
+      prosjektId: o.prosjekt.id,
+      kropp: await endringsordrekroppen(o, [gammel.sakId]),
+    });
+    expect(utstedt.status, JSON.stringify(utstedt.kropp)).toBe(201);
+    expect(await gammel.avvist(FORESPORSELEN)).toMatchObject(SAK_I_ENDRINGSORDRE);
+
+    await utenAaEndre(gammel, async () => {
+      const { ny, varsel } = await nyMedVarselet();
+      const f = await ny.dokument('BH', SPURT, foresporselen);
+      await ny.send(fristkrav(6), iKravet({ viser_til: [somVarsel(varsel)] }));
+      expect(await varsleneIKravet(ny)).toMatchObject([
+        { hjemmel: '33.4', henvisning: { dokument: varsel.hendelse, dato: VARSLET } },
+      ]);
+      await ny.send(fristsvar({ dager: 6 }), motSvaretPaa(somForesporsel(f)));
+      expect(await ny.les('fristutfall.S')).toEqual(tapt('33.6.2', 6));
+      return ny;
+    });
   });
 
   it('N53 c: har totalentreprenøren krevd 6 dager i den gamle saken, kan byggherren si at alle de 8 i den nye kom for sent etter punkt 33.6.1', async () => {

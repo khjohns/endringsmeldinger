@@ -1440,7 +1440,6 @@ sted = [
 belegg = ["EO-U59 regel 1", "EO-U49", "BF-53"]
 utfall = "med videre"
 endring = "Bestridelsen følger hver post og ikke gruppen (EO-U76)."
-grunn = "Feil i dag: Serveren skriver ikke henvisningsraden for en bestridelse (SV-74 og DO-88)."
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Kjedene er ikke med."
 tema = ["bestridelse og fradrag", "flere saker", "rapporten, sakslisten og visningen"]
