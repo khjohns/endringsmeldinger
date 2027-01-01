@@ -295,7 +295,7 @@ export function postene(
 }
 
 /**
- * Postene som emne i en avvisning, og ordet for dem etterpå: «Post F1 og F2 i endringsordre EO-1». Har
+ * Postene som emne i en avvisning, og ordet for dem etterpå: «Postene F1 og F2 i endringsordre EO-1». Har
  * avslaget ingen post bak seg, omtales det med `avslaget`.
  */
 export function posteneSomEmne(
@@ -306,7 +306,11 @@ export function posteneSomEmne(
   const navnene = new Map<string, string[]>();
   for (const { navn, endringsordre } of postene)
     navnene.set(endringsordre, [...(navnene.get(endringsordre) ?? []), navn]);
-  const emne = liste([...navnene].map(([eo, n]) => `post ${liste(n)} i endringsordre ${eo}`));
+  const emne = liste(
+    [...navnene].map(
+      ([eo, n]) => `${n.length > 1 ? 'postene' : 'post'} ${liste(n)} i endringsordre ${eo}`
+    )
+  );
   return { emne: stor(emne), ordet: postene.length > 1 ? 'postene' : 'posten' };
 }
 
@@ -323,7 +327,7 @@ function bestridtIFlereSaker(sakene: readonly SakenForPostene[]): Avvisning | nu
         );
         return avvis(
           'BESTRIDT_I_FLERE_SAKER',
-          `${emne} er bestridt både i ${sak.omtalt} og i ${annen.omtalt}. ${stor(ordet)} kan bare gjøres opp i én av dem. Fjern en av sakene.`
+          `${emne} er bestridt både i ${sak.omtalt} og i ${annen.omtalt}. ${stor(ordet)} kan bare gjøres opp i én av dem. Fjern en av sakene fra endringsordren.`
         );
       }
   return null;

@@ -10,7 +10,6 @@
     sakenErAapen,
     erTrukket,
     IKKE_SENDT,
-    brevhindring,
     type Kjernesakkontekst,
     USIKKERT,
     slikDenVises,
@@ -909,32 +908,23 @@
    * går da tilbake dit med valgene i behold, og brevkontrollen bygges på nytt derfra (oppdragsgiver
    * 07.11, punkt 2 i #1596). Er versjonen uendret, kan en annen sak ha fått nummeret. Brevet lages
    * da igjen av den samme kommandoen, så teksten og hodet avsenderen godkjenner, er det som sendes
-   * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, for eksempel fordi en annen sak
-   * bestrider den samme posten (EO-U92), går avsenderen tilbake til skjemaet med grunnen.
+   * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, står brevet og meldingen fra
+   * sendingen. Hindret en annen sak brevet (EO-U92), går avsenderen tilbake til skjemaet med serverens
+   * grunn, også når sakene ikke kunne hentes på nytt.
    */
   async function byggPaaNytt(k: Kontroll, endret: string = MOTTATT.sakenEndret) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
-    if (kjernesak.versjon !== k.versjon) {
+    const annenSak = kjernesak.sendeavvisning?.annenSak;
+    if (annenSak || kjernesak.versjon !== k.versjon) {
       kjernesak.fjernFeil();
       tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      melding = { tekst: usendt ? IKKE_SENDT : endret, art: 'endret' };
+      const tekst = annenSak ? `${IKKE_SENDT} ${annenSak}` : usendt ? IKKE_SENDT : endret;
+      melding = { tekst, art: 'endret' };
       await fokuser(() => meldingen);
       return;
     }
-    const { brevet, aarsak } = brevTilKontrollen(
-      kjernesak,
-      k.kommando,
-      k.vedlegg,
-      (b) => b && brevhindring(b)
-    );
-    if (!brevet) {
-      if (!aarsak) return;
-      kjernesak.fjernFeil();
-      tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      melding = { tekst: aarsak, art: 'endret' };
-      await fokuser(() => meldingen);
-      return;
-    }
+    const { brevet } = brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
+    if (!brevet) return;
     // LV-U2.
     tilArbeid({ ...arbeid, ...brevet }, valgt, true);
   }

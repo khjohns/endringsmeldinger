@@ -2,7 +2,7 @@
  * Serveren avviser kravet fordi en annen sak har bestridt den samme posten etter at brevet ble laget
  * (#3325, EO-U92, EO-U76 punkt 4). Totalentreprenøren går tilbake til skjemaet og ser grunnen.
  */
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { minnebane, type Bane } from '#kjerne/tester/bane.ts';
 import { FRISTTABELLEN, kjoer } from '#kjerne/tester/kjoerer.ts';
@@ -56,7 +56,20 @@ const STEG: Handling[] = [
 const trykk = async (navn: string | RegExp) =>
   fireEvent.click((await screen.findAllByRole('button', { name: navn }))[0]!);
 
-it('kravet serveren avviser på grunn av en annen sak, går tilbake til skjemaet med grunnen', async () => {
+const GRUNNEN =
+  'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Kravet kan ikke sendes så lenge posten er bestridt der.';
+
+it.each([
+  ['sakene hentes på nytt', null],
+  ['saken selv ikke kan hentes på nytt', 'KOE-2'],
+  ['den andre saken ikke kan hentes på nytt', 'KOE-3'],
+  ['endringsordren ikke kan hentes på nytt', 'EO-1'],
+])('serverens grunn står i skjemaet, og brevkontrollen er lukket, når %s', async (_, feiler) => {
+  const konsollen = vi.spyOn(console, 'error').mockImplementation(() => {});
+  let avvist = false;
+  const ellerFeil = (sakId: string) => {
+    if (avvist && k.kodeFor(sakId) === feiler) throw new ApiError(503, 'Serveren svarte ikke.');
+  };
   const bane = (kode: 'eo' | 'koe', loepenummer: number) =>
     minnebane({
       sakstittel: `Saken ${kode.toUpperCase()}-${loepenummer}`,
@@ -74,6 +87,7 @@ it('kravet serveren avviser på grunn av en annen sak, går tilbake til skjemaet
     prosjektId: 'p-1',
     part: 'TE',
     lesSak: async (id) => {
+      ellerFeil(id);
       const annen = [...k.saker.values()].find((b: Bane) => b.sakId === id)!;
       const journal = await annen.journal();
       return {
@@ -85,6 +99,7 @@ it('kravet serveren avviser på grunn av en annen sak, går tilbake til skjemaet
       };
     },
     hent: async () => {
+      ellerFeil(koe2.sakId);
       const journal = await koe2.journal();
       return {
         versjon: journal.length,
@@ -102,7 +117,8 @@ it('kravet serveren avviser på grunn av en annen sak, går tilbake til skjemaet
     send: async () => {
       // Den andre saken bestrider posten etter at brevet ble laget.
       await k.send(bestridelsen('KOE-3'));
-      const message = 'Posten er bestridt i en annen sak.';
+      avvist = true;
+      const message = GRUNNEN;
       throw new ApiError(400, message, {
         success: false,
         error: 'REGELBRUDD',
@@ -129,13 +145,10 @@ it('kravet serveren avviser på grunn av en annen sak, går tilbake til skjemaet
   );
   await trykk('Send til byggherren');
 
-  expect(
-    await screen.findByText(
-      'Brevet ble ikke sendt. Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Kravet kan ikke sendes så lenge posten er bestridt der.'
-    )
-  ).toBeVisible();
+  expect(await screen.findByText(`Brevet ble ikke sendt. ${GRUNNEN}`)).toBeVisible();
   expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
   expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(
     'Pelingen forsinker overtakelsen.'
   );
+  konsollen.mockRestore();
 });

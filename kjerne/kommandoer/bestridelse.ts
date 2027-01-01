@@ -380,7 +380,6 @@ export function sperrenForPosten(
       ? utsagneneKravetGjelder(u.bestridelsen.utsagn, k)
       : utsagneneISvaret(u, u.bestridelsen.utsagn, k.spor);
   if (!mine.length) return null;
-  const detSamme = somStaar(mine).length ? 'den samme posten' : 'det samme avslaget';
 
   const eoKode = sakensKode(endringsordren.sakskode);
   const { behandlet, bestridt } = SPERREN[k.type];
@@ -389,7 +388,7 @@ export function sperrenForPosten(
   if (!brevet || !utled(lest, kjerne.regler).forstaatt)
     return avvis(
       'SAK_IKKE_FORSTAATT',
-      `Endringsordre ${eoKode} har innhold som ikke kan leses her. Det er derfor uklart om en annen sak bestrider ${detSamme}. Last siden på nytt og prøv igjen.`
+      `Endringsordre ${eoKode} har innhold som ikke kan leses her. Det er derfor uklart om det samme er bestridt i en annen sak. Last siden på nytt og prøv igjen.`
     );
   const andre = bestridelseneIEndringsordren(lest)
     .filter((x) => x.sak !== sakId)
@@ -405,7 +404,7 @@ export function sperrenForPosten(
     if (!annen.u.forstaatt)
       return avvis(
         'SAK_IKKE_FORSTAATT',
-        `${stor(annen.omtalt)} har innhold som ikke kan leses her. Det er derfor uklart om den bestrider ${detSamme}. Last siden på nytt og prøv igjen.`
+        `${stor(annen.omtalt)} har innhold som ikke kan leses her. Det er derfor uklart om det samme er bestridt der. Last siden på nytt og prøv igjen.`
       );
     const art = mine.map((b) => postenISaken(b, annen.u)).find((x) => x !== null);
     if (art)
@@ -422,7 +421,7 @@ export function sperrenForPosten(
   return hinder.art === 'gjort_opp'
     ? avvis(
         'UTSAGNET_ER_GJORT_OPP',
-        `${emne} er behandlet i en ny endringsordre etter ${hinder.sak}. ${behandlet} Er du uenig i den nye endringsordren, kan du bestride den i en egen sak.`
+        `${emne} er behandlet i en ny endringsordre for ${hinder.sak}. ${behandlet}`
       )
     : avvis(
         'UTSAGNET_ER_BESTRIDT',

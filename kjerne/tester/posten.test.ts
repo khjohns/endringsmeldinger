@@ -151,7 +151,7 @@ const AKSEPTEN = aksepten(2, 'S2b');
 
 const BESTRIDT_I_KOE_3 = 'Post F1 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»).';
 const behandletIKoe3 = (hindret: string) =>
-  `Post F1 i endringsordre EO-1 er behandlet i en ny endringsordre etter sak KOE-3 («Saken KOE-3»). ${hindret} Er du uenig i den nye endringsordren, kan du bestride den i en egen sak.`;
+  `Post F1 i endringsordre EO-1 er behandlet i en ny endringsordre for sak KOE-3 («Saken KOE-3»). ${hindret}`;
 
 describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () => {
   it('AK-01 og F4: svaret i den eldre saken kan ikke godtas mens en nyere sak bestrider posten', async () => {
@@ -232,7 +232,7 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
       fristkravet(3, [18, 9]),
     ];
     expect((await avvisningen(steg, AKSEPTEN))?.melding).toBe(
-      'Post F1 og F2 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Svaret kan ikke godtas så lenge postene er bestridt der.'
+      'Postene F1 og F2 i endringsordre EO-1 er bestridt i sak KOE-3 («Saken KOE-3»). Svaret kan ikke godtas så lenge postene er bestridt der.'
     );
   });
 
@@ -371,7 +371,7 @@ describe('to saker som bestrider den samme posten samtidig', () => {
     expect(utfall).toEqual({
       regel: 'BESTRIDT_I_FLERE_SAKER',
       melding:
-        'Post V1 i endringsordre EO-1 er bestridt både i sak KOE-2 og i sak KOE-3. Posten kan bare gjøres opp i én av dem. Fjern en av sakene.',
+        'Post V1 i endringsordre EO-1 er bestridt både i sak KOE-2 og i sak KOE-3. Posten kan bare gjøres opp i én av dem. Fjern en av sakene fra endringsordren.',
     });
   });
 
@@ -466,7 +466,7 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
     expect(await sperren(medUkjentKoe3())).toEqual({
       regel: 'SAK_IKKE_FORSTAATT',
       melding:
-        'Sak KOE-3 («Saken KOE-3») har innhold som ikke kan leses her. Det er derfor uklart om den bestrider den samme posten. Last siden på nytt og prøv igjen.',
+        'Sak KOE-3 («Saken KOE-3») har innhold som ikke kan leses her. Det er derfor uklart om det samme er bestridt der. Last siden på nytt og prøv igjen.',
     });
   });
 

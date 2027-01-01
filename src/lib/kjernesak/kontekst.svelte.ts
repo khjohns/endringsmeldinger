@@ -163,11 +163,17 @@ export interface Sendeavvisning {
   status: number;
   /** Forklaringen når lista over teamene hindret sendingen (DL-U21). */
   teamhindring?: string;
+  /** Serverens grunn når en annen sak eller EO-saken hindret brevet (EO-U92). */
+  annenSak?: string;
 }
 
 export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
   return feil instanceof ApiError && !erUsikkertUtfall(feil)
-    ? { status: feil.status, teamhindring: teamhindring(feil) ?? undefined }
+    ? {
+        status: feil.status,
+        teamhindring: teamhindring(feil) ?? undefined,
+        annenSak: ANNEN_SAK_ER_GRUNNEN.has(regelen(feil)) ? feil.message : undefined,
+      }
     : null;
 }
 
@@ -246,7 +252,7 @@ export const ENDRINGSORDREN_IKKE_LEST =
 
 /** En annen sak som kan ha bestridt den samme posten, kunne ikke leses (EO-U92). */
 export const SAKEN_IKKE_LEST =
-  'En annen sak som har bestridt noe i den samme endringsordren, kunne ikke hentes. Det er derfor uklart om den bestrider den samme posten. Last siden på nytt og prøv igjen.';
+  'En annen sak som har bestridt noe i den samme endringsordren, kunne ikke hentes. Det er derfor uklart om det samme er bestridt der. Last siden på nytt og prøv igjen.';
 
 /**
  * Årsaken til at brevet ikke kan sendes, før det er vist (#1264); `null` når det kan sendes.
