@@ -737,7 +737,7 @@ endring = "Innsigelsen gjelder alle kravpostene som bygger på varselet, når by
 dekning = "delvis"
 i_det_nye = "Innsigelsen i brevet: varsler.poster avgrenser innsigelsen, men brevet sier ikke hvilke kravposter den ikke gjelder"
 tema = ["brevet"]
-dekker = ["M:F3222c"]
+dekker = ["M:F3222c", "M:F3661ar"]
 
 [[regel]]
 id = "TK-57"
