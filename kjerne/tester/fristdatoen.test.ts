@@ -337,20 +337,20 @@ describe('ny frist ved kravet (BF-45 U-5, KA-U77, FT-96, FT-97, #3687)', () => {
     },
     { handling: 'krav', sak, spor: 'frist', frister: frister({ 1: krevd }), navn: `${sak}-f` },
   ];
-  /** Fristen som gjelder, og den nye datoen ved kravet på `krevd` dager i saken. */
-  async function datoene(steg: Handling[], sak: string, krevd: number) {
+  /** Fristen som gjelder, og den nye datoen ved kravet på `krevd` dager for fristen `id` i saken. */
+  async function datoene(steg: Handling[], sak: string, krevd: number, id = 1) {
     const l = forlengelseneISakene(await sakeneEtter(steg));
-    const iEndringsordrene = l.iEndringsordrene.filter((f) => f.fristId === 1);
+    const iEndringsordrene = l.iEndringsordrene.filter((f) => f.fristId === id);
     const frist = {
       sakId: sak,
       dato: iKontrakten,
-      utenNyFrist: l.utenNyFrist.includes(sak),
-      ...fristUtenSaken(iKontrakten, 1, iEndringsordrene, [], sak),
+      utenNyFrist: l.utenNyFrist.some(
+        (x) => x.sakId === sak && (x.fristId === null || x.fristId === id)
+      ),
+      ...fristUtenSaken(iKontrakten, id, iEndringsordrene, [], sak),
     };
-    return {
-      gjeldende: frist.gjeldende,
-      nyDato: datoVedFristkrav(frist, krevd)?.nyDato ?? null,
-    };
+    const ved = datoVedFristkrav(frist, krevd);
+    return { gjeldende: frist.gjeldende, nyDato: ved?.nyDato ?? null };
   }
   const gir = (eo: string, sak: string, dager: number) =>
     endringsordre(eo, [sak], [post(`F-${eo}`, { 1: dager }, { gjelder: [`${sak}-f`] })]);
@@ -422,16 +422,57 @@ describe('ny frist ved kravet (BF-45 U-5, KA-U77, FT-96, FT-97, #3687)', () => {
 
   it('KOE-2 bestrider en post for frist 1 og krever også dager for frist 2: dagene der legges til', async () => {
     const steg = [EO1, ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14, 2: 8 })];
-    const l = forlengelseneISakene(await sakeneEtter(steg));
-    const iFrist2 = l.iEndringsordrene.filter((f) => f.fristId === 2);
-    const frist = {
-      sakId: 'KOE-2',
-      dato: iKontrakten,
-      utenNyFrist: l.utenNyFrist.includes('KOE-2'),
-      ...fristUtenSaken(iKontrakten, 2, iFrist2, [], 'KOE-2'),
-    };
-    expect(datoVedFristkrav(frist, 8)).toEqual({ erstatter: 0, nyDato: '2027-03-09' });
+    expect(await datoene(steg, 'KOE-2', 8, 2)).toEqual({
+      gjeldende: '2027-03-01',
+      nyDato: '2027-03-09',
+    });
   });
+
+  it('EO-2 erstatter bare posten for frist 1 av to KOE-2 har bestridt: kravet og svaret for frist 2 har fortsatt ny frist', async () => {
+    const steg = [
+      endringsordre('EO-1', [], [post('F1', { 1: 10 }), post('F2', { 2: 5 })]),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F2'], { 1: 20, 2: 9 }),
+      svaret('KOE-2', [0, 7]),
+      { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' },
+      revisjonen([14, 8]),
+      ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16 }),
+      gir('EO-2', 'KOE-3', 16),
+    ];
+    expect(await datoene(steg, 'KOE-2', 20)).toEqual({ gjeldende: '2027-03-17', nyDato: null });
+    const gjeldende = '2027-03-06';
+    expect(await datoene(steg, 'KOE-2', 9, 2)).toEqual({ gjeldende, nyDato: '2027-03-10' });
+    expect(await datoene(steg, 'KOE-2', 8, 2)).toEqual({ gjeldende, nyDato: '2027-03-09' });
+  });
+
+  it('posten som erstatter den bestridte, har også dager for frist 2: kravet i KOE-2 om frist 2 har ikke ny frist', async () => {
+    const steg = [
+      EO1,
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 20, 2: 8 }),
+      svaret('KOE-2', [0, 0]),
+      { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' },
+      ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16, 2: 3 }),
+      endringsordre('EO-2', ['KOE-3'], [post('F2', { 1: 16, 2: 3 }, { gjelder: ['KOE-3-f'] })]),
+    ];
+    expect(await datoene(steg, 'KOE-2', 8, 2)).toEqual({ gjeldende: '2027-03-04', nyDato: null });
+  });
+
+  it.each([
+    ['kravet står', [], ['KOE-2']],
+    ['kravet er trukket', [{ handling: 'trekk', sak: 'KOE-2', spor: 'frist' }], []],
+    [
+      'totalentreprenøren har godtatt at kravet er avslått',
+      [svaret('KOE-2', [0]), { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' }],
+      [],
+    ],
+  ])(
+    'KOE-2 har bestridt posten, og %s: posten er bestridt bare når bestridelsen virker, og et nytt krav erstatter dagene (EO-U76 punkt 1 og 4)',
+    async (_, videre, bestridtAv) => {
+      const [posten] = forlengelseneISakene(
+        await sakeneEtter([...DELVIS, ...videre])
+      ).iEndringsordrene;
+      expect(posten).toMatchObject({ dager: 10, erstattesAv: ['KOE-2'], bestridtAv });
+    }
+  );
 
   it('KOE-3 bestrider avslaget av kravet i KOE-2: kravet erstatter de 10 dagene posten bak avslaget har (EO-U73 ledd 1)', async () => {
     const steg = [

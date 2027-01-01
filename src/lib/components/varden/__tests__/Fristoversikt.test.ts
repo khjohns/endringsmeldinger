@@ -77,14 +77,32 @@ const TABELLEN: Fristtabellen = {
       dato: '2027-08-16',
       dagmulktbelagt: true,
       forlengelser: [
-        { sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10, bestridtAv: [] },
-        { sakId: 'denne', sakskode: { kode: 'koe', loepenummer: 17 }, dager: 14, bestridtAv: [] },
+        {
+          sakId: 'annen',
+          sakskode: { kode: 'eo', loepenummer: 9 },
+          dager: 10,
+          erstattesAv: [],
+          bestridtAv: [],
+        },
+        {
+          sakId: 'denne',
+          sakskode: { kode: 'koe', loepenummer: 17 },
+          dager: 14,
+          erstattesAv: [],
+          bestridtAv: [],
+        },
       ],
       // Lesepunktet regner datoen med kjernen, og listen, uten dagene i saken selv. Utvalget prøves
       // i `kjerne/tester/fristtabell.test.ts` og gjennom lesepunktet i `Fristkrav.test.ts`.
       gjeldende: '2027-08-26',
       forlengelserIAndreSaker: [
-        { sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10, bestridtAv: [] },
+        {
+          sakId: 'annen',
+          sakskode: { kode: 'eo', loepenummer: 9 },
+          dager: 10,
+          erstattesAv: [],
+          bestridtAv: [],
+        },
       ],
       utenforDatoenIAndreSaker: [],
     },

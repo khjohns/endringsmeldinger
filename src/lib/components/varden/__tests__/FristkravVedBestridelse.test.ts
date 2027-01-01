@@ -123,9 +123,12 @@ describe('Datoen i fristkravet mot en endringsordre (#3513, FT-97, EO-U73 ledd 2
           sakId: eo.sakId,
           sakskode: eo.sakskode!,
           dager: 10,
+          erstattesAv: bestrider ? [(await sak.journal())[0]!.sak_id] : [],
           bestridtAv: bestrider ? [(await sak.journal())[0]!.sak_id] : [],
         },
-        ...(andre ? [{ sakId: 'annen-sak', sakskode: null, dager: andre, bestridtAv: [] }] : []),
+        ...(andre
+          ? [{ sakId: 'annen-sak', sakskode: null, dager: andre, erstattesAv: [], bestridtAv: [] }]
+          : []),
       ]);
       await overtakelse();
       await dager('14');

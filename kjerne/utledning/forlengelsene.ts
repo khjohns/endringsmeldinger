@@ -9,15 +9,26 @@ import {
   registrerte,
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
-import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
+import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
 import { virksommeBestridelser } from './bestridelsen.ts';
 import { bestridtAvKravet, dageneEtterSvaret, erstattesMed, somStaar } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
 type MedSaken = Forlengelse & { sakId: string };
 
-/** Dagene i en post i en sendt endringsordre, med sakene som bestrider posten. */
-export type Postdager = MedSaken & { bestridtAv: string[] };
+/** Dagene i en post i en sendt endringsordre. */
+export type Postdager = MedSaken & {
+  /** Sakene der kravet sier hva dagene skal bli, også når bestridelsen er opphevet (EO-U76 punkt 4). */
+  erstattesAv: string[];
+  /** Sakene som bestrider posten nå (EO-U76 punkt 1). */
+  bestridtAv: string[];
+};
+
+/** En frist der ny frist ikke vises ved kravet i saken. `null` er alle fristene. */
+export interface UtenNyFrist {
+  sakId: string;
+  fristId: number | null;
+}
 
 /** Dagene i sakene i prosjektet, etter hva de brukes til (EO-U77). */
 export interface ForlengelseneISakene {
@@ -32,17 +43,19 @@ export interface ForlengelseneISakene {
   ikkeIEndringsordre: MedSaken[];
   /** Dagene byggherren bare har godkjent subsidiært, uten enighet. */
   ikkeTattMed: MedSaken[];
-  /** Sakene der ny frist ikke vises ved kravet. */
-  utenNyFrist: string[];
+  utenNyFrist: UtenNyFrist[];
 }
 
-const fristeneI = (p: StaaendePost): number[] =>
+const fristeneI = (p: StaaendePost | Endringsordrepost): number[] =>
   p.spor === 'frist' ? p.frister.flatMap((f) => f.frist_id ?? []) : [];
 
 const dageneIPosten = (id: string, fristId: number): string => `${id} ${fristId}`;
 
 const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
   bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
+
+const posteneBak = (bestridt: readonly BestridtUtsagn[]): Set<string> =>
+  new Set(somStaar(bestridt).map((p) => p.id));
 
 /**
  * Det dagene i saken gjør med postene den bestrider (EO-U73): postene som ikke teller lenger, og
@@ -66,18 +79,26 @@ function oppgjoeretISaken(u: Utledning): { erstattet: StaaendePost[]; dager: For
 }
 
 /**
- * Sakene der ny frist ikke vises ved kravet: en sendt endringsordre har svart på det, eller posten
- * saken bestrider, er erstattet uten at endringsordren svarte på kravet.
+ * Fristene der ny frist ikke vises ved kravet: en sendt endringsordre har svart på det, eller posten
+ * saken har bestridt, er erstattet uten at kravet er besvart. Det gjelder fristene i posten og i den nye.
  */
-const sakeneUtenNyFrist = (
+const fristeneUtenNyFrist = (
   saker: readonly { sakId: string; u: Utledning }[],
-  erstattet: ReadonlySet<string>
-): string[] =>
-  saker.flatMap(({ sakId, u }) =>
-    u.inngaarIEndringsordre || erstattesMed(bestridtOmFristen(u)).some((id) => erstattet.has(id))
-      ? [sakId]
-      : []
-  );
+  sendt: readonly { post: Endringsordrepost }[]
+): UtenNyFrist[] =>
+  saker.flatMap(({ sakId, u }): UtenNyFrist[] => {
+    if (u.inngaarIEndringsordre) return [{ sakId, fristId: null }];
+    const bestridt = new Set(erstattesMed(bestridtOmFristen(u)));
+    const nye = sendt.filter(({ post }) => post.erstatter?.some((id) => bestridt.has(id)));
+    const erstattet = new Set(nye.flatMap(({ post }) => post.erstatter ?? []));
+    const fristene = [
+      ...somStaar(bestridtOmFristen(u))
+        .filter((p) => erstattet.has(p.id))
+        .flatMap(fristeneI),
+      ...nye.flatMap(({ post }) => fristeneI(post)),
+    ];
+    return [...new Set(fristene)].map((fristId) => ({ sakId, fristId }));
+  });
 
 /**
  * Dagene i sakene i prosjektet som kjernen forstår. En post som er erstattet, teller ikke (EO-U59
@@ -95,9 +116,10 @@ export function forlengelseneISakene(
         : []
     )
   );
-  const bestridtePoster = saker.map(({ sakId, u }) => ({
+  const bestridelsene = saker.map(({ sakId, u }) => ({
     sakId,
-    poster: new Set(somStaar(bestridtOmFristen(u)).map((p) => p.id)),
+    alle: posteneBak(bestridtOmFristen(u)),
+    virksomme: posteneBak(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' })),
   }));
   const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));
   const postene = sendt.flatMap(({ sakId, post }) =>
@@ -107,7 +129,8 @@ export function forlengelseneISakene(
           dager: {
             ...f,
             sakId,
-            bestridtAv: bestridtePoster.flatMap((s) => (s.poster.has(post.id) ? [s.sakId] : [])),
+            erstattesAv: bestridelsene.flatMap((s) => (s.alle.has(post.id) ? [s.sakId] : [])),
+            bestridtAv: bestridelsene.flatMap((s) => (s.virksomme.has(post.id) ? [s.sakId] : [])),
           },
         }))
       : []
@@ -153,6 +176,6 @@ export function forlengelseneISakene(
     ],
     ikkeIEndringsordre,
     ikkeTattMed,
-    utenNyFrist: sakeneUtenNyFrist(saker, erstattet),
+    utenNyFrist: fristeneUtenNyFrist(saker, sendt),
   };
 }

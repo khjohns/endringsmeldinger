@@ -118,8 +118,6 @@ export type Saksmerking = Pick<Kontekst, 'sakskode' | 'kontraktsforkortelse'> &
     fristdatoer?: readonly Fristdato[];
     /** Sakene i prosjektet kjernen ikke forstår, som kan ha forlenget en frist (MM-U2, KA-U77). */
     sakerIkkeForstaatt?: readonly string[];
-    /** ID-ene til sakene der ny frist ikke vises ved kravet (FT-96). */
-    sakerUtenNyFrist?: readonly string[];
     /**
      * Klokka i basen, som serveren daterer brevet med, og nettleserens klokke da den ble lest
      * (U-5 i BF-46, svar C 25.11 i #2340). Demoruta gir klokka i demoen. Uten den brukes nettleserens
@@ -136,12 +134,15 @@ export type Fristdato = {
   fristId: number;
   dato: string;
   dagmulktbelagt: boolean;
+  /** ID-ene til sakene der ny frist ikke vises ved kravet om fristen (FT-96). */
+  sakerUtenNyFrist?: readonly string[];
   /** Dagene i de sendte endringsordrene i prosjektet, også i denne saken (EO-U77 punkt 1). */
   forlengelser?: readonly {
     sakId: string;
     sakskode: Sakskode | null;
     dager: number;
-    /** ID-ene til sakene som bestrider posten. */
+    /** ID-ene til sakene der kravet sier hva dagene skal bli, og til dem som bestrider posten nå. */
+    erstattesAv: readonly string[];
     bestridtAv: readonly string[];
   }[];
   /** Dagene som ikke flytter datoen, med grunnen, også i denne saken (EO-U77 punkt 2). */

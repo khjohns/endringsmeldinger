@@ -11,7 +11,8 @@ const DAGENE_I_SAKEN = 'spor/frist/utledning.ts:dageneISaken';
 const OPPGJOERET = 'utledning/forlengelsene.ts:oppgjoeretISaken';
 const I_SAKENE = 'utledning/forlengelsene.ts:forlengelseneISakene';
 const FRISTENE_I_POSTEN = 'utledning/forlengelsene.ts:fristeneI';
-const UTEN_NY_FRIST = 'utledning/forlengelsene.ts:sakeneUtenNyFrist';
+const POSTENE_BAK = 'utledning/forlengelsene.ts:posteneBak';
+const UTEN_NY_FRIST = 'utledning/forlengelsene.ts:fristeneUtenNyFrist';
 const BESTRIDT = 'utledning/forlengelsene.ts:bestridtOmFristen';
 
 export const DOKUMENTENE: Lesbar[] = [
@@ -139,7 +140,10 @@ export const DOKUMENTENE: Lesbar[] = [
   // KA-U77, EO-U73: sakene som bestrider en post, og sakene der ny frist ikke vises.
   ['utledning/oppgjoeret.ts', 'predikat', 'erstattesMed', [UTEN_NY_FRIST]],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', [UTEN_NY_FRIST]],
-  [UTEN_NY_FRIST, 'relasjon', 'sakId u', [UTEN_NY_FRIST]],
+  [UTEN_NY_FRIST, 'relasjon', 'post sakId u', [UTEN_NY_FRIST]],
+  ['Endringsordrepost', 'utsagn', 'erstatter', [UTEN_NY_FRIST]],
+  ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [UTEN_NY_FRIST, POSTENE_BAK]],
+  ['StaaendePost', 'frosset', 'id', [UTEN_NY_FRIST, POSTENE_BAK]],
   ['Bestridelsen', 'utsagn', 'utsagn', [BESTRIDT]],
   ['Utledning', 'relasjon', 'bestridelsen', [BESTRIDT]],
   ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [BESTRIDT, I_SAKENE]],
@@ -169,7 +173,7 @@ export const DOKUMENTENE: Lesbar[] = [
   [DAGENE_I_SAKEN, 'frosset svar', 'frister', [FORLENGELSENE, OPPGJOERET]],
   [DAGENE_I_SAKEN, 'relasjon', 'grunnlag', [FORLENGELSENE, OPPGJOERET]],
   ['Utledning', 'relasjon', 'journal', [I_SAKENE]],
-  [I_SAKENE, 'relasjon', 'dager i post poster sakId u', [I_SAKENE]],
+  [I_SAKENE, 'relasjon', 'alle dager i post sakId u virksomme', [I_SAKENE]],
   ['Endringsordrepost', 'utsagn', 'frister spor', [FRISTENE_I_POSTEN]],
   ['Postfrist', 'utsagn', 'frist_id', [FRISTENE_I_POSTEN]],
   ['Forlengelse', 'frosset svar', 'fristId', [I_SAKENE]],

@@ -11344,16 +11344,37 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dagene i kravet legges til en gang til etter at en endringsordre har svart på det (KA-U77)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['u.inngaarIEndringsordre || erstattesMed', 'erstattesMed']],
-    mal: ['endringsordren har svart på kravene', 'kravet i KOE-1 er besvart'],
+    endringer: [['if (u.inngaarIEndringsordre) return [{ sakId, fristId: null }];', '']],
+    mal: ['endringsordren har svart på kravene', 'endringsordren avslår kravet'],
   },
   {
     id: 'F3687b',
     feilklasse:
-      'posten saken bestrider, er erstattet, og dagene i kravet legges til dagene i den nye posten (EO-U59 regel 1)',
+      'posten saken har bestridt, er erstattet, og dagene i kravet legges til dagene i den nye posten (EO-U59 regel 1)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [[' || erstattesMed(bestridtOmFristen(u)).some((id) => erstattet.has(id))', '']],
+    endringer: [['[...new Set(fristene)].map((fristId) => ({ sakId, fristId }))', '[]']],
     mal: ['EO-2 svarer på kravet i KOE-3 og erstatter posten KOE-2 også har bestridt'],
+  },
+  {
+    id: 'F3687d',
+    feilklasse:
+      'en erstattet post skjuler ny frist også for en annen frist i saken, der posten står (#3687)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      [
+        '[...new Set(fristene)].map((fristId) => ({ sakId, fristId }))',
+        'fristene.length ? [{ sakId, fristId: null }] : []',
+      ],
+    ],
+    mal: ['EO-2 erstatter bare posten for frist 1 av to'],
+  },
+  {
+    id: 'F3687e',
+    feilklasse:
+      'posten regnes som bestridt etter at kravet er trukket eller avslaget er godtatt (EO-U76 punkt 1)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['s.virksomme.has(post.id)', 's.alle.has(post.id)']],
+    mal: ['og kravet er trukket', 'har godtatt at kravet er avslått'],
   },
   {
     id: 'F3687c',
@@ -11361,7 +11382,7 @@ const MUTASJONER: Mutasjon[] = [
       'dagene i kravet legges til dagene i posten saken bestrider, i stedet for å erstatte dem (EO-U73 ledd 2)',
     fil: `${K}/spor/frist/visning.ts`,
     endringer: [
-      ['datoMedTillegg(frist.dato, staar)', 'datoMedTillegg(frist.dato, [...staar, ...bestridt])'],
+      ['datoMedTillegg(frist.dato, staar)', 'datoMedTillegg(frist.dato, [...staar, ...erstattes])'],
     ],
     mal: [
       'dagene i den andre posten står',

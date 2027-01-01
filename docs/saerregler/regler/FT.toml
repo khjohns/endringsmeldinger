@@ -1517,7 +1517,7 @@ dekker = ["M:F766"]
 [[regel]]
 id = "FT-96"
 steg = 6
-regel = "Datoen i kravskjemaet regnes uten dagene i saken skjemaet gjelder. Ny frist vises ikke ved et krav en sendt endringsordre har svart på, eller når posten saken bestrider, er erstattet uten at kravet er besvart. En feil i den saken gjør heller ikke datoen ukjent."
+regel = "Datoen i kravskjemaet regnes uten dagene i saken skjemaet gjelder. Ny frist vises ikke ved et krav en sendt endringsordre har svart på, eller for en frist der posten saken har bestridt, er erstattet uten at kravet er besvart. En feil i den saken gjør heller ikke datoen ukjent."
 sted = [
   "kjerne/spor/frist/visning.ts:datoenEtterForlengelsene",
   "kjerne/spor/frist/visning.ts:datoVedFristkrav",
@@ -1527,12 +1527,13 @@ belegg = ["VS-U88 punkt 15", "EO-U59 regel 1", "HF-U5", "MM-U2"]
 utfall = "med videre"
 bygget = [
   "kjerne/tester/fristdatoen.test.ts: endringsordren har svart på kravene med %s: de har ikke ny frist, og 7 dager i KOE-3 legges til fristen slik den er",
+  "kjerne/tester/fristdatoen.test.ts: EO-2 erstatter bare posten for frist 1 av to KOE-2 har bestridt: kravet og svaret for frist 2 har fortsatt ny frist",
   "kjerne/tester/fristdatoen.test.ts: EO-2 svarer på kravet i KOE-3 og erstatter posten KOE-2 også har bestridt: kravet i KOE-2 har ikke ny frist (EO-U59 regel 1, EO-U74)",
 ]
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b"]
+dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b", "M:F3687d"]
 
 [[regel]]
 id = "FT-97"
@@ -1552,7 +1553,7 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Bestridelse: Finnes ikke."
 tema = ["bestridelse og fradrag", "fristberegning", "flere saker"]
-dekker = ["M:F3687c"]
+dekker = ["M:F3687c", "M:F3687e"]
 
 [[regel]]
 id = "FT-98"

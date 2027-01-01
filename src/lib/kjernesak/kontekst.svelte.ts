@@ -711,11 +711,10 @@ export function lagKjernesak(valg: Kjernesakvalg) {
      */
     get fristdatoer(): readonly GjeldendeFristdato[] {
       const ikkeForstaatt = sak?.merking?.sakerIkkeForstaatt ?? [];
-      const utenNyFrist = sak?.merking?.sakerUtenNyFrist?.includes(sakId) ?? false;
       return (sak?.merking?.fristdatoer ?? []).map((d) => ({
         ...d,
         sakId,
-        utenNyFrist,
+        utenNyFrist: d.sakerUtenNyFrist?.includes(sakId) ?? false,
         forlengelserIAndreSaker: (d.forlengelser ?? []).filter((f) => f.sakId !== sakId),
         utenforDatoenIAndreSaker: (d.utenforDatoen ?? []).filter((f) => f.sakId !== sakId),
         gjeldende: datoenEtterForlengelsene(

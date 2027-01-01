@@ -382,8 +382,9 @@ export interface Forlengelseslinje extends SakIFristtabellen {
   dager: number;
 }
 
-/** Dagene i en post i en sendt endringsordre, med ID-ene til sakene som bestrider posten. */
+/** Dagene i en post i en sendt endringsordre, med ID-ene til sakene som i `Postdager`. */
 export interface Endringsordrelinje extends Forlengelseslinje {
+  erstattes_av: string[];
   bestridt_av: string[];
 }
 
@@ -407,6 +408,8 @@ export interface Fristtabellinje {
    * i `saker_ikke_forstaatt` kan ha forlenget fristen (MM-U2).
    */
   dato_etter_forlengelsene: string | null;
+  /** ID-ene til sakene der ny frist ikke vises ved kravet om fristen (FT-96). */
+  saker_uten_ny_frist: string[];
   /** Dagene i postene i de sendte endringsordrene (EO-U77 punkt 1). */
   forlengelser: Endringsordrelinje[];
   /**
@@ -422,8 +425,6 @@ export interface Fristtabellinje {
 export interface Fristtabellsvar {
   frister: Fristtabellinje[];
   saker_ikke_forstaatt: SakIFristtabellen[];
-  /** ID-ene til sakene der ny frist ikke vises ved kravet (FT-96). */
-  saker_uten_ny_frist: string[];
 }
 
 /** Dagene i saken `sakId` for en frist i fristtabellen (`forlengelseneISaken`). */
@@ -487,9 +488,13 @@ export const datoenEtterForlengelsene = (
   utenom?: string
 ): string | null => fristUtenSaken(dato, fristId, forlengelser, ikkeForstaatt, utenom).gjeldende;
 
+const summen = (dagene: readonly { dager: number }[]): number =>
+  dagene.reduce((sum, f) => sum + f.dager, 0);
+
 /**
- * Den nye datoen et fristkrav i saken `sakId` gir, uten dagene i postene saken bestrider, som kravet
- * skal erstatte (`erstatter`, FT-97, EO-U73 ledd 2), eller `null` når ny frist ikke vises (FT-96).
+ * Den nye datoen et fristkrav i saken `sakId` gir, uten dagene kravet skal erstatte (`erstatter`,
+ * FT-97, EO-U73 ledd 2), eller `null` når ny frist ikke vises (FT-96). `bestridt` er de av dagene saken
+ * bestrider nå.
  */
 export function datoVedFristkrav(
   frist: {
@@ -497,15 +502,22 @@ export function datoVedFristkrav(
     dato: string;
     gjeldende: string | null;
     utenNyFrist: boolean;
-    forlengelserIAndreSaker: readonly { dager: number; bestridtAv: readonly string[] }[];
+    forlengelserIAndreSaker: readonly {
+      dager: number;
+      erstattesAv: readonly string[];
+      bestridtAv: readonly string[];
+    }[];
   },
   krevd: number | undefined
 ) {
   if (frist.gjeldende === null || frist.utenNyFrist) return null;
-  const bestridt = frist.forlengelserIAndreSaker.filter((f) => f.bestridtAv.includes(frist.sakId));
-  const staar = frist.forlengelserIAndreSaker.filter((f) => !bestridt.includes(f));
+  const erstattes = frist.forlengelserIAndreSaker.filter((f) =>
+    f.erstattesAv.includes(frist.sakId)
+  );
+  const staar = frist.forlengelserIAndreSaker.filter((f) => !erstattes.includes(f));
   return {
-    erstatter: bestridt.reduce((sum, f) => sum + f.dager, 0),
+    erstatter: summen(erstattes),
+    bestridt: summen(erstattes.filter((f) => f.bestridtAv.includes(frist.sakId))),
     nyDato: krevd ? forlengetFrist(datoMedTillegg(frist.dato, staar), krevd) : null,
   };
 }
@@ -545,10 +557,14 @@ export function fristtabellsvaret(
         iEndringsordrene,
         ikkeForstaatt
       ),
+      saker_uten_ny_frist: utenNyFrist
+        .filter((x) => x.fristId === null || x.fristId === f.fristId)
+        .map((x) => x.sakId),
       forlengelser: iEndringsordrene
         .filter((x) => x.fristId === f.fristId)
         .map((x) => ({
           ...linje(x),
+          erstattes_av: x.erstattesAv,
           bestridt_av: x.bestridtAv,
         })),
       ikke_tatt_med: utenforDatoen.flatMap((x) =>
@@ -558,6 +574,5 @@ export function fristtabellsvaret(
       ),
     })),
     saker_ikke_forstaatt: ikkeForstaatt.map(sak),
-    saker_uten_ny_frist: utenNyFrist,
   };
 }

@@ -29,7 +29,7 @@ describe('saken med merkingen (review av #2202)', () => {
     const sakskode = { kode: 'koe', loepenummer: 17 };
     vi.mocked(apiFetch)
       .mockResolvedValueOnce({ ...SAKEN, part, sakskode, kontraktsforkortelse: null })
-      .mockResolvedValueOnce({ frister: [], saker_ikke_forstaatt: [], saker_uten_ny_frist: [] });
+      .mockResolvedValueOnce({ frister: [], saker_ikke_forstaatt: [] });
     const sak = await hentKjernesakMedMerking('s-1', 'p-1');
     expect(sak.merking?.sakskode).toEqual(sakskode);
     expect(vi.mocked(apiFetch).mock.calls.map(([sti]) => sti)).toEqual([
@@ -75,11 +75,13 @@ describe('saken med merkingen (review av #2202)', () => {
             dato: '2027-03-01',
             dagmulktbelagt: true,
             dato_etter_forlengelsene: '2027-03-11',
+            saker_uten_ny_frist: ['s-2'],
             forlengelser: [
               {
                 sak_id: 'eo-1',
                 sakskode,
                 dager: 10,
+                erstattes_av: ['s-1', 's-3'],
                 bestridt_av: ['s-1'],
               },
             ],
@@ -87,20 +89,20 @@ describe('saken med merkingen (review av #2202)', () => {
           },
         ],
         saker_ikke_forstaatt: [],
-        saker_uten_ny_frist: ['s-2'],
       });
     const { merking } = await hentKjernesakMedMerking('s-1', 'p-1');
-    expect(merking?.sakerUtenNyFrist).toEqual(['s-2']);
     expect(merking?.fristdatoer).toEqual([
       {
         fristId: 1,
         dato: '2027-03-01',
         dagmulktbelagt: true,
+        sakerUtenNyFrist: ['s-2'],
         forlengelser: [
           {
             sakId: 'eo-1',
             sakskode,
             dager: 10,
+            erstattesAv: ['s-1', 's-3'],
             bestridtAv: ['s-1'],
           },
         ],
