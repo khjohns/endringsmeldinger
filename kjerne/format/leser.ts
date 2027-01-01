@@ -385,12 +385,7 @@ function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokum
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   if (varsel) {
-    if (
-      'godkjenner_hele_kravet' in e ||
-      'maa_godtas_paa_nytt' in e ||
-      'uten_virkning' in e ||
-      'akseptfrist' in e
-    )
+    if ('godkjenner_hele_kravet' in e || 'maa_godtas_paa_nytt' in e || 'akseptfrist' in e)
       throw new Uforstaatt(`${sti}: svaret på varselet kan ikke avgjøre kravet`);
   } else if (spor === 'frist' && typeof e.godkjenner_hele_kravet !== 'boolean')
     throw new Uforstaatt(`${sti}: fristsvaret skal lagre om hele kravet godkjennes`);
@@ -409,7 +404,6 @@ function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokum
       sammenfall: e.godkjenner_hele_kravet === true && !e.maa_godtas_paa_nytt,
       ...(!varsel && { godkjenner_hele_kravet: e.godkjenner_hele_kravet as boolean }),
       ...(e.maa_godtas_paa_nytt === true && { maa_godtas_paa_nytt: true as const }),
-      ...(e.uten_virkning !== undefined && { uten_virkning: e.uten_virkning as string[] }),
       ...(vederlag && !varsel && { svarplikt_3412: e.svarplikt_3412 as boolean }),
     },
   };

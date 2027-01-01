@@ -174,7 +174,6 @@ export const FRISTSVAR = objekt(
     maa_godtas_paa_nytt: { const: true },
     standpunkter: { type: 'array', minItems: 1 },
     regelversjon: { type: 'integer', minimum: 1 },
-    uten_virkning: liste(ID),
   },
   ['id', 'spor', 'gjelder', 'standpunkter', 'regelversjon', 'paaberopelse']
 );

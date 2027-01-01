@@ -64,6 +64,7 @@ import { foresporselForFristsvar, fristeneISporet, stridenIFristene } from './ut
 import {
   fristnoekkel,
   dagtallene,
+  erInnsigelseIFristen,
   fristinnhold,
   innholdIFristen,
   innsigelsenIFristen,
@@ -74,7 +75,6 @@ import {
   kontrollerUnntak,
   kontrollerDagtall,
   vilkaarForDagtall,
-  virksomInnsigelse,
   fristkravet,
   fristvurderinger,
   standpunkterIFristen,
@@ -786,6 +786,6 @@ const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) 
 /** KA-U92: `Sporsenighetsvei` i fristen. */
 export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = {
   tallene: dagtallene,
-  innsigelse: virksomInnsigelse,
+  innsigelse: erInnsigelseIFristen,
   kravet: godkjentFristkrav,
 };

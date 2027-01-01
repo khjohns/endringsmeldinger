@@ -125,50 +125,13 @@ it.each(['tap', 'unntak', 'uten innsigelse'])(
   }
 );
 
-it.each([false, true])(
-  'regelendring. Innsigelsen var uten virkning ved sending, eget tapstall = %s (MM-U60)',
-  (medTall) => {
-    const { s, brev } = krav();
-    s.send(
-      'BH',
-      brev({ dager: 10, ...(medTall ? { hvis_tapt: 4 } : {}) }, medTall ? fire : nullDager)
-    );
-    expect(s.u().begrensninger).toEqual([]);
-    // Samme endring i den fryste virkningen som i regelendring.test.ts. Dagene er under kravet
-    // også med den tidligere regelen. Godkjenningen av hele kravet er derfor uendret.
-    const kopi = structuredClone(s.journal);
-    const [lagret] = kopi.at(-1)!.data.svar as Lagret[];
-    const [varsel] = lagret!.standpunkter;
-    expect(varsel).toMatchObject({ hjemmel: '33.4', i_tide: false });
-    Object.assign(lagret!, {
-      regelversjon: KJERNE.regler.versjon - 1,
-      uten_virkning: [varsel!.id],
-    });
-    const u = utledJournal(kopi, KJERNE);
-    expect(u.begrensninger).toEqual([]);
-    expect(u.spor.frist.gjeldendeSvar?.utregning.frister).toMatchObject([{ godkjent_dager: 10 }]);
-  }
-);
-
-it('MM-U9. En innsigelse uten virkning hindrer ikke sammenfall for alle 14 dager', () => {
-  const { s, brev, id } = krav();
+it('et lagret fristsvar med en innsigelse godkjenner ikke hele kravet (MM-U2, MM-U79)', () => {
+  const { s, brev } = krav();
   s.send('BH', brev({ hvis_tapt: 4 }, fire));
   expect(s.u().spor.frist.enighet).toBeNull();
   const kopi = structuredClone(s.journal);
   const [lagret] = kopi.at(-1)!.data.svar as Lagret[];
-  const varsel = lagret!.standpunkter.find((p) => p.hjemmel === '33.4')!;
-  Object.assign(lagret!, {
-    regelversjon: KJERNE.regler.versjon - 1,
-    uten_virkning: [varsel.id],
-    godkjenner_hele_kravet: true,
-  });
-  const u = utledJournal(kopi, KJERNE);
-  expect(u.begrensninger).toEqual([]);
-  expect(u.spor.frist.enighet?.grunnlag).toMatchObject({
-    regelversjon: KJERNE.regler.versjon - 1,
-    utfall: { frister: [{ gjelder: id, dager: 14 }] },
-  });
-  delete (lagret as Data).uten_virkning;
+  Object.assign(lagret!, { godkjenner_hele_kravet: true });
   expect(utledJournal(kopi, KJERNE).forstaatt).toBe(false);
 });
 
