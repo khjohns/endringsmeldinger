@@ -1279,7 +1279,6 @@ export const KOMMANDOENE: Lesbar[] = [
     [SPOERSMAAL_I_VARSELSVARET, 'kommandoer/svarutkast.ts:utenom.samme'],
   ],
   ['Sporsskriving', 'kommando', 'foerLagring', [LAGRE_SVARENE]],
-  ['Sporutledning', 'predikat', 'subsidiaer', [FRISTSKJEMA, STANDPUNKTENE_I_UTKASTET]],
   ['Standpunkt', 'relasjon', 'motVarslene', [VARSEL_FOR_KRAVPOSTENE_I_SVARET]],
   [
     'Standpunktsvilkaar',
@@ -2225,12 +2224,14 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/gjeldende.ts',
     'predikat',
+    'grunneneForNyttSvar',
+    ['kommandoer/nyttelast.ts:forholdetISvarbrevet', FRISTSKJEMA, STANDPUNKTENE_I_UTKASTET],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'predikat',
     'svaretPaaForholdet',
-    [
-      'kommandoer/nyttelast.ts:forholdetISvarbrevet',
-      'kommandoer/nyttelast.ts:harForbeholdOmForholdet',
-      BREVTEKST_FOR,
-    ],
+    ['kommandoer/nyttelast.ts:harForbeholdOmForholdet', BREVTEKST_FOR],
   ],
   [
     'utledning/kravsutfall.ts',

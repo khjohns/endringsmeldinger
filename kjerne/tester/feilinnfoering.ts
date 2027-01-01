@@ -2603,15 +2603,37 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F423',
     feilklasse: 'vilkårene fra svaret på forholdet mangler i utkastet (OV-U32, OV-U33, #1400)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      ['spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde) : [];', 'spor[n].subsidiaer = [];'],
-    ],
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['return svar ? grunnerFraForholdet(svar) : [];', 'return [];']],
     mal: [
       'beløpet står subsidiært, bare med avslaget foran',
       'dagene står subsidiært med avslaget foran',
       'preklusjon etter § 32.2 og avslag står foran sporet',
       'de samme lagene som brevet fryser',
+    ],
+  },
+  {
+    id: 'F3706a',
+    feilklasse:
+      'skjemaet for svaret på fristen leser innsigelsen mot den forrige påberopelsen som vilkår (GR-U34 punkt 14, #3706)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [
+      ['const grunner = grunneneForNyttSvar(p);', 'const grunner = p.spor.frist.subsidiaer;'],
+    ],
+    mal: [
+      'ny påberopelse og nye krav: svaret i sporet frist har forbeholdet, og ikke den gamle innsigelsen',
+      'ny påberopelse og de samme kravene: svaret i sporet frist har forbeholdet, og ikke den gamle innsigelsen',
+    ],
+  },
+  {
+    id: 'F3706b',
+    feilklasse:
+      'skjemaet for svaret på vederlaget leser innsigelsen mot den forrige påberopelsen som vilkår (GR-U34 punkt 14, #3706)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['grunneneForNyttSvar(p).map(', 'p.spor.vederlag.subsidiaer.map(']],
+    mal: [
+      'ny påberopelse og nye krav: svaret i sporet vederlag har forbeholdet, og ikke den gamle innsigelsen',
+      'ny påberopelse og de samme kravene: svaret i sporet vederlag har forbeholdet, og ikke den gamle innsigelsen',
     ],
   },
   {
