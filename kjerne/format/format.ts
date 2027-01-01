@@ -445,6 +445,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       ...artfelt('endringsordre'),
       omfatter: { type: 'array', items: ID },
       beskrivelse: TEKST,
+      paalegger_endring: { type: 'boolean' },
     },
     ['id', 'art', 'omfatter', 'beskrivelse']
   ),

@@ -612,11 +612,12 @@ dekker = [
 
 [[regel]]
 id = "VK-42"
-regel = "Etter en tidligere innsigelse i saken må byggherren ta stilling etter samme bestemmelse i svaret på vederlagskravet. Det gjelder også etter punkt 34.1.2 ved en endring. Svaret etter punkt 32.2 besvarer ikke spørsmålet etter punkt 34.1.2."
+regel = "Etter en tidligere innsigelse i saken må byggherren ta stilling etter samme bestemmelse i svaret på vederlagskravet. For en kravpost gjelder det bare når den krever justeringen, viser til et slikt varsel eller byggherren har hatt innsigelsen mot den. Det gjelder også etter punkt 34.1.2 ved en endring. Svaret etter punkt 32.2 besvarer ikke spørsmålet etter punkt 34.1.2."
 sted = [
   "kjerne/spor/vederlag/kommando.ts:paakrevdeVarselsvar",
   "kjerne/spor/vederlag/kommando.ts:NYTTELAST_I_VEDERLAGET",
   "kjerne/spor/vederlag/kommando.ts:vederlagsutkastet",
+  "kjerne/utledning/innsigelser.ts:maaTaStilling",
   "kjerne/utledning/innsigelser.ts:harHattInnsigelse",
   "kjerne/regler/vederlag.ts:stilteSpoersmaal",
   "kjerne/regler/vederlag.ts:kontroller",
@@ -625,7 +626,7 @@ sted = [
   "kjerne/regler/vederlag.ts:kontrollerVarseletForKravposten",
   "kjerne/spor/vederlag/kommando.ts:svarhjemmel",
 ]
-belegg = ["VS-U146 punkt 12", "VS-U164", "VS-U178", "VS-U179", "VS-U167"]
+belegg = ["VS-U146 punkt 12", "VS-U164", "VS-U178", "VS-U179", "VS-U167", "VS-U184"]
 tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F4 · kravet gjelder %s, ny post P2 krever et uttrykkelig standpunkt etter 34.1.2",
   "kjerne/tester/vederlagsleddene.test.ts: svaret må si om varselet etter punkt %s",
@@ -634,13 +635,17 @@ tester = [
   "kjerne/tester/kravpostene.test.ts: et svar fra løsningen som ikke sier noe om varselet etter punkt %s, avvises med og uten en innsigelse fra før (VS-U146 punkt 12)",
   "kjerne/tester/varselsvar.test.ts: etter punkt %s avvises et svar fra løsningen på kravet som ikke sier noe om varselet, mens innsigelsen i svaret på varselet står (punkt 9; utregningen krever standpunktet)",
   "kjerne/tester/svarlagene.test.ts: vederlaget: «i tide» etter § 34.4 godtas både før og etter en innsigelse (VS-U146 punkt 12)",
+  "kjerne/tester/varseletikravposten.test.ts: byggherren må ta stilling for P1, som krever justeringen, og ikke for P2 (VS-U184)",
+  "kjerne/tester/varseletikravposten.test.ts: en vanlig kravpost som viser til et varsel etter punkt %s, må ha et svar (VS-U184)",
 ]
 utfall = "med videre"
-endring = "Etter punkt 34.1.2 svarer byggherren samlet. Spørsmålene etter punkt 34.1.3, 34.3.3 og 34.4 gjelder den enkelte kravposten (VE-15). Kravet om valg etter en tidligere innsigelse etter punkt 34.3.3 gjelder også ordinære enhetspriser."
+endring = "Etter punkt 34.1.2 svarer byggherren samlet. Spørsmålene etter punkt 34.1.3, 34.3.3 og 34.4 gjelder den enkelte kravposten (VE-15)."
 bygget = [
   "M:F3661d",
   "M:F3324am",
   "kjerne/tester/oppgjoersformene.test.ts: nytt svar etter innsigelse etter punkt %s krever uttrykkelig standpunkt (VS-U178)",
+  "M:F3686a",
+  "kjerne/tester/varseletikravposten.test.ts: byggherren må ta stilling for P1, som krever justeringen, og ikke for P2 (VS-U184)",
 ]
 dekning = "prøven"
 i_det_nye = "VARSELET_ER_UBESVART. Modellen kan ikke uttrykke et ubesvart spørsmål."
@@ -653,6 +658,12 @@ dekker = [
   "M:F2529ab",
   "M:F3324am",
   "M:F3661d",
+  "M:F3686a",
+  "M:F3686b",
+  "M:F3686c",
+  "M:F3686d",
+  "M:F3686e",
+  "M:F3686f",
 ]
 
 [[regel]]

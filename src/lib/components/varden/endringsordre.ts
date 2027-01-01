@@ -13,6 +13,7 @@ import {
   dager,
   kroner,
   sakensKode,
+  spoerOmPaalegget,
   type KravfristISkjemaet,
   type KravISkjemaet,
   type SakIProsjektet,
@@ -316,6 +317,8 @@ export function postkommandoene(
 
 export interface EoUtfylling {
   tittel: string;
+  /** Svaret på om endringsordren også pålegger en endring, når skjemaet spør (EO-U71). */
+  paaleggerEndring: boolean | null;
   beskrivelse: string;
 }
 
@@ -360,6 +363,9 @@ export function kommandoen(
     sakstittel: u.tittel.trim(),
     omfatter: sakene.map((s) => s.sakId),
     beskrivelse: u.beskrivelse,
+    ...(u.paaleggerEndring !== null && spoerOmPaalegget(sakene)
+      ? { paalegger_endring: u.paaleggerEndring }
+      : {}),
     ...(poster.length ? { poster } : {}),
     ...(avslag.length ? { avslag } : {}),
   };

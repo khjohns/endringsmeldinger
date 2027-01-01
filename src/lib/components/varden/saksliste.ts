@@ -101,7 +101,7 @@ export type Krevd = {
   utenFast: string | null;
   /** Kravpostene byggherren har bedt om tilbud for, som i rapporten (OV-U115 punkt 5a og 25). */
   venterPaaTilbud: string | null;
-  /** «trukket» når kravet i sporet er trukket og saken ellers ikke er avsluttet av TE. */
+  /** «trukket» eller «falt bort» når kravet i sporet er det (MM-U78, MM-U80). */
   merknad: string | null;
 };
 
@@ -132,13 +132,13 @@ function detKrevde(
 ): Omit<Krevd, 'venterPaaTilbud'> {
   const l = linje[spor];
   const dempet = iEndringsordre || !l.kravet_staar;
-  const trukket = l.betegnelse === 'trukket';
-  const merknad =
-    trukket && !linje.avsluttet_av_te
-      ? SAKSLISTE.trukket
-      : l.betegnelse === 'falt_bort'
-        ? SAKSLISTE.faltBort
-        : null;
+  // MM-U80. Et varsel uten krav har bare merket til saken når den er avsluttet.
+  const trukket = l.betegnelse === 'trukket' && (l.krav !== null || !linje.avsluttet_av_te);
+  const merknad = trukket
+    ? SAKSLISTE.trukket
+    : l.betegnelse === 'falt_bort'
+      ? SAKSLISTE.faltBort
+      : null;
   if (spor === 'vederlag' && linje.vederlag.krav) {
     // En kravpost etter en beregningsregel har ikke et krevd beløp (KA-U61). Uten et fast beløp
     // er kravet ikke med i summene: ukjent er ikke 0 (OV-U43).

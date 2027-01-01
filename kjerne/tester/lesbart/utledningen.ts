@@ -11,6 +11,7 @@ const SVARET_MED_ID = ['utledning/striden.ts:utsagnetStrider', 'kommandoer/nytte
 /** Når bare kravet er trukket. */
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const TIDLIGERE_SVAR = 'utledning/innsigelser.ts:tidligereSvar';
+const MAA_TA_STILLING = 'utledning/innsigelser.ts:maaTaStilling';
 const UTEN_INNSIGELSE_MOT_POSTEN = 'utledning/innsigelser.ts:utenInnsigelseMotPosten';
 
 /** Stedene som skiller et trekk av kravet i sporet fra et trekk av påberopelsen. */
@@ -266,7 +267,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Kravpost', 'utsagn', 'beskrivelse', [TIDLIGERE_SVAR]],
   ['Standpunkt', 'utsagn', 'mener', [TIDLIGERE_SVAR]],
   ['Utledning', 'relasjon', 'journal', [TIDLIGERE_SVAR]],
-  ['TidligereSvar', 'utsagn', 'standpunkt', ['utledning/innsigelser.ts:harHattInnsigelse']],
+  [
+    'TidligereSvar',
+    'utsagn',
+    'standpunkt',
+    ['utledning/innsigelser.ts:harHattInnsigelse', MAA_TA_STILLING],
+  ],
   ['format/leser.ts', 'utsagn', 'dokumenterI', [TIDLIGERE_SVAR]],
   ['format/leser.ts', 'kontekst', 'registrertDato', [TIDLIGERE_SVAR]],
   ['Dokument', 'relasjon', 'id', [TIDLIGERE_SVAR]],
@@ -1948,8 +1954,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/vederlag/format.ts',
     'predikat',
     'varslenePostenTrenger',
-    ['spor/vederlag/utledning.ts:varsleneForKravpostene'],
+    ['spor/vederlag/utledning.ts:varsleneForKravpostene', MAA_TA_STILLING],
   ],
+  ['spor/vederlag/format.ts', 'utsagn', 'varsleneMedHjemmel', [MAA_TA_STILLING]],
   [
     'spor/vederlag/format.ts',
     'predikat',
@@ -2152,7 +2159,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/gjeldende.ts',
     'predikat',
     'betingelsenFraForholdet',
-    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:forlengelseneISaken', UTFALLET_I_KRAVSPORET],
+    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:dageneISaken', UTFALLET_I_KRAVSPORET],
   ],
   [
     'utledning/gjeldende.ts',

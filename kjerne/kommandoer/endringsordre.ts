@@ -9,7 +9,7 @@
 import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import type { LestAnnenSak } from './bestridelse.ts';
-import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
+import { ENDRINGSORDRENS_ORD, type Kravbrev } from '../frosset/ordlyd.ts';
 import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import {
   endringsordrebrevet,
@@ -17,7 +17,7 @@ import {
   gjeldendeKravene,
   utsagneneIEndringsordren,
 } from '../utledning/endringsordre.ts';
-import { erstattesMed } from '../utledning/oppgjoeret.ts';
+import { erFradrag, erstattesMed } from '../utledning/oppgjoeret.ts';
 import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { POSTFRIST_I_KOMMANDOEN, SAK_OPPRETTET, VEDERLAG_I_POSTEN } from '../format/format.ts';
@@ -55,6 +55,7 @@ import {
   type Avvisning,
   type Dokument,
   type Journalrad,
+  type Krav,
   type Sakskode,
   type Utsagn,
 } from '../typer.ts';
@@ -76,6 +77,8 @@ export interface Utstedelse {
   omfatter: string[];
   /** Byggherrens pålegg, som beskriver hele endringen (EO-U49 punkt 20). */
   beskrivelse: string;
+  /** Byggherrens svar på om endringsordren pålegger en endring, når ingen av sakene gjelder en (EO-U71). */
+  paalegger_endring?: boolean;
   /** Postene om vederlag og frist (EO-U49 punkt 21–24). */
   poster?: PostIKommandoen[];
   /** Kravene og kravpostene byggherren avslår (EO-U49 punkt 69 og 70). */
@@ -183,6 +186,7 @@ const SKJEMA = objekt(
     sakstittel: TEKST,
     omfatter: { type: 'array', items: TEKST },
     beskrivelse: TEKST,
+    paalegger_endring: { type: 'boolean' },
     poster: { type: 'array', items: POST_I_KOMMANDOEN },
     avslag: {
       type: 'array',
@@ -275,20 +279,29 @@ function hindrer(
     };
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
-  const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
-  // LV-U44, LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
-  const paaberopelsen = omtalen(brevet);
-  if (paaberopelsen === null)
-    return {
-      avvisning: avvis(
-        'PAABEROPELSEN_KAN_IKKE_OMTALES',
-        `Brevet med påberopelsen i ${omtalt} har ingen merking endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
-      ),
-    };
-  // Saken omtalt inne i en setning, i avvisningene for postene.
+  // Saken omtalt inne i en setning, i avvisningene under.
   const iSetningen = omtalt[0].toLowerCase() + omtalt.slice(1);
+  // LV-U44, LV-U53: brevet viser til et brev i saken med merkingen og datoen (#3060).
+  const brevetMed = (k: Krav): string | null =>
+    omtalen(dokumentene.find((d) => d.id === k.dokument) as Dokument);
+  const utenMerking = (det: string) => ({
+    avvisning: avvis(
+      'BREVET_KAN_IKKE_OMTALES',
+      `Brevet med ${det} i ${iSetningen} har ingen merking endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
+    ),
+  });
+  const paaberopelsen = brevetMed(krav);
+  if (paaberopelsen === null) return utenMerking('påberopelsen');
   const kravene = kraveneISaken(u, iSetningen);
   if (!Array.isArray(kravene)) return { avvisning: kravene };
+  // LV-U88 punkt 9, LV-U117: brevene med kravene byggherren tar stilling til.
+  const kravbrevene: Kravbrev[] = [];
+  for (const spor of ['vederlag', 'frist'] as const) {
+    if (!kravene.some((k) => k.spor === spor)) continue;
+    const brev = brevetMed(u.spor[spor].gjeldendeKrav!);
+    if (brev === null) return utenMerking(spor === 'frist' ? 'fristkravet' : 'vederlagskravet');
+    kravbrevene.push({ spor, brev });
+  }
   // EO-U49 punkt 21 og 25: brevet med enigheten om dagene, som en post kan gjengi. Holderen er
   // hendelsen med aksepten, eller svaret ved sammenfall (`Enighet.holder`).
   const enighet = enighetenOmDagene(u);
@@ -317,6 +330,7 @@ function hindrer(
       sakskode,
       tittel: sak.tittel,
       paaberopelsen,
+      kravbrevene,
       kravene,
       enigheten,
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
@@ -324,6 +338,41 @@ function hindrer(
       ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,
     },
   };
+}
+
+/**
+ * EO-U71: byggherren svarer på om endringsordren også pålegger en endring, når den omfatter saker og
+ * ingen av dem gjelder en endring. `gjelderEndring` har én verdi per sak (`forholdetErEnEndring`).
+ */
+export const paaleggetErEtValg = (gjelderEndring: readonly boolean[]): boolean =>
+  gjelderEndring.length > 0 && !gjelderEndring.includes(true);
+
+/** EO-U71: svaret mangler, er gitt uten at det er et valg, eller er nei når arbeid går ut. */
+function hindrerPaalegget(
+  k: Pick<Utstedelse, 'paalegger_endring' | 'poster'>,
+  sakene: readonly OmfattetSak[]
+): Avvisning | null {
+  if (!paaleggetErEtValg(sakene.map((s) => s.ikkeEnEndring === null)))
+    return k.paalegger_endring === undefined
+      ? null
+      : avvis(
+          'PAALEGGET_ER_IKKE_ET_VALG',
+          'Byggherren svarer bare på om endringsordren pålegger en endring når den omfatter saker, og ingen av dem gjelder en endring.'
+        );
+  if (k.paalegger_endring === undefined)
+    return avvis(
+      'PAALEGGET_ER_IKKE_BESVART',
+      'Ingen av sakene gjelder en endring. Svar på om endringsordren også pålegger en endring.'
+    );
+  const utgaar = (k.poster ?? []).some(
+    (p) => p.spor === 'vederlag' && !p.saerskilt && erFradrag(p)
+  );
+  return utgaar && !k.paalegger_endring
+    ? avvis(
+        'FRADRAG_UTEN_PAALEGG',
+        'Endringsordren har et fradrag for arbeid som går ut av kontrakten, så den må pålegge en endring.'
+      )
+    : null;
 }
 
 /**
@@ -379,6 +428,8 @@ export function utstedelse(
     sakene.push(funnet.sak);
     forPostene.push(funnet.forPostene);
   }
+  const paalegget = hindrerPaalegget(k, sakene);
+  if (paalegget) return regelbrudd(paalegget);
   const provd = postene(k.poster ?? [], k.avslag ?? [], forPostene, kontekst);
   if ('feil' in provd) return { godtatt: false, ...provd };
 
@@ -407,6 +458,7 @@ export function utstedelse(
     art: 'endringsordre',
     omfatter: [...k.omfatter],
     beskrivelse: k.beskrivelse,
+    ...(k.paalegger_endring === undefined ? {} : { paalegger_endring: k.paalegger_endring }),
   };
   let brevtekst;
   try {

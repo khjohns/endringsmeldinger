@@ -155,6 +155,8 @@
   );
 
   let aapneUnntak = $state<string[]>([]);
+  /** Spørsmålene om varselet byggherren har lagt til i kravpostene. */
+  let innsigelserLagtTil = $state<string[]>([]);
   let valgtPost = $state<string | null>(null);
   let postliste = $state<Postliste<Kravpost> | null>(null);
   const tidligere = (hjemmel: '34.1.2' | Kravpostvarsel['hjemmel'] | null) =>
@@ -603,6 +605,14 @@
     lagtTil = true;
     await fokuser(() => document.getElementById(`${uid}-itide`));
   }
+  type Varselfelt = 'varslet_i_tide' | 'saerskilt_varslet_i_tide';
+  /** VS-U167 og VS-U184. */
+  const spoerOmVarselet = (p: Kravpost, v: Postvalg, felt: Varselfelt): boolean =>
+    !valgfri(skjemaet, felt, p.id) ||
+    (felt === 'varslet_i_tide' ? v.omVarselet : v.omSaerskiltVarsel) !== null ||
+    innsigelserLagtTil.includes(`${felt} ${p.id}`);
+  const leggTilIPosten = (p: Kravpost, felt: Varselfelt) =>
+    (innsigelserLagtTil = [...innsigelserLagtTil, `${felt} ${p.id}`]);
   const overskriften = (p: Kravpost) => (flere ? `${uid}-postnavn-${p.id}` : `${uid}-sp-post`);
   /** Det første feltet i kravposten. */
   const foersteFeltet = (p: Kravpost) => {
@@ -725,6 +735,8 @@
         spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
         bind:svaret={v.omSaerskiltVarsel}
         valgfri={valgfri(skjemaet, 'saerskilt_varslet_i_tide', p.id)}
+        aapen={spoerOmVarselet(p, v, 'saerskilt_varslet_i_tide')}
+        onleggtil={() => leggTilIPosten(p, 'saerskilt_varslet_i_tide')}
         tidligere={tidligere('34.1.3')}
         felt={feltet(harBeloep(v, p) ? innsigelsesnoekkel(p.betegnelse, '34.1.3') : p.betegnelse)}
         varslene={varselvalgene(p, '34.1.3')}
@@ -824,6 +836,8 @@
         spoersmaal={SKJEMA.innsigelsenMot(hjemmel, varslene.length > 1)}
         bind:svaret={v.omVarselet}
         valgfri={valgfri(skjemaet, 'varslet_i_tide', p.id)}
+        aapen={spoerOmVarselet(p, v, 'varslet_i_tide')}
+        onleggtil={() => leggTilIPosten(p, 'varslet_i_tide')}
         tidligere={tidligere(hjemmel)}
         felt={feltet(p.betegnelse)}
         {varslene}
@@ -959,7 +973,11 @@
       {/if}
       {@render begrunnelse(
         p.betegnelse,
-        tidligere(hjemmel).length > 0 || (tidligere('34.1.3').length > 0 && !!v && !harBeloep(v, p))
+        !!v &&
+          ((tidligere(hjemmel).length > 0 && spoerOmVarselet(p, v, 'varslet_i_tide')) ||
+            (tidligere('34.1.3').length > 0 &&
+              !harBeloep(v, p) &&
+              spoerOmVarselet(p, v, 'saerskilt_varslet_i_tide')))
       )}
     {/snippet}
 

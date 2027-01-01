@@ -112,3 +112,5 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   lesingen av saken fletter dem ikke inn. En ny sti skal lese og skrive under filteret.
 - **Saker det vises til.** `sakerDetVisesTil` i `server/autorisasjon.ts` kjenner bare faste
   feltnavn. Et nytt felt med en sak må føres opp der, som en streng eller en liste med strenger.
+  EO-saken i `bestrider.endringsordre` kjennes igjen bare inne i `bestrider`, fordi
+  `endringsordre` i innholdet i påberopelsen er fritekst.

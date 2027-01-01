@@ -361,9 +361,9 @@ function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling 
   const s = u.spor[spor];
   const { gjeldendeKrav: krav } = s;
   if (!krav && harInnhold(u.bortfalt[spor])) {
+    if (kravetErTrukketForSeg(u, spor)) return 'trukket'; // MM-U80
     if (paaberopelsenErTrukket(u)) return 'paaberopelsen_trukket';
     if (avsluttetAvTe(u)) return 'avslaget_paa_forholdet_godtatt';
-    if (kravetErTrukketForSeg(u, spor)) return 'trukket';
     if (kravetFaltMedInnsigelsen(u, spor)) return 'falt_bort';
   }
   if (!harInnhold(s)) return 'ikke_krevd';

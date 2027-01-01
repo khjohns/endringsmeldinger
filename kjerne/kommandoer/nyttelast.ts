@@ -278,7 +278,7 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
 function sierNoeOmVarselet(st: Standpunkt, tidligere: readonly TidligereSvar[]): boolean {
   if (st.art === 'justering' || st.art === 'ikke_svar') return true;
   if (!erStandpunktTilVarsel(st)) return false;
-  return meddeles(st, tidligere, true);
+  return meddeles(st, tidligere, [], true);
 }
 
 /**

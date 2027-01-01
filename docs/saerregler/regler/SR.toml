@@ -323,30 +323,43 @@ dekker = [
 [[regel]]
 id = "SR-28"
 steg = 8
-regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, må vurderes mot endringsordren. Serveren gir ikke kjernen endringsordren, så påberopelsen avvises alltid, og henvisningen i EO-saken skrives ikke."
+regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, vurderes mot endringsordren. Serveren låser EO-saken, leser sakene den omfatter og sakene som har bestridt utsagn i den, og skriver henvisningen i EO-saken i samme transaksjon. To samtidige bestridelser av det samme gir én avvisning. En ny sak som bestrider noe, venter på godkjenningene i prosjektet."
 sted = [
   "server/saker.ts:opprettMedPaaberopelse",
-  "kjerne/kommandoer/bestridelse.ts:bestridelsen",
+  "server/saker.ts:sendKommando",
+  "server/kommandoer.ts:lesEndringsordren",
+  "server/autorisasjon.ts:sakerDetVisesTil",
 ]
 belegg = ["EO-U55", "EO-U75", "EO-U76", "EO-U49 punkt 35", "EO-U49 punkt 38"]
+tester = [
+  "server/tester/bestridelse.test.ts: oppretter saken, skriver henvisningen med utsagnet i EO-saken, og en ny endringsordre kan erstatte posten",
+  "server/tester/bestridelse.test.ts: en annen KOE kan ikke bestride det samme utsagnet, og skriver ingenting",
+  "server/tester/bestridelse.test.ts: bestrides det samme utsagnet fra to saker samtidig, lagres bare den ene",
+  "server/tester/bestridelse.test.ts: har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre",
+  "server/tester/bestridelse.test.ts: en ny sak som bestrider en post, venter på godkjenningene i prosjektet, og en ny sak uten bestridelse gjør ikke det (GFK-U43)",
+  "server/tester/bestridelse.test.ts: påberopelsen i en sak som alt er opprettet, kan bestride utsagnet",
+  "server/tester/bestridelse.test.ts: en EO-sak i et annet prosjekt får samme svar som en som ikke finnes, fra begge inngangene (RV-07)",
+  "server/tester/bestridelse.test.ts: et avslag i endringsordren bestrides med kravet i saken endringsordren omfatter",
+]
 utfall = "med videre"
-endring = "Serveren må lese og låse EO-saken og sakene som bestrider utsagn i den, i skrivetransaksjonen, gi dem til kjernen og skrive henvisningen i EO-saken. To samtidige bestridelser av samme post må gi én avvisning (SV-74)."
-grunn = "Feil i dag: Totalentreprenøren kan ikke bestride en endringsordre gjennom serveren (ENDRINGSORDREN_FINNES_IKKE). Verken feilkode eller feilinnføring i serveren."
 dekning = "utenfor kjernen"
 tema = ["bestridelse og fradrag", "flere saker"]
+dekker = ["M:S3506a", "M:S3506b", "M:S3506d", "M:S3506e", "M:S3506f", "M:S3506g"]
 
 [[regel]]
 id = "SR-29"
 steg = 7
-regel = "Byggherren sender en endringsordre i en ny EO-sak med en henvisning i hver KOE-sak den omfatter, i én transaksjon. Er en av sakene endret siden byggherren leste den, eller finnes den ikke i prosjektet, sendes ingenting."
+regel = "Byggherren sender en endringsordre i en ny EO-sak med en henvisning i hver KOE-sak den omfatter, i én transaksjon. Er en av sakene endret siden byggherren leste den, eller finnes den ikke i prosjektet, sendes ingenting. Bestrider en av sakene en post i en tidligere endringsordre, kan den nye erstatte posten."
 sted = ["server/saker.ts:utstedEndringsordren", "server/kommandoer.ts:utstedEndringsordre"]
 belegg = ["EO-U49 punkt 1", "EO-U49 punkt 5", "EO-U49 punkt 6", "OV-U150 punkt 7"]
+tester = [
+  "server/tester/bestridelse.test.ts: oppretter saken, skriver henvisningen med utsagnet i EO-saken, og en ny endringsordre kan erstatte posten",
+]
 utfall = "med videre"
 endring = "Skjemaet og ruten må også ta imot endringsordren på papir, med datoen den ble sendt og dagene for hver frist, uten brevtekst og levering (OV-U150 punkt 7, EO-U77 punkt 1, SV-45)."
-grunn = "Feil i dag: Serveren gir ikke kjernen endringsordrene de omfattede sakene bestrider utsagn i, så en endringsordre som skal gjøre opp en bestridt post, kan ikke sendes (SV-74, EO-U49 punkt 39)."
 dekning = "utenfor kjernen"
 tema = ["flere saker", "papirordre", "bestridelse og fradrag"]
-dekker = ["M:S2999b"]
+dekker = ["M:S2999b", "M:S3506c"]
 
 [[regel]]
 id = "SR-30"
@@ -538,14 +551,14 @@ tema = ["fristberegning"]
 [[regel]]
 id = "SR-49"
 steg = 7
-regel = "Fristtabellen viser hver frist med datoen fra kontrakten, forlengelsene i sakene og datoen etter dem. Datoen regnes i dag med dagene partene er enige om, og dagene i en endringsordre som ikke gjengir en enighet, holdes utenfor."
+regel = "Fristtabellen viser hver frist med datoen fra kontrakten, dagene i de sendte endringsordrene og datoen etter dem. Andre godkjente dager vises for seg, også når det er sammenfall om dem."
 sted = [
   "server/kontraktsfrister.ts:fristtabellsvar",
   "kjerne/spor/frist/visning.ts:fristtabellsvaret",
 ]
 belegg = ["EO-U77 punkt 1", "EO-U77 punkt 2", "OV-U150 punkt 7"]
 utfall = "med videre"
-endring = "Datoen regnes bare med dagene i endringsordrer som er sendt, også på papir, og ikke med en post en senere endringsordre har erstattet (EO-U59 regel 1). Alle andre godkjente dager vises for seg, også når det er sammenfall om dem (EO-U77 punkt 2). Se SV-12 og FO-17."
+endring = "Gjelder også en endringsordre på papir (OV-U150 punkt 7)."
 dekning = "utenfor kjernen"
 tema = ["fristberegning", "papirordre", "flere saker"]
 
@@ -562,11 +575,10 @@ dekker = ["M:S114"]
 [[regel]]
 id = "SR-51"
 steg = 6
-regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten. For fullmakten holdes saken svaret gjelder, utenfor."
+regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten: dagene i de sendte endringsordrene for datoen, og de godkjente dagene for fullmakten. For fullmakten holdes dagene i saken svaret gjelder, og i posten den bestrider, utenfor."
 sted = ["server/forlengelser.ts:lesForlengelsene"]
-belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 4"]
+belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 1", "EO-U77 punkt 4", "EO-U73 ledd 2"]
 utfall = "med videre"
-endring = "Lista deles i to: dagene i sendte endringsordrer for datoen, og de godkjente dagene for fullmakten (EO-U77 punkt 1 og 4). Se FO-18."
 dekning = "utenfor kjernen"
 tema = ["fristberegning", "fullmakt", "flere saker"]
 dekker = ["M:S2999c"]

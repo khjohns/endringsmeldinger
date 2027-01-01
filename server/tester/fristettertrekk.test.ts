@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { FRISTKRAV, PAABEROPELSE, sak, SAK, svar } from '../../kjerne/tester/brevsak.ts';
 import { tekst } from '../../kjerne/tester/omleggingsforloep.ts';
 import { innholdIFristen } from '../../kjerne/spor/frist/format.ts';
-import { forlengelseneISakene } from '../../kjerne/spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../../kjerne/utledning/forlengelsene.ts';
 import { fristtabellsvaret } from '../../kjerne/spor/frist/visning.ts';
 import { rapporten } from '../../kjerne/utledning/rapport.ts';
 import { sakslinjen } from '../../kjerne/utledning/visning.ts';
@@ -109,8 +109,10 @@ it.each(['tabellen', 'navnet alene'])(
     });
     expect(lest.frister[0]).toMatchObject({
       frist_id: 7,
-      dato_etter_forlengelsene: registrert ? '2026-11-10' : '2026-10-31',
-      forlengelser: registrert ? [{ sak_id: SAK, dager: 10 }] : [],
+      // EO-U77 punkt 1 og 2: dagene står ikke i en endringsordre.
+      dato_etter_forlengelsene: '2026-10-31',
+      forlengelser: [],
+      ikke_tatt_med: registrert ? [{ sak_id: SAK, dager: 10, grunnlag: 'avtalt' }] : [],
     });
     const rad = { betegnelse: 'Overtakelse', dager: 10 };
     expect(sakslinjen(u).frist.krav?.frister).toEqual([rad]);

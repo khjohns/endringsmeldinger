@@ -424,6 +424,31 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       }
     );
 
+    it('EO-saken i bestrider kontrolleres, og endringsordre i innholdet i påberopelsen er fritekst (RV-07, EO-U55)', async () => {
+      const p = await prosjekt();
+      const annet = await prosjekt();
+      const m = await medlem(p);
+      const egen = await sak(p, m);
+      const fremmed = await sak(annet, await medlem(annet));
+      const nivaaer = (endringsordre: unknown) => [
+        { kommando: { bestrider: { endringsordre, utsagn: [] } } },
+        { paaberopelse: { bestrider: { endringsordre, utsagn: [] } } },
+      ];
+      for (const nyttelast of [
+        ...nivaaer(egen),
+        { paaberopelse: { innhold: { endringsordre: 'EO-14 av 1. oktober' } } },
+        { kommando: { innhold: { kravposter: [{ bestrider: randomUUID() }] } } },
+      ])
+        expect(await tilgang(m, p.id, { nyttelast }), JSON.stringify(nyttelast)).toBeTruthy();
+      for (const nyttelast of [...nivaaer(fremmed), ...nivaaer(randomUUID())])
+        expect(await nektet(tilgang(m, p.id, { nyttelast })), JSON.stringify(nyttelast)).toEqual({
+          status: 403,
+          error: 'FORBIDDEN',
+        });
+      for (const nyttelast of nivaaer(123))
+        expect(await nektet(tilgang(m, p.id, { nyttelast }))).toMatchObject({ status: 400 });
+    });
+
     it('en saksreferanse som ikke er en streng, gir 400 for et medlem og 403 for en utenfor prosjektet (SV-2 i #2848)', async () => {
       const p = await prosjekt();
       const annet = await prosjekt();

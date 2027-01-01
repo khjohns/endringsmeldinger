@@ -1,7 +1,7 @@
 /**
  * Fristtabellen med forlengelsene i sakene, slik inngangen `GET /api/projects/<p>/kontraktsfrister`
- * og siden for fristen leser den. Forventningene har kilde i KA-U77, GR-U38 og GR-U39: datoen regnes
- * med dagene partene er enige om i andre saker, og det som ikke er tatt med, nevnes med grunnen;
+ * og siden for fristen leser den. Forventningene har kilde i EO-U77 punkt 1 og 2: datoen regnes med
+ * dagene i de sendte endringsordrene, og de andre dagene nevnes med grunnen;
  * HF-U5: siden for fristen regner datoen uten dagene i saken den viser; MM-U2: en sak kjernen ikke
  * forstår, gjør datoen ukjent.
  */
@@ -25,7 +25,9 @@ describe('fristtabellsvaret', () => {
   const tabell = [frist(1, '2027-06-30'), frist(2, '2026-12-15')];
   const kode = { kode: 'koe' as const, loepenummer: 4 };
   const lest = (l: Partial<Forlengelsene>): Forlengelsene => ({
-    tattMed: [],
+    iEndringsordrene: [],
+    forFullmakten: [],
+    ikkeIEndringsordre: [],
     ikkeTattMed: [],
     ikkeForstaatt: [],
     sakskoder: new Map([
@@ -36,14 +38,14 @@ describe('fristtabellsvaret', () => {
     ...l,
   });
 
-  it('KA-U77: datoen regnes med de avtalte dagene i alle sakene, frist for frist, og sakene nevnes', () => {
+  it('EO-U77 punkt 1: datoen regnes med dagene i de sendte endringsordrene, frist for frist, og sakene nevnes', () => {
     const { frister, saker_ikke_forstaatt: ikkeForstaatt } = fristtabellsvaret(
       tabell,
       lest({
-        tattMed: [
-          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'avtalt' },
-          { sakId: 'b', fristId: 1, dager: 2, grunnlag: 'avtalt' },
-          { sakId: 'b', fristId: 2, dager: 5, grunnlag: 'avtalt' },
+        iEndringsordrene: [
+          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'i_endringsordre' },
+          { sakId: 'b', fristId: 1, dager: 2, grunnlag: 'i_endringsordre' },
+          { sakId: 'b', fristId: 2, dager: 5, grunnlag: 'i_endringsordre' },
         ],
       })
     );
@@ -59,11 +61,14 @@ describe('fristtabellsvaret', () => {
     expect(frister[0]!.ikke_tatt_med).toEqual([]);
   });
 
-  it('KA-U77, GR-U38: dager byggherren har godkjent uten enighet, og subsidiære dager, er ikke tatt med og nevnes med grunnen', () => {
+  it('EO-U77 punkt 2: dagene som ikke står i en endringsordre, godkjent, avtalt eller subsidiære, flytter ikke datoen og nevnes med grunnen', () => {
     const { frister } = fristtabellsvaret(
       tabell,
       lest({
-        tattMed: [{ sakId: 'a', fristId: 1, dager: 3, grunnlag: 'godkjent' }],
+        ikkeIEndringsordre: [
+          { sakId: 'a', fristId: 1, dager: 3, grunnlag: 'godkjent' },
+          { sakId: 'c', fristId: 1, dager: 7, grunnlag: 'avtalt' },
+        ],
         ikkeTattMed: [
           { sakId: 'b', fristId: 1, dager: 4, grunnlag: 'subsidiaert_til_forholdet' },
           { sakId: 'c', fristId: 2, dager: 6, grunnlag: 'subsidiaert_i_fristen' },
@@ -75,6 +80,7 @@ describe('fristtabellsvaret', () => {
     expect(frister.map((f) => f.ikke_tatt_med)).toEqual([
       [
         { sak_id: 'a', sakskode: kode, dager: 3, grunnlag: 'godkjent' },
+        { sak_id: 'c', sakskode: null, dager: 7, grunnlag: 'avtalt' },
         { sak_id: 'b', sakskode: null, dager: 4, grunnlag: 'subsidiaert_til_forholdet' },
       ],
       [{ sak_id: 'c', sakskode: null, dager: 6, grunnlag: 'subsidiaert_i_fristen' }],
@@ -85,7 +91,7 @@ describe('fristtabellsvaret', () => {
     const { frister, saker_ikke_forstaatt: ikkeForstaatt } = fristtabellsvaret(
       tabell,
       lest({
-        tattMed: [{ sakId: 'a', fristId: 1, dager: 3, grunnlag: 'avtalt' }],
+        iEndringsordrene: [{ sakId: 'a', fristId: 1, dager: 3, grunnlag: 'i_endringsordre' }],
         ikkeForstaatt: ['c'],
       })
     );
