@@ -307,7 +307,7 @@ dekker = [
 
 [[regel]]
 id = "SR-28"
-regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, vurderes mot endringsordren. Serveren låser EO-saken, leser sakene den omfatter og sakene som har bestridt utsagn i den, og skriver henvisningen i EO-saken i samme transaksjon. To samtidige bestridelser av det samme gir én avvisning."
+regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, vurderes mot endringsordren. Serveren låser EO-saken, leser sakene den omfatter og sakene som har bestridt utsagn i den, og skriver henvisningen i EO-saken i samme transaksjon. To samtidige bestridelser av det samme gir én avvisning. En ny sak som bestrider noe, venter på godkjenningene i prosjektet."
 sted = [
   "server/saker.ts:opprettMedPaaberopelse",
   "server/saker.ts:sendKommando",
@@ -320,14 +320,15 @@ tester = [
   "server/tester/bestridelse.test.ts: oppretter saken, skriver henvisningen med utsagnet i EO-saken, og en ny endringsordre kan erstatte posten",
   "server/tester/bestridelse.test.ts: en annen KOE kan ikke bestride det samme utsagnet, og skriver ingenting",
   "server/tester/bestridelse.test.ts: bestrides det samme utsagnet fra to saker samtidig, lagres bare den ene",
-  "server/tester/bestridelse.test.ts: har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre på EO-saken",
+  "server/tester/bestridelse.test.ts: har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre",
+  "server/tester/bestridelse.test.ts: en ny sak som bestrider en post, venter på godkjenningene i prosjektet, og en ny sak uten bestridelse gjør ikke det (GFK-U43)",
   "server/tester/bestridelse.test.ts: påberopelsen i en sak som alt er opprettet, kan bestride utsagnet",
   "server/tester/bestridelse.test.ts: en EO-sak i et annet prosjekt får samme svar som en som ikke finnes, fra begge inngangene (RV-07)",
   "server/tester/bestridelse.test.ts: et avslag i endringsordren bestrides med kravet i saken endringsordren omfatter",
 ]
 dekning = "utenfor kjernen"
 tema = ["bestridelse og fradrag", "flere saker"]
-dekker = ["M:S3506a", "M:S3506b", "M:S3506d", "M:S3506e", "M:S3506f"]
+dekker = ["M:S3506a", "M:S3506b", "M:S3506d", "M:S3506e", "M:S3506f", "M:S3506g"]
 
 [[regel]]
 id = "SR-29"

@@ -784,9 +784,10 @@ export type Opprettelsesutfall<A> =
  * en henvisningsrad etter påberopelsen, uansett hvilken versjon den har. En sak utenfor prosjektet
  * finnes ikke (RV-07).
  *
- * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`.
+ * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`. Bare da venter
+ * opprettelsen på godkjenningene i prosjektet.
  *
- * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
+ * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, MidlertidigOpptatt, UgyldigKontekst, UsikkertUtfall
  */
 export async function opprettSakMedPaaberopelse<A>(
   pool: Pool,
@@ -818,6 +819,9 @@ export async function opprettSakMedPaaberopelse<A>(
           if (!UUID.test(id)) throw new SakFinnesIkke(`Saken ${id} finnes ikke i prosjektet.`);
         const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
+        // Bestridelsen endrer dagene fullmakten i andre saker regner med (GFK-U43). Før de andre
+        // låsene, som i `skrivHendelse`.
+        if (bestrider !== null) await laasGodkjenningene(foresp);
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
         const vedlegg = await lesVedleggUtenSak(foresp, kontekst, vedleggider);
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen

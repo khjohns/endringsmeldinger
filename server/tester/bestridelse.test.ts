@@ -96,8 +96,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
 
   /** Brevet totalentreprenøren ser, med EO-saken og de andre sakene lest på forhånd. */
   async function brevet(sakId: string, krav: Data, journal: Journalrad[], andre: string[] = []) {
-    const { endringsordre: eo } = krav.bestrider as { endringsordre: string };
-    const [lest, saker] = [(await lesSakene(o, [eo])).get(eo)!, await lesSakene(o, andre)];
+    const eo = (krav.bestrider as { endringsordre: string } | undefined)?.endringsordre;
+    const lest = eo ? (await lesSakene(o, [eo])).get(eo)! : undefined;
+    const saker = await lesSakene(o, andre);
     const g = await brevgrunnlagFor(o, sakId);
     const vist = forhaandsvis(
       krav,
@@ -112,7 +113,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
         kontraktsfrister: [],
         tidspunkt: () => new Date(),
         nyId: randomUUID,
-        endringsordren: { sakId: eo, sakskode: lest.sakskode!, journal: lest.journal, saker },
+        endringsordren: lest && {
+          sakId: eo!,
+          sakskode: lest.sakskode!,
+          journal: lest.journal,
+          saker,
+        },
       },
       journal,
       KJERNE
@@ -262,8 +268,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     expect(await henvisningene(eo)).toHaveLength(1);
   });
 
-  // En sak med kode venter ikke på løpenumrene, så bare låsen på EO-saken skiller de to.
-  it('har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre på EO-saken', async () => {
+  /** Venter til `n` forespørsler venter på en lås i basen. */
+  const venter = (n: number) =>
+    vi.waitFor(
+      async () => {
+        const { recordset } = await o.datalag.base.pool.request().query<{ n: number }>(
+          `SELECT COUNT(*) AS n FROM sys.dm_tran_locks
+            WHERE resource_database_id = DB_ID() AND request_status = N'WAIT'`
+        );
+        expect(recordset[0]!.n).toBe(n);
+      },
+      { timeout: 8000, interval: 25 }
+    );
+
+  it('har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre', async () => {
     const { eo, utsagn } = await medPosten();
     const sakId = await opprettKjernesak(o);
     const lastet = await lastOppVedlegg(server.url, {
@@ -294,21 +312,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     const krav = bestridelse(eo, utsagn);
     const iSaken = { ...krav, ...(await brevet(sakId, krav, await journalen(sakId))) };
     const ny = await nyKoe(krav);
-    const pool = o.datalag.base.pool;
     let sendt: ReturnType<typeof opprett>[] = [];
-    await iTransaksjon(pool, somByggherren(o), async (r) => {
+    await iTransaksjon(o.datalag.base.pool, somByggherren(o), async (r) => {
       await r().input('sak_id', eo).execute('koe_api.laas_journalen');
       sendt = [sendMedTekst(server.url, o, sakId, { versjon: 3, kommando: iSaken }), opprett(ny)];
-      await vi.waitFor(
-        async () => {
-          const { recordset } = await pool.request().query<{ n: number }>(
-            `SELECT COUNT(*) AS n FROM sys.dm_tran_locks
-              WHERE resource_database_id = DB_ID() AND request_status = N'WAIT'`
-          );
-          expect(recordset[0]!.n).toBe(2);
-        },
-        { timeout: 8000, interval: 25 }
-      );
+      await venter(2);
     });
     const svar = await Promise.all(sendt);
     expect(svar.map((s) => s.status).sort(), JSON.stringify(svar.map((s) => s.kropp))).toEqual([
@@ -316,6 +324,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     ]);
     expect(svar.find((s) => s.status === 400)!.kropp.rule).toBe('UTSAGNET_ER_BESTRIDT');
     expect(await henvisningene(eo)).toHaveLength(1);
+  });
+
+  it('en ny sak som bestrider en post, venter på godkjenningene i prosjektet, og en ny sak uten bestridelse gjør ikke det (GFK-U43)', async () => {
+    const { eo, utsagn } = await medPosten();
+    let sendt: ReturnType<typeof opprett> | undefined;
+    await iTransaksjon(o.datalag.base.pool, somByggherren(o), async (r) => {
+      await r().execute('koe_api.laas_godkjenningene');
+      const uten = await opprett(await nyKoe({ ...PAABEROPELSE }));
+      expect(uten.status, JSON.stringify(uten.kropp)).toBe(201);
+      sendt = opprett(await nyKoe(bestridelse(eo, utsagn)));
+      await venter(1);
+      // Løpenumrene er ikke låst av den som venter, så de to låsene tas i fast rekkefølge.
+      await brevgrunnlagFor(o, randomUUID());
+      await venter(1);
+    });
+    const svar = (await sendt)!;
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
   });
 
   it('påberopelsen i en sak som alt er opprettet, kan bestride utsagnet', async () => {
