@@ -151,6 +151,8 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 
 ### Steg 5: Bygg den nye saken og varselet som brukes i flere saker
 
+> **Merknad 1.1.2027.** [VS-U183](../../plans/vedtak.md#vs-u183) endrer hva steget krever. Parten legger varselet eller forespørselen fra en annen sak til som dokument i den nye saken og oppgir datoen. Resultat 2 og 6 bygges derfor ikke, og resultat 5 gjelder ikke på tvers av saker: Dokumentet legges til i hver sak. I resultat 4 gjelder avvisningen henvisningen til saken den nye kommer fra, og en henvisning til et dokument i en annen sak. Det samme gjelder «også i en annen sak» for N64 og D-9 i steg 4, og resultat 8 i steg 6.
+
 **Forløpet:** BH ber om dagene for stein. TE svarer ikke, og trekker påberopelsen. TE tar forholdet opp igjen i en ny sak med varselet, og sier at kravet svarer på forespørselen i den gamle (N49).
 **Fasit:** VS-U146 punkt 10 og 20, 76 D punkt 2, 4 og 5, GR-U40 punkt 9, SU-49 til SU-50b slik 76 D endrer dem.
 **Forventede resultater:** 1. N48, N49, N53, N53d og N58 går igjennom gjennom serveren. 2. TE og BH finner og velger en forespørsel fra en annen sak i prosjektet. 3. En forespørsel sendes uten at serveren leser eller låser andre saker. 4. Et varsel eller en forespørsel fra et annet prosjekt avvises, og svaret røper ikke om saken finnes. 5. Det samme dokumentet i to saker har de samme varslene (CF-7). 6. En forespørsel i en annen sak vises med når den ble sendt og levert ([75 A](formatet.md#når-forespørselen-ble-levert)).

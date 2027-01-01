@@ -1,5 +1,7 @@
 # Fasiten
 
+> **Merknad 1.1.2027.** [VS-U183](../../plans/vedtak.md#vs-u183) endrer N49, N53 og N58, og andre svar der et varsel eller en forespørsel fra en annen sak brukes: Parten legger det gamle brevet til som dokument i den nye saken og oppgir datoen. Den nye saken viser ikke når forespørselen ble levert, og kan vise datoen for det nye kravet som svardato, og ikke 5.3.
+
 Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) (OV-U150 og VS-U146), 25.12.2026. Skrevet fra kildene **før** teksten ble skrevet. Rettet etter R1–R19 og svarene 48 og 49. Forløpene står i [forloep.md](forloep.md). [Svarregisteret](svarregister.md) går foran lista og fasiten (R1–R12: [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280), 48 og 49: [8068382285](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068382285), R13–R16: [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570), R17–R19: [8068907575](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068907575)). «24-» er numrene der for svarene 24.12. Beløpene er i tusen kroner.
 
 L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067156071), og «P» er [presiseringen av 38 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067183520). «S33» til «S40» er svarene i [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872). «D2» er del 2 i lista, reglene som blir stående.
