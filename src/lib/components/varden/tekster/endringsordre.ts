@@ -182,6 +182,8 @@ export const ENDRINGSORDREN = haerdet({
   navnet: { foerNummeret: 'Endringsordre', utenNummer: 'Endringsordren' },
   /** Raden for byggherren i «Tilknyttede krav». */
   svarI: { foerNummeret: 'Svar i endringsordre', utenNummer: 'Svar i endringsordren' },
+  /** I datolinja, etter «besvart i» (#3728). */
+  iDatolinja: { foerNummeret: 'endringsordre', utenNummer: 'endringsordren' },
   erSvaret: (spor: Spor) =>
     `er byggherrens svar på ${spor === 'forhold' ? 'påberopelsen' : 'kravet'}.`,
   omfatterSaken: 'omfatter saken.',

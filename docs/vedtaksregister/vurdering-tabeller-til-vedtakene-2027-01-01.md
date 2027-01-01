@@ -4,7 +4,7 @@ Tabellene til [EO-U81](../plans/vedtak.md#eo-u81), [EO-U82](../plans/vedtak.md#e
 [EO-U83](../plans/vedtak.md#eo-u83), [EO-U84](../plans/vedtak.md#eo-u84),
 [EO-U85](../plans/vedtak.md#eo-u85), [EO-U88](../plans/vedtak.md#eo-u88), [EO-U89](../plans/vedtak.md#eo-u89),
 [EO-U90](../plans/vedtak.md#eo-u90), [EO-U91](../plans/vedtak.md#eo-u91), [EO-U92](../plans/vedtak.md#eo-u92), [EO-U93](../plans/vedtak.md#eo-u93),
-[EO-U94](../plans/vedtak.md#eo-u94), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189), [VS-U190](../plans/vedtak.md#vs-u190) og
+[EO-U94](../plans/vedtak.md#eo-u94), [EO-U95](../plans/vedtak.md#eo-u95), [EO-U96](../plans/vedtak.md#eo-u96), [VS-U187](../plans/vedtak.md#vs-u187), [VS-U189](../plans/vedtak.md#vs-u189), [VS-U190](../plans/vedtak.md#vs-u190) og
 [KA-U98](../plans/vedtak.md#ka-u98), og til lesningen i [KA-U92](../plans/vedtak.md#ka-u92). Forløpene FF-01 til
 FF-12 er F1 til F12 i [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8276464059)
 som fulgte spørsmålene, regnet på nytt etter svarene.
@@ -266,8 +266,44 @@ ellers enig i forholdet. 4. mars godtar totalentreprenøren det. Kravet faller b
 | PI-07 | Byggherren svarer på nytt uten innsigelsen 6. mars | Ikke bestridt. Totalentreprenøren må kreve på nytt | Bestridt uten krav | EO-U94, lesning c |
 | PI-08 | Før 4. mars hadde totalentreprenøren godtatt 240 000 kr for post 1 | Ikke bestridt. 180 000 kr står, for sammenfallet får ingen virkning | Bestridt uten krav | EO-U94, GR-U34 punkt 12 |
 | PI-09 | Byggherren avslo forholdet i samme svar, og totalentreprenøren godtok avslaget 4. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U94, lesning d, OV-U151 |
-| PI-10 | Totalentreprenøren trakk hele vederlagskravet 4. mars i stedet for å godta innsigelsen | Ikke bestridt | Ikke bestridt | EO-U56, EO-U94, lesning a |
+| PI-10 | Totalentreprenøren trakk hele vederlagskravet 4. mars i stedet for å godta innsigelsen | Ikke bestridt | Bestridt uten krav, som i PI-01 | EO-U95 |
 | PI-11 | Endringsordre 2 omfatter sak 2 10. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U94, EO-U59 regel 6 |
+| PI-12 | Totalentreprenøren trekker bestridelsen av post 2 6. mars. Saken har ikke noe krav | Ikke bestridt | Ikke bestridt fra 6. mars. 50 000 kr står | EO-U95 |
+
+## <a id="trekket"></a>Trekket av kravet og av bestridelsen (EO-U95)
+
+Endringsordre 1 har post 1 på 180 000 kr og post 2 på 50 000 kr. 1. mars bestrider totalentreprenøren begge i sak 2, men
+krever bare noe for post 1, 300 000 kr, når raden ikke sier noe annet.
+
+| ID | Det som skjer | Post 1 | Post 2 | Følger av |
+| --- | --- | --- | --- | --- |
+| TB-01 | Totalentreprenøren trekker kravet 10. mars og trekker ikke bestridelsen av post 2 | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U95 |
+| TB-02 | Totalentreprenøren trekker bare bestridelsen av post 2 10. mars | Bestridt. Kravet på 300 000 kr står | Ikke bestridt. 50 000 kr står | EO-U95 |
+| TB-03 | Totalentreprenøren trekker kravet og bestridelsen av post 2 i samme brev 10. mars | Ikke bestridt | Ikke bestridt | EO-U95 |
+| TB-04 | Trekket av kravet 10. mars var en feil. Totalentreprenøren krever 300 000 kr igjen 11. mars, og ingen annen sak bestrider post 1 | Bestridt igjen fra 11. mars | Bestridt uten krav hele tiden | EO-U95, lesning d, EO-U76 punkt 4 |
+| TB-05 | Som TB-02. Totalentreprenøren angrer og krever 80 000 kr for post 2 12. mars, og ingen annen sak bestrider den | Bestridt | Bestridt igjen fra 12. mars, med krav | EO-U95, lesning d, EO-U76 punkt 4 |
+| TB-06 | Som TB-05, men sak 3 har bestridt post 2 11. mars | Bestridt i sak 2 | Kravet i sak 2 tas ikke imot. Bestridt i sak 3 | EO-U76 punkt 4 |
+| TB-07 | Som TB-01. Endringsordre 2 omfatter sak 2 12. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U95, lesning e, EO-U59 regel 6 |
+| TB-08 | Som TB-01. Sak 3 vil bestride post 2 11. mars. Totalentreprenøren trekker bestridelsen av post 2 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Ikke bestridt | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | EO-U95, EO-U49 punkt 38, EO-U76 punkt 4 |
+| TB-09 | Totalentreprenøren har også krevd 80 000 kr for post 2, og trekker hele kravet 10. mars | Ikke bestridt | Ikke bestridt | EO-U95, EO-U76 punkt 1 |
+| TB-10 | Byggherren avslår kravet, og totalentreprenøren godtar avslaget 10. mars | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U76 punkt 1, EO-U93 |
+| TB-11 | Totalentreprenøren trekker påberopelsen 10. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U95, lesning g, OV-U151 |
+| TB-12 | Post 2 er et avslag i stedet for en post. Totalentreprenøren trekker bare bestridelsen av avslaget 10. mars | Bestridt | Ikke bestridt. Avslaget står | EO-U95, også lesning i |
+| TB-13 | Sak 2 bestred post 2 med et krav på 90 000 kr, og totalentreprenøren godtok at det var avslått. Sak 3 bestrider post 2 uten krav fra 11. mars. Byggherren svarer 70 000 kr for post 2 i sak 2 12. mars | – | Totalentreprenøren må trekke bestridelsen av post 2 i sak 3 før de kan godta de 70 000 kr | EO-U95, lesning h, EO-U92 |
+
+## <a id="kravet-folger-trekket"></a>Kravet når bestridelsen trekkes (EO-U96)
+
+I TB-14 og TB-17 er postene de samme som over: post 1 på 180 000 kr og post 2 på 50 000 kr. I TB-15, TB-16 og TB-18 gir endringsordre 1
+post 1 på 10 dager og post 2 på 5 dager for den samme fristen. Totalentreprenøren bestrider begge og krever at de
+samlet skal bli 20 dager.
+
+| ID | Det som skjer | Post 1 | Post 2 | Følger av |
+| --- | --- | --- | --- | --- |
+| TB-14 | Totalentreprenøren har krevd 300 000 kr for post 1 og 80 000 kr for post 2, og trekker bestridelsen av post 2 | Bestridt. Kravet på 300 000 kr står | Ikke bestridt. Kravet på 80 000 kr er trukket, og 50 000 kr står | EO-U96 |
+| TB-15 | Totalentreprenøren trekker bestridelsen av post 2 og oppgir i samme brev at de fortsatt krever 15 dager for post 1 | Bestridt. Kravet er 15 dager. Godkjennes det, blir det 15 + 5 = 20 dager til sammen | Ikke bestridt. 5 dager står | EO-U96, lesning a, EO-U73 |
+| TB-16 | Som TB-15, men de oppgir 12 dager for post 1 | Bestridt. Kravet er 12 dager. Godkjennes det, blir det 12 + 5 = 17 dager til sammen. Uten et nytt antall ville det blitt 20 + 5 = 25 dager | Ikke bestridt. 5 dager står | EO-U96, lesning a, EO-U73 |
+| TB-17 | Som TB-14, men byggherren har alt svart 240 000 kr for post 1 og 20 000 kr for post 2 | Bestridt. Kravet på 300 000 kr venter på nytt svar. Svaret på 240 000 kr vises, men kan ikke godtas | Ikke bestridt. 50 000 kr står | EO-U96, lesning d, OV-U115 punkt 16 |
+| TB-18 | Byggherren har alt godkjent 18 dager samlet. Totalentreprenøren trekker bestridelsen av post 2 og oppgir 18 dager for post 1 | Bestridt. Kravet på 18 dager venter på nytt svar, selv om antallet er likt. Godkjennes det, blir det 18 + 5 = 23 dager til sammen. Svaret på 18 dager vises, men kan ikke godtas | Ikke bestridt. 5 dager står | EO-U96, lesning a og d, HF-U23 punkt 9 |
 
 ## <a id="aapne-rader"></a>Åpne rader
 

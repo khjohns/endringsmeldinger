@@ -14,11 +14,13 @@
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
-  import type { EndringsordrenISaken } from './endringsordresvaret';
+  import { endringsordrenFor, type EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
-  import { VEDERLAGET } from './tekster';
+  import { ENDRINGSORDREN, VEDERLAGET } from './tekster';
+  import { kolonnenITidligereSvar, tidligereSvarI } from './tekster/standpunktliste';
   import { postIRaden, varsleneFoerArbeidet, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -43,6 +45,15 @@
   const uid = $props.id();
   const forhold = $derived(forholdetIKortet(u, 'vederlag', alle));
   const tidligere = $derived(svareneFoer(u, 'vederlag', k.svarbrev?.id ?? null));
+  /** Endringsordren er byggherrens siste svar på kravet, etter svaret i brevet (EO-U49 punkt 69). */
+  const erErstattet = $derived(
+    k.svarbrev !== null && endringsordrenFor(u, 'vederlag') === 'svaret'
+  );
+  /** Linjene under tabellen som gjengir svaret i brevet. */
+  const harMerknader = $derived(
+    k.merknader.length > 0 ||
+      k.poster.some((p) => p.besvart?.svar.tapt || p.forklaring || p.staarIgjen || p.unntak.length)
+  );
   const faltBort = $derived(bortfalletISporet(u, 'vederlag') !== null);
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
@@ -53,7 +64,10 @@
     if (k.tabell && fast.length) {
       const [kolonner, ...rader] = k.tabell;
       return {
-        kolonner,
+        kolonner:
+          erErstattet && k.svarbrev
+            ? kolonner!.map((c) => kolonnenITidligereSvar(c, k.svarbrev!))
+            : kolonner!,
         rader: rader.map((celler, r) => ({
           celler,
           post: postIRaden(k, r),
@@ -86,9 +100,15 @@
 
 <Kravkort
   tittel={VEDERLAGET.kortet}
-  kilde={`${VEDERLAGET.kilde(k.kravbrev, k.svarbrev)} · ${VEDERLAGET.eksMva}`}
+  kilde={`${VEDERLAGET.kilde(k.kravbrev, erErstattet ? null : k.svarbrev)} · ${VEDERLAGET.eksMva}`}
 >
   <div class="maalestokk" style:--steg={steg}>
+    {#if erErstattet}
+      <p class="erstattet">
+        <Endringsordrenavn eo={endringsordren} />
+        {ENDRINGSORDREN.erSvaret('vederlag')}
+      </p>
+    {/if}
     {#if k.krevd !== null}
       <Maalrad
         navn={faltBort ? VEDERLAGET.krevde : VEDERLAGET.krever}
@@ -101,20 +121,30 @@
       />
     {/if}
     {#if k.svarbrev}
-      {#if k.forbehold && forhold.vilkaar.length}
+      {#if erErstattet}<h3 class="tidligere-svar">{tidligereSvarI(k.svarbrev)}</h3>{/if}
+      <!-- Forbeholdet nederst sier det samme om svaret i brevet. -->
+      {#if erErstattet && k.forbehold}{:else if k.forbehold && forhold.vilkaar.length}
         <p>{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
       {:else if k.liste.grunner.length}
-        <p>{VEDERLAGET.betinget}</p>
+        <p>
+          {erErstattet ? VEDERLAGET.tidligereBetinget(k.svarbrev) : VEDERLAGET.betinget}
+        </p>
         {#if u.avklartVedEndringsordren && !k.forbehold}
           <p>{VEDERLAGET.endringsordrenErSvaret}</p>
         {/if}
       {/if}
-      <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder {tidligere} />
+      <Standpunktliste
+        liste={k.liste}
+        nivaa="h3"
+        poster={k.poster}
+        leder
+        {tidligere}
+        {...erErstattet ? { overskrift: null } : {}}
+      />
       {#if k.godkjent !== null}
         <Maalrad
-          navn={k.vilkaar.length
-            ? VEDERLAGET.godkjentPaaVilkaar(VEDERLAGET.lagetVilkaar(k.vilkaar))
-            : VEDERLAGET.godkjenner}
+          navn={VEDERLAGET.godkjent(k.vilkaar, erErstattet)}
+          vilkaaret={erErstattet ? VEDERLAGET.gjaldtBareHvis(k.vilkaar) : null}
           verdi={kroner(k.godkjent)}
           poster={postfordeling('godkjent')}
           andel={andel(k.godkjent)}
@@ -196,9 +226,11 @@
         <dt>{VEDERLAGET.regning.oppgjoersform}</dt>
         <dd>
           <b>{VEDERLAGET.regning.regningsarbeid}</b>
-          {#if s?.art === 'oppgjoersform' && k.svarbrev}{s.aksepterer
-              ? VEDERLAGET.regning.godkjent(k.svarbrev)
-              : VEDERLAGET.regning.ikkeGodkjent(k.svarbrev)}{/if}
+          {#if s?.art === 'oppgjoersform' && k.svarbrev}{VEDERLAGET.regning.svaret(
+              s.aksepterer,
+              k.svarbrev,
+              erErstattet
+            )}{/if}
         </dd>
       </div>
       {#each varsleneFoerArbeidet(p, alle) as v (v.id)}
@@ -216,6 +248,9 @@
     </dl>
   {/each}
 
+  {#if erErstattet && k.svarbrev && harMerknader}
+    <h3 class="tidligere-svar ved-merknadene">{tidligereSvarI(k.svarbrev)}</h3>
+  {/if}
   {#each k.merknader as { standpunkt, post } (standpunkt.id)}
     <p class="uten-lag">{VEDERLAGET.utenLag(standpunkt, k.poster.length > 1 ? post : null)}</p>
   {/each}
@@ -245,6 +280,7 @@
       svarbrev={k.svarbrev}
       forholdssvar={forhold.brev}
       avklartVedEndringsordren={u.avklartVedEndringsordren}
+      tidligere={erErstattet}
       {onforholdet}
     />
   {/if}
@@ -267,6 +303,19 @@
     margin-top: var(--spacing-3);
     font-size: 14px;
     color: var(--ink-2);
+  }
+  .erstattet {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .tidligere-svar {
+    margin-top: var(--spacing-4);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .ved-merknadene {
+    margin-top: var(--spacing-5);
   }
   .ikke-svart {
     margin-top: 6px;

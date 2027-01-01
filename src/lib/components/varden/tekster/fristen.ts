@@ -22,7 +22,9 @@ export const FRISTEN = haerdet({
   krevd: 'Krevd',
   alternativ: (
     ved: Fristrad['alternativer'][number]['ved'],
-    innsigelser: readonly Standpunkt[]
+    innsigelser: readonly Standpunkt[],
+    /** Endringsordren er det siste svaret, så svaret i brevet er et tidligere svar (#3728). */
+    tidligere = false
   ) => {
     switch (ved) {
       case 'tap': {
@@ -38,7 +40,9 @@ export const FRISTEN = haerdet({
       case 'ellers':
         return innsigelser.length
           ? 'Hvis ingen av innsigelsene fører frem'
-          : 'Byggherren godkjenner';
+          : tidligere
+            ? VEDERLAGET.godkjent([], true)
+            : 'Byggherren godkjenner';
     }
   },
   godkjent: 'Byggherren godkjenner',

@@ -133,6 +133,7 @@
     {traadlenkene}
     spor="vederlag"
     deler={traaddelene(u)}
+    {endringsordren}
     {fulgtOpp}
     varsleneIBrevet={varslene}
     {forslag}

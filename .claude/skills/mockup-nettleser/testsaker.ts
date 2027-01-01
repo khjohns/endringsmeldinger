@@ -869,6 +869,9 @@ export const TESTSAKER: Record<string, Testsak> = {
   'endringsordren-som-svar': endringsordrenSomSvar('endring'),
   'endringsordren-som-svar-etter-avslaget': endringsordrenSomSvar('avslag'),
   'endringsordren-som-svar-ved-svikt': endringsordrenSomSvar('svikt'),
+  'endringsordren-som-svar-etter-svarene': endringsordrenSomSvar('svar'),
+  'endringsordren-som-svar-etter-svarene-og-avslaget': endringsordrenSomSvar('svar-og-avslag'),
+  'endringsordren-som-svar-etter-innsigelsen': endringsordrenSomSvar('svar-med-innsigelse'),
   'veiledningen-ved-tre-krav': {
     tittel: 'Ny plassering av teknisk rom',
     formaal:
@@ -6083,13 +6086,19 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
  * Byggherren svarer på påberopelsen og kravene med en endringsordre, ved en endring eller svikt, eller
  * ved en endring byggherren har avslått før.
  */
-function endringsordrenSomSvar(tilfellet: 'endring' | 'avslag' | 'svikt'): Testsak {
+function endringsordrenSomSvar(
+  tilfellet: 'endring' | 'avslag' | 'svikt' | 'svar' | 'svar-og-avslag' | 'svar-med-innsigelse'
+): Testsak {
+  const avslag = tilfellet === 'avslag' || tilfellet === 'svar-og-avslag';
+  const medSvar = tilfellet.startsWith('svar');
+  // Innsigelsen gjelder varselet om vederlagsjustering, og byggherren godkjenner alle dagene.
+  const innsigelse = tilfellet === 'svar-med-innsigelse';
   const svikt = tilfellet === 'svikt';
   const ER_SVARET = 'Endringsordre EO-1 er byggherrens svar på';
   return {
     tittel: svikt ? 'Manglende armeringstegninger i akse D' : 'Omlegging i akse D',
     formaal:
-      '#3720: kortene for forholdet, vederlaget og fristen når endringsordren er byggherrens eneste svar (EO-U49 punkt 15, 19, 21, 23 og 69).',
+      '#3720 og #3728: kortene for forholdet, vederlaget og fristen når endringsordren er byggherrens eneste eller siste svar (EO-U49 punkt 15, 19, 21, 23 og 69).',
     spor: 'forhold',
     steg: [
       {
@@ -6103,7 +6112,7 @@ function endringsordrenSomSvar(tilfellet: 'endring' | 'avslag' | 'svikt'): Tests
           ? 'Armeringstegningene for akse D kom tre uker for sent.'
           : 'Byggherren har pålagt at ventilasjonen legges om i akse D.',
       },
-      ...(tilfellet === 'avslag'
+      ...(avslag
         ? [
             {
               handling: 'brev',
@@ -6119,6 +6128,32 @@ function endringsordrenSomSvar(tilfellet: 'endring' | 'avslag' | 'svikt'): Tests
         navn: 'K-v1',
       },
       fristkravet(1, 10),
+      ...(medSvar
+        ? [
+            {
+              handling: 'brev',
+              navn: 'D2',
+              svar: [
+                {
+                  spor: 'vederlag',
+                  navn: 'S-v1',
+                  varslet_i_tide: !innsigelse,
+                  utdypninger: { P1: '120 timer er tilstrekkelig.' },
+                  kravposter: [{ post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 }],
+                },
+                {
+                  spor: 'frist',
+                  navn: 'S-f1',
+                  varsel_i_tide: true,
+                  spesifisering_i_tide: true,
+                  hindring: true,
+                  frister: [{ dager: innsigelse ? 10 : 5 }],
+                  utdypning: 'Deler av arbeidet kan utføres uten at fristen flyttes.',
+                },
+              ],
+            },
+          ]
+        : []),
     ],
     async iNettleseren({ te, bh, saksrute, ut }) {
       const vent = { timeout: 30_000 };
@@ -6127,9 +6162,12 @@ function endringsordrenSomSvar(tilfellet: 'endring' | 'avslag' | 'svikt'): Tests
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
       await bh.getByRole('textbox', { name: /^Beløp/ }).fill('180000');
       await bh.getByRole('button', { name: 'Ferdig' }).first().click();
-      await bh.getByRole('button', { name: 'Fyll ut F1' }).click();
-      await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
-      await bh.getByRole('button', { name: 'Ferdig' }).first().click();
+      // Posten om dagene partene er enige om, er fylt ut.
+      if (!innsigelse) {
+        await bh.getByRole('button', { name: 'Fyll ut F1' }).click();
+        await bh.getByLabel(/^Antall dager fristen forlenges/).first().fill('10');
+        await bh.getByRole('button', { name: 'Ferdig' }).first().click();
+      }
       await sendEndringsordren(bh, `${ut}/eo-svar`);
 
       const ventet = {
@@ -6145,18 +6183,20 @@ function endringsordrenSomSvar(tilfellet: 'endring' | 'avslag' | 'svikt'): Tests
             const kortet = side.getByRole('region', {
               name: spor === 'forhold' ? 'Påberopelsen og svaret' : 'Kravet og svaret',
             });
-            await kortet.getByText(/Endringsordre EO-1 (er byggherrens svar|omfatter saken)/).waitFor(vent);
+            await kortet.getByText(/Endringsordre\sEO-1 (er byggherrens svar|omfatter saken)/).waitFor(vent);
             if (spor === 'forhold') {
               const fold = side.getByRole('button', { name: /^Tilknyttede krav/ });
               if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click(vent);
             }
             if (width === 390 && spor === 'frist') {
-              const rad = side.getByRole('button', { name: /^(Les|Lukk) brevet: brev \d,/i });
+              const rad = side.getByRole('button', { name: /^(Les|Lukk) brevet: brev \d,/i }).first();
               if ((await rad.getAttribute('aria-expanded')) !== 'true') await rad.click(vent);
             }
             const tekst = (await side.locator('main').innerText()).replace(/\s+/g, ' ');
-            if (!tekst.includes(setningen)) throw new Error(`Mangler «${setningen}» for ${hvem}`);
-            for (const feil of ['ikke svart', 'Svar ikke registrert', 'skal svare uten ugrunnet'])
+            const iKortet = (await kortet.innerText()).replace(/\s+/g, ' ');
+            if (!iKortet.includes(setningen)) throw new Error(`Mangler «${setningen}» i kortet for ${hvem}`);
+            if ((spor === 'forhold' ? avslag : medSvar) && !/Tidligere svar i brev \d/.test(iKortet)) throw new Error(`Mangler det tidligere svaret i kortet ved ${spor}`);
+            for (const feil of ['gjeldende svar', 'ikke svart', 'Svar ikke registrert', 'skal svare uten ugrunnet'])
               if (tekst.includes(feil)) throw new Error(`«${feil}» står for ${hvem} ved ${spor}`);
             const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
             if (bredde > width) throw new Error(`${spor} ruller vannrett på ${width} px: ${bredde}`);

@@ -4,10 +4,32 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
-import { EO_SAK, FRISTKRAV, inngaarIEndringsordre, vederlagskrav } from '#kjerne/tester/brevsak.ts';
-import { FAST, forhold, paaberopt, svikt } from '#kjerne/tester/omleggingsforloep.ts';
+import {
+  EO_SAK,
+  FRISTKRAV,
+  inngaarIEndringsordre,
+  svar,
+  vederlagskrav,
+} from '#kjerne/tester/brevsak.ts';
+import { minnebane } from '#kjerne/tester/bane.ts';
+import { kjoer } from '#kjerne/tester/kjoerer.ts';
+import type { Handling } from '#kjerne/tester/klient.ts';
+import { sakskodeFra } from '#kjerne/tester/brukerforloep.ts';
+import { utledJournal } from '#kjerne/sakstyper/register.ts';
+import {
+  DELVIS,
+  FAST,
+  forhold,
+  FULLT,
+  godta,
+  paaberopt,
+  svarVederlag,
+  svikt,
+} from '#kjerne/tester/omleggingsforloep.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
 import type { Sakskortet } from '#lib/kjernesak/endringsordre.ts';
+import { endringsordrenFor } from '../endringsordresvaret';
 import Vardensak from '../Vardensak.svelte';
 import { medEposten, saken, tekst } from './dokumentsak';
 
@@ -27,6 +49,7 @@ function medKravene(s: Sak, foer: (s: Sak) => void = () => {}): Sak {
   s.send('TE', FRISTKRAV);
   return s;
 }
+const ENIG = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
 const avslaa = (s: Sak) => void forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
 
 async function vis(
@@ -179,4 +202,239 @@ describe('veiledningen om byggherrens svarfrist ved fristkravet', () => {
       if (k.getAttribute('aria-expanded') !== 'true') await fireEvent.click(k);
     await waitFor(() => expect(tekst(brev).includes(SVARFRISTEN)).toBe(vises));
   });
+});
+
+describe('når byggherren svarte på kravet i et brev før endringsordren (#3728)', () => {
+  const besvart = (foer: (s: Sak) => void = () => {}) => {
+    const s = medKravene(paaberopt(), foer);
+    svarVederlag(s, { P1: DELVIS });
+    return s;
+  };
+  const traaden = async () => tekst(await screen.findByRole('list', { name: /^Brevene/ }));
+
+  it.each(['TE', 'BH'] as const)(
+    'sier kortet til %s at endringsordren er svaret, og hvor det tidligere svaret står',
+    async (part) => {
+      const s = besvart();
+      inngaarIEndringsordre(s);
+      await vis(s.journal, 'vederlag', part);
+      const k = await kortet('vederlag');
+      await waitFor(() =>
+        expect(tekst(k)).toContain('Endringsordre EO-1 er byggherrens svar på kravet.')
+      );
+      expect(tekst(k)).toMatch(/er byggherrens svar på kravet\..*Tidligere svar i brev 4 /);
+      expect(tekst(k)).toContain('Byggherren godkjente');
+      expect(tekst(k)).toMatch(/Per post ?Kravpost ?Krevd ?Godkjent i brev 4/);
+      // Forbeholdet om forholdet står én gang, i fortid.
+      expect(
+        tekst(k).split('Svaret i brev 4 gjaldt bare hvis forholdet ga grunnlag for kravet.')
+      ).toHaveLength(2);
+      expect(tekst(k)).not.toContain('gis under forutsetning');
+      expect(tekst(k)).not.toMatch(
+        /og svaret i brev 4|Byggherrens standpunkt|Byggherren godkjenner/
+      );
+    }
+  );
+
+  it.each([
+    ['godkjent 5 dager', true, 5, ['Byggherren godkjente 5 dager']],
+    [
+      'innsigelse mot varselet',
+      false,
+      0,
+      [
+        'Hvis innsigelsen etter punkt 33.4 fører frem 0 dager',
+        'Hvis ingen av innsigelsene fører frem 5 dager',
+      ],
+    ],
+  ])(
+    'står hele svaret per frist under det tidligere svaret: %s',
+    async (_, iTide, gitt, linjene) => {
+      const s = medKravene(paaberopt());
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar(
+            'frist',
+            s.krav('frist'),
+            { frist_varsel_ok: iTide, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 5 },
+            { resultat: gitt ? 'delvis_godkjent' : 'avslaatt', godkjent_dager: gitt }
+          ),
+        ],
+      });
+      inngaarIEndringsordre(s);
+      await vis(s.journal, 'frist');
+      const k = await kortet('frist');
+      await waitFor(() => expect(tekst(k)).toContain('EO-1 er byggherrens svar på kravet.'));
+      const perFrist = tekst(k).split('Per frist')[1]!;
+      const svaret = perFrist.split('Tidligere svar i brev 4')[1];
+      expect(perFrist).toMatch(/Krevd .*Tidligere svar i brev 4/);
+      for (const linja of linjene) expect(svaret).toContain(linja);
+    }
+  );
+
+  it.each([
+    ['kom for sent', {}],
+    ['mangler', { mener_om_varselet: 'mangler' }],
+  ])('står vilkåret under beløpet når byggherren innvendte at varselet %s', async (_, mener) => {
+    const s = medKravene(paaberopt());
+    svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false, ...mener });
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'vederlag');
+    const k = await kortet('vederlag');
+    expect(tekst(k)).toMatch(/Tidligere svar i brev 4.*Byggherren godkjente 100 000 kr/);
+    expect(tekst(k)).toContain('Gjaldt bare hvis det ble varslet i tide etter punkt 34.1.2.');
+    expect(tekst(k)).not.toMatch(/Byggherren godkjenner|godkjente hvis/);
+  });
+
+  it('sier datolinja både godkjenningen og endringsordren når byggherren godkjente hele kravet (EO-U49 punkt 70)', async () => {
+    const s = medKravene(paaberopt());
+    svarVederlag(s, { P1: FULLT });
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'vederlag');
+    await waitFor(async () =>
+      expect(await traaden()).toMatch(/godkjent i brev 4, besvart i endringsordre EO-1/)
+    );
+    expect(await traaden()).toContain('godkjenner kravet i brev 2');
+  });
+
+  it('sier datolinja både aksepten og endringsordren når totalentreprenøren godtok svaret', async () => {
+    const s = medKravene(paaberopt(), (x) => void forhold(x, ENIG));
+    svarVederlag(s, { P1: DELVIS });
+    godta(s);
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'vederlag');
+    await waitFor(async () => expect(await traaden()).toContain('besvart i endringsordre EO-1'));
+    expect(await traaden()).toContain('godtatt i brev 6');
+  });
+
+  it.each([
+    [false, 'Byggherren har svart · brev 4'],
+    [true, 'Byggherren har svart'],
+  ])(
+    'nevner panelet brevet bare når svaret i det er det siste: %s',
+    async (iEndringsordre, linja) => {
+      const s = besvart();
+      if (iEndringsordre) inngaarIEndringsordre(s);
+      await vis(s.journal, 'vederlag');
+      await kortet('vederlag');
+      const rader = [...document.querySelectorAll('.st')].map((x) => tekst(x).replace(/, /g, ''));
+      expect(rader.some((r) => r.startsWith('Byggherren har svart'))).toBe(true);
+      expect(rader.some((r) => r.includes('brev 4'))).toBe(linja.includes('brev 4'));
+    }
+  );
+
+  it('står svaret i brevet som byggherrens svar før endringsordren', async () => {
+    await vis(besvart().journal, 'vederlag');
+    const k = await kortet('vederlag');
+    expect(tekst(k)).toMatch(/og svaret i brev 4.*Byggherrens standpunkt/);
+    expect(tekst(k)).not.toContain('Tidligere svar');
+    expect(await traaden()).toContain('gjeldende svar på brev 2');
+  });
+
+  it('sier datolinja hva svarene gjelder, uten å kalle brevet det gjeldende svaret', async () => {
+    const s = besvart(avslaa);
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'forhold');
+    await waitFor(async () =>
+      expect(await traaden()).toContain('gjeldende påberopelse, besvart i endringsordre EO-1')
+    );
+    const t = await traaden();
+    expect(t.match(/gjeldende krav, besvart i endringsordre EO-1/g)).toHaveLength(2);
+    expect(t).toMatch(/svar på brev 1/);
+    expect(t).toMatch(/svar på brev 3/);
+    expect(t).not.toContain('gjeldende svar');
+  });
+
+  it('ved svikt er avslaget i brevet fortsatt det gjeldende svaret på forholdet', async () => {
+    const s = medKravene(svikt(), avslaa);
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'forhold');
+    await waitFor(async () =>
+      expect(await traaden()).toContain('gjeldende krav, besvart i endringsordre EO-1')
+    );
+    expect(await traaden()).toContain('gjeldende svar på brev 1');
+    expect(await traaden()).toContain('gjeldende påberopelse, besvart i brev 2');
+  });
+
+  it('viser «Tilknyttede krav» endringsordren først og så beløpet i det tidligere svaret', async () => {
+    const s = besvart();
+    inngaarIEndringsordre(s);
+    await vis(s.journal, 'forhold');
+    const r = await screen.findByRole('region', { name: 'Tilknyttede krav' });
+    const knapp = within(r).getByRole('button', { name: /Tilknyttede krav/ });
+    expect(tekst(knapp.parentElement!.parentElement!)).toContain(
+      'Vederlagsjustering og fristforlengelse'
+    );
+    if (knapp.getAttribute('aria-expanded') === 'false') await fireEvent.click(knapp);
+    await waitFor(() =>
+      expect(tekst(r)).toMatch(
+        /Byggherren Svar i endringsordre EO-1 Tidligere svar brev 4 100 000 kr/
+      )
+    );
+    expect(tekst(r)).not.toMatch(/\bspor\b/);
+  });
+});
+
+it('EO-U74: endringsordren svarer ikke på kravet der totalentreprenøren har godtatt avslaget', async () => {
+  const endringsordre = (n: number, mer: Record<string, unknown>) => ({
+    handling: 'utstede_endringsordre',
+    sak: `EO-${n}`,
+    sakstittel: `Endringsordren EO-${n}`,
+    beskrivelse: 'Endringen byggherren pålegger.',
+    ...mer,
+  });
+  const steg = [
+    endringsordre(1, {
+      omfatter: [],
+      poster: [
+        {
+          spor: 'vederlag',
+          gjelder: [],
+          oppgjoersform: 'tilbud',
+          navn: 'V1',
+          omtale: 'Peling.',
+          beloep: 180000,
+        },
+      ],
+    }),
+    {
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'forhold',
+      navn: 'K-g',
+      underkategori: 'endringsordre',
+      bestrider: { sak: 'EO-1', utsagn: ['V1'] },
+    },
+    {
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'vederlag',
+      navn: 'K-v',
+      kravposter: [{ belop: 300000 }],
+    },
+    {
+      handling: 'brev',
+      sak: 'KOE-2',
+      navn: 'D1',
+      svar: [
+        { spor: 'forhold', navn: 'S-g', resultat: 'godkjent' },
+        { spor: 'vederlag', navn: 'S-v', vurdering: 'avslaatt' },
+      ],
+    },
+    { handling: 'aksept', sak: 'KOE-2', spor: 'vederlag', svar: 'S-v' },
+    endringsordre(2, { omfatter: ['KOE-2'] }),
+  ] as Handling[];
+  const saker = ['EO-1', 'KOE-2', 'EO-2'].map((kode) => {
+    const sakskode = sakskodeFra(kode);
+    return minnebane({ sakstittel: kode, sakskode, tom: sakskode.kode === 'eo' });
+  });
+  const k = await kjoer(
+    { id: 'eo-u74', rader: [], start: null, steg, kontroller: [] },
+    minnebane(),
+    { saker }
+  );
+  const u = utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE);
+  expect(u.inngaarIEndringsordre).not.toBeNull();
+  expect(endringsordrenFor(u, 'vederlag')).toBeNull();
 });
