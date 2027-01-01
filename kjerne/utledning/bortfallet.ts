@@ -141,7 +141,7 @@ export const beggeDelene = (
 ): Sporutledning[] => [bortfalt[n], spor[n]];
 
 /** Alle kravene i sporet, også de som er falt bort. */
-export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
+export const alleKravene = (u: Pick<Utledning, 'bortfalt' | 'spor'>, spor: Spor): Krav[] =>
   beggeDelene(u, spor).flatMap((s) => s.krav);
 
 /** Varselet i sporet med id-en, også når det er falt bort: et krav som står, kan vise til det. */

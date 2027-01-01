@@ -1,6 +1,7 @@
 import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
 import { dager } from '#kjerne/frosset/tekst.ts';
 import type { Fristrad, Part, Standpunkt } from '#kjerne/typer.ts';
+import type { DagerUtenforDatoen } from '../fristoversikt';
 import type { Brevref } from '../lesing';
 import type { Innsigelsen } from '../svarvilkaar';
 import { VEDERLAGET } from './vederlaget';
@@ -57,13 +58,38 @@ export const FRISTEN = haerdet({
     frister.map((f) => `${f.nummer ? `Frist ${f.nummer}` : f.navn}: ${dager(f.dager)}.`).join(' '),
   kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra fristen slik den er før kravet.',
   erstatter: (n: number) => `De nye datoene er regnet uten ${dager(n)} som er bestridt.`,
-  /** Gjeldende frist uten forlengelser i andre saker (U-5). */
+  /** Når endringsordren alt har svart på kravet i saken (KA-U77). */
+  gitt: (n: number) =>
+    `De nye datoene er regnet uten ${dager(n)} som endringsordren gir for kravet i denne saken.`,
+  /** Når posten i endringsordren også svarer på krav i andre saker. */
+  fellesPost: 'Ny frist vises ikke, fordi dagene i endringsordren gjelder krav i flere saker.',
+  /** Gjeldende frist uten forlengelser i endringsordrer (U-5). */
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
-  /** Gjeldende frist med forlengelsene i andre saker, før lenkene til sakene (U-5). */
+  /** Gjeldende frist med forlengelsene i endringsordrene, før lenkene til dem (U-5, EO-U77 punkt 1). */
   forlenget: (d: string, iKontrakten: string) =>
-    `Fristen er ${dato(d)} etter forlengelsene i andre saker. I kontrakten er fristen ${dato(iKontrakten)}.`,
+    `Fristen er ${dato(d)} etter endringsordrene som er sendt. I kontrakten er fristen ${dato(iKontrakten)}.`,
   forlengelsen: (n: number) => `forlenget fristen med ${dager(n)}.`,
-  sak: 'Sak',
+  endringsordre: 'Endringsordre',
+  /** Dagene i en annen sak som ikke er med i datoen, før lenken til saken (EO-U77 punkt 2, FT-94). */
+  utenfor: (n: number, grunnlag: DagerUtenforDatoen['grunnlag']) => {
+    switch (grunnlag) {
+      case 'avtalt':
+        return `Partene er enige om ${dager(n)} i sak`;
+      case 'godkjent':
+        return `Byggherren har godkjent ${dager(n)} i sak`;
+      case 'subsidiaert_til_forholdet':
+      case 'subsidiaert_i_fristen':
+        return `Byggherren har bare godkjent ${dager(n)} subsidiært i sak`;
+    }
+  },
+  /** Grunnen til at dagene bare er godkjent subsidiært, etter lenken til saken (FT-94). */
+  utenforGrunn: (grunnlag: DagerUtenforDatoen['grunnlag']) =>
+    grunnlag === 'subsidiaert_til_forholdet'
+      ? ', fordi forholdet ikke er godkjent.'
+      : grunnlag === 'subsidiaert_i_fristen'
+        ? ', fordi kravet er avslått.'
+        : '.',
+  ikkeMedIDatoen: 'Dagene er ikke med i datoen, fordi de ikke står i en sendt endringsordre.',
   ukjent: (iKontrakten: string) =>
     `Fristen er ${dato(iKontrakten)} i kontrakten. Forlengelsene i andre saker kan ikke regnes med, fordi en annen sak i prosjektet ikke kan leses.`,
   ikkeRegistrert: 'Fristen er ikke registrert for prosjektet.',

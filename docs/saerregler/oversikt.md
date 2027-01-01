@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1517 | 301 | 137 | 775 | 304 | 112 |
+| **Kjernen** | 1517 | 301 | 136 | 776 | 304 | 112 |
 | **Serveren og basen** | 481 | 173 | 0 | 290 | 18 | 64 |
 
 ## Per del
@@ -16,7 +16,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 137 | 25 | 14 | 67 | 31 | 9 |
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 128 | 16 | 4 | 88 | 20 | 5 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 142 | 22 | 11 | 87 | 22 | 10 |
-| [Fristen (FT)](#ft) | 129 | 18 | 11 | 76 | 24 | 5 |
+| [Fristen (FT)](#ft) | 129 | 18 | 10 | 77 | 24 | 5 |
 | [Hva partene kan sende (KO)](#ko) | 187 | 16 | 2 | 112 | 57 | 9 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 192 | 27 | 1 | 115 | 49 | 6 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 46 | 1 | 90 | 19 | 17 |
@@ -34,7 +34,7 @@ Radene stegene som ikke er bygget, skal ta. [Stegene](../vedlegg/maalbilde-kjern
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Steg 6 | 127 | 74 | 38 | 9 | 6 | 26 |
+| Steg 6 | 127 | 74 | 37 | 10 | 6 | 26 |
 | Steg 7 | 53 | 38 | 3 | 0 | 12 | 11 |
 | Steg 8 | 238 | 127 | 96 | 5 | 10 | 34 |
 
@@ -46,10 +46,10 @@ En rad kan ha flere temaer, og noen har ingen.
 | --- | --- | --- | --- | --- | --- | --- |
 | Rapporten, sakslisten og visningen | 110 | 69 | 39 | 2 | 0 | 13 |
 | Bestridelse og fradrag | 144 | 67 | 62 | 6 | 9 | 25 |
-| Flere saker | 115 | 56 | 16 | 36 | 7 | 19 |
+| Flere saker | 115 | 56 | 15 | 37 | 7 | 19 |
 | Endringsordren og flere saker | 76 | 55 | 20 | 0 | 1 | 21 |
 | Papirordre | 56 | 40 | 3 | 1 | 12 | 14 |
-| Fristberegning | 102 | 34 | 13 | 46 | 9 | 11 |
+| Fristberegning | 102 | 34 | 12 | 47 | 9 | 11 |
 | Godkjenning | 59 | 30 | 0 | 23 | 6 | 18 |
 | Fullmakt | 57 | 29 | 3 | 24 | 1 | 14 |
 | Negative beløp | 55 | 16 | 25 | 12 | 2 | 8 |
@@ -58,7 +58,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Journalen og formatet | 60 | 10 | 4 | 46 | 0 | 6 |
 | Svaret, varslene og innsigelsene | 97 | 10 | 0 | 82 | 5 | 3 |
 | Datoene og rettingen av dem | 41 | 9 | 0 | 32 | 0 | 5 |
-| Fristdatoen og fullmakten | 27 | 9 | 12 | 6 | 0 | 4 |
+| Fristdatoen og fullmakten | 27 | 9 | 11 | 7 | 0 | 4 |
 | Forsering | 13 | 8 | 0 | 5 | 0 | 4 |
 | Forholdslista | 13 | 7 | 6 | 0 | 0 | 2 |
 | Oppgjørsformene og kravpostene | 16 | 6 | 0 | 10 | 0 | 4 |
@@ -558,7 +558,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FT-81 | Hverdagene i en forlengelse telles fra dagen etter fristen til og med den nye fristen. Fristdagen selv regnes ikke med. | venter |  |
 | FT-82 | En frist forlenges med kalenderdager, og dagene fra flere saker legges sammen for den samme fristen. 0 dager gir samme dato og ingen hverdager. Er summen negativ eller ikke et helt tall, eller finnes ikke datoen, avvises utregningen, så løsningen kan ikke korte ned en frist ved å trekke fra dager. Utregningen kontrollerer bare summen. Dagene i hvert krav, svar og hver post kontrolleres når de sendes og leses. | venter |  |
 | FT-95 | Er det en sak i prosjektet løsningen ikke forstår, vises datoen som ukjent for hver frist, og saken nevnes. | venter |  |
-| FT-96 | Datoen i kravskjemaet regnes uten dagene i saken skjemaet gjelder. En feil i den saken gjør heller ikke datoen ukjent. | venter |  |
 | FT-100 | Sakslisten viser fristsvaret som godkjent når hver frist har fått alle dagene, avslått når ingen har fått dager, og ellers delvis godkjent. Antallet godkjente frister teller bare frister med alle dagene. | venter |  |
 | FT-103 | Enigheten om en eldre kravversjon viser fristen med navnet den hadde da, og også det siste navnet. Fristen er den samme gjennom versjonene, også når navnet er rettet eller fristen trukket. | venter |  |
 | FT-104 | Godtar totalentreprenøren et avslag på dager de bestrider, vises det som avslått, og dagene i endringsordren som før. Det vises ikke som 0 dager. | venter |  |
@@ -616,7 +615,8 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FT-86 | Har totalentreprenøren godtatt avslaget på forholdet, eller at varselet etter punkt 32.2 kom for sent, gir fristen i saken ingen forlengelse, med eller uten godtakelse av dagene. | bygget | kjerne/tester/godtakelsenogtrekket.test.ts: FT-86. De godtatte 10 av 20 dagene faller bort når totalentreprenøren godtar %s<br>kjerne/tester/godtakelsenogtrekket.test.ts: innsigelsen etter punkt 32.2 når forholdet er %s subsidiært: kravene faller bort, og saken er åpen (VS-U146 punkt 12 og V1)<br>kjerne/tester/godtakelsenogtrekket.test.ts: %s: kravene faller bort, og saken er avsluttet (VS-U146 punkt 20) |
 | FT-87 | Sender totalentreprenøren et nytt krav etter svaret, teller ikke dagene i det gamle svaret lenger. Et trukket krav og et krav uten svar gir heller ingen forlengelse. | bygget | kjerne/tester/forlengelser.test.ts: et nytt krav etter svaret avslutter forlengelsen (HF-U5) |
 | FT-89 | En KOE-sak som er med i en sendt endringsordre, teller ikke for seg, verken i datoen eller i fullmakten. Dagene telles fra endringsordren, så de ikke telles to ganger. Det gjelder også når endringsordren gir andre dager enn partene var enige om. | bygget | kjerne/tester/forlengelser.test.ts: dager byggherren bare har godkjent, er tatt ut (EO-U50)<br>kjerne/tester/forlengelser.test.ts: dagene partene er enige om, er tatt ut, for de telles fra endringsordren (EO-U50, EO-U77 punkt 1)<br>kjerne/tester/fristdatoen.test.ts: den nye endringsordren er sendt med %i dager: begge bygger på dem |
-| FT-94 | Dagene som ikke er tatt med i datoen, vises med saken og grunnen, også dager byggherren bare har godkjent subsidiært. | bygget | kjerne/tester/fristtabell.test.ts: EO-U77 punkt 2: dagene som ikke står i en endringsordre, godkjent, avtalt eller subsidiære, flytter ikke datoen og nevnes med grunnen<br>kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14 |
+| FT-94 | Dagene som ikke er tatt med i datoen, vises med saken og grunnen, også dager byggherren bare har godkjent subsidiært. | bygget | kjerne/tester/fristtabell.test.ts: EO-U77 punkt 2: dagene som ikke står i en endringsordre, godkjent, avtalt eller subsidiære, flytter ikke datoen og nevnes med grunnen<br>src/lib/components/varden/__tests__/Fristoversikt.test.ts: %s: datoen er den i kontrakten, og dagene står med grunnen og saken<br>kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14 |
+| FT-96 | Datoen i kravskjemaet regnes uten dagene i saken skjemaet gjelder. Ny frist ved et krav regnes uten dagene en endringsordre gir for det samme kravet, og vises ikke når posten også svarer på krav i andre saker. En feil i den saken gjør heller ikke datoen ukjent. | bygget | kjerne/tester/fristdatoen.test.ts: endringsordren har en post for hver sak: dagene for %s telles én gang, og dagene for den andre saken står<br>kjerne/tester/fristdatoen.test.ts: én post svarer på krav i to saker: fristen er flyttet, og kravet har ingen ny dato<br>kjerne/tester/fristdatoen.test.ts: KOE-2 bestrider posten for KOE-1, og EO-2 erstatter den: dagene telles én gang i begge sakene (EO-U59 regel 1) |
 | FT-97 | Bestrider kravet dagene i en endringsordre, legger skjemaet de krevde dagene til en dato der dagene i den bestridte posten alt kan være med. | bygget | kjerne/tester/datoVedFristkrav.test.ts: 14 erstatter 6 og 4 samlet. Like tillegg i samme og en annen endringsordre står<br>src/lib/components/varden/__tests__/FristkravVedBestridelse.test.ts: 10 dager i EO-1, bestrider $bestrider, $andre i tillegg og krav på 14 gir $dato |
 | FT-98 | Forsering tilbys når byggherren prinsipalt har godkjent færre dager enn kravet for minst én frist i det gjeldende svaret, også når avslaget bare følger av forholdet eller en innsigelse. Er alle dagene godkjent, tilbys den ikke. | bygget |  |
 | FT-99 | Velger totalentreprenøren «Krev det byggherren godkjente», fylles kravet ut med dagene byggherren godkjente. Fristene uten godkjente dager trekkes. Navnet og fristen er fra den siste kravversjonen. | bygget |  |

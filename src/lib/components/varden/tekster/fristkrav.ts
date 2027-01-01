@@ -93,13 +93,16 @@ export const FRISTKRAV = haerdet({
   fyllUtFrist: (navn: string) => `Fyll ut ${navn}`,
   ferdig: 'Ferdig',
   dagerMangler: 'Ikke oppgitt',
-  /** Etter forlengelsene i andre saker ved gjeldende frist (U-2, D-9, prototypen). */
-  iTillegg: 'Den nye datoen forutsetter at dagene kommer i tillegg til den avtalte forlengelsen.',
+  /** Etter forlengelsene ved gjeldende frist (U-2, D-9). */
+  iTillegg: 'Den nye datoen forutsetter at dagene du krever, kommer i tillegg til forlengelsen.',
   erstatter: (n: number) => `Dagene du krever, erstatter ${dager(n)} som allerede er med i datoen.`,
   endretTil: (foer: number, naa: number) => `krevd endret fra ${dager(foer)} til ${dager(naa)}`,
-  /** Forlengelsene i andre saker under navnet i raden (U-2, prototypen): «forlenget 10 dager i sak KOE-2». */
+  /** Forlengelsene under navnet i raden (U-2): «forlenget 10 dager i endringsordre EO-1». */
   forlengetI: (f: { dager: number; sak: string }[]) =>
-    `forlenget ${liste(f.map((x) => `${dager(x.dager)} i sak ${x.sak}`))}`,
+    `forlenget ${liste(f.map((x) => `${dager(x.dager)} i endringsordre ${x.sak}`))}`,
+  /** Dagene som ikke er med i datoen, under navnet i raden (EO-U77 punkt 2). */
+  utenforDatoen: (f: { dager: number; sak: string }[]) =>
+    `ikke med i datoen: ${liste(f.map((x) => `${dager(x.dager)} i sak ${x.sak}`))}`,
   /** I tidslinja når gjeldende frist ikke kan regnes (MM-U2). */
   nyDatoUkjent: 'ny dato kan ikke regnes nå',
   /** Ny dato ved dagene, regnet fra gjeldende frist (U-1, D-9). */

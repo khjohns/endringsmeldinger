@@ -70,7 +70,7 @@
       {@const alternativer = f.dager?.alternativer ?? []}
       {@const g = gjeldendeFrist(f.fristId, fristtabell)}
       {@const d = fristtabell.datoer.find((d) => d.fristId === f.fristId)}
-      {@const krav = d && datoVedFristkrav(d, u.bestridelsen, f.krevd)}
+      {@const krav = d && datoVedFristkrav(d, u, f.krevd)}
       <section class="frist" aria-labelledby={`${uid}-${f.id}`}>
         <h4 id={`${uid}-${f.id}`}>
           {#if f.nummer}<span class="nr">{FRISTEN.frist(f.nummer)}</span>{/if}
@@ -80,7 +80,13 @@
           {g}
           registrert={f.fristId !== null}
           sakslenke={fristtabell.sakslenke}
-          tillegg={krav?.erstatter ? FRISTEN.erstatter(krav.erstatter) : null}
+          tillegg={krav?.felles
+            ? FRISTEN.fellesPost
+            : krav?.gitt
+              ? FRISTEN.gitt(krav.gitt)
+              : krav?.erstatter
+                ? FRISTEN.erstatter(krav.erstatter)
+                : null}
         />
         {#each f.gjelderIkke as hjemmel (hjemmel)}
           <p class="dempet">{FRISTSVAR.gjelderIkke(hjemmel)}.</p>
@@ -99,7 +105,7 @@
             />
           </li>
           {#each alternativer as l, i (l.ved)}
-            {@const ny = d && datoVedFristkrav(d, u.bestridelsen, l.dager)?.nyDato}
+            {@const ny = d && datoVedFristkrav(d, u, l.dager)?.nyDato}
             <li>
               <Maalrad
                 navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser)}

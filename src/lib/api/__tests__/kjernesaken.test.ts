@@ -58,6 +58,40 @@ describe('saken med merkingen (review av #2202)', () => {
     expect((await hentSaksmerkingForNySak('p-1')).brevhode).toEqual(brevhode);
   });
 
+  it('dagene i endringsordrene har kravene de svarer på, og dagene utenfor datoen har grunnen (EO-U77, #3687)', async () => {
+    const sakskode = { kode: 'eo', loepenummer: 1 };
+    vi.mocked(apiFetch)
+      .mockResolvedValueOnce({
+        ...SAKEN,
+        sakskode: { kode: 'koe', loepenummer: 17 },
+        kontraktsforkortelse: null,
+      })
+      .mockResolvedValueOnce({
+        frister: [
+          {
+            frist_id: 1,
+            nummer: '2',
+            navn: 'Overtakelse',
+            dato: '2027-03-01',
+            dagmulktbelagt: true,
+            dato_etter_forlengelsene: '2027-03-11',
+            forlengelser: [{ sak_id: 'eo-1', sakskode, dager: 10, gjelder: [['krav-1']] }],
+            ikke_tatt_med: [{ sak_id: 'koe-2', sakskode: null, dager: 5, grunnlag: 'avtalt' }],
+          },
+        ],
+        saker_ikke_forstaatt: [],
+      });
+    expect((await hentKjernesakMedMerking('s-1', 'p-1')).merking?.fristdatoer).toEqual([
+      {
+        fristId: 1,
+        dato: '2027-03-01',
+        dagmulktbelagt: true,
+        forlengelser: [{ sakId: 'eo-1', sakskode, dager: 10, gjelder: [['krav-1']] }],
+        utenforDatoen: [{ sakId: 'koe-2', sakskode: null, dager: 5, grunnlag: 'avtalt' }],
+      },
+    ]);
+  });
+
   it('en 403 fra merkingen etter at saken er lest, sier ikke at saken mangler tilgang', async () => {
     vi.mocked(apiFetch).mockImplementation(async (...a: unknown[]) => {
       const sti = String(a[0]);

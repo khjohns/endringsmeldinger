@@ -16,10 +16,19 @@ import type { Utledning } from './typer.ts';
 
 type MedSaken = Forlengelse & { sakId: string };
 
+/** Dagene i en post i en sendt endringsordre. */
+export type Postdager = MedSaken & {
+  /**
+   * ID-ene til fristkravene posten svarer på, så kravene i utsagnene den erstatter, ledd for ledd
+   * (EO-U59 regel 1). Dagene er svaret på kravene og kommer ikke i tillegg til dem (KA-U77).
+   */
+  gjelder: string[][];
+};
+
 /** Dagene i sakene i prosjektet, etter hva de brukes til (EO-U77). */
 export interface ForlengelseneISakene {
   /** Dagene som flytter fristdatoen: postene i de sendte endringsordrene (EO-U77 punkt 1). */
-  iEndringsordrene: MedSaken[];
+  iEndringsordrene: Postdager[];
   /**
    * Dagene fullmakten i en annen sak regner med (EO-U77 punkt 4): postene i de sendte
    * endringsordrene, og dagene som er godkjent eller avtalt, og ikke står i en endringsordre ennå.
@@ -60,6 +69,21 @@ function oppgjoeretISaken(u: Utledning): { erstattet: StaaendePost[]; dager: For
   };
 }
 
+type Posten = { id: string; gjelder: string | string[]; erstatter?: string[] };
+
+/** Kravene `post` svarer på, og kravene i utsagnene den erstatter, ledd for ledd. */
+function kravene(post: Posten, utsagnene: ReadonlyMap<string, Posten>): string[][] {
+  const ledd: string[][] = [];
+  const lest = new Set<string>();
+  for (let naa = [post]; naa.length; ) {
+    ledd.push([...new Set(naa.flatMap((p) => p.gjelder))]);
+    const foer = new Set(naa.flatMap((p) => p.erstatter ?? []).filter((id) => !lest.has(id)));
+    for (const id of foer) lest.add(id);
+    naa = [...foer].flatMap((id) => utsagnene.get(id) ?? []);
+  }
+  return ledd;
+}
+
 /**
  * Dagene i sakene i prosjektet som kjernen forstår. En post som er erstattet, teller ikke (EO-U59
  * regel 1). `verdsettes` er saken fullmakten regnes i. Dagene i den er ikke med, og heller ikke
@@ -69,10 +93,14 @@ export function forlengelseneISakene(
   saker: readonly { sakId: string; u: Utledning }[],
   verdsettes?: string
 ): ForlengelseneISakene {
+  const utsagnene = new Map<string, Posten>();
   const sendt = saker.flatMap(({ sakId, u }) =>
     u.journal.flatMap((h) =>
       h.art === 'dokument'
-        ? h.dokument.utsagn.flatMap((post) => (post.art === 'post' ? [{ sakId, post }] : []))
+        ? h.dokument.utsagn.flatMap((post) => {
+            if (post.art === 'post' || post.art === 'avslag') utsagnene.set(post.id, post);
+            return post.art === 'post' ? [{ sakId, post }] : [];
+          })
         : []
     )
   );
@@ -81,7 +109,7 @@ export function forlengelseneISakene(
     post.spor === 'frist' && !erstattet.has(post.id)
       ? registrerte(post.frister, 'i_endringsordre').map((f) => ({
           i: dageneIPosten(post.id, f.fristId),
-          dager: { ...f, sakId },
+          dager: { ...f, sakId, gjelder: kravene(post, utsagnene) },
         }))
       : []
   );

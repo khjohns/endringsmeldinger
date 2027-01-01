@@ -714,6 +714,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       return (sak?.merking?.fristdatoer ?? []).map((d) => ({
         ...d,
         forlengelserIAndreSaker: (d.forlengelser ?? []).filter((f) => f.sakId !== sakId),
+        utenforDatoenIAndreSaker: (d.utenforDatoen ?? []).filter((f) => f.sakId !== sakId),
         gjeldende: datoenEtterForlengelsene(
           d.dato,
           d.fristId,

@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Forlengelse } from '../spor/frist/utledning.ts';
+import { datoVedFristkrav, fristUtenSaken } from '../spor/frist/visning.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import type { Journalrad } from '../typer.ts';
@@ -14,7 +15,7 @@ import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 
-const SAKER = ['KOE-2', 'KOE-3', 'EO-1', 'EO-2', 'EO-3'].map((kode) => ({
+const SAKER = ['KOE-1', 'KOE-2', 'KOE-3', 'EO-1', 'EO-2', 'EO-3'].map((kode) => ({
   kode,
   tittel: `Saken ${kode}`,
 }));
@@ -91,10 +92,7 @@ const revisjonen = (dager: number[]): Handling => ({
  * Dagene i sakene etter stegene, med kodene til sakene. `verdsettes` er saken fullmakten regnes i, og
  * `endre` endrer de lagrede radene før kjernen leser dem.
  */
-async function dagene(
-  steg: Handling[],
-  { verdsettes, endre = (x) => x }: { verdsettes?: string; endre?: (rader: string) => string } = {}
-) {
+async function sakeneEtter(steg: Handling[], endre: (rader: string) => string = (x) => x) {
   const forloep: Forloep = {
     id: 'fristdatoen',
     rader: [],
@@ -114,6 +112,15 @@ async function dagene(
     if (journal.length) sakene.push({ sakId, u: utledJournal(journal, KJERNE) });
   }
   for (const { sakId, u } of sakene) expect(u.forstaatt, sakId).toBe(true);
+  return sakene;
+}
+
+/** Dagene for fristen, for fullmakten og for seg, som saken, fristen og dagene. */
+async function dagene(
+  steg: Handling[],
+  { verdsettes, endre }: { verdsettes?: string; endre?: (rader: string) => string } = {}
+) {
+  const sakene = await sakeneEtter(steg, endre);
   const l = forlengelseneISakene(sakene, verdsettes);
   const kort = (x: (Forlengelse & { sakId: string })[]) =>
     x.map((f) => [f.sakId, f.fristId, f.dager]);
@@ -315,5 +322,126 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
       svaret('KOE-2', [14]),
     ];
     expect((await dagene(steg)).fullmakten).toEqual([['KOE-2', 1, 14]]);
+  });
+});
+
+describe('ny dato for et krav endringsordren har svart på (KA-U77, FT-96, #3687)', () => {
+  const iKontrakten = '2027-03-01';
+  const koe = (sak: string, krevd: number): Handling[] => [
+    {
+      handling: 'krav',
+      sak,
+      spor: 'forhold',
+      navn: `${sak}-g`,
+      underkategori: 'irregulaer_endring',
+    },
+    { handling: 'krav', sak, spor: 'frist', frister: frister({ 1: krevd }), navn: `${sak}-f` },
+  ];
+  /** Fristen som gjelder, og den nye datoen ved kravet på `krevd` dager i saken. */
+  async function datoene(steg: Handling[], sak: string, krevd: number) {
+    const sakene = await sakeneEtter(steg);
+    const { iEndringsordrene } = forlengelseneISakene(sakene);
+    const { gjeldende, forlengelserIAndreSaker } = fristUtenSaken(
+      iKontrakten,
+      1,
+      iEndringsordrene,
+      [],
+      sak
+    );
+    const frist = {
+      fristId: 1,
+      dato: iKontrakten,
+      gjeldende,
+      forlengelserIAndreSaker: forlengelserIAndreSaker.map((f) => ({
+        ...f,
+        sakskode: sakskodeFra(f.sakId),
+      })),
+    };
+    return { gjeldende, ...datoVedFristkrav(frist, sakene.find((s) => s.sakId === sak)!.u, krevd) };
+  }
+  const toKrav = [...koe('KOE-1', 10), ...koe('KOE-2', 5)];
+  const toPoster = endringsordre(
+    'EO-1',
+    ['KOE-1', 'KOE-2'],
+    [
+      post('F1', { 1: 10 }, { gjelder: ['KOE-1-f'] }),
+      post('F2', { 1: 5 }, { gjelder: ['KOE-2-f'] }),
+    ]
+  );
+
+  it('før endringsordren er sendt, regnes de 10 dagene fra datoen i kontrakten', async () => {
+    expect(await datoene(toKrav, 'KOE-1', 10)).toMatchObject({
+      gjeldende: '2027-03-01',
+      nyDato: '2027-03-11',
+    });
+  });
+
+  it.each([
+    ['KOE-1', 10],
+    ['KOE-2', 5],
+  ])(
+    'endringsordren har en post for hver sak: dagene for %s telles én gang, og dagene for den andre saken står',
+    async (sak, krevd) => {
+      expect(await datoene([...toKrav, toPoster], sak, krevd)).toMatchObject({
+        gjeldende: '2027-03-16',
+        gitt: krevd,
+        felles: false,
+        nyDato: '2027-03-16',
+      });
+    }
+  );
+
+  it('én post svarer på krav i to saker: fristen er flyttet, og kravet har ingen ny dato', async () => {
+    const felles = endringsordre(
+      'EO-1',
+      ['KOE-1', 'KOE-2'],
+      [post('F1', { 1: 12 }, { gjelder: ['KOE-1-f', 'KOE-2-f'] })]
+    );
+    expect(await datoene([...toKrav, felles], 'KOE-1', 10)).toMatchObject({
+      gjeldende: '2027-03-13',
+      felles: true,
+      nyDato: null,
+    });
+  });
+
+  it('KOE-2 bestrider posten for KOE-1, og EO-2 erstatter den: dagene telles én gang i begge sakene (EO-U59 regel 1)', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      endringsordre('EO-1', ['KOE-1'], [post('F1', { 1: 10 }, { gjelder: ['KOE-1-f'] })]),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }),
+      svaret('KOE-2', [14]),
+      erstatning(14),
+    ];
+    expect(await datoene(steg, 'KOE-2', 14)).toMatchObject({
+      gjeldende: '2027-03-15',
+      nyDato: '2027-03-15',
+    });
+    expect(await datoene(steg, 'KOE-1', 10)).toMatchObject({
+      gjeldende: '2027-03-15',
+      nyDato: '2027-03-11',
+    });
+  });
+
+  it('EO-2 erstatter postene for KOE-1 og KOE-3 med én post: kravet i KOE-1 har ingen ny dato', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      ...koe('KOE-3', 5),
+      endringsordre(
+        'EO-1',
+        ['KOE-1', 'KOE-3'],
+        [
+          post('F1', { 1: 10 }, { gjelder: ['KOE-1-f'] }),
+          post('F3', { 1: 5 }, { gjelder: ['KOE-3-f'] }),
+        ]
+      ),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F3'], { 1: 20 }),
+      svaret('KOE-2', [20]),
+      erstatning(20),
+    ];
+    expect(await datoene(steg, 'KOE-1', 10)).toMatchObject({ felles: true, nyDato: null });
+    expect(await datoene(steg, 'KOE-2', 20)).toMatchObject({
+      gjeldende: '2027-03-21',
+      nyDato: '2027-03-21',
+    });
   });
 });
