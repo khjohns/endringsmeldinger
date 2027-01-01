@@ -10,6 +10,7 @@ import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import {
   HJEMLER,
   idene,
+  innsigelseUtenVarsel,
   kravet,
   medVarsler,
   svaretPaaKravet,
@@ -48,14 +49,16 @@ async function skjemaet(s: Sak) {
   });
   await kjernesak.last();
   const onhandling = vi.fn<(noekkel: string) => void>();
+  const oninnlegg = vi.fn<(gjelder: string) => void>();
   const { container } = render(Vederlagssvar, {
     kjernesak,
     u: kjernesak.utledning!,
     onbrevkontroll: () => {},
     onforkast: () => {},
     onhandling,
+    oninnlegg,
   });
-  return { onhandling, tekst: container.textContent!.replace(/\s+/g, ' ') };
+  return { onhandling, oninnlegg, tekst: container.textContent!.replace(/\s+/g, ' ') };
 }
 
 const lenken = (navn: string) =>
@@ -129,13 +132,39 @@ describe.each(HJEMLER)('kravposten er endret til en fast sum, punkt %s (#3710)',
   it('står varselet i et dokument, viser teksten til et innlegg (OV-U150 punkt 6)', async () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    varselIDokument(s, hjemmel);
+    const { hendelse } = varselIDokument(s, hjemmel);
     s.send('TE', kravet(hjemmel, [{ hjemmel: null }]));
-    const { onhandling, tekst } = await skjemaet(s);
+    const { oninnlegg, tekst } = await skjemaet(s);
     expect(tekst).toContain(
       `${NAVNET[hjemmel]} i totalentreprenørens brev av 20. september 2026 (punkt ${hjemmel}). Har du en innsigelse mot varselet, må du skrive det i et innlegg.`
     );
-    await fireEvent.click(lenken('Skriv et innlegg')!);
-    expect(onhandling).toHaveBeenCalledExactlyOnceWith('sende_innlegg');
+    await fireEvent.click(lenken('Send innlegg')!);
+    expect(oninnlegg).toHaveBeenCalledExactlyOnceWith(hendelse);
+    expect(
+      s.avvist('BH', {
+        type: 'innlegg',
+        gjelder: hendelse,
+        tittel: 'Varselet',
+        utdypning: 'For sent.',
+      })
+    ).toBeNull();
   });
+
+  it('to varsler har en overskrift, og lenkene sier hvilket brev de gjelder', async () => {
+    const { s } = medVarsler(hjemmel, 2);
+    s.send('TE', kravet(hjemmel, [{ hjemmel: null }]));
+    const { tekst } = await skjemaet(s);
+    expect(tekst).toContain('Svaret på kravet gjelder ikke disse varslene');
+    expect(lenken(`Svar på ${NAVNET[hjemmel]} i brev 2`)).toBeInTheDocument();
+    expect(lenken(`Svar på ${NAVNET[hjemmel]} i brev 3`)).toBeInTheDocument();
+  });
+});
+
+it('innsigelsen mot en kravpost uten et varsel viser til et innlegg (VS-U189, IK-07)', async () => {
+  const { oninnlegg, tekst } = await skjemaet(innsigelseUtenVarsel());
+  expect(tekst).toContain(
+    'Kravposten har fast sum. Svaret på kravet gjelder derfor ikke innsigelsen om at varselet etter punkt 34.3.3 mangler, som står i brev 3. Har du fortsatt innsigelsen, må du skrive det i et innlegg.'
+  );
+  await fireEvent.click(lenken('Send innlegg')!);
+  expect(oninnlegg).toHaveBeenCalledOnce();
 });

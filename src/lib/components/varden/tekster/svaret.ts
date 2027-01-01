@@ -524,20 +524,32 @@ export const SVARSKJEMA = haerdet({
     'Valgene og begrunnelsene du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
 } as const);
 
-/** Varselet svaret på vederlagskravet ikke gjelder, fordi kravposten har fast sum (#3710). */
+/** Varselet eller innsigelsen svaret på vederlagskravet ikke gjelder, fordi kravposten har fast sum (VS-U189). */
 export const VARSEL_UTENFOR_SVARET = haerdet({
   /** `poster` er tom når saken ikke sier hvilken kravpost varselet gjelder. */
-  gjelderIkke: (hjemmel: '34.3.3' | '34.4', poster: string[], sted: Brevref) => {
-    const varselet = `${VARSELNAVNET[hjemmel]} i ${brevref(sted)} (punkt ${hjemmel})`;
+  gjelderIkke: (
+    { hjemmel, innsigelse }: { hjemmel: '34.3.3' | '34.4'; innsigelse?: MenerOmVarselet },
+    poster: string[],
+    sted: Brevref
+  ) => {
+    const det = innsigelse
+      ? `${innsigelsenOmVarselet(hjemmel, innsigelse)}, som står i ${brevref(sted)}`
+      : `${VARSELNAVNET[hjemmel]} i ${brevref(sted)} (punkt ${hjemmel})`;
     return poster.length
-      ? `${stor(oppramset(poster))} har fast sum. Svaret på kravet gjelder derfor ikke ${varselet}.`
-      : `Svaret på kravet gjelder ikke ${varselet}.`;
+      ? `${stor(oppramset(poster))} har fast sum. Svaret på kravet gjelder derfor ikke ${det}.`
+      : `Svaret på kravet gjelder ikke ${det}.`;
   },
   besvares: {
     for_seg: 'Har du en innsigelse mot varselet, må du svare på det i et eget brev.',
     innlegg: 'Har du en innsigelse mot varselet, må du skrive det i et innlegg.',
   },
-  skrivInnlegg: 'Skriv et innlegg',
+  fortsattInnsigelse: 'Har du fortsatt innsigelsen, må du skrive det i et innlegg.',
+  /** Overskriften når forklaringen har flere lenker. */
+  flere: 'Svaret på kravet gjelder ikke disse varslene',
+  /** Lenken sier hvilket brev den gjelder når det er flere. */
+  lenken: (tekst: string, sted: Brevref | null) => (sted ? `${tekst} i ${brevref(sted)}` : tekst),
+  lenkenTilInnlegget: (tekst: string, sted: Brevref | null) =>
+    sted ? `${tekst} om ${brevref(sted)}` : tekst,
 });
 
 /** GR-U43, GR-U47, U-9 i BF-08. */

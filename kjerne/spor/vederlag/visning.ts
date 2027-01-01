@@ -13,6 +13,7 @@ import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { alleKravene, beggeDelene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
 import { iDetRettedeDokumentet } from '../../utledning/dokumentene.ts';
+import { tidligereSvar } from '../../utledning/innsigelser.ts';
 import { brukteVarsler, byggerPaaVarselet, varseletForSeg } from '../../utledning/varslene.ts';
 import { dokumenterI } from '../../format/leser.ts';
 import { varseloppslag } from '../../format/varselendringer.ts';
@@ -57,6 +58,7 @@ import {
   type Kravpost,
   type Kravpostvarsel,
   type Kravpostvarselhjemmel,
+  type MenerOmVarselet,
   type Part,
   type Svar,
   type Vederlagsledd,
@@ -497,26 +499,29 @@ export function vederlagetIRapporten(
   };
 }
 
-/** Et varsel etter punkt 34.3.3 eller 34.4 som svaret på vederlagskravet ikke gjelder (#3710). */
+/** Et varsel etter punkt 34.3.3 eller 34.4 som svaret på vederlagskravet ikke gjelder (VS-U189). */
 export interface VarselUtenforKravet {
   id: string;
   hjemmel: Kravpostvarselhjemmel;
-  /** Brevet eller dokumentet varselet står i. */
+  /** Brevet eller dokumentet varselet står i, eller brevet med innsigelsen når varselet ikke finnes. */
   sted: string;
-  /** Kravpostene med fast sum som har vist til varselet. Tom når ingen kravpost har vist til det. */
+  /** Kravpostene med fast sum det gjelder. Tom når ingen kravpost har vist til varselet. */
   poster: Kravpost[];
-  /** Et varsel i et dokument har ikke et eget svar (OV-U150 punkt 6). */
+  /** Uten et varsel i et brev er det ikke noe eget svar å gi (OV-U150 punkt 6). */
   besvares: 'for_seg' | 'innlegg';
+  /** Byggherrens innsigelse mot kravposter som ikke har hatt et slikt varsel. */
+  innsigelse?: MenerOmVarselet;
 }
 
 /**
- * Varslene byggherren ikke har svart på etter at kravposten fikk fast sum. Et varsel ingen kravpost
- * har vist til, er med når kravet har fast sum og ingen kravpost trenger et slikt varsel: saken sier da
- * ikke hvilken kravpost det gjelder.
+ * VS-U189: varslene byggherren ikke har svart på etter at kravposten fikk fast sum, og innsigelsene
+ * mot kravposter uten et slikt varsel. Et varsel ingen kravpost har vist til, er med når kravet har
+ * fast sum og ingen kravpost trenger et slikt varsel: saken sier da ikke hvilken kravpost det gjelder.
  */
 export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
   const krav = u.spor.vederlag.gjeldendeKrav;
-  if (!krav) return [];
+  const fasteSummer = krav ? kravposterI(krav).filter((p) => !etterBeregningsregel(p)) : [];
+  if (!krav || !fasteSummer.length) return [];
   const plass = new Map(u.journal.map((h, i) => [h.id, i]));
   const plassen = (brev: string) => plass.get(brev) ?? -1;
   const oppslag = varseloppslag([...dokumenterI(u.journal)]);
@@ -526,23 +531,45 @@ export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
   const svarene = beggeDelene(u, 'vederlag').flatMap((s) => s.svarPaaVarsler);
   const besvartEtter = (id: string, k: Krav) =>
     svarene.some((s) => s.gjelder === id && plassen(s.dokument) > plassen(k.dokument));
-  const fasteSummer = kravposterI(krav).filter((p) => !etterBeregningsregel(p));
 
   const funnet = new Map<string, VarselUtenforKravet>();
-  const ta = (v: Omit<VarselUtenforKravet, 'poster' | 'besvares'>, post?: Kravpost) => {
-    if (byggerPaaVarselet(u, krav, { id: v.id, hjemmel: v.hjemmel, dokument: v.sted })) return;
-    const kjent = funnet.get(v.id);
-    if (kjent) {
-      if (post && !kjent.poster.includes(post)) kjent.poster.push(post);
-      return;
-    }
-    funnet.set(v.id, {
-      ...v,
-      poster: post ? [post] : [],
-      besvares: varseletForSeg(u, 'vederlag', v.id) ? 'for_seg' : 'innlegg',
-    });
+  const ta = (noekkel: string, v: Omit<VarselUtenforKravet, 'poster'>, post?: Kravpost) => {
+    const poster = funnet.get(noekkel)?.poster ?? [];
+    if (post && !poster.includes(post)) poster.push(post);
+    funnet.set(noekkel, { ...v, poster });
+  };
+  const taVarselet = (
+    { id, hjemmel, sted }: Pick<VarselUtenforKravet, 'id' | 'hjemmel' | 'sted'>,
+    fikkFastSum: Krav,
+    post?: Kravpost
+  ) => {
+    if (besvartEtter(id, fikkFastSum)) return;
+    if (byggerPaaVarselet(u, krav, { id, hjemmel, dokument: sted })) return;
+    const besvares = varseletForSeg(u, 'vederlag', id) ? 'for_seg' : 'innlegg';
+    ta(id, { id, hjemmel, sted, besvares }, post);
   };
 
+  const brukte = new Set(brukteVarsler(u).flatMap((v) => [v.id, v.henvisning.element ?? v.id]));
+  const utenHenvisning = muligeVarsler(u).flatMap(({ art, hjemmel, valg: { varsel: id }, sted }) =>
+    art === 'varsel' &&
+    hjemmel &&
+    erKravpostvarselhjemmel(hjemmel) &&
+    !brukte.has(id) &&
+    !u.bortfall[id]
+      ? [{ id, hjemmel, sted: 'dokument' in sted ? sted.dokument : sted.hendelse }]
+      : []
+  );
+  const trengs = new Set(kravposterI(krav).map(varselhjemmel));
+  for (const v of utenHenvisning) {
+    const foerste = kravene.find(
+      (k) =>
+        plassen(k.dokument) > plassen(v.sted) &&
+        kravposterI(k).some((p) => !etterBeregningsregel(p))
+    );
+    if (foerste && !trengs.has(v.hjemmel)) taVarselet(v, foerste);
+  }
+
+  const tidligere = tidligereSvar(u);
   for (const post of fasteSummer) {
     const varslene: Kravpostvarsel[] = [];
     let fikkFastSum: Krav | undefined;
@@ -552,28 +579,30 @@ export function varslerUtenforKravet(u: Utledning): VarselUtenforKravet[] {
       varslene.push(...oppslag.historikkForPost(p, k.dokument));
       fikkFastSum = etterBeregningsregel(p) ? undefined : (fikkFastSum ?? k);
     }
-    for (const v of varslene) {
-      const { id, hjemmel } = v;
-      if (!erKravpostvarselhjemmel(hjemmel) || besvartEtter(id, fikkFastSum!)) continue;
-      ta({ id, hjemmel, sted: stedetForVarselet(iDetRettedeDokumentet(u, v)) }, post);
-    }
-  }
-
-  if (fasteSummer.length) {
-    const brukte = new Set(brukteVarsler(u).flatMap((v) => [v.id, v.henvisning.element ?? v.id]));
-    const trengs = new Set(kravposterI(krav).map(varselhjemmel));
-    for (const { art, hjemmel, valg, sted } of muligeVarsler(u)) {
-      const id = valg.varsel;
-      if (art !== 'varsel' || !hjemmel || !erKravpostvarselhjemmel(hjemmel) || trengs.has(hjemmel))
-        continue;
-      if (brukte.has(id) || u.bortfall[id]) continue;
-      const brev = 'dokument' in sted ? sted.dokument : sted.hendelse;
-      const foerste = kravene.find(
-        (k) =>
-          plassen(k.dokument) > plassen(brev) &&
-          kravposterI(k).some((p) => !etterBeregningsregel(p))
+    for (const v of varslene)
+      if (erKravpostvarselhjemmel(v.hjemmel))
+        taVarselet(
+          {
+            id: v.id,
+            hjemmel: v.hjemmel,
+            sted: stedetForVarselet(iDetRettedeDokumentet(u, v)),
+          },
+          fikkFastSum!,
+          post
+        );
+    for (const hjemmel of ['34.3.3', '34.4'] as const) {
+      const siste = tidligere
+        .filter(({ standpunkt: p }) => p.gjelder === post.id && p.hjemmel === hjemmel)
+        .at(-1);
+      if (siste?.standpunkt.art !== 'rettidighet' || siste.standpunkt.iTide) continue;
+      if ([...varslene, ...utenHenvisning].some((v) => v.hjemmel === hjemmel)) continue;
+      const { dokument: sted, standpunkt } = siste;
+      const innsigelse = standpunkt.mener ?? 'for_sent';
+      ta(
+        `${sted} ${hjemmel} ${innsigelse}`,
+        { id: standpunkt.id, hjemmel, sted, besvares: 'innlegg', innsigelse },
+        post
       );
-      if (foerste && !besvartEtter(id, foerste)) ta({ id, hjemmel, sted: brev });
     }
   }
   return [...funnet.values()].sort((a, b) => plassen(a.sted) - plassen(b.sted));

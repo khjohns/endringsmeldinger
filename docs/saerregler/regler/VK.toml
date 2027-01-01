@@ -2106,17 +2106,18 @@ dekker = ["X:kjerne/spor/vederlag/kommando.ts:viserTil"]
 
 [[regel]]
 id = "VK-129"
-regel = "Har kravposten fast sum, sier skjemaet for svaret på vederlagskravet at svaret ikke gjelder varselet etter punkt 34.3.3 eller 34.4, til byggherren har svart på varselet etter at posten fikk fast sum. Har ingen kravpost vist til varselet, gjelder det når kravet har fast sum og ingen kravpost trenger et slikt varsel. Står varselet i et dokument, viser skjemaet til et innlegg."
+regel = "Har kravposten fast sum, sier skjemaet for svaret på vederlagskravet at svaret ikke gjelder varselet etter punkt 34.3.3 eller 34.4, til byggherren har svart på varselet etter at posten fikk fast sum. Har ingen kravpost vist til varselet, gjelder det når kravet har fast sum og ingen kravpost trenger et slikt varsel. Står varselet i et dokument, viser skjemaet til et innlegg. Det gjør det også når byggherren har innsigelsen mot en kravpost som ikke har hatt et varsel."
 sted = ["kjerne/spor/vederlag/visning.ts:varslerUtenforKravet"]
-belegg = ["VS-U187", "VS-U146 punkt 16", "OV-U150 punkt 6"]
+belegg = ["VS-U189", "VS-U146 punkt 16", "OV-U150 punkt 6"]
 tester = [
   "kjerne/tester/varslerutenforkravet.test.ts: byggherren får vite at varselet må besvares for seg, og kan gjøre det",
   "kjerne/tester/varslerutenforkravet.test.ts: et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres",
   "kjerne/tester/varslerutenforkravet.test.ts: varselet er med når det første kravet har fast sum og ikke viser til varselet",
+  "kjerne/tester/varslerutenforkravet.test.ts: byggherren får vite at innsigelsen må stå i et innlegg når kravposten får fast sum",
 ]
 utfall = "med videre"
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F3710b", "M:F3710c", "M:F3710d", "M:F3710e", "M:F3710f"]
+dekker = ["M:F3710b", "M:F3710c", "M:F3710d", "M:F3710e", "M:F3710f", "M:F3710g", "M:F3710h"]
 
 [[ikke_regel]]
 grunn = "Teknisk vern: et lagret krevd beløp som ikke kan leses, er en feil på serveren og ikke i byggherrens svar."

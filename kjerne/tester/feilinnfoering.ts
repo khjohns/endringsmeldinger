@@ -11389,7 +11389,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3710b',
-    feilklasse: 'skjemaet sier fra om varselet også etter at byggherren har svart på det (#3710)',
+    feilklasse: 'skjemaet sier fra om varselet også etter at byggherren har svart på det (VS-U189)',
     fil: `${K}/spor/vederlag/visning.ts`,
     endringer: [['s.gjelder === id && plassen(s.dokument) > plassen(k.dokument)', 'false']],
     mal: ['et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres'],
@@ -11397,27 +11397,24 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3710c',
     feilklasse:
-      'et svar på varselet regnes fra det siste kravet, ikke fra kravet der posten fikk fast sum (#3710)',
+      'et svar på varselet regnes fra det siste kravet, ikke fra kravet der posten fikk fast sum (VS-U189)',
     fil: `${K}/spor/vederlag/visning.ts`,
     endringer: [['(fikkFastSum ?? k)', 'k']],
     mal: ['et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres'],
   },
   {
     id: 'F3710d',
-    feilklasse: 'et varsel ingen kravpost har vist til, mangler (#3710)',
+    feilklasse: 'et varsel ingen kravpost har vist til, mangler (VS-U189)',
     fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [['if (foerste && !besvartEtter(id, foerste)) ta(', 'if (!foerste) ta(']],
+    endringer: [['if (foerste && !trengs', 'if (!foerste && !trengs']],
     mal: ['varselet er med når det første kravet har fast sum og ikke viser til varselet'],
   },
   {
     id: 'F3710e',
-    feilklasse: 'varselet står som utenfor svaret mens en kravpost bygger på det (#3710)',
+    feilklasse: 'varselet står som utenfor svaret mens en kravpost bygger på det (VS-U189)',
     fil: `${K}/spor/vederlag/visning.ts`,
     endringer: [
-      [
-        'if (byggerPaaVarselet(u, krav, { id: v.id, hjemmel: v.hjemmel, dokument: v.sted })) return;',
-        '',
-      ],
+      ['    if (byggerPaaVarselet(u, krav, { id, hjemmel, dokument: sted })) return;\n', ''],
     ],
     mal: ['varselet er ikke med når en annen kravpost fortsatt bygger på det'],
   },
@@ -11426,8 +11423,24 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et varsel i et dokument får lenke til et eget svar som ikke finnes (OV-U150 punkt 6)',
     fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [["varseletForSeg(u, 'vederlag', v.id) ? 'for_seg' : 'innlegg'", "'for_seg'"]],
+    endringer: [["varseletForSeg(u, 'vederlag', id) ? 'for_seg' : 'innlegg'", "'for_seg'"]],
     mal: ['tas opp i et innlegg (OV-U150 punkt 6)'],
+  },
+  {
+    id: 'F3710g',
+    feilklasse:
+      'innsigelsen mot en kravpost uten et varsel nevnes ikke når kravposten får fast sum (VS-U189)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [["siste?.standpunkt.art !== 'rettidighet' || siste.standpunkt.iTide", 'true']],
+    mal: ['byggherren får vite at innsigelsen må stå i et innlegg når kravposten får fast sum'],
+  },
+  {
+    id: 'F3710h',
+    feilklasse:
+      'innsigelsen nevnes selv om byggherren siden har svart at de ikke har den (VS-U189)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [[' || siste.standpunkt.iTide', '']],
+    mal: ['har byggherren siden svart at de ikke har innsigelsen, er den ikke med'],
   },
 ];
 /** En kopi av arbeidstreet. */

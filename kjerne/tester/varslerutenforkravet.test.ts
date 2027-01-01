@@ -10,6 +10,7 @@ import {
   HJEMLER,
   type Hjemmel,
   idene,
+  innsigelseUtenVarsel,
   kravet,
   medVarsler,
   type Post,
@@ -142,4 +143,26 @@ describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#
       );
     }
   );
+});
+
+describe('innsigelsen etter punkt 34.3.3 mot en kravpost uten et varsel (VS-U189, IK-07)', () => {
+  it('byggherren får vite at innsigelsen må stå i et innlegg når kravposten får fast sum', () => {
+    const s = innsigelseUtenVarsel();
+    expect(varslerUtenforKravet(s.u())).toMatchObject([
+      {
+        hjemmel: '34.3.3',
+        besvares: 'innlegg',
+        innsigelse: 'mangler',
+        poster: [{ betegnelse: 'P1' }],
+      },
+    ]);
+  });
+
+  it('har byggherren siden svart at de ikke har innsigelsen, er den ikke med', () => {
+    const s = innsigelseUtenVarsel([
+      { varslet_i_tide: false, mener_om_varselet: 'mangler' },
+      { varslet_i_tide: true },
+    ]);
+    expect(varslerUtenforKravet(s.u())).toEqual([]);
+  });
 });

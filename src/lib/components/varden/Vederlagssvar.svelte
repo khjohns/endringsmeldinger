@@ -109,6 +109,7 @@
     onforkast,
     onforholdet,
     onhandling,
+    oninnlegg,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -121,6 +122,8 @@
     onforholdet?: () => void;
     /** Åpner skjemaet for en annen handling uten å forkaste svarutkastet. */
     onhandling?: (noekkel: string) => void;
+    /** Åpner et innlegg som viser til brevet eller dokumentet. */
+    oninnlegg?: (gjelder: string) => void;
   } = $props();
   const uid = $props.id();
 
@@ -963,7 +966,7 @@
       >
     {/if}
 
-    <Varselutenforsvaret {u} tilbudte={kjernesak.tilbudte} {flere} {onhandling} />
+    <Varselutenforsvaret {u} tilbudte={kjernesak.tilbudte} {flere} {onhandling} {oninnlegg} />
 
     <!-- Punktet for kravposten i brevet (LV-U78). -->
     {#snippet postvalgene(p: Kravpost)}
