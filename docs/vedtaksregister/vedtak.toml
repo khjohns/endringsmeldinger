@@ -5122,8 +5122,9 @@ id = "KA-U98"
 dato = 2027-01-01
 hvem = "oppdragsgiver"
 kilde = ["#3425", "#3670"]
-klasse = "design"
-bindende_i = ["ka-u92"]
+klasse = "vedtak"
+designdel = '''
+At valget vises eller skjules i skjemaet.'''
 sporsmal = '''
 Anbefaling 4 i lista som er gjengitt i [8280650232](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8280650232). Kommentaren gjengir bare anbefalingen, ikke andre alternativer. Bakgrunnen, ordrett fra [8278172182](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8278172182): «**«Krev det byggherren godkjente» vises bare når resultatet blir nøyaktig det byggherren svarte for hver post** (ÅP-11 og ÅP-12). Er svaret 0 kr for én av postene, vises den ikke. Er svaret det som alt står, trekker totalentreprenøren kravet på posten.»'''
 valgt = "Ja"
@@ -5133,7 +5134,7 @@ forhold = [
   { art = "snevrer inn", vedtak = "ka-u92" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** (a) Det har betydning når kravet gjelder noe i en endringsordre. Trekkes kravet på en slik post, blir posten stående som før. Har byggherren svart 0 kr for den, får ikke totalentreprenøren det byggherren svarte, og valget vises ikke. «Poster på 0 kr trekkes» i [KA-U92](#ka-u92) står for de andre kravpostene. (b) Et fradrag kan kreves til 0 kr ([EO-U81](#eo-u81)), så et svar på 0 kr for et fradrag hindrer ikke valget. (c) Er svaret det som alt står, trekker totalentreprenøren kravet på posten. Det står i bakgrunnen for spørsmålet. Har kravet andre poster som kan kreves, vises valget, og den nye versjonen trekker kravet på denne posten. Er det den eneste posten, trekker totalentreprenøren kravet, og valget vises ikke. (d) Totalentreprenøren kan fortsatt sende et nytt krav på vanlig måte. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#krev-det) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3305.'''
+**Lesning, og ikke oppdragsgivers ord:** (a) Det har betydning når kravet gjelder noe i en endringsordre. Trekkes kravet på en slik post, blir posten stående som før. Har byggherren svart 0 kr for den, får ikke totalentreprenøren det byggherren svarte, og valget vises ikke. Det samme gjelder et svar på 0 dager for en frist i en endringsordre. «Poster på 0 kr trekkes» i [KA-U92](#ka-u92) står for de andre kravpostene. (b) Et fradrag kan kreves til 0 kr ([EO-U81](#eo-u81)), så et svar på 0 kr for et fradrag hindrer ikke valget. (c) Er svaret det som alt står, trekker totalentreprenøren kravet på posten. Det står i bakgrunnen for spørsmålet. Har kravet andre poster som kan kreves, vises valget, og den nye versjonen trekker kravet på denne posten. Er det den eneste posten, trekker totalentreprenøren kravet, og valget vises ikke. (d) Totalentreprenøren kan fortsatt sende et nytt krav på vanlig måte. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#krev-det) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3305.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
@@ -26957,7 +26958,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u89" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** (a) Første setning gjelder både en ny endringsordre og svaret i KOE-en, som reglene om fradrag i [EO-U88](#eo-u88). (b) Andre setning gjelder når løsningen ikke kan regne ut om svaret er lavere enn det som står. Kan den det, bekrefter byggherren som i [EO-U89](#eo-u89). (c) Et fradrag uten beløp faller helt bort når svaret er 0 kr eller et beløp til totalentreprenøren. Det er samme grense som for den nye endringsordren i [EO-U83](#eo-u83). (d) Byggherrens bekreftelse og godkjennerens bekreftelse er to forskjellige. Godkjenneren er en annen enn den som skrev brevet ([GFK-U34](#gfk-u34) punkt 1). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687 og #3303.'''
+**Lesning, og ikke oppdragsgivers ord:** (a) Første setning gjelder både en ny endringsordre og svaret i KOE-en, som reglene om fradrag i [EO-U88](#eo-u88). (b) Andre setning gjelder når løsningen ikke kan regne ut om svaret er lavere enn det som står. Kan den det, bekrefter byggherren som i [EO-U89](#eo-u89). (c) Et fradrag uten beløp faller helt bort når svaret ikke lenger er et fradrag: 0 kr, et beløp til totalentreprenøren, eller regningsarbeid eller enhetspriser til totalentreprenøren uten beløp. Det er samme grense som for den nye endringsordren i [EO-U83](#eo-u83). (d) Byggherrens bekreftelse og godkjennerens bekreftelse er to forskjellige. Godkjenneren er en annen enn den som skrev brevet ([GFK-U34](#gfk-u34) punkt 1). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3687 og #3303.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"

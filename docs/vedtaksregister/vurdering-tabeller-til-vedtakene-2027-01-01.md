@@ -93,6 +93,7 @@ mener hvis den ikke gjør det. En strek betyr at byggherren ikke har noen innsig
 | LS-11 | Fradrag uten beløp | 0 kr | – | 0 kr | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90 |
 | LS-12 | Fradrag uten beløp | 20 000 kr til totalentreprenøren | – | 20 000 kr til totalentreprenøren | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90, lesning c |
 | LS-13 | Regningsarbeid uten beløp | 300 000 kr | – | 0 kr | Svaret tas imot | Ja, 0 kr er lavere enn posten som står | EO-U89, lesning d, EO-U90, lesning b |
+| LS-14 | Fradrag uten beløp | Regningsarbeid uten beløp | – | Regningsarbeid uten beløp | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90, lesning c |
 
 ## <a id="krev-det"></a>«Krev det byggherren godkjente» (KA-U92 og KA-U98)
 
@@ -110,6 +111,7 @@ Byggherren har svart i KOE-en uten innsigelse og uten vilkår. Totalentreprenør
 | KG-08 | Post på 180 000 kr | 180 000 kr | Vises ikke. Totalentreprenøren trekker kravet, og posten står på 180 000 kr | KA-U98, lesning c |
 | KG-09 | Post på 180 000 kr og fradrag på 100 000 kr, bestridt i samme krav | 240 000 kr og 0 kr for fradraget | Vises. 0 kr kan kreves mot et fradrag | KA-U98, lesning b |
 | KG-10 | Ingen endringsordre. To kravposter | 240 000 kr og 0 kr | Vises. Posten på 0 kr trekkes | KA-U92, KA-U98, lesning a |
+| KG-11 | 20 dager for frist 1 og 5 dager for frist 2, krevd til 40 og 10 dager | 30 dager og 0 dager | Vises ikke. Trekkes kravet for frist 2, står de 5 dagene | KA-U98, lesning a |
 
 ## <a id="fristene"></a>Flere frister i den bestridte posten (EO-U84)
 
@@ -199,7 +201,7 @@ lesningene i [EO-U81](../plans/vedtak.md#eo-u81), [EO-U83](../plans/vedtak.md#eo
 | ÅP-01 | KF-12 og KF-13 |
 | ÅP-02 | FD-16 |
 | ÅP-03 | FD-10 |
-| ÅP-04 | KG-01 og KG-02, for én post. Se også KG-06 til KG-10 |
+| ÅP-04 | KG-01 og KG-02, for én post. Se også KG-06 til KG-11 |
 | ÅP-05 | LS-01 |
 | ÅP-06 | FD-12 |
 | ÅP-07 | FR-05 og FR-06 |
