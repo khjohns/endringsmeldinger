@@ -2013,10 +2013,6 @@ FEILINNFOERINGER = [
      "sendt(h.eventId, h.fullmakt)",
      "sendt(h.eventId, fullmakt)",
      "godkjennes to svar samtidig, regnes verdien"),
-    ("S3505a", "fullmakten regnes av dagene som flytter fristdatoen, og ikke av de godkjente dagene (EO-U77 punkt 4, #3505)", "server/fullmakt.ts",
-     "{ tattMed: forFullmakten, ikkeTattMed }",
-     "{ tattMed: [], ikkeTattMed }",
-     "CF-30"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

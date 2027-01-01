@@ -11166,6 +11166,19 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['of somStaar(bestridtOmFristen(u)))', 'of [] as { id: string }[])']],
     mal: ['dagene posten hadde, er ikke med'],
   },
+  {
+    id: 'F3505h',
+    feilklasse:
+      'serveren regner fullmakten av dagene som flytter fristdatoen, og ikke av de godkjente dagene (EO-U77 punkt 4)',
+    fil: 'server/fullmakt.ts',
+    endringer: [
+      [
+        '  { forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene',
+        '  { iEndringsordrene: forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene',
+      ],
+    ],
+    mal: ['CF-30: fristen bygger på de 10 dagene i endringsordren'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

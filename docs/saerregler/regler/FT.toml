@@ -1182,7 +1182,7 @@ bygget = ["kjerne/tester/fristdatoen.test.ts: 14 er godkjent, og %s: før den ny
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:S3505a"]
+dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:F3505h"]
 
 [[regel]]
 id = "FT-84"
