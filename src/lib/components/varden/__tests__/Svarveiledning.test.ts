@@ -13,7 +13,14 @@ import type { Brevet } from '../lesing';
 afterEach(cleanup);
 
 const SVARFRIST = 'Fristen for byggherrens svar.';
-const brev = (id: string) => ({ id, art: 'krav', registrert: '2026-10-01' }) as unknown as Brevet;
+const ELDRE = '2026-09-01';
+const brev = (id: string) =>
+  ({
+    id,
+    art: 'krav',
+    registrert: '2026-10-01',
+    sendt: id.endsWith('eldre') ? ELDRE : null,
+  }) as unknown as Brevet;
 /** Kravene og svarene i rekkefølge. `S1:K1` svarer på K1, og `S1:` viser ikke til noe krav. */
 function vist(traaden: string[], part: Part, aapne: string[], oninnlegg?: (id: string) => void) {
   const traad = traaden.map((x) => brev(x.split(':')[0]!));
@@ -73,6 +80,12 @@ it('et svar på et eldre krav, som kom etter det nye kravet, lar svarfristen st�
 it('et svar som ikke viser til noe krav, er svar på kravet før det', () => {
   expect(vist(['K1', 'S1:'], 'BH', ['K1', 'S1'])).toEqual([]);
   expect(vist(['S1:', 'K1'], 'BH', ['K1', 'S1'])).toEqual(['K1 svarfristen']);
+});
+
+it('et eldre krav og et eldre svar som er lagt til i ettertid, tar ikke veiledningen fra det nyeste', () => {
+  expect(vist(['K1', 'K0-eldre'], 'BH', ['K1', 'K0-eldre'])).toEqual(['K1 svarfristen']);
+  expect(vist(['K1', 'S0-eldre:'], 'BH', ['K1', 'S0-eldre'])).toEqual(['K1 svarfristen']);
+  expect(vist(['K1', 'S1:K1', 'S0-eldre:'], 'TE', ['S1', 'S0-eldre'])).toEqual(['S1 punkt 5']);
 });
 
 it('totalentreprenøren skriver innlegget om det siste svaret', async () => {

@@ -7,7 +7,7 @@
   import type { Part } from '#kjerne/typer.ts';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
-  import { registreringene, type Brevet } from './lesing';
+  import { dagenSendt, registreringene, type Brevet } from './lesing';
   import { VEILEDNINGEN } from './tekster';
 
   let {
@@ -23,7 +23,7 @@
     b: Brevet;
     aapen: boolean;
     part?: Part;
-    /** Brevene i tråden, det eldste først. */
+    /** Brevene i tråden, i den rekkefølgen de kom inn i saken. */
     traad: readonly Brevet[];
     erKrav: (b: Brevet) => boolean;
     /** Kravene brevet svarer på, tom når svaret ikke viser til noe krav, og `null` når det ikke er et svar. */
@@ -33,15 +33,17 @@
     oninnlegg?: (brev: string) => void;
   } = $props();
 
-  const sisteKrav = $derived(traad.findLast(erKrav));
-  const sisteSvar = $derived(traad.findLast((x) => kravTil(x) !== null));
+  // Et eldre brev kan være lagt til etter et nyere.
+  const ordnet = $derived(traad.toSorted((x, y) => dagenSendt(x).localeCompare(dagenSendt(y))));
+  const sisteKrav = $derived(ordnet.findLast(erKrav));
+  const sisteSvar = $derived(ordnet.findLast((x) => kravTil(x) !== null));
   const besvart = $derived(
     !!sisteKrav &&
-      traad.some((x, i) => {
+      ordnet.some((x, i) => {
         const krav = kravTil(x);
         return (
           krav &&
-          (krav.length ? krav.some((k) => k.id === sisteKrav.id) : i > traad.indexOf(sisteKrav))
+          (krav.length ? krav.some((k) => k.id === sisteKrav.id) : i > ordnet.indexOf(sisteKrav))
         );
       })
   );
