@@ -8,9 +8,9 @@ import type { Lesbar } from './klasse.ts';
 /** GFK-U26: lesingen av forlengelsene i en sak. */
 const FORLENGELSENE = 'spor/frist/utledning.ts:forlengelseneISaken';
 const DAGENE_I_SAKEN = 'spor/frist/utledning.ts:dageneISaken';
-const OPPGJOERET = 'spor/frist/utledning.ts:oppgjoeretISaken';
-const I_SAKENE = 'spor/frist/utledning.ts:forlengelseneISakene';
-const BESTRIDT = 'spor/frist/utledning.ts:bestridtOmFristen';
+const OPPGJOERET = 'utledning/forlengelsene.ts:oppgjoeretISaken';
+const I_SAKENE = 'utledning/forlengelsene.ts:forlengelseneISakene';
+const BESTRIDT = 'utledning/forlengelsene.ts:bestridtOmFristen';
 
 export const DOKUMENTENE: Lesbar[] = [
   // Dokumentene og utsagnene i dem (typer.ts).
@@ -136,7 +136,8 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Endringsordrepost', 'utsagn', 'erstatter frister id spor', [I_SAKENE]],
   ['Bestridelsen', 'utsagn', 'utsagn', [BESTRIDT]],
   ['Utledning', 'relasjon', 'bestridelsen', [BESTRIDT]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [BESTRIDT]],
+  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [BESTRIDT, I_SAKENE]],
+  ['utledning/bestridelsen.ts', 'predikat', 'virksommeBestridelser', [I_SAKENE]],
   ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [OPPGJOERET, I_SAKENE]],
   ['utledning/oppgjoeret.ts', 'predikat', 'dageneEtterSvaret', [OPPGJOERET]],
   ['utledning/oppgjoeret.ts:dageneEtterSvaret', 'predikat', 'endringer staar', [OPPGJOERET]],
@@ -153,6 +154,12 @@ export const DOKUMENTENE: Lesbar[] = [
   ],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', [DAGENE_I_SAKEN]],
   ['Dagsvaret', 'frosset svar', 'avslaatt', [DAGENE_I_SAKEN]],
+  [
+    'spor/frist/utledning.ts',
+    'predikat',
+    'dageneISaken forlengelseneISaken registrerte',
+    [OPPGJOERET, I_SAKENE],
+  ],
   [DAGENE_I_SAKEN, 'frosset svar', 'frister', [FORLENGELSENE, OPPGJOERET]],
   [DAGENE_I_SAKEN, 'relasjon', 'grunnlag', [FORLENGELSENE, OPPGJOERET]],
   ['Utledning', 'relasjon', 'journal', [I_SAKENE]],

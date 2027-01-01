@@ -11106,7 +11106,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3505a',
     feilklasse:
       'dagene i en erstattet post telles i tillegg til dagene i den nye (EO-U59 regel 1, #3505)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [["post.spor === 'frist' && !erstattet.has(post.id)", "post.spor === 'frist'"]],
     mal: ['den nye endringsordren er sendt med'],
   },
@@ -11114,14 +11114,14 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3505b',
     feilklasse:
       'fullmakten regner med både posten og de godkjente dagene som skal erstatte den (EO-U77 punkt 4, EO-U73 ledd 2)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [['(erstattetISakene.has(p.id) ? [] : p.dager)', 'p.dager']],
     mal: ['bygger fristen på 10 med de 14 for seg', 'dagene posten hadde, er ikke med'],
   },
   {
     id: 'F3505c',
     feilklasse: 'fristdatoen tar ut posten før den nye endringsordren er sendt (EO-U77 punkt 1)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
       [
         'iEndringsordrene: postene.flatMap((p) => p.dager)',
@@ -11134,7 +11134,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3505d',
     feilklasse:
       'posten tas ut av fullmakten når byggherren avslår hele kravet mot den (EO-U73 ledd 1)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
       ['const staaende = new Set(staar.map((p) => p.id));', 'const staaende = new Set<string>();'],
     ],
@@ -11162,9 +11162,17 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3505g',
     feilklasse:
       'dagene i posten saken selv bestrider, er med i fristen fullmakten i saken regnes fra (EO-U73 ledd 2)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [['of somStaar(bestridtOmFristen(u)))', 'of [] as { id: string }[])']],
     mal: ['dagene posten hadde, er ikke med'],
+  },
+  {
+    id: 'F3505i',
+    feilklasse:
+      'dagene for en post telles fra to saker når bestridelsen i den ene er opphevet (EO-U74, EO-U73 ledd 2)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['(bestrides.get(id) ?? sakId) !== sakId', 'false']],
+    mal: ['dagene for posten telles én gang', 'før byggherren svarer i den nye saken'],
   },
   {
     id: 'F3505h',

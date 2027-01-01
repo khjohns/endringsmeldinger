@@ -6,7 +6,7 @@
  */
 import type { Kommando } from '../kjerne/kommandoer/kommando.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
-import { forlengelseneISakene } from '../kjerne/spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../kjerne/utledning/forlengelsene.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Forlengelsene } from '../kjerne/spor/frist/visning.ts';
 import type { Sakskode } from '../kjerne/typer.ts';

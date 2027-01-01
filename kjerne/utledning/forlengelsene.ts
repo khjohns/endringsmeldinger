@@ -1,0 +1,120 @@
+/**
+ * Dagene i sakene i prosjektet, etter hva de brukes til: fristdatoen og fullmakten (EO-U77, #3505).
+ * Dagene i én sak står i `spor/frist/utledning.ts`.
+ */
+
+import {
+  dageneISaken,
+  forlengelseneISaken,
+  registrerte,
+  type Forlengelse,
+} from '../spor/frist/utledning.ts';
+import type { BestridtUtsagn } from '../typer.ts';
+import { virksommeBestridelser } from './bestridelsen.ts';
+import { bestridtAvKravet, dageneEtterSvaret, somStaar } from './oppgjoeret.ts';
+import type { Utledning } from './typer.ts';
+
+type MedSaken = Forlengelse & { sakId: string };
+
+/** Dagene i sakene i prosjektet, etter hva de brukes til (EO-U77). */
+export interface ForlengelseneISakene {
+  /** Dagene som flytter fristdatoen: postene i de sendte endringsordrene (EO-U77 punkt 1). */
+  iEndringsordrene: MedSaken[];
+  /**
+   * Dagene fullmakten i en annen sak regner med (EO-U77 punkt 4): postene i de sendte
+   * endringsordrene, og dagene som er godkjent eller avtalt, og ikke står i en endringsordre ennå.
+   */
+  forFullmakten: MedSaken[];
+  /** Dagene som er godkjent eller avtalt, og ikke står i en endringsordre ennå (EO-U77 punkt 2). */
+  ikkeIEndringsordre: MedSaken[];
+  /** Dagene byggherren bare har godkjent subsidiært, uten enighet. */
+  ikkeTattMed: MedSaken[];
+}
+
+const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
+  bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
+
+/**
+ * Det dagene i saken gjør med postene den bestrider (EO-U73): postene som ikke teller lenger, og
+ * dagene som gjelder i stedet. Uten en post som står bak bestridelsen, er det dagene i saken.
+ */
+function oppgjoeretISaken(u: Utledning): { erstattet: string[]; dager: Forlengelse[] } {
+  const dagene = dageneISaken(u);
+  const bestridt = bestridtOmFristen(u);
+  const poster = somStaar(bestridt);
+  if (!dagene || dagene.grunnlag === 'subsidiaert_til_forholdet' || !poster.length)
+    return { erstattet: [], dager: forlengelseneISaken(u).tattMed };
+  const { staar, endringer } = dageneEtterSvaret(dagene.frister, bestridt);
+  const staaende = new Set(staar.map((p) => p.id));
+  return {
+    erstattet: poster.flatMap((p) => (staaende.has(p.id) ? [] : [p.id])),
+    dager: registrerte(
+      endringer.flatMap((e) => (e.spor === 'frist' ? [{ ...e.frist, dager: e.blir }] : [])),
+      dagene.grunnlag
+    ),
+  };
+}
+
+/**
+ * Dagene i sakene i prosjektet som kjernen forstår. En post som er erstattet, teller ikke (EO-U59
+ * regel 1). `verdsettes` er saken fullmakten regnes i. Dagene i den er ikke med, og heller ikke
+ * postene den bestrider, for svaret sier hva de dagene skal bli (EO-U73 ledd 2).
+ */
+export function forlengelseneISakene(
+  saker: readonly { sakId: string; u: Utledning }[],
+  verdsettes?: string
+): ForlengelseneISakene {
+  const sendt = saker.flatMap(({ sakId, u }) =>
+    u.journal.flatMap((h) =>
+      h.art === 'dokument'
+        ? h.dokument.utsagn.flatMap((post) => (post.art === 'post' ? [{ sakId, post }] : []))
+        : []
+    )
+  );
+  const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));
+  const postene = sendt.flatMap(({ sakId, post }) =>
+    post.spor === 'frist' && !erstattet.has(post.id)
+      ? [
+          {
+            id: post.id,
+            dager: registrerte(post.frister, 'i_endringsordre').map((f) => ({ ...f, sakId })),
+          },
+        ]
+      : []
+  );
+  const ikkeIEndringsordre: MedSaken[] = [];
+  const ikkeTattMed: MedSaken[] = [];
+  const iSakene: MedSaken[] = [];
+  const erstattetISakene = new Set<string>();
+  // EO-U74 og EO-U76: en annen sak kan bestride posten når bestridelsen i den første er opphevet.
+  const bestrides = new Map(
+    saker.flatMap(({ sakId, u }) =>
+      somStaar(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' })).map(
+        (p) => [p.id, sakId] as const
+      )
+    )
+  );
+  for (const { sakId, u } of saker) {
+    if (sakId === verdsettes) {
+      for (const p of somStaar(bestridtOmFristen(u))) erstattetISakene.add(p.id);
+      continue;
+    }
+    const medSaken = (f: Forlengelse): MedSaken => ({ ...f, sakId });
+    const iSaken = forlengelseneISaken(u);
+    ikkeIEndringsordre.push(...iSaken.tattMed.map(medSaken));
+    ikkeTattMed.push(...iSaken.ikkeTattMed.map(medSaken));
+    const oppgjoeret = oppgjoeretISaken(u);
+    if (oppgjoeret.erstattet.some((id) => (bestrides.get(id) ?? sakId) !== sakId)) continue;
+    iSakene.push(...oppgjoeret.dager.map(medSaken));
+    for (const id of oppgjoeret.erstattet) erstattetISakene.add(id);
+  }
+  return {
+    iEndringsordrene: postene.flatMap((p) => p.dager),
+    forFullmakten: [
+      ...postene.flatMap((p) => (erstattetISakene.has(p.id) ? [] : p.dager)),
+      ...iSakene,
+    ],
+    ikkeIEndringsordre,
+    ikkeTattMed,
+  };
+}

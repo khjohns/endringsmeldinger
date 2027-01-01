@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { avsluttetAvTe, enighetensVirkning, kanInngaaIEo } from '../utledning/predikater.ts';
-import { forlengelseneISaken, forlengelseneISakene } from '../spor/frist/utledning.ts';
+import { forlengelseneISaken } from '../spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Avslutning, Utledning } from '../utledning/typer.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import type { Forholdsutfall, Journalrad, Spor } from '../typer.ts';

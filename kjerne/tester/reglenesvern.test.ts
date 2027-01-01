@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { forlengetFrist, hverdagerIForlengelsen } from '../regler/hverdager.ts';
 import { utledJournal } from '../sakstyper/register.ts';
-import { forlengelseneISakene } from '../spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';

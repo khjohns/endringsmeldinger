@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { forlengelseneISakene, type Forlengelse } from '../spor/frist/utledning.ts';
+import type { Forlengelse } from '../spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -193,6 +194,37 @@ describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U
     const eo3 = endringsordre('EO-3', ['KOE-3'], [post('F3', { 1: 14 }, { gjelder: ['KOE-3-f'] })]);
     const ny = [['EO-3', 1, 14]];
     expect(await dagene([...godkjent, eo3])).toEqual({ fristen: ny, fullmakten: ny, forSeg: [] });
+  });
+});
+
+describe('to saker har bestridt den samme posten etter hverandre (EO-U74, EO-U73 ledd 2)', () => {
+  const aksept = { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' };
+  /** Avslaget i KOE-2 er godtatt, og byggherren godkjenner likevel 14 der før KOE-3 bestrider posten. */
+  const steg = [
+    ...DELVIS,
+    svaret('KOE-2', [0]),
+    aksept,
+    {
+      handling: 'revisjon',
+      sak: 'KOE-2',
+      spor: 'frist',
+      navn: 'KOE-2-R',
+      dokument: 'KOE-2-RD',
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+      frister: [{ dager: 14 }],
+    },
+    ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16 }),
+  ];
+
+  it('dagene for posten telles én gang, fra saken der bestridelsen virker', async () => {
+    expect((await dagene([...steg, svaret('KOE-3', [12])])).fullmakten).toEqual([['KOE-3', 1, 12]]);
+  });
+
+  it('før byggherren svarer i den nye saken, står de 10 dagene, og i den saken er de ikke med', async () => {
+    expect((await dagene(steg)).fullmakten).toEqual([['EO-1', 1, 10]]);
+    expect((await dagene(steg, { verdsettes: 'KOE-3' })).fullmakten).toEqual([]);
   });
 });
 

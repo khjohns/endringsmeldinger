@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Kommando } from '../../kjerne/kommandoer/kommando.ts';
 import type { Utfall } from '../../kjerne/kommandoer/skriving.ts';
 import { utledJournal } from '../../kjerne/sakstyper/register.ts';
-import { forlengelseneISakene } from '../../kjerne/spor/frist/utledning.ts';
+import { forlengelseneISakene } from '../../kjerne/utledning/forlengelsene.ts';
 import { minnebane, type Bane } from '../../kjerne/tester/bane.ts';
 import { kjoerbare, kjoerBrukerforloep, sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
 import { kjoer, Kjoering, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';

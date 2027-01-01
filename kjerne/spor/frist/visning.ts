@@ -22,6 +22,7 @@ import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag
 import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { sakenErAapen, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
+import type { ForlengelseneISakene } from '../../utledning/forlengelsene.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
@@ -36,7 +37,6 @@ import {
   fristenEtterForlengelsene,
   fristeneISporet,
   type Forlengelse,
-  type ForlengelseneISakene,
 } from './utledning.ts';
 import type { Krav, Sakskode, Svar } from '../../typer.ts';
 import { FRISTEN_I_BLANKETTEN, OM_FORESPORSELEN } from './ordlyd.ts';
