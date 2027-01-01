@@ -4776,6 +4776,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     kategori: { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
     sporene: ['forhold', 'frist'],
     etter: (kravene) => kravene,
+    // Stopper i svaret på fristkravet til #3706 er rettet.
     punktene: { forhold: ['32.2'], frist: ['33.4', '33.6.1'] },
     velg: svarPaaNytt,
   }),
