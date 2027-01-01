@@ -107,9 +107,20 @@ async function nySakFraEnAnnen(n: Nettleseren): Promise<void> {
     await te.getByLabel('Beskrivelse av pålegget').fill('Byggherren påla borede peler i stedet for rammede.');
     await te.getByLabel('Når mottok totalentreprenøren pålegget?').fill('2026-08-15');
     if (bilde) await visTilBildene(te, `${ut}/${bilde}-uten-valg`, 'skjemaet uten valgt sak');
+    // Med tastaturet: fokus fra tittelen til velgeren, og et valg med pil ned.
+    await te.getByLabel('Tittel på saken').focus();
+    await te.keyboard.press('Tab');
+    if (!(await velgeren.evaluate((e: unknown) => e === document.activeElement)))
+      throw new Error('Tab fra tittelen gir ikke fokus til velgeren');
+    await te.keyboard.press('ArrowDown');
+    if ((await velgeren.inputValue()) === '') throw new Error('Pil ned velger ingen sak');
     await velgeren.selectOption(new URL(gammel).pathname.split('/').at(-1)!);
     await te.getByText(/^Krav, svar og enigheter i KOE-\d+ står som før\./).waitFor(vent);
     if (bilde) await visTilBildene(te, `${ut}/${bilde}-valgt`, 'skjemaet med valgt sak');
+    await te.setViewportSize({ width: 320, height: 844 });
+    const bredden = await te.evaluate(() => document.documentElement.scrollWidth);
+    if (bredden > 320) throw new Error(`Skjemaet ruller vannrett på 320 px, målt ${bredden} px`);
+    await te.setViewportSize({ width: 1440, height: 900 });
     await te.getByRole('button', { name: 'Se brevet før sending' }).click();
     const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
     await kontrollert.waitFor(vent);
@@ -1402,7 +1413,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     },
   },
   'varsel-32-2-utenfor': {
-    tittel: 'Endret fundamentering i akse 4',
+    tittel: 'Endret fundamentering i akse 4 etter funn av kvikkleire ved nordre gavl',
     formaal:
       '#1600: svaret på forholdet når totalentreprenøren har lagt til et varsel etter punkt 32.2 sendt utenfor løsningen (VS-U86 punkt 6 og 10): datoene i skjemaet, og varselet i brevkontrollen og i det sendte svaret.',
     spor: 'forhold',
@@ -3436,7 +3447,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     iNettleseren: (n) => avslutter(n, /^Trekk saken/),
   },
   'ny-sak-fra-en-annen': {
-    tittel: 'Endret fundamentering i akse 4',
+    tittel: 'Endret fundamentering i akse 4 etter funn av kvikkleire ved nordre gavl',
     formaal:
       '#3671: totalentreprenøren oppretter en ny sak fra denne, trekker påberopelsen og tar den opp igjen. Begge partene ser sakene fra hverandre (GR-U40 punkt 9, VS-U146 punkt 20).',
     spor: 'forhold',

@@ -187,7 +187,7 @@ describe('«Knyttet til» i saken', () => {
         '/p-1/gammel',
         [
           'Uten tittel',
-          'Denne saken ble opprettet fra den',
+          'Denne saken ble opprettet fra «Uten tittel»',
           'Saken har en hendelse som ikke kan leses, så det vises ikke om den er avsluttet',
         ],
       ],

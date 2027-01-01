@@ -21,7 +21,7 @@ export const NYSAK = haerdet({
   sakstittelHjelp: 'Står i sakslisten og i brevet.',
   // Saken den nye kommer fra (GR-U40 punkt 9, VS-U146 punkt 20).
   fraSak: 'Saken den nye kommer fra',
-  fraSakHjelp: 'Sakene viser til hverandre. Skriv det i beskrivelsen hvis det skal stå i brevet.',
+  fraSakHjelp: 'Sakene viser til hverandre. Nevn saken i beskrivelsen hvis den skal stå i brevet.',
   ingenSakValgt: 'Ingen sak valgt',
   /** Designdelen i GR-U40. */
   fraSakStaar: (sak: string) => `Krav, svar og enigheter i ${sak} står som før.`,

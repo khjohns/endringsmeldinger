@@ -4,7 +4,7 @@
  */
 import { sakensKode, type Sakskortet } from '#lib/kjernesak/endringsordre.ts';
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-import { ENDRINGSORDREN, SAKEN } from './tekster';
+import { ENDRINGSORDREN, SAKEN, SAKSLISTE } from './tekster';
 
 type Sakene = Pick<NonNullable<Kjernesakkontekst['sak']>, 'opprettet_fra' | 'nye_saker'>;
 type KnyttetSak = NonNullable<Sakene['opprettet_fra']>;
@@ -28,7 +28,10 @@ function hendt({ forstaatt, avslutning }: KnyttetSak): string[] {
 
 function utgangspunktet(s: KnyttetSak): Knytning {
   const kort = kortet(s);
-  return { ...kort, linjer: [SAKEN.kommerFra(kort.kode), ...hendt(s)] };
+  return {
+    ...kort,
+    linjer: [SAKEN.kommerFra(kort.kode ?? `«${kort.tittel ?? SAKSLISTE.utenTittel}»`), ...hendt(s)],
+  };
 }
 
 export const fraOpprettelsen = (sak: Sakene | null): Knytning[] => [

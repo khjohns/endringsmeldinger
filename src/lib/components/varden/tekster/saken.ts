@@ -62,7 +62,7 @@ export const SAKEN = haerdet({
     return b.every((x) => x.nummer !== null) ? `brev ${liste}` : liste;
   },
   // «Knyttet til» når en sak er opprettet fra en annen (GR-U40 punkt 9, VS-U146 punkt 20).
-  kommerFra: (kode: string | null) => `Denne saken ble opprettet fra ${kode ?? 'den'}`,
+  kommerFra: (sak: string) => `Denne saken ble opprettet fra ${sak}`,
   opprettetFraDenne: 'Opprettet fra denne saken',
   avsluttet: {
     paaberopelsen_trukket: (d: string) => `Totalentreprenøren trakk påberopelsen ${dato(d)}`,
