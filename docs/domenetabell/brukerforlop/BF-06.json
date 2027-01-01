@@ -493,7 +493,8 @@
     "OV-U146",
     "OV-U147",
     "VS-U146",
-    "EO-U79"
+    "EO-U79",
+    "EO-U80"
   ],
   "venter_paa": [
     "#1525",
@@ -606,6 +607,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U79, #3670",
       "hva": "Spørsmålet om konsekvenser er tatt ut. Byggherren skriver følgene for SHA og kvalitet i beskrivelsen."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U80, #3639",
+      "hva": "Endringsordren sier at byggherren er enig i forholdet også når totalentreprenøren har godtatt innsigelsen etter punkt 32.2. Skjemaet advarer om at en enighet om kravene er betinget."
     }
   ]
 }

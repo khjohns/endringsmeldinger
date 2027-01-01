@@ -31,7 +31,7 @@ raden og også avviser en annen side enn TE (#370, #696). En EO-sak, med sakstyp
 `opprettet_fra_sak` er saken totalentreprenøren oppga at den nye kommer fra, og er valgfri. Den
 andre saken får da `henvisning_fra_sak` med arten `ny_sak_opprettet`. Ingen regel leser feltet."""
 felt = ["sakstittel", "sakstype", "opprettet_fra_sak"]
-grunnlag = "B-17, LV-U2, DL-U6, EO-U49 punkt 1, GR-U40 punkt 9, VS-U146 punkt 20. Andre sakstyper enn `krav_om_endringsordre` og `endringsordre` hører til #309"
+grunnlag = "B-17, LV-U2, DL-U6, EO-U49 punkt 1, GR-U40 punkt 9, VS-U146 punkt 20. Navnene `opprettet_fra_sak` og `ny_sak_opprettet` er godkjent av oppdragsgiver 1.1.2027 (svar 1 A, [8275805076](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8275805076)). Andre sakstyper enn `krav_om_endringsordre` og `endringsordre` hører til #309"
 
 [[hendelse]]
 navn = "dokument_registrert"

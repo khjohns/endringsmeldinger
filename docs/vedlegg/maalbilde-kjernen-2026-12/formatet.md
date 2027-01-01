@@ -338,6 +338,8 @@ De to forløpene er avgjort som [arbeidsvalg 1 og 2](https://github.com/khjohns/
 
 **Forespørselen etter 33.6.2 er et brev der byggherren skriver hva den gjelder** (76 D punkt 4). Ingen regel hindrer den i en åpen sak, og ingen regel hindrer innsigelsene etter 33.6.1 og 33.6.2 (67 B og 71 B). Formatet har bare det partene sier, og det løsningen viser.
 
+> **Merknad 1.1.2027.** Etter [VS-U183](../../plans/vedtak.md#vs-u183) legges en forespørsel fra en annen sak til som dokument i den nye saken. Der tabellen sier «en annen sak» (N49, N53, N74 og D-9), gjelder det dokumentet.
+
 | Regelen | I formatet |
 | --- | --- |
 | Byggherren kan be om dagene så lenge saken ikke er avsluttet eller stengt | Utsagnet `foresporsel` med `gjelder` (FM-41, D-13) |
@@ -353,6 +355,8 @@ De to forløpene er avgjort som [arbeidsvalg 1 og 2](https://github.com/khjohns/
 
 ### Når forespørselen ble levert
 
+> **Merknad 1.1.2027.** Etter [VS-U183](../../plans/vedtak.md#vs-u183) vises leveringen bare i saken forespørselen er sendt i. Oppslaget i den andre saken bygges ikke.
+
 **Tidspunktet kan leses uten å lagres i brevet.** Lest i koden, ikke kjørt:
 
 - `koe.leveringskvittering` har en rad når referansen til brevet står i prosjekthotellet. Raden endres ikke. `lesOppdrag` i `server/lager.ts` leser den allerede som `levert`, og saken gir den til visningen.
@@ -361,6 +365,8 @@ De to forløpene er avgjort som [arbeidsvalg 1 og 2](https://github.com/khjohns/
 - Tidspunktet hører til visningen. Brevet og PDF-en er frosset, og viser når forespørselen ble sendt.
 
 ## Den nye saken om det samme forholdet
+
+> **Merknad 1.1.2027.** Etter [VS-U183](../../plans/vedtak.md#vs-u183) legger parten varselet eller forespørselen fra den gamle saken til som dokument i den nye, og oppgir datoen. Henvisningene med `sak` til et varsel eller en forespørsel (FM-20, FM-21, FM-27, FM-76 og FM-84) bygges ikke. Navnene på koblingen mellom sakene er `opprettet_fra_sak` i den nye saken og `ny_sak_opprettet` i den gamle, og ikke `tar_opp`, `fra_sak` og `tatt_opp_i_ny_sak` (oppdragsgiver 1.1, svar 1 A, [8275805076](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8275805076)).
 
 Trekker totalentreprenøren påberopelsen, eller godtar de avslaget på forholdet, er saken avsluttet, og forholdet tas opp i en ny sak (59 B, OV-U151 og punkt 20 i VS-U146). **Alt under må være med før den første ekte saken,** for et sendt brev kan ikke få det senere.
 

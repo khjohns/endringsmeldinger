@@ -111,6 +111,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U75](../../plans/vedtak.md#eo-u75) | — | — | BF-53 |
 | [EO-U76](../../plans/vedtak.md#eo-u76) | — | — | BF-06, BF-53 |
 | [EO-U79](../../plans/vedtak.md#eo-u79) | — | — | BF-06 |
+| [EO-U80](../../plans/vedtak.md#eo-u80) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -370,6 +371,8 @@ på kilden, men har ingen kontroller ennå.
 | [MM-U76](../../plans/vedtak.md#mm-u76) | — | — | BF-53 |
 | [MM-U77](../../plans/vedtak.md#mm-u77) | — | — | BF-53 |
 | [MM-U79](../../plans/vedtak.md#mm-u79) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | — | — |
+| [MM-U80](../../plans/vedtak.md#mm-u80) | — | — | BF-53 |
+| [MM-U81](../../plans/vedtak.md#mm-u81) | — | — | BF-53 |
 | [OV-U2](../../plans/vedtak.md#ov-u2) | — | BF-45 te-har-mottatt-svaret | — |
 | [OV-U3](../../plans/vedtak.md#ov-u3) | BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt | BF-44 te-har-mottatt-svaret, BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt | — |
 | [OV-U4](../../plans/vedtak.md#ov-u4) | — | BF-51 sporene-er-tomme | BF-01V, BF-07 |
@@ -543,3 +546,7 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U179](../../plans/vedtak.md#vs-u179) | — | — | BF-14 |
 | [VS-U180](../../plans/vedtak.md#vs-u180) | — | — | BF-20 |
 | [VS-U181](../../plans/vedtak.md#vs-u181) | — | BF-47 te-har-mottatt-foresporselen | BF-20 |
+| [VS-U183](../../plans/vedtak.md#vs-u183) | — | BF-05 paaberopelsen-er-sendt | — |
+| [VS-U184](../../plans/vedtak.md#vs-u184) | — | — | BF-14 |
+| [VS-U185](../../plans/vedtak.md#vs-u185) | — | — | BF-14, BF-20 |
+| [VS-U186](../../plans/vedtak.md#vs-u186) | — | BF-47 te-har-mottatt-foresporselen | BF-20 |
