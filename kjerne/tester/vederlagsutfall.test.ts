@@ -390,7 +390,7 @@ it.each([false, true])(
     expect(enighetene(u, 'vederlag')).toMatchObject(
       godtatt ? [{ svar: { id: svarId }, virkning: 'uten_virkning' }] : []
     );
-    expect(betegnelse(u, 'vederlag')).toBe(navn);
+    expect(betegnelse(u, 'vederlag')).toBe('falt_bort');
   }
 );
 

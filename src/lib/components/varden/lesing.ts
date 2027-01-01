@@ -75,6 +75,7 @@ import {
   beggeDelene,
   nesteIRekken,
   slikDenVises,
+  bortfalletISporet,
   trekketISporet,
   tidligereSvar,
   type TidligereSvar,
@@ -1004,17 +1005,17 @@ export function standpunktene(
 }
 
 /**
- * Brevet linja for sporet viser til: brevet med trekket når sporet er trukket (`trekketISporet`),
- * og ellers siste brev i sporet.
+ * Brevet linja for sporet viser til: brevet kravet falt bort ved (`bortfalletISporet`), eller brevet
+ * med trekket når sporet er trukket (`trekketISporet`), og ellers siste brev i sporet.
  */
 export function brevForLinja(
   u: Utledning,
   brev: readonly Brevet[],
   spor: Spor
 ): Brevet | undefined {
-  const trekket = trekketISporet(u, spor);
+  const fall = (spor !== 'forhold' && bortfalletISporet(u, spor)) || trekketISporet(u, spor);
   return (
-    (trekket ? brev.find((b) => b.id === trekket.dokument) : undefined) ??
+    (fall ? brev.find((b) => b.id === fall.dokument) : undefined) ??
     // OV-U132: en registrering tråden viser i en annen, står ikke for seg på linja heller.
     brev.findLast((b) => !b.vistI && b.spor.includes(spor))
   );
