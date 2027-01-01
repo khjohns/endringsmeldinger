@@ -125,7 +125,7 @@ export {
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 export { foresporslerVedSvaret } from '../spor/frist/visning.ts';
-export { enighetenErBetinget, svaretPaaForholdet } from './gjeldende.ts';
+export { enighetenErBetinget, grunneneForNyttSvar, svaretPaaForholdet } from './gjeldende.ts';
 export { oversiktenISvaret, tilstandenIVederlaget } from '../spor/vederlag/visning.ts';
 export { forserbareDager };
 export { betingelsenVedVisning, forholdetVedVisning } from './slikdenvises.ts';

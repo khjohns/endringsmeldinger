@@ -30,7 +30,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/forhold/frysing.ts',
     'predikat',
     'grunnerFraForholdet',
-    ['utledning/utfylling.ts:settSubsidiaer'],
+    ['utledning/utfylling.ts:settSubsidiaer', 'utledning/gjeldende.ts:grunneneForNyttSvar'],
   ],
   [
     'spor/forhold/frysing.ts',
