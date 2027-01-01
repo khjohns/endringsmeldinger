@@ -165,10 +165,12 @@ it.each([
         ? { type: 'bytte_av_varsel', fra: a.varsel, til: [b] }
         : { type: 'retting_av_varseldato', varsel: a.varsel, til: dato }
     );
-    const varslene = () =>
-      kravposterI(slikDenVises(s.u()).spor.vederlag.gjeldendeKrav!).flatMap((p) =>
+    const varslene = () => {
+      const krav = slikDenVises(s.u()).spor.vederlag.gjeldendeKrav;
+      return (krav ? kravposterI(krav) : []).flatMap((p) =>
         (p.varsler ?? []).map((v) => [v.id, v.henvisning.dato])
       );
+    };
     const ventet = [[endringen === 'byttet' ? b.varsel : a.varsel, dato]];
     expect(varslene()).toEqual(ventet);
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
