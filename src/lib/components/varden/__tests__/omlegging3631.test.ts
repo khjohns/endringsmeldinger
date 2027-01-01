@@ -57,11 +57,8 @@ describe('Samme tilbudsforløp som kjernen (OV-U115 punkt 5a og 25, OV-U154)', (
     godta(s);
     const u = s.u();
     const v = u.spor.vederlag;
-    const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
     expect(v.enighet).not.toBeNull();
-    const linjene = vederlagetIAksepten(u, v.enighet, v.krav, brev)
-      .join(' ')
-      .replaceAll('\u00a0', ' ');
+    const linjene = vederlagetIAksepten(u, v.enighet, v.krav).join(' ').replaceAll('\u00a0', ' ');
     expect(linjene).toContain('100 000 kr');
     expect(linjene.includes('P1 venter på tilbud')).toBe(tilfelle.venter);
     expect(linjene.includes('Arbeidet med taket')).toBe(tilfelle.navn === 'taket står igjen');
@@ -200,8 +197,7 @@ it.each(['Betong', 'Armering'] as const)(
     const u = s.u();
     godta(s);
     const v = s.u().spor.vederlag;
-    const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
-    const tekst = vederlagetIAksepten(u, v.enighet, v.krav, brev).join(' ');
+    const tekst = vederlagetIAksepten(u, v.enighet, v.krav).join(' ');
     expect(tekst).toContain(mot);
     expect(tekst).not.toContain(mot === 'Betong' ? 'Armering' : 'Betong');
   }
@@ -214,9 +210,8 @@ it('Når du sender viser avslag på regningsarbeid uten å oppgi et beløp (VS-U
   const u = s.u();
   godta(s);
   const v = s.u().spor.vederlag;
-  const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
-  const tekst = vederlagetIAksepten(u, v.enighet, v.krav, brev).join(' ');
-  expect(tekst).toMatch(/P1.*avslått/);
+  const tekst = vederlagetIAksepten(u, v.enighet, v.krav).join(' ');
+  expect(tekst).toContain('Du godtar at kravet er avslått.');
   expect(tekst).not.toMatch(/0\s*kr|tapt/);
 });
 
@@ -233,10 +228,7 @@ it.each([undefined, 0, 30000])(
     const foer = s.u();
     godta(s);
     const v = s.u().spor.vederlag;
-    const brev = brevene(foer).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
-    const tekst = vederlagetIAksepten(foer, v.enighet, v.krav, brev)
-      .join(' ')
-      .replaceAll('\u00a0', ' ');
+    const tekst = vederlagetIAksepten(foer, v.enighet, v.krav).join(' ').replaceAll('\u00a0', ' ');
     expect(tekst).toContain(
       tall === undefined ? 'Kravet i P1 er tapt' : tall === 0 ? '0 kr' : '30 000 kr'
     );
@@ -250,11 +242,8 @@ it('Når du sender sier at eneste kravpost venter på tilbud (OV-U115 punkt 5a o
   godta(s);
   const u = s.u();
   const v = u.spor.vederlag;
-  const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
   expect(v.enighet).not.toBeNull();
-  const linjene = vederlagetIAksepten(u, v.enighet, v.krav, brev)
-    .join(' ')
-    .replaceAll('\u00a0', ' ');
+  const linjene = vederlagetIAksepten(u, v.enighet, v.krav).join(' ').replaceAll('\u00a0', ' ');
   expect(linjene).not.toContain('0 kr');
   expect(linjene).toContain('P1 venter på tilbud');
 });
@@ -502,10 +491,7 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
     godta(s);
     const u = s.u();
     const v = u.spor.vederlag;
-    const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
-    const aksept = vederlagetIAksepten(u, v.enighet, v.krav, brev)
-      .join(' ')
-      .replaceAll('\u00a0', ' ');
+    const aksept = vederlagetIAksepten(u, v.enighet, v.krav).join(' ').replaceAll('\u00a0', ' ');
     expect
       .soft(aksept.match(/forholdet gir grunnlag for kravet/gi) ?? [])
       .toHaveLength(betinget ? 1 : 0);

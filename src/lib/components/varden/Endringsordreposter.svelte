@@ -330,7 +330,9 @@
           : iPosten.length > 1
             ? ENDRINGSORDREN.antallDagerSamlet
             : ENDRINGSORDREN.antallDager}
-        hjelp={avtalt !== undefined ? ENDRINGSORDREN.enigeOm(dager(avtalt), f.betegnelse) : null}
+        hjelp={avtalt !== undefined
+          ? ENDRINGSORDREN.harGodkjent(dager(avtalt), f.betegnelse)
+          : null}
         enhet="dager"
         bredde="tall"
         inputmode="numeric"
@@ -343,7 +345,7 @@
       <!-- Skissen versjon 12, `#enighet`: avviket fra enigheten, og veien tilbake til den. -->
       {#if avviker && avtalt !== undefined}
         <p class="dempet" id={`${felt}-avvik`}>
-          {ENDRINGSORDREN.avvikerFraEnigheten}
+          {ENDRINGSORDREN.avvikerFraDagene}
           <Knapp
             variant="lenke"
             iFlukt

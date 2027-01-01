@@ -11,7 +11,7 @@ import type { Krav, Spor } from '#kjerne/typer.ts';
 import { bortfalletISporet, enighetenOm, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
-import { brevet, brevMedElement, type Brevet } from './lesing';
+import { brevet, brevMedElement, erAvslag, type Brevet } from './lesing';
 import { FRISTEN, TIDLIGERE_SVAR } from './tekster';
 
 /** Navnet på hver post eller frist i kravet, når kravet har flere enn én. */
@@ -83,12 +83,12 @@ export function enighetslinjer(
   bare: (e: EnighetOmEldreSvar) => boolean = () => true
 ): string[][] {
   return medBrevene(u, enigheter.filter(bare)).map(({ e, svarbrev, aksepten }) => [
-    TIDLIGERE_SVAR.enighet(svarbrev, aksepten, e.akseptertEtterFristen, spor === 'forhold'),
+    setningen({ e, svarbrev, aksepten }, u, spor),
     ...(svaret && e.gjeldendeSvar
       ? [
           e.gjeldendeSvar === 'avviker'
-            ? TIDLIGERE_SVAR.avviker(svaret)
-            : TIDLIGERE_SVAR.stemmer(svaret),
+            ? TIDLIGERE_SVAR.avviker(svaret, svarbrev)
+            : TIDLIGERE_SVAR.stemmer(svaret, svarbrev),
         ]
       : []),
   ]);
@@ -100,6 +100,18 @@ const medBrevene = (u: Utledning, enigheter: readonly EnighetOmEldreSvar[]) =>
     const svarbrev = brevMedElement(u, e.svar);
     const aksepten = e.kilde === 'aksept' ? akseptbrevet(u, e.holder) : null;
     return svarbrev && (aksepten || e.kilde !== 'aksept') ? [{ e, svarbrev, aksepten }] : [];
+  });
+
+/** Det brevene sa om det eldre svaret. */
+const setningen = (
+  { e, svarbrev, aksepten }: ReturnType<typeof medBrevene>[number],
+  u: Utledning,
+  spor: Spor
+): string =>
+  TIDLIGERE_SVAR.sagtFoer(svarbrev, aksepten, {
+    avslag: erAvslag(u.svar[e.svar]!.svar),
+    etterFristen: e.akseptertEtterFristen,
+    forholdet: spor === 'forhold',
   });
 
 /** Setningen om avslaget på forholdet som er godtatt, eller `null`. */
@@ -129,9 +141,7 @@ export function linjeneOmEldreSvar(
   const linjer = medBrevene(
     u,
     enigheter.filter((e) => e.svar !== sisteSvar)
-  ).map(({ e, svarbrev, aksepten }) => [
-    TIDLIGERE_SVAR.sagtFoer(svarbrev, aksepten, e.akseptertEtterFristen, forholdet),
-  ]);
+  ).map((x) => [setningen(x, u, spor)]);
   const avslaget = forholdet ? avslagetSomErGodtatt(u) : null;
   return avslaget && linjer.length ? [...linjer, [avslaget]] : linjer;
 }

@@ -842,7 +842,7 @@
   oppfolging={foresporselsbrev
     ? { linje: HODET.svar(foresporselsbrev), brev: foresporselsbrev }
     : forrige && medDagene
-      ? { linje: HODET.erstatter(forrige), brev: forrige }
+      ? { linje: HODET.oppdaterer('kravet', forrige), brev: forrige }
       : paaberopelsen
         ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
         : null}

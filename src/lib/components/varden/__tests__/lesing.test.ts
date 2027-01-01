@@ -181,22 +181,19 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
   function linjeneEtter(u: Awaited<ReturnType<typeof utledning>>) {
     const s = u.spor.vederlag;
     expect(s.enighet, 'Forutsetning: partene er enige om vederlaget').not.toBeNull();
-    const svarbrevet = brevene(u).find((b) => b.id === s.gjeldendeSvar!.dokument)!;
-    return vederlagetIAksepten(u, s.enighet, s.krav, svarbrevet);
+    return vederlagetIAksepten(u, s.enighet, s.krav);
   }
 
   it('en kravpost BH mener skal gjøres opp som regningsarbeid, navngis med betegnelsen ved siden av beløpet for den andre', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), regningsarbeid('P2')])).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(100000)} hvis du godtar svaret i brev 3.`,
+      `Du godtar en vederlagsjustering på ${kroner(100000)}.`,
       'P2 har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.',
     ]);
   });
 
   it('uten noen kravpost med fast beløp navngis kravpostene, og 0 kr står ikke', async () => {
     const linjene = await linjeneOmBeloepet([regningsarbeid('P1'), regningsarbeid('P2')]);
-    expect(linjene).toEqual([
-      'Godtar du, har P1 og P2 ikke et fast beløp prinsipalt, og dere er ikke enige om et beløp for dem.',
-    ]);
+    expect(linjene).toEqual(['P1 og P2 har ikke et fast beløp prinsipalt.']);
   });
 
   it('et avslag på kravet mot en post i en endringsordre lar posten stå, og 0 kr står ikke (EO-U73 ledd 1, RT-03, #3308)', async () => {
@@ -235,15 +232,13 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
         [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
       );
     expect(linjeneEtter(await medSvaret({ vurdering: 'avslaatt' }))).toEqual([
-      'Partene er enige om at kravet er avslått hvis du godtar svaret i brev 3.',
+      'Du godtar at kravet er avslått.',
       `V1 i EO-1 står på ${kroner(180_000)} som før.`,
     ]);
     expect(
       linjeneEtter(await medSvaret({ vurdering: 'delvis', godkjent_belop: 0, blir_null: true })),
       'byggherren svarer at posten skal bli 0 kr (RT-08)'
-    ).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(0)} hvis du godtar svaret i brev 3.`,
-    ]);
+    ).toEqual([`Du godtar en vederlagsjustering på ${kroner(0)}.`]);
   });
 
   it('0 kr står når en post skal bli 0 kr, også ved siden av en post uten fast beløp (EO-U73 ledd 2, #3308)', async () => {
@@ -293,14 +288,14 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
       [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
     );
     expect(linjeneEtter(u)).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(0)} hvis du godtar svaret i brev 3.`,
+      `Du godtar en vederlagsjustering på ${kroner(0)}.`,
       'P2 har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.',
     ]);
   });
 
   it('kontrollsak: BH godkjenner begge kravpostene med fast sum, enigheten registreres uten aksept, og bare beløpet står', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), fastSum('P2')], false)).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(140000)} hvis du godtar svaret i brev 3.`,
+      `Du godtar en vederlagsjustering på ${kroner(140000)}.`,
     ]);
   });
 });

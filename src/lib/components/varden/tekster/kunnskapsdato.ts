@@ -1,6 +1,13 @@
 import type { Brevref } from '../lesing';
 import type { Utgiftene } from '#lib/kjernesak/vederlagskrav.ts';
-import { KORTBREV, brevref, brevrefMedDatoen, klarOverUtgiftene } from './felles';
+import {
+  KORTBREV,
+  SAKEN_ER,
+  type Lukning,
+  brevref,
+  brevrefMedDatoen,
+  klarOverUtgiftene,
+} from './felles';
 import { dato, haerdet, oppramset } from './format';
 
 /**
@@ -8,9 +15,6 @@ import { dato, haerdet, oppramset } from './format';
  * skjemaene og i svarskjemaet (BF-48). Ordlyden avgjøres i byggingen (U-1 og U-5).
  */
 type Opplysningen = { dato: string; brev: Brevref };
-
-const LUKKET =
-  'Saken står lukket. Brevet endrer ikke utfallet. Byggherren kan ta stilling til datoen i et innlegg.';
 
 type Datovarselet = { navn: string | null; utgifter: Utgiftene };
 
@@ -44,9 +48,9 @@ export const KUNNSKAPSDATO = haerdet({
   oppgi: (navn: string | null = null) => `Oppgi når utgiftene${forVarselet(navn)} ble kjent`,
   endre: (navn: string | null = null) => `Endre når utgiftene${forVarselet(navn)} ble kjent`,
   /** Hva brevet gjør med saken (D-4 og D-6 i BF-48), og `null` når byggherren ikke har svart. */
-  staar: (lukket: boolean, svar: Brevref | null): string | null =>
-    lukket
-      ? LUKKET
+  staar: (lukning: Lukning | null, svar: Brevref | null): string | null =>
+    lukning
+      ? `${KUNNSKAPSDATO.lukket(lukning)} Byggherren kan ta stilling til datoen i et innlegg.`
       : svar
         ? `Svaret i ${brevref(svar)} endres ikke. Byggherren kan ta stilling til datoen i et senere svar.`
         : null,
@@ -80,7 +84,7 @@ export const KUNNSKAPSDATO = haerdet({
   opplysningen: (o: Opplysningen | null) =>
     o ? `${dato(o.dato)}, i ${brevref(o.brev)}` : 'Ikke oppgitt',
   straks: 'Den nye datoen står i saken etter at brevet er sendt.',
-  lukket: 'Saken står lukket. Brevet endrer ikke utfallet.',
+  lukket: (lukning: Lukning): string => `${SAKEN_ER[lukning]} Brevet endrer ikke utfallet.`,
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
   forklaringHjelp: 'Forklaringen står i brevet under datoen.',
   skrivDatoen: 'Skriv datoen totalentreprenøren ble klar over at utgiftene ville påløpe.',
@@ -99,5 +103,5 @@ export const KUNNSKAPSDATO = haerdet({
   sendTekst: 'Send brevet til byggherren',
   /** U-7 i BF-48: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
   kvittering: (d: string, lukket: boolean) =>
-    `Brevet er sendt til byggherren. Det står nå i saken at totalentreprenøren ble klar over at utgiftene ville påløpe ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,
+    `Brevet er sendt til byggherren. Det står nå i saken at totalentreprenøren ble klar over at utgiftene ville påløpe ${dato(d)}.${lukket ? ' Utfallet er det samme.' : ''}`,
 });

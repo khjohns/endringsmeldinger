@@ -144,7 +144,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(brevkontrollen.getByText('Kontroller og send')).toHaveAttribute('aria-current', 'step');
     // KA-U87, designdelen, og svar 2A 18.11 i #2194.
     expect(
-      brevkontrollen.getByText('Enigheten registreres ut fra valgene du har gjort.')
+      brevkontrollen.getByText('Svaret registreres ut fra valgene du har gjort.')
     ).toBeVisible();
     expect(
       within(brevkontrollen.getByRole('list', { name: 'Punktene i brevet' }))

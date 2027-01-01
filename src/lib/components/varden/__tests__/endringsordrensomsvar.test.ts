@@ -305,7 +305,7 @@ describe('når byggherren svarte på kravet i et brev før endringsordren (#3728
     inngaarIEndringsordre(s);
     await vis(s.journal, 'vederlag');
     await waitFor(async () => expect(await traaden()).toContain('besvart i endringsordre EO-1'));
-    expect(await traaden()).toContain('godtatt i brev 6');
+    expect(await traaden()).toContain('svaret godtatt i brev 6');
   });
 
   it.each([

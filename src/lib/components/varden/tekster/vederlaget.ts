@@ -42,7 +42,7 @@ export const VEDERLAGET = haerdet({
     trukket: 'Trukket',
     bortfalt: 'Falt bort',
     venter_paa_tilbud: 'Venter på tilbud',
-    betinget: 'Betinget enighet',
+    betinget: 'Sammenfall med vilkår',
     ubesvart: '',
     besvart: '',
   },
@@ -57,19 +57,15 @@ export const VEDERLAGET = haerdet({
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
 
   /** Navnet på beløpet i svaret. `tidligere`: endringsordren er det siste svaret (#3728). */
-  godkjent: (vilkaar: readonly Innsigelsen[], tidligere: boolean): string =>
-    tidligere
-      ? 'Byggherren godkjente'
-      : `Byggherren godkjenner${
-          vilkaar.length ? ` ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}` : ''
-        }`,
+  godkjent: (tidligere: boolean): string =>
+    tidligere ? 'Byggherren godkjente' : 'Byggherren godkjenner',
   /**
-   * Under beløpet i et tidligere svar, for innsigelsen mot varselet etter punkt 34.1.2, som er det
-   * eneste vilkåret summen kan ha (#3728). Sann både når varselet kom for sent og når det mangler.
+   * Under beløpet, for innsigelsen mot varselet etter punkt 34.1.2, som er det eneste vilkåret
+   * summen kan ha (#3728). Sann både når varselet kom for sent og når det mangler.
    */
-  gjaldtBareHvis: ([i]: readonly Innsigelsen[]): string | null =>
+  gjelderBareHvis: ([i]: readonly Innsigelsen[], tidligere: boolean): string | null =>
     i?.art === 'varsel'
-      ? `Gjaldt bare hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`
+      ? `${tidligere ? 'Gjaldt' : 'Gjelder'} bare hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`
       : null,
 
   /** Brevene kortet leser kravet og svaret av (U-2). */

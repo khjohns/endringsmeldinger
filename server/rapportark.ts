@@ -472,21 +472,21 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
         (x) => x.subsidiaert
       ),
       {
-        navn: `Registrert enighet ${KR}`,
+        navn: `Sammenfall ${KR}`,
         bredde: 18,
         celle: (x) => tallene(x.enigheter.map((e) => e.kroner)),
       },
       {
-        navn: 'Registrert enighet (dager)',
+        navn: 'Sammenfall (dager)',
         bredde: 16,
         celle: (x) => tallene(x.enigheter.map((e) => e.dager)),
       },
       {
-        navn: 'Ukjent i enigheten',
+        navn: 'Ukjent i sammenfallet',
         bredde: 24,
         celle: (x) => liste(x.enigheter.flatMap((e) => e.ukjent ?? [])),
       },
-      { navn: 'Om enigheten', bredde: 32, celle: (x) => liste(x.om_enigheten) },
+      { navn: 'Om sammenfallet', bredde: 32, celle: (x) => liste(x.om_enigheten) },
       { navn: 'Kravet sendt', bredde: 14, celle: (x) => sendt(x.uten_svar) },
       {
         navn: 'Dager siden kravet ble sendt',

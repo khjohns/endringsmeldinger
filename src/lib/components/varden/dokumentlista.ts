@@ -14,7 +14,7 @@ import {
   varsleneEtterDato,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vederlagsvarsleneI } from '#lib/kjernesak/vederlagskrav.ts';
-import { dokumentene, erRettet, type Brevet, type Registreringen } from './lesing';
+import { dokumentene, erAvslag, erRettet, type Brevet, type Registreringen } from './lesing';
 
 /** ID-ene til varslene i dokumenter som et brev bygger på, også etter et bytte (VS-U146 punkt 10 og 11). */
 const varsleneIBrev = (u: Utledning): Set<string> =>
@@ -81,7 +81,17 @@ export const dokumentetSier = (
       : null;
 
 /** Brevets del i et spor i tråden. Kravet kan ha fått sitt siste svar i en endringsordre (#3728). */
-export type Traaddel = BrevetISporet & { besvartIEndringsordren?: boolean };
+export type Traaddel = BrevetISporet & {
+  besvartIEndringsordren?: boolean;
+  /** Svaret som er godtatt, avslår kravet eller forholdet (#3622). */
+  avslag?: boolean;
+};
+
+/** Svaret i brevet avslår det det svarer på i sporet. */
+const harAvslag = (u: Utledning, spor: Spor, dokument: string): boolean =>
+  Object.values(u.svar).some(
+    (x) => x.svar.spor === spor && x.svar.dokument === dokument && erAvslag(x.svar)
+  );
 
 /** Endringsordren er byggherrens siste svar, så svaret i brevet er ikke lenger det gjeldende. */
 function medEndringsordren(u: Utledning, dokument: string, d: BrevetISporet): Traaddel {
@@ -92,6 +102,11 @@ function medEndringsordren(u: Utledning, dokument: string, d: BrevetISporet): Tr
   return d.tilstand === 'gjeldende_svar' ? { ...d, tilstand: null } : d;
 }
 
+const medAvslaget = (u: Utledning, dokument: string, d: Traaddel): Traaddel => {
+  const svaret = d.godtar ?? (d.godtattI && dokument);
+  return svaret && harAvslag(u, d.spor, svaret) ? { ...d, avslag: true } : d;
+};
+
 /** Brevenes del i sporene. Et krav et dokument har svar på, står ikke som at det venter på svar. */
 export const traaddelene = (u: Utledning): Map<string, Traaddel[]> =>
   new Map(
@@ -100,7 +115,7 @@ export const traaddelene = (u: Utledning): Map<string, Traaddel[]> =>
       deler.map((d) =>
         'venterPaaSvar' in d && d.venterPaaSvar && iDokument(u, d.spor).svar
           ? { ...d, venterPaaSvar: false }
-          : medEndringsordren(u, id, d)
+          : medAvslaget(u, id, medEndringsordren(u, id, d))
       ),
     ])
   );

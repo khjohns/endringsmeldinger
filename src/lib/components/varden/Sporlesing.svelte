@@ -664,7 +664,7 @@
           ? STILLING.omfatterForholdet(mener)
           : STILLING.omfatter(hjemmel, spor, mener)
       ),
-      ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
+      ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav),
       ...(spor === 'frist' && enighet && enighetenErBetinget(u, enighet) ? [STILLING.vilkaar] : []),
       ...(spor === 'forhold' ? saksvirkningen(kommando) : []),
       STILLING.kilde(svarbrevet),

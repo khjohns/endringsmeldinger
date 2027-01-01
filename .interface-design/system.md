@@ -177,8 +177,8 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
   streken ved valgt spor flytter den ikke. Panelet har bare blekknivåene, ingen tilstandsfarger:
   et avklart spor står i `--ink-2` og et tomt i `--ink-3`. Under navnet på sporet står
   betegnelsen etter MM-U30 og brevet den gjelder, uten parten («Svar ikke registrert · brev 3»).
-  Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved sammenfall,
-  svaret og aksepten ved aksept («Enige · brev 4 og 5»),
+  Ved «Sammenfall» står de to brevene sammenfallet bygger på: kravet og svaret ved sammenfall,
+  svaret og aksepten ved aksept («Sammenfall · brev 4 og 5»),
   og under det akseptfristen, et innlegg etter siste brev, de uleste og merket «Utkast». De
   uleste står som «● 1 ulest» i 12 px halvfet, med samme prikk som i fanene 6 px foran antallet.
   Prikken er skjult for skjermleseren, og antallet leses én gang (#2994). Ved
@@ -369,7 +369,7 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   mellom et krav og et svar, og et svar totalentreprenøren har godtatt. Begge radene i paret får
   en ytre ring i `--brand` rundt partssymbolet, 2 px med 3 px luft, og datolinja sier det i tekst: «godkjenner kravet
   i brev 5» og «godkjent i brev 6» ved sammenfall (oppdragsgiver 30.11, se «Brevene»), og
-  «godtatt i brev 5» og «godtar svaret i brev 4» ved aksept. Ved aksept er paret svaret og
+  «svaret godtatt i brev 5» og «godtar svaret i brev 4» ved aksept, med «avslaget» for «svaret» når svaret avslår (#3622). Ved aksept er paret svaret og
   aksepten, de samme brevene panelet viser, og kravet svaret gjaldt, er hvitt (oppdragsgiver
   02.12, #2582). Bare en virksom enighet får ring. Er den betinget, får kravet og svaret
   den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11). Raden er hvit: grønt er
@@ -729,12 +729,12 @@ punktet. Det juridiske står i vedtakene, ikke her.
 - <a id="mm-u30"></a>**MM-U30** Hvert spor har høyst én betegnelse, i denne rekkefølgen:
   «Trukket»; «Byggherren har bedt om spesifisert krav (punkt 33.6.2)» (bare frist, til
   forespørselen er besvart); «Svar ikke registrert»; «Byggherren har frafalt
-  pålegget» (bare grunnlaget); «Enige»; «Byggherren har svart»; «Varslet»; «Ingen varsel eller
+  pålegget» (bare grunnlaget); «Sammenfall»; «Byggherren har svart»; «Varslet»; «Ingen varsel eller
   krav i saken» (bare vederlaget og fristen). «Byggherren har svart» står når byggherren har et
   gjeldende svar, og «Varslet» bare når totalentreprenøren har varslet og
   ikke krevd (oppdragsgiver 16.11 i #2017). «Ingen varsel eller krav i saken» står når
   totalentreprenøren ikke har sendt eller lagt til et varsel eller krav i sporet, også når kravene
-  er avgjort, men ikke i en lukket sak ([OV-U125](../docs/plans/vedtak.md#ov-u125)). Siden for
+  er avgjort, men ikke i en sak som er avsluttet eller stengt ([OV-U125](../docs/plans/vedtak.md#ov-u125)). Siden for
   sporet har den i hodet med linja om hva saken har, og siden for forholdet viser begge sporene
   med den (U-2 og U-6 i [BF-51](../docs/domenetabell/brukerforlop/BF-51.md)). Byggherrens resultat, enighetens virkning,
   innsigelser, protester og passivitet står i linja under. Ligger det et innlegg etter siste
@@ -842,7 +842,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     utkast» nederst (`Forkastutkast`). Mangler begrunnelsen, står beskjeden rett under feltet, uten lista øverst,
     siden feltet er alene (PR 1650).
   - Brevene TE bygger på, står til høyre, i verktøylinja og arket fra sporsiden (`Brevpanel`),
-    som i «Lesing ved siden av». Byggherrens svar er åpent fra start, og «erstatter brev N» under
+    som i «Lesing ved siden av». Byggherrens svar er åpent fra start, og «oppdaterer påberopelsen i brev N» under
     tittelen åpner kravet. Når brevet er lukket, står panelrammen med stempelet og stegviseren
     (`Panelramme`, #2946) og tidslinja lagt sammen under. Mens brevet er åpent, står stegviseren
     og stempelet over arket (oppdragsgiver 18.12 i #3066).
@@ -1072,7 +1072,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     brevet henger sammen med de andre: «svar på brev 5», «besvart i brev 6» og «oppdatert i brev
     5». Ved sammenfall sier den hva svaret gjør: «godkjenner kravet i brev 5» og «godkjent i brev
     6», og for forholdet «enig i påberopelsen i brev 1» og «byggherren er enig i brev 3». Ved en
-    aksept sier den «godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten.
+    aksept sier den «svaret godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten, og
+    «avslaget» i stedet for «svaret» når byggherren avslår forholdet eller hele kravet (#3622).
     Brevnummeret er en lenke til brevet.
   - **Ringen og flaten sier hvor brevet står** (se «Farge som betyr noe»): dobbel ring for en virksom enighet, det
     vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys Fjord-tone

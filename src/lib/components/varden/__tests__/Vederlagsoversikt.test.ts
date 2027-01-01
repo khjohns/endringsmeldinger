@@ -182,12 +182,11 @@ describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
     );
     const { k, kort, tilknyttet } = kortene(s.u());
     expect(k.godkjent).toBe(225000);
-    for (const visning of [kort, tilknyttet]) {
-      expect(visning).toHaveTextContent('225 000 kr');
-      expect(visning).toHaveTextContent(
-        'innsigelsen om at varselet etter punkt 34.1.2 ' + ordlyd + ' ikke fører frem'
-      );
-    }
+    for (const visning of [kort, tilknyttet]) expect(visning).toHaveTextContent('225 000 kr');
+    expect(kort).toHaveTextContent('Gjelder bare hvis det ble varslet i tide etter punkt 34.1.2.');
+    expect(tilknyttet).toHaveTextContent(
+      'innsigelsen om at varselet etter punkt 34.1.2 ' + ordlyd + ' ikke fører frem'
+    );
   });
 });
 

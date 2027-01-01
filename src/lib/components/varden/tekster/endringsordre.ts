@@ -29,16 +29,21 @@ export const ENDRINGSORDREN = haerdet({
       betinget,
     }: { svaret: 'innsigelse' | 'avslag'; betinget: readonly ('vederlag' | 'frist')[] }
   ) => {
-    const enigheten = `enigheten om ${oppramset(
-      betinget.map((s) => (s === 'vederlag' ? 'vederlagsjusteringen' : 'fristforlengelsen'))
-    )}`;
+    const kravene = oppramset(
+      betinget.map((s) => (s === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse'))
+    );
+    const [svarene, dem] =
+      betinget.length > 1
+        ? [`Svarene på kravene om ${kravene}`, 'dem']
+        : [`Svaret på kravet om ${kravene}`, 'kravet'];
     return [
-      `I ${sak} har byggherren `,
-      svaret === 'innsigelse' ? 'en innsigelse etter punkt 32.2' : 'avslått forholdet',
-      betinget.length ? `, og ${enigheten} er betinget` : '',
-      '. Endringsordren sier at byggherren er enig i forholdet.',
-      betinget.length ? ` Da er ${enigheten} ikke lenger betinget.` : '',
-    ].join('');
+      `I ${sak} har byggherren ${svaret === 'innsigelse' ? 'en innsigelse etter punkt 32.2' : 'avslått forholdet'}.`,
+      ...(betinget.length
+        ? [`${svarene} gjelder bare hvis forholdet gir grunnlag for ${dem}.`]
+        : []),
+      'Endringsordren sier at byggherren er enig i forholdet.',
+      ...(betinget.length ? ['Da faller vilkåret bort.'] : []),
+    ].join(' ');
   },
   sakstittel: 'Tittel',
   sakstittelHjelp: 'Står i sakslisten og i brevet.',
@@ -117,8 +122,8 @@ export const ENDRINGSORDREN = haerdet({
   brukOverslaget: 'Bruk overslaget',
   antallDager: 'Antall dager fristen forlenges',
   antallDagerSamlet: 'Antall dager fristen forlenges for kravene samlet',
-  enigeOm: (dager: string, frist: string) => `Partene er enige om ${dager} for ${frist}.`,
-  avvikerFraEnigheten: 'Posten avviker fra den registrerte enigheten.',
+  harGodkjent: (dager: string, frist: string) => `Byggherren har godkjent ${dager} for ${frist}.`,
+  avvikerFraDagene: 'Posten avviker fra dagene byggherren har godkjent.',
   brukDagene: (dager: string) => `Bruk ${dager}`,
   ferdig: 'Ferdig',
   fjernPosten: 'Fjern posten',
@@ -160,15 +165,15 @@ export const ENDRINGSORDREN = haerdet({
   ingenMerking: 'Nummeret til endringsordren kunne ikke hentes, så brevet kan ikke vises.',
   // Brevkontrollen.
   sendTekst: 'Send til totalentreprenøren',
-  /** U-29 i BF-06: byggherren bekrefter brevet og sakene som lukkes. */
-  kontrollert: 'Jeg har kontrollert brevet og sakene som lukkes',
+  /** U-29 i BF-06: byggherren bekrefter brevet og sakene som stenges. */
+  kontrollert: 'Jeg har kontrollert brevet og sakene som stenges',
   tilbakeTil: 'skjemaet',
-  /** EO-U49 punkt 8 og 12: sakene endringsordren omfatter, lukkes når den er sendt. */
-  lukkes: (sakene: string[]) =>
-    `${oppramset(sakene)} lukkes. Krav, svar og trekk i ${sakene.length > 1 ? 'dem' : 'den'} avvises etter det.`,
+  /** EO-U49 punkt 8 og 12: sakene endringsordren omfatter, stenges når den er sendt. */
+  stenges: (sakene: string[]) =>
+    `${oppramset(sakene)} stenges. Krav, svar og trekk i ${sakene.length > 1 ? 'dem' : 'den'} avvises etter det.`,
   /** EO-U49 punkt 69 og 70: kravene byggherren avslår, står før sendingen. */
   avslaar: (krav: string[]) => `Endringsordren avslår ${oppramset(krav)}.`,
-  sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker lukkes.',
+  sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker stenges.',
   usikkert: {
     tittel: 'Vi vet ikke om endringsordren ble sendt',
     forklaring:

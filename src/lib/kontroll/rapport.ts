@@ -146,7 +146,7 @@ export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string 
   ikke_krevd: { telles: false, i_summene: 'Ikke krevd' },
 };
 
-/** Hva leseren må vite om en registrert enighet (KA-U88 punkt 12 og 13). */
+/** Hva leseren må vite om et sammenfall (KA-U88 punkt 12 og 13). */
 const OM_ENIGHETEN: Record<Enighetsvirkning, string | null> = {
   virksom: null,
   betinget: 'Betinget til forholdet er avklart',
@@ -422,8 +422,12 @@ export const SLIK_LESES_SUMMENE: readonly { spoersmaal: string; svar: string }[]
     svar: 'Endringsordren har et fradrag etter enhetsprisene, og rapporten får ikke det endelige beløpet. Fradraget er derfor ikke trukket fra, og det gjør summen for høy. De andre postene kan fortsatt være underlag for en faktura.',
   },
   {
-    spoersmaal: 'Hvorfor er ikke svarene og enigheten lagt sammen?',
-    svar: 'Byggherrens svar og registrert enighet står ved hver sak. Et svar kan være subsidiært, og samme beløp kan stå både i et svar og i en enighet. Dagene med fristforlengelse legges heller ikke sammen. Rapporten teller antall krav og antall endringsordrer, og dagene står ved hver sak.',
+    spoersmaal: 'Hva er sammenfall?',
+    svar: 'Byggherrens svar stemmer med kravet, eller totalentreprenøren har godtatt svaret.',
+  },
+  {
+    spoersmaal: 'Hvorfor er ikke svarene og sammenfallet lagt sammen?',
+    svar: 'Byggherrens svar og sammenfallet står ved hver sak. Et svar kan være subsidiært, og samme beløp kan stå både som svar og som sammenfall. Dagene med fristforlengelse legges heller ikke sammen. Rapporten teller antall krav og antall endringsordrer, og dagene står ved hver sak.',
   },
   {
     spoersmaal: 'Hvilke krav er ikke med i summen av kravene?',

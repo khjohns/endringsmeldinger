@@ -241,7 +241,7 @@
     if (tilfelletMed(valg.resultat!, omVarselet) === 'endringsordren_staar')
       return FORHOLDSSVAR.virkningEndringsordrenStaar;
     if (etter?.frafalt) return FORHOLDSSVAR.virkningFrafall;
-    if (etter?.forholdAvklart) return FORHOLDSSVAR.virkningEnighet;
+    if (etter?.forholdAvklart) return FORHOLDSSVAR.virkningValgene;
     const brevet = etter?.svar[nyttSvar.id];
     if (
       innsigelsenNaa &&

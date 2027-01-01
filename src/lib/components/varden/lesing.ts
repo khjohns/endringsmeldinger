@@ -2,6 +2,7 @@ import { OMTALEN } from '#kjerne/innganger/blankett.ts';
 import {
   innsigelsenIFristen,
   svaretGjelderFristvarselet,
+  utregningIFristen,
   vilkaarForFriststandpunkt,
 } from '#kjerne/spor/frist/format.ts';
 import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
@@ -18,6 +19,8 @@ import { kravetOgSvaret, innsigelsenFor, type KravetOgSvaret } from './vederlags
 
 import { omtalen, omtalenAvDokumentet } from '#kjerne/frosset/brevdeler.ts';
 import { haerdet, oppramset } from './tekster/format';
+import { detGodtatte, type Lukning } from './tekster/felles';
+import type { Traaddel } from './dokumentlista';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import {
   datoenIPaaberopelsen,
@@ -31,7 +34,7 @@ import {
   forholdsordene,
   type Forholdsordene,
 } from '#kjerne/spor/forhold/tekst.ts';
-import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
+import { avslaarForholdet, grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import { dokumenterI, kalenderdag, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
@@ -42,6 +45,7 @@ import {
   vederlagsvarsleneI,
   fasteBeloepIKravet,
   kravposterI,
+  svarenePaaKravpostene,
   svaretGjelderEtVarsel,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -69,6 +73,9 @@ import type {
 } from '#kjerne/typer.ts';
 import { SPOR, VARSELSPOR, erSvarbarVarselhjemmel, erStandpunktTilVarsel } from '#kjerne/typer.ts';
 import {
+  avsluttetAvTe,
+  sakenErAapen,
+  varLukketFoer,
   elementenesSpor,
   type Kjernesakkontekst,
   sisteDatoopplysning,
@@ -513,14 +520,15 @@ export interface Enighetsparet {
  * (GR-U10), og ved aksept svaret og aksepten (KA-U1, #2582). Ordet er det datolinja bruker
  * (språkfila, «Datolinja i brevtråden»). `null` når raden ikke har flaten for enighet.
  */
-export function enighetsparet(deler: readonly BrevetISporet[], spor: Spor): Enighetsparet | null {
+export function enighetsparet(deler: readonly Traaddel[], spor: Spor): Enighetsparet | null {
   if (flaten(deler, spor) !== 'enige') return null;
   const aktuelle = spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor);
   const par = aktuelle.flatMap((d): [string, string][] => {
     if (d.tilstand !== 'enige') return [];
     const godkjent = d.spor === 'forhold' ? 'enig' : 'godkjent';
-    if (d.art === 'aksept') return d.godtar ? [[d.godtar, 'godtatt']] : [];
-    if (d.art === 'svar' && d.godtattI) return [[d.godtattI, 'godtatt']];
+    const godtatt = `${detGodtatte(!!d.avslag)} godtatt`;
+    if (d.art === 'aksept') return d.godtar ? [[d.godtar, godtatt]] : [];
+    if (d.art === 'svar' && d.godtattI) return [[d.godtattI, godtatt]];
     if (d.art === 'svar') return d.svarPaa ? [[d.svarPaa, godkjent]] : [];
     if (d.art === 'krav') return d.besvartI ? [[d.besvartI, godkjent]] : [];
     return [];
@@ -1420,6 +1428,33 @@ export function paaberopteVarsler(
  */
 export const kravposterUtenFastBeloep = (utfall: Utfall, krav: readonly Krav[]): string[] =>
   posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav);
+
+/**
+ * Byggherren avslår forholdet eller hele kravet i svaret. Et krav som er tapt eller begrenset av en
+ * innsigelse mot et varsel, er ikke avslått (#3631).
+ */
+export const erAvslag = (svar: Svar): boolean => {
+  if (svar.spor === 'forhold') return avslaarForholdet(svar);
+  const avslaatt =
+    svar.spor === 'vederlag'
+      ? svarenePaaKravpostene(svar).map((p) => p.avslaatt && !p.ledd[0]!.foererFram.length)
+      : 'frister' in svar.utregning
+        ? utregningIFristen(svar.utregning).frister.map(
+            (f) =>
+              f.resultat === 'avslaatt' &&
+              ['manglende_hindring', 'ellers'].includes(f.alternativer[0]!.ved)
+          )
+        : [];
+  return avslaatt.length > 0 && avslaatt.every(Boolean);
+};
+
+/** Om totalentreprenøren har avsluttet saken eller en endringsordre omfatter den, og ellers `null`. */
+export const lukningen = (u: Utledning): Lukning | null =>
+  sakenErAapen(u) ? null : avsluttetAvTe(u) ? 'avsluttet' : 'stengt';
+
+/** Som `lukningen`, da brevet ble sendt (MM-U50). En sak som er avsluttet eller stengt, åpnes ikke igjen. */
+export const lukningenFoer = (u: Utledning, brev: string, regler?: Regelsett): Lukning | null =>
+  varLukketFoer(u, brev, regler) ? lukningen(u) : null;
 
 /** Overskriften uten brevets nummer foran, som «3 Beløpene». */
 export const utenNummeret = (overskrift: string): string => overskrift.replace(/^\d+\.?\s/, '');

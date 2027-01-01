@@ -155,7 +155,7 @@ async function nySakFraEnAnnen(n: Nettleseren): Promise<void> {
     await te.keyboard.press('ArrowDown');
     if ((await velgeren.inputValue()) === '') throw new Error('Pil ned velger ingen sak');
     await velgeren.selectOption(new URL(gammel).pathname.split('/').at(-1)!);
-    await te.getByText(/^Krav, svar og enigheter i KOE-\d+ står som før\./).waitFor(vent);
+    await te.getByText(/^Det som er krevd, svart og godtatt i KOE-\d+, står som før\./).waitFor(vent);
     if (bilde) await visTilBildene(te, `${ut}/${bilde}-valgt`, 'skjemaet med valgt sak');
     await te.setViewportSize({ width: 320, height: 844 });
     const bredden = await te.evaluate(() => document.documentElement.scrollWidth);
@@ -5851,9 +5851,9 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     async iNettleseren({ te, bh, saksrute, ut }) {
       await te.goto(saksrute);
-      await te.getByText('Betinget enighet').first().waitFor({ timeout: 30_000 });
+      await te.getByText('Sammenfall med vilkår').first().waitFor({ timeout: 30_000 });
       await skjemaetForEndringsordren(bh, saksrute, /Omlegging av ventilasjon/);
-      await bh.getByText(/og enigheten om vederlagsjusteringen er betinget/).waitFor();
+      await bh.getByText(/Da faller vilkåret bort\./).waitFor();
       await bilderIToBredder(bh, `${ut}/nytt-svar-skjema-bh`);
       await kontrollerAxe(bh, 'skjemaet for endringsordren med det nye svaret');
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
@@ -5861,8 +5861,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendEndringsordren(bh, `${ut}/nytt-svar`);
       await te.goto(saksrute);
       await te.getByText('Endringsordren omfatter denne saken').first().waitFor({ timeout: 30_000 });
-      if (await te.getByText(/Betinget enighet/).count())
-        throw new Error('Enigheten er fortsatt betinget etter endringsordren');
+      if (await te.getByText(/Sammenfall med vilkår/).count())
+        throw new Error('Sammenfallet har fortsatt et vilkår etter endringsordren');
       await te.getByText('Endringsordren er byggherrens svar på forholdet.').waitFor();
       await bilderIToBredder(te, `${ut}/nytt-svar-saken-te`);
     },

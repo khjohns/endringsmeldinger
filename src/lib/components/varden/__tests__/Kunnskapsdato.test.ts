@@ -328,7 +328,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
 });
 
 describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
-  it('TE oppgir datoen etter at avslaget er godtatt, og skjemaet, brevkontrollen og kvitteringen sier at saken står lukket (VS-U84, GR-U27)', async () => {
+  it('TE oppgir datoen etter at avslaget er godtatt, og skjemaet og brevkontrollen sier at saken er avsluttet, og kvitteringen at utfallet er det samme (VS-U84, GR-U27)', async () => {
     const BF = finn('BF-48E');
     const punkt = kontrollpunkt(BF, 'saken-er-lukket');
     const { k, bane } = await kjoerBrukerforloep(BF, { til: punkt.id, paastand });
@@ -337,7 +337,7 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     await tilVederlaget();
     await fireEvent.click((await innlegget(2)).datolenken('Oppgi når utgiftene ble kjent'));
     const skjema = within(screen.getByRole('form'));
-    expect(skjema.getByText('Saken står lukket. Brevet endrer ikke utfallet.')).toBeTruthy();
+    expect(skjema.getByText('Saken er avsluttet. Brevet endrer ikke utfallet.')).toBeTruthy();
     await skriv(FELTET, '2026-09-28');
     await fireEvent.input(screen.getByRole('textbox', { name: 'Forklaring, Valgfri' }), {
       target: { value: 'Utgiftene ble kjent da peleriggen sto stille.' },
@@ -345,7 +345,7 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     await screen.findByRole('article', { name: TITTEL });
     expect(screen.getByRole('region', { name: 'Sending' }).textContent).toContain(
-      'Saken står lukket. Brevet endrer ikke utfallet. Byggherren kan ta stilling til datoen i et innlegg.'
+      'Saken er avsluttet. Brevet endrer ikke utfallet. Byggherren kan ta stilling til datoen i et innlegg.'
     );
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Send brevet til byggherren' }));
@@ -354,14 +354,12 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     const [rad] = nyeRader(demosak(), foer);
     k.registrer(BF.steg![4], [rad]);
     await kontrollerEtter(somForloep(BF), 5, k, paastand);
-    await vi.waitFor(() =>
-      expect(kvitteringen()).toMatch(/Saken står lukket\. Utfallet er det samme\./)
-    );
+    await vi.waitFor(() => expect(kvitteringen()).toMatch(/Utfallet er det samme\./));
   });
 });
 
 describe('det egne brevet etter at påberopelsen er trukket (BF-48E med trekket, #2514)', () => {
-  it('TE oppgir datoen etter trekket, og skjemaet, brevkontrollen og kvitteringen sier at saken står lukket (GR-U27, GR-U5, VS-U84)', async () => {
+  it('TE oppgir datoen etter trekket, og skjemaet og brevkontrollen sier at saken er avsluttet, og kvitteringen at utfallet er det samme (GR-U27, GR-U5, VS-U84)', async () => {
     // BF-48E med trekket av påberopelsen i stedet for avslaget og aksepten.
     const BF = finn('BF-48E');
     const steg = (h: string, spor: string) =>
@@ -388,20 +386,18 @@ describe('det egne brevet etter at påberopelsen er trukket (BF-48E med trekket,
     await tilVederlaget();
     await fireEvent.click((await innlegget(2)).datolenken('Oppgi når utgiftene ble kjent'));
     const skjema = within(screen.getByRole('form'));
-    expect(skjema.getByText('Saken står lukket. Brevet endrer ikke utfallet.')).toBeTruthy();
+    expect(skjema.getByText('Saken er avsluttet. Brevet endrer ikke utfallet.')).toBeTruthy();
     await skriv(FELTET, '2026-09-28');
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     await screen.findByRole('article', { name: TITTEL });
     expect(screen.getByRole('region', { name: 'Sending' }).textContent).toContain(
-      'Saken står lukket. Brevet endrer ikke utfallet.'
+      'Saken er avsluttet. Brevet endrer ikke utfallet.'
     );
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Send brevet til byggherren' }));
     const foer = sj.kontrollpunkter[0]!.versjon;
     await vi.waitFor(() => expect(nyeRader(demosak(), foer)).toHaveLength(1));
-    await vi.waitFor(() =>
-      expect(kvitteringen()).toMatch(/Saken står lukket\. Utfallet er det samme\./)
-    );
+    await vi.waitFor(() => expect(kvitteringen()).toMatch(/Utfallet er det samme\./));
   });
 });
 
@@ -435,13 +431,13 @@ describe('meldingen under det egne brevet er den som gjaldt da det ble sendt (#2
     expect(brevet).toContain(
       'Svaret i brev 4 endres ikke. Byggherren kan ta stilling til datoen i et senere svar.'
     );
-    expect(brevet).not.toContain('Saken står lukket');
+    expect(brevet).not.toContain('Saken er avsluttet');
     // Kontrollsak: brevet etter aksepten står i den lukkede saken.
     cleanup();
     aapne('slutt', await forloepet('BF-48E', [1, 2, 3, 'vederlagssvar', 4, 5]));
     await tilVederlaget();
     expect((await innlegget(6)).tekst).toContain(
-      'Saken står lukket. Brevet endrer ikke utfallet. Byggherren kan ta stilling til datoen i et innlegg.'
+      'Saken er avsluttet. Brevet endrer ikke utfallet. Byggherren kan ta stilling til datoen i et innlegg.'
     );
   });
 
@@ -450,7 +446,7 @@ describe('meldingen under det egne brevet er den som gjaldt da det ble sendt (#2
     aapne('slutt', await forloepet('BF-48', [1, 2, 3, 4, 5, 6, 'trekk']));
     await tilVederlaget();
     const brevet = (await innlegget(6)).tekst;
-    expect(brevet).not.toContain('Saken står lukket');
+    expect(brevet).not.toContain('Saken er avsluttet');
     expect(brevet).toContain(
       'Svaret i brev 4 endres ikke. Byggherren kan ta stilling til datoen i et senere svar.'
     );
@@ -458,6 +454,8 @@ describe('meldingen under det egne brevet er den som gjaldt da det ble sendt (#2
     cleanup();
     aapne('slutt', await forloepet('BF-48', [1, 2, 3, 4, 'trekk', 5]));
     await tilVederlaget();
-    expect((await innlegget(6)).tekst).toContain('Saken står lukket. Brevet endrer ikke utfallet.');
+    expect((await innlegget(6)).tekst).toContain(
+      'Saken er avsluttet. Brevet endrer ikke utfallet.'
+    );
   });
 });

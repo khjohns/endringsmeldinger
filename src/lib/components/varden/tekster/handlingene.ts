@@ -142,33 +142,27 @@ export const STILLING = haerdet({
     return `${post}${om.length ? ` (${om.join(' og ')})` : ''}. ${STILLING.omfatter(hjemmel, 'vederlag', mener)}`;
   },
   oppgjoer: (post: string, tekst: string) => `${post}. ${tekst}.`,
-  vilkaarForVederlaget: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
+  vilkaar: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
   staarIgjen: (post: string, tekst: string) => `Dette står igjen for ${post}: ${tekst}`,
   tapt: (post: string) => `Kravet i ${post} er tapt.`,
-  beloep: (beloep: number, b: Brevref) =>
-    `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
-  /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
-  avslaget: (b: Brevref) =>
-    `Partene er enige om at kravet er avslått hvis du godtar svaret i ${brevref(b)}.`,
+  beloep: (beloep: number) => `Du godtar en vederlagsjustering på ${kroner(beloep)}.`,
+  avslaget: 'Du godtar at kravet er avslått.',
   staarSomFoer: (p: { navn: string; endringsordre: string; beloep: number | null }) =>
     `${p.navn} i ${p.endringsordre} står ${p.beloep === null ? 'uten beløp' : `på ${kroner(p.beloep)}`} som før.`,
   /**
-   * Beløpet i enigheten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
+   * Beløpet i aksepten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.
    */
-  beloepet: (beloep: number | null, uten: string[], b: Brevref): string[] => {
-    if (!uten.length) return beloep === null ? [] : [STILLING.beloep(beloep, b)];
+  beloepet: (beloep: number | null, uten: string[]): string[] => {
+    if (!uten.length) return beloep === null ? [] : [STILLING.beloep(beloep)];
     const liste = uten.length > 1 ? `${uten.slice(0, -1).join(', ')} og ${uten.at(-1)}` : uten[0];
     return beloep === null
-      ? [
-          `Godtar du, har ${liste} ikke et fast beløp prinsipalt, og dere er ikke enige om et beløp for ${uten.length > 1 ? 'dem' : 'den'}.`,
-        ]
+      ? [`${liste} har ikke et fast beløp prinsipalt.`]
       : [
-          STILLING.beloep(beloep, b),
+          STILLING.beloep(beloep),
           `${liste} har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.`,
         ];
   },
-  vilkaar: 'Enigheten får virkning når forholdet er avklart.',
   /** VS-U146 punkt 20: aksepten av avslaget på forholdet. */
   avslutterSaken: (medKrav: boolean) =>
     `Saken avsluttes${medKrav ? ', og kravene i saken faller bort' : ''}. ${I_EN_NY_SAK}`,

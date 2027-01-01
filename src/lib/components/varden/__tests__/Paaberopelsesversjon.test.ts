@@ -102,7 +102,9 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // (språkfila, «Brev, ikke versjon»; påminnelsen om tilbudet i MM-U34 punkt 1 gjelder kravene).
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
     // #3020: linja under tittelen sier hvilket brev den nye påberopelsen erstatter.
-    expect(document.querySelector('.gjelder')).toHaveTextContent(/^erstatter brev 1 av /);
+    expect(document.querySelector('.gjelder')).toHaveTextContent(
+      /^oppdaterer påberopelsen i brev 1 av /
+    );
     // Påminnelsen står ved knappen, ikke i hodet (oppdragsgiver 17.12 i #3064), og knappen står
     // nederst i arket (#3065).
     const paaminnelsen = skjema.getByText(

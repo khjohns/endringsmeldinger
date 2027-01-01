@@ -412,12 +412,12 @@
         : Promise.resolve(false)
   );
 
-  // U-28 i BF-06: sakene som lukkes, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70).
+  // U-28 i BF-06: sakene som stenges, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70).
   const virkninger = $derived.by(() => {
     if (!sakene.length) return [ENDRINGSORDREN.sendes];
     const avslag = alleKravene(sakene).filter((k) => valg.avslag.includes(k.noekkel));
     return [
-      ENDRINGSORDREN.lukkes(sakene.map(sakensNavn)),
+      ENDRINGSORDREN.stenges(sakene.map(sakensNavn)),
       ...(avslag.length ? [ENDRINGSORDREN.avslaar(avslag.map((k) => kravomtale(k, sakene)))] : []),
     ];
   });

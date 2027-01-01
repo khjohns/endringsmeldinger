@@ -156,7 +156,7 @@ describe('utvalget bak et nøkkeltall (U-5)', () => {
     expect(cellene.map(Boolean)).toEqual([true, false, false, false]);
   });
 
-  it('regnestykket for uenigheten sier at partene er enige, også når posten er uten beløp (EO-U74)', () => {
+  it('regnestykket for uenigheten sier at det er sammenfall, også når posten er uten beløp (EO-U74)', () => {
     const enige = { ...rapport, koene: rapport.koene.map((k) => ({ ...k })) };
     for (const k of enige.koene)
       if (k.bestrider)
@@ -168,7 +168,7 @@ describe('utvalget bak et nøkkeltall (U-5)', () => {
               : [],
         };
     expect(setningen('uenighet', enige)).toMatch(
-      /^180 000 kr er differansen i KOE-14 \(partene er enige om svaret på kravet\)\. /
+      /^180 000 kr er differansen i KOE-14 \(0 kr ved sammenfall\)\. /
     );
   });
 

@@ -258,8 +258,8 @@ describe('Excel-fila for rapporten (#3099)', () => {
       'Krevd (kr eks. mva.)': 100_000,
       'Ukjent i kravet': '3 poster uten beløp: regningsarbeid og enhetspriser',
       'Ukjent i svaret': '1 post uten beløp; P2 og P3 venter på tilbud',
-      'Registrert enighet (kr eks. mva.)': 100_000,
-      'Ukjent i enigheten': '1 post uten beløp; P2 og P3 venter på tilbud',
+      'Sammenfall (kr eks. mva.)': 100_000,
+      'Ukjent i sammenfallet': '1 post uten beløp; P2 og P3 venter på tilbud',
     });
     const summen = (navn: string) => lest.Summer!.find((x) => x[0] === navn)?.[2];
     expect(summen('Vederlag krevd utenfor EO')).toBe(100_000);
@@ -333,8 +333,8 @@ describe('Excel-fila for rapporten (#3099)', () => {
         x.Frist!,
         x['Krevd (dager)']!,
         x['Med i summene']!,
-        x['Registrert enighet (dager)']!,
-        x['Om enigheten']!,
+        x['Sammenfall (dager)']!,
+        x['Om sammenfallet']!,
         x['Byggherrens svar']!,
         x['Kravet sendt'] === null ? null : 'sendt',
       ]);
@@ -365,13 +365,13 @@ describe('Excel-fila for rapporten (#3099)', () => {
         { handling: 'aksept', sak: 'KOE-2', spor: post.spor, svar: 's1' },
       ]);
       const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find(
-        (x) => x['Om enigheten'] !== null
+        (x) => x['Om sammenfallet'] !== null
       )!;
       return [
-        'Registrert enighet (kr eks. mva.)',
-        'Registrert enighet (dager)',
-        'Ukjent i enigheten',
-        'Om enigheten',
+        'Sammenfall (kr eks. mva.)',
+        'Sammenfall (dager)',
+        'Ukjent i sammenfallet',
+        'Om sammenfallet',
       ].map((k) => rad[k]);
     };
     expect(
@@ -953,8 +953,8 @@ describe('vederlagssvaret i Krav (#3098, #3099 og #3631)', () => {
     const rad = raden(s);
     expect(rad['Krevd (kr eks. mva.)']).toBe(125000);
     expect(rad['Med i summene']).toBe('Nei, avslaget på forholdet er godtatt');
-    expect(rad['Registrert enighet (kr eks. mva.)']).toBe(100000);
-    expect(rad['Om enigheten']).toBe('Uten virkning');
+    expect(rad['Sammenfall (kr eks. mva.)']).toBe(100000);
+    expect(rad['Om sammenfallet']).toBe('Uten virkning');
     expect(rad[subsidiaert]).toBe(100000);
     expect(rad[godkjent]).toBe(0);
     expect(rad['Byggherrens svar']).toBe(
