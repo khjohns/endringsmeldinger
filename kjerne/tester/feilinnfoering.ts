@@ -11109,6 +11109,29 @@ const MUTASJONER: Mutasjon[] = [
       '«Vis til» setter inn én setning per svar, og brevet har teksten slik byggherren endret den',
     ],
   },
+  {
+    id: 'F3671a',
+    feilklasse:
+      'den gamle saken blir ikke forstått når en ny er opprettet fra den (GR-U40 punkt 10, #3671)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [["if (h.henvisning.art === 'ny_sak_opprettet') continue;", '']],
+    mal: ['er saken trukket, er utledningen, visningen og handlingene som før'],
+  },
+  {
+    id: 'F3671b',
+    feilklasse: 'en ny sak kan komme fra en EO-sak, som da ikke blir forstått (GR-U40, #3671)',
+    fil: 'kjerne/kommandoer/opprettelse.ts',
+    endringer: [['if (fra && fra.sakstype !== KRAV_OM_ENDRINGSORDRE)', 'if (false)']],
+    mal: ['avviser en sak med sakstypen endringsordre, som ikke har noen påberopelse'],
+  },
+  {
+    id: 'F3671c',
+    feilklasse:
+      'den nye saken sier ikke at avslaget i den gamle er godtatt (VS-U146 punkt 20, #3671)',
+    fil: 'kjerne/utledning/visning.ts',
+    endringer: [["else if (betegnelse === 'avslaget_paa_forholdet_godtatt')", 'else if (false)']],
+    mal: ['avslaget på forholdet som er godtatt, med dagen godtakelsen ble sendt'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

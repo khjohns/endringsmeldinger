@@ -63,7 +63,8 @@ import {
   visesSomBortfalt,
 } from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
-export { enighetenOm } from './aksepten.ts';
+import { enighetenOm } from './aksepten.ts';
+export { enighetenOm };
 export { FEILET_VED_VARSELET } from '../frosset/ordlyd.ts';
 
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
@@ -588,6 +589,26 @@ export function saksbetegnelse(u: Utledning): Saksbetegnelse | null {
   if (avsluttetAvTe(u)) return 'avslaget_paa_forholdet_godtatt';
   if (kraveneErAvgjort(u)) return 'kravene_avgjort';
   return null;
+}
+
+/** Hvordan totalentreprenøren avsluttet saken, og dagen brevet ble sendt (VS-U146 punkt 20). */
+export interface Saksavslutning {
+  betegnelse: 'paaberopelsen_trukket' | 'avslaget_paa_forholdet_godtatt';
+  dato: string;
+}
+
+/** `null` når saken ikke er avsluttet av totalentreprenøren, og når den ikke er forstått. */
+export function saksavslutningen(u: Utledning): Saksavslutning | null {
+  const betegnelse = saksbetegnelse(u);
+  const { forhold } = u.spor;
+  let brev: string | undefined;
+  if (betegnelse === 'paaberopelsen_trukket') brev = bortfalletISporet(u, 'forhold')?.dokument;
+  else if (betegnelse === 'avslaget_paa_forholdet_godtatt')
+    brev = forhold.sisteSvar ? enighetenOm(forhold, forhold.sisteSvar)?.holder : undefined;
+  else return null;
+  const d = brev === undefined ? undefined : dokumentet(u, brev);
+  if (!d) throw new Error(`Brevet som avsluttet saken, finnes ikke: ${String(brev)}`);
+  return { betegnelse, dato: registrertDato(d) };
 }
 
 const STATUS_FOR: Record<Saksbetegnelse, Statuskode> = {

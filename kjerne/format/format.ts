@@ -874,9 +874,12 @@ export const IKKE_I_SAKEN: Skjema = objekt({ retter: ID, ikke_i_saken: { const: 
   'ikke_i_saken',
 ]);
 
-/** `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). */
+/**
+ * `data` i `sak_opprettet`, med en sakstype kjernen har regler for (MM-U2, #2997). `opprettet_fra_sak`
+ * er saken totalentreprenøren oppga at den nye kommer fra (GR-U40 punkt 9).
+ */
 export const SAK_OPPRETTET: Skjema = objekt(
-  { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] } },
+  { sakstittel: TEKST, sakstype: { enum: [...SAKSTYPENE] }, opprettet_fra_sak: ID },
   ['sakstittel', 'sakstype']
 );
 
@@ -892,5 +895,6 @@ export const HENVISNING_FRA_SAK: Skjema = objekt(
   [
     { required: ['utsagn'], properties: { art: { const: 'bestridt_i_krav_om_endringsordre' } } },
     { properties: { art: { const: 'inngaar_i_endringsordre' }, utsagn: { enum: [] } } },
+    { properties: { art: { const: 'ny_sak_opprettet' }, utsagn: { enum: [] } } },
   ]
 );

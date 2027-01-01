@@ -159,7 +159,14 @@ export interface Prosjekttilgang {
   synkroniseringFeilet?: true;
 }
 
-const ENKELTREFERANSER = new Set(['sak_id', 'sakId', 'koe_sak_id', 'relatert_sak_id']);
+const ENKELTREFERANSER = new Set([
+  'sak_id',
+  'sakId',
+  'koe_sak_id',
+  'relatert_sak_id',
+  // GR-U40 punkt 9: saken den nye saken kommer fra.
+  'opprettet_fra_sak',
+]);
 const FLERREFERANSER = new Set([
   // EO-U49 punkt 5: KOE-sakene endringsordren omfatter (`utstede_endringsordre`).
   'omfatter',

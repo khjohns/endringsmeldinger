@@ -950,6 +950,12 @@ export function sakstittelen(lest: readonly Domenehendelse[]): string | null {
   return opprettet?.art === 'sak' ? opprettet.tittel : null;
 }
 
+/** Sakstypen fra opprettelsen slik leseren har lest den, eller `null` når den ikke er forstått (MM-U2). */
+export function sakstypenTil(lest: readonly Domenehendelse[]): Sakstype | null {
+  const opprettet = lest.find((h) => h.art === 'sak');
+  return opprettet?.art === 'sak' ? opprettet.sakstype : null;
+}
+
 /** Journalen i kjernens form. En rad leseren ikke forstår, blir `ukjent`, ikke hoppet over. */
 export function lesJournal(
   journal: Journalrad[],
@@ -968,6 +974,8 @@ export function lesJournal(
     try {
       if (h.event_type === 'sak_opprettet') {
         kontroller(h.data, SAK_OPPRETTET, '$');
+        if (h.data.opprettet_fra_sak === h.sak_id)
+          throw new Uforstaatt('saken er oppgitt som opprettet fra seg selv');
         return {
           ...felles,
           art: 'sak',

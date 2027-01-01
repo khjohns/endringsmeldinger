@@ -70,6 +70,7 @@ import {
   lesBrevgrunnlag,
   type Brevgrunnlag,
   lesLeveringsmaal,
+  lesTildeltSakskode,
   SakFinnesIkke,
   skrevetAvKjernen,
   Versjonskonflikt,
@@ -752,7 +753,11 @@ export type Opprettelsesutfall<A> =
  * (VS-U146 punkt 10) skrives som versjon 2 og påberopelsen som versjon 3 i samme transaksjon. Dokumentet
  * kvitteres under en kommando-ID avledet av handlingens (`dokumentetsKommandoId`).
  *
- * @throws SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
+ * `fraSakId` er saken den nye kommer fra (GR-U40 punkt 9). Den låses, `lag` får journalen, og den får
+ * en henvisningsrad etter påberopelsen, uansett hvilken versjon den har. En sak utenfor prosjektet
+ * finnes ikke (RV-07).
+ *
+ * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
 export async function opprettSakMedPaaberopelse<A>(
   pool: Pool,
@@ -762,8 +767,9 @@ export async function opprettSakMedPaaberopelse<A>(
   vedleggider: readonly string[],
   lag: (
     grunnlag: Pick<Skrivegrunnlag, 'tidspunkt' | 'vedlegg' | 'sakskode' | 'kontraktsfrister'> &
-      Brevgrunnlag
-  ) => Opprettelsesutfall<A>
+      Brevgrunnlag & { fraJournalen: Journalrad[] | null }
+  ) => Opprettelsesutfall<A>,
+  { fraSakId = null }: { fraSakId?: string | null } = {}
 ): Promise<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>> {
   const forsoek = () =>
     transaksjon<{ skriv: true; rad: Journalrad } | Gjentatt | Avvist<A>>(
@@ -772,6 +778,8 @@ export async function opprettSakMedPaaberopelse<A>(
       async (foresp) => {
         if (typeof sakId !== 'string' || !UUID.test(sakId))
           throw new UgyldigKommando('Saks-ID-en er ikke en UUID med små bokstaver.');
+        if (fraSakId !== null && !UUID.test(fraSakId))
+          throw new SakFinnesIkke(`Saken ${fraSakId} finnes ikke i prosjektet.`);
         const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
@@ -779,6 +787,8 @@ export async function opprettSakMedPaaberopelse<A>(
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen
         // trenger koden for teksten også da (S3 i #1497).
         const sakskode = await lesSakskode(foresp, sakId, KRAV_OM_ENDRINGSORDRE);
+        // Etter løpenumrene, som i `lesSkrivegrunnlag`.
+        const journaler = await lesJournalene(foresp, fraSakId === null ? [] : [fraSakId]);
         const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const kontraktsfrister = await registrerteFrister(foresp);
         const tidspunkt = await skrivetidspunkt(foresp);
@@ -788,6 +798,7 @@ export async function opprettSakMedPaaberopelse<A>(
           sakskode,
           ...brevgrunnlag,
           kontraktsfrister,
+          fraJournalen: fraSakId === null ? null : journaler.get(fraSakId)!,
         });
         if (!utfall.skriv) return new Tilbakerulling(utfall);
         // Etter `lag`, så kjernens avvisning går foran avslaget her, som i `opprettSak`.
@@ -797,6 +808,10 @@ export async function opprettSakMedPaaberopelse<A>(
         kontrollerRad(opprettet, null, kontekst, sakId, 0, tidspunkt);
         if (opprettet.event_type !== 'sak_opprettet')
           throw new Error('Den første raden er ikke sak_opprettet.');
+        if ((opprettet.data.opprettet_fra_sak ?? null) !== fraSakId)
+          throw new Error('Den første raden viser ikke til saken den nye kommer fra.');
+        const henvisninger: Henvisningen[] =
+          fraSakId === null ? [] : [{ sakId: fraSakId, art: 'ny_sak_opprettet' }];
         await skrivSakOpprettet(foresp, kontekst, sakId, kommando, opprettet);
         if (vedleggider.length)
           await foresp()
@@ -817,6 +832,7 @@ export async function opprettSakMedPaaberopelse<A>(
             kommando,
             sakskode
           );
+          await skrivHenvisningene(foresp, kontekst, kommando, opprettet, henvisninger, journaler);
           return { skriv: true, rad };
         }
         await skrivOgBind(
@@ -836,6 +852,7 @@ export async function opprettSakMedPaaberopelse<A>(
         const paaberopelse = utfall.paaberopelse(tid);
         if (!paaberopelse.skriv) return new Tilbakerulling(paaberopelse);
         await skrivOgBind(foresp, kontekst, sakId, 2, tid, paaberopelse, maal, kommando, sakskode);
+        await skrivHenvisningene(foresp, kontekst, kommando, opprettet, henvisninger, journaler);
         return { skriv: true, rad: paaberopelse.rad };
       }
     );
@@ -981,15 +998,6 @@ export async function utstedEndringsordre<A>(
       }
     );
   return medNyttForsoek(forsoek, null);
-}
-
-/** Den tildelte koden, uten lås, eller `null` når saken ikke har fått en (LV-U47, #2210). */
-async function lesTildeltSakskode(foresp: Foresp, sakId: string): Promise<Kjernesakskode | null> {
-  const svar = await foresp()
-    .input('sak_id', sql.NVarChar(36), sakId)
-    .execute<Kjernesakskode>('koe_api.les_tildelt_sakskode');
-  const [rad] = svar.recordset;
-  return rad ? { kode: rad.kode, loepenummer: rad.loepenummer } : null;
 }
 
 /** De berørte sakene foran og etter saken, hver i stigende `sak_id` (#2998). */

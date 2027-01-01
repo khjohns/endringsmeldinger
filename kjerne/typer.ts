@@ -27,12 +27,14 @@ export type Sakstype = (typeof SAKSTYPENE)[number];
  * Artene av relasjon en henvisningsrad kan ha (#2998). Arten leses fra saken raden står i, mot
  * saken handlingen ble gjort i: `inngaar_i_endringsordre` er at saken inngår i endringsordren i
  * den andre saken (EO-U49 punkt 6 og 7), og `bestridt_i_krav_om_endringsordre` at KOE-en i den
- * andre saken bestrider utsagn i endringsordren i denne (EO-U54, EO-U55, #3175). Basen har samme
- * liste i `koe.relasjonsart`.
+ * andre saken bestrider utsagn i endringsordren i denne (EO-U54, EO-U55, #3175). `ny_sak_opprettet`
+ * er at totalentreprenøren opprettet den andre saken fra denne (GR-U40 punkt 9, VS-U146 punkt 20).
+ * Basen har samme liste i `koe.relasjonsart`.
  */
 export const RELASJONSARTER = [
   'inngaar_i_endringsordre',
   'bestridt_i_krav_om_endringsordre',
+  'ny_sak_opprettet',
 ] as const;
 export type Relasjonsart = (typeof RELASJONSARTER)[number];
 

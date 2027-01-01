@@ -380,6 +380,8 @@ function utledSporene(
     // EO-U49 punkt 7: saken inngår i høyst én endringsordre, og en andre henvisning er en sak
     // kjernen ikke forstår (MM-U2). Basen avviser den med `sakrelasjon_hoeyst_en_endringsordre`.
     if (h.art === 'henvisning') {
+      // GR-U40 punkt 10: den nye saken endrer ingenting i denne.
+      if (h.henvisning.art === 'ny_sak_opprettet') continue;
       // MM-U2: en relasjonsart kjernen ikke har en virkning for, gjør saken ikke forstått.
       if (h.henvisning.art !== 'inngaar_i_endringsordre')
         begrensninger.push({

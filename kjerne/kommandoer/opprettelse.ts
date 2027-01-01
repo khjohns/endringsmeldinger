@@ -32,7 +32,7 @@ export type Opprettelsesutfall =
   | {
       godtatt: true;
       format: number;
-      data: { sakstittel: string; sakstype: Sakstype };
+      data: { sakstittel: string; sakstype: Sakstype; opprettet_fra_sak?: string };
     }
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
@@ -47,8 +47,22 @@ const ugyldig = (avvisning: Avvisning): Opprettelsesutfall => ({
   avvisning,
 });
 
-/** Raden kommandoen gir, eller avvisningen. Parten er serverens (CLAUDE.md). */
-export function opprettelse(kommando: unknown, part: Part): Opprettelsesutfall {
+/** Saken den nye kommer fra, med sakstypen serveren har lest. */
+export interface OpprettetFra {
+  sakId: string;
+  /** `null` når kjernen ikke forstår opprettelsen av saken (MM-U2). */
+  sakstype: Sakstype | null;
+}
+
+/**
+ * Raden kommandoen gir, eller avvisningen. Parten er serverens (CLAUDE.md). `fra` står utenfor
+ * kommandoen, så serveren må ha lest saken og skrive henvisningsraden i den (GR-U40 punkt 9).
+ */
+export function opprettelse(
+  kommando: unknown,
+  part: Part,
+  fra: OpprettetFra | null = null
+): Opprettelsesutfall {
   const ulagringsbar = tekstSomIkkeKanLagres(kommando);
   if (ulagringsbar) return ugyldig(ulagringsbar);
   const feil = erObjekt(kommando) ? feilI(kommando, SKJEMA) : ['Kommandoen må være et objekt.'];
@@ -65,7 +79,18 @@ export function opprettelse(kommando: unknown, part: Part): Opprettelsesutfall {
       feil: 'REGELBRUDD',
       avvisning: avvis('FEIL_PART', 'Bare totalentreprenøren kan opprette en KOE-sak.'),
     };
-  const data = { sakstittel: k.sakstittel.trim(), sakstype: KRAV_OM_ENDRINGSORDRE };
+  // En EO-sak har ingen påberopelse å ta opp igjen. Bestridelsen har sin egen henvisning (EO-U54).
+  if (fra && fra.sakstype !== KRAV_OM_ENDRINGSORDRE)
+    return {
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: avvis('FEIL_SAKSTYPE', 'Den nye saken kan bare komme fra en KOE-sak.'),
+    };
+  const data = {
+    sakstittel: k.sakstittel.trim(),
+    sakstype: KRAV_OM_ENDRINGSORDRE,
+    ...(fra ? { opprettet_fra_sak: fra.sakId } : {}),
+  };
   // Kjernen må forstå det den selv skriver (MM-U2).
   const ikkeForstaatt = feilI(data, SAK_OPPRETTET);
   if (ikkeForstaatt.length)
