@@ -178,9 +178,9 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/forhold/kommando.ts:?',
       FORHOLDSSKJEMA,
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      PAAKREVDE_VARSELSVAR,
     ],
   ],
+  ['utledning/innsigelser.ts', 'predikat', 'tidligereSvar maaTaStilling', [PAAKREVDE_VARSELSVAR]],
   [
     'utledning/innsigelser.ts',
     'predikat',
@@ -1954,7 +1954,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'spor/vederlag/format.ts',
     'utsagn',
     'kravposterI',
-    [KANDIDATER, 'kommandoer/varselendring.ts:vederlagspostene'],
+    [
+      KANDIDATER,
+      'kommandoer/svarutkast.ts:iBrevet',
+      'kommandoer/varselendring.ts:vederlagspostene',
+    ],
   ],
   [
     'spor/vederlag/format.ts',

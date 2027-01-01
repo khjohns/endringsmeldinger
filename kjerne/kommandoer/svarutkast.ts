@@ -1,6 +1,7 @@
 import type { Svarinnhold } from '../frosset/byggeklosser.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { tidligereSvar, meddeles } from '../utledning/innsigelser.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import type { SpoersmaalIUtkastet } from '../spor/poster/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import { avvis, type Avvisning, type Krav } from '../typer.ts';
@@ -8,7 +9,9 @@ import type { Utledning } from '../utledning/typer.ts';
 
 export function iBrevet(svar: Pick<Svarinnhold, 'standpunkter'>, u: Utledning): boolean[] {
   const tidligere = tidligereSvar(u);
-  return svar.standpunkter.map((p) => meddeles(p, tidligere));
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const poster = krav ? kravposterI(krav) : [];
+  return svar.standpunkter.map((p) => meddeles(p, tidligere, poster));
 }
 
 /** Kravversjonen svarutkastet gjelder: det gjeldende kravet i sporet. */

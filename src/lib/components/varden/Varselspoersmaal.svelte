@@ -1,7 +1,7 @@
 <!--
   Spørsmålet om byggherren har en innsigelse mot varslene etter én bestemmelse, i svaret på vederlagskravet
-  (VS-U146 punkt 12 og 14). Svarene er de samme som for forholdet. Er innsigelsen ikke ventet, står en lenke som
-  legger den til (VS-U167). Bygger kravposten på flere varsler, svarer byggherren samlet og kan si hvilke
+  (VS-U146 punkt 12 og 14). Svarene er de samme som for forholdet. Er spørsmålet ikke åpent, står en lenke som
+  legger innsigelsen til (VS-U167). Bygger kravposten på flere varsler, svarer byggherren samlet og kan si hvilke
   innsigelsen gjelder (VS-U146 punkt 15). Byggherrens tidligere svar står over spørsmålet (VS-U178).
 -->
 <script lang="ts">
@@ -29,7 +29,8 @@
     naa,
     varslene = [],
     mot = $bindable([]),
-    aapen = false,
+    aapen,
+    onleggtil,
     kompakt = false,
     lett = false,
     feil = null,
@@ -55,8 +56,9 @@
     varslene?: readonly { id: string; tekst: string }[];
     /** Varslene innsigelsen gjelder. Tom er alle. */
     mot?: string[];
-    /** Spørsmålet står åpent når skjemaet har lagt det til. */
-    aapen?: boolean;
+    aapen: boolean;
+    /** Byggherren legger til innsigelsen, og spørsmålet skal stå åpent. */
+    onleggtil?: () => void;
     kompakt?: boolean;
     lett?: boolean;
     feil?: string | null;
@@ -69,8 +71,6 @@
     children?: Snippet;
   } = $props();
 
-  let lagtTil = $state(false);
-  const aapent = $derived(!valgfri || aapen || lagtTil || svaret !== null || tidligere.length > 0);
   const flere = $derived(varslene.length > 1);
   const svarene = $derived(FORHOLDSSVAR.varselSvar(flere));
   const hjelp = $derived(
@@ -80,12 +80,12 @@
   );
 
   async function leggTil() {
-    lagtTil = true;
+    onleggtil?.();
     await fokuser(() => document.getElementById(navn));
   }
 </script>
 
-{#if aapent}
+{#if aapen}
   <div class="varselet" class:lett>
     {@render foran?.()}
     <Svarhistorikk

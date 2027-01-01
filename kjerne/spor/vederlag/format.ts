@@ -31,7 +31,7 @@ import {
   KRAVPOSTVARSLER,
   MENER_OM_VARSELET,
   type Dokument,
-  type Hjemmel,
+  type Innsigelseshjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarsel,
@@ -367,7 +367,7 @@ export const varselhjemmel = (
   p.oppgjoersform === 'regningsarbeid' ? '34.4' : justerteEnhetspriser(p) ? '34.3.3' : null;
 
 /** Varslene etter `hjemmel` kravposten bygger på. */
-export const varsleneMedHjemmel = (p: Kravpost, hjemmel: Hjemmel): string[] =>
+export const varsleneMedHjemmel = (p: Kravpost, hjemmel: Innsigelseshjemmel): string[] =>
   (p.varsler ?? []).flatMap((v) => (v.hjemmel === hjemmel ? [v.id] : []));
 
 /** Bestemmelsene kravposten trenger et varsel etter (VS-U146 punkt 9). */

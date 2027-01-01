@@ -925,6 +925,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevtekst.ts:sisteSvarPaa',
       'frosset/brevtekst.ts:staarIBrevet',
       UTSAGNSTEKST,
+      UTELATES,
       'frosset/brevtittel.ts:blankettittelen',
       'spor/forhold/tekst.ts:avslaget',
       'spor/forhold/tekst.ts:sammendraget',
@@ -1203,7 +1204,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'spor/vederlag/format.ts',
     'utsagn',
     'kravposterI',
-    ['frosset/varselendringstekst.ts:varselendringstekst'],
+    ['frosset/varselendringstekst.ts:varselendringstekst', UTELATES],
   ],
   ['spor/vederlag/format.ts', 'utsagn', 'vederlagsvarsleneI', ['frosset/brevdeler.ts:legg']],
   [

@@ -102,7 +102,7 @@ import {
 } from '../../utledning/varslene.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { iDetRettedeDokumentet, varseletIDokumentet } from '../../utledning/dokumentene.ts';
-import { harHattInnsigelse, tidligereSvar } from '../../utledning/innsigelser.ts';
+import { harHattInnsigelse, maaTaStilling, tidligereSvar } from '../../utledning/innsigelser.ts';
 import type {
   Innhold,
   Kommando,
@@ -1446,7 +1446,7 @@ function paakrevdeVarselsvar(u: Utledning, krav: Krav, v: Svarvurdering) {
     hjemmel: string;
     besvart: boolean;
   }[] = [];
-  if (harHattInnsigelse(tidligere, '34.1.2'))
+  if (maaTaStilling(tidligere, '34.1.2'))
     valg.push({
       spoersmaal: 'hovedkrav_varslet_i_tide',
       hjemmel: '34.1.2',
@@ -1454,14 +1454,14 @@ function paakrevdeVarselsvar(u: Utledning, krav: Krav, v: Svarvurdering) {
     });
   for (const { post, svar } of kravpostvurderinger(v, krav)) {
     const hjemmel = svarhjemmel(post);
-    if (hjemmel && harHattInnsigelse(tidligere, hjemmel))
+    if (hjemmel && maaTaStilling(tidligere, hjemmel, post))
       valg.push({
         spoersmaal: 'varslet_i_tide',
         gjelder: post.id,
         hjemmel,
         besvart: typeof svar.varslet_i_tide === 'boolean',
       });
-    if (harHattInnsigelse(tidligere, '34.1.3'))
+    if (maaTaStilling(tidligere, '34.1.3', post))
       valg.push({
         spoersmaal: 'saerskilt_varslet_i_tide',
         gjelder: post.id,
