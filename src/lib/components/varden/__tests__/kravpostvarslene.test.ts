@@ -181,7 +181,9 @@ describe('varslene for kravposten (VS-U146 punkt 9)', () => {
     await skriv('Beskrivelse av posten', 'Graving');
     await velg('Regningsarbeid');
     expect(await send()).toBeNull();
-    expect(screen.getAllByText(/Velg varselet etter punkt\s34\.4\./).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Velg hvor regningsarbeidet er varslet\./).length).toBeGreaterThan(
+      0
+    );
 
     await kryss('Hvor er regningsarbeidet for P1 varslet?', /^Brev 2: Varsel før regningsarbeidet/);
     const { poster } = (await send()) as Sendt;

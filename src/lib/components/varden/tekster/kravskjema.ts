@@ -9,7 +9,7 @@ import { dato, punkt, haerdet, oppramset } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
 import { SKJEMA } from './svaret';
-import { hvorVarslet } from './varselvalget';
+import { hvorVarslet, velgHvorVarslet } from './varselvalget';
 
 const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 const IKKE_VALGT = 'Ikke valgt ennå.';
@@ -164,7 +164,7 @@ export const KRAVSKJEMA = haerdet({
   manglerJustert: 'Velg kontraktens eller justerte enhetspriser.',
   merEnnNull: 'Beløpet må være mer enn 0 kr.',
   manglerEnhetspris: 'Skriv enhetsprisene.',
-  manglerVarselet: (hjemmel: string) => `Velg varselet etter ${punkt(hjemmel)}.`,
+  manglerVarselet: velgHvorVarslet,
   // Panelet til høyre (U-15, U-16).
   punktene: BREVSTEG.punktene,
   punkteneHjelp: 'Oppdateres mens du skriver.',

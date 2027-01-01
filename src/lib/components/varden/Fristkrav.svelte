@@ -218,17 +218,15 @@
     ...dokumenter.map(({ valg, gjelder, punktnavn, hjemmel }) => ({
       verdi: valg.varsel,
       tekst: brevrefStor(brevetMedDatoen(brevMed(valg.dokument)!, valg.dato, punktnavn)),
-      forklaring: [
-        ...(hjemmel === '33.4' ? [] : [VARSELNAVN[hjemmel]]),
-        ...(gjelder ? [gjelder] : []),
-      ],
+      forklaring: [VARSELNAVN[hjemmel], ...(gjelder ? [gjelder] : [])],
     })),
     ...(harKilde
       ? [
           {
             verdi: 'kravet',
-            tekst: VARSELVALGET.detteBrevet,
-            forklaring: FRISTKRAV.nyttVarselHjelp,
+            ...(dokumenter.length
+              ? { tekst: VARSELVALGET.detteBrevet, forklaring: FRISTKRAV.nyttVarselHjelp }
+              : { tekst: FRISTKRAV.paaNyttIBrevet }),
           },
         ]
       : []),
@@ -1004,7 +1002,9 @@
       {#if medDagene && varselvalg.length}
         <Avkrysninger
           id={id('varsler')}
-          spoersmaal={FRISTKRAV.varselvalg(sendte.length > 0)}
+          spoersmaal={dokumenter.length
+            ? FRISTKRAV.varselvalg(sendte.length > 0)
+            : FRISTKRAV.paaNytt}
           hjelp={VARSELVALGET.flere(varselvalg.length)}
           valg={varselvalg}
           stablet

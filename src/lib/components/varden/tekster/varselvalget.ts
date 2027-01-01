@@ -17,6 +17,10 @@ const DET_VARSLEDE: Record<Kravvarselhjemmel, string> = {
 export const hvorVarslet = (hjemmel: Kravvarselhjemmel, poster: string[] = []) =>
   `Hvor er ${DET_VARSLEDE[hjemmel]}${poster.length ? ` for ${oppramset(poster)}` : ''} varslet?`;
 
+/** Feilmeldingen i vederlagskravet. Det kan mangle flere varsler, så den sier hvilket. */
+export const velgHvorVarslet = (hjemmel: Kravvarselhjemmel) =>
+  `Velg hvor ${DET_VARSLEDE[hjemmel]} er varslet.`;
+
 /** Som `hvorVarslet`, når kravet alt viser til et varsel. */
 export const hvorOgsaaVarslet = (hjemmel: Kravvarselhjemmel) =>
   `Hvor er ${DET_VARSLEDE[hjemmel]} også varslet?`;

@@ -1232,7 +1232,9 @@ describe('Årsaken til et nytt varsel i fristkravet (VS-U163 punkt 1 og 2)', () 
       utkast = reaktiv(startvalg(u));
       return utkast;
     });
-    const nytt = screen.getByLabelText(/^Dette brevet/);
+    const nytt = within(
+      screen.getByRole('group', { name: 'Vil du varsle på nytt?' })
+    ).getByLabelText('Ja, i dette brevet');
     expect(screen.queryByRole('group', { name: samme })).not.toBeInTheDocument();
     await fireEvent.click(nytt);
     const gruppe = screen.getByRole('group', { name: samme });

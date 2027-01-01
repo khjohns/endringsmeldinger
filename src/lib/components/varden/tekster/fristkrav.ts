@@ -23,6 +23,9 @@ export const FRISTKRAV = haerdet({
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
   varselvalg: (harVarslet: boolean) => (harVarslet ? hvorOgsaaVarslet : hvorVarslet)('33.4'),
+  /** Når varselet er sendt i et brev, og saken ikke har andre varsler å vise til. */
+  paaNytt: 'Vil du varsle på nytt?',
+  paaNyttIBrevet: 'Ja, i dette brevet',
   nyttVarselHjelp: 'Velg dette hvis du varsler på nytt.',
   sammeAarsak: 'Er årsaken til at fremdriften hindres den samme som i et tidligere varsel?',
   nySak: 'Vi foreslår at du oppretter en ny sak. Du kan også varsle i denne saken.',

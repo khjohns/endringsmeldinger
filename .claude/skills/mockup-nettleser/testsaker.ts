@@ -4007,7 +4007,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click({ timeout: 30_000 });
       const varselet = te.getByRole('region', { name: /^Varselet om fristforlengelse/ }).getByText('brev 2');
       await varselet.waitFor();
-      await te.screenshot({ path: `${ut}/foerste-krav-frist.png` });
+      await te.getByRole('group', { name: 'Vil du varsle på nytt?' }).waitFor();
+      await bilderIToBredder(te, `${ut}/foerste-krav-frist`);
     },
   },
   'hvor-varslet': {
@@ -4101,6 +4102,9 @@ export const TESTSAKER: Record<string, Testsak> = {
         'Hvor er justeringen av enhetsprisene for P2 varslet?',
         'Hvor er den særskilte vederlagsjusteringen for P3 varslet?',
       ]);
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await te.getByText('Velg hvor regningsarbeidet er varslet.').first().waitFor(vent);
+      await bilde('mangler', []);
       for (const x of [/regningsarbeidet for P1/, /enhetsprisene for P2/, /vederlagsjusteringen for P3/])
         await varslene.getByRole('group', { name: x }).getByRole('checkbox', { name: /^Brev 2: / }).first().check();
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
