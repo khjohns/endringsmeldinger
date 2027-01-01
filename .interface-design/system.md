@@ -731,16 +731,15 @@ punktet. Det juridiske står i vedtakene, ikke her.
   forespørselen er besvart); «Svar ikke registrert»; «Byggherren har frafalt
   pålegget» (bare grunnlaget); «Enige»; «Byggherren har svart»; «Varslet»; «Ingen varsel eller
   krav i saken» (bare vederlaget og fristen). «Byggherren har svart» står når byggherren har et
-  gjeldende svar, også i en lukket sak, og «Varslet» bare når totalentreprenøren har varslet og
+  gjeldende svar, og «Varslet» bare når totalentreprenøren har varslet og
   ikke krevd (oppdragsgiver 16.11 i #2017). «Ingen varsel eller krav i saken» står når
   totalentreprenøren ikke har sendt eller lagt til et varsel eller krav i sporet, også når kravene
   er avgjort, men ikke i en lukket sak ([OV-U125](../docs/plans/vedtak.md#ov-u125)). Siden for
   sporet har den i hodet med linja om hva saken har, og siden for forholdet viser begge sporene
-  med den (U-2 og U-6 i [BF-51](../docs/domenetabell/brukerforlop/BF-51.md)). Ingen betegnelse for
-  et krav uten svar i en lukket sak. Byggherrens resultat, enighetens virkning,
+  med den (U-2 og U-6 i [BF-51](../docs/domenetabell/brukerforlop/BF-51.md)). Byggherrens resultat, enighetens virkning,
   innsigelser, protester og passivitet står i linja under. Ligger det et innlegg etter siste
   brev i sporet, står det i linja under, uten tolkning ([OV-U99](../docs/plans/vedtak.md#ov-u99)
-  punkt 6). Et krav som er falt bort, har «Falt bort» ([MM-U78](../docs/plans/vedtak.md#mm-u78)). Er det trukket først, står
+  punkt 6). Et krav som er falt bort, har «Falt bort» ([MM-U78](../docs/plans/vedtak.md#mm-u78)), også på siden for saken (#3701). Er det trukket først, står
   «Trukket» ([MM-U80](../docs/plans/vedtak.md#mm-u80)). Presiserer [MM-U22](#mm-u22) og
   [MM-U24](#mm-u24) (snevret inn av [MM-U31](#mm-u31) og [MM-U37](../docs/plans/vedtak.md#mm-u37); presisert av
   [OV-U43](../docs/plans/vedtak.md#ov-u43)).

@@ -509,16 +509,16 @@ describe('Siden for forholdet', () => {
     expect(kravet('Fristforlengelse').querySelector('.brev')).toBeNull();
   });
 
-  it('trukket påberopelse: trekket står i sporhodet, og kravet står som «Trukket» (kriterium 4, GR-U30, MM-U30)', async () => {
+  it('trukket påberopelse: trekket står i sporhodet, og kravet står som «Falt bort» (kriterium 4, GR-U30, MM-U78, #3701)', async () => {
     const { u } = await vis([PAABEROPELSE, VEDERLAG, { handling: 'trekk', spor: 'forhold' }]);
     expect(screen.getByRole('note').textContent).toMatch(/^Påberopelsen er trukket i brev /);
     const kortet = within(screen.getByRole('region', { name: 'Tilknyttede krav' }));
     // Kravet viser til trekket, ikke til siste brev i vederlaget (funnet i saksruta).
     const trekket = u.journal.findLast((h) => h.art === 'dokument')!;
     expect(trekket.art === 'dokument' && trekket.dokument.brevnummer).toBe(3);
-    expect(kortet.getByText('Trukket', { selector: '.merke' })).toBeTruthy();
+    expect(kortet.getByText('Falt bort', { selector: '.merke' })).toBeTruthy();
     expect(kortet.getByText('brev 3 fra TE')).toBeTruthy();
-    // Et trukket krav har ikke noe vilkår.
+    // Et krav som er falt bort, har ikke noe vilkår.
     expect(kortet.queryByText(/^Gjelder hvis|^Et svar blir subsidiært/)).toBeNull();
     expect(traad().queryByText(/Svar ikke registrert/)).toBeNull();
   });
