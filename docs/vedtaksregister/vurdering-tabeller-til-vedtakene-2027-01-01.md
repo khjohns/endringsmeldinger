@@ -202,6 +202,8 @@ kravet sier at svaret ikke gjelder varselet eller innsigelsen. Byggherren kan al
 | IK-15 | Som IK-08 | Etter punkt 34.4, om et annet arbeid. Byggherren svarte på det 7. mars, etter kravet | Nei | VS-U190 |
 | IK-16 | Kravet har ikke noen kravpost med fast sum | Etter punkt 34.4, om et annet arbeid. Byggherren har ikke svart på det | Nei | VS-U190, lesning d |
 | IK-17 | Som IK-07, og saken har også et ubesvart varsel etter punkt 34.3.3 om et annet arbeid | Det ubesvarte varselet, og innsigelsen mot P1 uten et varsel | Ja, for begge. Innsigelsen vises ved P1 | VS-U190, VS-U189 |
+| IK-18 | P1 har hatt fast sum fra 5. mars. P2 er endret fra regningsarbeid til en fast sum 10. mars | Etter punkt 34.4, for P2. Byggherren svarte på det 7. mars | Ja. Det er ikke besvart etter at den siste kravposten fikk fast sum | VS-U190, lesning f, VS-U189 |
+| IK-19 | P1 har hatt fast sum fra 5. mars. 10. mars sender totalentreprenøren en ny versjon der bare beløpet er endret | Etter punkt 34.4, om et annet arbeid. Byggherren svarte på det 7. mars | Nei | VS-U190, lesning f |
 
 ## <a id="aksepten"></a>Aksepten når posten kan være bestridt i en annen sak (EO-U92)
 
