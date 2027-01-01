@@ -46,7 +46,7 @@ it('To kravsvar i samme brev avvises også når bare ett viser til forespørsele
   expect(s.avvisning('BH', brev(b))).toBeNull();
   expect(s.avvisning('BH', brev(a, b))).toMatchObject({
     regel: 'FEIL_KRAVREFERANSE',
-    melding: expect.stringContaining('To svar i samme spor'),
+    melding: expect.stringContaining('må gjelde hvert sitt varsel'),
   });
   expect(s.journal).toEqual(foer);
   expect(tekst(s.send('BH', brev(b)))).toContain('33.6.2');

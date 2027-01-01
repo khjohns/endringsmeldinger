@@ -140,7 +140,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
 }
 
 const INNGAAR_I_ENDRINGSORDRE =
-  'Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav, svar, aksept eller trekk.';
+  'Saken er stengt fordi byggherren har sendt en endringsordre som omfatter den. Partene kan fortsatt legge til dokumenter og innlegg, men ikke sende krav eller svar, godta svar eller trekke krav.';
 
 /** VS-U146 punkt 20: det partene kan gjøre når saken er avsluttet. */
 const I_EN_NY_SAK =
@@ -304,7 +304,7 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
       if (enighetenOm(s, svaret))
         return avvis(
           'ENIGHET_I_SPORET',
-          `Enigheten om svaret på ${kravet(h.spor)} er allerede registrert.`
+          `Totalentreprenøren trenger ikke å godta svaret på ${kravet(h.spor)}. Svaret er alt godtatt, eller det stemmer med det totalentreprenøren har krevd.`
         );
       return forutsetningerI(h.spor).aksepten(u);
     }

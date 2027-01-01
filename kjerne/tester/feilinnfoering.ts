@@ -9463,8 +9463,8 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
-        'const posten = `Kravpost nr. ${i + 1}`;',
-        "const posten = `Kravpost nr. ${i + 1}`;\n    const k = u.spor.vederlag.gjeldendeKrav;\n    const foer = k && kravposterI(k).find((q) => q.id === (p as Kravpost).id);\n    if (u.spor.vederlag.krav.length > 1 && k && foer && varselhjemmel(foer) !== varselhjemmel(p) && foer.varsler?.some((v) => erKravetSelv(v, k.dokument)) && p.varsler?.some((v) => 'kravet' in v)) return IKKE_ET_VARSEL;",
+        'const valgene = [...(p.varsler ?? [])];',
+        "const valgene = [...(p.varsler ?? [])];\n    const k = u.spor.vederlag.gjeldendeKrav;\n    const foer = k && kravposterI(k).find((q) => q.id === (p as Kravpost).id);\n    if (u.spor.vederlag.krav.length > 1 && k && foer && varselhjemmel(foer) !== varselhjemmel(p) && foer.varsler?.some((v) => erKravetSelv(v, k.dokument)) && p.varsler?.some((v) => 'kravet' in v)) return IKKE_ET_VARSEL;",
       ],
     ],
     mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],

@@ -2056,7 +2056,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
 
   /** OV-U99 punkt 6, svar S1 15.11 i #2017. */
   const avgjortTekst =
-    'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket';
+    'Byggherren har godkjent hvert krav, eller totalentreprenøren har godtatt svaret eller trukket kravet';
 
   it('når kravene er avgjort, endrer et dokument ikke statusen (OV-U150 punkt 1 og 4)', async () => {
     const bane = minnebane();

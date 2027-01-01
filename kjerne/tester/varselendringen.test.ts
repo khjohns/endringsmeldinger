@@ -180,8 +180,7 @@ describe('bytte av varsel (VS-U146 punkt 11)', () => {
     const fra = varselet(s);
     expect(s.avvisning('TE', bytt(fra, den(d, '2026-10-03')))).toEqual({
       regel: 'VARSEL_ETTER_KRAVET',
-      melding:
-        'Varselet kan ikke være sendt 3. oktober 2026, etter påberopelsen som bygger på det, 2. oktober 2026.',
+      melding: 'Varselet må være sendt senest samme dag som påberopelsen, 2. oktober 2026.',
     });
     expect(s.avvist('TE', bytt(fra, { varsel: id }))).toBe('VARSEL_ETTER_KRAVET');
     expect(s.avvist('TE', bytt(fra, den(d, '2026-10-02')))).toBeNull();

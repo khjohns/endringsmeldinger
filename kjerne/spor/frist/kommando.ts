@@ -32,6 +32,7 @@ import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
 import { punktnavn } from '../../frosset/ordlyd.ts';
+import { norskDato } from '../../frosset/brevdeler.ts';
 import { kjentVarsel, midlertidigeIder } from '../../kommandoer/varselendring.ts';
 import {
   erSammeEllerRettet,
@@ -254,7 +255,7 @@ function valgteFristvarsler(
     if (sendt && varselEtterKravet(v.dato, sendt))
       return avvis(
         'VARSEL_ETTER_KRAVET',
-        'Varselet kan ikke være sendt etter fristkravet som bygger på det.'
+        `Varselet må være sendt senest samme dag som kravet om fristforlengelse, ${norskDato(sendt)}.`
       );
     const egen = kilde.punkt.hjemmel === '33.4';
     til.push({

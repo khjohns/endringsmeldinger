@@ -20,7 +20,7 @@ const visTilVederlag = /^Vis til et varsel etter punkt\s34\.1\.2/;
 const rettDato = /^Rett datoen for varselet/;
 const tredje = 'totalentreprenørens brev av 3. september 2026';
 const henvisning =
-  /Kravet om fristforlengelse i brev (?:K201-KOE-017-0)?2 av 4\. oktober 2026 bygger også på varselet etter NS 8407 punkt 33\.4 i totalentreprenørens brev av 3\. september 2026\./;
+  /Kravet om fristforlengelse i brev (?:K201-KOE-017-0)?2 av 4\. oktober 2026 ble også varslet i totalentreprenørens brev av 3\. september 2026 \(NS 8407 punkt 33\.4\)\./;
 const retting =
   /varselet etter punkt 33\.4 i totalentreprenørens brev av 3\. september 2026 ble sendt 3\. september 2026\. Datoen er feil\. Varselet ble sendt 4\. september 2026\./;
 

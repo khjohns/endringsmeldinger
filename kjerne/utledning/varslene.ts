@@ -472,7 +472,10 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
 }
 
 export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning =>
-  avvis('KRAVET_BYGGER_PAA_VARSELET', `${hva} må gis i svaret på kravet, som bygger på varselet.`);
+  avvis(
+    'KRAVET_BYGGER_PAA_VARSELET',
+    `${hva} kan ikke gjelde bare varselet, fordi varselet er med i kravet. Byggherren svarer på varselet i svaret på kravet.`
+  );
 
 export const byggerPaaVarselet = (
   u: Utledning,

@@ -414,7 +414,9 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
       })
     );
     expect(poster[1]).toMatchObject({ gjengir: s.u().spor.frist.enighet!.holder });
-    expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-04 av 5. oktober 2026.');
+    expect(tekst).toContain(
+      'Dagene i posten ble avklart i brev K201-KOE-017-04 av 5. oktober 2026.'
+    );
     // Punkt 21: den eneste posten om fristen gjengir enigheten, og punktet sier ikke at den er et tilbud.
     expect(tekst.split('Fristforlengelse').at(-1)).not.toContain('tilbud');
   });
@@ -454,7 +456,9 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
       })
     );
     expect(poster[1]).toMatchObject({ gjengir: aksepten.event_id });
-    expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-05 av 6. oktober 2026.');
+    expect(tekst).toContain(
+      'Dagene i posten ble avklart i brev K201-KOE-017-05 av 6. oktober 2026.'
+    );
   });
 
   it('EO-U52: en post på 0 dager for en annen frist enn enigheten om 0 dager gjengir den ikke', () => {

@@ -459,7 +459,7 @@ function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen
     ? kravetByggerPaaVarselet(hva)
     : avvis(
         'INGEN_VARSEL',
-        `${hva} kan ikke gjelde varselet for seg, fordi det står i et dokument. Byggherren svarer på det i et innlegg, eller i svaret på et krav som bygger på det.`
+        `${hva} kan ikke gjelde bare varselet, fordi det står i et dokument. Byggherren kan svare på varselet i et innlegg, eller i svaret på et krav som viser til det.`
       );
 }
 
@@ -581,6 +581,13 @@ export function kontrollerKunnskapsdatoen(
 
 type Brevet = { id: string; dato: string };
 type Hjemmelen = Vederlagsvarsel['hjemmel'];
+
+const DET_VARSLEDE: Record<Kravpostvarsel['hjemmel'], string> = {
+  '34.1.3': 'den særskilte vederlagsjusteringen',
+  '34.3.3': 'justeringen av enhetsprisene',
+  '34.4': 'regningsarbeidet',
+};
+
 type Lest<H extends Hjemmelen> = Pick<
   Kravpostvarsel,
   'id' | 'henvisning' | 'gjelder' | 'utgifter'
@@ -652,7 +659,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
       if (valg.dato !== henvisning.dato)
         return avvis(
           'VARSELDATOEN_KAN_IKKE_ENDRES',
-          `Kravet bygger alt på varselet med datoen ${norskDato(henvisning.dato)}, og et nytt krav kan ikke endre den.`
+          `Totalentreprenøren har alt oppgitt at varselet ble sendt ${norskDato(henvisning.dato)}. Rett datoen i et eget brev hvis den er feil.`
         );
     }
     return iDetRettedeDokumentet(u, brukt) as unknown as Lest<H>;
@@ -794,14 +801,13 @@ function varsleneIKravet(
   const datoer = new Map<string, string>();
   const postene: Kravpostvarsel[][] = [];
   for (const [i, p] of (innhold.kravposter as Kravpostutkast[]).entries()) {
-    const posten = `Kravpost nr. ${i + 1}`;
     const valgene = [...(p.varsler ?? [])];
     for (const hjemmel of varslenePostenTrenger(p)) {
       if (valgene.some((v) => v.hjemmel === hjemmel)) continue;
       if (maaVelges.has(hjemmel))
         return avvis(
           'VARSELVALGET_MANGLER',
-          `${posten} sier ikke hvilket varsel etter punkt ${hjemmel} den bygger på. Saken har et slikt varsel. Velg varselet, eller at kravet selv er varselet.`
+          `Velg hvor ${DET_VARSLEDE[hjemmel]} for kravpost nr. ${i + 1} er varslet.`
         );
       valgene.push({ hjemmel, kravet: true });
     }
@@ -870,11 +876,11 @@ function varsleneIHenvisningen(
     const v = valgtVederlagsvarsel(valg, '34.1.2', brukte, u, nyId);
     if ('regel' in v) return v;
     if (iKravet.has(v.henvisning.element ?? v.id) || sammeVarsel(til, v))
-      return avvis('SAMME_VARSEL', 'Kravet bygger alt på dette varselet.');
+      return avvis('SAMME_VARSEL', 'Varselet er alt med i kravet, eller det er valgt to ganger.');
     if (v.henvisning.dato > sendt)
       return avvis(
         'VARSEL_ETTER_KRAVET',
-        `Varselet kan ikke være sendt ${norskDato(v.henvisning.dato)}, etter kravet som bygger på det, ${norskDato(sendt)}.`
+        `Varselet må være sendt senest samme dag som kravet, ${norskDato(sendt)}.`
       );
     til.push(utenDetVarseletGjelder(v));
   }

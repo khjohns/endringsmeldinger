@@ -46,7 +46,7 @@ export const KOE_17 = { kode: 'koe', loepenummer: 17 } as const;
 export const I_SAKEN = `i sak KOE-17 («${TITTEL}»)`;
 /** Statusen når kravene er avgjort etter OV-U3, med teksten i OV-U99 punkt 6 (svar S1 15.11 i #2017). */
 export const AVGJORT =
-  'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket';
+  'Byggherren har godkjent hvert krav, eller totalentreprenøren har godtatt svaret eller trukket kravet';
 export const KR = (n: string) => `${n.replace(' ', '\u00a0')}\u00a0kr eks. mva.`;
 /** Beløpet i byggherrens svar, der merverdiavgiften står i innledningen (LV-U34). */
 export const kr = (n: string) => `${n.replace(' ', '\u00a0')}\u00a0kr`;

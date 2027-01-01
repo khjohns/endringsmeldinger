@@ -664,7 +664,8 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
     const svarBare = svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null);
     expect(s.avvisning('BH', { type: 'brev', svar: [svarBare] })).toEqual({
       regel: 'KRAVET_BYGGER_PAA_VARSELET',
-      melding: 'Svaret må gis i svaret på kravet, som bygger på varselet.',
+      melding:
+        'Svaret kan ikke gjelde bare varselet, fordi varselet er med i kravet. Byggherren svarer på varselet i svaret på kravet.',
     });
     // VS-U146 punkt 12: innsigelsen gis i svaret på kravet.
     const rad = sendSvar(

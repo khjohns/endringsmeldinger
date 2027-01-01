@@ -73,7 +73,7 @@ describe('ny sak der varselet alt er gitt (resultat 1)', () => {
     expect(screen.queryByText('Ingen vedlegg')).toBeNull();
     await seBrevet();
     expect(await screen.findByTestId('laast-tekst')).toHaveTextContent(
-      'Påberopelsen bygger på varselet etter punkt 32.2 i totalentreprenørens e-post av 2. september 2026.'
+      'Forholdet ble varslet i totalentreprenørens e-post av 2. september 2026 (punkt 32.2).'
     );
     await klikk('checkbox', 'Jeg har kontrollert brevet');
     await klikk('button', 'Send til byggherren');
@@ -236,7 +236,7 @@ describe('en ny versjon av påberopelsen (resultat 5)', () => {
       [['Dette brevet', 'Velg dette hvis du varsler nå.'], false],
     ]);
     expect(await brevteksten()).toHaveTextContent(
-      'Påberopelsen bygger på varselet etter punkt 32.2 i brev 1 av 16. oktober 2026.'
+      'Forholdet ble varslet i brev 1 av 16. oktober 2026 (punkt 32.2).'
     );
   });
 
