@@ -195,15 +195,11 @@ export function kravdagene(
  * U-14: fristene i kravet i byggherrens skjema, med fristen som gjelder som dato og det som er krevd
  * under. En frist som ikke er registrert, eller der fristen som gjelder er ukjent, står ikke.
  */
-export const fristlinjeneIKravet = (
-  krav: Krav,
-  tabell: Fristtabellen,
-  u: Pick<Utledning, 'bestridelsen' | 'bortfalt' | 'spor'>
-): Fristlinje[] =>
+export const fristlinjeneIKravet = (krav: Krav, tabell: Fristtabellen): Fristlinje[] =>
   innholdIFristen(krav).frister.flatMap((f) => {
     const d = tabell.datoer.find((d) => d.fristId === f.frist_id);
     if (!d?.gjeldende) return [];
-    const ny = datoVedFristkrav(d, u, f.dager);
+    const ny = datoVedFristkrav(d, f.dager);
     return ny?.nyDato
       ? [
           {

@@ -3,7 +3,6 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
-import { sakensKode } from '../../format/brevet.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
 import { foresporselIDokumentet } from '../../utledning/dokumentene.ts';
 import {
@@ -11,7 +10,6 @@ import {
   svarPaaForesporsler,
   type ForesporselOgSvar,
 } from '../../utledning/foresporsler.ts';
-import { somStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betingelsenVedVisning,
   enighetenVises,
@@ -22,7 +20,7 @@ import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag
 import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { sakenErAapen, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
-import type { ForlengelseneISakene } from '../../utledning/forlengelsene.ts';
+import type { ForlengelseneISakene, SakenIPosten } from '../../utledning/forlengelsene.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
@@ -384,9 +382,9 @@ export interface Forlengelseslinje extends SakIFristtabellen {
   dager: number;
 }
 
-/** Dagene i en post i en sendt endringsordre, med kravene den svarer på (`Postdager`). */
+/** Dagene i en post i en sendt endringsordre, med sakene den gjelder (`SakenIPosten`). */
 export interface Endringsordrelinje extends Forlengelseslinje {
-  gjelder: string[][];
+  gjelder: { sak_id: string; art: SakenIPosten['art']; felles: boolean }[];
 }
 
 /**
@@ -488,58 +486,36 @@ export const datoenEtterForlengelsene = (
 ): string | null => fristUtenSaken(dato, fristId, forlengelser, ikkeForstaatt, utenom).gjeldende;
 
 /**
- * Den nye datoen et fristkrav gir, uten dagene som er svaret på det samme kravet (KA-U77), og uten
- * dagene kravet skal erstatte (FT-97, EO-U73 ledd 2). Hver bestridt post kan erstatte én linje som er
- * med i datoen for fristen. En post som også svarer på krav i andre saker, kan ikke deles mellom dem,
- * og da er det ingen ny dato.
+ * Den nye datoen et fristkrav i saken `sakId` gir: uten dagene en endringsordre gir for det samme
+ * kravet (`gitt`, KA-U77), og uten dagene kravet skal erstatte (`erstatter`, FT-97, EO-U73 ledd 2).
+ * Kan ikke dagene deles mellom sakene (`felles`), er det ingen ny dato.
  */
 export function datoVedFristkrav(
   frist: {
-    fristId: number;
+    sakId: string;
     dato: string;
     gjeldende: string | null;
-    forlengelserIAndreSaker: readonly {
-      sakId: string;
-      sakskode: Sakskode | null;
-      dager: number;
-      gjelder: readonly (readonly string[])[];
-    }[];
+    forlengelserIAndreSaker: readonly { dager: number; gjelder: readonly SakenIPosten[] }[];
   },
-  u: Pick<Utledning, 'bestridelsen' | 'bortfalt' | 'spor'>,
   krevd: number | undefined
 ) {
   if (frist.gjeldende === null) return null;
-  const { bestridelsen } = u;
-  const egne = new Set(alleKravene(u, 'frist').map((k) => k.id));
-  const iSaken = (linje: { gjelder: readonly (readonly string[])[] }) =>
-    linje.gjelder.find((ledd) => ledd.some((id) => egne.has(id)));
-  const svaret = frist.forlengelserIAndreSaker.filter(iSaken);
-  const tillegg = frist.forlengelserIAndreSaker.filter((f) => !iSaken(f));
-  const felles = svaret.some((f) => iSaken(f)!.some((id) => !egne.has(id)));
-  const gitt = svaret.reduce((sum, f) => sum + f.dager, 0);
-  let erstatter = 0;
-  if (bestridelsen) {
-    for (const post of somStaar(bestridelsen.utsagn)) {
-      if (post.spor !== 'frist') continue;
-      // Bak et avslag kan posten stå i en tidligere endringsordre (EO-U73 ledd 1).
-      const direkte = bestridelsen.utsagn.some((x) => x.id === post.id);
-      for (const f of post.frister) {
-        if (f.frist_id !== frist.fristId) continue;
-        const i = tillegg.findIndex(
-          (t) =>
-            t.dager === f.dager &&
-            (direkte
-              ? t.sakId === bestridelsen.endringsordre
-              : t.sakskode !== null && sakensKode(t.sakskode) === post.endringsordre)
-        );
-        if (i < 0) continue;
-        tillegg.splice(i, 1);
-        erstatter += f.dager;
-      }
-    }
+  const sum = { svart: 0, bestridt: 0 };
+  const tillegg: { dager: number }[] = [];
+  let felles = false;
+  for (const f of frist.forlengelserIAndreSaker) {
+    const saken = f.gjelder.find((s) => s.sakId === frist.sakId);
+    if (saken) {
+      sum[saken.art] += f.dager;
+      felles ||= saken.felles;
+    } else tillegg.push(f);
   }
-  const fra = erstatter || gitt ? datoMedTillegg(frist.dato, tillegg) : frist.gjeldende;
-  return { erstatter, gitt, felles, nyDato: krevd && !felles ? forlengetFrist(fra, krevd) : null };
+  return {
+    gitt: sum.svart,
+    erstatter: sum.bestridt,
+    felles,
+    nyDato: krevd && !felles ? forlengetFrist(datoMedTillegg(frist.dato, tillegg), krevd) : null,
+  };
 }
 
 /**
@@ -572,7 +548,10 @@ export function fristtabellsvaret(
       ),
       forlengelser: iEndringsordrene
         .filter((x) => x.fristId === f.fristId)
-        .map((x) => ({ ...linje(x), gjelder: x.gjelder })),
+        .map((x) => ({
+          ...linje(x),
+          gjelder: x.gjelder.map(({ sakId, ...s }) => ({ sak_id: sakId, ...s })),
+        })),
       ikke_tatt_med: utenforDatoen.flatMap((x) =>
         x.fristId === f.fristId && x.grunnlag !== 'i_endringsordre'
           ? [{ ...linje(x), grunnlag: x.grunnlag }]

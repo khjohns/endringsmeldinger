@@ -162,7 +162,7 @@ async function medFristtabell(merking: Saksmerking, prosjektId: string): Promise
               sakId: sak_id,
               sakskode,
               dager,
-              gjelder,
+              gjelder: gjelder.map(({ sak_id, art, felles }) => ({ sakId: sak_id, art, felles })),
             })),
             utenforDatoen: f.ikke_tatt_med.map(({ sak_id, sakskode, dager, grunnlag }) => ({
               sakId: sak_id,

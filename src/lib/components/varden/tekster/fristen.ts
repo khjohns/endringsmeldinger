@@ -66,8 +66,8 @@ export const FRISTEN = haerdet({
   /** Gjeldende frist uten forlengelser i endringsordrer (U-5). */
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
   /** Gjeldende frist med forlengelsene i endringsordrene, før lenkene til dem (U-5, EO-U77 punkt 1). */
-  forlenget: (d: string, iKontrakten: string) =>
-    `Fristen er ${dato(d)} etter endringsordrene som er sendt. I kontrakten er fristen ${dato(iKontrakten)}.`,
+  forlenget: (d: string, iKontrakten: string, antall: number) =>
+    `Fristen er ${dato(d)} etter ${antall > 1 ? 'endringsordrene' : 'endringsordren'} som er sendt. I kontrakten er fristen ${dato(iKontrakten)}.`,
   forlengelsen: (n: number) => `forlenget fristen med ${dager(n)}.`,
   endringsordre: 'Endringsordre',
   /** Dagene i en annen sak som ikke er med i datoen, før lenken til saken (EO-U77 punkt 2, FT-94). */

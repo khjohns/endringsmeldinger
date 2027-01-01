@@ -192,7 +192,7 @@
   const fristene = $derived.by(() => {
     const krav =
       spor === 'frist' ? u.spor.frist.krav.find((k) => k.dokument === kravbrevet.id) : undefined;
-    return krav ? fristlinjeneIKravet(krav, fristtabellen(kjernesak), u) : [];
+    return krav ? fristlinjeneIKravet(krav, fristtabellen(kjernesak)) : [];
   });
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i

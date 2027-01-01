@@ -75,7 +75,14 @@ describe('saken med merkingen (review av #2202)', () => {
             dato: '2027-03-01',
             dagmulktbelagt: true,
             dato_etter_forlengelsene: '2027-03-11',
-            forlengelser: [{ sak_id: 'eo-1', sakskode, dager: 10, gjelder: [['krav-1']] }],
+            forlengelser: [
+              {
+                sak_id: 'eo-1',
+                sakskode,
+                dager: 10,
+                gjelder: [{ sak_id: 's-1', art: 'svart', felles: false }],
+              },
+            ],
             ikke_tatt_med: [{ sak_id: 'koe-2', sakskode: null, dager: 5, grunnlag: 'avtalt' }],
           },
         ],
@@ -86,7 +93,14 @@ describe('saken med merkingen (review av #2202)', () => {
         fristId: 1,
         dato: '2027-03-01',
         dagmulktbelagt: true,
-        forlengelser: [{ sakId: 'eo-1', sakskode, dager: 10, gjelder: [['krav-1']] }],
+        forlengelser: [
+          {
+            sakId: 'eo-1',
+            sakskode,
+            dager: 10,
+            gjelder: [{ sakId: 's-1', art: 'svart', felles: false }],
+          },
+        ],
         utenforDatoen: [{ sakId: 'koe-2', sakskode: null, dager: 5, grunnlag: 'avtalt' }],
       },
     ]);

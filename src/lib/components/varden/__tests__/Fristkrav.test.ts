@@ -843,8 +843,8 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
         dato: '2027-03-01',
         dagmulktbelagt: false,
         forlengelser: [
-          { sakId: 'sak-a', sakskode: null, dager: 10, gjelder: [[]] },
-          { sakId: SAK, sakskode: null, dager: 5, gjelder: [[]] },
+          { sakId: 'sak-a', sakskode: null, dager: 10, gjelder: [] },
+          { sakId: SAK, sakskode: null, dager: 5, gjelder: [] },
         ],
       },
       { fristId: 2, dato: '2027-03-20', dagmulktbelagt: false },
@@ -883,6 +883,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
           forlengelser: [],
           utenforDatoen: [
             { ...utenfor, sakId: 'sak-a' },
+            { ...utenfor, sakId: 'sak-b', dager: 4, grunnlag: 'subsidiaert_i_fristen' },
             { ...utenfor, sakId: SAK, dager: 3 },
           ],
         },
@@ -899,7 +900,9 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(screen.getByText('Ny dato: 21. mars 2027.')).toBeInTheDocument();
       await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
       const raden = screen.getByRole('listitem', { name: '5 Mekanisk ferdigstillelse' });
-      expect(raden).toHaveTextContent('ikke med i datoen: 7 dager i sak sak-a');
+      expect(raden).toHaveTextContent(
+        'ikke med i datoen: 7 dager i sak sak-a og 4 dager subsidiært godkjent i sak sak-b'
+      );
       expect(raden).not.toHaveTextContent(SAK);
     });
 

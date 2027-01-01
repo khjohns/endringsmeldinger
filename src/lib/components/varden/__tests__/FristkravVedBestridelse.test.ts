@@ -119,8 +119,15 @@ describe('Datoen i fristkravet mot en endringsordre (#3513, FT-97, EO-U73 ledd 2
         bestrider ? eo.sakId : null
       );
       const brev = await vis(await sak.journal(), [
-        { sakId: eo.sakId, sakskode: eo.sakskode!, dager: 10, gjelder: [[]] },
-        ...(andre ? [{ sakId: 'annen-sak', sakskode: null, dager: andre, gjelder: [[]] }] : []),
+        {
+          sakId: eo.sakId,
+          sakskode: eo.sakskode!,
+          dager: 10,
+          gjelder: bestrider
+            ? [{ sakId: (await sak.journal())[0]!.sak_id, art: 'bestridt', felles: false }]
+            : [],
+        },
+        ...(andre ? [{ sakId: 'annen-sak', sakskode: null, dager: andre, gjelder: [] }] : []),
       ]);
       await overtakelse();
       await dager('14');

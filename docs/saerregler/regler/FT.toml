@@ -1533,21 +1533,21 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b", "M:F3687c"]
+dekker = ["M:F767", "M:F768", "M:F3687a", "M:F3687b", "M:F3687c", "M:F3687d", "M:F3687e"]
 
 [[regel]]
 id = "FT-97"
 steg = 8
 regel = "Bestrider kravet dagene i en endringsordre, legger skjemaet de krevde dagene til en dato der dagene i den bestridte posten alt kan være med."
 sted = [
-  "kjerne/spor/frist/visning.ts:datoenEtterForlengelsene",
+  "kjerne/spor/frist/visning.ts:datoVedFristkrav",
   "kjerne/utledning/forlengelsene.ts:forlengelseneISakene",
 ]
 belegg = ["EO-U73 ledd 2", "EO-U77 punkt 1", "VS-U88 punkt 15"]
 utfall = "med videre"
 endring = "Dagene i den bestridte posten tas ut av datoen før de krevde dagene legges til, for kravet sier hva dagene skal bli."
 bygget = [
-  "kjerne/tester/datoVedFristkrav.test.ts: 14 erstatter 6 og 4 samlet. Like tillegg i samme og en annen endringsordre står",
+  "kjerne/tester/fristdatoen.test.ts: KOE-2 bestrider én av to poster med like mange dager, %s: dagene i den andre posten står (EO-U73 ledd 2)",
   "src/lib/components/varden/__tests__/FristkravVedBestridelse.test.ts: 10 dager i EO-1, bestrider $bestrider, $andre i tillegg og krav på 14 gir $dato",
 ]
 dekning = "mangler"

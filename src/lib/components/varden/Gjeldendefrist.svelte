@@ -35,7 +35,7 @@
   <div class="gjeldende" {id}>
     {#if g?.art === 'kjent' && g.forlengelser.length}
       <p>
-        {FRISTEN.forlenget(g.dato, g.iKontrakten)}
+        {FRISTEN.forlenget(g.dato, g.iKontrakten, g.forlengelser.length)}
         {#each g.forlengelser as f, i (i)}
           {FRISTEN.endringsordre}
           {@render sak(f)}

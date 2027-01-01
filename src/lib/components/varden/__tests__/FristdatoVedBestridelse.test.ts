@@ -95,8 +95,13 @@ async function bestridtFrist(medSvar: boolean) {
             dato: '2027-03-01',
             dagmulktbelagt: false,
             forlengelser: [
-              { sakId: eo.sakId, sakskode, dager: 10, gjelder: [[]] },
-              { sakId: 'annen-sak', sakskode: null, dager: 4, gjelder: [[]] },
+              {
+                sakId: eo.sakId,
+                sakskode,
+                dager: 10,
+                gjelder: [{ sakId: sak.sakId, art: 'bestridt', felles: false }],
+              },
+              { sakId: 'annen-sak', sakskode: null, dager: 4, gjelder: [] },
             ],
           },
         ],

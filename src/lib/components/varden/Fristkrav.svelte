@@ -588,7 +588,7 @@
       const n = p ? heleDager(p.dager) : undefined;
       const g = gjeldendeFor(f.fristId);
       const naa = datoenNaa(g) ?? d.dato;
-      const krav = n ? datoVedFristkrav(d, u, n) : null;
+      const krav = n ? datoVedFristkrav(d, n) : null;
       const ny = krav?.nyDato;
       const kilde = [
         n && krav?.erstatter
@@ -679,7 +679,7 @@
   {@const fFeil = feil(`frist-${p.noekkel}`)}
   {@const d = datoFor(p)}
   {@const g = gjeldendeFor(typeof p.frist === 'number' ? p.frist : null)}
-  {@const krav = d && datoVedFristkrav(d, u, heleDager(p.dager))}
+  {@const krav = d && datoVedFristkrav(d, heleDager(p.dager))}
   {@const nyDato = krav?.nyDato}
   {@const deler = delene(p)}
   {@const aapnet = aapen === p.noekkel && !p.trukket}
@@ -806,7 +806,11 @@
           </p>{/if}
         {#if g?.utenfor.length && !p.trukket}<p class="under">
             {FRISTKRAV.utenforDatoen(
-              g.utenfor.map((f) => ({ dager: f.dager, sak: sakensNavn(f) }))
+              g.utenfor.map((f) => ({
+                dager: f.dager,
+                sak: sakensNavn(f),
+                subsidiaert: f.grunnlag.startsWith('subsidiaert'),
+              }))
             )}
           </p>{/if}
         {#if p.trukket}<p class="under virkning">

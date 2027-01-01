@@ -101,8 +101,8 @@ export const FRISTKRAV = haerdet({
   forlengetI: (f: { dager: number; sak: string }[]) =>
     `forlenget ${liste(f.map((x) => `${dager(x.dager)} i endringsordre ${x.sak}`))}`,
   /** Dagene som ikke er med i datoen, under navnet i raden (EO-U77 punkt 2). */
-  utenforDatoen: (f: { dager: number; sak: string }[]) =>
-    `ikke med i datoen: ${liste(f.map((x) => `${dager(x.dager)} i sak ${x.sak}`))}`,
+  utenforDatoen: (f: { dager: number; sak: string; subsidiaert: boolean }[]) =>
+    `ikke med i datoen: ${liste(f.map((x) => `${dager(x.dager)}${x.subsidiaert ? ' subsidiært godkjent' : ''} i sak ${x.sak}`))}`,
   /** I tidslinja når gjeldende frist ikke kan regnes (MM-U2). */
   nyDatoUkjent: 'ny dato kan ikke regnes nå',
   /** Ny dato ved dagene, regnet fra gjeldende frist (U-1, D-9). */

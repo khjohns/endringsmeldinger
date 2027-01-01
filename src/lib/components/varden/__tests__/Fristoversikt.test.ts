@@ -67,29 +67,29 @@ async function utledning(steg: Handling[]) {
   return (await spill(steg)).resultat.utledning();
 }
 
-const TOM = utledJournal([], KJERNE);
-
 /** Fristtabellen med datoene, en forlengelse i en annen sak og en i saken selv (KA-U77). */
 const TABELLEN: Fristtabellen = {
   datoer: [
     {
       fristId: 1,
+      sakId: 'denne',
       dato: '2027-08-16',
       dagmulktbelagt: true,
       forlengelser: [
-        { sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10, gjelder: [[]] },
-        { sakId: 'denne', sakskode: { kode: 'koe', loepenummer: 17 }, dager: 14, gjelder: [[]] },
+        { sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10, gjelder: [] },
+        { sakId: 'denne', sakskode: { kode: 'koe', loepenummer: 17 }, dager: 14, gjelder: [] },
       ],
       // Lesepunktet regner datoen med kjernen, og listen, uten dagene i saken selv. Utvalget prøves
       // i `kjerne/tester/fristtabell.test.ts` og gjennom lesepunktet i `Fristkrav.test.ts`.
       gjeldende: '2027-08-26',
       forlengelserIAndreSaker: [
-        { sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10, gjelder: [[]] },
+        { sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10, gjelder: [] },
       ],
       utenforDatoenIAndreSaker: [],
     },
     {
       fristId: 2,
+      sakId: 'denne',
       dato: '2027-06-01',
       dagmulktbelagt: false,
       forlengelser: [],
@@ -347,15 +347,15 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
       forlengelser: [{ sakId: 'annen', sakskode: { kode: 'eo', loepenummer: 9 }, dager: 10 }],
       utenfor: [],
     });
-    expect(datoVedFristkrav(TABELLEN.datoer[0]!, TOM, 20)?.nyDato).toBe('2027-09-15');
-    expect(datoVedFristkrav(TABELLEN.datoer[0]!, TOM, 0)?.nyDato).toBeNull();
+    expect(datoVedFristkrav(TABELLEN.datoer[0]!, 20)?.nyDato).toBe('2027-09-15');
+    expect(datoVedFristkrav(TABELLEN.datoer[0]!, 0)?.nyDato).toBeNull();
   });
 
   it('gjeldende frist er ukjent når kjernen ikke kan regne datoen, fordi en annen sak den ikke forstår, kan ha forlenget fristen (MM-U2)', () => {
     const datoer = TABELLEN.datoer.map((d) => ({ ...d, gjeldende: null }));
     const ukjent = gjeldendeFrist(2, { ...TABELLEN, datoer });
     expect(ukjent).toEqual({ art: 'ukjent', iKontrakten: '2027-06-01', utenfor: [] });
-    expect(datoVedFristkrav(datoer[1]!, TOM, 20)).toBeNull();
+    expect(datoVedFristkrav(datoer[1]!, 20)).toBeNull();
   });
 
   it('en frist som ikke er registrert, har ingen gjeldende frist (KA-U79)', () => {
@@ -448,13 +448,12 @@ describe('Dager som ikke står i en sendt endringsordre (EO-U77 punkt 2, FT-94)'
 
 describe('Ny frist når endringsordren har svart på kravet (KA-U77, FT-96, #3687)', () => {
   /** Kravet på 20 dager i overtakelsesfristen, og endringsordre EO-9 med 10 dager for den. */
-  async function visKravet(andreKrav: string[]) {
+  async function visKravet(felles: boolean) {
     const u = await utledning(BF45.steg);
-    const krav = u.spor.frist.gjeldendeKrav!.id;
     const [overtakelsen, ...resten] = TABELLEN.datoer;
     const svaret = {
       ...overtakelsen!.forlengelserIAndreSaker[0]!,
-      gjelder: [[krav, ...andreKrav]],
+      gjelder: [{ sakId: 'denne', art: 'svart', felles } as const],
     };
     render(Fristoversikt, {
       u,
@@ -470,7 +469,7 @@ describe('Ny frist når endringsordren har svart på kravet (KA-U77, FT-96, #368
   }
 
   it('fristen har dagene i endringsordren, og ny frist er regnet uten dem', async () => {
-    const fristen = await visKravet([]);
+    const fristen = await visKravet(false);
     expect(fristen).toHaveTextContent('Fristen er 26. august 2027');
     expect(fristen).toHaveTextContent(
       'De nye datoene er regnet uten 10 dager som endringsordren gir for kravet i denne saken.'
@@ -479,7 +478,7 @@ describe('Ny frist når endringsordren har svart på kravet (KA-U77, FT-96, #368
   });
 
   it('dagene gjelder også et krav i en annen sak: ny frist vises ikke, og grunnen står', async () => {
-    const fristen = await visKravet(['krav-i-en-annen-sak']);
+    const fristen = await visKravet(true);
     expect(fristen).toHaveTextContent('Fristen er 26. august 2027');
     expect(fristen).toHaveTextContent(
       'Ny frist vises ikke, fordi dagene i endringsordren gjelder krav i flere saker.'
@@ -580,7 +579,7 @@ describe('Siden for fristforlengelsen', () => {
     const overtakelse = within(per.getByRole('region', { name: /^Frist 2\s+Overtakelse$/ }));
     expect(
       overtakelse.getByText(
-        /Fristen er 26\. august 2027 etter endringsordrene som er sendt\. I kontrakten er fristen 16\. august/
+        /Fristen er 26\. august 2027 etter endringsordren som er sendt\. I kontrakten er fristen 16\. august/
       ).textContent
     ).toMatch(/Endringsordre\s+EO-9\s+forlenget fristen med 10 dager\.\s*$/);
     expect(overtakelse.getByRole('link', { name: 'EO-9' }).getAttribute('href')).toBe('/p/annen');

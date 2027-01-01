@@ -339,25 +339,14 @@ describe('ny dato for et krav endringsordren har svart på (KA-U77, FT-96, #3687
   ];
   /** Fristen som gjelder, og den nye datoen ved kravet på `krevd` dager i saken. */
   async function datoene(steg: Handling[], sak: string, krevd: number) {
-    const sakene = await sakeneEtter(steg);
-    const { iEndringsordrene } = forlengelseneISakene(sakene);
-    const { gjeldende, forlengelserIAndreSaker } = fristUtenSaken(
-      iKontrakten,
-      1,
-      iEndringsordrene,
-      [],
-      sak
-    );
+    const dagene = forlengelseneISakene(await sakeneEtter(steg)).iEndringsordrene;
+    const iEndringsordrene = dagene.filter((f) => f.fristId === 1);
     const frist = {
-      fristId: 1,
+      sakId: sak,
       dato: iKontrakten,
-      gjeldende,
-      forlengelserIAndreSaker: forlengelserIAndreSaker.map((f) => ({
-        ...f,
-        sakskode: sakskodeFra(f.sakId),
-      })),
+      ...fristUtenSaken(iKontrakten, 1, iEndringsordrene, [], sak),
     };
-    return { gjeldende, ...datoVedFristkrav(frist, sakene.find((s) => s.sakId === sak)!.u, krevd) };
+    return { gjeldende: frist.gjeldende, ...datoVedFristkrav(frist, krevd) };
   }
   const toKrav = [...koe('KOE-1', 10), ...koe('KOE-2', 5)];
   const toPoster = endringsordre(
@@ -443,5 +432,116 @@ describe('ny dato for et krav endringsordren har svart på (KA-U77, FT-96, #3687
       gjeldende: '2027-03-21',
       nyDato: '2027-03-21',
     });
+  });
+
+  const avslag = (eo: string, sak: string) =>
+    endringsordre(eo, [sak], [], { avslag: [{ navn: `A-${sak}`, gjelder: `${sak}-f` }] });
+  const gir = (eo: string, sak: string, dager: number) =>
+    endringsordre(eo, [sak], [post(`F-${eo}`, { 1: dager }, { gjelder: [`${sak}-f`] })]);
+
+  it('avslaget av bestridelsen i KOE-2 bestrides i KOE-3, og EO-3 gir dagene: de telles én gang i alle tre (EO-U73 ledd 1)', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      gir('EO-1', 'KOE-1', 10),
+      ...bestridelsen('KOE-2', 'EO-1', ['F-EO-1'], { 1: 14 }),
+      avslag('EO-2', 'KOE-2'),
+      ...bestridelsen('KOE-3', 'EO-2', ['A-KOE-2'], { 1: 14 }),
+      svaret('KOE-3', [14]),
+    ];
+    expect((await datoene(steg, 'KOE-3', 14)).nyDato).toBe('2027-03-15');
+    const gitt = [...steg, gir('EO-3', 'KOE-3', 14)];
+    expect((await datoene(gitt, 'KOE-1', 10)).nyDato).toBe('2027-03-11');
+    expect((await datoene(gitt, 'KOE-2', 14)).nyDato).toBe('2027-03-15');
+    expect((await datoene(gitt, 'KOE-3', 14)).nyDato).toBe('2027-03-15');
+  });
+
+  it.each([
+    ['før EO-2 er sendt', []],
+    ['EO-2 gir 14 dager', [svaret('KOE-2', [14]), erstatning(14)]],
+    ['EO-2 gir 0 dager', [svaret('KOE-2', [null]), erstatning(0)]],
+  ])(
+    'KOE-2 bestrider én av to poster med like mange dager, %s: dagene i den andre posten står (EO-U73 ledd 2)',
+    async (_, videre) => {
+      const poster = endringsordre(
+        'EO-1',
+        ['KOE-1', 'KOE-3'],
+        [
+          post('F1', { 1: 10 }, { gjelder: ['KOE-1-f'] }),
+          post('F3', { 1: 10 }, { gjelder: ['KOE-3-f'] }),
+        ]
+      );
+      const steg = [
+        ...koe('KOE-1', 10),
+        ...koe('KOE-3', 10),
+        poster,
+        ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }),
+        ...videre,
+      ];
+      expect((await datoene(steg, 'KOE-2', 14)).nyDato).toBe('2027-03-25');
+    }
+  );
+
+  it('posten for KOE-1 slås sammen med en post uten krav: kravet i KOE-1 har ingen ny dato', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      endringsordre(
+        'EO-1',
+        ['KOE-1'],
+        [post('F1', { 1: 10 }, { gjelder: ['KOE-1-f'] }), post('F3', { 1: 5 })]
+      ),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F3'], { 1: 20 }),
+      svaret('KOE-2', [20]),
+      erstatning(20),
+    ];
+    expect(await datoene(steg, 'KOE-1', 10)).toMatchObject({ felles: true, nyDato: null });
+    expect((await datoene(steg, 'KOE-2', 20)).nyDato).toBe('2027-03-21');
+  });
+
+  it('én post har dager for to frister, og KOE-2 krever bare den andre fristen: kravet i KOE-1 har ny dato', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      koe('KOE-2', 5)[0]!,
+      { ...koe('KOE-2', 5)[1]!, frister: frister({ 2: 5 }) },
+      endringsordre(
+        'EO-1',
+        ['KOE-1', 'KOE-2'],
+        [post('F1', { 1: 10, 2: 5 }, { gjelder: ['KOE-1-f', 'KOE-2-f'] })]
+      ),
+    ];
+    expect(await datoene(steg, 'KOE-1', 10)).toMatchObject({ felles: false, nyDato: '2027-03-11' });
+  });
+
+  it('to avslag etter hverandre før dagene gis: kravet i KOE-1 telles én gang (EO-U73 ledd 1)', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      avslag('EO-1', 'KOE-1'),
+      ...bestridelsen('KOE-2', 'EO-1', ['A-KOE-1'], { 1: 12 }),
+      avslag('EO-2', 'KOE-2'),
+      ...bestridelsen('KOE-3', 'EO-2', ['A-KOE-2'], { 1: 14 }),
+      svaret('KOE-3', [14]),
+      gir('EO-3', 'KOE-3', 14),
+    ];
+    expect((await datoene(steg, 'KOE-1', 10)).nyDato).toBe('2027-03-11');
+    expect((await datoene(steg, 'KOE-2', 12)).nyDato).toBe('2027-03-13');
+  });
+
+  it('EO-2 svarer på bestridelsen i KOE-2 og et nytt krav i KOE-3 i samme post: kravet i KOE-1 har ingen ny dato', async () => {
+    const steg = [
+      ...koe('KOE-1', 10),
+      gir('EO-1', 'KOE-1', 10),
+      ...bestridelsen('KOE-2', 'EO-1', ['F-EO-1'], { 1: 14 }),
+      ...koe('KOE-3', 5),
+      endringsordre(
+        'EO-2',
+        ['KOE-2', 'KOE-3'],
+        [post('F2', { 1: 19 }, { gjelder: ['KOE-2-f', 'KOE-3-f'] })]
+      ),
+    ];
+    for (const [sak, krevd] of [
+      ['KOE-1', 10],
+      ['KOE-2', 14],
+      ['KOE-3', 5],
+    ] as const)
+      expect(await datoene(steg, sak, krevd), sak).toMatchObject({ felles: true, nyDato: null });
   });
 });
