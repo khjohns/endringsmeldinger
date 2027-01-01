@@ -110,6 +110,7 @@
     if (k.svaret) {
       const betingelse = betingelsenVedVisning(u, k.spor);
       if (!betingelse) return null;
+      if (iEndringsordren(k.spor)) return VEDERLAGET.tidligereBetinget(k.svaret.brev);
       if (betingelse === 'ubesvart' || !k.grunner.length) return VEDERLAGET.betinget;
     }
     if (!k.grunner.length) return null;
@@ -191,7 +192,7 @@
     id={`${uid}-tittel`}
     nivaa={2}
     retning="hoeyre"
-    status={FORHOLDET.tilknyttedeKilde(kravene.filter((k) => !k.tomt).length)}
+    status={FORHOLDET.tilknyttedeKilde(kravene.flatMap((k) => (k.tomt ? [] : [k.spor])))}
   >
     {#snippet tittel()}{FORHOLDET.tilknyttede}{/snippet}
     {#if kravene.length}
@@ -241,11 +242,28 @@
                 </div>
               {/if}
               {#if !k.tomt}<div class="del">
+                  {#if iEndringsordren(k.spor) || !k.svaret}
+                    <p class="delhode">
+                      <span class="part">{FORHOLDET.byggherren}</span>
+                      <span class="verdi" class:dempet={!iEndringsordren(k.spor)}
+                        >{#if iEndringsordren(k.spor)}<Endringsordrenavn
+                            eo={endringsordren}
+                            tekst={ENDRINGSORDREN.svarI}
+                          />{:else}{iDokument(u, k.spor).svar
+                            ? DOKUMENTENE.sier.besvart.betegnelse
+                            : FORHOLDET.ikkeSvart}{/if}</span
+                      >
+                    </p>
+                  {/if}
                   {#if k.svaret}
                     {@const s = svarradene(k)}
                     {@const antall = k.spor === 'vederlag' ? k.svaret.ubetingetAntall : 0}
-                    <p class="delhode">
-                      <span class="part">{FORHOLDET.byggherren}</span>
+                    <p class="delhode" class:tidligere={iEndringsordren(k.spor)}>
+                      <span class="part"
+                        >{iEndringsordren(k.spor)
+                          ? FORHOLDET.tidligereSvar
+                          : FORHOLDET.byggherren}</span
+                      >
                       <span class="brev">{brevref(k.svaret.brev)}</span>
                       {#if s.hode || antall}<span class="verdi">
                           {#if s.hode}<span class="num">{s.hode}</span
@@ -257,18 +275,6 @@
                         >{/if}
                     </p>
                     {@render radene(s.rader)}
-                  {:else}
-                    <p class="delhode">
-                      <span class="part">{FORHOLDET.byggherren}</span>
-                      <span class="verdi dempet"
-                        >{#if iEndringsordren(k.spor)}<Endringsordrenavn
-                            eo={endringsordren}
-                            tekst={ENDRINGSORDREN.svarI}
-                          />{:else}{iDokument(u, k.spor).svar
-                            ? DOKUMENTENE.sier.besvart.betegnelse
-                            : FORHOLDET.ikkeSvart}{/if}</span
-                      >
-                    </p>
                   {/if}
                 </div>{/if}
               {#if vilkaaret(k)}<p class="vilkaar">{vilkaaret(k)}</p>{/if}
@@ -392,6 +398,13 @@
   }
   .part {
     font-weight: 600;
+  }
+  /* Svaret i brevet etter at endringsordren er det siste svaret (#3728). */
+  .tidligere {
+    color: var(--ink-2);
+  }
+  .tidligere .part {
+    font-weight: 400;
   }
   .rader {
     display: grid;
