@@ -728,7 +728,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       ventende = utfall.ventende;
       if (utdatert?.mangler) utdatert = { ...utdatert, mangler: 'tidligere' };
       const e = utfall.feil;
-      sendeavvisning = sendeavvisningFra(e);
       const hva = ventende ? USIKKERT : IKKE_SENDT;
       const aarsak = ventende ? null : meldingFra(e, null);
       // Saken er endret siden den ble lastet, eller en annen sak har fått nummeret i teksten
@@ -738,6 +737,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       if (!lastet && !utdatert) utdatert = { fordi: KAN_VAERE_UTDATERT, aarsak: lastefeil };
       // Lastefeilen alene: meldingen om et tidligere lagret brev står etter Avbryt.
       feil = melding(melding(hva, aarsak), lastet ? null : lastefeil);
+      // Settes etter lastingen, så `fjernFeil` mens den pågår ikke fjerner den.
+      sendeavvisning = sendeavvisningFra(e);
       return false;
     } finally {
       sender = false;

@@ -769,6 +769,26 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(screen.queryByText(SENDEFEIL.nyttNummer)).toBeNull();
   });
 
+  it('kan merkingen ikke hentes etter avvisningen, må avsenderen kontrollere brevet igjen før det sendes (LV-U88 punkt 4)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const melding = 'Saksnummeret er tatt.';
+    const send = vi
+      .fn<SendNySak>()
+      .mockRejectedValue(new ApiError(409, melding, { error: 'LOEPENUMMER_TATT' }));
+    const hentMerking = vi.fn(async (): Promise<Saksmerking> => {
+      if (send.mock.calls.length) throw new ApiError(503, 'Serveren svarte ikke.');
+      return DEMOMERKING;
+    });
+    aapne(send, { hentMerking });
+    await fyllIrregulaerEndring();
+    await sendBrevet();
+    await screen.findByText(melding, { exact: false });
+    const avkrysning = screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    expect(avkrysning).not.toBeChecked();
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    expect(send, 'brevet er ikke kontrollert på nytt').toHaveBeenCalledTimes(1);
+  });
+
   it('5a: «Forkast utkast» spør i dialogen, med de samme knappene som de andre dialogene, før det som er skrevet slettes, og sender ingenting (designvalget 17.11 i #2119, oppdragsgiver 17.12 i #3075)', async () => {
     const { send, onavbrutt } = aapne();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));

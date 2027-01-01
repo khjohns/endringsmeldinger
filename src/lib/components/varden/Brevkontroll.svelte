@@ -7,7 +7,7 @@
 <script module lang="ts">
   import type { Kontrollbrev } from './nysak';
   import { brevfeltene, harTekst, type Brev as Kjernebrev } from '#lib/kjernesak/brevtekst.ts';
-  import { IKKE_SENDT } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { IKKE_SENDT, type Sendeavvisning } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Brevet } from './lesing';
   import type { ComponentProps } from 'svelte';
   import Framlegging from '#lib/components/godkjenning/Framlegging.svelte';
@@ -167,9 +167,10 @@
     onsendt: () => void;
     /**
      * Sendingen ble ikke lagret. Saken kan være lastet på nytt, så eieren lager brevet igjen
-     * mot saken slik den står (LV-U2, LV-U51, D-5 i BF-07).
+     * mot saken slik den står (LV-U2, LV-U51, D-5 i BF-07). `avvist` er serverens avvisning av
+     * dette brevet, eller `null` når det ikke ble sendt til serveren.
      */
-    onavvist?: () => void;
+    onavvist?: (avvist: Sendeavvisning | null) => void;
     /** Saken er endret siden brevet ble laget, så brevet sendes ikke, som når sendingen avvises. */
     utdatert?: boolean;
     /** Svaret legges fram for en godkjenner i stedet for å sendes (GFK-U34). */
@@ -260,6 +261,11 @@
   const proevIgjen = $derived(
     (harSendt || gjenopptar) && !!kjernesak.venterPaa?.(kommando) ? kjernesak.provIgjen : undefined
   );
+  // Et avvist brev kontrolleres på nytt, også når teksten er den samme (LV-U2). Et brev som kan være
+  // lagret, er ikke avvist.
+  $effect.pre(() => {
+    if (harSendt && kjernesak.sendeavvisning && !proevIgjen) kontrollert = false;
+  });
   // Fokus til panelet når brevkontrollen åpnes, så tastatur og skjermleser starter der.
   onMount(() => stegviseren?.focus());
   const medBrevet = $derived({ ...kommando, ...kontrollerteFelt(kontrollbrevet) });
@@ -277,7 +283,7 @@
       await fokuser(() => avkrysning);
       return;
     }
-    if (utdatert && !proevIgjen) return onavvist?.();
+    if (utdatert && !proevIgjen) return onavvist?.(null);
     harSendt = true;
     sendtMedMerking = merking;
     onsending?.(true);
@@ -290,7 +296,7 @@
       onsending?.(false);
     }
     if (sendt) onsendt();
-    else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();
+    else if (!kjernesak.venterPaa?.(kommando)) onavvist?.(kjernesak.sendeavvisning ?? null);
   }
 </script>
 

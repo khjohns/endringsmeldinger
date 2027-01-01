@@ -11,6 +11,7 @@
     erTrukket,
     IKKE_SENDT,
     type Kjernesakkontekst,
+    type Sendeavvisning,
     USIKKERT,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -909,10 +910,13 @@
    * en ny versjon, så virkningene regnes i skjemaet (oppdragsgiver 07.11, punkt 2 i #1596), eller
    * brevet kan ikke lages på nytt.
    */
-  async function byggPaaNytt(k: Kontroll, endret: string = MOTTATT.sakenEndret) {
+  async function byggPaaNytt(
+    k: Kontroll,
+    avvist: Sendeavvisning | null,
+    endret: string = MOTTATT.sakenEndret
+  ) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
     const nyVersjon = kjernesak.versjon !== k.versjon;
-    const avvist = kjernesak.sendeavvisning;
     const { brevet } =
       nyVersjon || (kjernesak.utdatert && avvist?.grunnen)
         ? { brevet: null }
@@ -976,7 +980,7 @@
         if (arbeid.art === 'kontroll' && arbeid.kommando === k.kommando)
           void tilSaken(GODKJENNINGEN.lagtFramFor(navn), 'sendt');
       },
-      onendret: () => byggPaaNytt(k, GODKJENNINGEN.ikkeLagtFramSaken),
+      onendret: () => byggPaaNytt(k, null, GODKJENNINGEN.ikkeLagtFramSaken),
       ontilsaken: () => {
         tilArbeid(LES, valgt, true);
         void fokuser(() => kortflate);
@@ -2189,7 +2193,7 @@
           sendes={sendes?.kommando === k.kommando}
           onsending={(paagaar) => (paagaar ? sendingenStarter(k) : sendingenErFerdig(k))}
           onsendt={() => sendt(k)}
-          onavvist={() => byggPaaNytt(k)}
+          onavvist={(avvist) => byggPaaNytt(k, avvist)}
           utdatert={k.versjon !== kjernesak.versjon}
           framlegging={k.tilGodkjenning ? framleggingen(k) : null}
         />

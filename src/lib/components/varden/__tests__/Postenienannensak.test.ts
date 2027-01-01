@@ -2,7 +2,7 @@
  * Serveren avviser kravet fordi en annen sak har bestridt den samme posten etter at brevet ble laget
  * (#3325, EO-U92, EO-U76 punkt 4). Totalentreprenøren går tilbake til skjemaet og ser grunnen.
  */
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { minnebane, type Bane } from '#kjerne/tester/bane.ts';
 import { FRISTTABELLEN, kjoer } from '#kjerne/tester/kjoerer.ts';
@@ -11,7 +11,7 @@ import { ApiError } from '#lib/api/client.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING } from '#lib/kjernesak/__tests__/provejournal.ts';
 import Vardensak from '../Vardensak.svelte';
-import { HOVEDLINJER } from '../tekster';
+import { HOVEDLINJER, MOTTATT } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -65,6 +65,119 @@ const GRUNNENE: Record<string, string> = {
   KONTRAKT_INAKTIV: 'Kontrakten er ikke aktiv.',
 };
 
+const AVKRYSNINGEN = { name: 'Jeg har kontrollert brevet' };
+const kryssAv = async () => fireEvent.click(await screen.findByRole('checkbox', AVKRYSNINGEN));
+
+/**
+ * Totalentreprenøren har kontrollert kravet om fristforlengelse, og serveren avviser det. `feiler` er
+ * saken som ikke kan hentes etter avvisningen, og sendingen og hentingen venter på `sending` og
+ * `henting`.
+ */
+async function kontrollertKrav({
+  rule,
+  feiler = null,
+  sending,
+  henting,
+}: {
+  rule: string;
+  feiler?: string | null;
+  sending?: Promise<void>;
+  henting?: Promise<void>;
+}) {
+  const grunnen = GRUNNENE[rule]!;
+  const inaktiv = rule === 'KONTRAKT_INAKTIV';
+  let avvist = false;
+  const ellerFeil = (sakId: string) => {
+    if (avvist && k.kodeFor(sakId) === feiler) throw new ApiError(503, 'Serveren svarte ikke.');
+  };
+  const bane = (kode: 'eo' | 'koe', loepenummer: number) =>
+    minnebane({
+      sakstittel: `Saken ${kode.toUpperCase()}-${loepenummer}`,
+      sakskode: { kode, loepenummer },
+      tom: kode === 'eo',
+    });
+  const k = await kjoer(
+    { id: 'posten', rader: [], start: null, kontroller: [], steg: STEG },
+    minnebane(),
+    { saker: [bane('eo', 1), bane('koe', 2), bane('koe', 3)] }
+  );
+  const koe2 = k.sak('KOE-2');
+  const send = vi.fn(async () => {
+    await sending;
+    // Den andre saken bestrider posten etter at brevet ble laget.
+    if (rule === 'UTSAGNET_ER_BESTRIDT' || feiler === 'KOE-3') await k.send(bestridelsen('KOE-3'));
+    if (inaktiv) await k.send({ ...bestridelsen('KOE-2'), navn: 'K2-g2', bestrider: undefined });
+    avvist = true;
+    throw new ApiError(inaktiv ? 409 : 400, grunnen, {
+      success: false,
+      ...(inaktiv ? { error: rule } : { error: 'REGELBRUDD', rule }),
+      message: grunnen,
+    });
+  });
+  const kjernesak = lagKjernesak({
+    sakId: koe2.sakId,
+    prosjektId: 'p-1',
+    part: 'TE',
+    lesSak: async (id) => {
+      ellerFeil(id);
+      const annen = [...k.saker.values()].find((b: Bane) => b.sakId === id)!;
+      const journal = await annen.journal();
+      return {
+        sakId: id,
+        tittel: null,
+        sakskode: annen.sakskode!,
+        versjon: journal.length,
+        journal,
+      };
+    },
+    hent: async () => {
+      if (avvist) await henting;
+      ellerFeil(koe2.sakId);
+      const journal = await koe2.journal();
+      return {
+        versjon: journal.length,
+        part: 'TE',
+        visning: null as never,
+        journal: journal.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        kontrakt_aktiv: !(avvist && inaktiv),
+        merking: { ...MERKING, sakskode: koe2.sakskode!, kontraktsfrister: FRISTTABELLEN },
+      };
+    },
+    send,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'frist' });
+
+  await trykk('Send krav om fristforlengelse');
+  await fireEvent.click(screen.getByRole('radio', { name: /^2 Overtakelse/ }));
+  await fireEvent.input(screen.getByLabelText('Antall dager du krever'), {
+    target: { value: '16' },
+  });
+  await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
+    target: { value: BEGRUNNELSEN },
+  });
+  await trykk('Ferdig');
+  await trykk(HOVEDLINJER.seBrevet);
+  await kryssAv();
+  return { kjernesak, send, avvisningen: `Brevet ble ikke sendt. ${grunnen}` };
+}
+
+const BEGRUNNELSEN = 'Pelingen forsinker overtakelsen.';
+
+/** Et løfte testen avgjør. */
+function port() {
+  let aapne!: () => void;
+  const vent = new Promise<void>((r) => (aapne = r));
+  return { vent, aapne };
+}
+
+beforeEach(() => void vi.spyOn(console, 'error').mockImplementation(() => {}));
+
 it.each([
   ['sakene hentes på nytt', 'UTSAGNET_ER_BESTRIDT', null],
   ['saken selv ikke kan hentes på nytt', 'UTSAGNET_ER_BESTRIDT', 'KOE-2'],
@@ -72,98 +185,97 @@ it.each([
   ['endringsordren ikke kan hentes på nytt', 'UTSAGNET_ER_BESTRIDT', 'EO-1'],
   ['teksten er endret, og saken selv ikke kan hentes på nytt', 'ANNEN_BREVTEKST', 'KOE-2'],
   ['teksten er endret, og endringsordren ikke kan hentes på nytt', 'ANNEN_BREVTEKST', 'EO-1'],
-  ['kontrakten er inaktiv, og saken har fått en ny versjon', 'KONTRAKT_INAKTIV', null],
 ])(
   'serverens grunn står i skjemaet, og brevkontrollen er lukket, når %s',
   async (_, rule, feiler) => {
-    const grunnen = GRUNNENE[rule]!;
-    const konsollen = vi.spyOn(console, 'error').mockImplementation(() => {});
-    let avvist = false;
-    const ellerFeil = (sakId: string) => {
-      if (avvist && k.kodeFor(sakId) === feiler) throw new ApiError(503, 'Serveren svarte ikke.');
-    };
-    const bane = (kode: 'eo' | 'koe', loepenummer: number) =>
-      minnebane({
-        sakstittel: `Saken ${kode.toUpperCase()}-${loepenummer}`,
-        sakskode: { kode, loepenummer },
-        tom: kode === 'eo',
-      });
-    const k = await kjoer(
-      { id: 'posten', rader: [], start: null, kontroller: [], steg: STEG },
-      minnebane(),
-      { saker: [bane('eo', 1), bane('koe', 2), bane('koe', 3)] }
-    );
-    const koe2 = k.sak('KOE-2');
-    const kjernesak = lagKjernesak({
-      sakId: koe2.sakId,
-      prosjektId: 'p-1',
-      part: 'TE',
-      lesSak: async (id) => {
-        ellerFeil(id);
-        const annen = [...k.saker.values()].find((b: Bane) => b.sakId === id)!;
-        const journal = await annen.journal();
-        return {
-          sakId: id,
-          tittel: null,
-          sakskode: annen.sakskode!,
-          versjon: journal.length,
-          journal,
-        };
-      },
-      hent: async () => {
-        ellerFeil(koe2.sakId);
-        const journal = await koe2.journal();
-        return {
-          versjon: journal.length,
-          part: 'TE',
-          visning: null as never,
-          journal: journal.map(linje),
-          leveringsoppdrag: [],
-          catenda_lenke: null,
-          sakskode: null,
-          kontraktsforkortelse: null,
-          kan_foreslaa_sakskode: false,
-          merking: { ...MERKING, sakskode: koe2.sakskode!, kontraktsfrister: FRISTTABELLEN },
-        };
-      },
-      send: async () => {
-        // Den andre saken bestrider posten etter at brevet ble laget.
-        await k.send(bestridelsen('KOE-3'));
-        const inaktiv = rule === 'KONTRAKT_INAKTIV';
-        if (inaktiv)
-          await k.send({ ...bestridelsen('KOE-2'), navn: 'K2-g2', bestrider: undefined });
-        avvist = true;
-        const message = grunnen;
-        throw new ApiError(inaktiv ? 409 : 400, message, {
-          success: false,
-          ...(inaktiv ? { error: rule } : { error: 'REGELBRUDD', rule }),
-          message,
-        });
-      },
-    });
-    await kjernesak.last();
-    render(Vardensak, { kjernesak, spor: 'frist' });
-
-    await trykk('Send krav om fristforlengelse');
-    await fireEvent.click(screen.getByRole('radio', { name: /^2 Overtakelse/ }));
-    await fireEvent.input(screen.getByLabelText('Antall dager du krever'), {
-      target: { value: '16' },
-    });
-    await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
-      target: { value: 'Pelingen forsinker overtakelsen.' },
-    });
-    await trykk('Ferdig');
-    await trykk(HOVEDLINJER.seBrevet);
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
+    const { avvisningen } = await kontrollertKrav({ rule, feiler });
     await trykk('Send til byggherren');
 
-    expect(await screen.findByText(`Brevet ble ikke sendt. ${grunnen}`)).toBeVisible();
-    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
-    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(
-      'Pelingen forsinker overtakelsen.'
-    );
-    konsollen.mockRestore();
+    expect(await screen.findByText(avvisningen)).toBeVisible();
+    expect(screen.queryByRole('checkbox', AVKRYSNINGEN)).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(BEGRUNNELSEN);
   }
 );
+
+it('er kontrakten blitt inaktiv, står serverens grunn over utkastet, som kan leses og ikke sendes (DL-U17 punkt 10)', async () => {
+  const { kjernesak, avvisningen } = await kontrollertKrav({ rule: 'KONTRAKT_INAKTIV' });
+  await trykk('Send til byggherren');
+
+  expect(await screen.findByText(avvisningen)).toBeVisible();
+  expect(kjernesak.kontraktAktiv).toBe(false);
+  expect(screen.queryByRole('checkbox', AVKRYSNINGEN)).toBeNull();
+  expect(screen.queryByRole('textbox', { name: 'Begrunnelse' })).toBeNull();
+  expect(screen.getByText(BEGRUNNELSEN)).toBeVisible();
+});
+
+it('går avsenderen ut av brevet og tilbake mens saken hentes etter avvisningen, står serverens grunn i skjemaet når hentingen feiler', async () => {
+  const henting = port();
+  const { kjernesak, send, avvisningen } = await kontrollertKrav({
+    rule: 'ANNEN_BREVTEKST',
+    feiler: 'KOE-2',
+    henting: henting.vent,
+  });
+  await trykk('Send til byggherren');
+  await vi.waitFor(() => expect(send).toHaveBeenCalledOnce());
+  await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+  await trykk('Fortsett utkastet');
+  expect(kjernesak.sender, 'kontrollsak: saken hentes fortsatt').toBe(true);
+  henting.aapne();
+
+  expect(await screen.findByText(avvisningen)).toBeVisible();
+  expect(screen.queryByRole('checkbox', AVKRYSNINGEN)).toBeNull();
+  expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue(BEGRUNNELSEN);
+});
+
+it.each([
+  ['blir i brevet', false],
+  ['går ut av brevet og tilbake mens det sendes', true],
+])(
+  'lages det samme brevet på nytt etter avvisningen, må avsenderen kontrollere det igjen når avsenderen %s (LV-U2)',
+  async (_, gaarUt) => {
+    const sending = port();
+    const { send } = await kontrollertKrav({ rule: 'ANNEN_BREVTEKST', sending: sending.vent });
+    await trykk('Send til byggherren');
+    if (gaarUt) {
+      await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+      await trykk('Fortsett utkastet');
+    }
+    sending.aapne();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(GRUNNENE.ANNEN_BREVTEKST!);
+    expect(screen.getByRole('checkbox', AVKRYSNINGEN)).not.toBeChecked();
+    await trykk('Send til byggherren');
+    expect(send, 'brevet er ikke kontrollert på nytt').toHaveBeenCalledOnce();
+    await kryssAv();
+    await trykk('Send til byggherren');
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+  }
+);
+
+it('et annet brev får ikke grunnen til kravet som ble avvist mens det sto i brevkontrollen (DL-U17 punkt 10)', async () => {
+  const sending = port();
+  const { kjernesak, send, avvisningen } = await kontrollertKrav({
+    rule: 'KONTRAKT_INAKTIV',
+    sending: sending.vent,
+  });
+  await trykk('Send til byggherren');
+  await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+  await trykk('Send innlegg');
+  await fireEvent.input(screen.getByRole('textbox', { name: 'Tittel' }), {
+    target: { value: 'Møtet' },
+  });
+  await fireEvent.input(screen.getByRole('textbox', { name: 'Tekst' }), {
+    target: { value: 'Vi viser til møtet.' },
+  });
+  await trykk(HOVEDLINJER.seBrevet);
+  await kryssAv();
+  sending.aapne();
+  await vi.waitFor(() => expect(kjernesak.sender).toBe(false));
+  expect(await screen.findByText(avvisningen), 'kontrollsak: kravet er avvist').toBeVisible();
+  await trykk('Send til byggherren');
+
+  expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
+  expect(screen.queryByText(avvisningen)).toBeNull();
+  expect(screen.getByRole('textbox', { name: 'Tekst' })).toHaveValue('Vi viser til møtet.');
+  expect(send, 'innlegget er ikke sendt').toHaveBeenCalledOnce();
+});
