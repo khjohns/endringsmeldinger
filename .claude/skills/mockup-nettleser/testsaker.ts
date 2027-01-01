@@ -427,10 +427,10 @@ function innsigelsenISvaret(x: {
           if (punkt === '34.1.3') {
             // Svaret står ved den særskilte posten (VS-U184).
             await ikkeValgt();
-            await bilderIToBredder(bh, `${ut}/innsigelsen-${spor}-p1`);
-            await kontrollerAxe(bh, `skjemaet for ${spor} ved P1`);
+            await bilderIToBredder(bh, `${ut}/innsigelsen-${spor}-foerste-post`);
+            await kontrollerAxe(bh, `skjemaet for ${spor} ved den første posten`);
             await x.velg(bh);
-            await bh.getByRole('button', { name: /^(Svar på|Endre svaret på|Endre) P2/ }).click({ timeout: 30_000 });
+            await bh.getByRole('button', { name: /^Svar på P\d/ }).click({ timeout: 30_000 });
           }
           await tidligereSvar(bh, punkt, ['For sent']);
         }
