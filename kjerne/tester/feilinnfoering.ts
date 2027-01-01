@@ -11357,6 +11357,56 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['    !valgfri(skjemaet, felt, p.id) ||\n', '    true ||\n']],
     mal: ['spørsmålet står ikke ved P2, og svaret kan sendes uten'],
   },
+  {
+    id: 'F3710a',
+    feilklasse:
+      'en kravpost med fast sum som viser til varselet, hindrer svaret på varselet for seg (#3710)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [["(v.hjemmel === '34.1.3' || etterBeregningsregel(post))", 'true']],
+    mal: ['en kravpost med fast sum som viser til varselet, hindrer ikke svaret på varselet'],
+  },
+  {
+    id: 'F3710b',
+    feilklasse: 'skjemaet sier fra om varselet også etter at byggherren har svart på det (#3710)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['s.gjelder === id && plassen(s.dokument) > plassen(k.dokument)', 'false']],
+    mal: ['et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres'],
+  },
+  {
+    id: 'F3710c',
+    feilklasse:
+      'et svar på varselet regnes fra det siste kravet, ikke fra kravet der posten fikk fast sum (#3710)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['(fikkFastSum ?? k)', 'k']],
+    mal: ['et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres'],
+  },
+  {
+    id: 'F3710d',
+    feilklasse: 'et varsel ingen kravpost har vist til, mangler (#3710)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['if (foerste && !besvartEtter(id, foerste)) ta(', 'if (!foerste) ta(']],
+    mal: ['varselet er med når det første kravet har fast sum og ikke viser til varselet'],
+  },
+  {
+    id: 'F3710e',
+    feilklasse: 'varselet står som utenfor svaret mens en kravpost bygger på det (#3710)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [
+      [
+        'if (byggerPaaVarselet(u, krav, { id: v.id, hjemmel: v.hjemmel, dokument: v.sted })) return;',
+        '',
+      ],
+    ],
+    mal: ['varselet er ikke med når en annen kravpost fortsatt bygger på det'],
+  },
+  {
+    id: 'F3710f',
+    feilklasse:
+      'et varsel i et dokument får lenke til et eget svar som ikke finnes (OV-U150 punkt 6)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [["varseletForSeg(u, 'vederlag', v.id) ? 'for_seg' : 'innlegg'", "'for_seg'"]],
+    mal: ['tas opp i et innlegg (OV-U150 punkt 6)'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

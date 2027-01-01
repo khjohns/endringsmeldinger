@@ -90,6 +90,7 @@ import {
 import type { Utledning } from '../../utledning/typer.ts';
 import {
   hindrerSvarForSeg,
+  kravpostenByggerPaa,
   brukteVarsler,
   kravetByggerPaaVarselet,
   egetVarselEtter3412,
@@ -452,7 +453,7 @@ function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen
   const krav = u.spor.vederlag.gjeldendeKrav;
   const bygger =
     krav &&
-    (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) ||
+    (kravposterI(krav).some((p) => kravpostenByggerPaa(p, id)) ||
       varslenesIderEtter3412(u, krav).has(id));
   return bygger
     ? kravetByggerPaaVarselet(hva)

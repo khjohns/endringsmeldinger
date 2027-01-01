@@ -40,6 +40,7 @@
   import Varseldatoer from './Varseldatoer.svelte';
   import { varselsdatoene } from './varselsdatoene';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
+  import Varselutenforsvaret from './Varselutenforsvaret.svelte';
   import { svarISkjemaet, svarEtter, innsigelsespoersmaalet } from './innsigelser';
   import {
     avslaarJusteringen,
@@ -107,6 +108,7 @@
     onbrevkontroll,
     onforkast,
     onforholdet,
+    onhandling,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -117,6 +119,8 @@
     onforkast: () => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
+    /** Åpner skjemaet for en annen handling uten å forkaste svarutkastet. */
+    onhandling?: (noekkel: string) => void;
   } = $props();
   const uid = $props.id();
 
@@ -958,6 +962,8 @@
         >{SKJEMA.leggTilInnsigelse('34.1.2')}</Knapp
       >
     {/if}
+
+    <Varselutenforsvaret {u} tilbudte={kjernesak.tilbudte} {flere} {onhandling} />
 
     <!-- Punktet for kravposten i brevet (LV-U78). -->
     {#snippet postvalgene(p: Kravpost)}

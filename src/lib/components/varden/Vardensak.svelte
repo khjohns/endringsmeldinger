@@ -1869,6 +1869,7 @@
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilSvarkontroll(x, k)}
     onforholdet={tilForholdet}
+    onhandling={aapne}
   />
 {/snippet}
 

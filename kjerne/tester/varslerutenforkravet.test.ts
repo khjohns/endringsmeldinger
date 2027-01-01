@@ -1,0 +1,145 @@
+/**
+ * Varselet etter punkt 34.3.3 eller 34.4 når kravposten har fast sum (#3710): svaret på kravet tar
+ * ikke stilling til det, og byggherren svarer på det for seg (VS-U146 punkt 16 og VS-U187).
+ */
+
+import { describe, expect, it } from 'vitest';
+import { varslerUtenforKravet } from '../spor/vederlag/visning.ts';
+import {
+  gjeldende,
+  HJEMLER,
+  type Hjemmel,
+  idene,
+  kravet,
+  medVarsler,
+  type Post,
+  type Sak,
+  svaretPaaKravet,
+  svaretPaaVarselet,
+} from './innsigelsessak.ts';
+import { PAABEROPELSE, sak } from './brevsak.ts';
+import { varselIDokument } from './rettetvarsel.ts';
+
+const meldt = (s: Sak) =>
+  varslerUtenforKravet(s.u()).map(({ id, besvares, poster }) => ({
+    id,
+    besvares,
+    poster: poster.map((p) => p.betegnelse),
+  }));
+const krev = (s: Sak, hjemmel: Hjemmel, poster: readonly Post[]) =>
+  s.send('TE', kravet(hjemmel, poster));
+const FAST = { hjemmel: null } as const;
+
+/** P1 er krevd etter regelen varselet gjelder, og så som fast sum. */
+function endretTilFastSum(hjemmel: Hjemmel, foerFastSum?: (s: Sak, varsel: string) => void) {
+  const { s, varsler } = medVarsler(hjemmel);
+  const varsel = varsler[0]!;
+  krev(s, hjemmel, [{ varsel }]);
+  foerFastSum?.(s, varsel);
+  const [id] = idene(s);
+  krev(s, hjemmel, [{ id, ...FAST }]);
+  return { s, varsel, id: id! };
+}
+
+describe.each(HJEMLER)('varselet etter punkt %s når kravposten får fast sum (#3710)', (hjemmel) => {
+  const P1 = (id: string) => [{ id, besvares: 'for_seg', poster: ['P1'] }];
+
+  it('byggherren får vite at varselet må besvares for seg, og kan gjøre det', () => {
+    const { s, varsel } = endretTilFastSum(hjemmel);
+    expect(meldt(s)).toEqual(P1(varsel));
+    expect(s.avvist('BH', svaretPaaVarselet(hjemmel, varsel, 'for sent'))).toBeNull();
+  });
+
+  it('en innsigelse fra før kravposten fikk fast sum, fjerner ikke varselet fra lista', () => {
+    const { s, varsel } = endretTilFastSum(hjemmel, (sak) =>
+      sak.send('BH', svaretPaaKravet(sak, ['for sent']))
+    );
+    expect(meldt(s)).toEqual(P1(varsel));
+  });
+
+  it('varselet er ikke med mens kravposten bygger på det', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    krev(s, hjemmel, [{ varsel: varsler[0] }]);
+    expect(meldt(s)).toEqual([]);
+  });
+
+  it('varselet er ikke med når en annen kravpost fortsatt bygger på det', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    const varsel = varsler[0]!;
+    krev(s, hjemmel, [{ varsel }, { varsel }]);
+    const [p1, p2] = idene(s);
+    krev(s, hjemmel, [
+      { id: p1, ...FAST },
+      { id: p2, varsel },
+    ]);
+    expect(meldt(s)).toEqual([]);
+  });
+
+  it('et svar på varselet etter at kravposten fikk fast sum, gjelder også når beløpet endres', () => {
+    const { s, varsel, id } = endretTilFastSum(hjemmel);
+    s.send('BH', svaretPaaVarselet(hjemmel, varsel, 'for sent'));
+    expect(meldt(s)).toEqual([]);
+    krev(s, hjemmel, [{ id, ...FAST }]);
+    expect(meldt(s)).toEqual([]);
+  });
+
+  it('kravet som selv var varselet, besvares for seg når kravposten får fast sum', () => {
+    const { s } = medVarsler(hjemmel, 0);
+    krev(s, hjemmel, [{}]);
+    const [id] = idene(s);
+    krev(s, hjemmel, [{ id, ...FAST }]);
+    const [varsel] = varslerUtenforKravet(s.u());
+    expect(varsel).toMatchObject({ hjemmel, besvares: 'for_seg' });
+    expect(s.avvist('BH', svaretPaaVarselet(hjemmel, varsel!.id, 'for sent'))).toBeNull();
+  });
+
+  it('varselet er med når det første kravet har fast sum og ikke viser til varselet', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    krev(s, hjemmel, [FAST]);
+    expect(meldt(s)).toEqual([{ id: varsler[0], besvares: 'for_seg', poster: [] }]);
+    s.send('BH', svaretPaaVarselet(hjemmel, varsler[0]!, 'for sent'));
+    expect(meldt(s)).toEqual([]);
+  });
+
+  it('et varsel sendt etter kravet, er ikke med', () => {
+    const { s } = medVarsler(hjemmel, 0);
+    krev(s, hjemmel, [FAST]);
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Graving' }] });
+    expect(meldt(s)).toEqual([]);
+  });
+
+  it('en kravpost med fast sum som viser til varselet, hindrer ikke svaret på varselet', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    const varsel = varsler[0]!;
+    const k = kravet(hjemmel, [FAST]) as {
+      innhold: { kravposter: Record<string, unknown>[] };
+    };
+    k.innhold.kravposter[0]!.varsler = [{ hjemmel, varsel }];
+    s.send('TE', k);
+    expect(gjeldende(s).innhold).toMatchObject({ kravposter: [{ varsler: [{ id: varsel }] }] });
+    expect(meldt(s)).toEqual(P1(varsel));
+    expect(s.avvist('BH', svaretPaaVarselet(hjemmel, varsel, 'for sent'))).toBeNull();
+  });
+
+  it.each(['vist til i kravet', 'ikke vist til'])(
+    'varselet i et dokument, %s, tas opp i et innlegg (OV-U150 punkt 6)',
+    (navn) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const { valg } = varselIDokument(s, hjemmel);
+      const vistTil = navn === 'vist til i kravet';
+      if (vistTil) {
+        const k = kravet(hjemmel, [{}]) as { innhold: { kravposter: Record<string, unknown>[] } };
+        k.innhold.kravposter[0]!.varsler = [{ hjemmel, ...valg }];
+        s.send('TE', k);
+      }
+      krev(s, hjemmel, [{ ...(vistTil ? { id: idene(s)[0] } : {}), ...FAST }]);
+      expect(varslerUtenforKravet(s.u())).toMatchObject([
+        { id: valg.varsel, hjemmel, sted: valg.dokument, besvares: 'innlegg' },
+      ]);
+      expect(s.avvist('BH', svaretPaaVarselet(hjemmel, valg.varsel, 'for sent'))).toBe(
+        'INGEN_VARSEL'
+      );
+    }
+  );
+});

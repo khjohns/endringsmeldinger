@@ -1449,13 +1449,14 @@ dekker = ["M:F2409b"]
 
 [[regel]]
 id = "VK-91"
-regel = "Byggherren må svare på varselet sammen med vederlagskravet så lenge kravet bygger på det. Etter trekk kan et varsel i et sendt brev besvares for seg. Et varsel i et dokument kan ikke besvares for seg."
+regel = "Byggherren må svare på varselet sammen med vederlagskravet så lenge kravet bygger på det. En kravpost med fast sum bygger ikke på et varsel etter punkt 34.3.3 eller 34.4. Etter trekk kan et varsel i et sendt brev besvares for seg. Et varsel i et dokument kan ikke besvares for seg."
 sted = [
   "kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet",
   "kjerne/spor/vederlag/kommando.ts:varseletIDokument",
   "kjerne/utledning/varslene.ts:hindrerSvarForSeg",
   "kjerne/utledning/varslene.ts:kravetByggerPaaVarselet",
   "kjerne/utledning/varslene.ts:byggerPaaVarselet",
+  "kjerne/utledning/varslene.ts:kravpostenByggerPaa",
   "kjerne/utledning/varslene.ts:trukneKravSomVarsler",
   "kjerne/utledning/varslene.ts:varslenesIderEtter3412",
 ]
@@ -1464,6 +1465,7 @@ tester = [
   "kjerne/tester/barevarselet.test.ts: en revisjon av varselsvaret avvises etter at kravet er sendt (VS-U163 punkt 2)",
   "kjerne/tester/varselbyttev6.test.ts: avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 punkt 6)",
   "kjerne/tester/varselbyttev6.test.ts: svarer på varselet etter punkt 34.1.2 i et trukket krav",
+  "kjerne/tester/varslerutenforkravet.test.ts: en kravpost med fast sum som viser til varselet, hindrer ikke svaret på varselet",
 ]
 utfall = "med videre"
 dekning = "modellen"
