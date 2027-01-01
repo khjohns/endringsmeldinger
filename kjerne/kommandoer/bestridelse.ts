@@ -84,6 +84,8 @@ export interface Bestrider {
 /** Bestridelsen kjernen skriver i brevet, og omtalen av den i brevteksten. */
 export interface GodtattBestridelse {
   endringsordre: string;
+  /** Byggherren svarte at endringsordren ikke pålegger en endring (EO-U71, EO-U87). */
+  utenPaalegg: boolean;
   utsagn: BestridtUtsagn[];
   omtale: OmtaltBestridelse;
   /** Merkingen på brevet med endringsordren, som er Deres ref. (LV-U88 punkt 9). */
@@ -283,6 +285,7 @@ export function bestridelsen(
   if (omtaltBrev === null) throw new Error('brevet med endringsordren har merking og dato');
   return {
     endringsordre: endringsordren.sakId,
+    utenPaalegg: endringsordreutsagnet.paalegger_endring === false,
     utsagn: bestridt,
     omtale: {
       utsagn: omtaler,

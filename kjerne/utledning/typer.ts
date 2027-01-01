@@ -221,6 +221,8 @@ export interface InngaarIEndringsordre {
  */
 export interface Bestridelsen {
   endringsordre: string;
+  /** Endringsordren hadde ikke noe pålegg (EO-U87). */
+  utenPaalegg: boolean;
   utsagn: BestridtUtsagn[];
 }
 
@@ -262,9 +264,12 @@ export interface Utledning {
    * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter
    * § 32.2, eller frafalt pålegget, etter brevet eller enigheten om det. Venter en ny
    * påberopelsesversjon på svar, og var det siste svaret et frafall, er
-   * forholdet avklart ved frafallet (GR-U23).
+   * forholdet avklart ved frafallet (GR-U23). En endringsordre fra løsningen som omfatter
+   * saken, avklarer det når forholdet er en endring (`endringsordrenGirEnighet`).
    */
   forholdAvklart: boolean;
+  /** Endringsordren saken inngår i, avklarte forholdet (`endringsordrenGirEnighet`). */
+  avklartVedEndringsordren: boolean;
   /**
    * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens avslag på forholdet, også subsidiært til en
    * påberopt preklusjon, og det er byggherrens siste svar. Saken er da avsluttet (VS-U146

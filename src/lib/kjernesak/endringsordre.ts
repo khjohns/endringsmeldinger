@@ -7,29 +7,42 @@
  */
 
 import {
+  avslaarForholdet,
   betegnelsen,
   dager,
+  endringsordrenGirEnighet,
   endringsordretittel,
+  enighetensVirkning,
   enighetenOmDagene,
-  forholdetErEnEndring,
   fristnoekkel,
   innholdIFristen,
   innholdIVederlaget,
   KJERNE,
   kraveneISaken,
+  kravposterI,
   kravetsNoekkel,
   kroner,
   lesJournal,
   paaleggetErEtValg,
+  preklusjonPaaberopt,
+  sakenForPaalegget,
   sakensKode,
   sakstittelen,
   utled,
+  venterPaaTilbud,
   utstedelse,
 } from '#kjerne/innganger/endringsordre.ts';
 import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { hentKjernesak } from '#lib/api/kjerne.ts';
 import { brevFraRad, stemplet, type Brev, type Saksmerking } from './brevtekst';
-import type { Avvisning, Journalrad, Oppgjoersform, Sakskode } from '#kjerne/typer.ts';
+import {
+  KRAVSPOR,
+  type Avvisning,
+  type Journalrad,
+  type Kravspor,
+  type Oppgjoersform,
+  type Sakskode,
+} from '#kjerne/typer.ts';
 import { somJournal } from './journal';
 
 /** Saken med journalen, den tildelte koden og versjonen som ble lest (EO-U25, LV-U47). */
@@ -77,16 +90,19 @@ export const sakskortet =
  * Brevet med endringsordren i en ny EO-sak (EO-U49 punkt 1 og 20, #3000), laget av kjernen med
  * `utstedelse` slik serveren lager det, mot KOE-sakene slik skjemaet har lest dem. Avvisningen
  * står ved skjemaet før brevkontrollen. Serveren prøver sakene igjen med versjonene skjemaet
- * leste, og brevet må stemme med det byggherren så (MM-U58).
+ * leste, og brevet må stemme med det byggherren så (MM-U58). `endringsordrene` er EO-sakene KOE-sakene
+ * bestrider utsagn i (`bestridtEndringsordre`).
  */
 export function endringsordreMotNySak(
   kommando: object,
   sakId: string,
   merking: Saksmerking,
-  omfattet: ReadonlyMap<string, LestKoeSak>
+  omfattet: ReadonlyMap<string, LestKoeSak>,
+  endringsordrene: ReadonlyMap<string, LestKoeSak>
 ): Brev {
   const utfall = utstedelse(kommando, stemplet(sakId, 'BH', merking), omfattet, KJERNE, {
     sendes: false,
+    endringsordrene,
   });
   if (!utfall.godtatt) return { avvisning: utfall.avvisning };
   return brevFraRad(utfall.brev);
@@ -142,11 +158,44 @@ export type KravISkjemaet = {
  */
 export const spoerOmPaalegget = (sakene: readonly Pick<SakIProsjektet, 'journal'>[]): boolean =>
   paaleggetErEtValg(
-    sakene.map(({ journal }) => {
-      const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
-      return !u.forstaatt || forholdetErEnEndring(u);
-    })
+    sakene.map(({ journal }) =>
+      sakenForPaalegget(utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler))
+    )
   );
+
+/** EO-saken KOE-saken bestrider utsagn i, eller `null` (EO-U54). */
+export const bestridtEndringsordre = (journal: Journalrad[]): string | null =>
+  utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler).bestridelsen?.endringsordre ?? null;
+
+/** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */
+export interface EndretStandpunkt {
+  /** Byggherrens siste svar på forholdet, som endringsordren erstatter. */
+  svaret: 'innsigelse' | 'avslag';
+  /** Sporene der partene er enige om kravet, eller noen av kravpostene, og enigheten er betinget. */
+  betinget: Kravspor[];
+}
+
+/** Standpunktet endringsordren endrer, eller `null` når byggherren ikke har svart eller ikke endrer svaret. */
+export function endretStandpunkt(journal: Journalrad[]): EndretStandpunkt | null {
+  const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
+  const svar = u.spor.forhold.sisteSvar;
+  if (!u.forstaatt || !svar || !endringsordrenGirEnighet(u)) return null;
+  const innsigelse = preklusjonPaaberopt(svar);
+  if (!innsigelse && !avslaarForholdet(svar)) return null;
+  return {
+    svaret: innsigelse ? 'innsigelse' : 'avslag',
+    betinget: KRAVSPOR.filter((spor) => {
+      const { gjeldendeKrav: krav, gjeldendeSvar } = u.spor[spor];
+      if (spor === 'frist' || !krav || !gjeldendeSvar)
+        return enighetensVirkning(u, spor) === 'betinget';
+      // OV-U115 punkt 25: kravpostene som venter på tilbud, er ikke med i enigheten.
+      const poster = kravposterI(krav).flatMap((p) =>
+        venterPaaTilbud(gjeldendeSvar, p.id) ? [] : [p.id]
+      );
+      return poster.length > 0 && enighetensVirkning(u, spor, poster) === 'betinget';
+    }),
+  };
+}
 
 /**
  * Kravene i KOE-saken byggherren tar stilling til i skjemaet, eller avvisningen kjernen gir for

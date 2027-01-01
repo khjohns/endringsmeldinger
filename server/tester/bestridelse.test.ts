@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
+import { KLAR_OVER } from '../../kjerne/tester/brevsak.ts';
 import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
 import { utledJournal } from '../../kjerne/sakstyper/register.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
@@ -231,6 +232,45 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
       status: 400,
       kropp: { rule: 'UTSAGNET_ER_GJORT_OPP' },
     });
+  });
+
+  it('lagrer at endringsordren var uten pålegg, og byggherren må svare på om den neste pålegger en endring (EO-U87, #3699)', async () => {
+    const svikt = await opprettKjernesak(o);
+    const paaberopt = await sendKommando(server.url, o, svikt, {
+      versjon: 1,
+      kommando: {
+        ...PAABEROPELSE,
+        innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+      },
+    });
+    expect(paaberopt.status, JSON.stringify(paaberopt.kropp)).toBe(201);
+    const posten = { spor: 'vederlag', gjelder: [], omtale: 'Ventingen.', oppgjoersform: 'tilbud' };
+    const { eo, utsagn } = await utsted([svikt], {
+      paalegger_endring: false,
+      poster: [{ ...posten, beloep: 150_000 }],
+    });
+    const kropp = await nyKoe(bestridelse(eo, utsagn));
+    expect((await opprett(kropp)).status).toBe(201);
+    const koe = kropp.ny_sak_id;
+    expect((await journalen(koe)).at(-1)!.data.utsagn).toContainEqual(
+      expect.objectContaining({
+        art: 'bestridelse_av_utsagn',
+        endringsordre: eo,
+        uten_paalegg: true,
+      })
+    );
+    const utstedt = (k: unknown) => post('/api/kjerne/endringsordrer', o.bh, k);
+    const ny = await endringsordrekroppen(o, [koe], {
+      paalegger_endring: false,
+      poster: [{ ...posten, beloep: 200_000, erstatter: utsagn }],
+    });
+    const avvist = await utstedt({
+      ...ny,
+      kommando: { ...ny.kommando, paalegger_endring: undefined },
+    });
+    expect(avvist).toMatchObject({ status: 400, kropp: { rule: 'PAALEGGET_ER_IKKE_BESVART' } });
+    const sendt = await utstedt({ ...ny, kommando_id: randomUUID() });
+    expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
   });
 
   it('en annen KOE kan ikke bestride det samme utsagnet, og skriver ingenting', async () => {

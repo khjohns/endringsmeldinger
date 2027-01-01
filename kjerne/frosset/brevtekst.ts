@@ -673,11 +673,14 @@ export interface OmfattetSak {
   kravbrevene: readonly Kravbrev[];
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
-  /**
-   * EO-U49 punkt 19 (EO-U47): påberopelsen når saken gjelder svikt eller et annet forhold som ikke
-   * er en endring, og ellers `null`.
-   */
-  ikkeEnEndring: Krav | null;
+  /** Den gjeldende påberopelsen. */
+  forholdet: Krav;
+  /** EO-U49 punkt 19 (EO-U47): forholdet er en endring. Ellers får saken den faste teksten. */
+  gjelderEndring: boolean;
+  /** Utsagnene saken bestrider, med postene bak dem, som en post uten krav kan erstatte (EO-U49 punkt 39). */
+  bestridt: readonly string[];
+  /** Endringsordren saken bestrider, med koden, som «endringsordre EO-1». */
+  bestridtEndringsordre: string | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
   kravene: readonly Kravet[];
   /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25). */
@@ -748,16 +751,17 @@ export function endringsordretekst(
           s.enigIForholdet ? [ord.sakene.enigIForholdet(omtalt[i])] : []
         ),
         ...sakene.flatMap((s, i) =>
-          s.ikkeEnEndring
+          !s.gjelderEndring
             ? [
                 ord.sakene.ikkeEnEndring(
                   omtalt[i],
-                  navnetPaaForholdet(s.ikkeEnEndring),
+                  s.bestridtEndringsordre ?? navnetPaaForholdet(s.forholdet).toLowerCase(),
                   (['vederlag', 'frist'] as const).filter((spor) =>
                     poster.some(
                       (p) =>
                         p.spor === spor &&
-                        s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder))
+                        (s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder)) ||
+                          p.erstatter?.some((id) => s.bestridt.includes(id)))
                     )
                   )
                 ),

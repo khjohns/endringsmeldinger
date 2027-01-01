@@ -11221,7 +11221,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3288d',
     feilklasse: 'byggherren kan svare nei også når en av sakene gjelder en endring (EO-U71, #3288)',
     fil: 'kjerne/kommandoer/endringsordre.ts',
-    endringer: [['!gjelderEndring.includes(true)', 'gjelderEndring.includes(false)']],
+    endringer: [
+      ['!forstaatte.some((s) => s.gjelderEndring)', 'forstaatte.some((s) => !s.gjelderEndring)'],
+    ],
     mal: ['med en sak om en endring og en om svikt står pålegget'],
   },
   {
@@ -11387,6 +11389,109 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['    !valgfri(skjemaet, felt, p.id) ||\n', '    true ||\n']],
     mal: ['spørsmålet står ikke ved P2, og svaret kan sendes uten'],
   },
+  {
+    id: 'F3639a',
+    feilklasse:
+      'endringsordren sier at byggherren er enig i forholdet også når det er avklart (EO-U49 punkt 19, GR-U41 punkt 3, #3639)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['!u.forholdAvklart && forholdetErEnEndring(u)', 'forholdetErEnEndring(u)']],
+    mal: ['sier det ikke når byggherren har godkjent forholdet'],
+  },
+  {
+    id: 'F3639b',
+    feilklasse:
+      'endringsordren sier ikke at byggherren er enig når svaret har en innsigelse etter punkt 32.2 (EO-U80, EO-U86, #3639)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [
+      [
+        '!u.forholdAvklart && forholdetErEnEndring(u)',
+        '!u.forholdAvklart && !u.spor.forhold.gjeldendeSvar?.innsigelser?.length && forholdetErEnEndring(u)',
+      ],
+    ],
+    mal: ['subsidiært svart «godkjent»', 'når innsigelsen er godtatt'],
+  },
+  {
+    id: 'F3639c',
+    feilklasse: 'enigheten er fortsatt betinget etter endringsordren (SU-52, EO-U80, #3639)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [['    virkning.forholdAvklart = true;\n', '']],
+    mal: ['enigheten er ikke lenger betinget når endringsordren er sendt'],
+  },
+  {
+    id: 'F3639d',
+    feilklasse:
+      'endringsordren avklarer forholdet også i en sak om svikt (EO-U49 punkt 19, EO-U47, #3639)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['!u.forholdAvklart && forholdetErEnEndring(u)', '!u.forholdAvklart']],
+    mal: ['enigheten er fortsatt betinget når endringsordren omfatter en sak om svikt'],
+  },
+  {
+    id: 'F3639e',
+    feilklasse: 'kravene står som subsidiære etter endringsordren med enigheten (EO-U80, #3639)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [['staar[n].subsidiaer = [];', ';']],
+    mal: ['enigheten er ikke lenger betinget når endringsordren er sendt'],
+  },
+  {
+    id: 'F3639f',
+    feilklasse:
+      'skjemaet sier ikke at enigheten er betinget når endringsordren er et nytt svar på forholdet (EO-U80, #3639)',
+    fil: 'src/lib/kjernesak/endringsordre.ts',
+    endringer: [["enighetensVirkning(u, spor, poster) === 'betinget'", 'false']],
+    mal: ['skjemaet sier at endringsordren er et nytt svar'],
+  },
+  {
+    id: 'F3639g',
+    feilklasse:
+      'et utsagn endringsordren har gjort opp, kan bestrides igjen når avslaget var godtatt med vilkår (EO-U49 punkt 40, #3639)',
+    fil: 'kjerne/utledning/bestridelsen.ts',
+    endringer: [['u.avklartVedEndringsordren && siste', 'false && siste']],
+    mal: ['er avslaget i KOE-18 godtatt med vilkår om forholdet, har EO-2 gjort opp utsagnet'],
+  },
+  {
+    id: 'F3699a',
+    feilklasse: 'bestridelsen lagrer ikke at endringsordren var uten pålegg (DM-06, EO-U87, #3699)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [['...(bestridt.utenPaalegg ? { uten_paalegg: true } : {}),', '']],
+    mal: ['brevet i EO-2 har ikke noe pålegg', 'i tredje ledd har heller ikke EO-3'],
+  },
+  {
+    id: 'F3699b',
+    feilklasse:
+      'en sak som bestrider en endringsordre med pålegg, regnes som en sak om svikt (EO-U87, #3699)',
+    fil: 'kjerne/kommandoer/bestridelse.ts',
+    endringer: [['endringsordreutsagnet.paalegger_endring === false', 'true']],
+    mal: ['hadde EO-1 et pålegg, har EO-2 pålegget'],
+  },
+  {
+    id: 'F3699c',
+    feilklasse:
+      'en sak som bestrider en endringsordre uten pålegg, regnes som en endring (EO-U87, #3699)',
+    fil: 'kjerne/spor/forhold/utledning.ts',
+    endringer: [['!bestridelsen?.utenPaalegg', 'true']],
+    mal: [
+      'enigheten i KOE-18 er fortsatt betinget når EO-2 er sendt',
+      'omfatter EO-2 også en sak om en endring',
+    ],
+  },
+  {
+    id: 'F3699d',
+    feilklasse:
+      'skjemaet leser ikke endringsordren saken bestrider, så brevet ikke kan lages (EO-U87, #3699)',
+    fil: 'src/lib/components/varden/Endringsordre.svelte',
+    endringer: [['...(eo ? { bestrider: await hentSak(eo) } : {})', '']],
+    mal: ['for en sak som bestrider en endringsordre uten pålegg, svarer byggherren'],
+  },
+  {
+    id: 'F3699e',
+    feilklasse:
+      'skjemaet regner en sak kjernen ikke forstår, som en sak om en endring (MM-U2, #3699)',
+    fil: 'kjerne/kommandoer/endringsordre.ts',
+    endringer: [[": 'ikke_forstaatt';", ': { gjelderEndring: true };']],
+    mal: [
+      'en sak kjernen ikke forstår, teller ikke med når skjemaet har den sammen med en sak om svikt',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
@@ -11422,6 +11527,7 @@ function testnavn(): Test[] {
         'kjerne/',
         'sprakprove/kjernelagring/',
         'src/lib/kjernesak/__tests__/varseletforposten.test.ts',
+        'src/lib/components/varden/__tests__/Endringsordre.test.ts',
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varselsvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
