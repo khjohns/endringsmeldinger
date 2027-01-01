@@ -85,9 +85,9 @@ mener hvis den ikke gjør det. En strek betyr at byggherren ikke har noen innsig
 | LS-04 | Fradrag på 100 000 kr | Fradrag på 60 000 kr | Kravet er tapt, og −100 000 kr står | Fradrag på 130 000 kr | Svaret tas imot | Ja, −130 000 kr er lavere enn −100 000 kr | EO-U89 |
 | LS-05 | 20 dager | 40 dager | Kravet er tapt, og 20 dager står | 10 dager | Svaret tas imot | Ja | EO-U89 |
 | LS-06 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 180 000 kr | Svaret tas imot | Nei, det er ikke lavere | EO-U89 |
-| LS-07 | 20 dager | 40 dager | Byggherren skriver 25 dager | 15 dager | Svaret tas ikke imot. De 25 dagene står ikke fordi kravet er tapt, og de er bedre for totalentreprenøren enn 15 | – | EO-U89, VS-U146 punkt 15 |
+| LS-07 | 20 dager | 40 dager | Byggherren skriver 25 dager | 15 dager | Svaret tas ikke imot. De 25 dagene står ikke fordi kravet er tapt, og de er bedre for totalentreprenøren enn 15 | – | VS-U146 punkt 15, EO-U89, lesning b |
 | LS-08 | Post på 180 000 kr | 300 000 kr | – | 320 000 kr | Svaret tas ikke imot. Det er høyere enn kravet | – | KA-U88 punkt 3 |
-| LS-09 | 20 dager for frist 1 og 5 dager for frist 2 | 40 og 10 dager | – | 30 og 3 dager | Svaret tas imot | Ja, for frist 2 | EO-U89, EO-U83 |
+| LS-09 | 20 dager for frist 1 og 5 dager for frist 2 | 40 og 10 dager | – | 30 og 3 dager | Svaret tas imot | Ja, for frist 2 | EO-U89, lesning c, EO-U83, lesning |
 
 ## <a id="krev-det"></a>«Krev det byggherren godkjente» (KA-U92)
 
@@ -171,7 +171,7 @@ lesningene i [EO-U81](../plans/vedtak.md#eo-u81), [EO-U83](../plans/vedtak.md#eo
 | ÅP-01 | KF-12 og KF-13 |
 | ÅP-02 | FD-16 |
 | ÅP-03 | FD-10 |
-| ÅP-04 | KG-01 og KG-02 |
+| ÅP-04 | KG-01 og KG-02, for én post. Se også ÅP-11 og ÅP-12 |
 | ÅP-05 | LS-01 |
 | ÅP-06 | FD-12 |
 | ÅP-07 | FR-05 og FR-06 |
@@ -182,3 +182,6 @@ Disse radene er åpne:
 | --- | --- | --- |
 | ÅP-08 | Et fradrag for 400 m² uten beløp erstattes av et for 450 m², og byggherren sier at det ikke blir mindre | **Åpen.** Om godkjenneren også skal bekrefte det. EO-U88 sier bare at godkjenneren bekrefter et anslag |
 | ÅP-09 | Fradraget er uten beløp, og byggherren svarer i KOE-en at det skal bli 60 000 kr | **Åpen.** Om byggherren må bekrefte svaret, når det ikke kan regnes ut om det er lavere enn det som står. EO-U89 sier bare at byggherren bekrefter når svaret er lavere |
+| ÅP-10 | To fradrag på 100 000 og 50 000 kr erstattes av ett på 120 000 kr | **Åpen.** Om verdien er 30 000 kr, der de to ses samlet, eller om hvert fradrag regnes for seg. EO-U88 gjelder ett fradrag |
+| ÅP-11 | Byggherren har svart 240 000 kr for én post og 0 kr for en annen på 180 000 kr. Begge er bestridt i samme krav | **Åpen.** Om «Krev det byggherren godkjente» vises. KA-U92 sier at poster på 0 kr trekkes, og da står den andre posten på 180 000 kr |
+| ÅP-12 | Posten er 180 000 kr, og byggherren har svart 180 000 kr | **Åpen.** Om totalentreprenøren kan kreve nøyaktig det som alt står, så «Krev det byggherren godkjente» vises |
