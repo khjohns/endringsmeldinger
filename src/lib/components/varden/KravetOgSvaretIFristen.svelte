@@ -12,12 +12,14 @@
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
-  import type { EndringsordrenISaken } from './endringsordresvaret';
+  import { endringsordrenFor, type EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
   import type { Brevet, Fristtabellen, Sideprops } from './lesing';
-  import { FRISTEN, FRISTSVAR, VEDERLAGET } from './tekster';
+  import { ENDRINGSORDREN, FRISTEN, FRISTSVAR, VEDERLAGET } from './tekster';
+  import { tidligereSvarI } from './tekster/standpunktliste';
   import { gjeldendeFrist, stoerstAntall, type KravetOgSvaretIFristen } from './fristoversikt';
 
   let {
@@ -49,6 +51,8 @@
   const tidligere = $derived(svareneFoer(u, 'frist', k.svarbrev?.id ?? null));
 
   const svart = $derived(k.svarbrev !== null);
+  /** Svaret i brevet når endringsordren er byggherrens siste svar på kravet (EO-U49 punkt 69). */
+  const erstattet = $derived(endringsordrenFor(u, 'frist') === 'svaret' ? k.svarbrev : null);
   /** Et krav som er trukket eller falt bort, har ikke ny frist (EO-U76 punkt 1). */
   const staar = $derived(u.spor.frist.gjeldendeKrav !== null);
   const nyFristVed = (fristId: number | null, dagene: number) => {
@@ -60,22 +64,38 @@
   const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
 </script>
 
-<Kravkort tittel={FRISTEN.kortet} kilde={VEDERLAGET.kilde(k.kravbrev, k.svarbrev)} {steg}>
+<Kravkort
+  tittel={FRISTEN.kortet}
+  kilde={VEDERLAGET.kilde(k.kravbrev, erstattet ? null : k.svarbrev)}
+  {steg}
+>
+  {#if erstattet}
+    <p class="erstattet">
+      <Endringsordrenavn eo={endringsordren} />
+      {ENDRINGSORDREN.erSvaret('frist')}
+    </p>
+  {/if}
   {#if k.felles.grunner.length || k.felles.standpunkter.length}
     <section class="del" aria-labelledby={`${uid}-alle`}>
       <h3 id={`${uid}-alle`}>
         {k.frister.some((f) => f.gjelderIkke.length) ? FRISTEN.vurderingen : FRISTEN.forAlle}
       </h3>
-      <Standpunktliste liste={k.felles} nivaa="h4" leder {tidligere} />
+      <Standpunktliste
+        liste={k.felles}
+        nivaa="h4"
+        leder
+        {tidligere}
+        {...erstattet ? { overskrift: tidligereSvarI(erstattet) } : {}}
+      />
     </section>
   {/if}
 
   <section class="del" aria-labelledby={svart ? `${uid}-per` : undefined}>
     {#if svart}<h3 id={`${uid}-per`}>{FRISTEN.perFrist}</h3>{/if}
     {#if k.forbehold && forhold.vilkaar.length}
-      <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
+      <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar, erstattet)}</p>
     {:else if (forhold.betingelse || endringsordrenSvarer) && !k.forbehold}
-      <p class="dempet">{VEDERLAGET.betinget}</p>
+      <p class="dempet">{erstattet ? VEDERLAGET.betingetI(erstattet) : VEDERLAGET.betinget}</p>
       {#if endringsordrenSvarer}<p class="dempet">{VEDERLAGET.endringsordrenErSvaret}</p>{/if}
     {/if}
     <p class="dempet">
@@ -122,7 +142,7 @@
             {@const ny = nyFristVed(f.fristId, l.dager)?.nyDato}
             <li>
               <Maalrad
-                navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser)}
+                navn={FRISTEN.alternativ(l.ved, f.dager!.innsigelser, erstattet)}
                 verdi={dager(l.dager)}
                 etter={ny ? FRISTEN.nyFrist(ny) : null}
                 andel={l.dager && l.dager !== alternativer[i - 1]?.dager ? andel(l.dager) : null}
@@ -172,6 +192,11 @@
     margin-bottom: var(--spacing-2);
     font-size: 14px;
     font-weight: 600;
+  }
+  .erstattet {
+    margin-bottom: var(--spacing-5);
+    font-size: 14px;
+    color: var(--ink-2);
   }
   .dempet,
   .avslag,

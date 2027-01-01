@@ -49,8 +49,11 @@ export const VEDERLAGET = haerdet({
   betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
   /** EO-U49 punkt 15: ved vilkåret svaret ble sendt med, og i forbeholdet. */
   endringsordrenErSvaret: 'Endringsordren er byggherrens svar på forholdet.',
-  senereVilkaar: (vilkaar: Innsigelsen[]): string =>
-    `Svaret gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
+  /** `svaret` er brevet når endringsordren er det siste svaret, og teksten ikke står under det. */
+  betingetI: (svaret: Brevref) =>
+    `Svaret i ${brevref(svaret)} gjelder bare dersom forholdet gir grunnlag for kravet.`,
+  senereVilkaar: (vilkaar: Innsigelsen[], svaret: Brevref | null = null): string =>
+    `Svaret${svaret ? ` i ${brevref(svaret)}` : ''} gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
 
   godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + midtISetning(vilkaar),
@@ -62,6 +65,8 @@ export const VEDERLAGET = haerdet({
   /** Kravet er trukket eller falt bort uten et svar. */
   krevde: 'Totalentreprenøren krevde',
   godkjenner: 'Byggherren godkjenner',
+  /** Beløpet i svaret før endringsordren, som er det siste svaret (#3728). */
+  godkjente: 'Byggherren godkjente',
   ikkeSvart: 'Byggherren har ikke svart på dette kravet.',
   /** Beløpet i et krav i registreringene i høyre kolonne, med hjemlene kravet også varsler etter (U-12). */
   kravbeloep: (beloep: number, varsler: readonly string[] = []) =>

@@ -14,11 +14,13 @@
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
-  import type { EndringsordrenISaken } from './endringsordresvaret';
+  import { endringsordrenFor, type EndringsordrenISaken } from './endringsordresvaret';
+  import Endringsordrenavn from './Endringsordrenavn.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
-  import { VEDERLAGET } from './tekster';
+  import { ENDRINGSORDREN, VEDERLAGET } from './tekster';
+  import { tidligereSvarI } from './tekster/standpunktliste';
   import { postIRaden, varsleneFoerArbeidet, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -43,6 +45,10 @@
   const uid = $props.id();
   const forhold = $derived(forholdetIKortet(u, 'vederlag', alle));
   const tidligere = $derived(svareneFoer(u, 'vederlag', k.svarbrev?.id ?? null));
+  /** Endringsordren er byggherrens siste svar på kravet, etter svaret i brevet (EO-U49 punkt 69). */
+  const erErstattet = $derived(
+    k.svarbrev !== null && endringsordrenFor(u, 'vederlag') === 'svaret'
+  );
   const faltBort = $derived(bortfalletISporet(u, 'vederlag') !== null);
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
@@ -86,9 +92,15 @@
 
 <Kravkort
   tittel={VEDERLAGET.kortet}
-  kilde={`${VEDERLAGET.kilde(k.kravbrev, k.svarbrev)} · ${VEDERLAGET.eksMva}`}
+  kilde={`${VEDERLAGET.kilde(k.kravbrev, erErstattet ? null : k.svarbrev)} · ${VEDERLAGET.eksMva}`}
 >
   <div class="maalestokk" style:--steg={steg}>
+    {#if erErstattet}
+      <p class="erstattet">
+        <Endringsordrenavn eo={endringsordren} />
+        {ENDRINGSORDREN.erSvaret('vederlag')}
+      </p>
+    {/if}
     {#if k.krevd !== null}
       <Maalrad
         navn={faltBort ? VEDERLAGET.krevde : VEDERLAGET.krever}
@@ -101,6 +113,7 @@
       />
     {/if}
     {#if k.svarbrev}
+      {#if erErstattet}<h3 class="tidligere-svar">{tidligereSvarI(k.svarbrev)}</h3>{/if}
       {#if k.forbehold && forhold.vilkaar.length}
         <p>{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
       {:else if k.liste.grunner.length}
@@ -109,12 +122,21 @@
           <p>{VEDERLAGET.endringsordrenErSvaret}</p>
         {/if}
       {/if}
-      <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder {tidligere} />
+      <Standpunktliste
+        liste={k.liste}
+        nivaa="h3"
+        poster={k.poster}
+        leder
+        {tidligere}
+        {...erErstattet ? { overskrift: null } : {}}
+      />
       {#if k.godkjent !== null}
         <Maalrad
           navn={k.vilkaar.length
             ? VEDERLAGET.godkjentPaaVilkaar(VEDERLAGET.lagetVilkaar(k.vilkaar))
-            : VEDERLAGET.godkjenner}
+            : erErstattet
+              ? VEDERLAGET.godkjente
+              : VEDERLAGET.godkjenner}
           verdi={kroner(k.godkjent)}
           poster={postfordeling('godkjent')}
           andel={andel(k.godkjent)}
@@ -267,6 +289,15 @@
     margin-top: var(--spacing-3);
     font-size: 14px;
     color: var(--ink-2);
+  }
+  .erstattet {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .tidligere-svar {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-3);
   }
   .ikke-svart {
     margin-top: 6px;

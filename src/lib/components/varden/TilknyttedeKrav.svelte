@@ -110,7 +110,8 @@
     if (k.svaret) {
       const betingelse = betingelsenVedVisning(u, k.spor);
       if (!betingelse) return null;
-      if (betingelse === 'ubesvart' || !k.grunner.length) return VEDERLAGET.betinget;
+      if (betingelse === 'ubesvart' || !k.grunner.length)
+        return iEndringsordren(k.spor) ? VEDERLAGET.betingetI(k.svaret.brev) : VEDERLAGET.betinget;
     }
     if (!k.grunner.length) return null;
     return k.svaret
@@ -191,7 +192,7 @@
     id={`${uid}-tittel`}
     nivaa={2}
     retning="hoeyre"
-    status={FORHOLDET.tilknyttedeKilde(kravene.filter((k) => !k.tomt).length)}
+    status={FORHOLDET.tilknyttedeKilde(kravene.flatMap((k) => (k.tomt ? [] : [k.spor])))}
   >
     {#snippet tittel()}{FORHOLDET.tilknyttede}{/snippet}
     {#if kravene.length}
@@ -241,23 +242,7 @@
                 </div>
               {/if}
               {#if !k.tomt}<div class="del">
-                  {#if k.svaret}
-                    {@const s = svarradene(k)}
-                    {@const antall = k.spor === 'vederlag' ? k.svaret.ubetingetAntall : 0}
-                    <p class="delhode">
-                      <span class="part">{FORHOLDET.byggherren}</span>
-                      <span class="brev">{brevref(k.svaret.brev)}</span>
-                      {#if s.hode || antall}<span class="verdi">
-                          {#if s.hode}<span class="num">{s.hode}</span
-                            >{#if antall}{@render utenFast(antall)}{/if}
-                          {:else if k.spor === 'vederlag' && (k.svaret.godkjent !== null || k.svaret.betingetAntall)}{FORHOLDET.utenFastBeloep(
-                              antall
-                            )}
-                          {:else}{FORHOLDET.ingenFastBeloep}{/if}</span
-                        >{/if}
-                    </p>
-                    {@render radene(s.rader)}
-                  {:else}
+                  {#if iEndringsordren(k.spor) || !k.svaret}
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="verdi dempet"
@@ -269,6 +254,27 @@
                             : FORHOLDET.ikkeSvart}{/if}</span
                       >
                     </p>
+                  {/if}
+                  {#if k.svaret}
+                    {@const s = svarradene(k)}
+                    {@const antall = k.spor === 'vederlag' ? k.svaret.ubetingetAntall : 0}
+                    <p class="delhode">
+                      <span class="part"
+                        >{iEndringsordren(k.spor)
+                          ? FORHOLDET.tidligereSvar
+                          : FORHOLDET.byggherren}</span
+                      >
+                      <span class="brev">{brevref(k.svaret.brev)}</span>
+                      {#if s.hode || antall}<span class="verdi">
+                          {#if s.hode}<span class="num">{s.hode}</span
+                            >{#if antall}{@render utenFast(antall)}{/if}
+                          {:else if k.spor === 'vederlag' && (k.svaret.godkjent !== null || k.svaret.betingetAntall)}{FORHOLDET.utenFastBeloep(
+                              antall
+                            )}
+                          {:else}{FORHOLDET.ingenFastBeloep}{/if}</span
+                        >{/if}
+                    </p>
+                    {@render radene(s.rader)}
                   {/if}
                 </div>{/if}
               {#if vilkaaret(k)}<p class="vilkaar">{vilkaaret(k)}</p>{/if}

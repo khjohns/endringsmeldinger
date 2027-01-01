@@ -8,7 +8,7 @@ import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN, LEGG_TIL, PUNKTART } from './korrespondansen';
 import { brevref, partene } from './felles';
 import { SKJEMA, VARSELTITLENE_I_TRAADEN } from './svaret';
-import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
+import type { Traaddel } from '../dokumentlista';
 import {
   dagensDato,
   dagerIgjen,
@@ -20,8 +20,11 @@ import {
   haerdet,
 } from './format';
 
-/** Ett ledd i datolinja: tekst, «gjeldende …» med vekt, eller en lenke til et brev. */
-export type Ledd = { tekst: string; sterk?: boolean } | { brev: Brevref };
+/** Ett ledd i datolinja: tekst, «gjeldende …» med vekt, eller en lenke til et brev eller endringsordren. */
+export type Ledd =
+  | { tekst: string; sterk?: boolean }
+  | { brev: Brevref }
+  | { endringsordren: true };
 
 /**
  * Brevtråden, felles for sidene for forholdet, vederlaget og fristen (#1898, U-5, U-8 og U-16 i
@@ -126,7 +129,7 @@ const TEKSTENE = haerdet({
  * (KA-U1, #2582). «Venter på svar» står når kjernen sier at kravet venter på svar etter sporets
  * betegnelse (MM-U30, #3084).
  */
-function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined): Ledd[][] {
+function relasjonene(d: Traaddel, ref: (id: string) => Brevref | undefined): Ledd[][] {
   const til = (id: string | null): Ledd[] => {
     const b = id === null ? undefined : ref(id);
     return b ? [{ brev: b }] : [];
@@ -138,9 +141,11 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
   const ut: Ledd[][] = [];
   if (d.art === 'krav') {
     const svaret = til(d.besvartI);
-    const hva = svaret.length
-      ? [{ tekst: d.sammenfall ? godkjentI : 'besvart i ' }, ...svaret]
-      : [];
+    const hva: Ledd[] = d.besvartIEndringsordren
+      ? [{ tekst: 'besvart i ' }, { endringsordren: true }]
+      : svaret.length
+        ? [{ tekst: d.sammenfall ? godkjentI : 'besvart i ' }, ...svaret]
+        : [];
     if (d.tilstand === 'gjeldende_krav')
       ut.push([
         { tekst: gjeldende, sterk: true },
@@ -204,7 +209,7 @@ export const TRAADEN = {
    * 30.11 i #2560).
    */
   datolinja: (
-    deler: readonly BrevetISporet[],
+    deler: readonly Traaddel[],
     spor: Spor,
     ref: (id: string) => Brevref | undefined
   ): Ledd[][] =>
