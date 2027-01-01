@@ -8498,6 +8498,34 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et varsel i en KOE som bestrider, står for seg'],
   },
   {
+    id: 'F3686k',
+    feilklasse:
+      'et krav som er trukket for seg, har avslutningen av forholdet i stedet for trekket i rapporten (MM-U80)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [["    if (kravetErTrukketForSeg(u, spor)) return 'trukket'; // MM-U80\n", '']],
+    mal: ['et krav som er trukket for seg, er trukket også når forholdet avsluttes etterpå'],
+  },
+  {
+    id: 'F3686l',
+    feilklasse: 'fristkravet som faller bort med påberopelsen, har ikke merke i rapporten (MM-U81)',
+    fil: 'src/lib/components/varden/rapporten.ts',
+    endringer: [
+      [
+        "      stilling === 'paaberopelsen_trukket' ||",
+        "      (spor === 'vederlag' && stilling === 'paaberopelsen_trukket') ||",
+      ],
+    ],
+    mal: ['kravene er falt bort når påberopelsen trekkes, også fristkravet'],
+  },
+  {
+    id: 'F3686m',
+    feilklasse:
+      'sakslisten har ikke merke ved et trukket krav når påberopelsen er trukket etterpå (MM-U80)',
+    fil: 'src/lib/components/varden/saksliste.ts',
+    endringer: [['(l.krav !== null || !linje.avsluttet_av_te)', '!linje.avsluttet_av_te']],
+    mal: ['kravet som er trukket for seg, er fortsatt trukket når påberopelsen trekkes etterpå'],
+  },
+  {
     id: 'F3098b',
     feilklasse:
       'raden viser det byggherren godkjenner subsidiært, som det prinsipale når byggherren avviser forholdet (OV-U33, U-7 i BF-53)',
@@ -11321,6 +11349,7 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
         'src/lib/components/varden/__tests__/rettetvarseldato.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
+        'src/lib/components/varden/__tests__/trukketOgFaltBort.test.ts',
         'src/lib/components/varden/__tests__/visTil.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
