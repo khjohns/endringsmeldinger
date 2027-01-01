@@ -11,6 +11,12 @@ import {
 import { erAvslag, kravposterUtenFastBeloep } from './lesing';
 import { SKJEMA, STILLING } from './tekster';
 
+/** Vilkåret når forholdet ikke er avklart. Godtakelsen av et helt avslag gjelder straks (HF-U35 punkt 1). */
+export const vilkaaretFor = (u: Utledning, enighet: Enighet): string[] =>
+  enighetenErBetinget(u, enighet) && !erAvslag(u.svar[enighet.grunnlag.svar]!.svar)
+    ? [STILLING.vilkaar]
+    : [];
+
 /**
  * Beløpet i enigheten, og postene i endringsordren som står når kravet mot dem er avslått (EO-U73
  * ledd 1). Er hele kravet avslått, står det i stedet for 0 kr (#3622). Tomt når enigheten er om et annet
@@ -24,9 +30,8 @@ export function vederlagetIAksepten(
   if (enighet?.grunnlag.utfall.beloep === undefined) return [];
   const uten = kravposterUtenFastBeloep(enighet.grunnlag.utfall, krav);
   const svaret = u.svar[enighet.grunnlag.svar]!.svar;
-  const iEnigheten = vederlagetIEnigheten(u, enighet);
-  const { beloep, avslaatt } = iEnigheten;
-  const heleKravetAvslaatt = iEnigheten.heleKravetAvslaatt || erAvslag(svaret);
+  const { beloep, avslaatt } = vederlagetIEnigheten(u, enighet);
+  const heleKravetAvslaatt = erAvslag(svaret);
   const poster = tilstandenIVederlaget(u);
   // #3631. Summen i enigheten teller tap som null, selv uten et oppgitt beløp.
   const harTall = poster.some(
@@ -51,7 +56,7 @@ export function vederlagetIAksepten(
     ];
   });
   return [
-    ...(enighetenErBetinget(u, enighet) ? [STILLING.vilkaar] : []),
+    ...vilkaaretFor(u, enighet),
     ...oppgjoer,
     ...(heleKravetAvslaatt
       ? [STILLING.avslaget]

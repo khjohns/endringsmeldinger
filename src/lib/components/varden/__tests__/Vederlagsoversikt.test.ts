@@ -123,6 +123,21 @@ describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
     return { k, kort, tilknyttet };
   }
 
+  it('viser ikke vilkåret når beløpet er det samme om innsigelsen fører fram (VS-U164)', () => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([FAST]));
+    svarVederlag(
+      s,
+      { P1: { ...DELVIS, hvis_for_sent: 100000 } },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const { kort, tilknyttet } = kortene(s.u());
+    for (const visning of [kort, tilknyttet]) expect(visning).toHaveTextContent('100 000 kr');
+    expect(kort).not.toHaveTextContent('Gjelder bare hvis');
+    expect(tilknyttet).not.toHaveTextContent('Hvis varselet etter punkt 34.1.2 kom i tide');
+  });
+
   it.each([
     { tap: 20000, ellers: FULLT, beloep: '125 000 kr', delvis: false },
     { tap: 0, ellers: DELVIS, beloep: '100 000 kr', delvis: true },

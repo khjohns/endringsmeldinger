@@ -658,7 +658,7 @@
   );
 
   const virkninger = $derived([
-    BREVSTEG.svaret,
+    BREVSTEG.valgene,
     ...(nyttSvar?.beslutningsgrunnlag.sammenfall ? [VIRKNING.sammenfall('fristforlengelse')] : []),
     ...(kjernesak.forbehold ? [VIRKNING.forbehold] : []),
     ...(nyttSvar?.standpunkter.some(

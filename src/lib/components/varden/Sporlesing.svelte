@@ -9,7 +9,6 @@
 <script lang="ts">
   import {
     avsluttetAvTe,
-    enighetenErBetinget,
     forserbareDager,
     innholdIFristen,
     bortfalletISporet,
@@ -50,7 +49,7 @@
   import Tomtspor from './Tomtspor.svelte';
   import Varselblokk from './Varselblokk.svelte';
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
-  import { vederlagetIAksepten } from './akseptvirkning';
+  import { vederlagetIAksepten, vilkaaretFor } from './akseptvirkning';
   import { aksepten, trekket as trekkingen } from './kommandoer';
   import { fokuser } from './mangler';
   import { sendeflyt, type Sendesteg } from './sendeflyt.svelte';
@@ -665,7 +664,7 @@
           : STILLING.omfatter(hjemmel, spor, mener)
       ),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav),
-      ...(spor === 'frist' && enighet && enighetenErBetinget(u, enighet) ? [STILLING.vilkaar] : []),
+      ...(spor === 'frist' && enighet ? vilkaaretFor(u, enighet) : []),
       ...(spor === 'forhold' ? saksvirkningen(kommando) : []),
       STILLING.kilde(svarbrevet),
       STILLING.heleSvaret(svarbrevet),
