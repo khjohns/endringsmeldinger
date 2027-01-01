@@ -89,6 +89,7 @@
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import { fraOpprettelsen, medEndringsordren, type Knytning } from './knyttedesaker';
+  import Foresporselsskjema from './Foresporselsskjema.svelte';
   import Innlegg from './Innlegg.svelte';
   /** Handlingene i fristen som åpner skjemaet for kravet (BF-20). */
   // Handlingstypene i fristen som holder kravskjemaet åpent, med varselet alene eller kravet valgt.
@@ -106,7 +107,7 @@
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
-    foresporselen,
+    type Foresporselsvalg,
     tomtSvar,
     tomtVarselsvar,
     valgFraSvaret,
@@ -150,6 +151,7 @@
     ENDRINGSORDREN,
     GODKJENNINGEN,
     VEDERLAGSVARSEL,
+    FORESPORSELEN,
     LEGG_TIL,
     KORRIGERING,
     KUNNSKAPSDATO,
@@ -360,49 +362,6 @@
     tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, tilGodkjenning, ...k }, spor);
   }
 
-  /**
-   * Det byggherren skriver i forespørselen om dager. Det står til brevet er sendt eller avbrutt.
-   * `usikker` er sendingen uten kjent utfall.
-   */
-  let foresporselsutkast = $state<{
-    gjelder: string;
-    begrunnelse: string;
-    usikker?: NonNullable<typeof kjernesak.ventende>;
-  } | null>(null);
-  /** Forespørselen `kommando` er lagret. Det byggherren har skrevet etter at den ble sendt, står. */
-  function foresporselenErSendt({ gjelder, utdypning }: Record<string, unknown>) {
-    const x = foresporselsutkast;
-    if (!x) return;
-    const naa: Record<string, unknown> = foresporselen(x.gjelder, x.begrunnelse);
-    if (naa.gjelder === gjelder && naa.utdypning === utdypning) foresporselsutkast = null;
-    else x.usikker = undefined;
-  }
-  /** Brevet sendes ikke på nytt når den forrige sendingen kan være lagret, som i `avklarFoerst`. */
-  async function seForesporselen(k: TilBrevkontrollen) {
-    const usikker = $state.snapshot(foresporselsutkast?.usikker);
-    if (usikker && u && usikker.versjon < u.versjon) {
-      const erSendt = await kjernesak.erSendt(usikker);
-      if (erSendt === null) {
-        melding = { tekst: USIKKERT, art: 'feil' };
-        return;
-      }
-      if (erSendt) {
-        foresporselenErSendt(usikker.kommando);
-        melding = { tekst: MOTTATT.sendtTil('TE'), art: 'sendt' };
-        return;
-      }
-      if (foresporselsutkast) foresporselsutkast.usikker = undefined;
-    }
-    // Forespørselen svarer ikke på et brev (U-2 i BF-47).
-    tilKontroll({
-      ...k,
-      sendTekst: BREVKONTROLL.sendSvaret,
-      tilbakeTil: 'saken',
-      svarerPaa: null,
-      utkast: null,
-    });
-  }
-
   /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
   function tilbakeTil(id: string | null) {
     const neste = tilUtkastet(id);
@@ -442,6 +401,7 @@
     varselsvar: tomtVarselsvar,
     varselbrevsvar: (): Varselbrevvalg => ({}),
     innlegg: (): Innleggsvalg => nyttInnlegg(),
+    foresporsel: (): Foresporselsvalg => ({ hvaGjelder: '', begrunnelse: '' }),
     korrespondanse: (): Lagttilvalg => tomtLagtTil(valgt),
   } satisfies { [A in Skjemaart]: () => Utkastvalg[A] };
   const svaretI = {
@@ -590,6 +550,8 @@
         return VEDERLAGSVARSEL.tittel;
       case 'korrespondanse':
         return korrespondansetittelen(x.gjelder);
+      case 'foresporsel':
+        return FORESPORSELEN.tittel;
       case 'innlegg':
         return x.valg.tittel.trim() || INNLEGGET.tittel;
       case 'varselbrevsvar': {
@@ -835,8 +797,6 @@
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
   function sendingenErFerdig(k: Kontroll) {
     sendes = null;
-    if (k.kommando.type === 'foresporsel' && foresporselsutkast && kjernesak.ventende)
-      foresporselsutkast.usikker = kjernesak.ventende;
     const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
   }
@@ -905,7 +865,6 @@
     const x = utkastet(k.utkast);
     const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
     if (x) brevetErSendt(x, k.kommando.type);
-    if (k.kommando.type === 'foresporsel') foresporselenErSendt(k.kommando);
     const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
@@ -1213,6 +1172,12 @@
       aapne: (n) => fristskjema(n === 'krav:frist' ? 'krav' : 'varsel'),
       vises: (x) => fristskjemaTilbudt(x),
       skjema: fristkrav,
+    },
+    foresporsel: {
+      noekler: ['sende_foresporsel:frist'],
+      aapne: () => aapneUtkast(finn('foresporsel') ?? nytt('foresporsel')),
+      vises: () => kjernesak.handlinger.includes('sende_foresporsel:frist'),
+      skjema: foresporsel,
     },
     forholdssvar: {
       // Det nye svaret har samme skjema som svaret, utfylt med det forrige (HF-U29, U-13 i BF-08).
@@ -1866,6 +1831,25 @@
   {/key}
 {/snippet}
 
+{#snippet foresporsel(u: Utledning, x: UtkastAv<'foresporsel'>)}
+  <Foresporselsskjema
+    {kjernesak}
+    {u}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      // Forespørselen svarer ikke på et brev (U-2 i BF-47).
+      tilKontroll({
+        ...k,
+        sendTekst: BREVKONTROLL.sendSvaret,
+        tilbakeTil: 'utkastet',
+        svarerPaa: null,
+        utkast: x.id,
+      });
+    }}
+  />
+{/snippet}
+
 {#snippet forholdssvar(u: Utledning, x: UtkastAv<'forholdssvar'>)}
   <Forholdssvar
     {kjernesak}
@@ -2274,8 +2258,6 @@
                 utkast: null,
               });
             }}
-            bind:foresporselsutkast
-            onforesporselbrev={(k) => void seForesporselen(k)}
           />
         {/key}
       {/if}

@@ -7,6 +7,7 @@ import type { Fristkravvalg } from './fristkrav';
 import type { Fristsvarvalg } from './fristsvar';
 import type {
   Byttevalg,
+  Foresporselsvalg,
   Henvisningsbrevvalg,
   Innleggsvalg,
   Korrigeringsvalg,
@@ -42,6 +43,7 @@ export interface Utkastvalg {
   varselsvar: Varselsvalg & { hjemmel?: '33.6.1' | '33.6.2' };
   varselbrevsvar: Varselbrevvalg;
   innlegg: Innleggsvalg;
+  foresporsel: Foresporselsvalg;
   korrespondanse: Lagttilvalg;
   /** Et utkast lagret i en annen form (`UTKASTFORMAT`). Bare tekstene brukes. */
   eldre: object;

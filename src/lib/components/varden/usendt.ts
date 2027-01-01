@@ -11,6 +11,7 @@ export interface Usendttekst {
 const NAVN: Record<string, string | undefined> = {
   tittel: USENDT.felt.tittel,
   tekst: USENDT.felt.tekst,
+  hvaGjelder: USENDT.felt.hvaGjelder,
   beskrivelse: USENDT.felt.beskrivelse,
   pns: USENDT.felt.pns,
   begrunnelse: USENDT.felt.begrunnelse,
