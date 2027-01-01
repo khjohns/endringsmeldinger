@@ -292,7 +292,13 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
       innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
     });
     const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
-    const u = utstedelse(kommando(['koe-17']), kontekst(), omfattet, KJERNE, { sendes: false });
+    const u = utstedelse(
+      kommando(['koe-17'], { paalegger_endring: false }),
+      kontekst(),
+      omfattet,
+      KJERNE,
+      { sendes: false }
+    );
     if (!u.godtatt) throw new Error(u.avvisning.melding);
     const tekst = JSON.stringify(u.brev.data);
     expect(tekst).toContain(

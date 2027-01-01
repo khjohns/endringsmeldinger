@@ -23,6 +23,16 @@ export const ENDRINGSORDREN = haerdet({
   sakstittel: 'Tittel',
   sakstittelHjelp: 'Står i sakslisten og i brevet.',
   endringen: 'Endringen',
+  /** EO-U71, når ingen av sakene gjelder en endring. Ved nei heter delen som i brevet. */
+  paaleggerEndring: 'Pålegger endringsordren også en endring?',
+  paaleggerEndringHjelp: 'Ingen av sakene gjelder en endring.',
+  ja: 'Ja',
+  nei: 'Nei',
+  svarPaaPaalegget: 'Svar på om endringsordren også pålegger en endring.',
+  utenPaalegg: 'Beskrivelse',
+  byggherrensBeskrivelse: 'Byggherrens beskrivelse',
+  beskrivelseUtenPaaleggHjelp: 'Beskriv det endringsordren gjelder. Brevet har ikke noe pålegg.',
+  beskrivUtenPaalegg: 'Beskriv det endringsordren gjelder.',
   beskrivelse: 'Beskrivelse av endringen',
   beskrivelseHjelp:
     'Beskriv hele endringen. Ta med følgene endringen har for SHA og kvalitet. Beskrivelsen er byggherrens pålegg.',

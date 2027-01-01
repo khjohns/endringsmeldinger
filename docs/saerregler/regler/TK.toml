@@ -1314,7 +1314,7 @@ dekker = ["X:kjerne/frosset/brevtekst.ts:utsagnstekst"]
 
 [[regel]]
 id = "TK-101"
-regel = "Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, og viser til sakene den omfatter med koden, tittelen, brevet med gjeldende påberopelse og brevene med de gjeldende kravene (LV-U117). En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, vederlaget og fristen. Følgene for SHA og kvalitet skriver byggherren i beskrivelsen."
+regel = "Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, eller bare beskrivelsen når byggherren har svart at den ikke pålegger en endring (EO-U71), og viser til sakene den omfatter med koden, tittelen, brevet med gjeldende påberopelse og brevene med de gjeldende kravene (LV-U117). En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, vederlaget og fristen. Følgene for SHA og kvalitet skriver byggherren i beskrivelsen."
 sted = [
   "kjerne/frosset/brevtekst.ts:endringsordretekst",
   "kjerne/format/brevet.ts:ENDRINGSORDREPUNKTENE",
@@ -1322,8 +1322,7 @@ sted = [
 belegg = ["EO-U79", "EO-U49 punkt 17, 20 og 25", "EO-U49 punkt 19–25"]
 tester = ["kjerne/tester/endringsordre.test.ts"]
 utfall = "med videre"
-endring = "Gjelder alle sakene svikt eller andre forhold som ikke er en endring, svarer byggherren på om ordren også pålegger en endring. Er svaret nei, har brevet ikke noe pålegg (EO-U71). En avsluttet sak kan ikke tas med, men nevnes ikke som omfattet (EO-U78)."
-grunn = "Feil i dag: brevet har alltid et pålegg, også når ingen av sakene gjelder en endring."
+endring = "En avsluttet sak kan ikke tas med, men nevnes ikke som omfattet (EO-U78)."
 dekning = "mangler"
 i_det_nye = "Endringsordren: Ikke noe brev med endringsordre"
 tema = ["flere saker", "endringsordren og flere saker"]

@@ -1836,6 +1836,13 @@
       "radetikett": "GFK-U37: Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien"
     },
     {
+      "id": "EO-U71",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u71",
+      "radetikett": "EO-U71: Skjemaet spør bare når alle sakene gjelder svikt eller andre forhold som ikke er en endring"
+    },
+    {
       "id": "EO-U72",
       "type": "vedtak",
       "dato": "2026-12-22",
@@ -4628,6 +4635,31 @@
         "POST_MOT_FRADRAGET_UTEN_BELOEP",
         "KRAVET_ER_MINDRE_ENN_FRADRAGET",
         "FRADRAG_MED_BELOEP_OG_POST"
+      ]
+    },
+    {
+      "id": "EO-33",
+      "tilfelle": "Byggherren sender en endringsordre som omfatter saker, og ingen av dem gjelder en endring.",
+      "forventet": "Byggherren svarer på om endringsordren også pålegger en endring, og svaret lagres. Uten svaret avvises den. Er svaret nei, har brevet ikke noe pålegg. Har endringsordren et fradrag for arbeid som går ut av kontrakten, må svaret være ja. Omfatter endringsordren ingen saker, eller minst én sak som gjelder en endring, står pålegget, og et svar avvises.",
+      "bh_standpunkt": "Byggherren sier om endringsordren også pålegger en endring.",
+      "rettslig_virkning": "Løsningen avgjør ikke om forholdet er en endring.",
+      "rettidighet": "Ikke vurdert av løsningen.",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U71",
+        "EO-U49",
+        "EO-U67"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/kommandoer/endringsordre.ts#hindrerPaalegget",
+        "kjerne/kommandoer/endringsordre.ts#paaleggetErEtValg",
+        "kjerne/frosset/brevtekst.ts#endringsordretekst"
+      ],
+      "regelkoder": [
+        "PAALEGGET_ER_IKKE_BESVART",
+        "PAALEGGET_ER_IKKE_ET_VALG",
+        "FRADRAG_UTEN_PAALEGG"
       ]
     },
     {

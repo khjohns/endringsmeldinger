@@ -94,7 +94,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Utfelling`](../src/lib/components/varden/Utfelling.svelte) | 2 | Et dempet ord med pil som åpner innholdet under, med streken til venstre (#3024). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 5 | Arket mens brevet skrives. |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 6 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
-| [`Valg`](../src/lib/components/varden/Valg.svelte) | 12 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
+| [`Valg`](../src/lib/components/varden/Valg.svelte) | 13 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 4 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
 | [`Valgfrittvarsel`](../src/lib/components/varden/Valgfrittvarsel.svelte) | 2 | Valget om å vise til et varsel når forholdet ikke krever et etter punkt 32.2 (VS-U167). |
 | [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 4 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |

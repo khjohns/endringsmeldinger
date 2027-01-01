@@ -17,7 +17,7 @@ import {
   gjeldendeKravene,
   utsagneneIEndringsordren,
 } from '../utledning/endringsordre.ts';
-import { erstattesMed } from '../utledning/oppgjoeret.ts';
+import { erFradrag, erstattesMed } from '../utledning/oppgjoeret.ts';
 import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { POSTFRIST_I_KOMMANDOEN, SAK_OPPRETTET, VEDERLAG_I_POSTEN } from '../format/format.ts';
@@ -77,6 +77,8 @@ export interface Utstedelse {
   omfatter: string[];
   /** Byggherrens pålegg, som beskriver hele endringen (EO-U49 punkt 20). */
   beskrivelse: string;
+  /** Byggherrens svar på om endringsordren pålegger en endring, når ingen av sakene gjelder en (EO-U71). */
+  paalegger_endring?: boolean;
   /** Postene om vederlag og frist (EO-U49 punkt 21–24). */
   poster?: PostIKommandoen[];
   /** Kravene og kravpostene byggherren avslår (EO-U49 punkt 69 og 70). */
@@ -184,6 +186,7 @@ const SKJEMA = objekt(
     sakstittel: TEKST,
     omfatter: { type: 'array', items: TEKST },
     beskrivelse: TEKST,
+    paalegger_endring: { type: 'boolean' },
     poster: { type: 'array', items: POST_I_KOMMANDOEN },
     avslag: {
       type: 'array',
@@ -338,6 +341,41 @@ function hindrer(
 }
 
 /**
+ * EO-U71: byggherren svarer på om endringsordren også pålegger en endring, når den omfatter saker og
+ * ingen av dem gjelder en endring. `gjelderEndring` har én verdi per sak (`forholdetErEnEndring`).
+ */
+export const paaleggetErEtValg = (gjelderEndring: readonly boolean[]): boolean =>
+  gjelderEndring.length > 0 && !gjelderEndring.includes(true);
+
+/** EO-U71: svaret mangler, er gitt uten at det er et valg, eller er nei når arbeid går ut. */
+function hindrerPaalegget(
+  k: Pick<Utstedelse, 'paalegger_endring' | 'poster'>,
+  sakene: readonly OmfattetSak[]
+): Avvisning | null {
+  if (!paaleggetErEtValg(sakene.map((s) => s.ikkeEnEndring === null)))
+    return k.paalegger_endring === undefined
+      ? null
+      : avvis(
+          'PAALEGGET_ER_IKKE_ET_VALG',
+          'Byggherren svarer bare på om endringsordren pålegger en endring når den omfatter saker, og ingen av dem gjelder en endring.'
+        );
+  if (k.paalegger_endring === undefined)
+    return avvis(
+      'PAALEGGET_ER_IKKE_BESVART',
+      'Ingen av sakene gjelder en endring. Svar på om endringsordren også pålegger en endring.'
+    );
+  const utgaar = (k.poster ?? []).some(
+    (p) => p.spor === 'vederlag' && !p.saerskilt && erFradrag(p)
+  );
+  return utgaar && !k.paalegger_endring
+    ? avvis(
+        'FRADRAG_UTEN_PAALEGG',
+        'Endringsordren har et fradrag for arbeid som går ut av kontrakten, så den må pålegge en endring.'
+      )
+    : null;
+}
+
+/**
  * Radene utstedelsen gir, eller avvisningen. `kontekst` har EO-saken: ID-en klienten ga, koden og
  * løpenummeret saken får, og basens klokke. `omfattet` har journalen og koden til hver sak
  * kommandoen omfatter, lest av serveren, og `inngaarI` koden til en EO-sak en av dem alt inngår i.
@@ -390,6 +428,8 @@ export function utstedelse(
     sakene.push(funnet.sak);
     forPostene.push(funnet.forPostene);
   }
+  const paalegget = hindrerPaalegget(k, sakene);
+  if (paalegget) return regelbrudd(paalegget);
   const provd = postene(k.poster ?? [], k.avslag ?? [], forPostene, kontekst);
   if ('feil' in provd) return { godtatt: false, ...provd };
 
@@ -418,6 +458,7 @@ export function utstedelse(
     art: 'endringsordre',
     omfatter: [...k.omfatter],
     beskrivelse: k.beskrivelse,
+    ...(k.paalegger_endring === undefined ? {} : { paalegger_endring: k.paalegger_endring }),
   };
   let brevtekst;
   try {

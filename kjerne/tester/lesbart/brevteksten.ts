@@ -667,7 +667,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   // EO-U49 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
-  ['Utsagn', 'utsagn', 'beskrivelse', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'Utsagn',
+    'utsagn',
+    'beskrivelse paalegger_endring',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
   [
     'OmfattetSak',
     'relasjon',
@@ -695,7 +700,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'tittel endringen sakene',
     ['frosset/brevtekst.ts', 'frosset/tekst.ts:ledeteksten'],
   ],
-  ['ENDRINGSORDRENS_ORD.endringen', 'brevtekst', 'overskrift paalegg ledetekst'],
+  [
+    'ENDRINGSORDRENS_ORD.endringen',
+    'brevtekst',
+    'overskrift overskriftUtenPaalegg paalegg ledetekst',
+  ],
   [
     'ENDRINGSORDRENS_ORD.sakene',
     'brevtekst',

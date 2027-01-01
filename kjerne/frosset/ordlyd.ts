@@ -399,6 +399,8 @@ export const ENDRINGSORDRENS_ORD = {
   endringen: {
     overskrift: 'Endringen',
     ledetekst: 'Beskrivelse av endringen',
+    /** EO-U71: uten pålegg står bare beskrivelsen. */
+    overskriftUtenPaalegg: 'Beskrivelse',
     paalegg:
       'Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.',
   },

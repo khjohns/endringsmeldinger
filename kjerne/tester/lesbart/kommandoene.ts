@@ -488,8 +488,28 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Utstedelse',
     'kommando',
-    'sakstittel omfatter beskrivelse',
+    'sakstittel omfatter beskrivelse paalegger_endring',
     ['kommandoer/endringsordre.ts:utstedelse'],
+  ],
+  // EO-U71: pålegget når ingen av sakene gjelder en endring.
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'erFradrag',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
+  ],
+  [
+    'Utstedelse',
+    'kommando',
+    'paalegger_endring poster',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
+  ],
+  ['OmfattetSak', 'relasjon', 'ikkeEnEndring', ['kommandoer/endringsordre.ts:hindrerPaalegget']],
+  [
+    'Endringsordrepost',
+    'kommando',
+    'spor saerskilt',
+    ['kommandoer/endringsordre.ts:hindrerPaalegget'],
   ],
   ['LestAnnenSak', 'relasjon', 'journal sakskode'],
   [

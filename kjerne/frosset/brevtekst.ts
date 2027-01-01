@@ -729,7 +729,10 @@ export function endringsordretekst(
     ...(utdypning === undefined ? {} : { utdypning }),
   });
   const avsnitt = [
-    punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
+    // EO-U71: bare byggherrens nei tar bort pålegget.
+    e.paalegger_endring === false
+      ? punkt(endringen, ord.endringen.overskriftUtenPaalegg, [], e.beskrivelse)
+      : punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
   ];
   const omtalt = sakene.map((s) =>
     s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)

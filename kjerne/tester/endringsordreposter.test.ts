@@ -536,12 +536,128 @@ describe('EO-U49 punkt 19 (EO-U47): setningen om sporene for en sak om svikt', (
     s.send('TE', FRISTKRAV);
     const { tekst } = godtatt(
       utsted([['koe-17', s, KOE_17]], {
+        paalegger_endring: false,
         poster: [vederlagspost([p1(s)])],
         avslag: [{ gjelder: fristkravet(s) }],
       })
     );
     expect(tekst).toContain('For dette forholdet gjelder endringsordren vederlagsjustering.');
   });
+});
+
+describe('EO-U71: pålegget når ingen av sakene gjelder en endring (#3288)', () => {
+  const paalegget =
+    'Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.';
+  const fradrag = (mer: Data): Data => ({
+    spor: 'vederlag',
+    gjelder: [],
+    omtale: 'Dør 12 utgår.',
+    oppgjoersform: 'enhetspriser',
+    ...mer,
+  });
+
+  function svikt(sakskode = KOE_17): Sak {
+    const s = sak(undefined, sakskode);
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    return s;
+  }
+  function endring(): Sak {
+    const s = sak(undefined, KOE_18);
+    s.send('TE', PAABEROPELSE);
+    return s;
+  }
+  /** Punktet «endringen» i brevet, og utsagnet i journalen. */
+  function endringen(u: ReturnType<typeof utsted>) {
+    if (!u.godtatt) throw new Error(u.avvisning.melding);
+    const { brevtekst, utsagn } = u.brev.data as {
+      brevtekst: { punkt: string; laast: string; utdypning?: string; ledetekst?: string }[];
+      utsagn: Utsagn[];
+    };
+    return { punktet: brevtekst[0], utsagnet: utsagn[0] };
+  }
+  const avvist = (u: ReturnType<typeof utsted>) => (u.godtatt ? null : u.avvisning.regel);
+
+  it('uten svaret avvises kommandoen, også med to saker som ikke gjelder en endring', () => {
+    expect(avvist(utsted([['koe-17', svikt(), KOE_17]]))).toBe('PAALEGGET_ER_IKKE_BESVART');
+    expect(
+      avvist(
+        utsted([
+          ['koe-17', svikt(), KOE_17],
+          ['koe-18', svikt(KOE_18), KOE_18],
+        ])
+      )
+    ).toBe('PAALEGGET_ER_IKKE_BESVART');
+  });
+
+  it('svaret nei lagres, og brevet har beskrivelsen uten pålegg', () => {
+    const { punktet, utsagnet } = endringen(
+      utsted([['koe-17', svikt(), KOE_17]], { paalegger_endring: false })
+    );
+    expect(utsagnet).toMatchObject({ art: 'endringsordre', paalegger_endring: false });
+    expect(punktet).toMatchObject({
+      punkt: 'endringen',
+      laast: 'Beskrivelse',
+      utdypning: 'Teknisk rom flyttes fra plan U1 til plan 2.',
+    });
+    expect(punktet).not.toHaveProperty('ledetekst');
+  });
+
+  it('svaret ja lagres, og brevet har pålegget', () => {
+    const { punktet, utsagnet } = endringen(
+      utsted([['koe-17', svikt(), KOE_17]], { paalegger_endring: true })
+    );
+    expect(utsagnet).toMatchObject({ paalegger_endring: true });
+    expect(punktet.laast).toBe(`Endringen\n\n${paalegget}`);
+    expect(punktet.ledetekst).toBe('Beskrivelse av endringen');
+  });
+
+  it.each([
+    ['uten beløp', { fradrag: true }],
+    ['med beløp', { beloep: -20000 }],
+  ])('et fradrag %s for arbeid som går ut, krever svaret ja', (_, mer) => {
+    const med = (svaret: boolean) =>
+      utsted([['koe-17', svikt(), KOE_17]], {
+        paalegger_endring: svaret,
+        poster: [fradrag(mer)],
+      });
+    expect(avvist(med(false))).toBe('FRADRAG_UTEN_PAALEGG');
+    expect(avvist(med(true))).toBeNull();
+  });
+
+  it('et tillegg, og et fradrag i den særskilte vederlagsjusteringen, kan stå uten pålegg (EO-U67)', () => {
+    for (const post of [
+      fradrag({ oppgjoersform: 'tilbud', beloep: 20000 }),
+      fradrag({ oppgjoersform: 'tilbud', beloep: -20000, saerskilt: 'produktivitet' }),
+    ])
+      expect(
+        avvist(utsted([['koe-17', svikt(), KOE_17]], { paalegger_endring: false, poster: [post] }))
+      ).toBeNull();
+  });
+
+  it.each([
+    ['ingen saker', () => []],
+    [
+      'en sak om en endring og en om svikt',
+      () => [
+        ['koe-17', svikt(), KOE_17],
+        ['koe-18', endring(), KOE_18],
+      ],
+    ],
+  ] as [string, () => [string, Sak, Sakskode][]][])(
+    'med %s står pålegget, og et svar avvises',
+    (_, sakene) => {
+      const { punktet, utsagnet } = endringen(utsted(sakene()));
+      expect(punktet.laast).toBe(`Endringen\n\n${paalegget}`);
+      expect(utsagnet).not.toHaveProperty('paalegger_endring');
+      for (const svaret of [true, false])
+        expect(avvist(utsted(sakene(), { paalegger_endring: svaret }))).toBe(
+          'PAALEGGET_ER_IKKE_ET_VALG'
+        );
+    }
+  );
 });
 
 describe('MM-U2: en post eller et avslag i en KOE-sak gjør saken ikke forstått', () => {
