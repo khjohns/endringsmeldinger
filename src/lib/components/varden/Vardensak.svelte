@@ -151,7 +151,6 @@
     ENDRINGSORDREN,
     GODKJENNINGEN,
     VEDERLAGSVARSEL,
-    FORESPORSELEN,
     LEGG_TIL,
     KORRIGERING,
     KUNNSKAPSDATO,
@@ -551,7 +550,7 @@
       case 'korrespondanse':
         return korrespondansetittelen(x.gjelder);
       case 'foresporsel':
-        return FORESPORSELEN.tittel;
+        return UTSAGNSTITTEL.foresporsel;
       case 'innlegg':
         return x.valg.tittel.trim() || INNLEGGET.tittel;
       case 'varselbrevsvar': {
@@ -1835,6 +1834,7 @@
   <Foresporselsskjema
     {kjernesak}
     {u}
+    tittel={skjematittel(x)}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => {

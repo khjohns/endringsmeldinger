@@ -3,7 +3,6 @@ import type { Brevref } from '../lesing';
 import { I_EN_NY_SAK, brevref, brevrefStor } from './felles';
 import { FEILET_VED_VARSELET, innsigelsesordene } from './svaret';
 import { dato, kl, punkt, haerdet } from './format';
-import { UTSAGNSTITTEL } from '#kjerne/frosset/ordlyd.ts';
 import type { MenerOmVarselet, Spor } from '#kjerne/typer.ts';
 
 /**
@@ -108,7 +107,6 @@ export const FORESPORSELEN = haerdet({
     'Totalentreprenøren må svare uten ugrunnet opphold etter mottak. Kravet tapes hvis totalentreprenøren verken angir og begrunner antall dager eller begrunner hvorfor dagene ikke kan beregnes (punkt 33.6.2 tredje ledd).',
   dokument: 'Partene vurderer om dokumentet oppfyller kravet til brev.',
   visBrev: 'Se brevet før sending',
-  tittel: UTSAGNSTITTEL.foresporsel,
   forkastTekst: 'Det du har skrevet i forespørselen, slettes. Det kan ikke gjøres om.',
 });
 

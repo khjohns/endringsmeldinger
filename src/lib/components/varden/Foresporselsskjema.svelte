@@ -22,12 +22,14 @@
   let {
     kjernesak,
     u,
+    tittel,
     valg = $bindable(),
     onbrevkontroll,
     onforkast,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
+    tittel: string;
     valg: Foresporselsvalg;
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     onforkast: () => void;
@@ -74,7 +76,7 @@
 
 <Brevskjema
   id={id('emne')}
-  tittel={FORESPORSELEN.tittel}
+  {tittel}
   {kjernesak}
   {u}
   avsender="BH"
@@ -104,6 +106,8 @@
       id={id('gjelder')}
       etikett={FORESPORSELEN.gjelder}
       hjelp={haerdet(FRISTEN_I_BLANKETTEN.foerKravet)}
+      vokser
+      rader={3}
       paakrevd
       bind:verdi={valg.hvaGjelder}
       feil={flyt.forsoekt && mangler.length ? FORESPORSELEN.mangler : null}
