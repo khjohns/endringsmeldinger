@@ -65,16 +65,12 @@ export const VEDERLAGET = haerdet({
         }`,
   /**
    * Under beløpet i et tidligere svar, for innsigelsen mot varselet etter punkt 34.1.2, som er det
-   * eneste vilkåret summen kan ha (#3728). Mener byggherren at varselet mangler, sier teksten ikke
-   * at det er gitt.
+   * eneste vilkåret summen kan ha (#3728). Sann både når varselet kom for sent og når det mangler.
    */
-  gjaldtBareHvis: (vilkaar: readonly Innsigelsen[]): string | null => {
-    const [i] = vilkaar;
-    if (i?.art !== 'varsel') return null;
-    return !i.mener || i.mener === 'for_sent'
-      ? `Gjaldt bare hvis varselet etter ${punkt(i.hjemmel)} kom i tide.`
-      : `Gjaldt bare hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`;
-  },
+  gjaldtBareHvis: ([i]: readonly Innsigelsen[]): string | null =>
+    i?.art === 'varsel'
+      ? `Gjaldt bare hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`
+      : null,
 
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>
