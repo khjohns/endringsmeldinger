@@ -92,7 +92,7 @@ mener hvis den ikke gjør det. En strek betyr at byggherren ikke har noen innsig
 | LS-10 | Fradrag uten beløp | Fradrag på 60 000 kr | – | Fradrag på 60 000 kr | Svaret tas imot | Nei. Det er fortsatt et fradrag | EO-U90 |
 | LS-11 | Fradrag uten beløp | 0 kr | – | 0 kr | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90 |
 | LS-12 | Fradrag uten beløp | 20 000 kr til totalentreprenøren | – | 20 000 kr til totalentreprenøren | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90, lesning c |
-| LS-13 | Regningsarbeid uten beløp | 300 000 kr | – | 0 kr | Svaret tas imot | Ja, 0 kr er lavere enn posten som står | EO-U89, lesning d, EO-U90, lesning b |
+| LS-13 | Regningsarbeid uten beløp | 300 000 kr | – | 0 kr | Svaret tas imot | Ja, 0 kr er lavere enn posten som står | EO-U90, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)), EO-U89, lesning d |
 | LS-14 | Fradrag uten beløp | Regningsarbeid uten beløp | – | Regningsarbeid uten beløp | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90, lesning c |
 
 ## <a id="krev-det"></a>«Krev det byggherren godkjente» (KA-U92 og KA-U98)
@@ -166,6 +166,7 @@ frist, med satsen for den (GFK-U29 punkt 3 og 6).
 | FD-25 | 100 000 kr, og et uten beløp | Ett fradrag på 120 000 kr. Byggherren sier at fradragene samlet ikke blir mindre | 0 kr, uten anslag. Godkjenneren bekrefter det | EO-U91, lesning b, EO-U90 |
 | FD-26 | 100 000 kr | Fradrag på 130 000 kr | 0 kr. Godkjenneren bekrefter ikke noe om fradraget, for løsningen regner det ut | EO-U88, lesning d, EO-U90 |
 | FD-27 | Uten beløp | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 60 000 kr, og sier at det ikke blir mindre | 0 kr, uten anslag. Godkjenneren bekrefter det | EO-U90, lesning a |
+| FD-28 | 100 000 kr | To fradrag på 60 000 kr og 40 000 kr | 100 000 − (60 000 + 40 000) = 0 kr | EO-U91, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)) |
 
 **Kjent hull:** Et fradrag kan fjernes i flere steg, der hvert steg er under fullmakten. Hvert steg krever at
 totalentreprenøren bestrider på nytt (EO-U88). Går fradraget fra 100 000 til 50 000 kr og så til 0 kr, er verdien
@@ -180,8 +181,8 @@ P1 krever særskilt justering etter punkt 34.1.3. P2 er en vanlig fast sum og vi
 | IK-01 | Innsigelse mot varselet for P1. Ingenting om P2 | Nei. Brevet sier ikke noe om varselet for P2 når byggherren ikke gjør innsigelsen | VS-U184 |
 | IK-02 | 2. oktober: at varselet etter punkt 34.1.3 mangler for P2 | Ja, 8. oktober | VS-U187 |
 
-Radene under gjelder en kravpost som var varslet etter punkt 34.3.3 eller 34.4. «Advares» betyr at skjemaet for svaret på
-kravet sier at svaret ikke gjelder varselet. Byggherren kan alltid sende svaret uten å ta stilling til varselet.
+Radene under gjelder en kravpost med et varsel eller en innsigelse etter punkt 34.3.3 eller 34.4. «Advares» betyr at skjemaet for svaret på
+kravet sier at svaret ikke gjelder varselet eller innsigelsen. Byggherren kan alltid sende svaret uten å ta stilling til varselet.
 
 | ID | Kravposten nå | Varselet | Byggherren advares | Følger av |
 | --- | --- | --- | --- | --- |
@@ -189,6 +190,7 @@ kravet sier at svaret ikke gjelder varselet. Byggherren kan alltid sende svaret 
 | IK-04 | Som IK-03 | Som IK-03, men byggherren har svart på varselet etter at den faste summen ble krevd | Nei | VS-U189, lesning c |
 | IK-05 | P1 er endret fra regningsarbeid til en fast sum | Etter punkt 34.4. Byggherren har ikke svart på det | Ja | VS-U189 |
 | IK-06 | P1 krever fortsatt justerte enhetspriser | Etter punkt 34.3.3. Byggherren mente at det kom for sent | Nei. Byggherren må ta stilling i svaret på kravet | VS-U184, VS-U187 |
+| IK-07 | P1 er blitt en fast sum | Det finnes ikke noe varsel å svare på, men byggherren har selv gjort innsigelsen etter punkt 34.3.3 | Ja. Advarselen viser til et innlegg | VS-U189, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)) |
 
 ## <a id="aapne-rader"></a>Åpne rader
 
