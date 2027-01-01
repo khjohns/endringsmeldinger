@@ -74,6 +74,19 @@ const svaret = (sak: string, dager: (number | null)[], forholdet = 'godkjent'): 
   ],
 });
 
+/** Et nytt svar i KOE-2 i stedet for det forrige. */
+const revisjonen = (dager: number[]): Handling => ({
+  handling: 'revisjon',
+  sak: 'KOE-2',
+  spor: 'frist',
+  navn: 'KOE-2-R',
+  dokument: 'KOE-2-RD',
+  varsel_i_tide: true,
+  spesifisering_i_tide: true,
+  hindring: true,
+  frister: dager.map((d) => ({ dager: d })),
+});
+
 /**
  * Dagene i sakene etter stegene, med kodene til sakene. `verdsettes` er saken fullmakten regnes i, og
  * `endre` endrer de lagrede radene før kjernen leser dem.
@@ -204,17 +217,7 @@ describe('to saker har bestridt den samme posten etter hverandre (EO-U74, EO-U73
     ...DELVIS,
     svaret('KOE-2', [0]),
     aksept,
-    {
-      handling: 'revisjon',
-      sak: 'KOE-2',
-      spor: 'frist',
-      navn: 'KOE-2-R',
-      dokument: 'KOE-2-RD',
-      varsel_i_tide: true,
-      spesifisering_i_tide: true,
-      hindring: true,
-      frister: [{ dager: 14 }],
-    },
+    revisjonen([14]),
     ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16 }),
   ];
 
@@ -226,6 +229,22 @@ describe('to saker har bestridt den samme posten etter hverandre (EO-U74, EO-U73
     expect((await dagene(steg)).fullmakten).toEqual([['EO-1', 1, 10]]);
     expect((await dagene(steg, { verdsettes: 'KOE-3' })).fullmakten).toEqual([]);
   });
+});
+
+it('bestrider den nye saken bare den ene av to poster, gjelder dagene i den første saken fortsatt for den andre', async () => {
+  const steg = [
+    endringsordre('EO-1', [], [post('F1', { 1: 10 }), post('F2', { 2: 5 })]),
+    ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F2'], { 1: 20, 2: 9 }),
+    svaret('KOE-2', [0, 7]),
+    { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' },
+    revisjonen([14, 8]),
+    ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16 }),
+    svaret('KOE-3', [12]),
+  ];
+  expect((await dagene(steg)).fullmakten).toEqual([
+    ['KOE-2', 2, 8],
+    ['KOE-3', 1, 12],
+  ]);
 });
 
 describe('fullmakten i saken som selv bestrider posten (EO-U73 ledd 2, arbeidsvalget i #3505)', () => {

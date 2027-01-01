@@ -11115,7 +11115,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'fullmakten regner med både posten og de godkjente dagene som skal erstatte den (EO-U77 punkt 4, EO-U73 ledd 2)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['(erstattetISakene.has(p.id) ? [] : p.dager)', 'p.dager']],
+    endringer: [['(erstattetISakene.has(p.i) ? [] : [p.dager])', '[p.dager]']],
     mal: ['bygger fristen på 10 med de 14 for seg', 'dagene posten hadde, er ikke med'],
   },
   {
@@ -11124,8 +11124,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
       [
-        'iEndringsordrene: postene.flatMap((p) => p.dager)',
-        'iEndringsordrene: postene.flatMap((p) => (erstattetISakene.has(p.id) ? [] : p.dager))',
+        'iEndringsordrene: postene.map((p) => p.dager)',
+        'iEndringsordrene: postene.flatMap((p) => (erstattetISakene.has(p.i) ? [] : [p.dager]))',
       ],
     ],
     mal: ['bygger fristen på 10 med de 14 for seg'],
@@ -11163,7 +11163,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dagene i posten saken selv bestrider, er med i fristen fullmakten i saken regnes fra (EO-U73 ledd 2)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['of somStaar(bestridtOmFristen(u)))', 'of [] as { id: string }[])']],
+    endringer: [['of somStaar(bestridtOmFristen(u)))', 'of [] as StaaendePost[])']],
     mal: ['dagene posten hadde, er ikke med'],
   },
   {
@@ -11171,7 +11171,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dagene for en post telles fra to saker når bestridelsen i den ene er opphevet (EO-U74, EO-U73 ledd 2)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['(bestrides.get(id) ?? sakId) !== sakId', 'false']],
+    endringer: [['(bestrides.get(p.id) ?? sakId) !== sakId', 'false']],
     mal: ['dagene for posten telles én gang', 'før byggherren svarer i den nye saken'],
   },
   {

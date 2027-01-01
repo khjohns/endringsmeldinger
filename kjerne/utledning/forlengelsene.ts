@@ -9,7 +9,7 @@ import {
   registrerte,
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
-import type { BestridtUtsagn } from '../typer.ts';
+import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
 import { virksommeBestridelser } from './bestridelsen.ts';
 import { bestridtAvKravet, dageneEtterSvaret, somStaar } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
@@ -31,6 +31,11 @@ export interface ForlengelseneISakene {
   ikkeTattMed: MedSaken[];
 }
 
+const fristeneI = (p: StaaendePost): number[] =>
+  p.spor === 'frist' ? p.frister.flatMap((f) => f.frist_id ?? []) : [];
+
+const dageneIPosten = (id: string, fristId: number): string => `${id} ${fristId}`;
+
 const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
   bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
 
@@ -38,7 +43,7 @@ const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
  * Det dagene i saken gjør med postene den bestrider (EO-U73): postene som ikke teller lenger, og
  * dagene som gjelder i stedet. Uten en post som står bak bestridelsen, er det dagene i saken.
  */
-function oppgjoeretISaken(u: Utledning): { erstattet: string[]; dager: Forlengelse[] } {
+function oppgjoeretISaken(u: Utledning): { erstattet: StaaendePost[]; dager: Forlengelse[] } {
   const dagene = dageneISaken(u);
   const bestridt = bestridtOmFristen(u);
   const poster = somStaar(bestridt);
@@ -47,7 +52,7 @@ function oppgjoeretISaken(u: Utledning): { erstattet: string[]; dager: Forlengel
   const { staar, endringer } = dageneEtterSvaret(dagene.frister, bestridt);
   const staaende = new Set(staar.map((p) => p.id));
   return {
-    erstattet: poster.flatMap((p) => (staaende.has(p.id) ? [] : [p.id])),
+    erstattet: poster.filter((p) => !staaende.has(p.id)),
     dager: registrerte(
       endringer.flatMap((e) => (e.spor === 'frist' ? [{ ...e.frist, dager: e.blir }] : [])),
       dagene.grunnlag
@@ -74,12 +79,10 @@ export function forlengelseneISakene(
   const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));
   const postene = sendt.flatMap(({ sakId, post }) =>
     post.spor === 'frist' && !erstattet.has(post.id)
-      ? [
-          {
-            id: post.id,
-            dager: registrerte(post.frister, 'i_endringsordre').map((f) => ({ ...f, sakId })),
-          },
-        ]
+      ? registrerte(post.frister, 'i_endringsordre').map((f) => ({
+          i: dageneIPosten(post.id, f.fristId),
+          dager: { ...f, sakId },
+        }))
       : []
   );
   const ikkeIEndringsordre: MedSaken[] = [];
@@ -96,7 +99,8 @@ export function forlengelseneISakene(
   );
   for (const { sakId, u } of saker) {
     if (sakId === verdsettes) {
-      for (const p of somStaar(bestridtOmFristen(u))) erstattetISakene.add(p.id);
+      for (const p of somStaar(bestridtOmFristen(u)))
+        for (const fristId of fristeneI(p)) erstattetISakene.add(dageneIPosten(p.id, fristId));
       continue;
     }
     const medSaken = (f: Forlengelse): MedSaken => ({ ...f, sakId });
@@ -104,14 +108,20 @@ export function forlengelseneISakene(
     ikkeIEndringsordre.push(...iSaken.tattMed.map(medSaken));
     ikkeTattMed.push(...iSaken.ikkeTattMed.map(medSaken));
     const oppgjoeret = oppgjoeretISaken(u);
-    if (oppgjoeret.erstattet.some((id) => (bestrides.get(id) ?? sakId) !== sakId)) continue;
-    iSakene.push(...oppgjoeret.dager.map(medSaken));
-    for (const id of oppgjoeret.erstattet) erstattetISakene.add(id);
+    const iEnAnnenSak = new Set(
+      somStaar(bestridtOmFristen(u))
+        .filter((p) => (bestrides.get(p.id) ?? sakId) !== sakId)
+        .flatMap(fristeneI)
+    );
+    iSakene.push(...oppgjoeret.dager.filter((f) => !iEnAnnenSak.has(f.fristId)).map(medSaken));
+    for (const p of oppgjoeret.erstattet)
+      for (const fristId of fristeneI(p))
+        if (!iEnAnnenSak.has(fristId)) erstattetISakene.add(dageneIPosten(p.id, fristId));
   }
   return {
-    iEndringsordrene: postene.flatMap((p) => p.dager),
+    iEndringsordrene: postene.map((p) => p.dager),
     forFullmakten: [
-      ...postene.flatMap((p) => (erstattetISakene.has(p.id) ? [] : p.dager)),
+      ...postene.flatMap((p) => (erstattetISakene.has(p.i) ? [] : [p.dager])),
       ...iSakene,
     ],
     ikkeIEndringsordre,

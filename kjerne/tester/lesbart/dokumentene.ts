@@ -10,6 +10,7 @@ const FORLENGELSENE = 'spor/frist/utledning.ts:forlengelseneISaken';
 const DAGENE_I_SAKEN = 'spor/frist/utledning.ts:dageneISaken';
 const OPPGJOERET = 'utledning/forlengelsene.ts:oppgjoeretISaken';
 const I_SAKENE = 'utledning/forlengelsene.ts:forlengelseneISakene';
+const FRISTENE_I_POSTEN = 'utledning/forlengelsene.ts:fristeneI';
 const BESTRIDT = 'utledning/forlengelsene.ts:bestridtOmFristen';
 
 export const DOKUMENTENE: Lesbar[] = [
@@ -163,7 +164,10 @@ export const DOKUMENTENE: Lesbar[] = [
   [DAGENE_I_SAKEN, 'frosset svar', 'frister', [FORLENGELSENE, OPPGJOERET]],
   [DAGENE_I_SAKEN, 'relasjon', 'grunnlag', [FORLENGELSENE, OPPGJOERET]],
   ['Utledning', 'relasjon', 'journal', [I_SAKENE]],
-  [I_SAKENE, 'relasjon', 'dager id post sakId u', [I_SAKENE]],
+  [I_SAKENE, 'relasjon', 'dager i post sakId u', [I_SAKENE]],
+  ['Endringsordrepost', 'utsagn', 'frister spor', [FRISTENE_I_POSTEN]],
+  ['Postfrist', 'utsagn', 'frist_id', [FRISTENE_I_POSTEN]],
+  ['Forlengelse', 'frosset svar', 'fristId', [I_SAKENE]],
   [FORLENGELSENE, 'predikat', 'tattMed', [OPPGJOERET, I_SAKENE]],
   [FORLENGELSENE, 'predikat', 'ikkeTattMed', [I_SAKENE]],
   [OPPGJOERET, 'predikat', 'dager erstattet', [I_SAKENE]],
