@@ -41,5 +41,7 @@ it('TE beholder valget og datoen i fristutkastet når de også skriver en henvis
   const brev = await screen.findByRole('article', {
     name: /^Henvisning til varselet etter punkt\s33\.4/,
   });
-  expect(tekst(brev)).toContain('i totalentreprenørens brev av 4. september 2026.');
+  expect(tekst(brev)).toContain(
+    'ble også varslet i totalentreprenørens brev av 4. september 2026 (NS 8407 punkt 33.4).'
+  );
 });
