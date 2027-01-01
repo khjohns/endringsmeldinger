@@ -250,6 +250,7 @@ dekker = [
   "M:F3699b",
   "M:F3699c",
   "M:F3699d",
+  "M:F3699e",
   "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:PAALEGGET_ER_IKKE_BESVART",
   "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:PAALEGGET_ER_IKKE_ET_VALG",
   "K:kjerne/kommandoer/endringsordre.ts:hindrerPaalegget:FRADRAG_UTEN_PAALEGG",
