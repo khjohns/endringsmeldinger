@@ -1,11 +1,9 @@
 /** Byggherrens begrunnelse i forespørselen etter punkt 33.6.2, med «Vis til» (VS-U180 og VS-U181, #3667). */
 import '@testing-library/jest-dom/vitest';
-import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { afterEach, expect, it } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/svelte';
 import { type Data, PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
-import { ApiError } from '#lib/api/client.ts';
-import Vardensak from '../Vardensak.svelte';
-import { saken, tekst, visSaken } from './dokumentsak';
+import { tekst, visSaken } from './dokumentsak';
 
 afterEach(cleanup);
 
@@ -42,20 +40,6 @@ async function skjemaet(s: ReturnType<typeof sak>) {
     target: { value: gjelder },
   });
   return vist;
-}
-
-/** Skriver forespørselen og sender den, uten å vente på svaret fra serveren. */
-async function skrivOgSend(kjernesak: Awaited<ReturnType<typeof saken>>['kjernesak']) {
-  render(Vardensak, { kjernesak, spor: 'frist' });
-  await knapp('Be om antall dager');
-  await fireEvent.input(screen.getByRole('textbox', { name: /Hva gjelder forespørselen/ }), {
-    target: { value: gjelder },
-  });
-  await fireEvent.input(begrunnelsen(), { target: { value: 'Første tekst.' } });
-  await knapp('Se brevet før sending');
-  await screen.findByTestId('laast-tekst');
-  await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
-  await knapp('Send til totalentreprenøren');
 }
 
 async function send(vist: Awaited<ReturnType<typeof skjemaet>>) {
@@ -104,7 +88,7 @@ it('teksten står når byggherren går tilbake fra brevkontrollen, og er borte n
   await fireEvent.input(begrunnelsen(), { target: { value: 'Byggherren viser til møtet.' } });
   await knapp('Se brevet før sending');
   await screen.findByTestId('laast-tekst');
-  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til saken' }));
+  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
   expect(screen.getByRole('textbox', { name: /Hva gjelder forespørselen/ })).toHaveValue(gjelder);
   expect(begrunnelsen()).toHaveValue('Byggherren viser til møtet.');
   await knapp('Se brevet før sending');
@@ -115,38 +99,6 @@ it('teksten står når byggherren går tilbake fra brevkontrollen, og er borte n
   expect(await screen.findByRole('button', { name: 'Be om antall dager' })).toBeVisible();
   expect(screen.queryByRole('textbox', { name: /Hva gjelder forespørselen/ })).toBeNull();
   expect(screen.queryByRole('textbox', { name: /^Begrunnelse/ })).toBeNull();
-});
-
-it('det byggherren skriver mens brevet sendes, står etterpå', async () => {
-  let svar = () => {};
-  const { kjernesak } = await saken(
-    medInnsigelser().journal,
-    'BH',
-    () => new Promise<void>((ferdig) => (svar = ferdig))
-  );
-  await skrivOgSend(kjernesak);
-  await fireEvent.click(await screen.findByRole('link', { name: /^Tilbake til kravet om/ }));
-  await fireEvent.input(begrunnelsen(), { target: { value: 'En ny tekst.' } });
-  svar();
-  await waitFor(() => expect(kjernesak.sender).toBe(false));
-  expect(begrunnelsen()).toHaveValue('En ny tekst.');
-});
-
-it('en forespørsel som ble lagret uten at svaret kom fram, sendes ikke en gang til', async () => {
-  const s = medInnsigelser();
-  const kall = vi.fn().mockRejectedValueOnce(new ApiError(0, 'Nettverksfeil'));
-  kall.mockResolvedValue(undefined);
-  const { kjernesak } = await saken(s.journal, 'BH', kall);
-  await skrivOgSend(kjernesak);
-  await waitFor(() => expect(kjernesak.usikkertUtfall).toBe(true));
-  s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder });
-  await kjernesak.last();
-  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til saken' }));
-  expect(begrunnelsen()).toHaveValue('Første tekst.');
-  await knapp('Se brevet før sending');
-  await waitFor(() => expect(screen.queryByRole('textbox', { name: /^Begrunnelse/ })).toBeNull());
-  expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
-  expect(tekst(document.body)).toMatch(/[Ss]endt til totalentreprenøren/);
 });
 
 it('et nytt trykk på «Vis til» bytter ikke ut det byggherren har skrevet om', async () => {

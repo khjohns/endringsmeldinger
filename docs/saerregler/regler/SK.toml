@@ -10,7 +10,7 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Totalentreprenøren kan sende flere utsagn i samme brev, som påberopelsen med varsler eller krav i begge sporene (VS-U123, VS-U126 og VS-U127, DO-59)."
-grunn = "Verken feilkode eller feilinnføring"
+mangler = "Delvis bygget. Én kommando gir én rad, og ett brev kan ha varsler i begge spor. Kommandoen `krav` har fortsatt ett spor og ett krav, så påberopelsen sammen med varsler eller krav, og krav i begge spor i samme brev (VS-U123, VS-U126, DO-59), mangler."
 dekning = "delvis"
 i_det_nye = "Flere utsagn i brevet: Modellen har det, og prøven skriver én rad. Prøven avviser krav i brevet med påberopelsen"
 tema = ["svaret, varslene og innsigelsene"]
@@ -37,7 +37,11 @@ tester = [
   "sprakprove/kjernelagring/lagring.test.ts: avviser en aksept forhåndsvist før en senere hendelse, og journalen er uendret",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. Teknisk regel"
+bygget = [
+  "kjerne/tester/kjerne.test.ts: hvert dokument er én rad med skriveformatet, også brevet med tre svar",
+  "kjerne/tester/henvisning.test.ts: leses som en henvisning med arten, saken og raden den viser til, og øker saksversjonen med én",
+]
+grunn = "Teknisk regel"
 dekning = "prøven"
 i_det_nye = "rad(): siste versjon pluss 1"
 
@@ -67,6 +71,7 @@ regel = "Et varsel som sendes fra løsningen, har ingen dato fra avsenderen. Det
 sted = ["kjerne/kommandoer/skriving.ts:dokument"]
 belegg = ["VS-U93", "LV-U86 punkt 1"]
 utfall = "med videre"
+bygget = ["M:F140"]
 dekning = "prøven"
 i_det_nye = "innholdet(): sted er brevet selv"
 dekker = ["M:F140"]
@@ -81,7 +86,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Hvert varsel sier hva det gjelder etter alle bestemmelsene, også hvilke utgifter etter punkt 34.1.3 (FM-17 og FM-18). Varsler om vederlag og frist kan stå i samme brev (DO-36)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/flerevarsler.test.ts: ett brev med varsler i begge spor, først $a.hjemmel, får ett svar per varsel (#3638)",
+  "kjerne/tester/flerevarsler.test.ts: varsler etter ulike bestemmelser i vederlaget står i samme brev, med varselet om særskilt justering og datoen (VS-U87 punkt 27, VS-U86 punkt 12)",
+  "kjerne/tester/svarhenvisninger.test.ts: to frie varsler om Graving etter 34.1.3 skiller rigg fra nedsatt produktivitet i samme brev",
+]
 dekning = "delvis"
 i_det_nye = "Hva varselet gjelder: Ett utsagn per varsel, men 34.1.2 sier ikke hva det gjelder, og 34.3.3 og 34.4 kan ikke sendes"
 tema = ["brevet"]
@@ -94,7 +103,11 @@ belegg = ["VS-U146 punkt 17"]
 tester = ["kjerne/tester/kunnskapsdatoen.test.ts"]
 utfall = "med videre"
 endring = "Datoen hører til hvert varsel etter punkt 34.1.3, og ikke til saken (DO-35 og FM-32)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/kravendring.test.ts: kunnskapsdatoen for %s rettes frem og tilbake etter framlegging (GFK-U49, VS-U146 punkt 17)",
+  "kjerne/tester/kunnskapsdatoen.test.ts: kontrollsak: datoen er valgfri, og varselet uten den har ikke setningen (VS-U86 punkt 13)",
+  "kjerne/tester/kunnskapsdatoen.test.ts: bare varselet etter § 34.1.3 har datoen, og en dato som ikke finnes, avvises av formen (VS-U86 punkt 12)",
+]
 dekning = "prøven"
 i_det_nye = "klar_over_utgiftene på varselet, valgfri"
 
@@ -121,6 +134,7 @@ dekker = ["K:kjerne/kommandoer/skriving.ts:formen:UGYLDIG_FORM"]
 
 [[regel]]
 id = "SK-11"
+steg = 8
 regel = "Kontrollene går i fast rekkefølge: formen, vilkårene og vurderingene, sporets egne sperrer, bestridelsen, vedleggene, akseptfristen, brevteksten og tegnene, og til sist det avsenderen har sett. Den første feilen avgjør meldingen, og ingenting lagres."
 sted = ["kjerne/kommandoer/skriving.ts:skriv"]
 utfall = "med videre"
@@ -157,8 +171,7 @@ grunn = "OV-U150 punkt 1 og 3: Det sendes som brev med hele skjemaet fylt ut (DO
 id = "SK-14"
 regel = "Kjernen må forstå raden den selv skriver, sammen med journalen. Ellers lagres ingenting."
 sted = [
-  "kjerne/kommandoer/skriving.ts:skriv",
-  "kjerne/kommandoer/skriving.ts:brevtekstFor",
+  "kjerne/kommandoer/skriving.ts:kontrollerAtRadenForstaas",
   "kjerne/kommandoer/henvisning.ts:henvisningsrad",
   "kjerne/kommandoer/opprettelse.ts:opprettelse",
 ]
@@ -167,6 +180,7 @@ tester = [
   "kjerne/tester/opprettelse.test.ts: raden leses som saken, og påberopelsen etter den har saksnummeret og tittelen",
 ]
 utfall = "med videre"
+mangler = "Prøven mangler. `kontrollerAtRadenForstaas`, `henvisningsrad` og opprettelsen leser raden tilbake og kaster når den ikke forstås. Ingen test eller feilinnføring blir funnet som krever at det kastes."
 grunn = "Verken egen feilkode eller feilinnføring. Kontrollen kaster"
 dekning = "prøven"
 i_det_nye = "ferdig() leser journalen med den nye raden"
@@ -180,13 +194,14 @@ dekker = [
 [[regel]]
 id = "SK-15"
 regel = "I en sak løsningen ikke forstår, godtas bare dokumenter og innlegg, og den nye raden må selv kunne forstås."
-sted = ["kjerne/kommandoer/skriving.ts:skriv"]
+sted = ["kjerne/kommandoer/skriving.ts:kontrollerAtRadenForstaas"]
 belegg = ["MM-U43 punkt 2, 4 og 5"]
 tester = [
   "kjerne/tester/innlegget.test.ts: i en sak løsningen ikke forstår, godtas innlegget, og bindende kommandoer avvises",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. Avvisningen SAK_IKKE_FORSTAATT ligger i en annen del"
+mangler = "Prøven mangler. Testen viser at innlegget godtas og at bindende kommandoer avvises. At den nye raden selv må forstås (`kontrollerAtRadenForstaas`), har ingen prøve."
+grunn = "Avvisningen SAK_IKKE_FORSTAATT ligger i en annen del"
 foerst = "Et dokument må kunne legges til i en sak løsningen ikke forstår."
 dekning = "mangler"
 i_det_nye = "Dokument i alle saker: lesSaken kaster før dokumentet prøves, og innlegg finnes ikke"
@@ -211,6 +226,7 @@ regel = "Svaret lagrer uttrykkelig hvilken kravversjon eller hvilket varsel det 
 sted = ["kjerne/kommandoer/skriving.ts:svar"]
 belegg = ["LV-U87 punkt 1", "VS-U146 punkt 12"]
 utfall = "med videre"
+bygget = ["M:F29"]
 dekning = "prøven"
 i_det_nye = "gjelder på svaret"
 dekker = ["M:F29"]
@@ -239,10 +255,15 @@ dekker = ["M:F34"]
 [[regel]]
 id = "SK-20"
 regel = "Godtakelsen lagrer hvilket svar den gjelder, og hvilken versjon av reglene totalentreprenøren fikk se. Den gjelder hele svaret."
-sted = ["kjerne/kommandoer/skriving.ts:dokument"]
+sted = ["kjerne/kommandoer/skriving.ts:dokument", "kjerne/kommandoer/skriving.ts:utfalletIBrevet"]
 belegg = ["VS-U146 punkt 12", "KA-U88 punkt 7", "MM-U60"]
 utfall = "med videre"
 endring = "Godtakelsen lagrer også hva den fører til for hver kravpost og frist (FM-77). Ingen regel leser det."
+bygget = [
+  "M:F31",
+  "kjerne/tester/godtakelseavkrav.test.ts: SU-10: delvis svar godtas, fullt svar må godtas på nytt, trekk og nytt krav",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: leses ikke av noen regel: %s",
+]
 dekning = "prøven"
 i_det_nye = "aksept med gjelder, regelversjon og utfall. Versjonen er serverens, ikke den avsenderen så"
 dekker = ["M:F31"]
@@ -250,10 +271,15 @@ dekker = ["M:F31"]
 [[regel]]
 id = "SK-21"
 regel = "Trekket gjelder det gjeldende kravet i sporet når det sendes, og lagrer hvilken kravversjon det er."
-sted = ["kjerne/kommandoer/skriving.ts:dokument"]
+sted = ["kjerne/kommandoer/skriving.ts:dokument", "kjerne/kommandoer/skriving.ts:utfalletIBrevet"]
 belegg = ["KA-U51", "VS-U146 punkt 19 og 20"]
 utfall = "med videre"
 endring = "Trekket lagrer også hva som faller bort, og om saken er avsluttet (FM-77)."
+bygget = [
+  "M:F32",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: lagres for %s, med kravene som faller bort",
+  "kjerne/tester/godtakelseavkrav.test.ts: SU-10: delvis svar godtas, fullt svar må godtas på nytt, trekk og nytt krav",
+]
 dekning = "delvis"
 i_det_nye = "Trekk: Modellen har virkningen (.trekker). Lagringen av kravversjonen og det som faller bort, mangler"
 tema = ["trekk"]
@@ -304,24 +330,31 @@ grunn = "OV-U151 og VS-U146 punkt 20: Saken er avsluttet, og forholdet tas opp i
 
 [[regel]]
 id = "SK-26"
-regel = "Et krav om dager som sendes mens byggherrens forespørsel etter punkt 33.6.2 er ubesvart, lagres som svaret på den."
-sted = ["kjerne/kommandoer/skriving.ts:dokument"]
+regel = "Et krav om dager lagres som svar på en forespørsel etter punkt 33.6.2 bare når totalentreprenøren sier hvilken forespørsel det svarer på."
+sted = ["kjerne/spor/frist/kommando.ts:SKRIVING_I_FRISTEN"]
 belegg = ["VS-U163", "NS 8407 punkt 33.6.2"]
 utfall = "med videre"
-endring = "Totalentreprenøren sier i skjemaet om brevet svarer på en forespørsel. Sier de det ikke, lagres ikke kravet som svaret, og løsningen viser kravet uten å si at svaret mangler (VS-U163 punkt 4). Unntaket for eldre krav som er lagt til, faller."
+bygget = [
+  "M:F454",
+  "kjerne/tester/foresporselen.test.ts: VS-U163 og LV-U49: valgt forespørsel står i kravet og i Deres ref.",
+  "kjerne/tester/foresporselen.test.ts: VS-U163: en rad uten henvisning er et krav, og en feil henvisning avvises",
+]
 dekning = "begge"
 i_det_nye = "Forespoersel.besvares, og byggFristkravet med ubesvarte"
 dekker = ["M:F454"]
 
 [[regel]]
 id = "SK-27"
-regel = "Løsningen lagrer standpunktene og tallene slik kontrollen regnet dem ut, og ikke tallene fra skjemaet. Svaret på forholdet har ingen tall."
-sted = ["kjerne/kommandoer/skriving.ts:svar"]
+regel = "Løsningen lagrer standpunktene med tallene byggherren skrev, etter kontrollen. Resultatet og summene regnes ut ved lesing og lagres ikke. Svaret på forholdet har ingen tall."
+sted = ["kjerne/kommandoer/skriving.ts:svar", "kjerne/kommandoer/skriving.ts:lagreSvarene"]
 belegg = ["B-13", "VS-U163", "VS-U165", "VS-U169"]
 tester = ["kjerne/tester/kjerne.test.ts: ANNET_RESULTAT"]
 utfall = "med videre"
-endring = "Byggherren skriver selv tallene (VS-U163 punkt 6 og VS-U165), med ett felles tall ved tap etter VS-U169. Resultatet og summene lagres ikke (FM-52)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/kjerne.test.ts: hvert dokument er én rad med skriveformatet, også brevet med tre svar",
+  "kjerne/tester/dagtallene.test.ts: ett felles tall på 4 dager ved tap, 8 etter punkt 33.6.1 og ellers 14 (VS-U163, VS-U169)",
+  "kjerne/tester/dageneifristen.test.ts: avviser en ekstra kopi av dagene i %s (FM-50)",
+]
 dekning = "prøven"
 i_det_nye = "byggPostsvarene og fristsvarene lagrer tallene for hvert ledd"
 
@@ -364,12 +397,17 @@ grunn = "VS-U146 punkt 12: Svaret leses ikke lenger med innsigelser fra før (DO
 id = "SK-31"
 regel = "Er forholdet avslått, eller er innsigelsen etter punkt 32.2 gjort, står det foran svaret på vederlaget og fristen. Svaret på forholdet i det samme brevet brukes først. Ellers brukes byggherrens gjeldende svar på den påberopelsen svaret regnes mot."
 sted = [
-  "kjerne/kommandoer/skriving.ts:frysSvarene",
-  "kjerne/kommandoer/utkastlag.ts:lageneIUtkastet",
+  "kjerne/utledning/utfylling.ts:settForholdssvarene",
+  "kjerne/utledning/utfylling.ts:settSubsidiaer",
 ]
 belegg = ["LV-U85 punkt 4"]
 utfall = "med videre"
 endring = "Nummeret på laget og linjen lagres ikke. Plassen i listen for hver kravpost eller frist sier rekkefølgen (FM-62 og FM-64)."
+bygget = [
+  "M:F383",
+  "M:F423",
+  "kjerne/tester/lagene.test.ts: innsigelsen etter punkt 32.2 og avslaget gjelder hele svaret uten å endre postens ledd (GR-U34, OV-U155)",
+]
 dekning = "delvis"
 i_det_nye = "Forholdet i svaret: Modellen har virkningen (Forhold.avklart). Svaret og brevet viser ikke forholdet foran vederlaget og fristen"
 tema = ["svaret, varslene og innsigelsene"]
@@ -385,39 +423,45 @@ grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokume
 
 [[regel]]
 id = "SK-33"
-regel = "Brevet lagrer hvilket lag hvert standpunkt står i, og for seg de standpunktene ingen innsigelse rammer."
-sted = ["kjerne/kommandoer/skriving.ts:lagret"]
+regel = "Svaret har ingen lag. For hver kravpost og frist lagrer brevet hva byggherren godkjenner, og for kravposten vilkårene i rekkefølge når det trengs (OV-U155)."
+sted = ["kjerne/spor/vederlag/kommando.ts:foerLagring"]
 belegg = ["LV-U85 punkt 1, 2 og 5", "OV-U155"]
 tester = [
   "kjerne/tester/kjerne.test.ts: formatet lagrer laget som et heltall fra 1, og upåvirket for seg",
 ]
 utfall = "med videre"
-endring = "Leddene er for hver kravpost og hver frist, i rekkefølgen i VS-U146 punkt 15. Et felles nummer for svaret faller (FM-49, FM-51 og FM-64). Svaret har ingen lag (OV-U155)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/oppgjoersformene.test.ts: leser også et sendt svar med samme avslag ført to ganger (MM-U79, G7 a)",
+  "kjerne/tester/lagene.test.ts: innsigelsen etter punkt 32.2 og avslaget gjelder hele svaret uten å endre postens ledd (GR-U34, OV-U155)",
+  "kjerne/tester/dagtallene.test.ts: RS-26 – 33.4 og 33.6.1 gjelder bare overtakelsen, og delfristen beholder 5 dager",
+]
 dekning = "begge"
 i_det_nye = "Tilfeller og Ledd for hver kravpost"
 
 [[regel]]
 id = "SK-34"
-regel = "Et standpunkt uten virkning, som en innsigelse etter en bestemmelse som ikke gjelder saken, lagres for seg som løsningens vurdering og ikke som noe byggherren har sagt. Det åpner ikke et nytt lag i svaret."
-sted = [
-  "kjerne/kommandoer/skriving.ts:lagret",
-  "kjerne/kommandoer/utkastlag.ts:lageneIUtkastet",
-]
+regel = "Byggherren kan gjøre innsigelsen etter punkt 34.1.2 også når totalentreprenøren påberoper en endring (VS-U167). Svaret har ingen lag og ingen egen liste over standpunkter uten virkning."
+sted = ["kjerne/regler/vederlag.ts:utledVederlag"]
 belegg = ["OV-U128", "GR-U11", "LV-U85 punkt 2", "OV-U155"]
 utfall = "med videre"
-endring = "Når totalentreprenøren påberoper en endring, svarer byggherren ikke på et varsel etter punkt 34.1.2 (VS-U146, V5). Svaret har ingen lag (OV-U155)."
+bygget = [
+  "kjerne/tester/omlegging3631.test.ts: en endring tillater også innsigelsen etter punkt 34.1.2 (VS-U167)",
+]
 dekning = "begge"
 i_det_nye = "innsigelsenPasser med erEndring, og VARSELET_TRENGS_IKKE"
 dekker = []
 
 [[regel]]
 id = "SK-35"
-regel = "Et dokument lagres med datoen, typen, beskrivelsen, sporene det hører til og vedlegget, slik parten oppga dem."
-sted = ["kjerne/kommandoer/skriving.ts:dokument"]
+regel = "Et dokument lagres som en egen hendelse med datoen, typen, beskrivelsen og filen, og med hva hver part har sagt i det."
+sted = ["kjerne/kommandoer/skriving.ts:lagtTil"]
 belegg = ["OV-U150 punkt 2"]
 utfall = "med videre"
-endring = "Dokumentet får sin egen type i journalen og sier hvem som har sagt noe, når, og hva det gjelder (FM-01, FM-03 og FM-04)."
+bygget = [
+  "kjerne/tester/brevtekst.test.ts: beskrivelsen lagres med dokumentet, og står den i et brev fra løsningen, er raden ikke forstått (OV-U79, arbeidsvalget 2 A 16.11 i #807)",
+  "kjerne/tester/sammekorrespondanse.test.ts: totalentreprenøren legger til som varsel det byggherren har lagt til: begge registreringene står, med datoen hver side oppga (OV-U130, OV-U123 punkt 11)",
+  "kjerne/tester/dokumentvarsler.test.ts: samme dokument kan inneholde varsel etter både 32.2 og 33.4",
+]
 dekning = "delvis"
 i_det_nye = "Opplysninger om dokumentet: Egen type med dato og avsender. Vedlegget og hva dokumentet gjelder, mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -457,6 +501,7 @@ grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokume
 
 [[regel]]
 id = "SK-39"
+steg = 7
 regel = "Legger byggherren til sin egen endringsordre som svar på forholdet, lagres opplysningen om punkt 31.3."
 sted = ["kjerne/kommandoer/skriving.ts:registrering"]
 belegg = ["OV-U6", "NS 8407 punkt 31.3"]
@@ -466,6 +511,7 @@ tema = ["papirordre"]
 
 [[regel]]
 id = "SK-40"
+steg = 7
 regel = "Byggherrens endringsordre som er lagt til, fryses med reglene som gjaldt da den ble lagt til, ikke da den ble sendt."
 sted = ["kjerne/kommandoer/skriving.ts:frysBrev", "kjerne/kommandoer/skriving.ts:frysSvarene"]
 belegg = ["OV-U6"]
@@ -483,6 +529,7 @@ sted = [
 belegg = ["GR-U47", "OV-U150 punkt 3", "MM-U60 punkt 1 og 2"]
 tester = ["kjerne/tester/henvisningen.test.ts"]
 utfall = "faller"
+mangler = "Henvisningen må fortsatt gjelde den ubesvarte påberopelsen, og dokumentet må være fra byggherren. Det gjelder bare eldre brev og har ingen følge for en part i nye brev."
 grunn = "Nye brev har ikke henvisningen (FO-09 og DO-89). Kontrollen gjelder bare historikken."
 dekker = ["M:F1306d"]
 
@@ -493,6 +540,7 @@ sted = ["kjerne/kommandoer/skriving.ts:dokument"]
 belegg = ["MM-U59"]
 utfall = "med videre"
 endring = "Datoen for et varsel endres i et kort brev som bytter varselet (VS-U146 punkt 11, FM-28)."
+mangler = "Prøven mangler. Forklaringen følger i alle de korte brevene. Prøvene dekker korrigeringen og byttet av varsel. Mangler prøve: forklaringen i brevet som retter datoen for et varsel (`retting_av_varseldato`)."
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Modellen har bare virkningen, uten forklaring og brevtekst"
 tema = ["datoene og rettingen av dem"]
@@ -501,10 +549,17 @@ dekker = ["M:F466"]
 [[regel]]
 id = "SK-43"
 regel = "Brevet som retter en dato, sier hvilken dato som gjaldt før, etter den siste rettingen."
-sted = ["kjerne/kommandoer/skriving.ts:brevtekstFor"]
+sted = [
+  "kjerne/format/varselendringer.ts:varseloppslag",
+  "kjerne/kommandoer/skriving.ts:brevtekstFor",
+]
 belegg = ["MM-U59", "MM-U63"]
 utfall = "med videre"
 endring = "For et varsel er det datoen kravet eller det siste korte brevet hadde (VS-U146 punkt 11 og LV-U92)."
+bygget = [
+  "M:F1309i",
+  "kjerne/tester/varselendringen.test.ts: brevet sier den nye datoen, og hvor totalentreprenøren oppga den forrige",
+]
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil har varselet før, men brevet finnes ikke i prøven"
 tema = ["datoene og rettingen av dem"]
@@ -539,6 +594,10 @@ tester = [
   "kjerne/tester/blankettforhold.test.ts: punkt brevet ikke har",
 ]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/blankettforhold.test.ts: en begrunnelse for et punkt brevet ikke har, avvises",
+  "kjerne/tester/kravpostene.test.ts: en utdypning for et punkt brevet ikke har, avvises, så teksten ikke forsvinner fra brevet (LV-U71)",
+]
 dekning = "mangler"
 i_det_nye = "Partens begrunnelse: Prøven avviser ikke en ukjent nøkkel. Teksten faller bort uten melding"
 tema = ["brevet"]
@@ -551,6 +610,9 @@ sted = ["kjerne/kommandoer/skriving.ts:skriv"]
 belegg = ["LV-U87 punkt 1 og 3"]
 utfall = "med videre"
 endring = "Avvisningen fordi brevet ikke nevner en innsigelse fra før, faller (BR-03)."
+bygget = [
+  "kjerne/tester/svaret.test.ts: et krav fra appen uten beskrivelse gir ingen godkjenning som endringsordre (GR-U14)",
+]
 dekning = "prøven"
 i_det_nye = "formfeil og IKKE_I_PROEVEN"
 dekker = ["K:kjerne/kommandoer/skriving.ts:skriv:REGELBRUDD"]
@@ -573,6 +635,11 @@ sted = ["kjerne/kommandoer/skriving.ts:brevtekstFor"]
 belegg = ["GR-U34 punkt 1 og 12", "GR-U41", "GR-U45", "VS-U167"]
 utfall = "med videre"
 endring = "Er frafallet subsidiært til innsigelsen etter punkt 32.2, er forholdet ikke avklart (VS-U167)."
+bygget = [
+  "M:F407",
+  "kjerne/tester/svaret.test.ts: etter et frafall er forholdet avklart mens en ny versjon venter, og svaret har ikke forbeholdet (GR-U23)",
+  "kjerne/tester/innsigelsenetter322.test.ts: avklarer ikke forholdet, og kan godtas uten at saken avsluttes",
+]
 foerst = "Et svar uten standpunkt til forholdet må ha forbeholdet om at forholdet er ubesvart."
 dekning = "mangler"
 i_det_nye = "Forbehold om forholdet: Brevet med svaret har ikke forbeholdet"
@@ -586,6 +653,10 @@ sted = ["kjerne/kommandoer/skriving.ts:brevtekstFor"]
 belegg = ["BL-23"]
 utfall = "med videre"
 endring = "Unntaket for svaret bare på varselet i et krav faller med DO-11."
+bygget = [
+  "M:F3164m",
+  "kjerne/tester/blanketthode.test.ts: svaret på et varsel i vederlaget har ikke «Beløp eks. mva.» (BL-23)",
+]
 grunn = "BL-23 er et arbeidsvalg for brevblanketten og står ikke i vedtaksregisteret"
 dekning = "prøven"
 i_det_nye = "medBeloep i vurder"
@@ -598,6 +669,7 @@ sted = ["kjerne/kommandoer/skriving.ts:nesteBrevnummer"]
 belegg = ["LV-U88 punkt 7", "LV-U45"]
 utfall = "med videre"
 endring = "Kan avsenderen oppgi sin egen merking på et dokument, regnes nummeret der med (LV-U45, FM-73)."
+mangler = "Delvis bygget. Nummeret regnes fra det høyeste brevnummeret. Avsenderens egen merking på et dokument (LV-U45, FM-73) har ikke noe felt i `lagtTil`, så den kan ikke regnes med."
 dekning = "delvis"
 i_det_nye = "Merking på dokumenter: Høyeste brevnummer pluss 1. Avsenderens merking på dokumenter teller ikke med"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -622,12 +694,14 @@ tester = [
   "kjerne/tester/brevtekst.test.ts: vurderer en påberopelse uten kontraktsforkortelse og lar merkingen stå tom",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. Leveringen avviser et slikt brev (S2 A i #1497)"
+mangler = "Prøven mangler. Testen viser at merkingen mangler uten forkortelse. Mangler prøve: at Deres ref. utelates når avsenderens brev ikke får merking, men motpartens brev har en."
+grunn = "Leveringen avviser et slikt brev (S2 A i #1497)"
 dekning = "prøven"
 i_det_nye = "frysBrevdelene gir ingen merking uten forkortelsen"
 
 [[regel]]
 id = "SK-54"
+steg = 8
 regel = "Deres ref. er merkingen på motpartens brev som brevet svarer på, godtar eller bestrider. Den fryses slik journalen står når brevet sendes. Et brev som bestrider en endringsordre, har også merkingen på den."
 sted = [
   "kjerne/kommandoer/skriving.ts:brevtekstFor",
@@ -706,6 +780,7 @@ tester = [
   "kjerne/tester/brevhode.test.ts: i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsenderen",
 ]
 utfall = "faller"
+mangler = "Grenene som utelater brevhodet, ordene rundt teksten og opplysningene i et eldre `kjerne.format`, står fortsatt. Kjernen skriver format 5, så de har ingen følge for en part."
 grunn = "B-20 (samler B-17) og FM-72: Det blir ett nytt format før den første ekte saken, så grenene for format 1–5 slettes. Regelen finnes bare på grunn av gamle lagrede formater. Verken feilkode eller feilinnføring"
 
 [[regel]]
@@ -714,7 +789,7 @@ regel = "Et brev med et tegn PDF-en ikke kan vise, for eksempel en emoji eller e
 sted = ["kjerne/kommandoer/skriving.ts:skriv", "kjerne/kommandoer/skriving.ts:avsnittsnavn"]
 belegg = ["LV-U87 punkt 4"]
 utfall = "med videre"
-grunn = "Feil i dag: Prosjektnavnet, navnene og organisasjonene i brevhodet og kopilisten kontrolleres ikke. Et slikt tegn der stopper leveringen etter at brevet er sendt (server/levering.ts, TegnUtenforSkriften). Lest, ikke kjørt"
+mangler = "Feil i dag: Prosjektnavnet, navnene og organisasjonene i brevhodet og kopilisten kontrolleres ikke. Et slikt tegn der stopper leveringen etter at brevet er sendt (server/levering.ts, TegnUtenforSkriften). Lest, ikke kjørt"
 dekning = "delvis"
 i_det_nye = "Tegn PDF-en ikke viser: Partens tekst kontrolleres. Den faste teksten gjør ikke det, og dokumenter avvises også"
 tema = ["brevet"]
@@ -750,6 +825,11 @@ sted = ["kjerne/kommandoer/skriving.ts:skriv"]
 belegg = ["HF-U23 punkt 1 og 2"]
 utfall = "med videre"
 endring = "Må totalentreprenøren godta det nye svaret selv om det godkjenner hele kravet (VS-U146 punkt 12), må vilkåret bygge på om svaret godkjente hele kravet (FM-61)."
+bygget = [
+  "M:F608",
+  "kjerne/tester/godtakelseavkrav.test.ts: SU-10: delvis svar godtas, fullt svar må godtas på nytt, trekk og nytt krav",
+  "kjerne/tester/akseptfristen.test.ts: et svar på forholdet, et helt avslag og et svar som godkjenner hele kravet, kan ikke ha en akseptfrist (punkt 1)",
+]
 dekning = "mangler"
 i_det_nye = "Akseptfrist: Ingen akseptfrist i modellen eller prøven"
 tema = ["fristberegning", "akseptfristen"]
@@ -820,6 +900,7 @@ sted = [
 ]
 belegg = ["MM-U58", "LV-U100"]
 utfall = "med videre"
+bygget = ["M:F2901a", "M:F2901b", "M:F3164c"]
 dekning = "mangler"
 i_det_nye = "Det avsenderen har sett: Ordene rundt brevteksten sammenliknes ikke"
 tema = ["skjemaene og hva som tilbys"]
@@ -847,20 +928,20 @@ sted = [
 belegg = ["LV-U86 punkt 1"]
 tester = ["kjerne/tester/brevhode.test.ts"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/brevtekst.test.ts: godtar en annen dato i ordene rundt brevteksten, siden datoen settes når brevet sendes (LV-U100)",
+  "kjerne/tester/blanketten.test.ts: datoen settes når brevet sendes, og er ikke et avvik",
+]
 dekning = "prøven"
 i_det_nye = "likTekst har ikke brevets dato med"
 
 [[regel]]
 id = "SK-73"
-regel = "ID-er som lages på nytt når brevet sendes, regnes ikke som en endring. Det gjelder også ID-ene til et varsel som skrives i samme handling som kravet."
-sted = [
-  "kjerne/kommandoer/skriving.ts:avvikVedSendingen",
-  "kjerne/kommandoer/skriving.ts:medNyeKilder",
-]
+regel = "ID-er som lages på nytt når brevet sendes, regnes ikke som en endring. De sammenliknes etter plassen i brevet."
+sted = ["kjerne/kommandoer/skriving.ts:inndelingen", "kjerne/kommandoer/skriving.ts:tekstavvik"]
 belegg = ["MM-U58"]
 utfall = "med videre"
-endring = "Raden før kravet er bare et dokument (DO-06 og SV-13)."
+bygget = ["kjerne/tester/blanketten.test.ts: nye ID-er ved sendingen er ikke et avvik"]
 grunn = "Unntak fra kontrollen, #3163"
 dekning = "prøven"
 i_det_nye = "likTekst har bare teksten, ikke ID-ene"
@@ -868,12 +949,13 @@ i_det_nye = "likTekst har bare teksten, ikke ID-ene"
 [[regel]]
 id = "SK-74"
 regel = "Et dokument kan ikke ha brevtekst fra løsningen."
-sted = [
-  "kjerne/kommandoer/skriving.ts:tekstavvik",
-  "kjerne/kommandoer/skriving.ts:brevtekstFor",
-]
+sted = ["kjerne/kommandoer/skriving.ts:lagtTil", "kjerne/kommandoer/skriving.ts:forhaandsvistBrev"]
 belegg = ["OV-U150, «Felles for vedtakene»"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/brevtekst.test.ts: brevtekst i et dokument gjør raden ikke forstått (OV-U150 punkt 1)",
+  "kjerne/tester/brevtekst.test.ts: en registrering bærer ingen tekst (MM-U17, MM-U50)",
+]
 dekning = "prøven"
 i_det_nye = "DOKUMENTET har ikke feltet brevtekst"
 dekker = ["K:kjerne/kommandoer/skriving.ts:tekstavvik:ANNEN_BREVTEKST"]
@@ -907,9 +989,14 @@ dekker = ["M:F288"]
 [[regel]]
 id = "SK-77"
 regel = "ID-en til et vedlegg er den samme med store og små bokstaver."
-sted = ["kjerne/kommandoer/vedlegg.ts:vedleggsnoekkel"]
+sted = ["kjerne/format/vedlegg.ts:vedleggsnoekkel"]
 utfall = "med videre"
-grunn = "Teknisk regel. Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/varslene.test.ts: et vedlegg serveren ikke fant i saken, avvises, og ID-en lagres med små bokstaver (LV-U14, arbeidsvalg 3 i #790)",
+  "kjerne/tester/varslene.test.ts: samme vedlegg to ganger ved påberopelsen avvises i formen",
+  "kjerne/tester/varselgrunnlag322.test.ts: binder samme kildefil én gang for to punkter og beholder egne vedlegg",
+]
+grunn = "Teknisk regel."
 dekning = "mangler"
 i_det_nye = "Vedlegg: Prøven har ingen vedlegg"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -934,6 +1021,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Kravet viser til varselet i dokumentet (DO-06, DO-54 og BR-22)."
+bygget = [
+  "M:F3638d",
+  "M:F3646r",
+  "kjerne/tester/varseldatoogdokument.test.ts: punkt %s: et nytt krav legger ved den rettede fila, og varselet og datoen er de samme",
+]
 dekker = ["M:F3638d", "M:F3646r", "M:F3647f"]
 dekning = "delvis"
 i_det_nye = "Vedlegg: Modellen lar kravet vise til dokumentet (Sted.dokument). Vedlegget mangler"
@@ -941,6 +1033,7 @@ tema = ["dokumenter, innlegg og vedlegg"]
 
 [[regel]]
 id = "SK-79"
+steg = 6
 regel = "Skriver kravskjemaet noe før kravet, prøves hele handlingen først. Avvises kravet, lagres ingenting."
 sted = [
   "kjerne/kommandoer/skriving.ts:vurderTrinnvis",
@@ -955,6 +1048,7 @@ tema = ["endringsordren og flere saker"]
 
 [[regel]]
 id = "SK-80"
+steg = 6
 regel = "Skriver én handling flere rader, prøves og skrives hver rad mot journalen med radene før den, og med sitt eget tidspunkt."
 sted = ["kjerne/kommandoer/skriving.ts:handlingen", "kjerne/kommandoer/skriving.ts:hele"]
 belegg = ["LV-U86 punkt 1"]
@@ -1018,6 +1112,7 @@ grunn = "VS-U146 punkt 10: Totalentreprenøren kan vise til et dokument i saken 
 
 [[regel]]
 id = "SK-87"
+steg = 8
 regel = "En påberopelse som bestrider en endringsordre, lagrer utsagnene den bestrider, i det samme brevet. Kan de ikke bestrides, avvises brevet."
 sted = [
   "kjerne/kommandoer/skriving.ts:skriv",
@@ -1062,8 +1157,16 @@ dekker = [
 [[regel]]
 id = "SK-89"
 regel = "Et spørsmål som ikke er besvart, vises som ubesvart og ikke også som ugyldig."
-sted = ["kjerne/kommandoer/utkastlag.ts:utenom", "kjerne/kommandoer/lag.ts:lagForVarselsvaret"]
+sted = [
+  "kjerne/kommandoer/svarutkast.ts:utenom",
+  "kjerne/spor/frist/kommando.ts:utenom",
+  "kjerne/spor/vederlag/kommando.ts:utenom",
+]
 utfall = "med videre"
+bygget = [
+  "M:F745",
+  "kjerne/tester/svarlagene.test.ts: fristen: dager som ikke er et helt tall, er negative eller flere enn de krevde, er et svar kjernen ikke godtar, og et ubesvart spørsmål står ikke der (punkt 33.5, #2156)",
+]
 grunn = "Teknisk regel for skjemaet (#2156)"
 dekning = "mangler"
 i_det_nye = "Svarskjemaet: Prøven har ikke skjemaet"
@@ -1073,9 +1176,13 @@ dekker = ["M:F745"]
 [[regel]]
 id = "SK-90"
 regel = "Et spørsmål som gjelder hele fristkravet, vises som ugyldig én gang, ikke én gang for hver frist."
-sted = ["kjerne/kommandoer/utkastlag.ts:utenom"]
+sted = ["kjerne/kommandoer/svarutkast.ts:utenom"]
 utfall = "med videre"
 endring = "Innsigelsen er samlet, og dagene oppgis for hver frist (VS-U163 punkt 3)."
+bygget = [
+  "M:F746",
+  "kjerne/tester/svarlagene.test.ts: fristen: med to frister står et svar om hele kravet kjernen ikke godtar, én gang (punkt 33.6.2 fjerde ledd, #2156)",
+]
 grunn = "Teknisk regel for skjemaet (#2156)"
 dekning = "mangler"
 i_det_nye = "Svarskjemaet: Prøven har ikke skjemaet"
@@ -1098,7 +1205,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Byggherren kan også mene at varselet mangler. Ved eget svar etter punkt 34.3.3 er valget om varselet påkrevd etter en tidligere innsigelse i saken etter samme bestemmelse (VK-94)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/varselsvar.test.ts: svaret på varselet etter punkt 34.3.3 må ha standpunktet til justeringen (punkt 30), og kan si uttrykkelig at varselet kom i tide (svar 3 A)",
+  "kjerne/tester/varselsvar.test.ts: et nytt svar på varselet etter punkt 34.3.3 fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises (VS-U80, VS-U77 punkt 9)",
+  "src/lib/components/varden/__tests__/Varselsvar.test.ts: svaret på varselet etter punkt %s spør om byggherren har en innsigelse, og byggherren kan også mene at varselet mangler (VS-U146 punkt 12, 14 og 16)",
+]
 dekning = "mangler"
 i_det_nye = "Svarskjemaet: Prøven har ikke skjemaet eller svaret på et varsel for seg"
 tema = ["skjemaene og hva som tilbys"]
@@ -1118,7 +1229,12 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Har byggherren hatt en innsigelse etter samme bestemmelse i et tidligere brev i saken, kan de svare, også når det siste svaret ikke hadde den (DO-31, VS-U178)."
-grunn = "Verken feilkode eller feilinnføring i denne delen. Koden INGEN_INNSIGELSE står i nyttelast.ts"
+bygget = [
+  "kjerne/tester/varselsvar.test.ts: et eget svar uten innsigelse krever en tidligere innsigelse etter 34.4 (VS-U179)",
+  "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)",
+  "kjerne/tester/flerevarsler.test.ts: VS-U110, kontrollsak: et brev der hvert svar på et varsel bare sier «i tide», avvises",
+]
+grunn = "Koden INGEN_INNSIGELSE står i nyttelast.ts"
 dekning = "delvis"
 i_det_nye = "Svarskjemaet: Modellen har regelen (svarBarePaaVarselTrengerGrunn). Visningen i skjemaet mangler"
 tema = ["skjemaene og hva som tilbys"]
@@ -1135,14 +1251,17 @@ grunn = "VS-U146 punkt 16: Bygger et krav som står, på varselet, svarer bygghe
 id = "SK-94"
 regel = "Skjemaet viser for hvert standpunkt hvilke innsigelser som må ikke føre fram for at det skal gjelde: de fra forholdet og de som står foran i det samme svaret."
 sted = [
-  "kjerne/kommandoer/utkastlag.ts:forutsetningene",
-  "kjerne/kommandoer/utkastlag.ts:lageneIUtkastet",
+  "kjerne/spor/vederlag/format.ts:standpunkteneMedVilkaar",
+  "kjerne/utledning/utfylling.ts:settSubsidiaer",
 ]
 belegg = ["LV-U85 punkt 2 og 8", "VS-U146 punkt 15"]
 tester = ["kjerne/tester/svarlagene.test.ts", "kjerne/tester/lagene.test.ts"]
 utfall = "med videre"
 endring = "Leddene er for hver kravpost og frist, i rekkefølgen V5, V6 og V7, eller V2, V4, ingen hindring og V3 (VS-U146 punkt 15)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/svarlagene.test.ts: KA-U78: varselet for sent, ikke hindret og spesifisert for sent gir fire lag, med innsigelsene foran i brevets rekkefølge",
+  "kjerne/tester/kravpostene.test.ts: byggherren som mener regningsarbeid, kan subsidiært bestride justeringen og deretter gjøre innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160)",
+]
 dekning = "mangler"
 i_det_nye = "Svarskjemaet: Vilkåret står i brevet (vilkaaret), men prøven har ikke skjemaet"
 tema = ["skjemaene og hva som tilbys"]
@@ -1157,6 +1276,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Brevet sier aldri at varselet kom i tide. Det nevner varselet når byggherren har en innsigelse, når de ikke har noen, men har hatt en før etter samme bestemmelse (VS-U178), og når de svarer etter punkt 34.3.3 for seg."
+bygget = [
+  "M:F2736a",
+  "M:F3638f",
+  "kjerne/tester/varselsvar.test.ts: svaret på varselet etter punkt 34.3.3 må ha standpunktet til justeringen (punkt 30), og kan si uttrykkelig at varselet kom i tide (svar 3 A)",
+]
 dekning = "delvis"
 i_det_nye = "Frafall av innsigelse: Brevet nevner bare innsigelsene som gjøres. Frafallet og svaret etter punkt 34.3.3 mangler"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1204,6 +1328,10 @@ tester = [
   "kjerne/tester/opprettelse.test.ts: TE får sak_opprettet i formatet, med tittelen uten mellomrom rundt",
 ]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/opprettelse.test.ts: TE får `sak_opprettet` i formatet, med tittelen uten mellomrom rundt og sakstypen krav_om_endringsordre",
+  "kjerne/tester/opprettelse.test.ts: avviser kommandoen %s",
+]
 dekning = "mangler"
 i_det_nye = "Opprettelse av saken: Prøven bruker dagens opprettelse"
 tema = ["journalen og formatet"]
@@ -1222,6 +1350,7 @@ dekker = ["M:F332"]
 
 [[regel]]
 id = "SK-101"
+steg = 6
 regel = "Bare totalentreprenøren kan opprette en KOE-sak. Byggherrens endring står i en EO-sak."
 sted = ["kjerne/kommandoer/opprettelse.ts:opprettelse"]
 belegg = ["KT-U12 punkt 1 og 2"]
@@ -1238,6 +1367,7 @@ dekker = [
 
 [[regel]]
 id = "SK-102"
+steg = 6
 regel = "Rammer en handling i én sak en annen sak, skrives en rad om det i den andre saken, med hvem som gjorde det og når. Raden er ikke et brev og ikke noe parten har sagt."
 sted = ["kjerne/kommandoer/henvisning.ts:henvisningsrad"]
 belegg = ["EO-U49 punkt 7 og 12"]
@@ -1250,6 +1380,7 @@ tema = ["flere saker", "endringsordren og flere saker"]
 
 [[regel]]
 id = "SK-103"
+steg = 6
 regel = "En KOE-sak som en sendt endringsordre omfatter, leses som stengt etter raden i saken."
 sted = ["kjerne/utledning/utled.ts:utledSporene", "kjerne/utledning/registreringen.ts:sperret"]
 belegg = ["EO-U49 punkt 12", "OV-U150 punkt 7"]
@@ -1272,6 +1403,7 @@ dekker = ["M:F2999d"]
 
 [[regel]]
 id = "SK-105"
+steg = 6
 regel = "Viser en rad til en annen sak på en måte løsningen ikke kjenner virkningen av, er saken ikke forstått."
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U43 punkt 1"]
@@ -1284,15 +1416,12 @@ tema = ["flere saker", "endringsordren og flere saker"]
 [[regel]]
 id = "SK-106"
 regel = "Et krav, svar, trekk eller en godtakelse i et brev etter at saken er med i en endringsordre, gjør saken ikke forstått."
-sted = [
-  "kjerne/utledning/registreringen.ts:sperret",
-  "kjerne/utledning/registreringen.ts:strid",
-]
+sted = ["kjerne/utledning/striden.ts:sperret", "kjerne/utledning/striden.ts:strid"]
 belegg = ["EO-U49 punkt 12", "MM-U43 punkt 6", "OV-U150 punkt 7"]
 tester = ["kjerne/tester/endringsordresperren.test.ts"]
 utfall = "med videre"
 endring = "Det samme gjelder etter at saken er avsluttet (VS-U146 punkt 20 og «Endret innhold» for MM-U43). Varsler, forespørsler og bytte av varsel avvises også når saken er stengt."
-grunn = "Verken feilkode eller feilinnføring"
+mangler = "Prøven mangler. Krav, svar, trekk og godtakelser etter endringsordren eller avslutningen gjør saken ikke forstått, og byttet avvises. Mangler prøve: at et varsel og en forespørsel avvises når saken er stengt ved en endringsordre."
 dekning = "modellen"
 i_det_nye = "gyldig og erStengt. Leseren i prøven har ikke kontrollen"
 tema = ["flere saker"]
@@ -1307,6 +1436,7 @@ grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokume
 
 [[regel]]
 id = "SK-108"
+steg = 6
 regel = "En endringsordre med poster og avslag kan bare stå i en EO-sak. Står den i en KOE-sak, er saken ikke forstått."
 sted = ["kjerne/utledning/utled.ts:lesDokumentet"]
 belegg = ["EO-U49 punkt 1", "MM-U43 punkt 1"]
@@ -1333,6 +1463,10 @@ regel = "Oversikten viser siste kjente status, merket «Oppdateres» når result
 sted = ["kjerne/utledning/buffer.ts:iOversikten"]
 belegg = ["MM-U15"]
 utfall = "med videre"
+bygget = [
+  "M:F54",
+  "kjerne/tester/bufferprove.ts: viser siste kjente status i oversikten, merket «Oppdateres» til saken er regnet ut (MM-U15)",
+]
 dekning = "mangler"
 i_det_nye = "Lagret resultat: Finnes ikke i modellen eller prøven"
 tema = ["journalen og formatet"]
@@ -1347,7 +1481,9 @@ tester = [
   "kjerne/tester/bufferprove.ts: stopper en sak med en hendelse i et nyere format etter tilbakerullingen, og lar andre saker gå",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/bufferprove.ts: stopper en sak med en hendelse i et nyere format etter tilbakerullingen, og lar andre saker gå (E2-2)",
+]
 dekning = "mangler"
 i_det_nye = "Lagret resultat: Finnes ikke i modellen eller prøven"
 tema = ["journalen og formatet"]
@@ -1370,6 +1506,7 @@ sted = ["sprakprove/kjernelagring/bane.ts:utdaterteSaker"]
 belegg = ["B-10"]
 utfall = "med videre"
 endring = "Unntaket for saker uten rader fra kjernen trengs ikke når de gamle testsakene er kastet (B-20)."
+mangler = "Delvis bygget. Utvalget av utdaterte saker er bygget. Unntaket for saker uten rader fra kjernen, som skulle falle med de gamle testsakene (B-20), står fortsatt i spørringen."
 dekning = "mangler"
 i_det_nye = "Lagret resultat: Finnes ikke i modellen eller prøven"
 tema = ["journalen og formatet"]
@@ -1404,6 +1541,9 @@ sted = ["kjerne/utledning/buffer.ts:endredeSaker"]
 belegg = ["B-13"]
 tester = ["kjerne/tester/regelendring.test.ts"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/regelendring.ts: lister sakene som endres før utrulling, og bygger bufferen på nytt (E2-3)",
+]
 dekning = "mangler"
 i_det_nye = "Lagret resultat: Finnes ikke i modellen eller prøven"
 tema = ["journalen og formatet"]
@@ -1415,6 +1555,10 @@ sted = ["kjerne/utledning/utled.ts:ikkeForstaatt", "kjerne/utledning/utled.ts:ut
 belegg = ["MM-U43 punkt 1 og 2"]
 tester = ["kjerne/tester/kjerne.test.ts: en rad uten format gjør saken ikke forstått"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/kjerne.test.ts: en rad uten format gjør saken ikke forstått (B-17, 4.4)",
+  "kjerne/tester/bufferprove.ts: stopper en sak med en hendelse i et nyere format etter tilbakerullingen, og lar andre saker gå (E2-2)",
+]
 dekning = "prøven"
 i_det_nye = "lesSaken kaster Uforstaatt med grunnen"
 
@@ -1422,14 +1566,19 @@ i_det_nye = "lesSaken kaster Uforstaatt med grunnen"
 id = "SK-118"
 regel = "Hvert brev kontrolleres mot saken slik den var før brevet. Strider det mot den, er saken ikke forstått, og løsningen leser ikke videre."
 sted = [
-  "kjerne/utledning/utled.ts:utledKravOmEndringsordre",
-  "kjerne/utledning/registreringen.ts:strid",
-  "kjerne/utledning/registreringen.ts:kanStride",
+  "kjerne/utledning/utled.ts:utledBrevene",
+  "kjerne/utledning/striden.ts:strid",
+  "kjerne/utledning/striden.ts:kanStride",
 ]
 belegg = ["MM-U43 punkt 6 og 8"]
 tester = ["kjerne/tester/endringsordresperren.test.ts"]
 utfall = "med videre"
 endring = "Bare brev leses inn. Dokumentene står i en egen liste (OV-U150 punkt 1, DO-20)."
+bygget = [
+  "kjerne/tester/lagretstrid.test.ts: %s gjør saken ikke forstått",
+  "M:F67",
+  "kjerne/tester/idokument.test.ts: begge har det dokumentene har, og resten av dem er lik uten dokumentene (OV-U150 punkt 1)",
+]
 dekning = "prøven"
 i_det_nye = "henvisningene() mot stillingen før brevet"
 
@@ -1460,6 +1609,7 @@ dekker = ["M:F4"]
 
 [[regel]]
 id = "SK-121"
+steg = 6
 regel = "Om en godkjenning av forholdet er en endringsordre, leses av reglene som gjaldt da svaret ble sendt."
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U60", "GR-U42"]
@@ -1471,6 +1621,7 @@ dekker = ["M:F3524h"]
 
 [[regel]]
 id = "SK-122"
+steg = 6
 regel = "Et brev kan bare vise til noe som står før det i journalen, og som finnes i saken. Ellers er saken ikke forstått."
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U43 punkt 1 og 6"]
@@ -1487,13 +1638,15 @@ regel = "Står den samme ID-en to ganger i saken, er saken ikke forstått."
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U43 punkt 1"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring. Ingen test med meldingen er funnet i kjerne/tester"
+bygget = ["kjerne/tester/kjerne.test.ts: er ikke forstått: %s"]
+grunn = "Ingen test med meldingen er funnet i kjerne/tester"
 dekning = "mangler"
 i_det_nye = "Journalen og leseren: lesSaken kontrollerer ikke at ID-ene er ulike"
 tema = ["journalen og formatet"]
 
 [[regel]]
 id = "SK-124"
+steg = 6
 regel = "En henvisning til et brev i blanketten må vise til et tidligere brev i saken."
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["BL-20", "LV-U53"]
@@ -1510,6 +1663,7 @@ regel = "Kravversjonene i et spor er én rekke, der hver erstatter den forrige o
 sted = ["kjerne/utledning/kontroller.ts:kontrollerKravkjedene"]
 belegg = ["KA-U2", "VS-U146 punkt 12"]
 utfall = "med videre"
+bygget = ["kjerne/tester/kjerne.test.ts: er ikke forstått: %s"]
 grunn = "Ingen feilinnføring, og ingen test med meldingen er funnet i kjerne/tester"
 dekning = "mangler"
 i_det_nye = "Journalen og leseren: erstatter skrives, men henvisningene() kontrollerer ikke rekken"
@@ -1523,7 +1677,10 @@ belegg = ["VS-U146 punkt 20", "OV-U144 punkt 3"]
 tester = ["kjerne/tester/bortfallet.test.ts"]
 utfall = "med videre"
 endring = "Etter et trekk av påberopelsen eller et godtatt avslag begynner det ingen ny rekke i saken (OV-U151)."
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/bortfallet.test.ts: SL-19: etter trekket av hele vederlagskravet sendes et nytt krav uten at forholdet påberopes på nytt",
+  "kjerne/tester/bortfallet.test.ts: avvises %s, som ble godtatt før",
+]
 dekning = "modellen"
 i_det_nye = "Spor.etterTe .trekker tømmer sporet, og avsluttet stenger saken"
 
@@ -1543,7 +1700,7 @@ regel = "Et nytt svar må erstatte et svar på det samme kravet eller varselet s
 sted = ["kjerne/utledning/kontroller.ts:kontrollerSvarene"]
 belegg = ["MM-U43 punkt 6", "VS-U146 punkt 12"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+bygget = ["kjerne/tester/kjerne.test.ts: er ikke forstått: %s"]
 dekning = "mangler"
 i_det_nye = "Svar som erstatter svar: Svaret har ikke noe felt for svaret det erstatter"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1561,14 +1718,17 @@ dekker = ["M:F9"]
 
 [[regel]]
 id = "SK-130"
-regel = "Svarene på ett varsel er også én rekke. Et nytt svar på varselet erstatter bare det forrige svaret på det samme varselet."
+regel = "Svarene på ett varsel er én rekke, og et nytt svar erstatter bare det forrige svaret på det samme varselet. Varselet i et krav kan besvares for seg bare når kravet er trukket (VS-U163 og VS-U164)."
 sted = [
   "kjerne/utledning/kontroller.ts:kontrollerSvarkjedene",
   "kjerne/utledning/kontroller.ts:svarkjeden",
 ]
 belegg = ["VS-U146 punkt 16"]
 utfall = "med videre"
-endring = "Grenen for svaret bare på varselet i et krav faller (DO-11)."
+bygget = [
+  "M:F2177m",
+  "kjerne/tester/flerevarsler.test.ts: et nytt svar på det ene varselet erstatter bare det forrige svaret på det varselet (VS-U96 punkt 33)",
+]
 dekning = "mangler"
 i_det_nye = "Svar på varsel alene: Verken modellen eller prøven har rekken av svar på et varsel"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1597,10 +1757,13 @@ dekker = ["M:F2456i", "M:F3638v"]
 [[regel]]
 id = "SK-133"
 regel = "Et svar bare på et varsel gjør ikke kravet besvart."
-sted = ["kjerne/utledning/utled.ts:lesDokumentet"]
+sted = ["kjerne/utledning/utled.ts:lesBrevet"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/varselsvar.test.ts: svaret er et svar i vederlaget med standpunktene til varselet og justeringen, begge med varselet som gjelder (VS-U79)",
+  "kjerne/tester/barevarselet.test.ts: svaret på et varsel før kravet gjelder varselet, og det senere kravet venter på svar (VS-U146 punkt 12 og 16)",
+]
 dekning = "modellen"
 i_det_nye = "virkning .bh: omVarsler endrer ikke sporet"
 
@@ -1614,6 +1777,7 @@ sted = [
 belegg = ["MM-U43 punkt 1", "VS-U146 punkt 16", "VS-U172"]
 utfall = "med videre"
 endring = "Standpunktet etter punkt 34.1.2 ved et varsel etter en annen bestemmelse faller (DO-08). Begrunnelsen etter punkt 33.6.2 kan også besvares for seg (VS-U88 punkt 8 i «Endret innhold»), men ikke så lenge et krav med dager står, heller ikke når begrunnelsen er sendt etter kravet (VS-U172)."
+mangler = "Prøven mangler. Kontrollen av standpunktene mot varselet og svaret på begrunnelsen for seg er prøvd. Mangler prøve: at begrunnelsen ikke kan besvares for seg når den er sendt etter kravet (VS-U172), og lesekontrollen av at varselet står før svaret."
 dekning = "modellen"
 i_det_nye = "varseletKanBesvares og Kjerne.varslet. Modellen utelukker ikke punkt 32.2"
 dekker = ["M:F2177l", "M:F2529t"]
@@ -1625,7 +1789,7 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerSvarPaaVarselet"]
 belegg = ["VS-U146, V7"]
 tester = ["kjerne/tester/varselsvar.test.ts"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+mangler = "Prøven mangler. Svaret uten justeringen avvises når det sendes. Mangler prøve: kontrollen når et lagret svar leses (`kontrollerSvarPaaVarselet`)."
 dekning = "mangler"
 i_det_nye = "Svar på varsel alene: omVarsler sier bare om det er en innsigelse, ikke om justeringen"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1637,17 +1801,25 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerSvarPaaVarselet"]
 belegg = ["VS-U146 punkt 12 og 16"]
 tester = ["kjerne/tester/varselsvar.test.ts"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+mangler = "Prøven mangler. Testen krever `sammenfall: false` i svaret som skrives. Mangler prøve: at et lagret svar på et varsel med sammenfall gjør saken ikke forstått (`kontrollerSvarPaaVarselet`)."
 dekning = "modellen"
 i_det_nye = "virkning .bh: omVarsler gir aldri sammenfall"
 
 [[regel]]
 id = "SK-137"
 regel = "At svaret godkjente hele kravet, må stemme med standpunktene i det samme brevet. Ellers er saken ikke forstått."
-sted = ["kjerne/utledning/kontroller.ts:kontrollerSvarene"]
+sted = [
+  "kjerne/utledning/kontroller.ts:kontrollerSvarene",
+  "kjerne/utledning/utled.ts:utledBrevene",
+]
 belegg = ["MM-U43 punkt 8"]
 utfall = "med videre"
 endring = "Brevet lagrer om svaret godkjente hele kravet, og sammenfallet regnes også av tidligere godtakelser (VS-U146 punkt 12, DO-37 og FM-61)."
+bygget = [
+  "M:F69",
+  "kjerne/tester/vederlagsutfall.test.ts: etter godtakelse må også en full godkjenning godtas på nytt (VS-U146 punkt 12)",
+  "kjerne/tester/godtakelseavkrav.test.ts: SU-10: delvis svar godtas, fullt svar må godtas på nytt, trekk og nytt krav",
+]
 foerst = "Leseren må kontrollere «godkjenner alt» mot standpunktene, for sammenfallet leses av feltet."
 dekning = "mangler"
 i_det_nye = "Journalen og leseren: sammenfallet leser godkjenner_alt, men leseren kontrollerer det ikke mot standpunktene"
@@ -1672,17 +1844,25 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U146 punkt 12 og 15"]
 utfall = "med videre"
 endring = "Innsigelsen etter punkt 33.6.1 står for hver frist og viser til varselet (FM-50)."
+bygget = [
+  "M:F197",
+  "kjerne/tester/dagtallene.test.ts: RS-26 – 33.4 og 33.6.1 gjelder bare overtakelsen, og delfristen beholder 5 dager",
+]
 dekning = "begge"
 i_det_nye = "kanGjoeres og henvisningene(): varselet må stå på fristen"
 dekker = ["M:F197"]
 
 [[regel]]
 id = "SK-140"
-regel = "Byggherren kan mene at begrunnelsen totalentreprenøren ga, ikke er et svar etter punkt 33.6.2. Standpunktet må gjelde en begrunnelse som ble gitt før svaret, og ikke noe annet."
+regel = "Byggherren kan mene at begrunnelsen ikke er et svar etter punkt 33.6.2. Standpunktet (`ikke_svar`) står i svaret, viser til begrunnelsen og forespørselen, og har ingen følge for dagene."
 sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U95"]
 utfall = "med videre"
-endring = "Standpunktet blir en merknad på fristen med varselet etter punkt 33.6.2 (FM-55). Det har ingen følge i løsningen (VS-U154)."
+bygget = [
+  "M:F2442c",
+  "kjerne/tester/foresporselen.test.ts: VS-U146 punkt 12: standpunktet kan gis på nytt på en senere kravversjon uten å avkorte dagene",
+  "kjerne/tester/varselsvar336.test.ts: kontrollpar. BH kan fremsette merknaden i svaret på et krav med dager uten at dagene tapes (F70)",
+]
 dekning = "mangler"
 i_det_nye = "Forespørselen etter 33.6.2: Merknaden om at begrunnelsen ikke er et svar, finnes ikke"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1704,8 +1884,11 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U163", "NS 8407 punkt 33.6.2", "VS-U157", "VS-U167"]
 tester = ["kjerne/tester/foresporselen.test.ts"]
 utfall = "med videre"
-endring = "Innsigelsen kan også vise til forespørselen når den ikke er besvart (FM-41 og FM-47), og når den står i en annen sak (VS-U163 punkt 5). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167). Begrunnelsen sier hvilke dager den gjelder (VS-U163 punkt 3 og 5)."
-grunn = "Verken feilkode eller feilinnføring"
+endring = "Innsigelsen kan også vise til forespørselen når den ikke er besvart (FM-41 og FM-47), og når den står i en annen sak (VS-U163 punkt 5). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167). Begrunnelsen sier hvilke dager den gjelder (VS-U163 punkt 3 og 5). Svar 3 A (oppdragsgiver 1.1.2027, #3670): Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken. Det som står her om å vise til den andre saken, bygges derfor ikke."
+bygget = [
+  "kjerne/tester/foresporselskilder.test.ts: RS-44: en innsigelse mot manglende svar kan gjentas og etterfølges av svar uten innsigelse",
+  "kjerne/tester/foresporselskilder.test.ts: en innsigelse mot en e-post står ved ny kravversjon med %s",
+]
 dekning = "modellen"
 i_det_nye = "kanMangle, kanGjoeres og Arv. Prøven har bare innsigelsen når forespørselen er besvart"
 
@@ -1715,7 +1898,11 @@ regel = "Er kravet som svarte på forespørselen trukket, kan byggherren fortsat
 sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U88 punkt 9", "VS-U163", "VS-U157", "VS-U167"]
 utfall = "med videre"
-endring = "Etter et trekk av påberopelsen kan byggherren vise til forespørselen i den nye saken (VS-U163 punkt 5). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167)."
+endring = "Etter et trekk av påberopelsen kan byggherren vise til forespørselen i den nye saken (VS-U163 punkt 5). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167). Svar 3 A (oppdragsgiver 1.1.2027, #3670): Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken. Det som står her om å vise til den andre saken, bygges derfor ikke."
+bygget = [
+  "M:F3324aw",
+  "kjerne/tester/foresporselen.test.ts: nytt krav og gjentatt innsigelse etter 33.6.2 gir ingen automatisk henvisning",
+]
 dekning = "modellen"
 i_det_nye = "kanMangle og Kjerne.arv"
 dekker = ["M:F3324aw"]
@@ -1727,6 +1914,11 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["MM-U43 punkt 6", "VS-U146 punkt 9 og 12"]
 utfall = "med videre"
 endring = "Innsigelsen gjelder et av varslene kravet, kravposten eller fristen viser til, med ID-en til varselet (FM-20 og FM-44). Kravet kan selv være varselet når totalentreprenøren har valgt det, også kravversjonen svaret gjelder."
+bygget = [
+  "M:F186",
+  "M:F204",
+  "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 samlet skiller eget varsel fra kravet som varsler om noe nytt (VS-U164)",
+]
 dekning = "begge"
 i_det_nye = "kanGjoeres og henvisningene(): varselet må stå på kravposten"
 dekker = ["M:F186", "M:F204", "M:F2529m"]
@@ -1737,6 +1929,7 @@ regel = "Innsigelsen må gjelde det som ble sendt først av varslene etter beste
 sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U86 punkt 6 og 10", "VS-U70"]
 utfall = "faller"
+mangler = "Innsigelsen omfatter nå alle varslene kravet bygger på, men `gjelder` i standpunktet må fortsatt være det av dem som ble sendt først. Feltet peker bare på ett varsel, og omfanget av innsigelsen følger ikke av det."
 grunn = "VS-U146 punkt 9 og 11: Totalentreprenøren sier i kravet hvilke varsler det bygger på (DO-07)."
 dekker = ["M:F560", "M:F1600a"]
 
@@ -1786,6 +1979,11 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerVarslene"]
 belegg = ["VS-U146 punkt 8"]
 utfall = "med videre"
 endring = "Gjelder alle bestemmelsene (DO-13)."
+bygget = [
+  "M:F485",
+  "kjerne/tester/varslene.test.ts: saken kan ha flere varsler etter punkt 34.3.3 og 34.4, før og etter kravet, og flere etter punkt 34.1.3 (VS-U146 punkt 8 og 9)",
+  "kjerne/tester/fristvarselsvar.test.ts: et svar på ett av to frie varsler kan bare erstatte svaret på det samme varselet",
+]
 dekning = "begge"
 i_det_nye = "varsleneKanStemme, og Varselvalg med lister"
 dekker = ["M:F485"]
@@ -1807,7 +2005,8 @@ tester = [
   "kjerne/tester/varseldatoogdokument.test.ts: punkt %s: datoen kan være samme dag som kravet, men ikke dagen etter",
 ]
 utfall = "med videre"
-endring = "Gjelder varslene etter alle bestemmelsene, også i et dokument og i en annen sak (DO-26). En ny dato som er senere enn kravet, avvises når den rettes (DO-56)."
+endring = "Gjelder varslene etter alle bestemmelsene, også i et dokument og i en annen sak (DO-26). En ny dato som er senere enn kravet, avvises når den rettes (DO-56). Svar 3 A (oppdragsgiver 1.1.2027, #3670): Et varsel eller en forespørsel fra en annen sak legges til som dokument i den nye saken. Det som står her om å vise til den andre saken, bygges derfor ikke."
+bygget = ["M:F3647b", "M:F3647u", "M:F3647q"]
 dekning = "modellen"
 i_det_nye = "ingenDatoErSenere og varselFoerKravet. Prøven prøver bare vederlaget"
 tema = ["samme dag"]
@@ -1820,6 +2019,7 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U43 punkt 8"]
 utfall = "med videre"
 endring = "Varslene faller ikke lenger bort med påberopelsen (DO-21). Regelen gjelder fortsatt brevene fra før et trekk eller et godtatt avslag. Tilfellet der godtakelsen legges til i ettertid, faller (OV-U144 punkt 4 i «Endret innhold»)."
+bygget = ["M:F3324e"]
 dekning = "begge"
 i_det_nye = "gyldig og henvisningene() leser stillingen før brevet"
 dekker = ["M:F3324e"]
@@ -1827,10 +2027,11 @@ dekker = ["M:F3324e"]
 [[regel]]
 id = "SK-153"
 regel = "Viser et svar til en påberopelse som var falt bort da svaret ble sendt, er saken ikke forstått."
-sted = ["kjerne/utledning/utled.ts:utledSporene"]
+sted = ["kjerne/utledning/striden.ts:svaretStrider", "kjerne/utledning/striden.ts:sperret"]
 belegg = ["MM-U43 punkt 6", "VS-U146 punkt 20"]
 utfall = "med videre"
 endring = "Byggherren kan ikke svare i en avsluttet sak i det hele tatt. Unntaket for et svar som er lagt til, faller (DO-03)."
+bygget = ["M:F67", "kjerne/tester/bortfallet.test.ts: avvises %s, som ble godtatt før"]
 dekning = "modellen"
 i_det_nye = "erStengt når saken er avsluttet"
 
@@ -1849,6 +2050,7 @@ regel = "Trekket må gjelde kravet som var gjeldende i sporet da det ble sendt. 
 sted = ["kjerne/utledning/kontroller.ts:kontrollerTrekk"]
 belegg = ["MM-U43 punkt 6", "KA-U51"]
 utfall = "med videre"
+bygget = ["kjerne/tester/kjerne.test.ts: er ikke forstått: %s"]
 grunn = "Ingen feilinnføring, og ingen test med meldingen er funnet i kjerne/tester"
 dekning = "delvis"
 i_det_nye = "Trekk: Modellen trekker det siste kravet. Kontrollen ved lesing mangler"
@@ -1882,17 +2084,20 @@ belegg = ["VS-U88", "VS-U163", "NS 8407 punkt 33.6.2"]
 tester = ["kjerne/tester/foresporselen.test.ts: alt er besvart"]
 utfall = "med videre"
 endring = "Begrunnelsen er et varsel etter punkt 33.6.2, og kravet kan vise til den. Byggherren kan sende flere forespørsler, også etter et krav med dager, og totalentreprenøren sier hvilken brevet svarer på (VS-U163 punkt 4, FM-41 og FM-27)."
-grunn = "Verken feilkode eller feilinnføring"
+mangler = "Delvis bygget. Én begrunnelse per forespørsel, flere forespørsler og valget av forespørsel er bygget. Kravet kan ikke vise til begrunnelsen som varsel: `viser_til` tar bare varsler etter punkt 33.4."
 dekning = "modellen"
 i_det_nye = "kanBegrunnes og Forespoersel.besvares"
 
 [[regel]]
 id = "SK-158"
-regel = "Totalentreprenøren kan bare rette datoen for et varsel eller et krav de selv har lagt til, ikke for et brev sendt fra løsningen."
-sted = ["kjerne/utledning/kontroller.ts:kontrollerRettingene"]
+regel = "Totalentreprenøren kan i et kort brev rette datoen de har oppgitt for et varsel i et dokument kravet eller påberopelsen viser til, ikke datoen for et brev fra løsningen."
+sted = ["kjerne/utledning/varselendringer.ts:avvikIVarslene"]
 belegg = ["MM-U59 punkt 8, 13 og 18"]
 utfall = "med videre"
-endring = "De retter datoen de har oppgitt for et dokument et krav eller en påberopelse viser til, i et kort brev (VS-U146 punkt 11, DO-32 og FM-28). Rettingen av et krav som er lagt til, faller. Datoen for et brev fra løsningen kan fortsatt ikke rettes."
+bygget = [
+  "M:F1309g",
+  "kjerne/tester/varselendringen.test.ts: gjelder bare en dato totalentreprenøren har oppgitt for et dokument",
+]
 dekning = "modellen"
 i_det_nye = "viserTil med brevetMaaFinnes"
 dekker = ["M:F1309g"]
@@ -1914,6 +2119,11 @@ tester = [
 ]
 utfall = "med videre"
 endring = "Bytte av varsel eller retting av dato endrer ikke et tidligere svar (DO-34)."
+bygget = [
+  "M:F1309a",
+  "M:F2515b",
+  "kjerne/tester/varselendringen.test.ts: nytt svar gjelder nytt varsel uten automatisk historikk og er ikke merket",
+]
 dekning = "delvis"
 i_det_nye = "Bytte av varsel: Varselets dato står i kravet i prøven, men byttet finnes ikke. Modellen endrer kravet uten å ta vare på den gamle datoen"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1949,6 +2159,7 @@ regel = "Et krav som er falt bort, følger ikke svaret på en påberopelse som s
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["GR-U34 punkt 12", "OV-U144"]
 utfall = "faller"
+mangler = "Er bare kravet trukket, er saken åpen, og kravet følger fortsatt ikke svaret på en ny versjon av påberopelsen sendt etter trekket. Det trukne kravet leses med avslaget som gjaldt før, og det har ingen følge for det som kan kreves."
 grunn = "VS-U146 punkt 20 og OV-U151: Det kommer ingen ny påberopelse i den avsluttede saken. Den nye saken har sine egne krav."
 
 [[regel]]
@@ -1957,16 +2168,20 @@ regel = "Er påberopelsen sendt på nytt samme dag som kravet falt bort, avgjør
 sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["GR-U34 punkt 12", "OV-U104"]
 utfall = "faller"
+mangler = "Saksversjonen i journalen avgjør fortsatt om den nye versjonen av påberopelsen kom etter trekket av kravet, også samme dag. Det gjelder bare lesingen av et trukket krav og har ingen følge for det som kan kreves."
 grunn = "VS-U146 punkt 20 og OV-U151: Det kommer ingen ny påberopelse i den avsluttede saken."
 tema = ["samme dag"]
 
 [[regel]]
 id = "SK-165"
-regel = "Et utsagn i et dokument som verken er et krav, et svar, et varsel eller en godtakelse, som et trekk, har ingen virkning."
-sted = ["kjerne/utledning/registreringen.ts:dokumentasjonIBrevet"]
+regel = "Ingenting i et dokument har virkning for utfallet før et brev viser til det."
+sted = ["kjerne/utledning/utled.ts:endrerUtfallet", "kjerne/utledning/dokumentene.ts:dokumenteneI"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "med videre"
-endring = "Gjelder alt i et dokument (DO-01 og FM-02)."
+bygget = [
+  "kjerne/tester/bortfallet.test.ts: SL-21: et trekk i en e-post er dokumentasjon, og påberopelsen står",
+  "kjerne/tester/idokument.test.ts: begge har det dokumentene har, og resten av dem er lik uten dokumentene (OV-U150 punkt 1)",
+]
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og lesSaken legger bare dokumentet i listen"
 
@@ -1982,12 +2197,17 @@ grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokume
 id = "SK-167"
 regel = "Begge parter ser hvilke dokumenter i saken som ikke er sendt som brev. Et dokument som er rettet eller hører til en annen sak, står ikke der."
 sted = [
-  "kjerne/utledning/registreringen.ts:ikkeVurderte",
-  "kjerne/utledning/registreringen.ts:erGjeldendeRegistrering",
+  "src/lib/components/varden/dokumentlista.ts:ikkeSendtSomBrev",
+  "kjerne/utledning/dokumentene.ts:gjeldendeDokumenter",
 ]
 belegg = ["OV-U150 punkt 4"]
 utfall = "med videre"
 endring = "I dag er det bare en merknad om at saken har dokumenter løsningen ikke vurderer. Den erstattes av lista (DO-52, «Endret innhold» for OV-U10, OV-U19 og OV-U86)."
+bygget = [
+  "M:F363",
+  "src/lib/components/varden/__tests__/Varselbrevet.test.ts: har varselet i dokumentet bare til påberopelsen bygger på det",
+  "kjerne/tester/idokument.test.ts: et dokument som er rettet, teller med det rettingen sier",
+]
 dekning = "mangler"
 i_det_nye = "Ikke sendt som brev: Listen over det som ikke er sendt som brev, mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2012,10 +2232,15 @@ grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokume
 [[regel]]
 id = "SK-170"
 regel = "Bare siden som la dokumentet til, kan rette det. Rettingen er en ny utgave, den siste utgaven rettes, og den forrige blir stående i historikken."
-sted = ["kjerne/utledning/registreringen.ts:registreringer"]
+sted = ["kjerne/utledning/dokumentene.ts:dokumenteneI"]
 belegg = ["OV-U150 punkt 2"]
 utfall = "med videre"
 endring = "Rettingen endrer ikke datoen på et varsel et krav alt viser til (OV-U150 punkt 2 og VS-U146 punkt 11)."
+bygget = [
+  "M:F360",
+  "kjerne/tester/avsenderen.test.ts: en registrering som er rettet, rettes ikke igjen",
+  "kjerne/tester/dokumentet.test.ts: endrer ikke utfallet når det rettes etter brev nr. %i",
+]
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke rettes"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2033,16 +2258,16 @@ grunn = "OV-U150 punkt 1 og 2: Alle dokumenter kan rettes av siden som la dem ti
 [[regel]]
 id = "SK-172"
 regel = "Hører et dokument til en annen sak, rettes det bort i saken. Rettingen har bare henvisningen til dokumentet, og dokumentet legges til i den riktige saken."
-sted = [
-  "kjerne/kommandoer/skriving.ts:dokument",
-  "kjerne/utledning/registreringen.ts:erRegistreringISaken",
-]
+sted = ["kjerne/kommandoer/skriving.ts:lagtTil", "kjerne/utledning/dokumentene.ts:dokumenteneI"]
 belegg = ["OV-U150 punkt 2", "MM-U66"]
 tester = [
   "kjerne/tester/sammekorrespondanse.test.ts: er motpartens registrering rettet bort fordi brevet ikke hører til saken, faller gruppen bort",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring"
+bygget = [
+  "kjerne/tester/dokumentvarsler.test.ts: dokumentet i feil sak går ut av lista uten å gi den gamle merknaden for saken",
+  "kjerne/tester/sammekorrespondanse.test.ts: er motpartens registrering rettet bort fordi brevet ikke hører til saken, faller gruppen bort (OV-U18)",
+]
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke tas bort fra saken"
 tema = ["flere saker", "dokumenter, innlegg og vedlegg"]
@@ -2050,10 +2275,17 @@ tema = ["flere saker", "dokumenter, innlegg og vedlegg"]
 [[regel]]
 id = "SK-173"
 regel = "En part kan si at et dokument er det samme som motparten har lagt til. Det må vise til en gjeldende utgave fra motparten, med den samme avsenderen. Ellers er saken ikke forstått."
-sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanseFeil"]
+sted = [
+  "kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil",
+  "kjerne/utledning/dokumentene.ts:korrespondansefeil",
+]
 belegg = ["OV-U130", "OV-U131", "MM-U43 punkt 1"]
 utfall = "med videre"
 endring = "Lagres avsenderen for hvert punkt i dokumentet (FM-07), må kontrollen av samme avsender følge med."
+bygget = [
+  "M:F2506e",
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige",
+]
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2062,10 +2294,11 @@ dekker = ["M:F2506e"]
 [[regel]]
 id = "SK-174"
 regel = "Rettes dokumentet det vises til, gjelder henvisningen den siste utgaven. Rettes det bort fra saken, faller henvisningen bort. Den faller også bort når rettingen gir dokumentet en annen avsender."
-sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanse"]
+sted = ["kjerne/utledning/dokumentene.ts:sammeKorrespondanse"]
 belegg = ["OV-U133", "OV-U150 punkt 2", "VS-U174", "VS-U177"]
 utfall = "med videre"
 endring = "Et nytt krav (VS-U174) og en ny versjon av påberopelsen (VS-U177) bruker den rettede fila, med samme dato og varsel. Fila i et brev som alt er sendt, endres ikke."
+mangler = "Prøven mangler. Henvisningen følger rettingene og faller bort når dokumentet rettes bort, og den rettede filen brukes i nye brev. Mangler prøve: at henvisningen faller bort når rettingen gir dokumentet en annen avsender (`fellesAvsender` i `sammeKorrespondanse`)."
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2074,9 +2307,13 @@ dekker = ["M:F2506d"]
 [[regel]]
 id = "SK-175"
 regel = "Er det samme dokumentet lagt til av begge, viser saken det én gang, ved avsenderens siste utgave, med datoen hver side har oppgitt."
-sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanse"]
+sted = ["kjerne/utledning/dokumentene.ts:sammeKorrespondanse"]
 belegg = ["OV-U132"]
 utfall = "med videre"
+bygget = [
+  "M:F2506f",
+  "kjerne/tester/sammekorrespondanse.test.ts: totalentreprenøren legger til som varsel det byggherren har lagt til: begge registreringene står, med datoen hver side oppga (OV-U130, OV-U123 punkt 11)",
+]
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2085,9 +2322,10 @@ dekker = ["M:F2506f"]
 [[regel]]
 id = "SK-176"
 regel = "Saken viser hvilken side som har sagt at det er det samme dokumentet."
-sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanse"]
+sted = ["kjerne/utledning/dokumentene.ts:sammeKorrespondanse"]
 belegg = ["OV-U134"]
 utfall = "med videre"
+bygget = ["M:F2506j"]
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2096,9 +2334,10 @@ dekker = ["M:F2506j"]
 [[regel]]
 id = "SK-177"
 regel = "En ugyldig henvisning til motpartens dokument slår ikke dokumentene sammen, heller ikke mens saken ikke er forstått."
-sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanse"]
+sted = ["kjerne/utledning/dokumentene.ts:sammeKorrespondanse"]
 belegg = ["OV-U130", "MM-U43 punkt 1"]
 utfall = "med videre"
+bygget = ["M:F2506h"]
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -2107,13 +2346,15 @@ dekker = ["M:F2506h"]
 [[regel]]
 id = "SK-178"
 regel = "Et nytt krav og et nytt svar kan sendes også etter sammenfall i sporet."
-sted = [
-  "kjerne/utledning/registreringen.ts:kravetStrider",
-  "kjerne/utledning/registreringen.ts:svaretStrider",
-]
+sted = ["kjerne/utledning/striden.ts:kravetStrider", "kjerne/utledning/striden.ts:svaretStrider"]
 belegg = ["KA-U52", "MM-U43 punkt 7", "KA-U88 punkt 13", "VS-U146 punkt 12"]
 utfall = "med videre"
 endring = "Har totalentreprenøren godtatt et svar på det samme kravet, må de også godta det nye (DO-37)."
+bygget = [
+  "M:F12b",
+  "M:F276",
+  "kjerne/tester/vederlagsutfall.test.ts: etter godtakelse må også en full godkjenning godtas på nytt (VS-U146 punkt 12)",
+]
 dekning = "begge"
 i_det_nye = "nyttSvarMaaGodtas og oppgittKravKommerIkkeTilbake, og har_godtatt i sammenfallet"
 dekker = ["M:F12b", "M:F276"]
@@ -2130,10 +2371,11 @@ dekker = ["M:F67"]
 [[regel]]
 id = "SK-180"
 regel = "Er kravet trukket, kan totalentreprenøren sende et nytt krav i sporet."
-sted = ["kjerne/utledning/registreringen.ts:kravetStrider"]
+sted = ["kjerne/utledning/striden.ts:kravetStrider"]
 belegg = ["VS-U146 punkt 20", "OV-U144 punkt 3"]
 utfall = "med videre"
 endring = "Gjelder bare når kravet er trukket for seg. Er påberopelsen trukket, er saken avsluttet (OV-U151)."
+bygget = ["M:F92", "kjerne/tester/bortfallet.test.ts: avvises %s, som ble godtatt før"]
 dekning = "modellen"
 i_det_nye = "Spor.etterTe .trekker og erStengt"
 dekker = ["M:F92"]
@@ -2141,24 +2383,28 @@ dekker = ["M:F92"]
 [[regel]]
 id = "SK-181"
 regel = "Et svar på et krav som er falt bort, strider mot saken. I et brev gjør det saken ikke forstått."
-sted = ["kjerne/utledning/registreringen.ts:svaretStrider"]
+sted = ["kjerne/utledning/striden.ts:svaretStrider"]
 belegg = ["MM-U43 punkt 6", "VS-U146 punkt 20"]
 utfall = "med videre"
 endring = "Leddet om et svar som er lagt til og ikke får virkning, faller (DO-17)."
+bygget = [
+  "M:F135",
+  "kjerne/tester/lagretstrid.test.ts: et svar på et krav etter at det er falt bort (OV-U144)",
+]
 dekning = "modellen"
 i_det_nye = "svaretKanSendes krever at kravet står. Leseren i prøven kjenner ikke trekket"
 dekker = ["M:F135"]
 
 [[regel]]
 id = "SK-182"
-regel = "Et brev kan ikke erstatte eller godta noe i et dokument som ikke har virkning."
+regel = "Et brev kan aldri erstatte eller godta et svar som bare står i et dokument."
 sted = [
-  "kjerne/utledning/registreringen.ts:svaretStrider",
-  "kjerne/utledning/registreringen.ts:utsagnetStrider",
+  "kjerne/utledning/kontroller.ts:kontrollerSvarene",
+  "kjerne/utledning/aksepten.ts:kontrollerAksepter",
 ]
 belegg = ["MM-U43 punkt 6"]
 utfall = "med videre"
-endring = "Et brev kan aldri erstatte eller godta et svar som bare står i et dokument (OV-U150 punkt 1). Listen over elementer uten virkning faller (DO-17)."
+mangler = "Prøven mangler. Et svar i et dokument er ikke blant svarene i brevene, så `kontrollerSvarene` og `kontrollerAksepter` gjør saken ikke forstått. Ingen prøve med et svar i et dokument ble funnet."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og aksepten krever svaret i stillingen"
 
@@ -2206,14 +2452,13 @@ tema = ["samme dag"]
 
 [[regel]]
 id = "SK-187"
-regel = "Dokumenter med de samme filene er det samme dokumentet, også når filen er lastet opp på nytt. Har de bare én fil felles, er de to dokumenter."
-sted = [
-  "kjerne/kommandoer/vedlegg.ts:sammeDokument",
-  "kjerne/spor/vederlag/kommando.ts:dokumentnoekkel",
-]
+regel = "Et dokument kjennes igjen på ID-en, ikke på filene. Flere varsler kan vise til det samme dokumentet."
+sted = ["kjerne/utledning/dokumentene.ts:varseletIDokumentet"]
 belegg = ["VS-U146 punkt 8 og 10"]
 utfall = "med videre"
-endring = "Brukes bare til å kjenne igjen dokumentet når flere varsler viser til det (VK-29), ikke til en sperre."
+bygget = [
+  "kjerne/tester/riggogdrift.test.ts: to kravposter viser til det samme dokumentet, og har hvert sitt varsel (VS-U146 punkt 8)",
+]
 dekning = "mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
 
