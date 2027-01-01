@@ -2005,6 +2005,15 @@ belegg = ["VS-U137 punkt 4 og 5"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og 16: Innsigelsen er en del av hvert svar og følger ikke med fra et tidligere svar. Byggherren kan ikke svare bare på et varsel et krav som står, bygger på."
 
+[[regel]]
+id = "UT-139"
+regel = "Et nytt svar på vederlag eller frist er ikke subsidiært til svaret på den forrige påberopelsen når en ny venter på svar. Skjemaet og brevet leser det samme vilkåret."
+sted = ["kjerne/utledning/gjeldende.ts:grunneneForNyttSvar"]
+belegg = ["GR-U34 punkt 1 og 14", "VS-U168"]
+utfall = "med videre"
+tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F3706a", "M:F3706b"]
+
 [[ikke_regel]]
 grunn = "Teknisk vern: et svar som ikke står i et dokument i journalen, er en umulig tilstand."
 
