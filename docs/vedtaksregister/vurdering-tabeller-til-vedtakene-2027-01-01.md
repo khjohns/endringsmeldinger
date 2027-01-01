@@ -247,6 +247,7 @@ ikke sier noe annet. «Forløp» er nummeret i [sparringen](https://github.com/k
 | BO-16 | Byggherren avslår hele kravet i et nytt svar 6. mars, og totalentreprenøren godtar det | Fortsatt ikke bestridt | EO-U93, lesning c |
 | BO-17 | Sak 2 bestrider også post 2 på 50 000 kr og krever 80 000 kr for den. Byggherren svarte subsidiært 240 000 kr for post 1 og avslo kravet for post 2. Totalentreprenøren godtok svaret 4. mars | Post 1 er til oppgjør i sak 2, og sammenfallet er betinget. Post 2 er ikke bestridt, og 50 000 kr står | EO-U93, lesning b, EO-U76 punkt 1 |
 | BO-18 | Byggherren avslo forholdet, men svarte subsidiært at posten skal bli 0 kr. Det godtok totalentreprenøren 4. mars | Til oppgjør i sak 2 med 0 kr. Svaret er ikke et avslag | EO-U93, lesning b, EO-U81 |
+| BO-19 | Byggherren avslo forholdet, men svarte subsidiært at posten skal gjøres opp som regningsarbeid, uten et samlet beløp. Det godtok totalentreprenøren 4. mars. Sak 3 vil bestride posten 7. mars | Til oppgjør i sak 2, og sammenfallet er betinget. Sak 3 kan ikke bestride den | EO-U93, lesning b, OV-U115 punkt 24 og 25, KA-U88 punkt 12, EO-U59 regel 6 |
 
 ## <a id="innsigelsen-er-godtatt"></a>Bestridelsen når innsigelsen etter punkt 32.2 er godtatt (EO-U94)
 
