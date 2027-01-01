@@ -47,6 +47,8 @@ export const VEDERLAGET = haerdet({
     besvart: '',
   },
   betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+  /** EO-U49 punkt 15: ved vilkåret svaret ble sendt med, og i forbeholdet. */
+  endringsordrenErSvaret: 'Endringsordren er byggherrens svar på forholdet.',
   senereVilkaar: (vilkaar: Innsigelsen[]): string =>
     `Svaret gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
@@ -135,7 +137,7 @@ export const VEDERLAGET = haerdet({
   forbehold: (svar: Brevref, forholdssvar: Brevref | null, avklartVedEndringsordren: boolean) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +
     (avklartVedEndringsordren
-      ? 'Endringsordren er byggherrens svar på forholdet.'
+      ? VEDERLAGET.endringsordrenErSvaret
       : forholdssvar
         ? `Byggherren har senere svart på forholdet i ${brevref(forholdssvar)}.`
         : 'Svar på forholdet er ikke registrert.'),

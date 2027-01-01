@@ -102,6 +102,9 @@
         <p>{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
       {:else if k.liste.grunner.length}
         <p>{VEDERLAGET.betinget}</p>
+        {#if u.avklartVedEndringsordren && !k.forbehold}
+          <p>{VEDERLAGET.endringsordrenErSvaret}</p>
+        {/if}
       {/if}
       <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder {tidligere} />
       {#if k.godkjent !== null}

@@ -40,6 +40,9 @@
   const uid = $props.id();
   const forhold = $derived(forholdetIKortet(u, 'frist', alle));
 
+  /** Svaret hadde vilkåret om forholdet, og endringsordren er nå svaret på det (EO-U49 punkt 15). */
+  const endringsordrenSvarer = $derived(u.avklartVedEndringsordren && k.felles.grunner.length > 0);
+
   const tidligere = $derived(svareneFoer(u, 'frist', k.svarbrev?.id ?? null));
 
   const svart = $derived(k.svarbrev !== null);
@@ -61,8 +64,9 @@
     {#if svart}<h3 id={`${uid}-per`}>{FRISTEN.perFrist}</h3>{/if}
     {#if k.forbehold && forhold.vilkaar.length}
       <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
-    {:else if forhold.betingelse && !k.forbehold}
+    {:else if (forhold.betingelse || endringsordrenSvarer) && !k.forbehold}
       <p class="dempet">{VEDERLAGET.betinget}</p>
+      {#if endringsordrenSvarer}<p class="dempet">{VEDERLAGET.endringsordrenErSvaret}</p>{/if}
     {/if}
     <p class="dempet">{FRISTEN.kalenderdager}</p>
 

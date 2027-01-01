@@ -5485,6 +5485,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Endringsordren omfatter denne saken').first().waitFor({ timeout: 30_000 });
       if (await te.getByText(/Betinget enighet/).count())
         throw new Error('Enigheten er fortsatt betinget etter endringsordren');
+      await te.getByText('Endringsordren er byggherrens svar på forholdet.').waitFor();
       await bilderIToBredder(te, `${ut}/nytt-svar-saken-te`);
     },
   },
