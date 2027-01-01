@@ -14,6 +14,7 @@
     endringsordrensHode,
     kraveneIKoeSaken,
     kroner,
+    spoerOmPaalegget,
     type SakIProsjektet,
   } from '#lib/kjernesak/endringsordre.ts';
   import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -34,7 +35,8 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { fokuser } from './mangler';
+  import Valg from './Valg.svelte';
+  import { fokuser, fraLista, type Mangel } from './mangler';
   import { SMAL, medietreff } from './medie.svelte';
   import type { Kontrollbrev } from './nysak';
   import {
@@ -96,6 +98,7 @@
 
   let u = $state<EoUtfylling>({
     tittel: '',
+    paaleggerEndring: null,
     beskrivelse: '',
   });
   let sakene = $state<KoeISkjemaet[]>([]);
@@ -124,6 +127,13 @@
   );
   $effect(() => onpanel?.({ tittel: u.tittel }));
 
+  const spoerres = $derived(spoerOmPaalegget(sakene));
+  const utenPaalegg = $derived(spoerres && u.paaleggerEndring === false);
+  const endringstittel = $derived(
+    utenPaalegg ? ENDRINGSORDREN.utenPaalegg : ENDRINGSORDREN.endringen
+  );
+  const endringshjemmel = $derived(utenPaalegg ? undefined : ['31.3']);
+
   /** Sporet trenger et svar: et krav uten valg, eller en post som ikke er fylt ut (punkt 69). */
   const trengerSvar = (spor: 'vederlag' | 'frist') =>
     utenValg(sakene, valg).some((k) => k.spor === spor) ||
@@ -133,7 +143,7 @@
   const venter = $derived(
     !u.tittel.trim()
       ? 'sakene'
-      : !u.beskrivelse.trim()
+      : !u.beskrivelse.trim() || (spoerres && u.paaleggerEndring === null)
         ? 'endringen'
         : trengerSvar('vederlag')
           ? 'vederlaget'
@@ -180,8 +190,8 @@
   const punktene = $derived([
     {
       id: id('endringen'),
-      tittel: ENDRINGSORDREN.endringen,
-      hjemmel: ['31.3'],
+      tittel: endringstittel,
+      hjemmel: endringshjemmel,
       status: u.beskrivelse.trim() ? ENDRINGSORDREN.beskrevet : ENDRINGSORDREN.ikkeBeskrevet,
     },
     ...(sakene.length
@@ -248,6 +258,7 @@
       }
       const sak = { ...lest, kravene };
       sakene = [...sakene, sak];
+      glemSvaretOmPaalegget();
       valg = medSaken(valg, sak, () => crypto.randomUUID());
       delete feil.sakene;
     } catch (e) {
@@ -258,10 +269,18 @@
     }
   }
 
+  /** Skjemaet spør på nytt uten et svar når sakene igjen gir spørsmålet (EO-U71). */
+  function glemSvaretOmPaalegget() {
+    if (spoerres) return;
+    u.paaleggerEndring = null;
+    delete feil.paalegget;
+  }
+
   function fjern(sakIdSomFjernes: string) {
     const sak = sakene.find((s) => s.sakId === sakIdSomFjernes);
     if (sak) valg = utenSaken(valg, sak);
     sakene = sakene.filter((s) => s.sakId !== sakIdSomFjernes);
+    glemSvaretOmPaalegget();
     delete feil.sakene;
     postene();
   }
@@ -288,10 +307,14 @@
     }
   }
 
+  const beskrivelseMangler = () =>
+    utenPaalegg ? ENDRINGSORDREN.beskrivUtenPaalegg : ENDRINGSORDREN.beskrivEndringen;
+
   async function seBrevet() {
     const ny: Record<string, string> = {};
     if (!u.tittel.trim()) ny.tittel = ENDRINGSORDREN.skrivTittelen;
-    if (!u.beskrivelse.trim()) ny.beskrivelse = ENDRINGSORDREN.beskrivEndringen;
+    if (spoerres && u.paaleggerEndring === null) ny.paalegget = ENDRINGSORDREN.svarPaaPaalegget;
+    if (!u.beskrivelse.trim()) ny.beskrivelse = beskrivelseMangler();
     if (henter.length) ny.sakene = ENDRINGSORDREN.ventPaaSakene;
     // EO-U49 punkt 69: hvert krav inngår i en post eller avslås, og postene er fylt ut.
     for (const spor of ['vederlag', 'frist'] as const) {
@@ -327,6 +350,15 @@
     }
     feil = ny;
     await fokuser(() => oppsummering);
+  }
+
+  /** Spørsmålet får fokus fra oppsummeringen med ringen synlig. De andre lenkene går som vanlig. */
+  function gaaTil(m: Mangel, e: MouseEvent) {
+    const felt = document.getElementById(m.felt);
+    if (!(felt instanceof HTMLFieldSetElement)) return;
+    e.preventDefault();
+    fraLista(felt);
+    felt.focus();
   }
 
   /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
@@ -369,7 +401,7 @@
     ];
   });
 
-  const FELTENE = ['sakene', 'tittel', 'beskrivelse'];
+  const FELTENE = ['sakene', 'tittel', 'paalegget', 'beskrivelse'];
   const synligeFeil = $derived([
     ...FELTENE.filter((f) => feil[f]),
     ...Object.keys(feil).filter((f) => f.startsWith('vederlag-') || f.startsWith('frist-')),
@@ -412,6 +444,7 @@
           <Manglene
             tittel={ENDRINGSORDREN.mangler}
             mangler={synligeFeil.map((f) => ({ felt: id(f), tekst: feil[f], post: null }))}
+            ongaa={gaaTil}
             bind:element={oppsummering}
           />
         {/if}
@@ -509,15 +542,40 @@
 
           <Spoersmaal
             id={id('endringen-tittel')}
-            tittel={ENDRINGSORDREN.endringen}
-            hjemmel={['31.3']}
+            tittel={endringstittel}
+            hjemmel={endringshjemmel}
             anker={id('endringen')}
             aktiv={venter === 'endringen'}
           >
+            {#if spoerres}
+              <Valg
+                navn={id('paalegget')}
+                spoersmaal={ENDRINGSORDREN.paaleggerEndring}
+                hjelp={ENDRINGSORDREN.paaleggerEndringHjelp}
+                valg={[
+                  { verdi: true, tekst: ENDRINGSORDREN.ja },
+                  { verdi: false, tekst: ENDRINGSORDREN.nei },
+                ]}
+                bind:verdi={
+                  () => u.paaleggerEndring,
+                  (svar) => {
+                    u.paaleggerEndring = svar;
+                    delete feil.paalegget;
+                    // Beskrivelsen mangler fortsatt, med ordene for svaret.
+                    if (feil.beskrivelse) feil.beskrivelse = beskrivelseMangler();
+                  }
+                }
+                feil={feil.paalegget ?? null}
+              />
+            {/if}
             <Tekstomraade
               id={id('beskrivelse')}
-              etikett={ENDRINGSORDREN.beskrivelse}
-              hjelp={ENDRINGSORDREN.beskrivelseHjelp}
+              etikett={utenPaalegg
+                ? ENDRINGSORDREN.byggherrensBeskrivelse
+                : ENDRINGSORDREN.beskrivelse}
+              hjelp={utenPaalegg
+                ? ENDRINGSORDREN.beskrivelseUtenPaaleggHjelp
+                : ENDRINGSORDREN.beskrivelseHjelp}
               rader={6}
               bind:verdi={u.beskrivelse}
               paakrevd

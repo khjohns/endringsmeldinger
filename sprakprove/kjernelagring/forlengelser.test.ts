@@ -2,8 +2,8 @@
  * Fristgrunnlaget for fullmakten mot testbasen i SQL Server (GFK-U19, GFK-U26): fristtabellen
  * og forlengelsene i de andre sakene i prosjektet, lest i saksbehandlerens transaksjon. Sakene
  * skrives med testskriveren i `bane.ts`. Hvilke dager som er en forlengelse, prøves i
- * `kjerne/tester/forlengelser.test.ts`. Inngangen for fristtabellen gir datoen kravskjemaet viser,
- * med bare dagene partene er enige om, og nevner resten med grunnen (KA-U77, GR-U38). Krever
+ * `kjerne/tester/forlengelser.test.ts` og `kjerne/tester/fristdatoen.test.ts`. Inngangen for
+ * fristtabellen gir datoen etter de sendte endringsordrene, og nevner resten med grunnen (EO-U77). Krever
  * `KOE_SQLSERVER_TILKOBLING`.
  */
 
@@ -25,7 +25,8 @@ import {
   type Oppsett,
   type Testbruker,
 } from '../../server/tester/testbase.ts';
-import { basebane, GRENSER, SQLSERVER_TILKOBLING } from './bane.ts';
+import { basebane, GRENSER, journalen, nySak, SQLSERVER_TILKOBLING } from './bane.ts';
+import type { Bane } from '../../kjerne/tester/bane.ts';
 
 vi.setConfig(GRENSER);
 
@@ -54,6 +55,47 @@ const fristsaken = (dager: number, aksept: boolean, forholdet = 'godkjent'): Han
     ],
   },
   ...(aksept ? [{ handling: 'aksept', spor: 'frist', navn: 'A1' }] : []),
+];
+
+/** 10 dager i en endringsordre, kravet om at de skal bli 14, og svaret som godkjenner det. */
+const BESTRIDELSEN: Handling[] = [
+  {
+    handling: 'utstede_endringsordre',
+    sak: 'EO-1',
+    sakstittel: 'Endringsordren',
+    omfatter: [],
+    beskrivelse: 'Endringen byggherren pålegger.',
+    poster: [
+      {
+        spor: 'frist',
+        navn: 'F1',
+        gjelder: [],
+        omtale: 'Arbeid i taket.',
+        frister: [{ frist_id: 2, dager: 10 }],
+      },
+    ],
+  },
+  {
+    ...PAABEROPELSE,
+    underkategori: 'endringsordre',
+    bestrider: { sak: 'EO-1', utsagn: ['F1'] },
+  },
+  { handling: 'krav', spor: 'frist', frister: [{ frist_id: 2, dager: 14 }], navn: 'K-f1' },
+  {
+    handling: 'brev',
+    navn: 'D3',
+    svar: [
+      { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: true },
+      {
+        spor: 'frist',
+        navn: 'S-f1',
+        varsel_i_tide: true,
+        spesifisering_i_tide: true,
+        hindring: true,
+        dager: 14,
+      },
+    ],
+  },
 ];
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Server', () => {
@@ -149,7 +191,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
     expect(await les({ ...bh(), prosjekt: o.annetProsjekt.id }, avtalt)).toEqual(tomt);
   });
 
-  it('KA-U77, GR-U38: fristtabellen gir datoen etter dagene partene er enige om, og nevner dagene byggherren har godkjent uten enighet', async () => {
+  it('EO-U77 punkt 1 og 2: uten en endringsordre flytter verken avtalte eller godkjente dager datoen i fristtabellen, og de nevnes', async () => {
     for (const bruker of [o.te, o.bh, o.leser]) {
       const { frister, saker_ikke_forstaatt } = await fristtabellen(bruker);
       expect(saker_ikke_forstaatt).toEqual([]);
@@ -160,15 +202,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
           navn: 'Overtakelse',
           dato: '2026-12-16',
           dagmulktbelagt: true,
-          dato_etter_forlengelsene: '2026-12-19',
-          forlengelser: [{ sak_id: avtalt, sakskode: KODE, dager: 3 }],
-          ikke_tatt_med: [{ sak_id: godkjent, sakskode: KODE, dager: 4, grunnlag: 'godkjent' }],
+          dato_etter_forlengelsene: '2026-12-16',
+          forlengelser: [],
+          ikke_tatt_med: [expect.anything(), expect.anything()],
         },
       ]);
+      expect(frister[0]!.ikke_tatt_med).toEqual(
+        expect.arrayContaining([
+          { sak_id: avtalt, sakskode: KODE, dager: 3, grunnlag: 'avtalt' },
+          { sak_id: godkjent, sakskode: KODE, dager: 4, grunnlag: 'godkjent' },
+        ])
+      );
     }
   });
 
-  it('GFK-U27, KA-U77: dager byggherren har godkjent subsidiært til avslaget av forholdet, flytter ikke datoen og nevnes som ikke tatt med', async () => {
+  it('GFK-U27, EO-U77 punkt 2: dager byggherren har godkjent subsidiært til avslaget av forholdet, flytter ikke datoen og nevnes som ikke tatt med', async () => {
     const subsidiaert = await sak(fristsaken(2, false, 'avslaatt'));
     const ny = (await basebane(o)).sakId;
     const g = await les(bh(), ny);
@@ -181,8 +229,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
     });
     const { frister } = await fristtabellen(o.te);
     expect(frister[0]).toMatchObject({
-      dato_etter_forlengelsene: '2026-12-19',
-      forlengelser: [{ sak_id: avtalt, sakskode: KODE, dager: 3 }],
+      dato_etter_forlengelsene: '2026-12-16',
+      forlengelser: [],
     });
     expect(frister[0]!.ikke_tatt_med).toContainEqual({
       sak_id: subsidiaert,
@@ -192,7 +240,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
     });
   });
 
-  it('prosjektgrensen: en avtalt forlengelse i en sak i et annet prosjekt er ikke med i fristtabellen', async () => {
+  it('prosjektgrensen: dagene i en sak i et annet prosjekt er ikke med i fristtabellen', async () => {
     const annet = { ...o, prosjekt: o.annetProsjekt };
     await iTransaksjon(o.datalag.base.pool, null, (r) =>
       settInn(r, 'kontraktsfrist', {
@@ -205,17 +253,54 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
       })
     );
     const utenfor = await sak(fristsaken(5, true), annet);
-    // Kontrollsak: i sitt eget prosjekt forlenger saken fristen.
+    // Kontrollsak: i sitt eget prosjekt er dagene med.
     const egen = await fristtabellen(o.utenfor, o.annetProsjekt.id);
     expect(egen.frister[0]).toMatchObject({
-      dato_etter_forlengelsene: '2026-12-21',
-      forlengelser: [{ sak_id: utenfor, sakskode: null, dager: 5 }],
+      ikke_tatt_med: [{ sak_id: utenfor, sakskode: null, dager: 5, grunnlag: 'avtalt' }],
     });
     for (const bruker of [o.te, o.bh, o.leser]) {
       const { frister, saker_ikke_forstaatt } = await fristtabellen(bruker);
       expect(JSON.stringify({ frister, saker_ikke_forstaatt })).not.toContain(utenfor);
-      expect(frister[0]).toMatchObject({ dato_etter_forlengelsene: '2026-12-19' });
     }
+  });
+
+  // EO-U77 og EO-U73 ledd 2. Kjeden prøves i `kjerne/tester/fristdatoen.test.ts`.
+  it('CF-30: fristen bygger på de 10 dagene i endringsordren, og fullmakten i andre saker på de 14 som er godkjent', async () => {
+    await iTransaksjon(o.datalag.base.pool, null, (r) =>
+      settInn(r, 'kontraktsfrist', {
+        prosjekt_id: o.prosjekt.id,
+        frist_id: 2,
+        navn: 'Mekanisk ferdigstillelse',
+        dato: '2026-09-01',
+        fristtype: 'delfrist',
+        dagmulktbelagt: false,
+      })
+    );
+    const eo: Bane = {
+      ...(await basebane(o)),
+      sakId: await nySak(o, 'endringsordre'),
+      sakskode: { kode: 'eo', loepenummer: 1 },
+      journal: () => journalen(o, eo.sakId),
+    };
+    const koe = await basebane(o);
+    const forloep: Forloep = {
+      id: 'CF-30',
+      rader: [],
+      start: null,
+      saker: [{ kode: 'EO-1', tittel: 'Endringsordren' }],
+      steg: BESTRIDELSEN,
+      kontroller: [],
+    };
+    await kjoer(forloep, koe, { saker: [eo] });
+    const dato = async (sakId: string) => (await les(bh(), sakId)).frister.get(2)!.dato;
+    expect(await dato(avtalt), 'i en annen sak').toBe('2026-09-15');
+    expect(await dato(koe.sakId), 'i saken som bestrider de 10 dagene').toBe('2026-09-01');
+    const { frister } = await fristtabellen(o.te);
+    expect(frister[1]).toMatchObject({
+      dato_etter_forlengelsene: '2026-09-11',
+      forlengelser: [{ sak_id: eo.sakId, dager: 10 }],
+      ikke_tatt_med: [{ sak_id: koe.sakId, dager: 14, grunnlag: 'avtalt' }],
+    });
   });
 
   // Til slutt, fordi saken gjør datoen ukjent for testene over.

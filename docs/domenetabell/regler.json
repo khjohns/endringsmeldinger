@@ -1836,6 +1836,13 @@
       "radetikett": "GFK-U37: Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien"
     },
     {
+      "id": "EO-U71",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u71",
+      "radetikett": "EO-U71: Skjemaet spør bare når alle sakene gjelder svikt eller andre forhold som ikke er en endring"
+    },
+    {
       "id": "EO-U72",
       "type": "vedtak",
       "dato": "2026-12-22",
@@ -4631,6 +4638,31 @@
       ]
     },
     {
+      "id": "EO-33",
+      "tilfelle": "Byggherren sender en endringsordre som omfatter saker, og ingen av dem gjelder en endring.",
+      "forventet": "Byggherren svarer på om endringsordren også pålegger en endring, og svaret lagres. Uten svaret avvises den. Er svaret nei, har brevet ikke noe pålegg. Har endringsordren et fradrag for arbeid som går ut av kontrakten, må svaret være ja. Omfatter endringsordren ingen saker, eller minst én sak som gjelder en endring, står pålegget, og et svar avvises.",
+      "bh_standpunkt": "Byggherren sier om endringsordren også pålegger en endring.",
+      "rettslig_virkning": "Løsningen avgjør ikke om forholdet er en endring.",
+      "rettidighet": "Ikke vurdert av løsningen.",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U71",
+        "EO-U49",
+        "EO-U67"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/kommandoer/endringsordre.ts#hindrerPaalegget",
+        "kjerne/kommandoer/endringsordre.ts#paaleggetErEtValg",
+        "kjerne/frosset/brevtekst.ts#endringsordretekst"
+      ],
+      "regelkoder": [
+        "PAALEGGET_ER_IKKE_BESVART",
+        "PAALEGGET_ER_IKKE_ET_VALG",
+        "FRADRAG_UTEN_PAALEGG"
+      ]
+    },
+    {
       "id": "EO-32",
       "tilfelle": "Prosjektet har kjeder av KOE og endringsordre der utsagn er bestridt og erstattet.",
       "forventet": "Summen av endringsordrene teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i. De andre postene i endringsordren har ingen betydning for det (EO-U64). Poster uten beløp telles som antall ved siden av, med fradrag uten beløp for seg, og et avslag er ikke med i antallene. En KOE som bestrider, legges ikke til summen av kravene så lenge bestridelsen virker. Kravpostene uten fast beløp i de andre KOE-ene telles som antall, også når kravet har et fast beløp. Linja for uenigheten har summen av differansene og antallet KOE-er der en differanse ikke kan regnes. Differansen regnes for hver post som har beløp, når kravpostene mot den har fast beløp: summen av kravene mot posten minus beløpet i den, også bak et avslag (EO-U73), og mot et fradrag hele kravet. Samme post trekkes fra bare én gang, også når flere avslag gjelder den, og en bestridt post uten krav vises uten beløp (EO-U76 punkt 3). Kjernen regner fortsatt per vederlagsgruppe (#3325). Den er 0 kr når partene er enige om svaret på kravet, og er kravet mot en post avslått i det svaret, er posten ikke lenger bestridt (EO-U74). Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med en post om fristen som ikke er erstattet og gir flere enn 0 dager.",
@@ -4677,7 +4709,7 @@
     "UGYLDIG_HENVISNING": "Kontrollen av kommandoen: brevet som supplerer eller endrer kunnskapsdatoen etter § 34.1.3, viser til det første varselet etter § 34.1.3 (VS-U86 punkt 14, D-6 i BF-48). Rettingen av datoen viser til et varsel eller et krav TE har lagt til som korrespondanse (MM-U59 punkt 8 og 18, D-2 i BF-50). Ingen rad sier avvisningen; den prøves i `kjerne/tester/kunnskapsdatoen.test.ts` (#2012) og `kjerne/tester/rettingen.test.ts`, og for rettingen i bevis-saken F-MM-RETT1 for GR-38.",
     "INGEN_KORRESPONDANSE": "Kontrollen av kommandoen: henvisningen til samme korrespondanse må gjelde en registrering motparten har lagt til i saken, ikke et brev sendt fra løsningen (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
     "ULIK_AVSENDER": "Kontrollen av kommandoen: to registreringer som oppgir ulik avsender, er ikke samme korrespondanse (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
-    "PAABEROPELSEN_KAN_IKKE_OMTALES": "Kontrollen av kommandoen: endringsordren viser til brevet med påberopelsen med merkingen og datoen (LV-U53), og et brev uten merking kan den ikke vise til (#3060). Serveren sender ikke et brev uten merking, så avvisningen gjelder bare en journal fra før det. Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts`.",
+    "BREVET_KAN_IKKE_OMTALES": "Kontrollen av kommandoen: endringsordren viser til brevene med påberopelsen og kravene med merkingen og datoen (LV-U53, LV-U88 punkt 9), og et brev uten merking kan den ikke vise til (#3060). Serveren sender ikke et brev uten merking, så avvisningen gjelder bare en journal fra før det. Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts`.",
     "KRAVET_ER_IKKE_I_SAKENE": "Kontrollen av kommandoen: en post eller et avslag i endringsordren gjelder et gjeldende krav i sakene endringsordren omfatter (EO-U49 punkt 23 og 69). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FEIL_SPOR_FOR_POSTEN": "Kontrollen av kommandoen: et fristkrav inngår bare i en post om fristen, og en kravpost om vederlag bare i en post om vederlag (EO-U49 punkt 23). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "INNGAAR_I_FLERE_POSTER": "Kontrollen av kommandoen: et krav inngår i én post eller avslås (EO-U49 punkt 23 og 69). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",

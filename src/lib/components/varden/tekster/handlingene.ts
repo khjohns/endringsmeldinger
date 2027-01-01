@@ -107,7 +107,7 @@ export const FORESPORSELEN = haerdet({
     'Totalentreprenøren må svare uten ugrunnet opphold etter mottak. Kravet tapes hvis totalentreprenøren verken angir og begrunner antall dager eller begrunner hvorfor dagene ikke kan beregnes (punkt 33.6.2 tredje ledd).',
   dokument: 'Partene vurderer om dokumentet oppfyller kravet til brev.',
   visBrev: 'Se brevet før sending',
-  avbryt: 'Avbryt',
+  forkastTekst: 'Det du har skrevet i forespørselen, slettes. Det kan ikke gjøres om.',
 });
 
 export const STILLING = haerdet({

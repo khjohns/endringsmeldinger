@@ -387,12 +387,20 @@ export const OPPGJOERETS_ORD = {
 
 // ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
 
+/** Brevet med det gjeldende kravet i sporet i en sak endringsordren omfatter, omtalt. */
+export interface Kravbrev {
+  spor: 'vederlag' | 'frist';
+  brev: string;
+}
+
 /** EO-U49 punkt 17, 19 og 20, og EO-U22. */
 export const ENDRINGSORDRENS_ORD = {
   tittel: (sakensKode: string) => `Endringsordre ${sakensKode}`,
   endringen: {
     overskrift: 'Endringen',
     ledetekst: 'Beskrivelse av endringen',
+    /** EO-U71: uten pålegg står bare beskrivelsen. */
+    overskriftUtenPaalegg: 'Beskrivelse',
     paalegg:
       'Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.',
   },
@@ -400,9 +408,24 @@ export const ENDRINGSORDRENS_ORD = {
     overskrift: 'Sakene endringsordren omfatter',
     /** En KOE-sak uten kode, fordi den ikke har brev fra løsningen (LV-U47). */
     utenKode: (tittel: string) => `saken «${tittel}»`,
-    /** Én setning per sak, med brevet med påberopelsen (LV-U44, LV-U53). */
-    omfatter: (sak: string, paaberopelsen: string) =>
-      `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.`,
+    /**
+     * Saken med brevet med påberopelsen og brevene med kravene (LV-U44, LV-U53, LV-U88 punkt 9,
+     * LV-U117). Krav i samme brev nevnes sammen.
+     */
+    omfatter: (sak: string, paaberopelsen: string, kravbrevene: readonly Kravbrev[]) => {
+      const navnene = new Map<string, string[]>();
+      for (const { spor, brev } of kravbrevene)
+        navnene.set(brev, [
+          ...(navnene.get(brev) ?? []),
+          spor === 'vederlag' ? 'vederlagskravet' : 'fristkravet',
+        ]);
+      const ledd = [...navnene].map(([brev, navn], i) =>
+        i ? `${liste(navn)} i ${brev}` : `${stor(liste(navn))} står i ${brev}`
+      );
+      return `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.${
+        ledd.length ? ` ${ledd.join(', og ')}.` : ''
+      }`;
+    },
     /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
       `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
@@ -451,6 +474,9 @@ export const ENDRINGSORDRENS_ORD = {
     /** GFK-U37 og GFK-U38: fradraget for det som går ut av kontraktsarbeidet. */
     fradrag: (navn: string, beloep: string | null, oppgjoer: string) =>
       `${navn}: Fradrag ${beloep ? `på ${beloep} ` : ''}for det som går ut av kontraktsarbeidet, ${oppgjoer}.`,
+    /** EO-U67: fradraget i den særskilte vederlagsjusteringen har alltid et beløp. */
+    saerskiltFradrag: (navn: string, beloep: string, oppgjoer: string) =>
+      `${navn}: Fradrag på ${beloep} i den særskilte vederlagsjusteringen, ${oppgjoer}.`,
     /** Punkt 24. */
     overslag: (beloep: string) =>
       `Overslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,

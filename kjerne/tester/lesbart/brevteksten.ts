@@ -667,13 +667,20 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   // EO-U49 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
-  ['Utsagn', 'utsagn', 'beskrivelse', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'Utsagn',
+    'utsagn',
+    'beskrivelse paalegger_endring',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
   [
     'OmfattetSak',
     'relasjon',
-    'sakskode tittel paaberopelsen enigIForholdet ikkeEnEndring',
+    'sakskode tittel paaberopelsen kravbrevene enigIForholdet ikkeEnEndring',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
+  // LV-U88 punkt 9: brevene med kravene ved hver sak.
+  ['Kravbrev', 'brevtekst', 'spor brev', ['frosset/ordlyd.ts']],
   // EO-U49 punkt 19 (EO-U47): den faste teksten for en sak om svikt nevner forholdet.
   [
     'spor/forhold/tekst.ts',
@@ -693,7 +700,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'tittel endringen sakene',
     ['frosset/brevtekst.ts', 'frosset/tekst.ts:ledeteksten'],
   ],
-  ['ENDRINGSORDRENS_ORD.endringen', 'brevtekst', 'overskrift paalegg ledetekst'],
+  [
+    'ENDRINGSORDRENS_ORD.endringen',
+    'brevtekst',
+    'overskrift overskriftUtenPaalegg paalegg ledetekst',
+  ],
   [
     'ENDRINGSORDRENS_ORD.sakene',
     'brevtekst',
@@ -710,7 +721,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'ENDRINGSORDRENS_ORD.poster',
     'brevtekst',
-    'avslag beloep fradrag frist gjengir navn omtale oppgjoer overskrift overslag svarerPaa tilbud tilbudUtenomGjengivelsen utenBeloep',
+    'avslag beloep fradrag saerskiltFradrag frist gjengir navn omtale oppgjoer overskrift overslag svarerPaa tilbud tilbudUtenomGjengivelsen utenBeloep',
   ],
   [
     'ENDRINGSORDRENS_ORD.poster.oppgjoer',

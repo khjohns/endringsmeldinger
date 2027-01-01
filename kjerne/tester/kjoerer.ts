@@ -358,6 +358,7 @@ export class Kjoering {
       sakstittel: h.sakstittel,
       omfatter: [...omfattet.keys()],
       beskrivelse: h.beskrivelse,
+      ...(h.paalegger_endring === undefined ? {} : { paalegger_endring: h.paalegger_endring }),
       ...(h.poster ? { poster: medId(h.poster) } : {}),
       ...(h.avslag ? { avslag: medId(h.avslag) } : {}),
     };
@@ -981,7 +982,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'kan_velge_forsering':
       return forseringKanVelges(u);
     case 'forlengelser':
-      return forlengelseneISaken(u, new Set()).tattMed.map((f) => f.dager);
+      return forlengelseneISaken(u).tattMed.map((f) => f.dager);
     case 'kravene_avgjort':
       return kraveneErAvgjort(u);
     case 'kan_inngaa_i_eo':

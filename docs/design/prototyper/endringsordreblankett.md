@@ -185,9 +185,6 @@ post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet e
   - for et fradrag uten beløp i to poster: at de erstatter fradraget sammen (EB-20)
 - Henvisningen til tidligere standpunkter i de andre brevene bygges i
   [#3293](https://github.com/khjohns/endringsmeldinger/issues/3293) (LV-U118 og LV-U119).
-- Kjernen skriver alltid pålegget, også når ingen av sakene gjelder en endring, og godtar et fradrag
-  uten pålegg da. Den må få byggherrens svar på om endringsordren også pålegger en endring
-  (EB-14, EO-U71, [#3288](https://github.com/khjohns/endringsmeldinger/issues/3288)).
 - Posten i kjernen har ikke felt for PNS og begrunnelse, og avslaget har ikke felt for begrunnelse
   (EB-17, [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145)).
 - Kjernen avviser en sak med krav om rigg og drift i forlenget byggetid (`kraveneISaken` i

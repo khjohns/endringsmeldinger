@@ -1992,6 +1992,21 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByText(/Dette har byggherren skrevet selv\.$/).first().waitFor(vent);
       await bildet('brev', 'brevet med begrunnelsen');
+      // Utkastet står etter en ny lasting, og er borte når brevet er sendt (#3688).
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Fortsett utkastet' }).waitFor(vent);
+      await bildet('utkastet', 'fristforlengelsen med utkastet etter en ny lasting');
+      await bh.getByRole('button', { name: 'Fortsett utkastet' }).click();
+      if (!/Dette har byggherren skrevet selv\.$/.test(await begrunnelsen.inputValue()))
+        throw new Error('Begrunnelsen står ikke etter en ny lasting');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).click();
+      await bh.getByText('Brevet er sendt til totalentreprenøren.').waitFor(vent);
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /^Be om antall dager/ }).first().waitFor(vent);
+      if (await bh.getByRole('button', { name: 'Fortsett utkastet' }).count())
+        throw new Error('Utkastet står etter at brevet er sendt');
     },
   },
   'vis-til-f1': {
@@ -6053,6 +6068,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh
         .getByRole('textbox', { name: 'Beskrivelse av endringen' })
         .fill('Ventilasjonen legges om i akse C–F etter tegning V-301 rev. C.');
+      await bh.getByRole('radio', { name: 'Nei' }).check();
       await bh.screenshot({ path: `${ut}/eo-poster-utkast-bh.png`, fullPage: true });
       // V1 med fast sum (#vederlagspost i skissen).
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();

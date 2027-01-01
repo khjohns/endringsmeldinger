@@ -100,6 +100,28 @@ KJENTE_AVVIK = (
     ("kjerne/kommandoer/nyttelast.ts", "KA-U38", 1, "#1433"),
     ("server/tester/sakslinje.test.ts", "MM-U28", 2, "#1545"),
     ("server/tester/sakslinje.test.ts", "MM-U29", 2, "#1545"),
+    # EO-U81 og EO-U83 opphever vedtakene. Koden og bevis-sakene følger dem til svarene er bygget.
+    ("docs/domenetabell/bevis-saker-maalmodell.json", "EO-U63", 7, "#3303"),
+    ("docs/domenetabell/bevis-saker-maalmodell.json", "EO-U65", 1, "#3303"),
+    ("docs/domenetabell/bevis-saker-maalmodell.json", "EO-U69", 7, "#3303"),
+    ("docs/domenetabell/regler.json", "EO-U63", 1, "#3303"),
+    ("docs/domenetabell/regler.json", "EO-U65", 1, "#3303"),
+    ("docs/domenetabell/regler.json", "EO-U69", 1, "#3303"),
+    ("docs/domenetabell/sammenligning/utenfor-formatet.json", "EO-U69", 1, "#3303"),
+    ("kjerne/frosset/ordlyd.ts", "EO-U63", 1, "#3303"),
+    ("kjerne/kommandoer/poster.ts", "EO-U63", 1, "#3303"),
+    ("kjerne/spor/vederlag/kommando.ts", "EO-U65", 1, "#3303"),
+    ("kjerne/spor/vederlag/kommando.ts", "EO-U69", 1, "#3303"),
+    ("kjerne/spor/vederlag/utledning.ts", "EO-U65", 1, "#3303"),
+    ("kjerne/spor/vederlag/utledning.ts", "EO-U69", 1, "#3303"),
+    ("kjerne/tester/bestridelsenbrevet.test.ts", "EO-U63", 1, "#3303"),
+    ("kjerne/tester/feilinnfoering.ts", "EO-U63", 3, "#3303"),
+    ("kjerne/tester/feilinnfoering.ts", "EO-U69", 2, "#3303"),
+    ("kjerne/tester/kravmotfradrag.test.ts", "EO-U69", 1, "#3303"),
+    ("kjerne/tester/lesbart/kommandoene.ts", "EO-U65", 1, "#3303"),
+    ("kjerne/tester/lesbart/kommandoene.ts", "EO-U69", 1, "#3303"),
+    ("kjerne/tester/prosjektprove.ts", "EO-U63", 1, "#3303"),
+    ("kjerne/tester/regnetabellen.test.ts", "EO-U63", 1, "#3303"),
 )
 # En post med klassen design som eneste grunnlag i kjernen eller i en bevis-sak, i samme form
 # som KJENTE_AVVIK. Henvisningene skrives om når designet flyttes i steg 4. Lista skal bare

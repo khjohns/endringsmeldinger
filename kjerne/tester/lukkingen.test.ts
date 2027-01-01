@@ -103,7 +103,7 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
       expect(u.spor[spor].gjeldendeKrav).toBeNull();
       expect(enighetensVirkning(u, spor)).toBeNull();
     }
-    expect(forlengelseneISaken(u, new Set())).toEqual({ tattMed: [], ikkeTattMed: [] });
+    expect(forlengelseneISaken(u)).toEqual({ tattMed: [], ikkeTattMed: [] });
   });
 
   it('HF-U37: med forholdet avslått subsidiært er aksepten også en aksept av avslaget, og saken lukkes', () => {

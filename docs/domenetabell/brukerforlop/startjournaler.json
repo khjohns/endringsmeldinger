@@ -5643,7 +5643,8 @@
           "forstaaelse": [
             "TE ser etter sendingen at påberopelsen er sendt, med dato, og at svar ikke er registrert. Visningen sier ikke hvem som skal handle, og kvitteringen sier om brevet er levert til Catenda.",
             "Begge partene ser saken den nye kommer fra, og fra den gamle alle de nye. Den nye viser om påberopelsen i den gamle er trukket eller avslaget godtatt, med datoen.",
-            "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13)."
+            "Vil en part bruke et varsel eller en forespørsel fra den gamle saken, legger de brevet til som dokument i den nye saken og oppgir datoen (D-13).",
+            "Har totalentreprenøren ikke valgt saken den nye kommer fra, viser den nye saken ikke om påberopelsen i den gamle er trukket (D-13)."
           ],
           "neste": null
         }
@@ -7638,7 +7639,7 @@
                     "gjelder": "af55e53c-0000-4000-8000-00000000003a",
                     "punkt": "sakene",
                     "overskrift": "Sakene endringsordren omfatter",
-                    "laast": "Sakene endringsordren omfatter\n\nEndringsordren omfatter sak KOE-17 («BH sender én endringsordre for tre KOE-saker»), påberopt i brev K201-KOE-017-01 av 1. oktober 2026.\n\nEndringsordren omfatter sak KOE-18 («Flytting av sjakt for heis B»), påberopt i brev K201-KOE-018-01 av 1. oktober 2026.\n\nEndringsordren omfatter sak KOE-21 («Ny trasé for overvann langs tunnelportalen»), påberopt i brev K201-KOE-021-01 av 1. oktober 2026.\n\nByggherren er enig i forholdet i sak KOE-17 («BH sender én endringsordre for tre KOE-saker»), slik endringsordren beskriver og omfatter det."
+                    "laast": "Sakene endringsordren omfatter\n\nEndringsordren omfatter sak KOE-17 («BH sender én endringsordre for tre KOE-saker»), påberopt i brev K201-KOE-017-01 av 1. oktober 2026. Fristkravet står i brev K201-KOE-017-02 av 1. oktober 2026.\n\nEndringsordren omfatter sak KOE-18 («Flytting av sjakt for heis B»), påberopt i brev K201-KOE-018-01 av 1. oktober 2026. Fristkravet står i brev K201-KOE-018-03 av 1. oktober 2026.\n\nEndringsordren omfatter sak KOE-21 («Ny trasé for overvann langs tunnelportalen»), påberopt i brev K201-KOE-021-01 av 1. oktober 2026. Fristkravet står i brev K201-KOE-021-03 av 1. oktober 2026.\n\nByggherren er enig i forholdet i sak KOE-17 («BH sender én endringsordre for tre KOE-saker»), slik endringsordren beskriver og omfatter det."
                   },
                   {
                     "gjelder": "af55e53c-0000-4000-8000-00000000003a",

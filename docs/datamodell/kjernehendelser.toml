@@ -460,12 +460,14 @@ Byggherrens endringsordre etter punkt 31.3 i en EO-sak, i brevet i versjon 2 ett
 `sak_opprettet` med sakstypen `endringsordre`. `omfatter` er KOE-sakene endringsordren
 omfatter, som `sak_id`-er, ingen, én eller flere. `beskrivelse` er byggherrens pålegg, som
 beskriver hele endringen, også følgene for SHA og kvalitet, og står i punktet «Endringen» i
-brevet. Hver KOE-sak den omfatter, får en henvisningsrad med arten
+brevet. `paalegger_endring` er byggherrens svar på om endringsordren også pålegger en
+endring, når den omfatter saker og ingen av dem gjelder en endring, og finnes bare da
+(EO-U71). Ved nei har brevet ikke noe pålegg. Hver KOE-sak den omfatter, får en henvisningsrad med arten
 `inngaar_i_endringsordre` i samme transaksjon. Står først i et brev fra løsningen, bare med
 postene (`post`) og avslagene (`avslag`). I en KOE-sak, eller i et registrert brev, gjør den
 saken ikke forstått."""
-felt = ["id", "art", "omfatter", "beskrivelse"]
-grunnlag = "EO-U49 punkt 1, 5, 6, 17, 19 og 20, EO-U79, LV-U53, B-17"
+felt = ["id", "art", "omfatter", "beskrivelse", "paalegger_endring"]
+grunnlag = "EO-U49 punkt 1, 5, 6, 17, 19 og 20, EO-U71, EO-U79, LV-U53, B-17"
 
 [[utsagn]]
 art = "post"

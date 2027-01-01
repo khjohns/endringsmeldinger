@@ -8,6 +8,7 @@ import { loggFeil } from './logg.ts';
 import { maaGodkjennes } from '../kjerne/kommandoer/godkjenning.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { utstedelse } from '../kjerne/kommandoer/endringsordre.ts';
+import { henvisningForBestridelsen } from '../kjerne/kommandoer/bestridelse.ts';
 import { sakensKode } from '../kjerne/format/brevet.ts';
 import { lesJournal, sakstittelen, sakstypenTil } from '../kjerne/format/leser.ts';
 import {
@@ -321,9 +322,15 @@ export const kjernekontekst = (
     kontraktsforkortelse,
     brevhode,
     kontraktsfrister,
+    endringsordren,
   }: Pick<
     Skrivegrunnlag,
-    'tidspunkt' | 'sakskode' | 'kontraktsforkortelse' | 'brevhode' | 'kontraktsfrister'
+    | 'tidspunkt'
+    | 'sakskode'
+    | 'kontraktsforkortelse'
+    | 'brevhode'
+    | 'kontraktsfrister'
+    | 'endringsordren'
   >,
   kontekst: Kontekst & { side: Part },
   sakId: string,
@@ -339,7 +346,18 @@ export const kjernekontekst = (
   kontraktsforkortelse,
   brevhode,
   kontraktsfrister,
+  endringsordren,
 });
+
+/** EO-saken påberopelsen i kommandoen bestrider utsagn i (EO-U55), eller `null`. */
+function endringsordrenSomBestrides(kommando: unknown): string | null {
+  const { type, bestrider } = (kommando ?? {}) as {
+    type?: unknown;
+    bestrider?: { endringsordre?: unknown } | null;
+  };
+  const eo = type === 'krav' ? bestrider?.endringsordre : undefined;
+  return typeof eo === 'string' ? eo : null;
+}
 
 type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;
 
@@ -365,11 +383,23 @@ function somGodtatt(
   if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
   const [rad] = vurdert.hendelser;
   const { status, aapen } = etterRaden([...journal, rad], kjerne);
+  const bestridelsen = henvisningForBestridelsen(rad);
   return {
     skriv: true,
     rad,
     aapen,
     oppdrag: (maal) => lagOppdrag(rad, maal, status, kjerne, nyId),
+    ...(bestridelsen
+      ? {
+          henvisninger: [
+            {
+              sakId: bestridelsen.sakId,
+              art: bestridelsen.henvisning.art,
+              utsagn: bestridelsen.henvisning.utsagn,
+            },
+          ],
+        }
+      : {}),
   };
 }
 
@@ -397,6 +427,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   };
   // Kjernen får aktøren, siden og teamet fra samme kontekst som basen (#739 punkt 4).
   const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
+  const eo = endringsordrenSomBestrides(kropp.kommando);
   let utfall;
   try {
     utfall = await skrivHendelse(
@@ -416,7 +447,11 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
         if (vurdert.skriv && maaGodkjennes(vurdert.rad)) throw new MaaGodkjennes();
         return vurdert;
       },
-      { dageneStaar: dageneStaar(kropp.kommando) }
+      {
+        dageneStaar: dageneStaar(kropp.kommando),
+        // Viser saken til seg selv, avviser kjernen den som en sak uten endringsordre.
+        bestrider: eo === null || eo === sakId ? undefined : eo,
+      }
     );
   } catch (feil) {
     if (feil instanceof MaaGodkjennes)
@@ -555,7 +590,7 @@ async function opprettMedPaaberopelse(
           paaberopelse: (t) => skriv(medVarseletI(krav, rad), t, [opprettet, rad]),
         };
       },
-      { fraSakId }
+      { fraSakId, bestrider: endringsordrenSomBestrides(paaberopelse) }
     );
   } catch (feil) {
     if (feil instanceof IngenTopicBoard)
@@ -726,6 +761,7 @@ async function utstedEndringsordren(
         sakskode,
         omfattet,
         inngaarI,
+        endringsordrene,
         kontraktsforkortelse,
         brevhode,
         kontraktsfrister,
@@ -746,7 +782,7 @@ async function utstedEndringsordren(
           },
           omfattet,
           avh.kjerne,
-          { inngaarI: (eo) => inngaarI.get(eo) ?? null }
+          { inngaarI: (eo) => inngaarI.get(eo) ?? null, endringsordrene }
         );
         if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
         const { opprettet, brev } = vurdert;

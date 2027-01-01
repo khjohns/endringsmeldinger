@@ -88,7 +88,7 @@ function fristen(s: Sak) {
     liste: sakslinjen(u).frist,
     rapport: rapport.koene[0]!.frist,
     virkning: enighetensVirkning(u, 'frist'),
-    forlengelser: forlengelseneISaken(u, new Set()),
+    forlengelser: forlengelseneISaken(u),
   };
 }
 

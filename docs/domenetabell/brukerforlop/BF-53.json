@@ -368,7 +368,8 @@
     "VS-U97",
     "EO-U76",
     "MM-U80",
-    "MM-U81"
+    "MM-U81",
+    "EO-U81"
   ],
   "venter_paa": [
     "#3098",
@@ -447,6 +448,11 @@
       "dato": "2027-01-01",
       "forhold": "MM-U80, MM-U81, #3670",
       "hva": "U-8: «Trukket» står også når påberopelsen siden trekkes, og «Falt bort» står også ved fristkravet. Skissen er uendret."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U81, #3425",
+      "hva": "Uenigheten om et fradrag regnes som for en post. Tallet er det samme, og skissen er uendret."
     }
   ]
 }
