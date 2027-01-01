@@ -61,9 +61,15 @@ export function bildene(side: Page, utdata: string, prefiks: string): (navn: str
 const GODKJENN = 'Godkjenn og send til totalentreprenøren';
 
 /** Åpner det eldste brevet i køen til godkjenneren. */
-export async function aapneFraKoen(side: Page, frontend: string, bilde?: (navn: string) => Promise<void>) {
+export async function aapneFraKoen(
+  side: Page,
+  frontend: string,
+  bilde?: (navn: string) => Promise<void>,
+  /** Brevet som åpnes når flere venter. Ellers det eldste. */
+  pakkeId = ''
+) {
   await side.goto(`${frontend}/godkjenninger`);
-  const lenken = side.getByRole('main').getByRole('listitem').getByRole('link').first();
+  const lenken = side.getByRole('main').getByRole('listitem').locator(pakkeId ? `a[href*="${pakkeId}"]` : 'a').first();
   await lenken.waitFor({ timeout: 30_000 });
   await bilde?.('koe');
   await lenken.click();
@@ -86,8 +92,8 @@ export async function sendBrevet(side: Page): Promise<void> {
 }
 
 /** Godkjenneren åpner brevet fra køen og sender det. */
-export async function godkjennBrevet(side: Page, frontend: string): Promise<void> {
-  await aapneFraKoen(side, frontend);
+export async function godkjennBrevet(side: Page, frontend: string, pakkeId?: string): Promise<void> {
+  await aapneFraKoen(side, frontend, undefined, pakkeId);
   await sendBrevet(side);
 }
 

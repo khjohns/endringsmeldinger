@@ -274,7 +274,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       if (siste.type !== aksepten.type || siste.svar === aksepten.svar) throw new Error('Den siste aksepten gjelder ikke et nytt svar');
       await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(VENT);
       await f.begge('avsluttet', 'Avslaget på forholdet er godtatt', 'saken er avsluttet', 'Avslaget i brev 5 er godtatt i brev 6, og saken er avsluttet.');
-      await f.begge('avsluttet-vederlaget', 'Avslaget på forholdet er godtatt i brev 6, så kravet er falt bort.', 'Kravet er falt bort.');
+      await f.begge('avsluttet-vederlaget', 'Avslaget på forholdet er godtatt i brev 6, så kravet er falt bort.', 'P1 · Falt bort');
       for (const side of [te, bh])
         if (await side.getByRole('button', { name: /^(Send nytt svar|Svar på|Oppdater påberopelse|Send krav|Godta|Trekk)/ }).count())
           throw new Error('Den avsluttede saken tilbyr en handling som ikke kan gjøres');
@@ -358,7 +358,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await f.aapne(te);
       await f.trykk(te, /^Godta svaret/);
       
-      inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2. Saken er fortsatt åpen.');
+      inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2 om at varselet kom for sent. Innsigelsen gjelder varselet i totalentreprenørens e-post av 15. desember 2026. Saken er fortsatt åpen.');
       const [forste, andre] = await f.svarene();
       if (eldre.svar !== forste!.id || f.sendt.get('kommandoer')!.kommando.svar !== andre!.id)
         throw new Error('Aksepten gjelder ikke det siste svaret');
@@ -400,13 +400,13 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await f.begge('svar-1-sendt', 'Byggherren gjør gjeldende at varselet', 'Byggherren frafaller pålegget');
       await f.aapne(te);
       await f.trykk(te, /^Godta svaret/);
-      inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2.', 'Saken er fortsatt åpen.', 'faller bort');
+      inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev', 'Saken er fortsatt åpen.', 'faller bort');
       await f.begge('godtatt', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4', 'falt bort');
       await f.begge('godtatt-vederlaget', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4, så kravet er falt bort.');
       await f.svar('svar-2', { varselet: 'Ingen innsigelse', svaret: ENIG });
       await f.begge('godkjent-etterpaa', 'Byggherren er enig', 'Totalentreprenøren godtok det i brev 4');
       // Retten er tapt også når byggherren godkjenner forholdet etterpå (SU-38b).
-      await f.begge('godkjent-etterpaa-vederlaget', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4, så kravet er falt bort.', 'Kravet er falt bort.');
+      await f.begge('godkjent-etterpaa-vederlaget', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4, så kravet er falt bort.', 'P1 · Falt bort');
     },
   },
 };
