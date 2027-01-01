@@ -55,9 +55,13 @@ function sett(k: Data, omfattet: Map<string, LestKoeSak>) {
   return { ...k, ...forhaandsvistBrev(vist.brev) };
 }
 
-function forholdssvar(s: Sak, resultat: 'godkjent' | 'avslaatt' | 'paalegg_frafalt') {
+function forholdssvar(
+  s: Sak,
+  resultat: 'godkjent' | 'avslaatt' | 'paalegg_frafalt',
+  varsletITide = true
+) {
   const krav = s.u().spor.forhold.gjeldendeKrav!;
-  const v = medKravpostIder({ resultat, grunnlag_varslet_i_tide: true }, krav);
+  const v = medKravpostIder({ resultat, grunnlag_varslet_i_tide: varsletITide }, krav);
   s.send('BH', {
     type: 'brev',
     svar: [
@@ -340,6 +344,39 @@ describe('A6, EO-U49 punkt 19: byggherren er enig i forholdet som ikke er besvar
     const s = paaberopt();
     forholdssvar(s, 'godkjent');
     expect(enig(s)).toBe(false);
+  });
+
+  it.each(['godkjent', 'avslaatt', 'paalegg_frafalt'] as const)(
+    'sier det når byggherren har gjort innsigelsen etter punkt 32.2 gjeldende og subsidiært svart «%s», også når innsigelsen er godtatt (EO-U80, EO-U86)',
+    (resultat) => {
+      const s = paaberopt();
+      forholdssvar(s, resultat, false);
+      expect(enig(s), 'ikke godtatt').toBe(true);
+      if (resultat === 'avslaatt') return;
+      s.send('TE', {
+        type: 'aksept',
+        spor: 'forhold',
+        svar: s.u().spor.forhold.gjeldendeSvar!.id,
+        regelversjon: KJERNE.regler.versjon,
+      });
+      expect(enig(s), 'godtatt').toBe(true);
+      s.send('TE', FRISTKRAV);
+      const omfattet = lest(['koe-17', s, { kode: 'koe', loepenummer: 17 }]);
+      const avslag = [{ gjelder: s.u().spor.frist.gjeldendeKrav!.id }];
+      const u = utstedelse(kommando(['koe-17'], { avslag }), kontekst(), omfattet, KJERNE, {
+        sendes: false,
+      });
+      expect(JSON.stringify(u), 'et nytt krav etter godtakelsen').toContain(
+        'Byggherren er enig i forholdet i sak KOE-17'
+      );
+    }
+  );
+
+  it('sier det når en ny påberopelse venter på svar etter innsigelsen', () => {
+    const s = paaberopt();
+    forholdssvar(s, 'godkjent', false);
+    s.send('TE', { ...PAABEROPELSE, utdypning: 'Ny versjon av påberopelsen.' });
+    expect(enig(s)).toBe(true);
   });
 });
 

@@ -23,6 +23,7 @@ const tabell = {
 describe('Ny dato ved bestridelse (FT-97, EO-U73 ledd 2, EO-U77 punkt 1)', () => {
   const begge = {
     endringsordre: 'sak-1',
+    utenPaalegg: false,
     utsagn: [post('F1', [frist(6)]), post('F2', [frist(4)])],
   };
 
@@ -45,7 +46,11 @@ describe('Ny dato ved bestridelse (FT-97, EO-U73 ledd 2, EO-U77 punkt 1)', () =>
 
   it('finner posten bak et avslag i den opprinnelige endringsordren bare én gang (EO-U73 ledd 1)', () => {
     const avslag = { ...post('F1', [frist(6)]), id: 'A1' };
-    const bestridelse = { endringsordre: 'sak-3', utsagn: [avslag, { ...avslag, id: 'A2' }] };
+    const bestridelse = {
+      endringsordre: 'sak-3',
+      utenPaalegg: false,
+      utsagn: [avslag, { ...avslag, id: 'A2' }],
+    };
     expect(datoVedFristkrav(tabell, bestridelse, 14)).toEqual({
       erstatter: 6,
       nyDato: '2027-03-29',

@@ -513,11 +513,12 @@ i brevet fra løsningen med den første påberopelsen, med forholdet endringsord
 `id`, `spor`, eventuelt `saerskilt` (`produktivitet`) og `staar`: postene som gjelder til en ny
 post erstatter dem, posten selv eller postene et avslag lot stå, med navnet, koden til
 endringsordren og beløpet eller dagene. `staar` mangler når avslaget gjelder et krav som aldri ga
-noen post. Alt er avgjort av kjernen da brevet ble sendt og frosset med det. En ny versjon av
+noen post. `uten_paalegg` er `true` når byggherren svarte at endringsordren ikke pålegger en
+endring, og mangler ellers. Alt er avgjort av kjernen da brevet ble sendt og frosset med det. En ny versjon av
 påberopelsen har bestridelsen ikke. I en EO-sak, i et
 registrert brev eller uten påberopelsen gjør den saken ikke forstått."""
-felt = ["id", "art", "endringsordre", "utsagn"]
-grunnlag = "EO-U54, EO-U55, EO-U59 regel 6, EO-U73 ledd 1, K-T1 og K-T2 i #3175, B-17. Navnet på arten er godkjent av oppdragsgiver 21.12; `endringsordre` og formen på `utsagn` er arbeidsvalg i #3175"
+felt = ["id", "art", "endringsordre", "uten_paalegg", "utsagn"]
+grunnlag = "EO-U54, EO-U55, EO-U59 regel 6, EO-U73 ledd 1, EO-U87, K-T1 og K-T2 i #3175, B-17. Navnet på arten er godkjent av oppdragsgiver 21.12; `endringsordre` og formen på `utsagn` er arbeidsvalg i #3175. `uten_paalegg` er godkjent av oppdragsgiver 1.1.2027 i #3699"
 
 # ---------------------------------------------------------------------------
 # Delene i svaret og dokumentet.

@@ -676,7 +676,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'OmfattetSak',
     'relasjon',
-    'sakskode tittel paaberopelsen kravbrevene enigIForholdet ikkeEnEndring',
+    'sakskode tittel paaberopelsen kravbrevene enigIForholdet forholdet gjelderEndring bestridt bestridtEndringsordre',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
   // LV-U88 punkt 9: brevene med kravene ved hver sak.
@@ -732,7 +732,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Endringsordrepost',
     'utsagn',
-    'beloep fradrag frister gjelder gjengir justert omtale oppgjoersform overslag saerskilt spor',
+    'beloep erstatter fradrag frister gjelder gjengir justert omtale oppgjoersform overslag saerskilt spor',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
   ['Postfrist', 'utsagn', 'dager', ['frosset/brevtekst.ts:endringsordretekst']],

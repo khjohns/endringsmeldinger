@@ -434,7 +434,7 @@ export const ENDRINGSORDRENS_ORD = {
      * post for saken, og står ikke uten.
      */
     ikkeEnEndring: (sak: string, forholdet: string, sporene: ('vederlag' | 'frist')[]) =>
-      `I ${sak} påberoper totalentreprenøren ${forholdet.toLowerCase()}.${
+      `I ${sak} påberoper totalentreprenøren ${forholdet}.${
         sporene.length
           ? ` For dette forholdet gjelder endringsordren ${liste(sporene.map((s) => (s === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse')))}.`
           : ''
