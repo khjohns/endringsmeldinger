@@ -99,6 +99,13 @@ describe('hodet, underskriften og bunnteksten (BL-9, BL-14–BL-17)', () => {
     expect(tekst(screen.getByText('Dato').parentElement)).toBe('Dato 8. oktober 2026');
   });
 
+  // Kilde: spørsmål 23 i #3670.
+  it('er det ikke kjent om brevet ble sendt, er datoen den som settes ved sending, uten stempelet for et utkast', () => {
+    vis(brevet('3 svar'), { ukjentUtfall: true });
+    expect(tekst(screen.getByText('Dato').parentElement)).toBe('Dato Settes ved sending');
+    expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
+  });
+
   it('et ordinært brev beholder logoen og referansefeltene (LV-U112)', () => {
     render(Brev, {
       avsender: 'BH',

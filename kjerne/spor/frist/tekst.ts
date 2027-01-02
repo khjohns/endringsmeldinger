@@ -67,6 +67,7 @@ import type {
 } from '../../typer.ts';
 import {
   FRISTEN_I_BLANKETTEN as BLANKETT,
+  fristenISetningen,
   fristMedDager,
   FRISTKRAVETS_ORDLYD,
   FRISTSVARETS_ORDLYD,
@@ -223,10 +224,14 @@ function foresporslerIDokument(
     );
 }
 
-const somOmtalt = (f: FristIKravet): OmtaltFrist => ({
+const somOmtalt = (f: Pick<FristIKravet, 'nummer' | 'navn'>): OmtaltFrist => ({
   navn: betegnelsen(f),
   medNummer: !!f.nummer,
 });
+
+/** Fristen i en post i endringsordren, inne i en setning. */
+export const fristenIPosten = (f: Pick<FristIKravet, 'nummer' | 'navn'>): string =>
+  fristenISetningen(somOmtalt(f));
 
 /** Fristkravet i blankettform (eksempel 4, 10 og 12 A). */
 function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {

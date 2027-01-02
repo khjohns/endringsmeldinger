@@ -12029,6 +12029,62 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['dageneFristenHar(f, resten) ?? 0', '0']],
     mal: ['er enigheten om 5 dager for den, ikke 0'],
   },
+  {
+    id: 'F3670b',
+    feilklasse:
+      'brevet sier at alle dagene i posten ble avklart, når svaret bare gjelder én av fristene (EO-U49 punkt 21 og 25)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      [
+        'endringer.map((e) => fristnoekkel(e.frist)).filter((noekkel) => !staar.has(noekkel))',
+        '[...endringer, ...uendret].map((e) => fristnoekkel(e.frist))',
+      ],
+    ],
+    mal: ['svaret gjelder bare frist 2 av de to i posten'],
+  },
+  {
+    id: 'F3670c',
+    feilklasse: 'brevet nevner fristene også når svaret gjelder alle i posten',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['fristene.length === x.frister.length;', 'false;']],
+    mal: ['kontrollsak: svaret gjelder begge fristene'],
+  },
+  {
+    id: 'F3670d',
+    feilklasse:
+      'brevet sier ikke at dagene som ikke er avklart før, er byggherrens tilbud (EO-U49 punkt 21)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['avklart(x).length === x.frister.length', 'avklart(x).length > 0']],
+    mal: ['svaret gjelder bare frist 2 av de to i posten'],
+  },
+  {
+    id: 'F3670e',
+    feilklasse:
+      'brevet sier at dagene for en frist ble avklart, når noen av dem står fra en annen post (EO-U84)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['.filter((noekkel) => !staar.has(noekkel))', '']],
+    mal: ['står noen av dagene for frist 2 fra en annen post'],
+  },
+  {
+    id: 'F3670f',
+    feilklasse: 'en frist med 0 dager i en annen post regnes ikke som avklart (EO-U49 punkt 21)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['uendret.filter((e) => e.blir)', 'uendret']],
+    mal: ['står 0 dager i en annen post'],
+  },
+  {
+    id: 'F3670g',
+    feilklasse:
+      'brevet kaller alle dagene et tilbud når noen av dem for hver frist er avklart før (EO-U49 punkt 21)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "iSporet.some((x) => x.spor === 'frist' && x.gjengir)",
+        'iSporet.some((x) => avklart(x).length > 0)',
+      ],
+    ],
+    mal: ['har begge fristene også dager som står'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

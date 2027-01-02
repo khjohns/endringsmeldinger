@@ -15,6 +15,7 @@
     tittel,
     avsnitt,
     utkast = false,
+    datoSettes = utkast,
     tilGodkjenning = false,
     dato,
   }: {
@@ -22,14 +23,16 @@
     tittel: string;
     avsnitt: Pick<Avsnitt, 'overskrift' | 'oppbygning'>[];
     utkast?: boolean;
+    /** Brevet er ikke sendt, eller det er ikke kjent om det er sendt, så `dato` står i stedet for datoen i `ramme`. */
+    datoSettes?: boolean;
     /** Underskriften settes ved godkjenningen. Hos godkjenneren er brevet ikke et `utkast` og har dagens dato (U-5 i BF-56). */
     tilGodkjenning?: boolean;
-    /** Datoen i et utkast. Et sendt brev har sin egen i `ramme`. */
+    /** Teksten i datofeltet med `datoSettes`. Et sendt brev har sin egen i `ramme`. */
     dato: string;
   } = $props();
 
   // Datoen settes ved sendingen, så utkastet viser ikke datoen brevkontrollen ble laget.
-  const datofeltet = $derived(utkast ? { ...ramme.dato, verdier: [dato] } : ramme.dato);
+  const datofeltet = $derived(datoSettes ? { ...ramme.dato, verdier: [dato] } : ramme.dato);
 </script>
 
 {#snippet feltet(f: Referansefelt, felt: string)}

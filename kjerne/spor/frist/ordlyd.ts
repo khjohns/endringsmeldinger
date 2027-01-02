@@ -32,7 +32,7 @@ export const fristMedDager = (navn: string, antall: number): string =>
 const fristen = (navn: string, medNummer: boolean) => (medNummer ? `frist ${navn}` : navn);
 
 /** Fristen inne i en setning. */
-const gammelFrist = (navn: string, medNummer: boolean) =>
+export const fristenISetningen = ({ navn, medNummer }: OmtaltFrist) =>
   medNummer ? fristen(navn, true) : navn.charAt(0).toLowerCase() + navn.slice(1);
 
 export const FRISTKRAVETS_ORDLYD = {
@@ -120,7 +120,7 @@ export const FRISTEN_I_BLANKETTEN = {
   svarPaaForesporselen:
     'Kravet er svar på byggherrens forespørsel (NS 8407 punkt 33.6.2 annet ledd bokstav a).',
   erstattetFrist: (ny: OmtaltFrist, gammel: OmtaltFrist, brevet: Blankettledd): Setning => [
-    `${stor(fristen(ny.navn, ny.medNummer))} erstatter ${gammelFrist(gammel.navn, gammel.medNummer)} i `,
+    `${stor(fristen(ny.navn, ny.medNummer))} erstatter ${fristenISetningen(gammel)} i `,
     brevet,
     '.',
   ],
@@ -134,9 +134,9 @@ export const FRISTEN_I_BLANKETTEN = {
     `Kravet gjelder ${liste(utsagn)} i ${endringsordre}.`,
   /** EO-U73, EO-U96: det kravet om én frist gjelder, når postene ikke viser det. */
   fristenGjelder: (frist: OmtaltFrist, utsagn: string[], endringsordre: string) =>
-    `Kravet om forlengelse av ${gammelFrist(frist.navn, frist.medNummer)} gjelder ${liste(utsagn)} i ${endringsordre}.`,
+    `Kravet om forlengelse av ${fristenISetningen(frist)} gjelder ${liste(utsagn)} i ${endringsordre}.`,
   trekkerKravetFor: (poster: string[]) => `Totalentreprenøren trekker kravet for ${liste(poster)}.`,
-  kommerITillegg: (poster: string[]) => `Dagene i ${liste(poster)} kommer i tillegg.`,
+  kommerITillegg: (poster: string[]) => `Dagene i ${liste(poster)} kommer i tillegg til kravet.`,
   trekketOgEndringsordren: ' Trekket endrer ikke fristforlengelsen i endringsordren.',
 
   /** EO-U84: dagene i de bestridte postene som det ikke er krevd noe for. */

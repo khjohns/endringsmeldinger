@@ -640,7 +640,7 @@ it('et lagret krav sendes ikke på nytt når parten åpner utkastet mens servere
   await trykk(FORTSETT);
   expect(kall).toBe(1);
   expect(
-    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' }, { timeout: 3000 }),
+    await screen.findByRole('button', { name: USIKKERT_UTFALL.proevIgjen }, { timeout: 3000 }),
     'brevet vises mens serveren lar vente på seg'
   ).toBeVisible();
   avbryt();

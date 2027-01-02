@@ -179,3 +179,9 @@ export const KORTBREV = {
   seBrevet: 'Se brevet før sending',
   tilbakeTil: 'utkastet',
 };
+
+/** Meldingen når det ikke er kjent om brevet eller endringsordren ble sendt (spørsmål 23 i #3670). */
+export const ukjentOmSendt = (hva: string, omtalt: string, pronomen: 'den' | 'det') => ({
+  tittel: `Vi vet ikke om ${hva} ble sendt`,
+  forklaring: `Prøv å sende igjen. Ble ${omtalt} sendt, får du kvitteringen, og ${pronomen} sendes ikke to ganger.`,
+});
