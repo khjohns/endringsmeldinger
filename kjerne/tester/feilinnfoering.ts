@@ -11380,7 +11380,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'posten regnes som bestridt etter at kravet er trukket eller avslaget er godtatt (EO-U76 punkt 1)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['s.virksomme.has(post.id)', 's.alle.has(post.id)']],
+    endringer: [
+      [
+        "posteneBak(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' }))",
+        'posteneBak(u.bestridelsen?.utsagn ?? [])',
+      ],
+    ],
     mal: ['og kravet er trukket', 'har godtatt at kravet er avslått'],
   },
   {
@@ -11809,6 +11814,10 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [["...(x.art === 'trekk_av_bestridelse'", "...(x.art === ('' as never)"]],
     mal: ['TB-02 og TB-03', 'TB-20'],
+    forutsetninger: ['F1 er gjort opp av en ny endringsordre i en annen sak'].map((test) => ({
+      test,
+      melding: 'avvist: UTSAGNET_ER_BESTRIDT',
+    })),
   },
   {
     id: 'F3325ah',
@@ -11822,6 +11831,11 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['K1: byggherren svarer ikke på frist 1', 'K10: F1 er 18 dager i EO-2'],
+    forutsetninger: [
+      'B6: 14 dager for F1 alene',
+      'enigheten har også dagene F2 gir',
+      'og svaret sier at dagene gjelder F1',
+    ].map((test) => ({ test, melding: 'avvist: KRAVET_ER_LAVERE' })),
   },
   {
     id: 'F3325ai',
@@ -11887,7 +11901,7 @@ const MUTASJONER: Mutasjon[] = [
       'brevet sier ikke hvilken post dagene gjelder når andre poster har den samme fristen (EO-U96)',
     fil: `${K}/frosset/oppgjoerstekst.ts`,
     endringer: [['if (nevnt === undefined)', "if (nevnt !== '')"]],
-    mal: ['sier at dagene gjelder post F1', 'to nye frister gjelder hver sin post'],
+    mal: ['to nye frister gjelder hver sin post', 'og svaret sier at dagene gjelder F1'],
   },
   {
     id: 'F3325ap',
@@ -12002,6 +12016,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [['uendret: dageneUtenEndring(mot, dageneBlir(krevd, mot))', 'uendret: []']],
     mal: ['K23: 30 dager partene er enige om', 'før svaret er bare dagene som står, fylt ut'],
+    forutsetninger: [
+      'skjemaet sier at det ikke er krevd noen endring',
+      'sier skjemaet at det er summen',
+      'sier skjemaet at dagene i F2 skal med i antallet',
+    ].map((test) => ({ test, melding: 'Unable to find an element with the text' })),
   },
   {
     id: 'F3325bi',
