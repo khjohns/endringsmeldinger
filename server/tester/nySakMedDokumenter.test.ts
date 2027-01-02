@@ -664,13 +664,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak med det gamle brevet (#3671)',
 
     let lest = new Set<string>();
     let iDenAndre: ReturnType<typeof annen.send> | undefined;
-    // Låsene et annet brev har på saken og prosjektet mens det skrives.
+    // Låsen et annet brev har på saken mens det skrives.
     await iTransaksjon(
       pool,
       { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE', team: null },
       async (r) => {
         await r().input('sak_id', annen.sakId).execute('koe_api.laas_journalen');
-        await r().execute('koe_api.laas_godkjenningene');
         // Kontrollen: en forespørsel i saken som er låst, venter.
         iDenAndre = annen.send(FORESPORSELEN);
         iDenAndre.catch(() => {});

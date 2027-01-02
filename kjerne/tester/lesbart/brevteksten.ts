@@ -754,10 +754,36 @@ export const BREVTEKSTEN: Lesbar[] = [
     'beloep erstatter fradrag frister gjelder gjengir justert omtale oppgjoersform overslag saerskilt spor',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
+  [
+    'Endringsordrepost',
+    'utsagn',
+    'frister gjelder',
+    [
+      'frosset/brevtekst.ts:endringsordretekst.gjengivelsen',
+      'frosset/brevtekst.ts:endringsordretekst.avklart',
+    ],
+  ],
+  [
+    'Endringsordrepost',
+    'utsagn',
+    'gjengir spor',
+    ['frosset/brevtekst.ts:endringsordretekst.avklart'],
+  ],
   ['Postfrist', 'utsagn', 'dager', ['frosset/brevtekst.ts:endringsordretekst']],
   ['Utsagn', 'utsagn', 'saerskilt', ['frosset/brevtekst.ts:endringsordretekst']],
   ['OmfattetSak', 'relasjon', 'enigheten kravene', ['frosset/brevtekst.ts:endringsordretekst']],
-  ['OmfattetSak.enigheten', 'relasjon', 'brevet', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'OmfattetSak.enigheten',
+    'relasjon',
+    'brevet',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
+  ],
+  [
+    'OmfattetSak.enigheten',
+    'relasjon',
+    'avklart',
+    ['frosset/brevtekst.ts:endringsordretekst.avklart'],
+  ],
   [
     'Kravet',
     'relasjon',
@@ -767,8 +793,29 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevtekst.ts:endringsordretekst',
     'relasjon',
-    'enigheten k sak',
+    'k sak',
     ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.linjen'],
+  ],
+  [
+    'frosset/brevtekst.ts:endringsordretekst',
+    'relasjon',
+    'enigheten',
+    [
+      'frosset/brevtekst.ts:endringsordretekst.gjengivelsen',
+      'frosset/brevtekst.ts:endringsordretekst.avklart',
+    ],
+  ],
+  [
+    'spor/frist/format.ts',
+    'predikat',
+    'fristnoekkel',
+    ['frosset/brevtekst.ts:endringsordretekst.avklart'],
+  ],
+  [
+    'spor/frist/tekst.ts',
+    'brevtekst',
+    'fristenIPosten',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
   [
@@ -875,10 +922,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'utledning/oppgjoeret.ts:dageneEtterSvaret',
     'predikat',
     'endringer',
-    [
-      'spor/frist/utledning.ts:enighetenOmDagene',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
-    ],
+    ['spor/frist/utledning.ts:enighetenOmDagene'],
   ],
   ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'gjelderPosten', ['spor/vederlag/tekst.ts']],
   // VS-U146 punkt 11: det korte brevet om varselet, og LV-U119: en ny versjon nevner den forrige.

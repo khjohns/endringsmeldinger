@@ -12,9 +12,7 @@ import { KJERNE } from '../../kjerne/versjon.ts';
 import { fullmaktsverdi } from '../fullmakt.ts';
 
 // GFK-U29 punkt 7. Søndag 1. og 8. november teller ikke.
-const frister = new Map([
-  [1, { dato: '2026-10-31', dagmulktbelagt: true, sats: 5000, tattMed: [], ikkeTattMed: [] }],
-]);
+const frister = new Map([[1, 5000]]);
 
 function medFristkrav() {
   const s = sak(undefined, undefined, undefined, undefined, [
@@ -60,12 +58,12 @@ it.each([true, false])(
       beloep: null,
       ukjent: 'bare_varselet',
     });
-    expect(verdi.gulv).toBe(godkjenner ? 60000 : 0);
+    expect(verdi.gulv).toBe(godkjenner ? 70000 : 0);
     expect(verdi.frister).toMatchObject(
-      godkjenner ? [{ fristId: 1, dager: 14, hverdager: 12, verdi: 60000 }] : []
+      godkjenner ? [{ fristId: 1, dager: 14, verdi: 70000 }] : []
     );
     expect(verdi.deler.filter((d) => d.spor === 'frist' && d.kilde === 'kravet')).toEqual(
-      godkjenner ? [{ spor: 'frist', kilde: 'kravet', beloep: 60000, ukjent: null }] : []
+      godkjenner ? [{ spor: 'frist', kilde: 'kravet', beloep: 70000, ukjent: null }] : []
     );
   }
 );
@@ -100,11 +98,11 @@ it.each([10, 9])(
       frister: [{ dagtall: [0, maatteForstaa, 10] }],
     });
     const verdi = fullmaktsverdi([utkast], u, frister, KJERNE.regler);
-    expect(verdi.beloep).toBe(40000);
+    expect(verdi.beloep).toBe(50000);
     expect(verdi.frister).toMatchObject([
       {
         dager: 10,
-        hverdager: 8,
+
         // Linjen gjelder det siste alternativet i brevet, også når tallene er like.
         innsigelser: ['33.4', '33.6.1'],
       },

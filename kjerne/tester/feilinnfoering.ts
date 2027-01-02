@@ -4314,10 +4314,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F595',
-    feilklasse: 'søndagene regnes som hverdager i forlengelsen (GFK-U24)',
+    feilklasse: 'søndagene regnes som hverdager (GFK-U24)',
     fil: `${K}/regler/hverdager.ts`,
     endringer: [['  return d.getUTCDay() !== 0 && !fridager', '  return !fridager']],
-    mal: ['hverdagene i forlengelsen (GFK-U17)'],
+    mal: ['(søndag) er hverdag: false'],
   },
   {
     id: 'F608',
@@ -10650,7 +10650,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3647k',
     feilklasse:
-      'fristen fullmakten i en annen sak regnes fra, flyttes med dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram (GFK-U29 punkt 8, EO-U77 punkt 4)',
+      'dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram, vises som godkjent (EO-U77 punkt 2)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
@@ -11272,21 +11272,13 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['den nye endringsordren er sendt med'],
   },
   {
-    id: 'F3505b',
-    feilklasse:
-      'fullmakten regner med både posten og de godkjente dagene som skal erstatte den (EO-U77 punkt 4, EO-U73 ledd 2)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['(erstattetISakene.has(p.i) ? [] : [p.dager])', '[p.dager]']],
-    mal: ['bygger fristen på 10 med de 14 for seg', 'dagene posten hadde, er ikke med'],
-  },
-  {
     id: 'F3505c',
     feilklasse: 'fristdatoen tar ut posten før den nye endringsordren er sendt (EO-U77 punkt 1)',
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
       [
-        'iEndringsordrene: postene.map((p) => p.dager)',
-        'iEndringsordrene: postene.flatMap((p) => (erstattetISakene.has(p.i) ? [] : [p.dager]))',
+        "post.spor === 'frist' && !erstattet.has(post.id)",
+        "post.spor === 'frist' && !erstattet.has(post.id) && !bestridelsene.some((s) => s.virksomme.has(post.id))",
       ],
     ],
     mal: ['bygger fristen på 10 med de 14 for seg'],
@@ -11294,7 +11286,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3505d',
     feilklasse:
-      'en frist byggherren avslår, blir 0 dager når kravet ellers er godkjent, og posten tas ut av fullmakten (EO-U73 ledd 1)',
+      'en frist byggherren avslår, blir 0 dager når kravet ellers er godkjent (EO-U73 ledd 1)',
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['    if (!f.avslaatt) return [f];\n', '    if (f) return [f];\n']],
     mal: ['byggherren avslår kravet om den ene fristen', 'er enigheten om 5 dager for den, ikke 0'],
@@ -11315,36 +11307,7 @@ const MUTASJONER: Mutasjon[] = [
       'et godtatt svar om at dagene blir 0, leses som et avslag, så dagene i posten står (EO-U73 ledd 2)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [['avslaatt: f.avslaatt && dager === 0', 'avslaatt: dager === 0']],
-    mal: ['dagene skal bli 0'],
-  },
-  {
-    id: 'F3505g',
-    feilklasse:
-      'dagene i posten saken selv bestrider, er med i fristen fullmakten i saken regnes fra (EO-U73 ledd 2)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['for (const i of dageneIKravet(u)) erstattetISakene.add(i);', '']],
-    mal: ['dagene posten hadde, er ikke med', 'K9: fullmakten i saken regner med de 5 dagene'],
-  },
-  {
-    id: 'F3505i',
-    feilklasse:
-      'dagene for en post telles fra to saker når bestridelsen i den ene er opphevet (EO-U74, EO-U73 ledd 2)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['gjoeresOppIEnAnnen(b, sakId, u)', 'false']],
-    mal: ['dagene for posten telles én gang', 'før byggherren svarer i den nye saken'],
-  },
-  {
-    id: 'F3505h',
-    feilklasse:
-      'serveren regner fullmakten av dagene som flytter fristdatoen, og ikke av de godkjente dagene (EO-U77 punkt 4)',
-    fil: 'server/fullmakt.ts',
-    endringer: [
-      [
-        '  { forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene',
-        '  { iEndringsordrene: forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene',
-      ],
-    ],
-    mal: ['CF-30: fristen bygger på de 10 dagene i endringsordren'],
+    mal: ['er enigheten om 0 dager for den'],
   },
   {
     id: 'F3687a',
@@ -11678,18 +11641,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['er ikke bestridt når det ene kravet er trukket'],
   },
   {
-    id: 'F3325w',
-    feilklasse: 'dagene for en frist ingen post har, teller i den eldre saken (EO-U92)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [
-      [
-        '(f) => !bestridtAvFristen(bestridt, f).some((b) => gjoeresOppIEnAnnen(b, sakId, u))',
-        '(f) => !somStaar(bestridtAvFristen(bestridt, f)).some((p) => bestridt.some((b) => b.id === p.id && gjoeresOppIEnAnnen(b, sakId, u)))',
-      ],
-    ],
-    mal: ['ingen av dagene i den eldre saken teller'],
-  },
-  {
     id: 'F3325x',
     feilklasse: 'rapportkjeden tar med kravet om en post som ikke lenger er bestridt (EO-U93)',
     fil: `${K}/utledning/kjedene.ts`,
@@ -11726,21 +11677,6 @@ const MUTASJONER: Mutasjon[] = [
       'en endringsordre som avslår kravet, lar bare posten',
       'én endringsordre kan gjøre opp F1 i KOE-2',
     ],
-  },
-  {
-    id: 'F3325r',
-    feilklasse:
-      'fullmakten regner med svaret i den eldre saken etter at posten er gjort opp i en nyere (EO-U92)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['postenISaken(b, s.u) !== null', "postenISaken(b, s.u) === 'bestridt'"]],
-    mal: ['svaret i KOE-2 teller ikke når en ny endringsordre'],
-  },
-  {
-    id: 'F3325s',
-    feilklasse: 'fullmakten regner ikke med svaret i saken som bestrider avslaget (EO-U92)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['s.u.bestridelsen?.endringsordre === bestridelsen?.endringsordre &&', 'true &&']],
-    mal: ['svaret i saken som bestrider avslaget, teller'],
   },
   {
     id: 'F3325t',
@@ -11789,18 +11725,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['forslaget etter svaret trekker kravet om F1'],
   },
   {
-    id: 'F3325ad',
-    feilklasse: 'dagene i en frist svaret ikke gjelder, faller ut av fullmakten (EO-U84, EO-U97)',
-    fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [
-      [
-        'for (const i of dageneForFristen(staar, frist.frist_id)) erstattetISakene.add(i);',
-        'for (const p of frist ? staar : []) for (const id of fristeneI(p)) erstattetISakene.add(dageneIPosten(p.id, id));',
-      ],
-    ],
-    mal: ['en frist i posten som kravet ikke nevner, står', 'K4: 15 dager samlet står'],
-  },
-  {
     id: 'F3325ae',
     feilklasse:
       'løsningen velger posten med fristen når kravet også kan gjelde et avslag uten post (EO-U96)',
@@ -11835,6 +11759,8 @@ const MUTASJONER: Mutasjon[] = [
       'B6: 14 dager for F1 alene',
       'enigheten har også dagene F2 gir',
       'og svaret sier at dagene gjelder F1',
+      'står noen av dagene for frist 2 fra en annen post',
+      'har begge fristene også dager som står',
     ].map((test) => ({ test, melding: 'avvist: KRAVET_ER_LAVERE' })),
   },
   {
@@ -11862,7 +11788,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3325al',
-    feilklasse: 'fullmakten regner ikke med dagene i posten kravet ikke gjelder (EO-U96)',
+    feilklasse: 'kravet erstatter dagene i en post det ikke gjelder (EO-U96)',
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
       [
@@ -11870,7 +11796,7 @@ const MUTASJONER: Mutasjon[] = [
         "dageneForFristen(somStaar(bestridtAvKravet(bestridt, { spor: 'frist' })), f.frist_id)",
       ],
     ],
-    mal: ['dagene F2 gir for den samme fristen, er med'],
+    mal: ['kravet for F1 erstatter ikke dagene F2 gir for den samme fristen'],
   },
   {
     id: 'F3325am',
@@ -12028,6 +11954,62 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['dageneFristenHar(f, resten) ?? 0', '0']],
     mal: ['er enigheten om 5 dager for den, ikke 0'],
+  },
+  {
+    id: 'F3670b',
+    feilklasse:
+      'brevet sier at alle dagene i posten ble avklart, når svaret bare gjelder én av fristene (EO-U49 punkt 21 og 25)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      [
+        'endringer.map((e) => fristnoekkel(e.frist)).filter((noekkel) => !staar.has(noekkel))',
+        '[...endringer, ...uendret].map((e) => fristnoekkel(e.frist))',
+      ],
+    ],
+    mal: ['svaret gjelder bare frist 2 av de to i posten'],
+  },
+  {
+    id: 'F3670c',
+    feilklasse: 'brevet nevner fristene også når svaret gjelder alle i posten',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['fristene.length === x.frister.length;', 'false;']],
+    mal: ['kontrollsak: svaret gjelder begge fristene'],
+  },
+  {
+    id: 'F3670d',
+    feilklasse:
+      'brevet sier ikke at dagene som ikke er avklart før, er byggherrens tilbud (EO-U49 punkt 21)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['avklart(x).length === x.frister.length', 'avklart(x).length > 0']],
+    mal: ['svaret gjelder bare frist 2 av de to i posten'],
+  },
+  {
+    id: 'F3670e',
+    feilklasse:
+      'brevet sier at dagene for en frist ble avklart, når noen av dem står fra en annen post (EO-U84)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['.filter((noekkel) => !staar.has(noekkel))', '']],
+    mal: ['står noen av dagene for frist 2 fra en annen post'],
+  },
+  {
+    id: 'F3670f',
+    feilklasse: 'en frist med 0 dager i en annen post regnes ikke som avklart (EO-U49 punkt 21)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['uendret.filter((e) => e.blir)', 'uendret']],
+    mal: ['står 0 dager i en annen post'],
+  },
+  {
+    id: 'F3670g',
+    feilklasse:
+      'brevet kaller alle dagene et tilbud når noen av dem for hver frist er avklart før (EO-U49 punkt 21)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "iSporet.some((x) => x.spor === 'frist' && x.gjengir)",
+        'iSporet.some((x) => avklart(x).length > 0)',
+      ],
+    ],
+    mal: ['har begge fristene også dager som står'],
   },
 ];
 /** En kopi av arbeidstreet. */

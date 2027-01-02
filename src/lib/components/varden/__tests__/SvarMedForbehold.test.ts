@@ -17,9 +17,7 @@ import { fullmaktsverdi } from '../../../../../server/fullmakt.ts';
 import { fullmaktsvisning } from '../../godkjenning/fullmakten.ts';
 import Fristoversikt from '../Fristoversikt.svelte';
 
-const frister = new Map([
-  [1, { dato: '2026-10-31', dagmulktbelagt: true, sats: 5000, tattMed: [], ikkeTattMed: [] }],
-]);
+const dagmulktene = new Map([[1, 5000]]);
 
 function medKrav(antall = 14) {
   const s = sak(
@@ -35,7 +33,11 @@ function medKrav(antall = 14) {
   return s;
 }
 
-function sendt(hva: 'godkjent' | 'avslaatt' | 'ubesvart' | '32.2', antall = 14, tabell = frister) {
+function sendt(
+  hva: 'godkjent' | 'avslaatt' | 'ubesvart' | '32.2',
+  antall = 14,
+  tabell = dagmulktene
+) {
   const s = medKrav(antall);
   if (hva === 'godkjent') forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
   const dager = {
@@ -75,7 +77,7 @@ it.each(['avslaatt', '32.2', 'ubesvart', 'godkjent'] as const)(
   'Godkjennerens forklaring av 14 dager ved %s forhold (GFK-U29, BF-56 U-8, VS-U169)',
   (hva) => {
     const { visning, rad, verdi } = sendt(hva);
-    expect(verdi).toMatchObject({ beloep: 60000, frister: [{ dager: 14, hverdager: 12 }] });
+    expect(verdi).toMatchObject({ beloep: 70000, frister: [{ dager: 14 }] });
     expect(tekst(rad)).toContain('14 dager');
     expect(visning.linjer[0]!.under).toContain('14 dager');
     const grunn = [...visning.forklaringer, ...visning.linjer.map((l) => l.under)].join(' ');
@@ -108,8 +110,8 @@ it.each([true, false])(
       ],
     };
     expect(s.avvisning('BH', brev)).toBeNull();
-    const verdi = fullmaktsverdi(brev.svar, s.u(), frister, KJERNE.regler);
-    expect(verdi).toMatchObject({ beloep: 160000, frister: [{ dager: 14, hverdager: 12 }] });
+    const verdi = fullmaktsverdi(brev.svar, s.u(), dagmulktene, KJERNE.regler);
+    expect(verdi).toMatchObject({ beloep: 170000, frister: [{ dager: 14 }] });
     const forklaring = fullmaktsvisning(verdi, brev).forklaringer.join(' ');
     const sendt = tekst(s.send('BH', brev));
     if (iTide) {
@@ -156,7 +158,7 @@ it('Fristkortet skiller utsendt forbehold fra det senere avslaget (GR-U34 nr. 12
 });
 
 it.each([
-  ['søndag uten dagmulkt', frister, 0],
+  ['kjent dagmulkt', dagmulktene, 5000],
   ['ukjent dagmulkt', new Map(), null],
 ] as const)('Godkjenneren ser forbeholdet også for en dag med %s', (_, tabell, beloep) => {
   const { verdi, visning, rad } = sendt('ubesvart', 1, tabell);
@@ -184,7 +186,7 @@ function innsigelse(s: Sak, antall = 14): Svarutkast {
   };
 }
 
-function kontrollerBrev(s: Sak, svarene: Svarutkast[], tabell = frister) {
+function kontrollerBrev(s: Sak, svarene: Svarutkast[], tabell = dagmulktene) {
   const brev = { type: 'brev', svar: svarene };
   expect(s.avvisning('BH', brev)).toBeNull();
   const verdi = fullmaktsverdi(svarene, s.u(), tabell, KJERNE.regler);
@@ -206,11 +208,11 @@ it('Bare dagene er subsidiære når byggherren godkjenner vederlaget og gjør in
     },
   ]);
   expect(sendt).toContain('33.4');
-  expect(verdi.beloep).toBe(160000);
+  expect(verdi.beloep).toBe(170000);
   expect(forklaring).toContain('33.4');
   expect(forklaring).not.toMatch(/avslag|vederlag/i);
   expect(visning.linjer).toMatchObject([
-    { navn: 'Fristforlengelse', under: expect.stringContaining('14 dager'), beloep: '60 000 kr' },
+    { navn: 'Fristforlengelse', under: expect.stringContaining('14 dager'), beloep: '70 000 kr' },
     { navn: 'Vederlagsjustering', under: 'Beløpet byggherren godkjenner', beloep: '100 000 kr' },
   ]);
 });
@@ -233,8 +235,8 @@ it.each([true, false])(
     expect(sendt).toContain('33.4');
     expect(sendt).toContain('14 dager');
     expect(verdi).toMatchObject({
-      beloep: 160000,
-      frister: [{ dager: 14, hverdager: 12, verdi: 60000, innsigelser: ['33.4'] }],
+      beloep: 170000,
+      frister: [{ dager: 14, verdi: 70000, innsigelser: ['33.4'] }],
     });
     expect(verdi.deler).toContainEqual(
       expect.objectContaining({ spor: 'vederlag', kilde: 'kravet', beloep: 100000 })
@@ -292,7 +294,7 @@ it('Avslag på forholdet og innsigelse etter punkt 33.4 i samme brev har to ulik
   expect(sendt).toContain('33.4');
   expect(sendt).toContain('14 dager');
   expect(verdi).toMatchObject({
-    beloep: 60000,
+    beloep: 70000,
     frister: [{ dager: 14, innsigelser: ['33.4'] }],
     forhold: { art: 'avvist', grunner: ['avslaatt'] },
   });
@@ -317,24 +319,3 @@ it.each(['ubesvart', 'godkjent'] as const)(
     expect(forklaring).toContain('33.4');
   }
 );
-
-it('Én subsidiær dag på en søndag er verdt 0 kr, men er fortsatt en dag i brevet', () => {
-  const kontroll = sendt('godkjent', 1);
-  expect(kontroll.verdi).toMatchObject({ beloep: 0, frister: [{ dager: 1, hverdager: 0 }] });
-  expect(kontroll.visning.forklaringer.join(' ')).toMatch(/hverdager|dagmulkt/i);
-  const s = medKrav(1);
-  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
-  const { verdi, sendt: brev, forklaring, visning } = kontrollerBrev(s, [innsigelse(s, 1)]);
-  expect(brev).toContain('33.4');
-  expect(brev).toContain('1 dag');
-  expect(verdi).toMatchObject({
-    beloep: 0,
-    gulv: 0,
-    frister: [{ dager: 1, hverdager: 0, verdi: 0, innsigelser: ['33.4'] }],
-  });
-  expect(visning.fullmakt).toEqual({ art: 'beloep', beloep: 0 });
-  expect(forklaring).toContain('1 dag');
-  expect.soft(forklaring).not.toContain('ingen beløp eller dager');
-  expect.soft(forklaring).toMatch(/hverdager|dagmulkt/i);
-  expect.soft(forklaring).toContain('33.4');
-});

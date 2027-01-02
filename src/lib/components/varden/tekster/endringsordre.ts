@@ -1,4 +1,5 @@
 import type { Spor } from '#kjerne/typer.ts';
+import { ukjentOmSendt } from './felles';
 import { haerdet, oppramset } from './format';
 
 const TALLORD = ['null', 'ett', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti'];
@@ -182,11 +183,7 @@ export const ENDRINGSORDREN = haerdet({
   /** EO-U49 punkt 69 og 70: kravene byggherren avslår, står før sendingen. */
   avslaar: (krav: string[]) => `Endringsordren avslår ${oppramset(krav)}.`,
   sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker stenges.',
-  usikkert: {
-    tittel: 'Vi vet ikke om endringsordren ble sendt',
-    forklaring:
-      'Prøv å sende igjen. Ble den sendt, får du kvitteringen, og den sendes ikke to ganger.',
-  },
+  usikkert: ukjentOmSendt('endringsordren', 'den', 'den'),
   sendt: 'Endringsordren er sendt til totalentreprenøren.',
   // Saksomslaget (#3000, «Knyttet til» i `grunnlagsoversikt-v2.html`).
   knyttetTil: 'Knyttet til',

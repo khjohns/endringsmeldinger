@@ -366,23 +366,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     expect(await henvisningene(eo)).toHaveLength(1);
   });
 
-  it('en ny sak som bestrider en post, venter på godkjenningene i prosjektet, og en ny sak uten bestridelse gjør ikke det (GFK-U43)', async () => {
-    const { eo, utsagn } = await medPosten();
-    let sendt: ReturnType<typeof opprett> | undefined;
-    await iTransaksjon(o.datalag.base.pool, somByggherren(o), async (r) => {
-      await r().execute('koe_api.laas_godkjenningene');
-      const uten = await opprett(await nyKoe({ ...PAABEROPELSE }));
-      expect(uten.status, JSON.stringify(uten.kropp)).toBe(201);
-      sendt = opprett(await nyKoe(bestridelse(eo, utsagn)));
-      await venter(1);
-      // Løpenumrene er ikke låst av den som venter, så de to låsene tas i fast rekkefølge.
-      await brevgrunnlagFor(o, randomUUID());
-      await venter(1);
-    });
-    const svar = (await sendt)!;
-    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
-  });
-
   it('påberopelsen i en sak som alt er opprettet, kan bestride utsagnet', async () => {
     const { eo, utsagn } = await medPosten();
     const sakId = await opprettKjernesak(o);

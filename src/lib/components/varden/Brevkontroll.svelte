@@ -397,25 +397,28 @@
       {/if}
       <!-- Avsenderen godkjenner brevet som vises (LV-U87 punkt 3), så et annet brev har ingen sending. -->
       {#if !lest}<div class="send">
-          <label class="avkryss" class:ugyldig={manglerKontroll && !kontrollert}>
-            <input
-              type="checkbox"
-              bind:checked={kontrollert}
-              bind:this={avkrysning}
-              disabled={sendesHer}
-              aria-describedby={manglerKontroll && !kontrollert
-                ? `${uid}-hvorfor-ikke-send`
-                : undefined}
-              aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
-            />
-            <span>{bekreftelse}</span>
-          </label>
-          {#if manglerKontroll && !kontrollert}<p
-              id={`${uid}-hvorfor-ikke-send`}
-              class="feilmelding"
-            >
-              {BREVKONTROLL.hvorforIkke}
-            </p>{/if}
+          <!-- Et nytt forsøk sender brevet som alt er kontrollert. -->
+          {#if !proevIgjen}
+            <label class="avkryss" class:ugyldig={manglerKontroll && !kontrollert}>
+              <input
+                type="checkbox"
+                bind:checked={kontrollert}
+                bind:this={avkrysning}
+                disabled={sendesHer}
+                aria-describedby={manglerKontroll && !kontrollert
+                  ? `${uid}-hvorfor-ikke-send`
+                  : undefined}
+                aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
+              />
+              <span>{bekreftelse}</span>
+            </label>
+            {#if manglerKontroll && !kontrollert}<p
+                id={`${uid}-hvorfor-ikke-send`}
+                class="feilmelding"
+              >
+                {BREVKONTROLL.hvorforIkke}
+              </p>{/if}
+          {/if}
           <p class="visually-hidden" role="status">{sendesHer ? BREVKONTROLL.sender : ''}</p>
           <div class="sendeknapp" bind:this={sendeknapp}>
             <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>

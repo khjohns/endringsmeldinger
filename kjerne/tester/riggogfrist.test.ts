@@ -1,10 +1,8 @@
 /**
  * #1724. Rigg og drift i forlenget byggetid er et beløp i vederlagskravet.
- * Hverdagene for fullmakten (GFK-U24) avgjør ikke hva partene krever eller avtaler
- * for posten (OV-U89 punkt 17, 20 og 22, FM-37).
+ * Dagene i fristkravet avgjør ikke hva partene krever eller avtaler for posten (OV-U89 punkt 17, 20 og 22, FM-37).
  */
 import { expect, it } from 'vitest';
-import { hverdagerIForlengelsen } from '../regler/hverdager.ts';
 import { forlengelseneISaken, fristenEtterForlengelsene } from '../spor/frist/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
@@ -25,7 +23,7 @@ const rigg = {
   beloep: 87000,
 };
 
-it('enigheten om 87 000 kr står når tre kalenderdager gir to hverdager for fullmakten', () => {
+it('enigheten om 87 000 kr står når partene er enige om tre dager', () => {
   const s = sak(undefined, undefined, undefined, undefined, [
     { fristId: 1, nummer: null, navn: 'Overtakelse' },
   ]);
@@ -57,7 +55,6 @@ it('enigheten om 87 000 kr står når tre kalenderdager gir to hverdager for ful
   const { tattMed } = forlengelseneISaken(u);
   expect(tattMed).toEqual([{ fristId: 1, dager: 3, grunnlag: 'avtalt' }]);
   expect(fristenEtterForlengelsene('2026-10-23', 1, tattMed)).toBe('2026-10-26');
-  expect(hverdagerIForlengelsen('2026-10-23', tattMed[0]!.dager)).toBe(2);
   expect(u.spor.vederlag.enighet).toEqual(avtalt);
   expect(
     s.journal.filter((r) => r.event_id === krav.event_id || r.event_id === svaret.event_id)

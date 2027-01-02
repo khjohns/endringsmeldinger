@@ -118,7 +118,7 @@ export interface Forlengelse {
 }
 
 /** Dagene i byggherrens gjeldende svar eller i enigheten om det, per frist i kravet. */
-export function dageneISaken(u: Utledning): {
+function dageneISaken(u: Utledning): {
   frister: Dagsvaret[];
   grunnlag: 'avtalt' | 'avtalt_betinget' | 'godkjent' | 'subsidiaert_til_forholdet';
 } | null {
@@ -154,8 +154,7 @@ export const registrerte = (
 
 /**
  * Dagene i saken for fristene i fristtabellen, til de står i en endringsordre. `tattMed` er dagene
- * byggherren har godkjent eller partene er enige om, som fullmakten regner med (EO-U77 punkt 4,
- * GFK-U29 punkt 8). `ikkeTattMed` er dagene byggherren bare har godkjent subsidiært, uten enighet.
+ * byggherren har godkjent eller partene er enige om (EO-U77 punkt 2). `ikkeTattMed` er dagene byggherren bare har godkjent subsidiært, uten enighet.
  * Gjeldende svar er svaret på gjeldende krav, så et nytt krav avslutter forlengelsen (HF-U5). Et
  * trukket krav og en enighet uten virkning gir ingen (GR-U7, KA-U6). En frist som ikke er
  * registrert, kobles ikke til fristtabellen (KA-U79).
@@ -192,11 +191,13 @@ export function forlengelseneISaken(u: Utledning): {
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
  * `fristnoekkel`, også en frist med 0 dager og dagene i postene som står uendret (EO-U84). `null` uten en
  * enighet med virkning, etter de samme vilkårene som `dageneISaken`, og når enigheten bare er at postene
- * står. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * står. `avklart` er fristene der svaret gir alle dagene, og ingen står uendret fra en post. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
-export function enighetenOmDagene(
-  u: Utledning
-): { holder: string; dager: ReadonlyMap<string, number> } | null {
+export function enighetenOmDagene(u: Utledning): {
+  holder: string;
+  dager: ReadonlyMap<string, number>;
+  avklart: ReadonlySet<string>;
+} | null {
   const { enighet } = u.spor.frist;
   const dagene = enighet && dageneISaken(u);
   if (!dagene) return null;
@@ -206,7 +207,11 @@ export function enighetenOmDagene(
     const noekkel = fristnoekkel(frist);
     dager.set(noekkel, (dager.get(noekkel) ?? 0) + blir);
   }
-  return dager.size ? { holder: enighet.holder, dager } : null;
+  const staar = new Set(uendret.filter((e) => e.blir).map((e) => fristnoekkel(e.frist)));
+  const avklart = new Set(
+    endringer.map((e) => fristnoekkel(e.frist)).filter((noekkel) => !staar.has(noekkel))
+  );
+  return dager.size ? { holder: enighet.holder, dager, avklart } : null;
 }
 
 export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>

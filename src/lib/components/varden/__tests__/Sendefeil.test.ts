@@ -87,10 +87,7 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     );
     expect(melding).not.toHaveTextContent('Brevet ble ikke sendt');
     expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
-    expect(
-      screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }),
-      'brevet kan være lagret'
-    ).toBeChecked();
+    expect(screen.queryByRole('checkbox'), 'brevet kan være lagret').toBeNull();
   });
 
   it('åpnes brevkontrollen igjen med en annen tekst etter et usikkert utfall, sendes brevet som vises, og ikke det første (LV-U87 punkt 3)', async () => {
@@ -178,7 +175,9 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
   ])('%s lar forsøket stå som ventende (#418, #816)', async (_tilfelle, feil) => {
     const { kjernesak, melding } = await sendeforsok(feil);
     expect(melding).toHaveTextContent('Vi vet ikke om brevet ble sendt');
-    expect(melding).toHaveTextContent('Brevet sendes ikke to ganger.');
+    expect(melding).toHaveTextContent(
+      'Prøv å sende igjen. Ble brevet sendt, får du kvitteringen, og det sendes ikke to ganger.'
+    );
     expect(melding).toHaveAttribute('data-art', 'info');
     expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
     expect(melding).not.toHaveTextContent('Brevet ble ikke sendt');
@@ -186,6 +185,19 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     expect(kjernesak.sendeavvisning).toBeNull();
     expect(kjernesak.ventende).not.toBeNull();
   });
+
+  // Kilde: spørsmål 23 i #3670.
+  it('«Prøv å sende igjen» har ingen avkrysning, og den kommer tilbake umarkert når serveren avslår', async () => {
+    const { send } = await sendeforsok(new ApiError(0, 'Forbindelsen ble brutt.'));
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    send.mockRejectedValueOnce(new ApiError(409, 'Saken er endret.'));
+    await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
+    await screen.findByText('Brevet ble ikke sendt');
+    const avkrysning = screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    expect(avkrysning).toBeEnabled();
+    expect(avkrysning).not.toBeChecked();
+  });
+
   it('prøver igjen med samme versjon, kommando-ID og innhold (#2188 punkt 3, #418)', async () => {
     const { send, onsendt } = await sendeforsok(new ApiError(0, 'Forbindelsen ble brutt.'));
     send.mockResolvedValueOnce({});

@@ -49,12 +49,10 @@ it.each([true, false])(
     };
     const brev = { type: 'brev', svar: [nytt] };
     expect(s.avvisning('BH', brev)).toBeNull();
-    const frister = new Map([
-      [1, { dato: '2026-10-31', dagmulktbelagt: true, sats: 5000, tattMed: [], ikkeTattMed: [] }],
-    ]);
+    const frister = new Map([[1, 5000]]);
     expect(fullmaktsverdi([nytt], s.u(), frister, KJERNE.regler)).toMatchObject({
-      beloep: 60000,
-      frister: [{ fristId: 1, dager: 14, hverdager: 12, verdi: 60000 }],
+      beloep: 70000,
+      frister: [{ fristId: 1, dager: 14, verdi: 70000 }],
     });
     s.send('BH', brev);
     expect(s.journal.find((r) => r.event_id === k.event_id)).toEqual(foer);

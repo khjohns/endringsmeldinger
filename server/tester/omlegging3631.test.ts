@@ -55,9 +55,7 @@ it.each([false, true])(
   }
 );
 
-const frister = new Map([
-  [1, { dato: '2026-09-30', dagmulktbelagt: true, sats: 5000, tattMed: [], ikkeTattMed: [] }],
-]);
+const frister = new Map([[1, 5000]]);
 const fristkrav = { ...FRISTKRAV, innhold: { frister: [{ frist_id: 1, dager: 20 }] } };
 function medForhold() {
   const s = sak(undefined, undefined, undefined, undefined, [
@@ -68,12 +66,12 @@ function medForhold() {
 }
 
 it.each([
-  ['bare vederlaget falt bort', 'vederlag', null, 85000],
+  ['bare vederlaget falt bort', 'vederlag', null, 100000],
   ['bare fristen falt bort', 'frist', 125000, null],
-  ['begge falt bort, bare nytt fristkrav', 'begge', null, 85000],
+  ['begge falt bort, bare nytt fristkrav', 'begge', null, 100000],
   ['begge falt bort, bare nytt vederlagskrav', 'begge', 125000, null],
   ['begge falt bort, ingen nye krav', 'begge', null, null],
-  ['begge falt bort, begge sendt på nytt', 'begge', 125000, 85000],
+  ['begge falt bort, begge sendt på nytt', 'begge', 125000, 100000],
   ['begge sendt på nytt, så trukket', 'begge', 0, 0],
 ] as const)(
   'fullmakt etter godtatt innsigelse etter punkt 32.2 når %s (#3631, 8145555815)',
@@ -113,7 +111,7 @@ it.each([
       beloep: sum,
       gulv: (vederlag ?? 0) + (frist ?? 0),
       deler: [del('vederlag', vederlag), del('frist', frist)],
-      frister: !frist ? [] : [{ dager: 20, hverdager: 17, verdi: 85000 }],
+      frister: !frist ? [] : [{ dager: 20, verdi: 100000 }],
     });
   }
 );
@@ -179,14 +177,14 @@ it.each([true, false])(
     expect(s.avvisning('BH', { type: 'brev', svar: brev })).toBeNull();
     const verdi = fullmaktsverdi(brev, s.u(), kjent ? frister : new Map(), KJERNE.regler);
     expect(verdi).toMatchObject({
-      beloep: kjent ? 185000 : null,
-      gulv: kjent ? 185000 : 100000,
+      beloep: kjent ? 200000 : null,
+      gulv: kjent ? 200000 : 100000,
       deler: [
         { spor: 'vederlag', kilde: 'svaret', beloep: 100000, ukjent: null },
         {
           spor: 'frist',
           kilde: 'svaret',
-          beloep: kjent ? 85000 : null,
+          beloep: kjent ? 100000 : null,
           ukjent: kjent ? null : 'dager_ikke_verdsatt',
         },
       ],
