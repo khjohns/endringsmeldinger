@@ -48,7 +48,13 @@ export type Postutkast =
       beloep: string;
       overslag: string;
     }
-  | { id: string; spor: 'frist'; kravene: string[]; dager: Record<string, string> };
+  | {
+      id: string;
+      spor: 'frist';
+      kravene: string[];
+      /** Bare det byggherren har skrevet. Et tømt felt er `''`. Feltet leses med `fristeneI`. */
+      dager: Record<string, string>;
+    };
 
 /** Postene og avslagene i utfyllingen. Et krav står i høyst én post eller i `avslag`. */
 export interface Postvalg {
@@ -87,19 +93,7 @@ const tomPost = (k: KravISkjemaet, id: string): Postutkast =>
         beloep: '',
         overslag: '',
       }
-    : {
-        id,
-        spor: 'frist',
-        kravene: [k.noekkel],
-        // En post med dagene i enigheten gjengir den (EO-U49 punkt 25, EO-U52), og en frist det ikke er
-        // krevd noe for, har dagene som står (EO-U84).
-        dager: Object.fromEntries(
-          k.frister.map((f) => {
-            const dager = k.enighet?.[f.noekkel] ?? (f.krevd === null ? f.staar : undefined);
-            return [f.noekkel, dager?.toString() ?? ''];
-          })
-        ),
-      };
+    : { id, spor: 'frist', kravene: [k.noekkel], dager: {} };
 
 /** Én post per kravpost, og per sak for fristen, når saken legges til (U-19 i BF-06). */
 export const medSaken = (v: Postvalg, sak: KoeISkjemaet, nyId: () => string): Postvalg => ({
@@ -166,57 +160,59 @@ export const egenPost = (v: Postvalg, krav: KravISkjemaet, id: string): Postvalg
 export const kraveneI = (post: Postutkast, sakene: readonly KoeISkjemaet[]) =>
   alleKravene(sakene).filter((k) => post.kravene.includes(k.noekkel));
 
+/** En frist i posten, med dagene slik feltet, panelet, kontrollen og kommandoen leser dem. */
+export type FristIPosten = KravfristISkjemaet & { dager: string };
+
 /**
  * Fristene i en post om fristen: fristene i kravene den svarer på, hver én gang. Dagene som står, er
  * summen for kravene, og `krevd` er `null` bare når ingen av dem krever noe for fristen.
+ *
+ * Har byggherren ikke rørt feltet, er det fylt ut med dagene i enigheten når ett krav har fristen
+ * (EO-U49 punkt 25, EO-U52), og ellers med dagene som står når ingen krever noe for den (EO-U84).
  */
-export function fristeneI(post: Postutkast, sakene: readonly KoeISkjemaet[]): KravfristISkjemaet[] {
-  const frister = new Map<string, KravfristISkjemaet>();
+export function fristeneI(post: Postutkast, sakene: readonly KoeISkjemaet[]): FristIPosten[] {
+  if (post.spor !== 'frist') return [];
+  const frister = new Map<string, { frist: KravfristISkjemaet; utfylt: number | undefined }>();
   for (const k of kraveneI(post, sakene))
     if (k.spor === 'frist')
       for (const f of k.frister) {
-        const foer = frister.get(f.noekkel);
-        const staar = (foer?.staar ?? 0) + (f.staar ?? 0);
+        const foer = frister.get(f.noekkel)?.frist;
+        const staar = foer?.staar === undefined ? f.staar : foer.staar + (f.staar ?? 0);
+        const krevd = foer?.krevd ?? f.krevd;
+        const iFlere =
+          foer?.staarIFlere ||
+          f.staarIFlere ||
+          (foer?.staar !== undefined && f.staar !== undefined);
         frister.set(f.noekkel, {
-          ...(foer ?? f),
-          krevd: foer?.krevd ?? f.krevd,
-          ...(staar ? { staar } : {}),
-          ...(foer?.staarIFlere || f.staarIFlere || (foer?.staar && f.staar)
-            ? { staarIFlere: true as const }
-            : {}),
+          frist: {
+            ...(foer ?? f),
+            krevd,
+            ...(staar !== undefined ? { staar } : {}),
+            ...(iFlere ? { staarIFlere: true as const } : {}),
+          },
+          utfylt:
+            (foer ? undefined : k.enighet?.[f.noekkel]) ?? (krevd === null ? staar : undefined),
         });
       }
-  return [...frister.values()];
+  return [...frister.values()].map(({ frist, utfylt }) => ({
+    ...frist,
+    dager: post.dager[frist.noekkel] ?? utfylt?.toString() ?? '',
+  }));
 }
 
-/** Dagene skjemaet fyller ut for en frist det ikke er krevd noe for (EO-U84). */
-const ferdigUtfylt = (f: KravfristISkjemaet): string =>
-  f.krevd === null ? (f.staar?.toString() ?? '') : '';
-
-/**
- * Valget etter en endring av hvilke krav postene svarer på. En frist byggherren ikke har skrevet noe for,
- * får dagene som står i de nye kravene, og er tom når et av dem krever noe for fristen.
- */
-export const medDageneSomStaar = (
-  foer: Postvalg,
-  etter: Postvalg,
+/** Valget uten dagene byggherren skrev for frister som er gått ut av posten. */
+export const utenDageneForFristerUte = (
+  v: Postvalg,
   sakene: readonly KoeISkjemaet[]
 ): Postvalg => ({
-  ...etter,
-  poster: etter.poster.map((p) => {
-    const gammel = foer.poster.find((x) => x.id === p.id);
-    if (p.spor !== 'frist' || !gammel || p.kravene.join() === gammel.kravene.join()) return p;
-    const foerste = new Map(fristeneI(gammel, sakene).map((f) => [f.noekkel, ferdigUtfylt(f)]));
-    const dager = { ...p.dager };
-    const fristene = fristeneI(p, sakene);
-    const iPosten = new Set(fristene.map((f) => f.noekkel));
-    // Dagene skjemaet fylte ut, blir ikke liggende til et senere krav om den samme fristen.
-    for (const [noekkel, utfylt] of foerste)
-      if (!iPosten.has(noekkel) && dager[noekkel] === utfylt) delete dager[noekkel];
-    for (const f of fristene)
-      if ((dager[f.noekkel] ?? '') === (foerste.get(f.noekkel) ?? ''))
-        dager[f.noekkel] = ferdigUtfylt(f);
-    return { ...p, dager };
+  ...v,
+  poster: v.poster.map((p) => {
+    if (p.spor !== 'frist') return p;
+    const iPosten = new Set(fristeneI(p, sakene).map((f) => f.noekkel));
+    return {
+      ...p,
+      dager: Object.fromEntries(Object.entries(p.dager).filter(([n]) => iPosten.has(n))),
+    };
   }),
 });
 
@@ -260,9 +256,7 @@ export function postfeil(
     }
     return null;
   }
-  const mangler = fristeneI(post, sakene).find(
-    (f) => dagene(post.dager[f.noekkel] ?? '') === undefined
-  );
+  const mangler = fristeneI(post, sakene).find((f) => dagene(f.dager) === undefined);
   return mangler
     ? { felt: `dager-${mangler.noekkel}`, tekst: ENDRINGSORDREN.skrivDagene(nummer) }
     : null;
@@ -289,7 +283,7 @@ export function postverdi(
   if (p.spor === 'frist') {
     const frister = fristeneI(p, sakene);
     return frister.map((f) => {
-      const d = dagene(p.dager[f.noekkel] ?? '');
+      const d = dagene(f.dager);
       return [
         d === undefined ? ENDRINGSORDREN.ikkeUtfylt : dager(d),
         frister.length > 1 ? f.betegnelse : null,
@@ -335,7 +329,7 @@ export function postkommandoene(
         // En registrert frist har bare ID-en, og kjernen fyller inn nummeret og navnet
         // (`POSTFRIST_I_KOMMANDOEN`).
         frister: fristeneI(p, sakene).map((f) => {
-          const d = dagene(p.dager[f.noekkel] ?? '') ?? 0;
+          const d = dagene(f.dager) ?? 0;
           return f.frist_id !== undefined
             ? { frist_id: f.frist_id, dager: d }
             : { ...(f.nummer ? { nummer: f.nummer } : {}), navn: f.navn, dager: d };

@@ -28,10 +28,10 @@ import {
   fristeneI,
   inngaarI,
   kravverdi,
-  medDageneSomStaar,
   medSaken,
   postkommandoene,
   tattUt,
+  utenDageneForFristerUte,
   type KoeISkjemaet,
   type Postvalg,
 } from '../endringsordre';
@@ -142,7 +142,10 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
 
   it('før svaret er bare dagene som står, fylt ut', async () => {
     const p = await postenISkjemaet([...toFristerIF2, kravet([[2, 12]])]);
-    expect(p.valg.poster[0]).toMatchObject({ dager: { 'registrert 1': '5', 'registrert 2': '' } });
+    expect(fristeneI(p.valg.poster[0]!, [p.sak]).map((f) => [f.noekkel, f.dager])).toEqual([
+      ['registrert 2', ''],
+      ['registrert 1', '5'],
+    ]);
     expect(p.krevd).toEqual(['12 dager']);
   });
 
@@ -220,9 +223,13 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
     ).toBeInTheDocument();
   });
 
-  it('svarer posten på et krav til om den samme fristen, må byggherren skrive det samlede antallet', async () => {
-    const fristen = { noekkel: 'f', navn: 'Overtakelse', betegnelse: 'Overtakelse' };
-    const saken = (noekkel: string, krevd: number | null, staar?: number): KoeISkjemaet => ({
+  describe('når posten svarer på flere krav', () => {
+    type Krevd = [navn: string, krevd: number | null, staar?: number];
+    const saken = (
+      noekkel: string,
+      frister: Krevd[],
+      enighet: Record<string, number> | null = null
+    ): KoeISkjemaet => ({
       sakId: noekkel,
       tittel: noekkel,
       sakskode: null,
@@ -234,32 +241,78 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
           sakId: noekkel,
           gjelder: noekkel,
           spor: 'frist',
-          frister: [{ ...fristen, krevd, ...(staar ? { staar } : {}) }],
-          enighet: null,
+          frister: frister.map(([navn, krevd, staar]) => ({
+            noekkel: navn,
+            navn,
+            betegnelse: navn,
+            krevd,
+            ...(staar !== undefined ? { staar } : {}),
+          })),
+          enighet,
         },
       ],
     });
-    const sakene = [saken('a', null, 5), saken('b', 10), saken('c', null, 3)];
-    const start = medSaken({ poster: [], avslag: [] }, sakene[0]!, () => 'p1');
-    const dagene = (v: Postvalg) => (v.poster[0] as { dager: Record<string, string> }).dager.f;
-    const med = (v: Postvalg, k: string) => medDageneSomStaar(v, inngaarI(v, 'p1', k), sakene);
+    const sakene = [
+      saken('fem dager står', [['f', null, 5]]),
+      saken('krever 10', [['f', 10]]),
+      saken('tre dager står', [['f', null, 3]]),
+      saken('null dager står', [['f', null, 0]]),
+      saken('enige om 10', [['f', 20]], { f: 10 }),
+      saken('en annen frist', [['g', 4]]),
+    ];
+    const medBare = (navn: string) =>
+      medSaken({ poster: [], avslag: [] }, sakene.find((s) => s.sakId === navn)!, () => 'p1');
+    const inn = (v: Postvalg, krav: string) =>
+      utenDageneForFristerUte(inngaarI(v, 'p1', krav), sakene);
+    const ut = (v: Postvalg, krav: string) =>
+      utenDageneForFristerUte(tattUt(v, 'p1', krav), sakene);
+    const skriv = (v: Postvalg, tekst: string): Postvalg => ({
+      ...v,
+      poster: v.poster.map((p) => (p.spor === 'frist' ? { ...p, dager: { f: tekst } } : p)),
+    });
+    const fristen = (v: Postvalg) => fristeneI(v.poster[0]!, sakene).find((f) => f.noekkel === 'f');
 
-    expect(dagene(start)).toBe('5');
-    expect(dagene(med(start, 'c'))).toBe('8');
-    const samlet = med(start, 'b');
-    expect(dagene(samlet)).toBe('');
-    expect(fristeneI(samlet.poster[0]!, sakene)).toEqual([{ ...fristen, krevd: 10, staar: 5 }]);
-    expect(dagene(medDageneSomStaar(samlet, tattUt(samlet, 'p1', 'b'), sakene))).toBe('5');
-    // En annen frist holder posten åpen mens kravet med de 5 dagene tas ut.
-    const annen = saken('d', 4);
-    (annen.kravene[0] as { frister: { noekkel: string }[] }).frister[0]!.noekkel = 'g';
-    const alle = [...sakene, annen];
-    const bytt = (v: Postvalg, ny: Postvalg) => medDageneSomStaar(v, ny, alle);
-    const medG = bytt(start, inngaarI(start, 'p1', 'd'));
-    const utenF = bytt(medG, tattUt(medG, 'p1', 'a'));
-    expect(dagene(bytt(utenF, inngaarI(utenF, 'p1', 'b')))).toBe('');
-    const skrevet = { ...start, poster: [{ ...start.poster[0]!, dager: { f: '12' } }] } as Postvalg;
-    expect(dagene(med(skrevet, 'b'))).toBe('12');
+    it('er dagene som står, summen for kravene', () => {
+      const v = inn(medBare('fem dager står'), 'tre dager står');
+      expect(fristen(v)).toMatchObject({ dager: '8', staar: 8, staarIFlere: true });
+    });
+
+    it('teller en post med 0 dager med når flere poster gir dagene', () => {
+      const v = inn(medBare('null dager står'), 'fem dager står');
+      expect(fristen(v)).toMatchObject({ dager: '5', staar: 5, staarIFlere: true });
+    });
+
+    it('må byggherren skrive det samlede antallet når et av kravene krever noe for fristen', () => {
+      const v = inn(medBare('fem dager står'), 'krever 10');
+      expect(fristen(v)).toMatchObject({ dager: '', krevd: 10, staar: 5 });
+      expect(fristen(ut(v, 'krever 10'))?.dager).toBe('5');
+    });
+
+    it('følger dagene i enigheten ikke med til et annet krav om den samme fristen', () => {
+      const samlet = inn(medBare('enige om 10'), 'en annen frist');
+      expect(fristen(samlet)?.dager).toBe('10');
+      const v = inn(ut(samlet, 'enige om 10'), 'fem dager står');
+      const [post] = postkommandoene(v, sakene).poster;
+      expect(post).toMatchObject({
+        frister: [
+          { navn: 'f', dager: 5 },
+          { navn: 'g', dager: 0 },
+        ],
+      });
+    });
+
+    it('står dagene byggherren har skrevet, til fristen går ut av posten', () => {
+      const v = inn(skriv(medBare('fem dager står'), '12'), 'krever 10');
+      expect(fristen(v)?.dager).toBe('12');
+      const medG = ut(ut(inn(v, 'en annen frist'), 'krever 10'), 'fem dager står');
+      expect(fristen(inn(medG, 'krever 10'))?.dager).toBe('');
+    });
+
+    it('er et felt byggherren har tømt, fortsatt tomt', () => {
+      const v = skriv(medBare('fem dager står'), '');
+      expect(fristen(v)?.dager).toBe('');
+      expect(fristen(inn(v, 'tre dager står'))?.dager).toBe('');
+    });
   });
 });
 

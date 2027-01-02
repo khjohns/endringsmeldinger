@@ -28,13 +28,13 @@
     kraveneI,
     kravnavn,
     kravverdi,
-    medDageneSomStaar,
     postenMed,
     postfeil,
     postnummer,
     postverdi,
     sumFasteBeloep,
     tattUt,
+    utenDageneForFristerUte,
     type KoeISkjemaet,
     type Postutkast,
     type Postvalg,
@@ -77,7 +77,7 @@
   let svaret = $state<Record<string, string | null>>({});
 
   function sett(ny: Postvalg) {
-    valg = medDageneSomStaar(valg, ny, sakene);
+    valg = utenDageneForFristerUte(ny, sakene);
     onendret?.();
   }
 
@@ -323,7 +323,7 @@
       iPosten.length === 1 && iPosten[0].spor === 'frist' && iPosten[0].motEndringsordren}
     {#each frister as f (f.noekkel)}
       {@const avtalt = enighet?.[f.noekkel]}
-      {@const skrevet = dagene(p.dager[f.noekkel] ?? '')}
+      {@const skrevet = dagene(f.dager)}
       {@const felt = id(`${p.id}-${idFor(`dager-${f.noekkel}`)}`)}
       {@const avviker = avtalt !== undefined && skrevet !== undefined && skrevet !== avtalt}
       <Linjefelt
@@ -348,7 +348,7 @@
         inputmode="numeric"
         paakrevd
         etter={avviker ? [`${felt}-avvik`] : []}
-        bind:verdi={() => p.dager[f.noekkel] ?? '', (t) => (p.dager[f.noekkel] = t)}
+        bind:verdi={() => f.dager, (t) => (p.dager[f.noekkel] = t)}
         feil={feil?.felt === `dager-${f.noekkel}` ? feil.tekst : null}
         oninput={() => endret(p)}
       />
