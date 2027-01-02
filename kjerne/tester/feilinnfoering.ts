@@ -11575,6 +11575,7 @@ const MUTASJONER: Mutasjon[] = [
       'svaret endrer en post kravet lot stå uendret',
       'avvisningen nevner alle postene den andre saken bestrider',
       'posten den nyere saken bestrider, og kan godtas',
+      'en post kravet lot stå uendret, omtaler den ikke',
     ].map((test) => ({ test, melding: 'avvist: UTSAGNET_ER_BESTRIDT' })),
   },
   {
