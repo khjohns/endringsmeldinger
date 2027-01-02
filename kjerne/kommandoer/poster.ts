@@ -4,11 +4,12 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
-import { liste, stor } from '../frosset/ordlyd.ts';
-import { omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
+import { dager, stor } from '../frosset/ordlyd.ts';
+import { omtalenAvPosten, posteneMedEndringsordren } from '../frosset/oppgjoerstekst.ts';
 import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
-import { fristnoekkel } from '../spor/frist/format.ts';
+import { betegnelsen, fristnoekkel } from '../spor/frist/format.ts';
+import { fristMedDager } from '../spor/frist/ordlyd.ts';
 import type { enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
 import { kraveneSomStaar } from '../utledning/bestridelsen.ts';
@@ -16,7 +17,6 @@ import {
   dageneMotDetSomStaar,
   erFradrag,
   erstattesMed,
-  fellesPoster,
   gjelderSammePost,
   kravetMotDetSomStaar,
   somStaar,
@@ -150,8 +150,7 @@ export function postene(
       kravene.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), { kravet, sak });
     for (const x of sak.bestridt) bestridt.set(x.b.id, { x, sak });
   }
-  const dobbelt = bestridtIFlereSaker(sakene);
-  if (dobbelt) return brudd(dobbelt);
+  kontrollerBestridtIEnSak(sakene);
 
   for (const [i, p] of poster.entries()) {
     const n = `$.poster[${i}]`;
@@ -268,7 +267,7 @@ export function postene(
       }),
       dager: f.dager,
     }));
-    const gjengir = gjengirEnigheten(p.gjelder, frister, kravene);
+    const gjengir = gjengirEnigheten(p.gjelder, frister, kravene, erstattede[i]!);
     return {
       id,
       art: 'post',
@@ -304,34 +303,21 @@ export function posteneSomEmne(
   avslaget: string
 ): { emne: string; ordet: string } {
   if (!postene.length) return { emne: stor(avslaget), ordet: 'avslaget' };
-  const navnene = new Map<string, string[]>();
-  for (const { navn, endringsordre } of postene)
-    navnene.set(endringsordre, [...(navnene.get(endringsordre) ?? []), navn]);
-  const emne = liste(
-    [...navnene].map(
-      ([eo, n]) => `${n.length > 1 ? 'postene' : 'post'} ${liste(n)} i endringsordre ${eo}`
-    )
-  );
-  return { emne: stor(emne), ordet: postene.length > 1 ? 'postene' : 'posten' };
+  return {
+    emne: stor(posteneMedEndringsordren(postene)),
+    ordet: postene.length > 1 ? 'postene' : 'posten',
+  };
 }
 
-/** EO-U49 punkt 38, EO-U76 punkt 4: to saker bestrider den samme posten, så den ville bli gjort opp to ganger. */
-function bestridtIFlereSaker(sakene: readonly SakenForPostene[]): Avvisning | null {
+/**
+ * To saker bestrider aldri den samme posten: bestridelsen, kravet og aksepten stoppes når en annen sak
+ * gjør det (EO-U49 punkt 38, EO-U76 punkt 4, EO-U92). Ellers ville posten bli gjort opp to ganger.
+ */
+function kontrollerBestridtIEnSak(sakene: readonly SakenForPostene[]): void {
   for (const [i, sak] of sakene.entries())
     for (const annen of sakene.slice(i + 1))
-      for (const x of sak.bestridt) {
-        if (!annen.bestridt.some((y) => gjelderSammePost(x.b, y.b))) continue;
-        const utsagnene = (s: SakenForPostene) => s.bestridt.map(({ b }) => b);
-        const { emne, ordet } = posteneSomEmne(
-          fellesPoster(utsagnene(sak), utsagnene(annen)),
-          x.omtale
-        );
-        return avvis(
-          'BESTRIDT_I_FLERE_SAKER',
-          `${emne} er bestridt både i ${sak.omtalt} og i ${annen.omtalt}. ${stor(ordet)} kan bare gjøres opp i én av dem. Fjern en av sakene fra endringsordren.`
-        );
-      }
-  return null;
+      if (sak.bestridt.some((x) => annen.bestridt.some((y) => gjelderSammePost(x.b, y.b))))
+        throw new Error(`${sak.omtalt} og ${annen.omtalt} bestrider den samme posten`);
 }
 
 type Kravene = ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>;
@@ -395,10 +381,30 @@ function detPosteneErstatter(
         'AVSLAATT_OG_ERSTATTET',
         `Byggherren avslår kravet mot ${x.omtale}, så det står. En post kan ikke erstatte det i samme endringsordre.`
       );
-    const hinder = erstatterne.length ? fradragetErstattes(x, sak, erstatterne) : null;
+    const hinder = erstatterne.length
+      ? (fradragetErstattes(x, sak, erstatterne) ?? fristenMangler(x, erstatterne))
+      : null;
     if (hinder) return hinder;
   }
   return ut;
+}
+
+/** EO-U73, EO-U84: postene som erstatter en post, har alle fristene i den, også dem som står uendret. */
+function fristenMangler(
+  { b }: BestridtISaken,
+  erstatterne: readonly PostIKommandoen[]
+): Avvisning | null {
+  const med = new Set(
+    erstatterne.flatMap((p) => (p.spor === 'frist' ? p.frister.map(fristnoekkel) : []))
+  );
+  for (const post of somStaar([b]))
+    for (const f of post.spor === 'frist' ? post.frister : [])
+      if (!med.has(fristnoekkel(f)))
+        return avvis(
+          'FRISTEN_MANGLER_I_POSTEN',
+          `${stor(posteneMedEndringsordren([post]))} gir ${fristMedDager(betegnelsen(f), f.dager)}. Posten som erstatter den, må også ha denne fristen. Oppgi ${dager(f.dager)} hvis antallet skal stå.`
+        );
+  return null;
 }
 
 /**
@@ -510,19 +516,23 @@ function detSomStaarEtterAvslagene(
 
 /**
  * Hendelsen som holder enigheten posten gjengir, eller `null`: posten gjelder fristkravet i én
- * sak, og dagene per frist er de samme som i enigheten (EO-U52). En samlet post for
+ * sak og erstatter bare det kravet gjelder, og dagene per frist er de samme som i enigheten (EO-U52,
+ * EO-U96). En samlet post for
  * flere saker er et tilbud.
  */
 function gjengirEnigheten(
   gjelder: readonly string[],
   frister: readonly Postfrist[],
-  kravene: ReadonlyMap<string, { sak: SakenForPostene }>
+  kravene: ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>,
+  erstatter: readonly BestridtISaken[]
 ): string | null {
   if (gjelder.length !== 1) return null;
-  const enighet = kravene.get(gjelder[0])?.sak.enighet;
+  const x = kravene.get(gjelder[0]);
+  const enighet = x?.sak.enighet;
   if (!enighet) return null;
-  const dager = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
-  if (dager.size !== enighet.dager.size) return null;
-  for (const [k, d] of enighet.dager) if (dager.get(k) !== d) return null;
+  if (erstatter.some(({ b }) => !x.kravet.bestrider?.includes(b.id))) return null;
+  const iPosten = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
+  if (iPosten.size !== enighet.dager.size) return null;
+  for (const [k, d] of enighet.dager) if (iPosten.get(k) !== d) return null;
   return enighet.holder;
 }

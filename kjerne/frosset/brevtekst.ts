@@ -58,6 +58,7 @@ import {
   utelates,
   varseletIEtAnnetBrev,
   varselnoekkelen,
+  trukketBestridelsestekst,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
@@ -316,6 +317,8 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       const verdi = sporet.trukket(krav);
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);
     }
+    case 'trekk_av_bestridelse':
+      return trukketBestridelsestekst(u.utsagn, saken);
     case 'korrigering': {
       // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med partene skrevet fullt
       // ut (`docs/sprak.md`) og henvisningen etter LV-U44.

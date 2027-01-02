@@ -93,7 +93,7 @@ const fristkravet = (frister: Data[], rest: Data = {}) => ({
 
 /** Forslaget, sendt som et krav. Skjemaet sender ikke navnet på en registrert frist (KA-U79). */
 function kravetEtter(s: Sak): Data {
-  const vei = enighetsveien(s.u(), 'frist');
+  const vei = enighetsveien(s.u(), 'frist', () => null);
   if (vei?.art !== 'nytt_krav') return expect.fail(`Forutsetning: veien er ${vei?.art}`);
   const { frister, ...resten } = vei.innhold;
   return fristkravet(
@@ -255,7 +255,7 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
 
   it('GT-05: dagene kreves, og fristen på 0 dager og den nye fristen trekkes', () => {
     const { s, f1, f2, f3 } = fristsak((x) => fristen(x, [12, 0]));
-    expect(enighetsveien(s.u(), 'frist')).toEqual({
+    expect(enighetsveien(s.u(), 'frist', () => null)).toEqual({
       art: 'nytt_krav',
       svar: siste(s, 'frist'),
       innhold: { frister: [{ id: f1, navn: 'Sluttfristen', dager: 12 }], trekker: [f2, f3] },
@@ -275,7 +275,10 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
   it('GT-08 og GT-09: enigheten registreres først når byggherren godkjenner, og er betinget av forholdet', () => {
     const { s } = medForslaget();
     expect(s.u().spor.frist.enighet, 'byggherren har ikke svart').toBeNull();
-    expect(enighetsveien(s.u(), 'frist'), 'kravet er alt det byggherren godkjente').toBeNull();
+    expect(
+      enighetsveien(s.u(), 'frist', () => null),
+      'kravet er alt det byggherren godkjente'
+    ).toBeNull();
     s.send('BH', brev(fristen(s, [12])));
     expect(s.u().spor.frist.enighet?.grunnlag.kilde).toBe('sammenfall');
     expect(enighetensVirkning(s.u(), 'frist')).toBe('betinget');
@@ -289,7 +292,10 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
     expect(s.u().spor.frist.enighet).toBeNull();
     expect(innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0]!.dager).toBe(12);
     expect(handlinger(s.u(), 'TE')).toEqual(expect.arrayContaining(['godta:frist', 'krav:frist']));
-    expect(enighetsveien(s.u(), 'frist'), 'svaret godtas direkte').toBeNull();
+    expect(
+      enighetsveien(s.u(), 'frist', () => null),
+      'svaret godtas direkte'
+    ).toBeNull();
   });
 
   it.each([
@@ -301,7 +307,7 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
     s.send('TE', fristkravet([{ id: f1, navn: 'Sluttfristen', dager: 19 }]));
     expect(s.u().spor.frist.enighet).toBeNull();
     expect(s.u().spor.frist.enigheterOmEldreSvar).toHaveLength(enige ? 1 : 0);
-    expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_krav' });
+    expect(enighetsveien(s.u(), 'frist', () => null)).toMatchObject({ art: 'nytt_krav' });
   });
 
   it.each([
@@ -309,9 +315,12 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
     ['varselet kom for sent, og dagene er også avslått', { frist_varsel_ok: false }],
   ])('GT-06: %s, så kravet trekkes, og et nytt kan sendes (OV-U144 punkt 3)', (_navn, resten) => {
     const { s } = fristsak((x) => fristen(x, [0, 0], resten));
-    expect(enighetsveien(s.u(), 'frist')).toEqual({ art: 'trekk', svar: siste(s, 'frist') });
+    expect(enighetsveien(s.u(), 'frist', () => null)).toEqual({
+      art: 'trekk',
+      svar: siste(s, 'frist'),
+    });
     s.send('TE', { type: 'trekk', spor: 'frist' });
-    expect(enighetsveien(s.u(), 'frist')).toBeNull();
+    expect(enighetsveien(s.u(), 'frist', () => null)).toBeNull();
     expect(s.avvist('TE', fristkravet([{ navn: 'Sluttfristen', dager: 5 }]))).toBeNull();
   });
 
@@ -320,7 +329,7 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
     ['fremdriften ble ikke hindret, og dagene er godkjent subsidiært', { vilkar_oppfylt: false }],
   ])('GT-07: %s, så byggherren sender et nytt svar først', (_navn, resten) => {
     const { s } = fristsak((x) => fristen(x, [12, 0], resten));
-    expect(enighetsveien(s.u(), 'frist')).toEqual({
+    expect(enighetsveien(s.u(), 'frist', () => null)).toEqual({
       art: 'nytt_svar',
       grunn: 'innsigelse',
       svar: siste(s, 'frist'),
@@ -332,7 +341,10 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
       ...fristen(x, [12, 0]),
       utdypning: 'Forutsatt at dokumentasjonen leveres.',
     }));
-    expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_svar', grunn: 'forbehold' });
+    expect(enighetsveien(s.u(), 'frist', () => null)).toMatchObject({
+      art: 'nytt_svar',
+      grunn: 'forbehold',
+    });
   });
 
   it('GT-05: tekst under «Forbehold» i svaret på vederlaget er ikke et vilkår for fristen (KA-U87 punkt 1)', () => {
@@ -352,7 +364,7 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
       'TE',
       fristkravet([{ ...innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0], dager: 18 }])
     );
-    expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_krav' });
+    expect(enighetsveien(s.u(), 'frist', () => null)).toMatchObject({ art: 'nytt_krav' });
   });
 
   it.each([
@@ -364,7 +376,7 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
       const { s, f1, f2, f3 } = fristsak((x) => fristen(x, [12, 0]), REGISTRERT);
       s.send('TE', fristkravet([{ id: f1, ...rad, dager: 17 }], { trekker: [f2, f3] }));
       const raden = innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0]!;
-      expect(enighetsveien(s.u(), 'frist')).toMatchObject({
+      expect(enighetsveien(s.u(), 'frist', () => null)).toMatchObject({
         art: 'nytt_krav',
         innhold: { frister: [{ ...raden, dager: 12 }] },
       });
@@ -377,13 +389,22 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
 
   it('det er ingen vei uten et svar, mens svaret er gjeldende, eller i en lukket sak', () => {
     const s = sakMedKrav();
-    expect(enighetsveien(s.u(), 'frist'), 'uten svar').toBeNull();
+    expect(
+      enighetsveien(s.u(), 'frist', () => null),
+      'uten svar'
+    ).toBeNull();
     s.send('BH', brev(paaForholdet(s, 'avslaatt'), fristen(s, [12])));
-    expect(enighetsveien(s.u(), 'frist'), 'svaret er gjeldende').toBeNull();
+    expect(
+      enighetsveien(s.u(), 'frist', () => null),
+      'svaret er gjeldende'
+    ).toBeNull();
     s.send('TE', fristkravet([{ id: id(s), navn: 'Sluttfristen', dager: 18 }]));
-    expect(enighetsveien(s.u(), 'frist'), 'kontrollsak').toMatchObject({ art: 'nytt_krav' });
+    expect(
+      enighetsveien(s.u(), 'frist', () => null),
+      'kontrollsak'
+    ).toMatchObject({ art: 'nytt_krav' });
     s.send('TE', aksepten(s, 'forhold'));
-    expect(enighetsveien(s.u(), 'frist')).toBeNull();
+    expect(enighetsveien(s.u(), 'frist', () => null)).toBeNull();
   });
 });
 
@@ -414,7 +435,7 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
   const beloepene = (s: Sak, kravposter: Record<string, Data>, resten: Data = {}) =>
     utenFelt(vederlagssvar(s, kravposter, resten, null), 'utdypning');
   const postene = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
-  const veien = (s: Sak) => enighetsveien(s.u(), 'vederlag');
+  const veien = (s: Sak) => enighetsveien(s.u(), 'vederlag', () => null);
 
   /** GT-01 til GT-03: kravet på to kravposter, svaret, og et nytt krav på dem og en ny kravpost. */
   function vederlagssak(svaret: (s: Sak) => Data, ekstra?: Data) {

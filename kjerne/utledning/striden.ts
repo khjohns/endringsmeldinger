@@ -13,6 +13,7 @@ import type { Utledning } from './typer.ts';
 const KREVER_AAPEN_SAK = new Set<string>([
   'aksept',
   'trekk',
+  'trekk_av_bestridelse',
   'varsel',
   'foresporsel',
   'foresporselssvar',

@@ -14,13 +14,14 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   ENDRINGSORDRE,
   KRAVSPOR,
+  type BestridtUtsagn,
   type Dokument,
   type Domenehendelse,
   type Krav,
   type Kravet,
   type Utsagn,
 } from '../typer.ts';
-import { bestridtAvKravet } from './oppgjoeret.ts';
+import { bestridtAvFristkravet, bestridtAvKravet } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 import { ikkeForstaatt } from './utled.ts';
 
@@ -66,25 +67,24 @@ export const gjeldendeKravene = (u: Utledning): Kravet[] =>
 /** Kravene i én versjon av kravet, med de bestridte utsagnene hvert av dem står mot (EO-U75). */
 export function kraveneIVersjonen(u: Utledning, krav: Krav): Kravet[] {
   const kravene: Kravet[] = [];
-  const legg = (kravet: Kravet, bestrider?: string) => {
-    const bestridt = bestridtAvKravet(u.bestridelsen?.utsagn ?? [], kravet, bestrider).map(
-      (b) => b.id
-    );
+  const utsagnene = u.bestridelsen?.utsagn ?? [];
+  const legg = (kravet: Kravet, mot: readonly BestridtUtsagn[]) => {
+    const bestridt = mot.map((b) => b.id);
     kravene.push({ ...kravet, ...(bestridt.length ? { bestrider: bestridt } : {}) });
   };
   if (krav.spor === 'vederlag') {
-    for (const p of kravposterI(krav))
-      legg(
-        {
-          spor: 'vederlag',
-          gjelder: p.id,
-          ...(p.saerskilt ? { saerskilt: p.saerskilt } : {}),
-          betegnelse: p.betegnelse,
-        },
-        p.bestrider
-      );
+    for (const p of kravposterI(krav)) {
+      const kravet: Kravet = {
+        spor: 'vederlag',
+        gjelder: p.id,
+        ...(p.saerskilt ? { saerskilt: p.saerskilt } : {}),
+        betegnelse: p.betegnelse,
+      };
+      legg(kravet, bestridtAvKravet(utsagnene, kravet, p.bestrider));
+    }
   }
-  if (krav.spor === 'frist') legg({ spor: 'frist', gjelder: krav.id });
+  if (krav.spor === 'frist')
+    legg({ spor: 'frist', gjelder: krav.id }, bestridtAvFristkravet(utsagnene, krav));
   return kravene;
 }
 
@@ -106,6 +106,17 @@ export const bestridelseneIEndringsordren = (journal: readonly Domenehendelse[])
         ]
       : []
   );
+
+/** KOE-ene endringsordren omfatter, og dem som har bestridt utsagn i den. Brevene i KOE-ene kan nevne dem. */
+export function sakeneIEndringsordren(journal: readonly Domenehendelse[]): string[] {
+  const utsagnet = endringsordrebrevet(journal)?.utsagn[0];
+  return [
+    ...new Set([
+      ...(utsagnet?.art === 'endringsordre' ? utsagnet.omfatter : []),
+      ...bestridelseneIEndringsordren(journal).map((b) => b.sak),
+    ]),
+  ];
+}
 
 /** Hvorfor kjernen ikke forstår hendelsen i en EO-sak, eller `null`. */
 function grunnen(

@@ -372,7 +372,10 @@ export const UTREGNINGEN: Lesbar[] = [
     'Fristrad',
     'frosset svar',
     'resultat',
-    ['spor/frist/frysing.ts:standpunkteneGodkjennerFristen'],
+    [
+      'spor/frist/frysing.ts:standpunkteneGodkjennerFristen',
+      'spor/frist/tekst.ts:godtakelsenIFristen',
+    ],
   ],
   [
     'Fristrad.alternativer',

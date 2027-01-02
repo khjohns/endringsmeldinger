@@ -507,6 +507,10 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     },
     ['id', 'art', 'endringsordre', 'utsagn']
   ),
+  trekk_av_bestridelse: objekt(
+    { ...artfelt('trekk_av_bestridelse'), utsagn: { type: 'array', minItems: 1, items: ID } },
+    ['id', 'art', 'utsagn']
+  ),
 };
 
 export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as (keyof typeof STANDPUNKT)[];

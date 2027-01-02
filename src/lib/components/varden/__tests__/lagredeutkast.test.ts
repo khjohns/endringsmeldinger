@@ -116,13 +116,11 @@ describe('et utkast løsningen ikke forstår', () => {
     localStorage.setItem(noekkelen(), JSON.stringify({ ...lagret, format }));
   }
 
-  it('utkast fra før varselradene fikk punkt 33.4 kan fortsatt åpnes (#3638)', () => {
-    fraFormat(7);
-    expect(lest(...HER)).toEqual([x('1', 'Riving')]);
-  });
-
-  it('fra en annen form brukes ikke, men teksten finnes til parten fjerner det', () => {
-    fraFormat(UTKASTFORMAT + 1);
+  it.each([
+    ['eldre', UTKASTFORMAT - 1],
+    ['nyere', UTKASTFORMAT + 1],
+  ])('fra en %s form brukes ikke, men teksten finnes til parten fjerner det', (_form, format) => {
+    fraFormat(format);
     const l = lager(...HER);
     expect(l.les()).toEqual([{ forstaatt: false, id: '1', utkast: x('1', 'Riving') }]);
     l.lagre([x('2', 'Stillas')]);

@@ -158,7 +158,7 @@ it.each([false, true])(
       utdypning: 'Pelingen ble fire dager mer forsinket enn først beregnet.',
     });
     expect(s.u().begrensninger).toEqual([]);
-    expect(enighetsveien(s.u(), 'frist')).toEqual(
+    expect(enighetsveien(s.u(), 'frist', () => null)).toEqual(
       unntatt
         ? { art: 'nytt_svar', grunn: 'innsigelse', svar: svaret.id }
         : {

@@ -8,7 +8,7 @@
 import { varseloppslag } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
-import { beggeDelene, varsleneI, varslerIKrav } from '../utledning/bortfallet.ts';
+import { alleKravene, beggeDelene, varsleneI, varslerIKrav } from '../utledning/bortfallet.ts';
 import { trukneKravSomVarsler, varslerEtter336 } from '../utledning/varslene.ts';
 import {
   forutsetninger,
@@ -23,7 +23,11 @@ import { ENIGHETSVEI_I_VEDERLAGET, varsleneMedKunnskapsdato } from '../spor/vede
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
+import { trukketBestridelse } from '../frosset/brevdeler.ts';
+import { utsagneneDetGjelder } from '../utledning/oppgjoeret.ts';
 import { kravsperren } from './nyttelast.ts';
+import type { Kommando } from './kommando.ts';
+import type { Avvisning, BestridtUtsagn } from '../typer.ts';
 import {
   erFristvarselhjemmel,
   KRAVSPOR,
@@ -186,13 +190,15 @@ export interface Sporsenighetsvei {
   /**
    * Innholdet i det nye kravet, eller `null` når det gjeldende kravet alt er det byggherren
    * godkjente. `godkjent` er postene med et tall over 0, `besvart` kravversjonen svaret gjelder, og
-   * `krav` kravversjonene i sporet.
+   * `krav` kravversjonene i sporet. `bestridt` er det saken bestrider i en endringsordre. `trekk`
+   * når det byggherren godkjente, er det som alt står.
    */
   kravet: (
     godkjent: ReadonlyMap<string, number>,
     besvart: Krav,
-    krav: readonly Krav[]
-  ) => Record<string, unknown> | null;
+    krav: readonly Krav[],
+    bestridt: readonly BestridtUtsagn[]
+  ) => Record<string, unknown> | 'trekk' | null;
 }
 
 const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
@@ -207,7 +213,8 @@ const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
 function veienEtterSvaret(
   { tallene, innsigelse, kravet }: Sporsenighetsvei,
   svar: Svar,
-  krav: readonly Krav[]
+  krav: readonly Krav[],
+  bestridt: readonly BestridtUtsagn[]
 ): Enighetsvei | null {
   const nyttSvar = (grunn: Nyttsvargrunn) => ({ art: 'nytt_svar', grunn }) as const;
   if (svar.standpunkter.some((s) => (s.art === 'beloep' || s.art === 'dager') && s.blirNull))
@@ -220,7 +227,8 @@ function veienEtterSvaret(
     if (prinsipalt === null) return nyttSvar('uten_tall');
     if (prinsipalt > 0) godkjent.set(id, prinsipalt);
   }
-  const innhold = kravet(godkjent, krav.find((k) => k.id === svar.gjelder)!, krav);
+  const innhold = kravet(godkjent, krav.find((k) => k.id === svar.gjelder)!, krav, bestridt);
+  if (innhold === 'trekk') return { art: 'trekk' };
   return innhold && { art: 'nytt_krav', innhold };
 }
 
@@ -229,18 +237,21 @@ function veienEtterSvaret(
  * sendt en ny kravversjon, eller `null` når det ikke er noe slikt svar. Tekst under «Forbehold» i
  * svarbrevet er et vilkår, og teksten tolkes ikke. Kan ikke kravet sendes eller trekkes, for
  * eksempel fordi en forseringssak viser til avslaget (KA-U51 punkt 9), sender byggherren et nytt svar.
+ * `iEnAnnenSak` er `sperrenForPosten` med sakene kalleren har lest (EO-U76 punkt 4).
  */
 export function enighetsveien(
   u: Utledning,
-  spor: Kravspor
+  spor: Kravspor,
+  iEnAnnenSak: (k: Kommando) => Avvisning | null
 ): (Enighetsvei & { svar: string }) | null {
   const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
   if (forutsetninger({ type: 'krav', spor }, 'TE', u) !== null) return null;
-  const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav);
-  if (vei === null) return null;
+  const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav, u.bestridelsen?.utsagn ?? []);
   const nyttSvar = (grunn: Nyttsvargrunn) =>
     ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;
+  if (vei?.art !== 'trekk' && bestridelsenErTrukketEtter(u, sisteSvar)) return nyttSvar('sperret');
+  if (vei === null) return null;
   if (vei.art === 'trekk' && forutsetninger({ type: 'trekke', spor }, 'TE', u) !== null)
     return nyttSvar('sperret');
   if (vei.art === 'nytt_krav') {
@@ -252,9 +263,23 @@ export function enighetsveien(
       innhold: vei.innhold,
       bekrefter_lavere_krav: true,
     } as const;
-    if (kravsperren(kravet, u) !== null) return nyttSvar('sperret');
+    if ((kravsperren(kravet, u) ?? iEnAnnenSak(kravet)) !== null) return nyttSvar('sperret');
   }
   return { ...vei, svar: sisteSvar.id };
+}
+
+/**
+ * Totalentreprenøren har trukket bestridelsen av et utsagn `svar` gjelder, etter svaret. Byggherren må
+ * svare på nytt (EO-U96).
+ */
+function bestridelsenErTrukketEtter(u: Utledning, svar: Svar): boolean {
+  const krav = alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder);
+  if (!krav) return false;
+  const gjelder = utsagneneDetGjelder(u.bestridelsen?.utsagn ?? [], { krav });
+  const dokumentene = [...dokumenterI(u.journal)];
+  return dokumentene
+    .slice(dokumentene.findIndex((d) => d.id === svar.dokument) + 1)
+    .some((d) => trukketBestridelse(d).some((id) => gjelder.some((b) => b.id === id)));
 }
 
 /** Svaret har punktet «Forbehold» i brevet, som gjelder hele svaret (KA-U87 punkt 1, LV-U81). */

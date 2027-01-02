@@ -36,6 +36,21 @@ export interface Beloepsendringen {
 export const omtalenAvPosten = (p: StaaendePost): string =>
   ENDRINGSORDRENS_ORD.erstatter.post(p.navn, p.endringsordre);
 
+const navnene = (navn: readonly string[]) =>
+  `${navn.length > 1 ? 'postene' : 'post'} ${liste([...navn])}`;
+
+/** Postene samlet per endringsordre, inne i en setning: «postene F1 og F2 i endringsordre EO-1». */
+export function posteneMedEndringsordren(postene: readonly StaaendePost[]): string {
+  const perOrdre = new Map<string, string[]>();
+  for (const { navn, endringsordre } of postene)
+    perOrdre.set(endringsordre, [...(perOrdre.get(endringsordre) ?? []), navn]);
+  return liste(
+    [...perOrdre].map(
+      ([eo, navn]) => `${navnene(navn)} i ${ENDRINGSORDRENS_ORD.bestridt.endringsordre(eo)}`
+    )
+  );
+}
+
 /**
  * Hvem som mener at posten eller fristen skal bli det, eller `null` når endringsordren gjør det.
  * `samletFor` er utsagnene når flere poster erstatter dem.
@@ -77,9 +92,10 @@ export function beloepsendringen(
 export function dagendringen(
   { frist, blir, forskjellen }: Dagene,
   kilden: Kilden = null,
-  samletFor?: string[]
+  samletFor?: string[],
+  poster?: string
 ): string {
-  const hva = samletFor ? ORD.samletFor(samletFor) : ORD.fristforlengelsen;
+  const hva = samletFor ? ORD.samletFor(samletFor) : ORD.fristforlengelsen(poster);
   return `${ORD.blir(kilde(kilden), hva, fristMedDager(betegnelsen(frist), blir))} ${
     forskjellen === 0
       ? ORD.uendret
@@ -87,10 +103,30 @@ export function dagendringen(
   }`;
 }
 
-/** Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. */
-export const endringsteksten = (e: Oppgjoersendring, kilden: Kilden): string =>
+/** Setningene om fristen, med postene når andre poster kan ha dager for den samme fristen (EO-U96). */
+function endringenAvFristen(
+  e: Extract<Oppgjoersendring, { spor: 'frist' }>,
+  kilden: Kilden,
+  nevnt: string | null | undefined
+): string {
+  if (nevnt === undefined) return dagendringen(e, kilden);
+  const { endringsordre } = ENDRINGSORDRENS_ORD.bestridt;
+  return e.staar.every((p) => endringsordre(p.endringsordre) === nevnt)
+    ? dagendringen(e, kilden, undefined, navnene(e.staar.map((p) => p.navn)))
+    : `${dagendringen(e, kilden)} ${ORD.gjelder(posteneMedEndringsordren(e.staar))}`;
+}
+
+/**
+ * Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. Gjelder fristkravet
+ * ikke alt som er bestridt, er `nevnt` endringsordren teksten foran har nevnt, eller `null`.
+ */
+export const endringsteksten = (
+  e: Oppgjoersendring,
+  kilden: Kilden,
+  nevnt?: string | null
+): string =>
   e.spor === 'frist'
-    ? dagendringen(e, kilden)
+    ? endringenAvFristen(e, kilden, nevnt)
     : beloepsendringen(
         { blir: e.blir, foer: e.foer, posten: liste(e.staar.map(omtalenAvPosten)) },
         kilden

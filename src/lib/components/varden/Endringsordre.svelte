@@ -53,6 +53,7 @@
     postverdi,
     sakensNavn,
     sumFasteBeloep,
+    utenDageneForFristerUte,
     utenSaken,
     utenValg,
     idFor,
@@ -294,7 +295,7 @@
 
   function fjern(sakIdSomFjernes: string) {
     const sak = sakene.find((s) => s.sakId === sakIdSomFjernes);
-    if (sak) valg = utenSaken(valg, sak);
+    if (sak) valg = utenDageneForFristerUte(utenSaken(valg, sak), sakene);
     sakene = sakene.filter((s) => s.sakId !== sakIdSomFjernes);
     glemSvaretOmPaalegget();
     delete feil.sakene;

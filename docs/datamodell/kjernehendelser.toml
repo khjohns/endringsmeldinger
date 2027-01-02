@@ -157,12 +157,14 @@ beskrivelse = """
 En versjon av kravet om fristforlengelse. `frister` har én rad per frist TE krever
 forlenget, med `id`, navn, eventuelt nummer og et positivt antall dager. En registrert
 frist har også `frist_id` fra prosjektets fristtabell. Kravet har ingen sum.
-`trekker` angir fristene TE trekker fra forrige versjon. `viser_til` angir varslene
+Bestrider saken en endringsordre, har hver frist også `bestrider`, med ID-ene i
+`bestridelse_av_utsagn` til postene og avslagene fristen gjelder. Dager som står uendret, er ikke med i
+kravet. `trekker` angir fristene TE trekker fra forrige versjon. `viser_til` angir varslene
 etter punkt 33.4 med ID, hjemmel og henvisning til brevet eller dokumentet med dato.
 Kravet kan selv være varselet. `svarer_paa` angir forespørslene etter punkt 33.6.2
 som TE sier kravet besvarer, hver med `hendelse`, `element` og `dato`."""
 felt = ["id", "spor", "erstatter", "frister", "trekker", "svarer_paa", "viser_til"]
-grunnlag = "KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23, VS-U163 punkt 2 og 4, OV-U150"
+grunnlag = "EO-U84, EO-U96, EO-U97, KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23, VS-U163 punkt 2 og 4, OV-U150"
 
 [[svar]]
 spor = "forhold"
@@ -327,6 +329,17 @@ TE trekker kravversjonen `gjelder`. I kravsporene har `utfall` verdien `trukket`
 krav som faller bort. Bare brevteksten leser utfallet."""
 felt = ["id", "art", "gjelder", "utfall"]
 grunnlag = "KA-U6, GR-U5, OV-U151, LV-U123"
+
+[[utsagn]]
+art = "trekk_av_bestridelse"
+avsender = "TE"
+beskrivelse = """
+TE trekker bestridelsen av postene eller avslagene i endringsordren. `utsagn` har ID-ene deres i
+`bestridelse_av_utsagn`. Brevet kan også ha trekket av kravet, en ny versjon av kravet eller en
+aksept av svaret på kravet. Et trekk av kravet opphever ikke bestridelsen av en post kravet ikke
+gjelder, og trenger da dette utsagnet."""
+felt = ["id", "art", "utsagn"]
+grunnlag = "EO-U95, EO-U96, EO-U97, B-17. Navnet på arten legges fram for oppdragsgiver (#3325)"
 
 [[utsagn]]
 art = "aksept"

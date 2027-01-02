@@ -15,6 +15,7 @@ import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, type Kjoering } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
+import { sperrenForPosten } from '../kommandoer/bestridelse.ts';
 
 type Data = Record<string, unknown>;
 
@@ -496,12 +497,6 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
     svaret({ spor: 'vederlag', vurdering: 'avslaatt' }),
     aksepten('vederlag'),
   ];
-  const fristen: Handling[] = [
-    ...dagene20(40),
-    svaret(fristsvaret({ dager: 0 })),
-    aksepten('frist'),
-  ];
-
   it('posten kan bestrides i en ny KOE når avslaget er godtatt', async () => {
     const steg = [...vederlaget, bestridelsen(3, 1, ['V1'])];
     expect(await avvistAv(steg)).toBeNull();
@@ -527,32 +522,19 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
     expect(oppgjoeret(await rapportFor([...enige, eo2([ny(240_000)])]))).toBe(240_000);
   });
 
-  it.each([
-    ['vederlag', vederlaget, kravet(2, [{ belop: 280_000 }], { navn: 'K2-ny' })],
-    ['frist', fristen, fristkravet(2, 35, { navn: 'K2-ny' })],
-  ])('kravet om %s kan ikke tas inn igjen i den samme KOE-en', async (_, foer, nytt) => {
-    expect(await avvistAv([...foer, nytt])).toBe('AVSLAGET_ER_GODTATT');
-  });
-
   it('en ny endringsordre omfatter KOE-en uten å ta stilling til kravet, og posten står', async () => {
     expect(await avvistAv([...vederlaget, eo2([])])).toBeNull();
     expect(oppgjoeret(await rapportFor([...vederlaget, eo2([])]))).toBe(180_000);
     expect(await avvistAv([...vederlaget, eo2([ny(240_000)])])).toBe('KRAVET_ER_IKKE_I_SAKENE');
   });
 
-  it.each([
-    ['et subsidiært beløp', { vurdering: 'delvis', godkjent_belop: 240_000 }],
-    ['avslaget på kravet', { vurdering: 'avslaatt' }],
-  ])(
-    'GR-U7: godtar totalentreprenøren %s mens forholdet er avslått, er posten fortsatt bestridt',
-    async (_, svar) => {
-      const betinget = svaret({ spor: 'vederlag', ...svar });
-      (betinget.svar as Data[])[0].resultat = 'avslaatt';
-      const r = await rapportFor([...posten180(), betinget, aksepten('vederlag')]);
-      expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
-      expect(r.hele_prosjektet.uenighet.sum).toBe(120_000);
-    }
-  );
+  it('GR-U7: godtar totalentreprenøren et subsidiært beløp mens forholdet er avslått, er posten fortsatt bestridt', async () => {
+    const betinget = svaret({ spor: 'vederlag', vurdering: 'delvis', godkjent_belop: 240_000 });
+    (betinget.svar as Data[])[0].resultat = 'avslaatt';
+    const r = await rapportFor([...posten180(), betinget, aksepten('vederlag')]);
+    expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
+    expect(r.hele_prosjektet.uenighet.sum).toBe(120_000);
+  });
 
   it('posten er fortsatt bestridt når byggherren godkjenner dager for en frist ingen post har', async () => {
     const r = await rapportFor([
@@ -626,7 +608,11 @@ describe('partene er enige om svaret på fristen etter en ny kravversjon (KA-U92
       svaret(fristsvaret({ frister, utdypninger })),
       { ...fristkravet(2, 30, krevd(30)), navn: 'K2-f2' },
     ]);
-    return enighetsveien(utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE), 'frist');
+    return enighetsveien(
+      utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE),
+      'frist',
+      () => null
+    );
   }
   const nullet = { dager: 0, blir_null: true };
 
@@ -655,7 +641,7 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
     steg: readonly Handling[],
     svarene: Data[],
     nye: Data[],
-    mer: { svar?: Data; krav?: Data } = {}
+    mer: { svar?: Data; krav?: Data; etter?: Handling[] } = {}
   ) {
     const k = await kjoert([
       ...steg,
@@ -665,10 +651,23 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
         ...mer.svar,
       }),
       { ...kravet(2, nye, mer.krav), navn: 'K2-v2' },
+      ...(mer.etter ?? []),
     ]);
-    const vei = enighetsveien(
-      utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE),
-      'vederlag'
+    const lest = async (kode: string) => {
+      const bane = k.saker.get(kode)!;
+      return { sakId: bane.sakId, journal: await bane.journal(), sakskode: bane.sakskode! };
+    };
+    const koe2 = await lest('KOE-2');
+    const u = utledJournal(koe2.journal, KJERNE);
+    const koene = await Promise.all(
+      [...k.saker.keys()].filter((x) => x.startsWith('KOE')).map(lest)
+    );
+    const endringsordren = {
+      ...(await lest('EO-1')),
+      saker: new Map(koene.map((x) => [x.sakId, x])),
+    };
+    const vei = enighetsveien(u, 'vederlag', (kommando) =>
+      sperrenForPosten(kommando, koe2.sakId, u, endringsordren, KJERNE)
     );
     return k.navn.navngi(vei);
   }
@@ -702,7 +701,7 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
     });
   });
 
-  it('kravet om særskilt vederlagsjustering er trukket og kan ikke tas inn igjen, så byggherren sender et nytt svar først (EO-U59 regel 6)', async () => {
+  it('kravet om særskilt vederlagsjustering er trukket, og det byggherren godkjente, kan kreves igjen (EO-U76 punkt 4)', async () => {
     const steg = [
       endringsordren(
         1,
@@ -714,18 +713,21 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
     ];
     const svar = { produktivitet: { varslet_i_tide: true, ...delvis(60_000) } };
     const etter = (krav: Data) => veien(steg, [delvis(200_000)], [p1(280_000)], { svar, krav });
-    expect(await etter({ produktivitet: 70_000 }), 'kontrollsak').toMatchObject({
-      art: 'nytt_krav',
-      innhold: {
-        kravposter: expect.arrayContaining([
-          expect.objectContaining({ saerskilt: 'produktivitet', beloep: 60_000 }),
-        ]),
-      },
+    for (const krav of [{ produktivitet: 70_000 }, { trekker_saerskilt: true }])
+      expect(await etter(krav)).toMatchObject({
+        art: 'nytt_krav',
+        innhold: {
+          kravposter: expect.arrayContaining([
+            expect.objectContaining({ saerskilt: 'produktivitet', beloep: 60_000 }),
+          ]),
+        },
+      });
+    const iKoe3 = await veien(steg, [delvis(200_000)], [p1(280_000)], {
+      svar,
+      krav: { trekker_saerskilt: true },
+      etter: [bestridelsen(3, 1, ['V2'])],
     });
-    expect(await etter({ trekker_saerskilt: true })).toMatchObject({
-      art: 'nytt_svar',
-      grunn: 'sperret',
-    });
+    expect(iKoe3, 'KOE-3 bestrider V2').toMatchObject({ art: 'nytt_svar', grunn: 'sperret' });
   });
 
   describe('to bestridte poster (EO-U75)', () => {
@@ -904,7 +906,7 @@ describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 l
     ]);
   });
 
-  it('EO-U73 ledd 2: dagene kravet ikke nevner, står ikke når byggherren godkjenner dager for en annen frist i posten', async () => {
+  it('avslaget på en frist ingen post har, viser ingen post når byggherren godkjenner dager for en annen frist i posten (EO-U73 ledd 2)', async () => {
     const f1MedTo = {
       ...fristpost('F1', 20),
       frister: [

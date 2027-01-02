@@ -200,6 +200,19 @@ describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U
     });
   });
 
+  it('byggherren avslår kravet om den ene fristen: dagene i posten der det er hele kravet, står i endringsordren (EO-U73 ledd 1)', async () => {
+    const steg = [
+      endringsordre('EO-1', [], [post('F1', { 1: 10 }), post('F2', { 1: 4, 2: 5 })]),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F2'], { 1: 20, 2: 9 }),
+      svaret('KOE-2', [0, 8]),
+    ];
+    expect((await dagene(steg)).fullmakten).toEqual([
+      ['EO-1', 1, 10],
+      ['KOE-2', 1, 4],
+      ['KOE-2', 2, 8],
+    ]);
+  });
+
   it('avslaget i den nye endringsordren bestrides i en ny sak: 14 godkjente dager der erstatter de 10 bak avslaget (EO-U73 ledd 1)', async () => {
     const avslag = endringsordre('EO-2', ['KOE-2'], [], {
       avslag: [{ navn: 'A2', gjelder: 'KOE-2-f' }],
@@ -313,15 +326,16 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
     expect((await dagene([...BESTRIDT, svaret('KOE-2', [null])])).fullmakten).toEqual([]);
   });
 
-  it('en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)', async () => {
+  it('en frist i posten som kravet ikke nevner, står med dagene i endringsordren (EO-U84)', async () => {
     const steg = [
       toFrister,
-      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }).map((h) =>
-        h.spor === 'frist' ? { ...h, bekrefter_lavere_krav: true } : h
-      ),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }),
       svaret('KOE-2', [14]),
     ];
-    expect((await dagene(steg)).fullmakten).toEqual([['KOE-2', 1, 14]]);
+    expect((await dagene(steg)).fullmakten).toEqual([
+      ['EO-1', 2, 5],
+      ['KOE-2', 1, 14],
+    ]);
   });
 });
 
