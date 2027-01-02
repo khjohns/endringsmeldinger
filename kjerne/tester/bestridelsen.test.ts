@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { enighetsveien } from '../kommandoer/handlinger.ts';
 import { dagsvarene, innholdIFristen } from '../spor/frist/format.ts';
 import { dageneEtterSvaret } from '../utledning/oppgjoeret.ts';
-import { kraveneSomStaar, virksommeBestridelser } from '../utledning/bestridelsen.ts';
+import { kraveneSomStaar } from '../utledning/bestridelsen.ts';
 import { lesJournal } from '../format/leser.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { telling } from '../utledning/telling.ts';
@@ -68,7 +68,7 @@ describe('fristen', () => {
       endringsordren(2, ['KOE-2'], { avslag: [avslaget('K2-f')] }),
       bestridelsen(4, 2, ['A1']),
     ]);
-    const staar = virksommeBestridelser(await utledningen(k, 'KOE-4')).flatMap((b) => b.staar!);
+    const staar = (await utledningen(k, 'KOE-4')).bestridelsen!.utsagn.flatMap((b) => b.staar!);
     expect(staar.map((p) => p.navn)).toEqual(['F1']);
   });
 
@@ -115,13 +115,13 @@ describe('fristen', () => {
     expect(await bestrider([...steg, fristkravet(2, [16], 'K2-f2')], 'KOE-2')).toEqual(['F1']);
   });
 
-  it('TB-19 og TB-24: posten det ikke er krevd noe for, er fortsatt bestridt når kravet er over (EO-U97)', async () => {
+  it('TB-19 og TB-24: ingen post er bestridt når kravet er over (EO-U99)', async () => {
     const steg = bestridt(10, 5, [null, 12]);
-    expect(await bestrider([...steg, ...avslagetPaaF2], 'KOE-2')).toEqual(['F1']);
-    expect(await bestrider([...steg, trekket(2)], 'KOE-2')).toEqual(['F1']);
+    expect(await bestrider([...steg, ...avslagetPaaF2], 'KOE-2')).toEqual([]);
+    expect(await bestrider([...steg, trekket(2)], 'KOE-2')).toEqual([]);
   });
 
-  it('TB-19: fristkravet teller ikke i rapporten når avslaget er godtatt, selv om F1 er bestridt uten krav (EO-U97)', async () => {
+  it('TB-19: fristkravet teller ikke i rapporten når avslaget er godtatt', async () => {
     const krevd = bestridt(10, 5, [null, 12]);
     const bestridende = async (steg: Handling[]) => {
       const k = await kjoert(steg);
@@ -137,28 +137,10 @@ describe('fristen', () => {
     expect(await bestridende([...krevd, ...avslagetPaaF2])).toBe(0);
   });
 
-  it('TB-21: KOE-3 kan bestride F2, men ikke F1, som fortsatt er bestridt i KOE-2 (EO-U97)', async () => {
+  it('TB-21: KOE-3 kan bestride F1 og F2 når avslaget er godtatt (EO-U99)', async () => {
     const steg = [...bestridt(10, 5, [null, 12]), ...avslagetPaaF2];
     expect(await avvisningen(steg, bestridelsen(3, 1, ['F2']))).toBeNull();
-    expect((await avvisningen(steg, bestridelsen(3, 1, ['F1'])))?.regel).toBe(
-      'UTSAGNET_ER_BESTRIDT'
-    );
-  });
-
-  it('TB-22: endringsordren må erstatte F1, som er bestridt uten krav, og kan ikke erstatte F2 (EO-U97)', async () => {
-    const eo2 = (erstatter?: string[]) =>
-      endringsordren(2, ['KOE-2'], {
-        poster: [{ ...fristpost('F3', 1, 11), ...(erstatter && { erstatter }) }],
-      });
-    const k = await kjoert([...bestridt(10, 5, [null, 12]), ...avslagetPaaF2], [eo2()]);
-    expect(kraveneSomStaar(await utledningen(k, 'KOE-2'))).toEqual([]);
-    expect(await k.prov(eo2())).toMatchObject({
-      avvisning: { regel: 'BESTRIDT_UTEN_ERSTATNING' },
-    });
-    expect(await k.prov(eo2(['F1', 'F2']))).toMatchObject({
-      avvisning: { regel: 'ERSTATTER_IKKE_BESTRIDT' },
-    });
-    expect(await k.prov(eo2(['F1']))).toMatchObject({ godtatt: true });
+    expect(await avvisningen(steg, bestridelsen(3, 1, ['F1']))).toBeNull();
   });
 
   /** Den nye versjonen av kravet, der kravet om F1 er trukket. */
@@ -533,11 +515,7 @@ describe('vederlaget', () => {
       ).toBe('UTSAGNET_ER_BESTRIDT');
     });
 
-    it('BO-10: endringsordren kan ikke erstatte V1, som KOE-2 ikke lenger bestrider', async () => {
-      const ny = { ...vederlagspost('V3', 240_000), erstatter: ['V1'] };
-      expect(
-        (await avvisningen(avslag, endringsordren(2, ['KOE-2'], { poster: [ny] })))?.regel
-      ).toBe('ERSTATTER_IKKE_BESTRIDT');
+    it('BO-10: endringsordren endrer ikke V1, som KOE-2 ikke lenger bestrider', async () => {
       const uten = endringsordren(2, ['KOE-2'], {});
       expect(await avvisningen([...avslag, uten], bestridelsen(3, 1, ['V1']))).toBeNull();
     });
@@ -599,23 +577,18 @@ describe('vederlaget', () => {
         'TB-10: avslaget på kravet er godtatt (EO-U76 punkt 1)',
         [...steg, svarbrevet(godkjent, avslaatt), aksept()],
       ],
-    ])('%s, og V2 er fortsatt bestridt', async (_, forloepet) => {
-      expect(await bestrider(forloepet, 'KOE-2')).toEqual(['V2']);
-      expect(await avvisningen(forloepet, bestridelsen(3, 1, ['V1']))).toBeNull();
-      expect((await avvisningen(forloepet, bestridelsen(3, 1, ['V2'])))?.regel).toBe(
-        'UTSAGNET_ER_BESTRIDT'
-      );
+    ])('%s, og ingen av postene er bestridt (EO-U99)', async (_, forloepet) => {
+      expect(await bestrider(forloepet, 'KOE-2')).toEqual([]);
+      expect(await avvisningen(forloepet, bestridelsen(3, 1, ['V1', 'V2']))).toBeNull();
       // TB-07 og PI-11.
-      expect((await avvisningen(forloepet, endringsordren(2, ['KOE-2'], {})))?.regel).toBe(
-        'BESTRIDT_UTEN_ERSTATNING'
-      );
+      expect(await avvisningen(forloepet, endringsordren(2, ['KOE-2'], {}))).toBeNull();
     });
 
     it('PI-03 og PI-07: bare et nytt krav gjør V1 bestridt igjen', async () => {
       const uten = forholdet('S2-g2', 'S2-g', { ...godkjent, varslet_i_tide: true });
-      expect(await bestrider([...godtattInnsigelsen, uten], 'KOE-2')).toEqual(['V2']);
+      expect(await bestrider([...godtattInnsigelsen, uten], 'KOE-2')).toEqual([]);
       const nytt = krav(2, [mot('V1', 300_000)], 'K2-v2');
-      expect(await bestrider([...godtattInnsigelsen, nytt], 'KOE-2')).toEqual(['V1', 'V2']);
+      expect(await bestrider([...godtattInnsigelsen, nytt], 'KOE-2')).toEqual(['V1']);
     });
 
     it('PI-06: et krav om V2 gjør ikke V1 bestridt igjen', async () => {

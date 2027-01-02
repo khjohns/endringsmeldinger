@@ -84,15 +84,6 @@ describe('en sak som bestrider en endringsordre uten pålegg (EO-U87)', () => {
     expect(brev).not.toContain(ENIG);
   });
 
-  it('brevet nevner vederlagsjusteringen også når posten erstatter utsagnet og KOE-18 ikke har noe krav (EO-U49 punkt 19 og 39)', async () => {
-    const utenKrav = {
-      ...EO_2,
-      poster: (EO_2.poster as object[]).map((p) => ({ ...p, gjelder: [], omtale: 'Ventingen.' })),
-    } as Steg;
-    const brev = brevet((await etter(SVIKTEN, SVIKTKRAVET, EO_1, KOE_18, utenKrav)).get('EO-2')!);
-    expect(brev).toContain(FAST_TEKST('KOE-18'));
-  });
-
   it('enigheten i KOE-18 er fortsatt betinget når EO-2 er sendt', async () => {
     const foer = utledet((await etter(...TIL_KRAVET, SVARET_I_18)).get('KOE-18')!);
     expect(enighetensVirkning(foer, 'vederlag')).toBe('betinget');

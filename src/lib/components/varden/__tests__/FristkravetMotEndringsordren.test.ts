@@ -334,14 +334,12 @@ it('K10: kortet med kravet og svaret viser ikke frist 1 når bestridelsen av F1 
   ]);
   const utenF1 = fristkravet(2, [null, 12], 'K3', {
     trekker: ['Overtakelse'],
-    trekker_bestridelsen: ['F1'],
   });
   const trukket = [...steg, utenF1];
   expect(await fristeneIKortet(trukket)).toEqual([[2, 12]]);
 });
 
-// EO-U95, lesning i.
-it('forhåndsvisningen leser KOE-4, som endringsordren omfatter, når bestridelsen av avslaget trekkes', async () => {
+it('forhåndsvisningen leser KOE-4, som endringsordren omfatter, når kravet bare gjelder avslaget', async () => {
   const k = await kjoert([
     {
       handling: 'krav',
@@ -376,10 +374,16 @@ it('forhåndsvisningen leser KOE-4, som endringsordren omfatter, når bestridels
   const u = await utledningen(k, 'KOE-2');
   const a1 = u.bestridelsen!.utsagn.find((b) => !b.staar)!.id;
   const omtalt = utsagneneBrevetOmtaler(
-    { type: 'trekk_av_bestridelse', utsagn: [a1] },
+    {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ frist_id: 2, dager: 12, bestrider: [a1] }] },
+    },
     u,
     lest,
     KJERNE
   );
-  expect(omtalt).toMatchObject({ navn: new Map([[a1, { art: 'avslag' }]]) });
+  expect(omtalt).toMatchObject({
+    navn: new Map([[a1, expect.stringContaining('avslaget på kravet om fristforlengelse')]]),
+  });
 });

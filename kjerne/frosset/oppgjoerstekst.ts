@@ -51,6 +51,26 @@ export function posteneMedEndringsordren(postene: readonly StaaendePost[]): stri
   );
 }
 
+/** Setningen om det i `uenigUtenKrav`, som står i `endringsordre`, eller ingen. */
+export function utenKravsetningen(
+  utsagn: readonly BestridtUtsagn[],
+  endringsordre: string | null,
+  sak: string
+): string[] {
+  if (!utsagn.length || !endringsordre) return [];
+  // Et avslag har postene det lot stå, bak seg, men ikke seg selv.
+  const poster = utsagn.flatMap((b) => b.staar?.find((p) => p.id === b.id)?.navn ?? []);
+  const avslag = utsagn.length - poster.length;
+  const { avslagene, utenKrav } = ENDRINGSORDRENS_ORD.sakene;
+  return [
+    utenKrav(
+      [...(poster.length ? [navnene(poster)] : []), ...(avslag ? [avslagene(avslag)] : [])],
+      endringsordre,
+      sak
+    ),
+  ];
+}
+
 /**
  * Hvem som mener at posten eller fristen skal bli det, eller `null` når endringsordren gjør det.
  * `samletFor` er utsagnene når flere poster erstatter dem.

@@ -30,7 +30,6 @@ import {
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
-  trukketBestridelsestekst,
   utelates,
 } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten, standpunktet } from '../../frosset/byggeklosser.ts';
@@ -358,22 +357,8 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   ];
 }
 
-/**
- * EO-U54: utsagnene påberopelsen bestrider, med endringsordren de står i, i samme del som den. Trekket av
- * bestridelsen har sin egen del (EO-U95).
- */
+/** EO-U54: utsagnene påberopelsen bestrider, med endringsordren de står i, i samme del som den. */
 function bestridelsensDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
-  // Uten et nytt krav har brevet den ordinære formen, som trekket av kravet.
-  if (u.art === 'trekk_av_bestridelse' && !b.t.nytt.krav.length) return null;
-  if (u.art === 'trekk_av_bestridelse')
-    return [
-      {
-        gjelder: u.id,
-        punkt: 'trekkAvBestridelsen',
-        overskrift: BREVTEKSTENS_ORDLYD.trekkAvBestridelsen.overskrift,
-        ruter: [felt(ledd(trukketBestridelsestekst(u.utsagn, b.t.saken)))],
-      },
-    ];
   if (u.art !== 'bestridelse_av_utsagn') return null;
   const { bestridelsen } = b.t.saken;
   if (!bestridelsen || bestridelsen.utsagn.length !== u.utsagn.length)

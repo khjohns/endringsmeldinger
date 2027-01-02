@@ -437,12 +437,7 @@ export type Utsagn =
       endringsordre: string;
       uten_paalegg?: true;
       utsagn: BestridtUtsagn[];
-    }
-  /**
-   * EO-U95, EO-U96: totalentreprenøren trekker bestridelsen av utsagnene med ID-ene i `utsagn`, som
-   * står i bestridelsen i saken.
-   */
-  | { id: string; art: 'trekk_av_bestridelse'; utsagn: string[] };
+    };
 
 /** Et krav eller en kravpost byggherren tar stilling til i en sak endringsordren omfatter (EO-U49 punkt 69). */
 export interface Kravet {

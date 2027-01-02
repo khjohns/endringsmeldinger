@@ -776,7 +776,7 @@ export const SKRIVING_I_FRISTEN = {
 
 /**
  * Fristkravet byggherren godkjente (`Sporsenighetsvei.kravet`). Fristene byggherren ikke ga dager
- * for, og dem som skal tilbake til dagene som står (EO-U97), trekkes. Navnet og den registrerte fristen er
+ * for, og dem som skal tilbake til dagene som står, trekkes. Navnet og den registrerte fristen er
  * fra den siste versjonen med fristen (VS-U88 punkt 13).
  */
 const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, bestridt) => {

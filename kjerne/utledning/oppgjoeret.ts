@@ -107,7 +107,7 @@ const bestridtAvFristene = (
   frister: readonly Pick<FristIKravet, 'bestrider'>[]
 ): BestridtUtsagn[] => bestridt.filter((b) => frister.some((f) => f.bestrider?.includes(b.id)));
 
-/** De bestridte utsagnene fristene i kravet gjelder. En post uten en frist i kravet er bestridt uten krav (EO-U97). */
+/** De bestridte utsagnene fristene i kravet gjelder. */
 export const bestridtAvFristkravet = (
   bestridt: readonly BestridtUtsagn[],
   krav: Pick<Krav, 'innhold'>

@@ -260,7 +260,6 @@ function utledSporene(
   const elementer: Record<string, Element> = {};
   const aksepter: Utsagn<'aksept'>[] = [];
   const trekk: Utsagn<'trekk'>[] = [];
-  const trekkAvBestridelsen: Utsagn<'trekk_av_bestridelse'>[] = [];
   const varsler: LestVarsel[] = [];
   const henvisninger: Henvisning[] = [];
   const henvisningerTilSvar: Utsagn<'henvisning_til_svar'>[] = [];
@@ -331,8 +330,6 @@ function utledSporene(
           utsagn: u.utsagn,
         };
         return;
-      case 'trekk_av_bestridelse':
-        return trekkAvBestridelsen.push(u);
       // Gjør saken ikke forstått i `lesBrevet`.
       case 'endringsordre':
       case 'post':
@@ -490,7 +487,7 @@ function utledSporene(
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
   kontrollerAksepter(aksepter, alleSvar, bakover, ugyldig);
   kontrollerTrekk(trekk, alleKrav, spor, stod, ugyldig);
-  kontrollerBestridteUtsagn(bestridelsen, trekkAvBestridelsen, spor.frist.krav, ugyldig);
+  kontrollerBestridteUtsagn(bestridelsen, spor.frist.krav, ugyldig);
   kontrollerHenvisningene(henvisninger, besvart, ugyldig);
   const grunnlagVed = (kilde: Svar | null, foer: string) =>
     grunnlagFraForholdet(kilde, (id) =>

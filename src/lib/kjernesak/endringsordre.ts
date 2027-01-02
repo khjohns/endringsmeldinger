@@ -22,6 +22,7 @@ import {
   kraveneISaken,
   kravposterI,
   kravetsNoekkel,
+  ENDRINGSORDRENS_ORD,
   kroner,
   lesJournal,
   paaleggetErEtValg,
@@ -29,8 +30,10 @@ import {
   sakenForPaalegget,
   sakensKode,
   sakstittelen,
+  uenigUtenKrav,
   utled,
   venterPaaTilbud,
+  utenKravsetningen,
   utstedelse,
 } from '#kjerne/innganger/endringsordre.ts';
 import type { LestEndringsordre } from '#kjerne/kommandoer/bestridelse.ts';
@@ -208,6 +211,30 @@ export async function lesEndringsordrenSakenBestrider(
     })
   );
   return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker };
+}
+
+/** Setningen i brevet om det i `uenigUtenKrav`, for hver sak som har den. `bestrider` er EO-saken. */
+export function utenKravISakene(
+  sakene: readonly {
+    sakId: string;
+    journal: Journalrad[];
+    omtalt: string;
+    bestrider?: Pick<SakIProsjektet, 'sakskode'>;
+  }[]
+): { sakId: string; tekst: string }[] {
+  const lest = sakene.map((s) => ({
+    ...s,
+    u: utled(lesJournal(s.journal, KJERNE.leserformat), KJERNE.regler),
+  }));
+  const utledningene = lest.map((x) => x.u);
+  return lest.flatMap(({ sakId, omtalt, u, bestrider }) => {
+    const kode = bestrider?.sakskode;
+    return utenKravsetningen(
+      uenigUtenKrav(u, utledningene),
+      kode ? ENDRINGSORDRENS_ORD.bestridt.endringsordre(sakensKode(kode)) : null,
+      omtalt
+    ).map((tekst) => ({ sakId, tekst }));
+  });
 }
 
 /** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */

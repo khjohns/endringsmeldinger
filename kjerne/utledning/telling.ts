@@ -363,8 +363,8 @@ function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling 
   }
   if (!harInnhold(s)) return 'ikke_krevd';
   if (u.inngaarIEndringsordre) return 'inngaar_i_endringsordre';
-  if (bestrider) return 'bestrider';
   if (!krav) return 'varslet';
+  if (bestrider) return 'bestrider';
   return spor === 'vederlag' && fasteBeloepIKravet(krav).sum === null ? 'uten_beloep' : 'krevd';
 }
 

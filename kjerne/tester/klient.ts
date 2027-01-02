@@ -136,7 +136,6 @@ export const PART: Record<string, Part> = {
   krav: 'TE',
   aksept: 'TE',
   trekk: 'TE',
-  trekk_av_bestridelse: 'TE',
   varsel: 'TE',
   korrigering: 'TE',
   kunnskapsdato: 'TE',
@@ -677,12 +676,6 @@ const sammeKorrespondanseI = (h: Handling, navn: Navn) =>
     ? { samme_korrespondanse: navn.id(h.samme_korrespondanse) }
     : {};
 
-/** EO-U95: etikettene til utsagnene bestridelsen trekkes for i det samme brevet. */
-const trekkerBestridelsen = (h: Handling, navn: Navn) =>
-  Array.isArray(h.trekker_bestridelsen)
-    ? { trekker_bestridelsen: h.trekker_bestridelsen.map((x) => navn.id(x)) }
-    : {};
-
 /** Kommandoen klienten sender for handlingen, regnet av klientens utledning `u`. */
 export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: Navn): Kommando {
   const spor = h.spor as Spor;
@@ -714,7 +707,6 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
             : {}),
         },
         ...(h.bekrefter_lavere_krav ? { bekrefter_lavere_krav: true } : {}),
-        ...trekkerBestridelsen(h, navn),
         ...(spor === 'vederlag' ? {} : utdypning(h)),
         ...(spor === 'forhold' ? varsleneSomFoer(u) : {}),
       };
@@ -754,16 +746,10 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         spor,
         svar,
         regelversjon: regler.versjon,
-        ...trekkerBestridelsen(h, navn),
       };
     }
     case 'trekk':
-      return { type: 'trekk', spor, ...trekkerBestridelsen(h, navn) };
-    case 'trekk_av_bestridelse':
-      return {
-        type: 'trekk_av_bestridelse',
-        utsagn: (h.utsagn as string[]).map((x) => navn.id(x)),
-      };
+      return { type: 'trekk', spor };
     case 'varsel': {
       // OV-U5: varselet etter § 33.4 i fristen, etter § 34.1.2 i vederlaget. `hjemmel` velger
       // et annet varsel i vederlaget (OV-U25, VS-U48, VS-U52), og `arbeid` er arbeidet etter

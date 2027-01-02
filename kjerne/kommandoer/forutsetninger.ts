@@ -56,8 +56,6 @@ export type Handlingsnoekkel =
   | { type: 'vise_til_varsel'; spor: 'frist' }
   | { type: 'sende_foresporsel'; spor: 'frist' }
   | { type: 'ingen_krav'; spor: Kravspor }
-  /** EO-U95: trekket av bestridelsen av poster og avslag i endringsordren. */
-  | { type: 'trekke_bestridelsen' }
   | { type: 'registrere_brev' }
   /** OV-U97, MM-U47: innlegget i fritekst, fra begge parter. Brevet det viser til, står i kommandoen. */
   | { type: 'sende_innlegg' }
@@ -98,7 +96,6 @@ const PART: Record<Handlingsnoekkel['type'], Part | null> = {
   svare_paa_foresporsel: 'TE',
   vise_til_varsel: 'TE',
   ingen_krav: 'TE',
-  trekke_bestridelsen: 'TE',
   registrere_brev: null,
   sende_innlegg: null,
   svare: 'BH',
@@ -261,8 +258,6 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
   // MM-U34 punkt 12: at kravene er avgjort, sperrer ikke.
   const sperren = sperret(u);
   if (sperren) return sperren;
-  // Hvilke utsagn som kan trekkes, prøves i `trekketAvBestridelsen`.
-  if (h.type === 'trekke_bestridelsen') return null;
   if (h.type === 'vise_til_varsel') {
     const spor = 'spor' in h ? h.spor : 'vederlag';
     return u.spor[spor].gjeldendeKrav ? null : ingenKrav(u, spor);

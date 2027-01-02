@@ -16,6 +16,7 @@
     kraveneIKoeSaken,
     kroner,
     spoerOmPaalegget,
+    utenKravISakene,
     type SakIProsjektet,
   } from '#lib/kjernesak/endringsordre.ts';
   import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -142,6 +143,12 @@
         : [];
     })
   );
+
+  /** Det brevet sier om sakene uten at byggherren velger noe. */
+  const omSakene = $derived([
+    ...nyeSvar,
+    ...utenKravISakene(sakene.map((s) => ({ ...s, omtalt: `sak ${sakensNavn(s)}` }))),
+  ]);
 
   const spoerres = $derived(spoerOmPaalegget(sakene));
   const utenPaalegg = $derived(spoerres && u.paaleggerEndring === false);
@@ -515,10 +522,10 @@
                 <p class="dempet">{ENDRINGSORDREN.ingenSaker}</p>
               {/if}
               <!-- Den levende regionen står før saken legges til (system.md, «Meldingene har tre former»). -->
-              <div aria-live="polite" class:tom={!nyeSvar.length}>
-                {#if nyeSvar.length}
+              <div aria-live="polite" class:tom={!omSakene.length}>
+                {#if omSakene.length}
                   <Melding art="info" levende={false}>
-                    {#each nyeSvar as { sakId, tekst } (sakId)}<p>{tekst}</p>{/each}
+                    {#each omSakene as { sakId, tekst } (sakId + tekst)}<p>{tekst}</p>{/each}
                   </Melding>
                 {/if}
               </div>

@@ -360,16 +360,11 @@ function endringsordrenSomBestrides(kommando: unknown): string | null {
 }
 
 /**
- * Om totalentreprenøren krever noe, godtar et svar eller trekker bestridelsen av en post (EO-U95), så kjernen
- * trenger sakene om posten (#3325).
+ * Om totalentreprenøren krever noe eller godtar et svar, så kjernen trenger sakene om posten (#3325).
  */
 function gjelderPosten(kommando: unknown): boolean {
-  const { type, trekker_bestridelsen: trekker } = (kommando ?? {}) as {
-    type?: unknown;
-    trekker_bestridelsen?: unknown;
-  };
-  if (type === 'krav' || type === 'aksept') return true;
-  return type === 'trekk_av_bestridelse' || (type === 'trekk' && trekker !== undefined);
+  const { type } = (kommando ?? {}) as { type?: unknown };
+  return type === 'krav' || type === 'aksept';
 }
 
 type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;

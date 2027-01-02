@@ -9,7 +9,6 @@ import {
   varseletErVedlagt,
   type StandpunktIArt,
   omtaltI,
-  trukketBestridelse,
 } from '../../frosset/brevdeler.ts';
 import {
   type Blankettbygger,
@@ -28,7 +27,7 @@ import {
 } from '../../frosset/oppgjoerstekst.ts';
 import {
   bestridtAvFristen,
-  bestridtAvKravet,
+  bestridtAvFristkravet,
   dageneBlir,
   dageneEtterSvaret,
   dageneFristenHar,
@@ -293,7 +292,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           b.t.j,
           b.t.saken.omtalteUtsagn?.endringsordre ?? null
         ).map((x) => felt(ledd(x))),
-        ...fristeneSomStaar(dageneUtenEndring(b.t.saken.bestridtOmFristen ?? [], endringer)),
+        ...fristeneSomStaar(dageneUtenEndring(bestridtAvFristkravet(b.t.j.bestridt, k), endringer)),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {
@@ -303,7 +302,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   ];
 }
 
-/** Fristene i postene som er bestridt, og som det ikke er krevd noe for (EO-U84). */
+/** Fristene i postene kravet gjelder, som det ikke er krevd noe for (EO-U84). */
 const fristeneSomStaar = (uendret: ReturnType<typeof dageneUtenEndring>): Blankettdel['ruter'] =>
   uendret.length
     ? [
@@ -323,21 +322,21 @@ const fristeneSomStaar = (uendret: ReturnType<typeof dageneUtenEndring>): Blanke
     : [];
 
 /**
- * EO-U96: utsagnene kravet og fristene gjelder, når det ikke er klart av postene (`kravetGjelder`). Har brevet trukket kravet for eller bestridelsen
- * av en annen post med den samme fristen, kommer dagene i den i tillegg.
+ * EO-U96: utsagnene kravet og fristene gjelder, når det ikke er klart av postene (`kravetGjelder`). Har brevet trukket kravet for en
+ * annen post med den samme fristen, kommer dagene i den i tillegg.
  */
 function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] {
   const bestridt = b.t.j.bestridt;
   const { kravet, fristene: uklare } = kravetGjelder(bestridt, k);
   if (!kravet && !uklare.length) return [];
   const { omtalt, endringsordre } = omtaltI(b.t.saken);
-  const navnene = (utsagn: readonly BestridtUtsagn[]) => utsagn.map((x) => omtalt(x.id).navn);
+  const navnene = (utsagn: readonly BestridtUtsagn[]) => utsagn.map((x) => omtalt(x.id));
   const fristene = new Set(innholdIFristen(k).frister.map(fristnoekkel));
   const forrige = k.erstatter ? b.t.j.krav(k.erstatter) : null;
   const ikkeLengerMed = ikkeLengerIFristkravet(bestridt, k, forrige);
-  const sammeFrist = bestridtAvKravet(bestridt, { spor: 'frist' })
-    .filter((x) => ikkeLengerMed.includes(x) || trukketBestridelse(b.t.nytt).includes(x.id))
-    .filter((x) => [...dageneSomStaar([x]).keys()].some((f) => fristene.has(f)));
+  const sammeFrist = ikkeLengerMed.filter((x) =>
+    [...dageneSomStaar([x]).keys()].some((f) => fristene.has(f))
+  );
   // En frist som er ute av kravet, har sin egen setning. Et avslag uten en post bak har ingen frist.
   const ogsaaKravet = navnene(
     ikkeLengerMed.filter((x) => sammeFrist.includes(x) || !dageneSomStaar([x]).size)
