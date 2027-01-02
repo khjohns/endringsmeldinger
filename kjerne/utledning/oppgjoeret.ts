@@ -240,7 +240,8 @@ export function kravetGjelder(
   const iKravet = bestridtAvFristkravet(bestridt, krav);
   const uklare = frister.filter((f) => {
     const klart = utsagneneFristenGjelder(f, bestridt, () => false);
-    return klart?.length !== bestridtAvFristen(bestridt, f).length;
+    const mot = bestridtAvFristen(bestridt, f);
+    return klart?.length !== mot.length || mot.some((b) => !klart.includes(b));
   });
   const gjelderDetSamme = frister.every(
     (f) => bestridtAvFristen(bestridt, f).length === iKravet.length

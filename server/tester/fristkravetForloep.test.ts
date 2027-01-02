@@ -939,6 +939,30 @@ describe('brevene etter at avslaget er godtatt (reviewet av #3754)', () => {
       );
     });
 
+    it('fristen gjelder like mange poster som har den, men ikke de samme', async () => {
+      const fire = [
+        eo1(
+          posten('F1', [[1, 10]]),
+          posten('F2', [
+            [1, 5],
+            [2, 3],
+          ]),
+          posten('F3', [[2, 4]]),
+          posten('F4', [[2, 5]])
+        ),
+        bestridelsen(2, 1, ['F1', 'F2', 'F3', 'F4']),
+      ];
+      const krav = (annen: string) =>
+        kravet([
+          [1, 20, ['F1', annen]],
+          [2, 18, ['F2', 'F3', 'F4']],
+        ]);
+      for (const annen of ['F3', 'F4'])
+        expect((await gjelder([...fire, krav(annen)]))[0]).toBe(
+          `Kravet om forlengelse av frist 2 Overtakelse gjelder post F1 og post ${annen} i endringsordre EO-1.`
+        );
+    });
+
     it('en ny frist gjelder begge postene samlet', async () => {
       const krav = fristkravet(2, [], 'K2-f', {
         frister: [{ ...TETT_BYGG, bestrider: ['F1', 'F2'] }],
