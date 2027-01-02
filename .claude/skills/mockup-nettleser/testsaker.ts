@@ -41,8 +41,8 @@ export type Nettleseren = {
   kall: (part: 'TE' | 'BH', sti: string, kropp?: unknown) => Promise<{ status: number; kropp: unknown }>;
   /** Kjøringen for en sak som er opprettet i nettleseren, uten navnene på brevene i den. */
   iSaken: (sak: string) => Promise<Kjoering>;
-  /** Retter datoen for overtakelsesfristen i kontrakten, som i driften. */
-  rettOvertakelsesfristen: (dato: string) => Promise<void>;
+  /** Retter overtakelsesfristen til en frist uten dagmulkt, som i driften. */
+  fjernDagmulkten: () => Promise<void>;
 };
 
 export type Testsak = {
@@ -1201,11 +1201,11 @@ export const TESTSAKER: Record<string, Testsak> = {
       });
       const svarbrev = (await journal()).at(-1)!;
       const foer = await pakke(svarbrev.event_id);
-      // Saksruta har overtakelse 16. august 2027 og 1 000 kr per hverdag, med to søndager i perioden.
+      // Saksruta har overtakelse 16. august 2027 og 1 000 kr per dag.
       const [rad] = foer.verdi.frister;
       if (foer.verdi.frister.length !== 1 || rad?.fristId !== 1 || rad.dager !== 14 ||
-          rad.hverdager !== 12 || rad.sats !== 1000 || rad.verdi !== 12000 ||
-          foer.verdi.beloep !== 12000 || foer.fullmakt?.art !== 'beloep' || foer.fullmakt.beloep !== 12000)
+          rad.sats !== 1000 || rad.verdi !== 14000 ||
+          foer.verdi.beloep !== 14000 || foer.fullmakt?.art !== 'beloep' || foer.fullmakt.beloep !== 14000)
         throw new Error(`C1 feil fullmakt for 14 dager: ${JSON.stringify(foer)}`);
 
       const lestFoer = new Map<number, string>();
@@ -1922,7 +1922,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'fullmakten-endret': {
     tittel: 'Endret fundamentering i akse G',
     formaal:
-      '#3533, #3546: et fristsvar som venter på godkjenning mens datoen for overtakelsesfristen rettes, i køen, på brevet og på kortet på saken (U-27 i BF-56).',
+      '#3533, #3546: et fristsvar som venter på godkjenning mens overtakelsesfristen rettes til en uten dagmulkt, i køen, på brevet og på kortet på saken (U-27 i BF-56).',
     spor: 'frist',
     steg: [
       {
@@ -1934,7 +1934,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
       { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
     ],
-    async iNettleseren({ te, bh, godkjenner, saksrute, ut, leggFram, rettOvertakelsesfristen }) {
+    async iNettleseren({ te, bh, godkjenner, saksrute, ut, leggFram, fjernDagmulkten }) {
       const vent = { timeout: 30_000 };
       const bilder = async (side: Side, navn: string) => {
         await bilderIToBredder(side, `${ut}/fullmakten-endret-${navn}`);
@@ -1955,9 +1955,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       await godkjenner.getByRole('main').getByRole('listitem').getByRole('link').first().click(vent);
       await godkjenner.getByRole('checkbox').check(vent);
 
-      // Fristforlengelsen får færre hverdager med dagmulkt mens godkjenneren leser, så serveren
-      // avviser godkjenningen.
-      await rettOvertakelsesfristen('2027-08-13');
+      await bilder(godkjenner, 'foer');
+      // Fristen er rettet til en uten dagmulkt mens godkjenneren leser, så serveren avviser godkjenningen.
+      await fjernDagmulkten();
       const godkjenn = godkjenner.getByRole('button', { name: 'Godkjenn og send til totalentreprenøren' });
       await godkjenn.click();
       await godkjenner.getByText(/^Brevet er ikke sendt\. Fullmakten ble endret mens du leste/).first().waitFor(vent);
@@ -1969,7 +1969,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await godkjenner.getByText('Endret', { exact: true }).filter({ visible: true }).first().waitFor(vent);
       await bilder(godkjenner, 'koe');
       await bh.goto(saksrute);
-      await bh.getByText(/Brevet krever nå fullmakt til .+, før /).first().waitFor(vent);
+      await bh.getByText(/Brevet krever nå ubegrenset fullmakt, før /).first().waitFor(vent);
       await bilder(bh, 'kortet');
 
       await godkjenner.getByRole('main').getByRole('listitem').getByRole('link').first().click();
@@ -2027,8 +2027,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     steg: [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
       { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
-      // 302 dager fra overtakelsen er 250 hverdager med 1 000 kr i dagmulkt.
-      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 302 }] },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 250 }] },
     ],
     async iNettleseren({ bh, godkjenner, saksrute, ut, leggFram, loggInn, send }) {
       const vent = { timeout: 30_000 };
@@ -2114,7 +2113,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     steg: [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
       { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
-      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 302 }] },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 250 }] },
     ],
     async iNettleseren({ te, bh, godkjenner, saksrute, ut, leggFram, loggInn, send }) {
       const vent = { timeout: 30_000 };
@@ -5667,6 +5666,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       const ventet = Math.round((Date.now() - start) / 1000);
       console.log(`Uten svar: utfallet er ukjent etter ${ventet} s`);
       krev(ventet >= 28 && ventet <= 32, `Fristen er ${ventet} s, ikke 30`);
+      // Spørsmål 23 i #3670.
+      krev((await te.getByRole('checkbox', { name: /kontrollert brevet/ }).count()) === 0, 'Avkrysningen står ved «Prøv å sende igjen»');
+      krev((await te.getByText('Settes ved sending').count()) === 1, 'Brevet har en dato selv om utfallet er ukjent');
       await bilderIToBredder(te, `${ut}/uten-svar-i-30-sekunder`);
       await kontrollerAxe(te, 'brevet etter 30 sekunder');
       await sporet(/^Fristforlengelse/).click();

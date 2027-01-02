@@ -1,8 +1,7 @@
 /**
- * Hverdagene i en fristforlengelse, som fullmakten og 30 %-grensen ganger dagmulktssatsen med
- * (GFK-U17). En hverdag er det NS 8407 punkt 40.3 regner som hverdag (GFK-U24): mandag til
- * lørdag, unntatt søndager, helligdagene og høytidsdagene 1. og 17. mai. Helligdagene er de i
- * lov om helligdager og helligdagsfred § 2.
+ * En hverdag er det NS 8407 punkt 40.3 regner som hverdag (GFK-U24): mandag til lørdag, unntatt
+ * søndager, helligdagene og høytidsdagene 1. og 17. mai. Helligdagene er de i lov om helligdager og
+ * helligdagsfred § 2.
  */
 
 import { erKalenderdato } from '../format/skjema.ts';
@@ -62,39 +61,17 @@ function regnUtFridager(aar: number): Set<number> {
 }
 
 /** Om dagen er en hverdag etter GFK-U24. */
-export const erHverdag = (dato: Dato): boolean => hverdagPaa(tilTid(dato));
+export function erHverdag(dato: Dato): boolean {
+  const d = new Date(tilTid(dato));
+  return d.getUTCDay() !== 0 && !fridager(d.getUTCFullYear()).has(d.getTime());
+}
 
 /** Om dagen er en lørdag. */
 export const erLoerdag = (dato: Dato): boolean => new Date(tilTid(dato)).getUTCDay() === 6;
 
-function hverdagPaa(tid: number): boolean {
-  const d = new Date(tid);
-  return d.getUTCDay() !== 0 && !fridager(d.getUTCFullYear()).has(tid);
-}
-
-/**
- * Antallet hverdager i forlengelsen av fristen `fra` med `dager` kalenderdager: dagene etter
- * fristen til og med den nye fristen (GFK-U17, GFK-U24). Kalenderdagene er dagene i kravet og
- * svaret (NS 8407 punkt 1.2).
- */
-export function hverdagerIForlengelsen(fra: Dato, dager: number): number {
-  kalenderdager(dager);
-  const start = tilTid(fra);
-  let antall = 0;
-  for (let n = 1; n <= dager; n++) if (hverdagPaa(start + n * DAG)) antall++;
-  return antall;
-}
-
-/**
- * Fristen `dato` forlenget med `dager` kalenderdager (NS 8407 punkt 1.2): fristen etter
- * forlengelsene hverdagene telles fra (GFK-U19, GFK-U26).
- */
+/** Fristen `dato` forlenget med `dager` kalenderdager (NS 8407 punkt 1.2). */
 export function forlengetFrist(dato: Dato, dager: number): Dato {
-  kalenderdager(dager);
-  return tilDato(tilTid(dato) + dager * DAG);
-}
-
-function kalenderdager(dager: number): void {
   if (!Number.isInteger(dager) || dager < 0)
     throw new Error(`${dager} er ikke et antall kalenderdager`);
+  return tilDato(tilTid(dato) + dager * DAG);
 }

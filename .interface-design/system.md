@@ -685,7 +685,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
     sendt», og knappen er «Prøv å sende igjen». Skjemaet for ny sak har egen tittel og tekst, om
     at saken kan være opprettet (U-12 i BF-05). Brevet har den stiplede kanten, men ikke stempelet
     «Utkast · ikke sendt», for det kan være sendt. Det vises i stedet for skjemaet til serveren har
-    svart, også etter en ny lasting (#3748).
+    svart, også etter en ny lasting (#3748). Datoen i brevet er «Settes ved sending», og
+    avkrysningen før sendingen vises ikke (#3670).
   - Når brevet er sendt, står «Sendt <dato> kl. <tid>» over arket, ved lenken tilbake til saken
     ([LV-U102](../docs/plans/vedtak.md#lv-u102)). Kvitteringen står under den og over arket, så
     den synes uten å bla, og leveringen til Catenda står i samme melding (oppdragsgiver 23.12,

@@ -1617,7 +1617,6 @@
    "koe_api.kvitter_vedlegg": ["DK:51409", "DK:51422", "DM"],
    "koe_api.kvittering": ["DK:51000", "DK:51403", "DK:51407", "DK:51408", "DK:51410", "DK:51422", "DM"],
    "koe_api.kvittert_sak": ["DK:51000", "DK:51403", "DK:51407", "DK:51408", "DK:51410", "DK:51422", "DM"],
-   "koe_api.laas_godkjenningene": ["DK:51000", "DK:51403", "DK:51407", "DK:51414", "DM"],
    "koe_api.laas_journalen": ["DK:51000", "DM"],
    "koe_api.laas_lease": ["DK:54001", "DM"],
    "koe_api.lag_godkjenningspakke": ["DK:51000", "DK:51403", "DK:51409", "DK:51422", "DM"],

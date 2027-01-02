@@ -2276,18 +2276,13 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/oppgjoeret.ts',
       'spor/frist/tekst.ts:fristeneSomStaar',
       'spor/frist/utledning.ts:enighetenOmDagene',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
     ],
   ],
   [
     'Dagene',
     'predikat',
     'blir',
-    [
-      'spor/frist/tekst.ts:fristeneSomStaar',
-      'spor/frist/utledning.ts:enighetenOmDagene',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
-    ],
+    ['spor/frist/tekst.ts:fristeneSomStaar', 'spor/frist/utledning.ts:enighetenOmDagene'],
   ],
   ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/oppgjoeret.ts']],
   ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['utledning/oppgjoeret.ts']],
@@ -2353,7 +2348,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/frist/tekst.ts:posteneKravetGjelder',
       'utledning/bestridelsen.ts:fristeneTilPosten',
       'utledning/forlengelsene.ts:dageneIKravet',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
     ],
   ],
   [
@@ -2366,10 +2360,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/oppgjoeret.ts',
     'predikat',
     'dageneEtterSvaret',
-    [
-      'spor/frist/utledning.ts:enighetenOmDagene',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
-    ],
+    ['spor/frist/utledning.ts:enighetenOmDagene'],
   ],
   [
     'utledning/oppgjoeret.ts',
@@ -2423,7 +2414,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'frosset/oppgjoerstekst.ts:endringenAvFristen',
       'spor/frist/tekst.ts:endringene',
       'spor/frist/tekst.ts:fristeneSomStaar',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
       'utledning/oppgjoeret.ts:dageneUtenEndring',
       'utledning/oppgjoeret.ts:posteneMaaNevnes',
     ],

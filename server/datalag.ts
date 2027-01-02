@@ -70,7 +70,6 @@ export const ID_BRUKT = 51410;
 export const LOEPENUMMER_TATT = 51411;
 export const INGEN_BOARD = 51412;
 export const KONTRAKT_INAKTIV = 51413;
-export const OPPTATT = 51414;
 export const FOR_GAMMELT = 51419;
 export const UGYLDIG = 51422;
 /** Blokkpredikatet i radsikkerheten stoppet skrivingen. */

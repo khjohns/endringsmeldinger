@@ -19,7 +19,7 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { beloepsendringen, dagendringen, type Beloepsendringen } from './oppgjoerstekst.ts';
 import type { Dagene } from '../utledning/oppgjoeret.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
-import { betegnelsen } from '../spor/frist/format.ts';
+import { betegnelsen, fristnoekkel } from '../spor/frist/format.ts';
 import { deleneIBlanketten, tabelltekst } from '../format/blanketten.ts';
 import {
   ENDRINGSORDREPUNKTENE,
@@ -84,6 +84,7 @@ import {
 } from '../spor/vederlag/tekst.ts';
 import {
   BREVTEKSTEN_I_FRISTEN,
+  fristenIPosten,
   fristhenvisningstekst,
   godtakelsenIFristen,
 } from '../spor/frist/tekst.ts';
@@ -109,6 +110,7 @@ import type {
   Svar,
   Utsagn,
   Endringsordrepost,
+  Postfrist,
   Kravet,
   Varselhjemmel,
 } from '../typer.ts';
@@ -686,8 +688,8 @@ export interface OmfattetSak {
   bestridtEndringsordre: string | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
   kravene: readonly Kravet[];
-  /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25). */
-  enigheten: { holder: string; brevet: string } | null;
+  /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25), og fristene det avklarte (`fristnoekkel`). */
+  enigheten: { holder: string; brevet: string; avklart: ReadonlySet<string> } | null;
 }
 
 /**
@@ -798,6 +800,23 @@ export function endringsordretekst(
     return k.spor === 'frist' ? ordene.frist(sak) : ordene.kravpost(k.betegnelse ?? '', sak);
   };
   const p = ord.poster;
+  /** Fristene i posten der dagene ble avklart i brevet med enigheten posten gjengir. */
+  const avklart = (x: Endringsordrepost): Postfrist[] => {
+    if (x.spor !== 'frist' || !x.gjengir) return [];
+    const { enigheten } = kravet(x.gjelder[0]);
+    return x.frister.filter((f) => enigheten?.avklart.has(fristnoekkel(f)));
+  };
+  const gjengivelsen = (x: Extract<Endringsordrepost, { spor: 'frist' }>): string[] => {
+    const fristene = avklart(x);
+    if (!fristene.length) return [];
+    const alle = fristene.length === x.frister.length;
+    return [
+      p.gjengir(
+        kravet(x.gjelder[0]).enigheten?.brevet ?? '',
+        alle ? [] : fristene.map(fristenIPosten)
+      ),
+    ];
+  };
   // EO-U49 punkt 39 og 40, EO-U73 ledd 2: det posten erstatter, og det den blir.
   const erstatterLinjer = (id: string): string[] => {
     const e = omtaler.erstatning.get(id);
@@ -845,16 +864,15 @@ export function endringsordretekst(
       const kravlinjer = x.gjelder.map((g) =>
         linjen(p.svarerPaa, g, x.spor === 'vederlag' ? x.saerskilt : undefined)
       );
-      const gjengitt =
-        x.spor === 'frist' && x.gjengir
-          ? [p.gjengir(kravet(x.gjelder[0]).enigheten?.brevet ?? '')]
-          : [];
+      const gjengitt = x.spor === 'frist' ? gjengivelsen(x) : [];
       return [...foerst, ...kravlinjer, ...gjengitt, ...erstatterLinjer(x.id)];
     });
-    // Punkt 21: en post som gjengir en enighet, er ikke et tilbud.
-    const gjengitt = iSporet.filter((x) => x.spor === 'frist' && x.gjengir).length;
-    const tilbud =
-      gjengitt === iSporet.length ? [] : [gjengitt ? p.tilbudUtenomGjengivelsen : p.tilbud];
+    // Punkt 21, spørsmål 25 i #3670: dagene som er avklart før, er ikke et tilbud.
+    const noeErAvklart = iSporet.some((x) => x.spor === 'frist' && x.gjengir);
+    const alleErAvklart = iSporet.every(
+      (x) => x.spor === 'frist' && avklart(x).length === x.frister.length
+    );
+    const tilbud = alleErAvklart ? [] : [noeErAvklart ? p.tilbudUtenomGjengivelsen : p.tilbud];
     const avslagene = avslaatt.flatMap((a) => {
       const staar = omtaler.staar.get(a.id) ?? [];
       return [

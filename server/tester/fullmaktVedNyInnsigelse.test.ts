@@ -16,9 +16,7 @@ it.each([false, true])(
     );
     s.send('TE', vederlagskrav([FAST]));
     s.send('TE', { ...FRISTKRAV, innhold: { frister: [{ frist_id: 1, dager: 14 }] } });
-    const frister = new Map([
-      [1, { dato: '2026-10-31', dagmulktbelagt: true, sats: 5000, tattMed: [], ikkeTattMed: [] }],
-    ]);
+    const frister = new Map([[1, 5000]]);
     const frist = (iTide: boolean) => ({
       ...svar(
         'frist',
@@ -51,7 +49,7 @@ it.each([false, true])(
     const dager = revisjon(frist(frafall));
     const kroner = revisjon(vederlag(frafall));
     expect(kroner.verdi.beloep).toBe(100000);
-    expect(dager.verdi.beloep).toBe(60000);
+    expect(dager.verdi.beloep).toBe(70000);
     expect(dager.verdi.frister[0]!.innsigelser ?? []).toEqual(frafall ? [] : ['33.4']);
     const rapport = rapporten([{ sakId: foer[0]!.sak_id, lest: u.journal, u }], '2026-10-31')
       .koene[0]!;

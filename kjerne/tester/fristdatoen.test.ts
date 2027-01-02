@@ -1,10 +1,10 @@
 /**
- * Fristdatoen og fullmakten når en post om fristen er bestridt og erstattet (EO-U77, #3505).
+ * Fristdatoen når en post om fristen er bestridt og erstattet (EO-U77, #3505).
  * Tabellen for CF-30 står i steg 6 i `docs/vedlegg/maalbilde-kjernen-2026-12/byggestegene.md`.
  */
 
 import { describe, expect, it } from 'vitest';
-import type { Forlengelse } from '../spor/frist/utledning.ts';
+import { enighetenOmDagene, type Forlengelse } from '../spor/frist/utledning.ts';
 import { datoVedFristkrav, fristUtenSaken } from '../spor/frist/visning.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
@@ -12,6 +12,7 @@ import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
+import { dageneTilSammen } from './dagenetilsammen.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 
@@ -89,8 +90,7 @@ const revisjonen = (dager: number[]): Handling => ({
 });
 
 /**
- * Dagene i sakene etter stegene, med kodene til sakene. `verdsettes` er saken fullmakten regnes i, og
- * `endre` endrer de lagrede radene før kjernen leser dem.
+ * Dagene i sakene etter stegene, med kodene til sakene. `endre` endrer de lagrede radene før kjernen leser dem.
  */
 async function sakeneEtter(steg: Handling[], endre: (rader: string) => string = (x) => x) {
   const forloep: Forloep = {
@@ -115,18 +115,14 @@ async function sakeneEtter(steg: Handling[], endre: (rader: string) => string = 
   return sakene;
 }
 
-/** Dagene for fristen, for fullmakten og for seg, som saken, fristen og dagene. */
-async function dagene(
-  steg: Handling[],
-  { verdsettes, endre }: { verdsettes?: string; endre?: (rader: string) => string } = {}
-) {
+/** Dagene for fristen og for seg, som saken, fristen og dagene. */
+async function dagene(steg: Handling[], { endre }: { endre?: (rader: string) => string } = {}) {
   const sakene = await sakeneEtter(steg, endre);
-  const l = forlengelseneISakene(sakene, verdsettes);
+  const l = forlengelseneISakene(sakene);
   const kort = (x: (Forlengelse & { sakId: string })[]) =>
     x.map((f) => [f.sakId, f.fristId, f.dager]);
   return {
     fristen: kort(l.iEndringsordrene),
-    fullmakten: kort(l.forFullmakten),
     forSeg: kort(l.ikkeIEndringsordre),
   };
 }
@@ -139,20 +135,19 @@ const erstatning = (dager: number) =>
   endringsordre('EO-2', ['KOE-2'], [post('F2', { 1: dager }, { gjelder: ['KOE-2-f'] })]);
 
 describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U77, EO-U59 regel 1)', () => {
-  it('før byggherren har godkjent 14: fristen og fullmakten bygger på 10', async () => {
+  it('før byggherren har godkjent 14: fristen bygger på 10', async () => {
     const ti = [['EO-1', 1, 10]];
-    expect(await dagene(BESTRIDT)).toEqual({ fristen: ti, fullmakten: ti, forSeg: [] });
+    expect(await dagene(BESTRIDT)).toEqual({ fristen: ti, forSeg: [] });
   });
 
   it.each([
     ['partene er enige om dem', BESTRIDT],
     ['totalentreprenøren krever 20', DELVIS],
   ])(
-    '14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg, og fullmakten på 14',
+    '14 er godkjent, og %s: før den nye endringsordren er sendt, bygger fristen på 10 med de 14 for seg',
     async (_, steg) => {
       expect(await dagene([...steg, svaret('KOE-2', [14])])).toEqual({
         fristen: [['EO-1', 1, 10]],
-        fullmakten: [['KOE-2', 1, 14]],
         forSeg: [['KOE-2', 1, 14]],
       });
     }
@@ -161,41 +156,37 @@ describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U
   it.each([
     [14, [['EO-2', 1, 14]]],
     [0, []],
-  ])('den nye endringsordren er sendt med %i dager: begge bygger på dem', async (dager, ny) => {
+  ])('den nye endringsordren er sendt med %i dager: fristen bygger på dem', async (dager, ny) => {
     expect(await dagene([...BESTRIDT, svaret('KOE-2', [14]), erstatning(dager)])).toEqual({
       fristen: ny,
-      fullmakten: ny,
       forSeg: [],
     });
   });
 
-  it('14 er bare godkjent subsidiært: fullmakten bygger på 10 (GFK-U29 punkt 8)', async () => {
+  it('14 er bare godkjent subsidiært: de vises ikke som godkjent (EO-U77 punkt 2)', async () => {
     expect(await dagene([...DELVIS, svaret('KOE-2', [14], 'avslaatt')])).toEqual({
       fristen: [['EO-1', 1, 10]],
-      fullmakten: [['EO-1', 1, 10]],
       forSeg: [],
     });
   });
 
-  it('partene er enige om 14, selv om enigheten er betinget: fullmakten bygger på 14 (GR-U39)', async () => {
+  it('partene er enige om 14, selv om enigheten er betinget: de 14 vises for seg (EO-U77 punkt 2)', async () => {
     const aksept = { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' };
     expect(await dagene([...DELVIS, svaret('KOE-2', [14], 'avslaatt'), aksept])).toEqual({
       fristen: [['EO-1', 1, 10]],
-      fullmakten: [['KOE-2', 1, 14]],
       forSeg: [['KOE-2', 1, 14]],
     });
   });
 
-  it('byggherren avslår hele kravet: de 10 dagene står for begge (EO-U73 ledd 1)', async () => {
+  it('byggherren avslår hele kravet: de 10 dagene står (EO-U73 ledd 1)', async () => {
     const ti = [['EO-1', 1, 10]];
     const avslaatt = [...BESTRIDT, svaret('KOE-2', [0])];
-    expect(await dagene(avslaatt)).toEqual({ fristen: ti, fullmakten: ti, forSeg: [] });
+    expect(await dagene(avslaatt)).toEqual({ fristen: ti, forSeg: [] });
     const avslag = endringsordre('EO-2', ['KOE-2'], [], {
       avslag: [{ navn: 'A2', gjelder: 'KOE-2-f' }],
     });
     expect(await dagene([...BESTRIDT, avslag])).toEqual({
       fristen: ti,
-      fullmakten: ti,
       forSeg: [],
     });
   });
@@ -206,11 +197,7 @@ describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U
       ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F2'], { 1: 20, 2: 9 }),
       svaret('KOE-2', [0, 8]),
     ];
-    expect((await dagene(steg)).fullmakten).toEqual([
-      ['EO-1', 1, 10],
-      ['KOE-2', 1, 4],
-      ['KOE-2', 2, 8],
-    ]);
+    expect(dageneTilSammen(await sakeneEtter(steg))).toEqual({ 1: 14, 2: 8 });
   });
 
   it('avslaget i den nye endringsordren bestrides i en ny sak: 14 godkjente dager der erstatter de 10 bak avslaget (EO-U73 ledd 1)', async () => {
@@ -221,62 +208,11 @@ describe('10 dager i en endringsordre, bestridt og erstattet med 14 (CF-30, EO-U
     const godkjent = [...BESTRIDT, avslag, ...nySak, svaret('KOE-3', [14])];
     expect(await dagene(godkjent)).toEqual({
       fristen: [['EO-1', 1, 10]],
-      fullmakten: [['KOE-3', 1, 14]],
       forSeg: [['KOE-3', 1, 14]],
     });
     const eo3 = endringsordre('EO-3', ['KOE-3'], [post('F3', { 1: 14 }, { gjelder: ['KOE-3-f'] })]);
     const ny = [['EO-3', 1, 14]];
-    expect(await dagene([...godkjent, eo3])).toEqual({ fristen: ny, fullmakten: ny, forSeg: [] });
-  });
-});
-
-describe('to saker har bestridt den samme posten etter hverandre (EO-U74, EO-U73 ledd 2)', () => {
-  const aksept = { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' };
-  /** Avslaget i KOE-2 er godtatt, og byggherren godkjenner likevel 14 der før KOE-3 bestrider posten. */
-  const steg = [
-    ...DELVIS,
-    svaret('KOE-2', [0]),
-    aksept,
-    revisjonen([14]),
-    ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16 }),
-  ];
-
-  it('dagene for posten telles én gang, fra saken der bestridelsen virker', async () => {
-    expect((await dagene([...steg, svaret('KOE-3', [12])])).fullmakten).toEqual([['KOE-3', 1, 12]]);
-  });
-
-  it('før byggherren svarer i den nye saken, står de 10 dagene, og i den saken er de ikke med', async () => {
-    expect((await dagene(steg)).fullmakten).toEqual([['EO-1', 1, 10]]);
-    expect((await dagene(steg, { verdsettes: 'KOE-3' })).fullmakten).toEqual([]);
-  });
-});
-
-it('bestrider den nye saken bare den ene av to poster, gjelder dagene i den første saken fortsatt for den andre', async () => {
-  const steg = [
-    endringsordre('EO-1', [], [post('F1', { 1: 10 }), post('F2', { 2: 5 })]),
-    ...bestridelsen('KOE-2', 'EO-1', ['F1', 'F2'], { 1: 20, 2: 9 }),
-    svaret('KOE-2', [0, 7]),
-    { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' },
-    revisjonen([14, 8]),
-    ...bestridelsen('KOE-3', 'EO-1', ['F1'], { 1: 16 }),
-    svaret('KOE-3', [12]),
-  ];
-  expect((await dagene(steg)).fullmakten).toEqual([
-    ['KOE-2', 2, 8],
-    ['KOE-3', 1, 12],
-  ]);
-});
-
-describe('fullmakten i saken som selv bestrider posten (EO-U73 ledd 2, arbeidsvalget i #3505)', () => {
-  const annen = endringsordre('EO-2', [], [post('F2', { 1: 3 })]);
-
-  it('dagene posten hadde, er ikke med i fristen de 14 regnes fra, og de andre dagene er det', async () => {
-    const steg = [...BESTRIDT, annen];
-    expect((await dagene(steg, { verdsettes: 'KOE-2' })).fullmakten).toEqual([['EO-2', 1, 3]]);
-    expect((await dagene(steg, { verdsettes: 'KOE-17' })).fullmakten).toEqual([
-      ['EO-1', 1, 10],
-      ['EO-2', 1, 3],
-    ]);
+    expect(await dagene([...godkjent, eo3])).toEqual({ fristen: ny, forSeg: [] });
   });
 });
 
@@ -298,12 +234,9 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
         ['EO-1', 1, 10],
         ['EO-1', 2, 5],
       ],
-      fullmakten: [
-        ['KOE-2', 1, 14],
-        ['KOE-2', 2, 5],
-      ],
       forSeg: [['KOE-2', 1, 14]],
     });
+    expect(dageneTilSammen(await sakeneEtter(steg, sammeNavn))).toEqual({ 1: 14, 2: 5 });
   });
 
   it.each([
@@ -318,12 +251,24 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
         svaret('KOE-2', [14, null]),
         ...aksept,
       ];
-      expect((await dagene(steg)).fullmakten).toEqual([['KOE-2', 1, 14]]);
+      expect(dageneTilSammen(await sakeneEtter(steg))).toMatchObject({ 1: 14, 2: 0 });
     }
   );
 
-  it('byggherren svarer at dagene skal bli 0 for den eneste fristen: fullmakten regner med 0', async () => {
-    expect((await dagene([...BESTRIDT, svaret('KOE-2', [null])])).fullmakten).toEqual([]);
+  it('godtas svaret om at dagene skal bli 0 for den ene fristen, er enigheten om 0 dager for den (EO-U73 ledd 2)', async () => {
+    const steg = [
+      toFrister,
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14, 2: 9 }),
+      svaret('KOE-2', [14, null]),
+      { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' } as Handling,
+    ];
+    const { u } = (await sakeneEtter(steg)).find((s) => s.sakId === 'KOE-2')!;
+    expect([...enighetenOmDagene(u)!.dager.values()]).toEqual([14, 0]);
+  });
+
+  it('byggherren svarer at dagene skal bli 0 for den eneste fristen: de 10 dagene står ikke', async () => {
+    const steg = [...BESTRIDT, svaret('KOE-2', [null])];
+    expect(dageneTilSammen(await sakeneEtter(steg))).toEqual({ 1: 0 });
   });
 
   it('en frist i posten som kravet ikke nevner, står med dagene i endringsordren (EO-U84)', async () => {
@@ -332,10 +277,7 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
       ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }),
       svaret('KOE-2', [14]),
     ];
-    expect((await dagene(steg)).fullmakten).toEqual([
-      ['EO-1', 2, 5],
-      ['KOE-2', 1, 14],
-    ]);
+    expect(dageneTilSammen(await sakeneEtter(steg))).toEqual({ 1: 14, 2: 5 });
   });
 });
 
