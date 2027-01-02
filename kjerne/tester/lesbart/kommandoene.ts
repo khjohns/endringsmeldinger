@@ -2445,7 +2445,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Kommando', 'kommando', 'trekker_bestridelsen', ['kommandoer/bestridelse.ts']],
   [
-    'utledning/bestridelsen.ts',
+    'utledning/krevdefrister.ts',
     'predikat',
     'fristeneSomErKrevd',
     ['kommandoer/bestridelse.ts:fristenErIkkeKrevd'],

@@ -2378,7 +2378,7 @@ dekker = [
 id = "EB-159"
 steg = 8
 regel = "Totalentreprenøren kan trekke bestridelsen av en post eller et avslag for seg, eller i samme brev som et trekk, et nytt krav eller en godtakelse. Bare det saken bestrider, kan trekkes."
-sted = ["kjerne/kommandoer/bestridelse.ts:trekketAvBestridelsen", "kjerne/utledning/bestridelsen.ts:sagtOmPostene"]
+sted = ["kjerne/kommandoer/bestridelse.ts:trekketAvBestridelsen", "kjerne/utledning/krevdefrister.ts:sagtOmPostene"]
 belegg = ["EO-U95", "EO-U97"]
 utfall = "med videre"
 bygget = [
@@ -2430,9 +2430,37 @@ tema = ["bestridelse og fradrag", "fristberegning"]
 dekker = [
   "K:kjerne/kommandoer/bestridelse.ts:kravetIBestridelsen:FRISTKRAVET_UTEN_UTSAGN",
   "K:kjerne/kommandoer/bestridelse.ts:uklartFristkrav:FRISTKRAVET_ER_UKLART",
+  "K:kjerne/kommandoer/bestridelse.ts:uklartFristkrav:FRISTKRAVET_UTEN_UTSAGN",
+  "K:kjerne/kommandoer/bestridelse.ts:fristenGjelderOgsaaAndre:FRISTKRAVET_ER_UKLART",
   "M:F3325ah",
   "M:F3325aj",
   "M:F3325al",
+  "M:F3325ao",
+  "M:F3325ap",
+  "M:F3325aq",
+  "M:F3325au",
+]
+
+[[regel]]
+id = "EB-162"
+steg = 8
+regel = "En frist i kravet er ikke lenger krevd når bestridelsen av alt den gjaldt da kravet ble sendt, er trukket. Byggherren kan ikke endre den i svaret, og den er ikke med i enigheten, fullmakten eller neste endringsordre. Er avslaget godtatt uten et trekk, kan byggherren fortsatt svare på nytt."
+sted = ["kjerne/utledning/krevdefrister.ts:fristeneSomErKrevd", "kjerne/kommandoer/bestridelse.ts:fristenErIkkeKrevd"]
+belegg = ["EO-U76 punkt 1", "EO-U84", "EO-U92", "EO-U96"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/trekkavbestridelsen.test.ts: byggherren kan ikke endre F1 i svaret",
+  "kjerne/tester/trekkavbestridelsen.test.ts: F1 er ikke med i enigheten neste endringsordre gjengir",
+  "kjerne/tester/trekkavbestridelsen.test.ts: F1 er ute av det saken bestrider når fullmakten regnes",
+]
+tema = ["bestridelse og fradrag", "fristberegning"]
+dekker = [
+  "K:kjerne/kommandoer/bestridelse.ts:fristenErIkkeKrevd:FRISTEN_ER_IKKE_KREVD",
+  "M:F3325ar",
+  "M:F3325as",
+  "M:F3325at",
+  "M:F3325av",
+  "M:F3325aw",
 ]
 
 [[ikke_regel]]

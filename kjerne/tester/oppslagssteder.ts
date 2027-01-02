@@ -90,7 +90,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'src/lib/kjernesak/vederlagskrav.ts': { sisteVarselsvar: 1 },
   },
   'Svarberegning.svar': {
-    'kjerne/utledning/bestridelsen.ts': { 'sagtOmPostene.aksepten': 1 },
+    'kjerne/utledning/krevdefrister.ts': { 'sagtOmPostene.aksepten': 1 },
     'kjerne/utledning/varslene.ts': { settDokumenteneVedSvaret: 1 },
     'kjerne/kommandoer/nyttelast.ts': { aksepten: 1 },
     'kjerne/spor/vederlag/visning.ts': { enighetenIVederlaget: 1 },

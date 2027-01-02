@@ -10,7 +10,8 @@ import {
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
 import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
-import { ikkeTrukket, postenISaken, virksommeBestridelser } from './bestridelsen.ts';
+import { postenISaken, virksommeBestridelser } from './bestridelsen.ts';
+import { ikkeTrukket } from './krevdefrister.ts';
 import {
   bestridtAvFristkravet,
   bestridtAvKravet,

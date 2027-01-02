@@ -4,7 +4,7 @@
  * er kjernens utregning (B-13). Fristdagene verdsettes per frist med satsen og datoen i
  * fristtabellen (`server/kontraktsfrister.ts`).
  */
-import { fristeneSomErKrevd } from '../kjerne/utledning/bestridelsen.ts';
+import { fristeneSomErKrevd } from '../kjerne/utledning/krevdefrister.ts';
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
 import { svaretsVarsel } from '../kjerne/kommandoer/standpunkter.ts';

@@ -21,7 +21,7 @@ export { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.t
 export { endringsordrenGirEnighet } from '../spor/forhold/utledning.ts';
 export { enighetenOmDagene } from '../spor/frist/utledning.ts';
 export { innholdIVederlaget, kravposterI, venterPaaTilbud } from '../spor/vederlag/format.ts';
-export { fristeneSomErKrevd } from '../utledning/bestridelsen.ts';
+export { fristeneSomErKrevd } from '../utledning/krevdefrister.ts';
 export { bestridelseneIEndringsordren } from '../utledning/endringsordre.ts';
 export { enighetensVirkning } from '../utledning/predikater.ts';
 export { KJERNE } from '../versjon.ts';

@@ -7541,7 +7541,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175b',
     feilklasse: 'en post som er ute av kravet, er fortsatt bestridt (EO-U76 punkt 1, EO-U97)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['gjelder: krevdI(tidligere)', 'gjelder: []']],
     mal: ['TB-23', 'en ny kravversjon uten kravposten om V2'],
     forutsetninger: [
@@ -8831,7 +8831,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280d',
     feilklasse:
       'posten er fortsatt bestridt når totalentreprenøren har godtatt at hele kravet er avslått (EO-U74)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['!avslaatt.includes(b)', 'b']],
     mal: ['RT-03 og RT-50', 'RT-32: varselet kom for sent'],
   },
@@ -9080,7 +9080,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280l',
     feilklasse:
       'bestridelsen varer til forholdet er avklart når avslaget på kravet er godtatt (EO-U93)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['!avslaatt.includes(b)', '!u.forholdAvklart || !avslaatt.includes(b)']],
     mal: ['F-3325-2'],
   },
@@ -9088,7 +9088,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280m',
     feilklasse:
       'et nytt krav starter ikke bestridelsen igjen etter at avslaget er godtatt eller kravet er trukket (EO-U76 punkt 4)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['bestridt: krevdI([k])', 'bestridt: []']],
     mal: ['BO-06 og BO-07', 'TB-04', 'TB-09'],
   },
@@ -11628,7 +11628,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325k',
     feilklasse:
       'et trekk av kravet og et godtatt avslag avslutter også bestridelsen av en post uten krav (EO-U94, EO-U95, EO-U97)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [
       [
         'krav.flatMap((k) => utsagneneDetGjelder(alle, { krav: k }))',
@@ -11646,7 +11646,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3325l',
     feilklasse: 'bestridelsen er ikke over når innsigelsen etter punkt 32.2 er godtatt (EO-U94)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [
       [
         'u.bortfall[k.id]?.utsagn === utsagn',
@@ -11682,7 +11682,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325p',
     feilklasse:
       'bestridelsen er bare over for det ene av to avslag som lot den samme posten stå (EO-U76 punkt 3)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['gjelder.some((x) => gjelderSammePost(b, x))', 'gjelder.includes(b)']],
     mal: ['er ikke bestridt når det ene kravet er trukket'],
   },
@@ -11722,7 +11722,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325v',
     feilklasse:
       'to avslag som lot den samme posten stå, er ikke begge bestridt når kravet mot det ene står (EO-U76 punkt 3)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['bestridt.some((x) => gjelderSammePost(b, x))', 'bestridt.includes(b)']],
     mal: ['er én post, som er bestridt så lenge'],
   },
@@ -11831,7 +11831,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3325ag',
     feilklasse: 'trekket av bestridelsen avslutter den ikke (EO-U95)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [["...(x.art === 'trekk_av_bestridelse'", "...(x.art === ('' as never)"]],
     mal: ['TB-02 og TB-03', 'TB-20'],
   },
@@ -11920,14 +11920,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3325ar',
     feilklasse: 'en frist er fortsatt krevd når bestridelsen av posten er trukket (EO-U96)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['return !gjelder.length || gjelder.some((b) => staar.has(b));', 'return true;']],
     mal: ['byggherren kan ikke endre F1 i svaret', 'F1 er ikke med i enigheten'],
   },
   {
     id: 'F3325as',
     feilklasse: 'byggherren kan ikke svare på nytt etter et godtatt avslag (EO-U92)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['!over.get(b)?.trukket', '!over.has(b)']],
     mal: ['EO-U92: er avslaget godtatt uten et trekk'],
   },
@@ -11948,7 +11948,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3325av',
     feilklasse: 'et trekk glemmes når et senere svar godtas (EO-U96)',
-    fil: `${K}/utledning/bestridelsen.ts`,
+    fil: `${K}/utledning/krevdefrister.ts`,
     endringer: [['trukket || over.get(b)?.trukket === true', 'trukket']],
     mal: ['et trekk står når et senere svar godtas'],
   },

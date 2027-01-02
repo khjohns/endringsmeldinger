@@ -9,7 +9,7 @@ import { enighetsveien } from '../kommandoer/handlinger.ts';
 import { lesJournal } from '../format/leser.ts';
 import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
-import { fristeneSomErKrevd } from '../utledning/bestridelsen.ts';
+import { fristeneSomErKrevd } from '../utledning/krevdefrister.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Handling } from './klient.ts';
 import {

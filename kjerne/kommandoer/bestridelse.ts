@@ -34,12 +34,8 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import {
-  fristeneSomErKrevd,
-  ikkeOpphevet,
-  postenISaken,
-  virksommeBestridelser,
-} from '../utledning/bestridelsen.ts';
+import { ikkeOpphevet, postenISaken, virksommeBestridelser } from '../utledning/bestridelsen.ts';
+import { fristeneSomErKrevd } from '../utledning/krevdefrister.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,

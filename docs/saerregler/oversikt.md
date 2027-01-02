@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1526 | 288 | 138 | 793 | 307 | 109 |
+| **Kjernen** | 1527 | 288 | 138 | 794 | 307 | 109 |
 | **Serveren og basen** | 481 | 173 | 0 | 290 | 18 | 64 |
 
 ## Per del
@@ -20,7 +20,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Hva partene kan sende (KO)](#ko) | 187 | 15 | 2 | 113 | 57 | 9 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 192 | 27 | 1 | 115 | 49 | 6 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 46 | 1 | 90 | 19 | 17 |
-| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 161 | 56 | 77 | 18 | 10 | 37 |
+| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 162 | 56 | 77 | 19 | 10 | 37 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 139 | 35 | 10 | 47 | 47 | 7 |
 | [Brevet og blanketten (TK)](#tk) | 155 | 30 | 7 | 90 | 28 | 5 |
 | [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 78 | 0 | 118 | 9 | 49 |
@@ -36,7 +36,7 @@ Radene stegene som ikke er bygget, skal ta. [Stegene](../vedlegg/maalbilde-kjern
 | --- | --- | --- | --- | --- | --- | --- |
 | Steg 6 | 127 | 70 | 40 | 11 | 6 | 25 |
 | Steg 7 | 53 | 38 | 3 | 0 | 12 | 11 |
-| Steg 8 | 246 | 118 | 95 | 20 | 13 | 32 |
+| Steg 8 | 247 | 118 | 95 | 21 | 13 | 32 |
 
 ## Per tema
 
@@ -45,11 +45,11 @@ En rad kan ha flere temaer, og noen har ingen.
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
 | Rapporten, sakslisten og visningen | 110 | 68 | 39 | 3 | 0 | 13 |
-| Bestridelse og fradrag | 152 | 59 | 61 | 20 | 12 | 23 |
+| Bestridelse og fradrag | 153 | 59 | 61 | 21 | 12 | 23 |
 | Flere saker | 118 | 53 | 17 | 41 | 7 | 19 |
 | Endringsordren og flere saker | 76 | 51 | 23 | 1 | 1 | 20 |
 | Papirordre | 56 | 40 | 3 | 1 | 12 | 14 |
-| Fristberegning | 105 | 32 | 13 | 49 | 11 | 11 |
+| Fristberegning | 106 | 32 | 13 | 50 | 11 | 11 |
 | Godkjenning | 59 | 30 | 0 | 23 | 6 | 18 |
 | Fullmakt | 57 | 29 | 3 | 24 | 1 | 14 |
 | Negative beløp | 55 | 16 | 25 | 12 | 2 | 8 |
@@ -1375,6 +1375,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-159 | Totalentreprenøren kan trekke bestridelsen av en post eller et avslag for seg, eller i samme brev som et trekk, et nytt krav eller en godtakelse. Bare det saken bestrider, kan trekkes. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: TB-02 og TB-03: bestridelsen av V2 trekkes alene, eller i samme brev som kravet<br>kjerne/tester/trekkavbestridelsen.test.ts: TB-20: bestridelsen av F1 trekkes når avslaget godtas<br>kjerne/tester/trekkavbestridelsen.test.ts: bare det som er bestridt i saken, kan trekkes |
 | EB-160 | Trekkes bestridelsen av en post, må kravet for den trekkes i samme brev. Har byggherren svart på kravet, må de svare på nytt på det som står igjen, og det gamle svaret kan ikke godtas. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: TB-14: kravet for V2 trekkes i samme brev som bestridelsen<br>kjerne/tester/trekkavbestridelsen.test.ts: TB-17: byggherren må svare på nytt, og det gamle svaret kan ikke godtas<br>kjerne/tester/trekkavbestridelsen.test.ts: et svar som endrer F1, kan ikke godtas i samme brev som bestridelsen av F1 trekkes |
 | EB-161 | Gjelder flere poster den samme fristen, og er ikke alle bestridt, sier fristkravet hvilke det gjelder. Dagene i de andre postene står og kommer i tillegg. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: %s: kravet for F1 alene, godkjent, og dagene i F2 blir til sammen riktig antall dager<br>kjerne/tester/trekkavbestridelsen.test.ts: M6: kravet sier hvilke poster det gjelder når F2 ikke lenger er bestridt |
+| EB-162 | En frist i kravet er ikke lenger krevd når bestridelsen av alt den gjaldt da kravet ble sendt, er trukket. Byggherren kan ikke endre den i svaret, og den er ikke med i enigheten, fullmakten eller neste endringsordre. Er avslaget godtatt uten et trekk, kan byggherren fortsatt svare på nytt. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: byggherren kan ikke endre F1 i svaret<br>kjerne/tester/trekkavbestridelsen.test.ts: F1 er ikke med i enigheten neste endringsordre gjengir<br>kjerne/tester/trekkavbestridelsen.test.ts: F1 er ute av det saken bestrider når fullmakten regnes |
 | EB-73 | En påberopelse sendt utenfor løsningen kan ikke legges til med en bestridelse. | faller | OV-U150 punkt 1 og 2: Et dokument endrer ikke utfallet, og en ny sak begynner med at påberopelsen sendes som brev. En påberopelse kan da ikke legges til, så sperren har ikke noe å gjelde for. |
 | EB-93 | Et lavere krav som er lagt til fra utenfor løsningen, trenger ikke en bekreftelse. | faller | OV-U150 punkt 1: Et krav i et dokument endrer ikke utfallet, så unntaket fra OV-U143 har ikke noe å gjelde for. Sendes kravet som brev, gjelder bekreftelsen. |
 | EB-96 | Har totalentreprenøren trukket kravpostene eller kravet om særskilt vederlagsjustering mot det de bestrider, kan de ikke kreve det på nytt i den samme saken. For fristen finnes ikke sperren: Et nytt fristkrav godtas, men bestridelsen virker ikke igjen. | faller | EO-U76 punkt 4: De kan kreve noe for posten igjen i den samme saken, også for fristen, og posten er da bestridt igjen. Unntakene står i EB-154. Er saken avsluttet, går kravet i en ny sak (OV-U150, OV-U151). |

@@ -12,7 +12,7 @@ import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
-import { detSomErKrevd, fristeneSomErKrevd } from '../../utledning/bestridelsen.ts';
+import { detSomErKrevd, fristeneSomErKrevd } from '../../utledning/krevdefrister.ts';
 import { bestridtAvFristkravet, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
