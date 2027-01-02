@@ -15,7 +15,7 @@ export { endringsordretittel } from '../frosset/brevtekst.ts';
 export { dager } from '../frosset/ordlyd.ts';
 export { kroner } from '../frosset/tekst.ts';
 export { utled } from '../sakstyper/register.ts';
-export { betegnelsen, fristnoekkel } from '../spor/frist/format.ts';
+export { betegnelsen, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 export { SakErIkkeLest } from '../kommandoer/bestridelse.ts';
 export { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 export { endringsordrenGirEnighet } from '../spor/forhold/utledning.ts';
