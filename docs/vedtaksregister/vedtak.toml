@@ -27296,6 +27296,76 @@ tekst = '''
 Endringsordren gir 5 dager for frist A og 5 dager for frist B. Totalentreprenøren krever 40 dager for A og vil at B skal bli 0. Så trekker de bestridelsen av dagene for A. Da står bare kravet om 0 dager igjen. Kravet om 0 dager kan stå alene.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "EO-U99"
+dato = 2027-01-02
+hvem = "oppdragsgiver"
+kilde = ["#3303", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 26 i [8304759929](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8304759929), ordrett: «Er en post bestridt når totalentreprenøren ikke krever noe for den?» Eksempelet, ordrett derfra: «Endringsordren gir 180 000 kr for V1 og 50 000 kr for V2. Totalentreprenøren er uenig i begge, men krever bare 300 000 kr for V1. Byggherren sender en ny endringsordre på 240 000 kr for V1, og V2 står på 50 000 kr.» A og B er ordrett fra spørsmål 1 i [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3303#issuecomment-8304592194), med eksempelet foran.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 2.1, ordrett: «26 A. Det er BHs "ansvar" å ikke utstede endringsordre hvis noe ikke er avklart med TE. Og er TE likevel uenig i EO, da kan han alltids sende nye KOE.» ([8304759929](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8304759929)). Valgt: A.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u49" },
+  { art = "endrer", vedtak = "eo-u59" },
+  { art = "endrer", vedtak = "eo-u76" },
+  { art = "endrer", vedtak = "eo-u94" },
+  { art = "endrer", vedtak = "eo-u95" },
+  { art = "endrer", vedtak = "eo-u96" },
+  { art = "endrer", vedtak = "eo-u97" },
+]
+folge = '''
+**Oppdragsgivers begrunnelse**, ordrett: «Det er BHs "ansvar" å ikke utstede endringsordre hvis noe ikke er avklart med TE. Og er TE likevel uenig i EO, da kan han alltids sende nye KOE.» **Oppdragsgiver fikk opplyst** ([8304759929](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8304759929)) at svaret går mot EO-U97 («Ja, til de trekker bestridelsen»), og at varselet om V2 skal kunne brukes i en ny sak, men at det ikke er prøvd. **Hva svaret endrer:** (1) EO-U97: «Ja, til de trekker bestridelsen eller en ny endringsordre gjør den opp» gjelder ikke lenger, og skjemaet spør ikke om posten uten krav. At uenigheten er over for en post når kravet for den trekkes eller avslaget godtas, står. (2) EO-U94: Post 2 er ikke bestridt. Resten står. (3) EO-U95: Post 2 er ikke bestridt når det ikke er krevd noe for den, og skjemaet spør ikke om den. Et trekk gjelder fortsatt bare det som trekkes. (4) EO-U59 regel 6, EO-U76 punkt 1 og EO-U49 punkt 39: En ny endringsordre trenger ikke et utsagn om en post det ikke er krevd noe for. (5) EO-U76 punkt 3, siste setning, om en bestridt post uten krav, har ikke lenger noe å gjelde for. **Lesning, og ikke oppdragsgivers ord:** (a) Det samme gjelder dager, fradrag og avslag i endringsordren. (b) Totalentreprenøren kan også kreve noe for V2 i den samme saken, så lenge den er åpen og har sagt at de er uenige i V2. Da er V2 bestridt fra det brevet. (c) En annen sak kan kreve noe for V2 først, fordi den første ikke holder posten av. At bare én sak om gangen kan bestride en post, står (EO-U49 punkt 38). (d) Et varsel uten krav gjør ikke posten bestridt. Den nye endringsordren stenger saken, også når totalentreprenøren har varslet om V2. Varselet kan brukes i en ny sak med datoen det har (VS-U146 punkt 10). (e) Totalentreprenøren avslutter uenigheten om en post ved å trekke kravet for den. De trenger ikke å trekke bestridelsen i tillegg, og det er ikke lenger en egen handling. «De trekker bestridelsen av posten» i EO-U95, og at de sier at posten ikke lenger bestrides, i EO-U76 punkt 1 a, har da ikke noe å gjelde for. Det EO-U96 sier når bestridelsen av en post trekkes, gjelder når kravet for den trekkes: Gjaldt fristkravet flere poster samlet, oppgir de i samme brev dagene de fortsatt krever, og byggherren svarer på nytt. (f) Har totalentreprenøren godtatt et beløp eller dager for en post, må den nye endringsordren fortsatt føre det (EO-U74, EO-U92). (g) Byggherren kan ikke erstatte V2 i den nye endringsordren, fordi V2 ikke er bestridt (EO-U59 regel 6). (h) EO-U54, EO-U55 og EO-U62 står: Det første brevet sier hvilke poster totalentreprenøren er uenig i, og saken kan bare ha krav om dem. (i) Gjør en endringsordre på papir opp alt det er krevd noe for, holder ikke en post uten krav saken åpen (EO-U49 punkt 57). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md#ikke-krevd) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Endringsordren gir 180 000 kr for V1 og 50 000 kr for V2. Totalentreprenøren er uenig i begge, men krever bare 300 000 kr for V1. Byggherren sender en ny endringsordre på 240 000 kr for V1. Er V2 bestridt når totalentreprenøren ikke krever noe for den? Nei. V2 står, og endringsordren sier det. Totalentreprenøren kan kreve noe for V2 i en ny sak.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Endringsordren gir 180 000 kr for V1 og 50 000 kr for V2. Totalentreprenøren er uenig i begge, men krever bare 300 000 kr for V1. Byggherren sender en ny endringsordre på 240 000 kr for V1. Er V2 bestridt når totalentreprenøren ikke krever noe for den? Ja, som i dag. Byggherren må føre V2 på nytt, og totalentreprenøren må trekke bestridelsen for å avslutte den.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U100"
+dato = 2027-01-02
+hvem = "oppdragsgiver"
+kilde = ["#3303", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 27 i [8305132562](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8305132562), ordrett: «Kan et krav eller et svar i saken gi mindre enn det som står?» Eksempelet, slik det ble tegnet for oppdragsgiver, ordrett derfra: «Endringsordre EO-1 gir 180 000 kr for V1.» «Totalentreprenøren er uenig og krever 300 000 kr.» «Byggherren mener nå at 150 000 kr er riktig.» A og B er ordrett derfra, med eksempelet og spørsmålet foran. «Med A kan de bare kreve mer» er skrevet «De kan bare kreve mer».'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 2.1, ordrett: «Ja 27A er ok hvis det fører til en bedre arkitektur» ([8305132562](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8305132562)). Valgt: A.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u73" },
+  { art = "endrer", vedtak = "eo-u89" },
+  { art = "endrer", vedtak = "eo-u90" },
+  { art = "opphever", vedtak = "eo-u98" },
+  { art = "snevrer inn", vedtak = "vs-u146" },
+  { art = "presiserer", vedtak = "eo-u81" },
+  { art = "presiserer", vedtak = "eo-u84" },
+]
+folge = '''
+**Vilkåret i svaret**, ordrett: «hvis det fører til en bedre arkitektur». Det er oppfylt når PR-en som bygger vedtaket, viser at det [vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3303#issuecomment-8304592194) sier, holder: Fire avvisninger går ut og to kommer inn, det særskilte feltet for at noe skal bli 0, faller bort, og det gjør også bekreftelsen av et krav og et svar som er lavere enn det som står. Holder det ikke, stopper byggingen, og spørsmålet tas opp igjen med oppdragsgiver ([8305132562](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8305132562)). **Kjente ulemper**, ordrett derfra: «Det tar ett brev mer når byggherren vil sette noe ned. Partene kan ikke flytte dager mellom to frister i samme sak, for eksempel fra 20 og 5 til 40 og 0. Codex var uenig og ville beholdt B.» **Oppdragsgiver fikk også opplyst**, ordrett: «at svaret går mot EO-U73 og EO-U89, og at EO-U98 ikke lenger trengs». **Hva svaret endrer:** (1) EO-U73 punkt 3: Et krav som er mindre enn posten eller dagene, kan ikke sendes, heller ikke etter en bekreftelse. (2) EO-U89: Byggherren kan ikke svare i saken at noe skal bli lavere enn det som står, heller ikke etter en bekreftelse. Det som står igjen av EO-U89, er siste setning om tallene, for tilfellene der de ikke kan sammenlignes med det som står. (3) EO-U98: Et krav om 0 dager for en frist endringsordren gir dager for, kan ikke sendes, så valget oppstår ikke. **Det som står:** Regelen gjelder kravet og svaret i saken. I en ny endringsordre kan byggherren fortsatt sette ned en post, et fradrag eller dager når de bekrefter det (EO-U83). EO-U81 og EO-U82 om fradrag står. Et avslag er fortsatt et eget valg og lar det som står, stå (EO-U73 punkt 1). Et svar kan fortsatt ikke være høyere enn kravet (KA-U88 punkt 3). **Lesning, og ikke oppdragsgivers ord:** (a) For et fradrag betyr «mer» et mindre fradrag, 0 kr eller et beløp til totalentreprenøren (EO-U81). Byggherren kan altså svare 0 kr på et krav mot et fradrag, men ikke at fradraget skal bli større. (b) For dager gjelder det hver frist. Totalentreprenøren kan da ikke kreve 0 dager for en frist endringsordren gir dager for, og en frist de ikke vil ha mer for, står uendret (EO-U84). (c) Er tallet det samme som det som står, er det heller ikke mer. Byggherren avslår i stedet. (d) Gjelder flere krav den samme posten, er det summen av dem som må være mer enn posten. Det samme gjelder byggherrens svar, og dagene når kravet gjelder flere poster samlet. Trekkes ett av kravene, må summen av resten fortsatt være mer, ellers trekker totalentreprenøren også resten eller krever mer. (e) Oppdragsgiver har ikke svart på hva som gjelder når tallene ikke kan sammenlignes, for eksempel enhetspriser mot fast sum. Regelen brukes ikke da, og kravet og svaret tas imot som før. Det gjelder også når byggherren selv sier at et fradrag uten beløp ikke blir mindre (EO-U88). At byggherren bekrefter når et fradrag uten beløp faller helt bort, står derfor (EO-U90). (f) 0 kr er alltid lavere enn en post uten beløp, for eksempel regningsarbeid. Byggherren kan da ikke svare 0 kr. Det endrer det oppdragsgiver godkjente 1.1 i EO-U90, at byggherren kan svare 0 kr på regningsarbeid uten beløp når de bekrefter det. (g) Har byggherren en innsigelse, gjelder regelen hvert tall i svaret. Er det de mener hvis innsigelsen fører fram, ikke mer enn det som står, oppgir de ikke et lavere tall. Da sier svaret at det som står, står for det tilfellet, som når kravet er tapt. Det snevrer inn VS-U146 punkt 15, også der det sier at de godkjenner 0 dager når fremdriften ikke ble hindret. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md#mer-enn-det-som-staar) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3303.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Endringsordre EO-1 gir 180 000 kr for V1. Totalentreprenøren er uenig og krever 300 000 kr. Byggherren mener nå at 150 000 kr er riktig. Kan et krav eller et svar i saken gi mindre enn det som står? Nei. Byggherren kan avslå kravet eller gi mer enn 180 000 kr. Vil de ned til 150 000 kr, må de sende en ny endringsordre. Det samme gjelder totalentreprenøren. De kan bare kreve mer enn endringsordren ga, ikke mindre.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Endringsordre EO-1 gir 180 000 kr for V1. Totalentreprenøren er uenig og krever 300 000 kr. Byggherren mener nå at 150 000 kr er riktig. Kan et krav eller et svar i saken gi mindre enn det som står? Byggherren kan skrive 150 000 kr rett i svaret, etter en bekreftelse.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''

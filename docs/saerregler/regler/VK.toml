@@ -865,8 +865,9 @@ sted = [
   "kjerne/regler/vederlag.ts:resultatAvBeloep",
   "kjerne/spor/vederlag/format.ts:standpunktIVederlaget",
 ]
-belegg = ["EO-U73 punkt 2"]
+belegg = ["EO-U73 punkt 2", "EO-U100"]
 utfall = "med videre"
+endring = "EO-U100: Gjelder bare et krav mot et fradrag (EO-U81). For en post kan byggherren ikke svare 0 kr."
 grunn = "Valget «skal bli 0 kr» utenom delvis med 0 kr gir UGYLDIG_VURDERING, uten egen feilinnføring. At det bare gjelder en bestridt post som står, og ikke et fradrag, kontrolleres i bestridelsen."
 dekning = "mangler"
 i_det_nye = "Bestridelse: «Skal bli 0 kr» finnes ikke. 0 kr har bare én betydning."
@@ -881,9 +882,10 @@ sted = [
   "kjerne/spor/vederlag/format.ts:vederlagskravetErAvslaatt",
   "kjerne/regler/vederlag.ts:beregnVederlag",
 ]
-belegg = ["EO-U73 punkt 1 og 2"]
+belegg = ["EO-U73 punkt 1 og 2", "EO-U100"]
 tester = ["kjerne/tester/kravmotfradrag.test.ts"]
 utfall = "med videre"
+endring = "EO-U100: Byggherren kan bare si at noe skal bli 0 kr når kravet gjelder et fradrag. For en post avslår de."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridte poster og «skal bli 0 kr» finnes ikke."
@@ -1239,9 +1241,10 @@ sted = [
   "kjerne/regler/vederlag.ts:resultatAvBeloep",
   "kjerne/regler/vederlag.ts:beregnVederlag",
 ]
-belegg = ["OV-U115 punkt 23 og 24", "EO-U73 punkt 2"]
+belegg = ["OV-U115 punkt 23 og 24", "EO-U73 punkt 2", "EO-U100"]
 tester = ["kjerne/tester/kravpostene.test.ts"]
 utfall = "med videre"
+endring = "EO-U100: Byggherren kan bare mene at det skal bli 0 kr når kravet gjelder et fradrag."
 grunn = "Verken feilkode eller feilinnføring. OV-U115 punkt 23 sier at kravet ikke er prinsipalt avslått når den særskilte vederlagsjusteringen er uten fast sum. Det holder her."
 dekning = "mangler"
 i_det_nye = "Etiketter for svaret: Avslag utledes ikke noe sted."

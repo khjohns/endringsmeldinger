@@ -511,7 +511,9 @@
     "EO-U97",
     "EO-U98",
     "GFK-U55",
-    "LV-U126"
+    "LV-U126",
+    "EO-U99",
+    "EO-U100"
   ],
   "venter_paa": [
     "#1525",
@@ -689,6 +691,21 @@
       "dato": "2027-01-02",
       "forhold": "LV-U126, #3670",
       "hva": "Setningen om at byggherren er enig i forholdet, viser til beskrivelsen i endringsordren."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "EO-U99, #3303",
+      "hva": "En post er bare bestridt når totalentreprenøren har krevd noe for den. Skjemaet spør ikke lenger om poster uten krav."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "EO-U100, #3303",
+      "hva": "Kravet og svaret i saken kan ikke gi mindre enn det som står. Byggherren avslår eller sender en ny endringsordre."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "Spørsmål 25, #3670",
+      "hva": "D-3: ordlyden når noen av dagene i endringsordren ble avklart i et tidligere brev."
     }
   ]
 }
