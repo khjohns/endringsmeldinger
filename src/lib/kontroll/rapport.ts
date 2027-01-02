@@ -423,7 +423,7 @@ export const SLIK_LESES_SUMMENE: readonly { spoersmaal: string; svar: string }[]
   },
   {
     spoersmaal: 'Hva er sammenfall?',
-    svar: 'Byggherrens svar stemmer med kravet, eller totalentreprenøren har godtatt svaret. Har totalentreprenøren godtatt et svar før, må de også godta et nytt svar på det samme kravet.',
+    svar: 'Byggherrens svar stemmer med kravet, eller totalentreprenøren har godtatt svaret. Har totalentreprenøren godtatt et svar på kravet, gir et nytt svar først sammenfall når de godtar det også.',
   },
   {
     spoersmaal: 'Hvorfor er ikke svarene og sammenfallet lagt sammen?',
