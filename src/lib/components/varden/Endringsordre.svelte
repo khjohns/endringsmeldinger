@@ -8,7 +8,6 @@
 -->
 <script lang="ts">
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
-  import type { Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
   import {
     bestridtEndringsordre,
     endretStandpunkt,
@@ -59,6 +58,8 @@
     utenValg,
     idFor,
     versjonene,
+    virkningene,
+    type Brevgrunnlag,
     kraveneI,
     type EoUtfylling,
     type Kandidat,
@@ -68,7 +69,7 @@
     type Utstedelsesforsoek,
     foersteFeltUnder,
   } from './endringsordre';
-  import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
+  import { ENDRINGSORDREN, SAKSLISTE, USENDT } from './tekster';
 
   let {
     sakId,
@@ -76,6 +77,7 @@
     hentMerking,
     kandidater,
     hentSak,
+    gjenoppta = null,
     onsendt,
     onavbrutt,
     onpanel,
@@ -90,6 +92,8 @@
     kandidater: readonly Kandidat[];
     /** Saken med journalen og versjonen, lest når byggherren legger den til. */
     hentSak: (sakId: string) => Promise<SakIProsjektet>;
+    /** Et forsøk med usikkert utfall fra før siden ble lastet på nytt. */
+    gjenoppta?: Utstedelsesforsoek | null;
     onsendt: (sakId: string) => void;
     onavbrutt: () => void;
     /** Tittelen, til panelet til venstre. */
@@ -100,13 +104,11 @@
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
 
-  let u = $state<EoUtfylling>({
-    tittel: '',
-    paaleggerEndring: null,
-    beskrivelse: '',
-  });
-  let sakene = $state<KoeISkjemaet[]>([]);
-  let valg = $state<Postvalg>({ poster: [], avslag: [] });
+  const startforsoek = untrack(() => gjenoppta);
+  const start = startforsoek?.grunnlag;
+  let u = $state<EoUtfylling>(start?.u ?? { tittel: '', paaleggerEndring: null, beskrivelse: '' });
+  let sakene = $state<KoeISkjemaet[]>(start?.sakene ?? []);
+  let valg = $state<Postvalg>(start?.valg ?? { poster: [], avslag: [] });
   let aapenVederlag = $state<string | null>(null);
   let aapenFrist = $state<string | null>(null);
   let henter = $state<string[]>([]);
@@ -115,7 +117,10 @@
   let feil = $state<Record<string, string>>({});
   let oppsummering = $state<HTMLElement | null>(null);
   let merking = $state<Saksmerking | null>(null);
-  let kontroll = $state<(Kontrollbrev & { kommando: Record<string, unknown> }) | null>(null);
+  /** Alt brevkontrollen viser og sender, laget samtidig, også om skjemaet endres mens nummeret hentes. */
+  let kontroll = $state.raw<{ brevet: Kontrollbrev; grunnlag: Brevgrunnlag } | null>(
+    startforsoek && { brevet: startforsoek.kontrollertBrev, grunnlag: startforsoek.grunnlag }
+  );
   const smal = medietreff(SMAL);
 
   untrack(() => hentMerking()).then(
@@ -300,14 +305,8 @@
     postene();
   }
 
-  /**
-   * Kommandoen og sakene slik skjemaet var da byggherren ba om brevet. Brevkontrollen viser brevet
-   * av dem, og sendingen sender dem, også om skjemaet endres mens nummeret hentes (MM-U32, MM-U58).
-   */
-  let grunnlaget = $state.raw<{ kommando: Utstedelse; sakene: KoeISkjemaet[] } | null>(null);
-
   /** Brevet med nummeret EO-saken vil få nå (LV-U46), eller en feil ved feltet. */
-  async function brevet(g: { kommando: Utstedelse; sakene: KoeISkjemaet[] }) {
+  async function brevet(g: Brevgrunnlag) {
     try {
       merking = await hentMerking();
     } catch (e) {
@@ -359,11 +358,16 @@
         );
     }
     if (!Object.keys(ny).length) {
-      const g = {
-        kommando: kommandoen($state.snapshot(u), $state.snapshot(sakene), $state.snapshot(valg)),
-        sakene: $state.snapshot(sakene),
+      const naa = $state.snapshot({ u, sakene, valg }) as Pick<
+        Brevgrunnlag,
+        'u' | 'sakene' | 'valg'
+      >;
+      const grunnlag: Brevgrunnlag = {
+        ...naa,
+        kommando: kommandoen(naa.u, naa.sakene, naa.valg),
+        virkninger: virkningene(naa.sakene, naa.valg),
       };
-      const brev = await brevet(g);
+      const brev = await brevet(grunnlag);
       if (nr !== bedtOm) return;
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = ENDRINGSORDREN.ingenMerking;
@@ -372,8 +376,7 @@
       else if ('avvisning' in brev) ny.sakene = brev.avvisning.melding;
       else if (lest) {
         feil = {};
-        grunnlaget = g;
-        kontroll = { ...lest, kommando: { ...g.kommando } };
+        kontroll = { brevet: lest, grunnlag };
         return;
       }
     }
@@ -399,39 +402,31 @@
 
   /** Brevet med nummeret EO-saken får nå. Byggherren kontrollerer det på nytt når det er endret (LV-U46). */
   async function nyttBrev(): Promise<boolean> {
-    if (!kontroll || !grunnlaget) return false;
+    if (!kontroll) return false;
     const nr = bedtOm;
-    const foer = kontroll.merking;
-    const lest = kontrollbrev(await brevet(grunnlaget));
-    if (nr !== bedtOm || !lest || detSomKontrolleres(lest) === detSomKontrolleres(kontroll))
+    const { brevet: foer, grunnlag } = kontroll;
+    const lest = kontrollbrev(await brevet(grunnlag));
+    if (nr !== bedtOm || !lest || detSomKontrolleres(lest) === detSomKontrolleres(foer))
       return false;
-    kontroll = { ...kontroll, ...lest };
-    return lest.merking !== foer;
+    kontroll = { brevet: lest, grunnlag };
+    return lest.merking !== foer.merking;
   }
 
-  const sendingen = new Nysaksending<Utstedelsesforsoek>((f) => send(f), nyttBrev);
+  const sendingen = new Nysaksending<Utstedelsesforsoek>((f) => send(f), nyttBrev, startforsoek);
   const sending = sendingen.brevsending(
     'BH',
     () => u.tittel.trim(),
     (brev) =>
-      grunnlaget
+      kontroll
         ? sendingen.forsoek({
             sakId,
-            kommando: { ...grunnlaget.kommando, ...brev },
-            versjoner: versjonene(grunnlaget.sakene),
+            kommando: { ...kontroll.grunnlag.kommando, ...brev },
+            versjoner: versjonene(kontroll.grunnlag.sakene),
+            grunnlag: kontroll.grunnlag,
+            kontrollertBrev: kontroll.brevet,
           })
         : Promise.resolve(false)
   );
-
-  // U-28 i BF-06: sakene som stenges, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70).
-  const virkninger = $derived.by(() => {
-    if (!sakene.length) return [ENDRINGSORDREN.sendes];
-    const avslag = alleKravene(sakene).filter((k) => valg.avslag.includes(k.noekkel));
-    return [
-      ENDRINGSORDREN.stenges(sakene.map(sakensNavn)),
-      ...(avslag.length ? [ENDRINGSORDREN.avslaar(avslag.map((k) => kravomtale(k, sakene)))] : []),
-    ];
-  });
 
   const FELTENE = ['sakene', 'tittel', 'paalegget', 'beskrivelse'];
   const synligeFeil = $derived([
@@ -449,17 +444,23 @@
 {#if kontroll}
   <Brevkontroll
     kjernesak={sending}
-    {...kontroll}
+    gjenopptar={!!startforsoek}
+    {...kontroll.brevet}
+    kommando={{ ...kontroll.grunnlag.kommando }}
+    virkninger={kontroll.grunnlag.virkninger}
     svarerPaa={null}
-    {virkninger}
-    kanIkkeGjoeresOm={sakene.length > 0}
-    bekreftelse={sakene.length ? ENDRINGSORDREN.kontrollert : undefined}
+    kanIkkeGjoeresOm={kontroll.grunnlag.sakene.length > 0}
+    bekreftelse={kontroll.grunnlag.sakene.length ? ENDRINGSORDREN.kontrollert : undefined}
     sendTekst={ENDRINGSORDREN.sendTekst}
     tilbakeTil={ENDRINGSORDREN.tilbakeTil}
     usikkert={ENDRINGSORDREN.usikkert}
     ontilbake={tilUtkastet}
     onsendt={() => onsendt(sakId)}
-  />
+  >
+    {#snippet laast()}
+      <Forkastutkast tekst={USENDT.forkast} onforkast={onavbrutt} />
+    {/snippet}
+  </Brevkontroll>
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}

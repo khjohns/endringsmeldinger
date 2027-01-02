@@ -31,7 +31,7 @@ import {
 } from './endringsordre';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
-import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
+import { kanVaereLagret, sendefrist, sendForsoek, usikkertUtfall } from './forsoek';
 import {
   erUsikkertUtfall,
   hentKjernesak,
@@ -686,7 +686,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   async function erSendt(f: Ventende): Promise<boolean | null> {
     if (!sak || sak.versjon <= f.versjon) return null;
     try {
-      await send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId);
+      await sendefrist()(send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId));
     } catch (e) {
       if (kanVaereLagret(e, true)) return null;
       avklart(f);
@@ -707,17 +707,20 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     sistSendteHendelse = null;
     feil = null;
     sendeavvisning = null;
+    const innenFristen = sendefrist();
+    const lastInnenFristen = (etterLagring: boolean) =>
+      innenFristen(last(etterLagring)).catch(() => false);
     try {
       const utfall = await sendForsoek(
         forsoek,
-        (f) => send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId),
+        (f) => innenFristen(send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId)),
         ventende?.kommandoId === forsoek.kommandoId
       );
       if (utfall.lagret) {
         ventende = null;
         sistSendteHendelse = utfall.svar.event_id;
         // Et nyere kall som feilet, gir utfallet uten å vite om lagringen.
-        if (!(await last(true))) {
+        if (!(await lastInnenFristen(true))) {
           const medBrevtekst = BREVFELTENE.some((felt) => felt in forsoek.kommando);
           const mangler = medBrevtekst ? 'sendt' : 'lagtTil';
           utdatert = { fordi: IKKE_LASTET, aarsak: lastefeil, mangler };
@@ -732,7 +735,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       const aarsak = ventende ? null : meldingFra(e, null);
       // Saken er endret siden den ble lastet, eller en annen sak har fått nummeret i teksten
       // (LV-U46). Den lastes på nytt med nummeret, og meldingen skal stå etterpå.
-      const lastet = maaLastesPaaNytt(e) ? await last() : true;
+      const lastet = maaLastesPaaNytt(e) ? await lastInnenFristen(false) : true;
       // Saken som vises, er den serveren avviste sendingen mot (#877 p15).
       if (!lastet && !utdatert) utdatert = { fordi: KAN_VAERE_UTDATERT, aarsak: lastefeil };
       // Lastefeilen alene: meldingen om et tidligere lagret brev står etter Avbryt.

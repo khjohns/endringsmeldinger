@@ -1,6 +1,6 @@
 /**
  * Utkastet følger saken når den endres, og kan ikke endres mens det sendes eller legges til. Kildene
- * er svarene på spørsmål 52 og 53 i #1065, svaret 24.12 i #3344 og S-8 i BF-01.
+ * er svarene på spørsmål 52 og 53 i #1065, svarene 24.12 i #3344 og 2.1.2027 i #3670, og S-8 i BF-01.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
@@ -22,7 +22,7 @@ import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
-import { HOVEDLINJER, LEGG_TIL, MOTTATT, USIKKERT_UTFALL } from '../tekster';
+import { HOVEDLINJER, LEGG_TIL, MOTTATT, SAKEN, USIKKERT_UTFALL } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -37,7 +37,7 @@ async function medJournal(
   part: Part,
   spor: Spor,
   opplastingen: Promise<unknown> = Promise.resolve(),
-  sending?: (j: Journalrad[], kommando: unknown) => { journal: Journalrad[]; feil: Error }
+  sending?: (j: Journalrad[], kommando: unknown) => { journal: Journalrad[]; feil?: Error }
 ) {
   let journal = start;
   const kjernesak = lagKjernesak({
@@ -59,7 +59,8 @@ async function medJournal(
     send: async (_sak, _versjon, _id, kommando) => {
       const etter = sending!(journal, kommando);
       journal = etter.journal;
-      throw etter.feil;
+      if (etter.feil) throw etter.feil;
+      return { event_id: 'h-1', versjon: journal.at(-1)!.versjon };
     },
     lastOppVedlegg: async (_sak, fil) => {
       await opplastingen;
@@ -101,16 +102,19 @@ async function medForsinketSending(forloep: string, punkt: string, part: Part, s
   return { slipp, iDag: demosak.klokke().slice(0, 10) };
 }
 
-/** Saken i demoforløpet. Brevet lagres, men svaret fra serveren kommer ikke fram. */
+/** Saken i demoforløpet. Brevet lagres, men det første svaret fra serveren kommer ikke fram. */
 async function medUsikkertUtfall(forloep: string, punkt: string, part: Part, spor: Spor) {
   const demosak = lagDemosak(finnForloep(forloep)!, punkt, part);
+  let svarer = false;
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
     prosjektId: 'demo',
     part,
     hent: demosak.hent,
     send: async (...a) => {
-      await demosak.send(...a);
+      const svar = await demosak.send(...a);
+      if (svarer) return svar;
+      svarer = true;
       throw new ApiError(0, NETTFEIL);
     },
   });
@@ -135,6 +139,11 @@ const lastOpp = (navn: string) =>
   fireEvent.change(document.querySelector('input[type=file]')!, {
     target: { files: [new File(['%PDF-1.4'], navn, { type: 'application/pdf' })] },
   });
+/** Utfallet er usikkert, og parten kan gå ut av brevet. */
+const usikkert = async () => {
+  await screen.findByText(USIKKERT_UTFALL.tittel);
+  await waitFor(() => expect(document.querySelector('nav [aria-disabled]')).toBeNull());
+};
 const FORTSETT = 'Fortsett utkastet';
 // jsdom gir ikke egenskapen `inert` videre som attributt.
 function sperret(el: HTMLElement): boolean {
@@ -221,9 +230,9 @@ describe('utkastet som står åpent når saken endres', () => {
 
 describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
   it.each([
-    ['uendret', null],
-    ['med en ny beskrivelse', 'Riving av vegg'],
-  ])('kravposten står én gang når saken er lastet på nytt, %s (#3466)', async (_navn, ny) => {
+    ['er utkastet borte når det er uendret', null],
+    ['står kravposten én gang når beskrivelsen er endret', 'Riving av vegg'],
+  ])('og saken er lastet på nytt, %s (#3466)', async (_navn, ny) => {
     const kjernesak = await medUsikkertUtfall('BF-01', 'forholdet-er-godkjent', 'TE', 'vederlag');
     await trykk('Send krav om vederlagsjustering');
     const skriv = (navn: string, value: string) =>
@@ -237,7 +246,7 @@ describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     );
     await trykk('Send til byggherren');
-    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+    await usikkert();
     await tilSporet(/^Vederlagsjustering/);
     await trykk(FORTSETT);
     if (ny) {
@@ -250,13 +259,18 @@ describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
       await trykk(FORTSETT);
     }
     await kjernesak.last();
+    if (!ny) {
+      expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+      expect(screen.queryByRole('button', { name: FORTSETT })).toBeNull();
+      return;
+    }
     const krevd = screen.getByRole('region', { name: /Vederlagsjustering.*pkt\./ });
     await waitFor(() =>
       expect(
         within(krevd)
           .getAllByRole('heading', { level: 4 })
           .map((x) => x.textContent!.trim().replace(/\s+/g, ' '))
-      ).toEqual([`P1 ${ny ?? 'Riving'}`])
+      ).toEqual([`P1 ${ny}`])
     );
     expect(krevd.textContent).not.toMatch(/120\s000/);
   });
@@ -316,19 +330,51 @@ describe('utkastet når kravet har fått en ny versjon mens brevet sto i brevkon
     expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
   });
 
-  it('er varselvalget og datoen tømt når brevet kan være lagret, for da bygger kravet på det (#3466)', async () => {
-    let lagret: Journalrad[] = [];
-    const endre = await medVarselet((j, kommando) => ({
-      journal: (lagret = skrevet(j, 'TE', kommando)),
-      feil: new ApiError(0, NETTFEIL),
-    }));
+  // Kilde: #3748. Steg 3 og 4 i forløpet der.
+  it('står varselvalget og datoen når serveren svarer at brevet med usikkert utfall ikke er lagret', async () => {
+    let feil: Error = new ApiError(0, NETTFEIL);
+    const endre = await medVarselet((journal) => ({ journal, feil }));
     await send();
-    await screen.findByText(USIKKERT_UTFALL.tittel);
+    await usikkert();
     await tilSporet(/^Vederlagsjustering/);
     await trykk(FORTSETT);
+    await endre(fraKollegaen);
+    expect(sperret(screen.getByLabelText(FELTET))).toBe(true);
+    feil = versjonskonflikt();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: SAKEN.proevIgjen })).toBeVisible()
+    );
+    await trykk(SAKEN.proevIgjen);
+    await waitFor(() => expect(sperret(screen.getByLabelText(FELTET))).toBe(false));
+    expect(screen.queryByRole('button', { name: SAKEN.proevIgjen })).toBeNull();
+    expect(document.body).not.toHaveFocus();
+    expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
+    await trykk(HOVEDLINJER.seBrevet);
+    expect(await screen.findByRole('checkbox', kontrollert)).toBeVisible();
+  });
+
+  it('er varselvalget og datoen tømt når serveren svarer at brevet er lagret, og utkastet er endret siden (#3466)', async () => {
+    let lagret: Journalrad[] = [];
+    const endre = await medVarselet((j, kommando) =>
+      lagret.length
+        ? { journal: j }
+        : {
+            journal: (lagret = skrevet(j, 'TE', kommando)),
+            feil: new ApiError(0, NETTFEIL),
+          }
+    );
+    await send();
+    await usikkert();
+    await tilSporet(/^Vederlagsjustering/);
+    await trykk(FORTSETT);
+    await trykk(/^Forbehold/);
+    await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
+      target: { value: 'Vi tar forbehold.' },
+    });
     expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
     await endre(lagret);
     await waitFor(() => expect(screen.queryByLabelText(FELTET)).toBeNull());
+    expect(screen.getByRole('textbox', { name: /Forbehold/ })).toHaveValue('Vi tar forbehold.');
   });
 
   it('står varselvalget og datoen når totalentreprenøren går ut av brevet uten å sende det', async () => {
@@ -377,7 +423,7 @@ describe('utkastet når kravet har fått en ny versjon mens brevet sto i brevkon
   });
 });
 
-describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () => {
+describe('parten blir i skjemaet mens korrespondansen legges til (svaret 2.1.2027, 8 A i #3670)', () => {
   async function leggTilDokumentasjonen(iDag: string) {
     await trykk(LEGG_TIL.tittel);
     await radio('E-post');
@@ -394,7 +440,7 @@ describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () 
     await trykk(LEGG_TIL.leggTil);
   }
 
-  it('dokumentet kan ikke endres mens det legges til, heller ikke når parten kommer tilbake, men kan det når det feiler', async () => {
+  it('dokumentet kan ikke endres mens det legges til, men kan det når det feiler', async () => {
     const { slipp, iDag } = await medForsinketSending(
       'BF-01',
       'te-har-mottatt-svaret',
@@ -402,45 +448,12 @@ describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () 
       'vederlag'
     );
     await leggTilDokumentasjonen(iDag);
-    expect(sperret(beskrivelsen())).toBe(true);
     await tilSporet(/^Fristforlengelse/);
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk(FORTSETT);
     expect(sperret(beskrivelsen())).toBe(true);
     slipp(new Error('Nettet er nede.'));
     await waitFor(() => expect(sperret(beskrivelsen())).toBe(false));
     expect(beskrivelsen()).toHaveValue('Avklaringen.');
-    expect(document.querySelector('main > .melding')).toHaveTextContent(/lagret|sendt|lagt til/);
-  });
-
-  it('et annet utkast kan endres mens dokumentet legges til', async () => {
-    const { iDag } = await medForsinketSending('BF-01', 'te-har-mottatt-svaret', 'TE', 'vederlag');
-    await leggTilDokumentasjonen(iDag);
-    await tilSporet(/^Fristforlengelse/);
-    await trykk(LEGG_TIL.tittel);
-    expect(sperret(beskrivelsen())).toBe(false);
-  });
-
-  it('et varsel som sendes, får ikke en rad til når parten åpner et annet varsel', async () => {
-    const { slipp } = await medForsinketSending('BF-52', 'te-har-mottatt-svaret', 'TE', 'vederlag');
-    await trykk('Send varsel om justering av enhetsprisene');
-    await trykk(/^Endre/);
-    await fireEvent.input(screen.getByLabelText(/^Hva gjelder justeringen/), {
-      target: { value: 'Peling' },
-    });
-    await trykk(HOVEDLINJER.seBrevet);
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
-    await trykk(/^Send til byggherren|^Send varselet|^Send/);
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk('Send varsel før regningsarbeidet settes i gang');
-    expect(screen.getByRole('button', { name: /^Sender/ })).toBeVisible();
-    slipp(new Error('Nettet er nede.'));
-    await waitFor(() => expect(screen.queryByRole('button', { name: /^Sender/ })).toBeNull());
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk(FORTSETT);
-    expect(screen.queryByText('Varsel før regningsarbeidet settes i gang')).toBeNull();
+    expect(await screen.findByText(/^Brevet ble ikke sendt/)).toBeVisible();
   });
 });
 

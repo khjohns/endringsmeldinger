@@ -49,7 +49,7 @@ function formen(): string {
     }
     return navn;
   }
-  for (const navn of ['Utkast', 'LagretUtkast'])
+  for (const navn of ['Utkast', 'LagretUtkast', 'LagretEndringsordre'])
     skriv(sjekker.getDeclaredTypeOfSymbol(eksporterte.find((s) => s.name === navn)!));
   return [...skrevet].map(([navn, felt]) => `${navn}\n${felt}`).join('\n\n');
 }

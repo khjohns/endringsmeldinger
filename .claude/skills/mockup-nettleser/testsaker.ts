@@ -5485,6 +5485,131 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilderIToBredder(te, `${ut}/fristkravet-etter-avvisningen`);
     },
   },
+  'brevet-sendes-paa-treg-server': {
+    tittel: 'Sperret kabelgrøft',
+    formaal:
+      '8 A i #3670, #3745 og #3748: totalentreprenøren blir i brevet til serveren har svart, med sporene, lenkene, tastaturet og Tilbake i nettleseren. Brevet blir så avvist, sendt etter ventetid og uten svar i 30 sekunder. Byggherren får et ukjent utfall av en endringsordre, laster siden på nytt og sender den samme igjen.',
+    spor: 'vederlag',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherrens entreprenør sperret kabelgrøfta.' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const krev = (sant: boolean, hva: string) => {
+        if (!sant) throw new Error(hva);
+      };
+      /* eslint-disable @typescript-eslint/no-explicit-any */
+      type Svaret = 'vent' | 'avvis' | 'tapt';
+      let svaret: Svaret = 'vent';
+      let slipp = () => {};
+      const sendt: string[] = [];
+      const forsinket = (side: Side, sti: RegExp) =>
+        side.route(sti, async (route: any) => {
+          if (route.request().method() !== 'POST') return route.fallback();
+          sendt.push(route.request().postDataJSON().kommando_id);
+          const naa = svaret;
+          await new Promise<void>((r) => (slipp = r));
+          if (naa === 'avvis')
+            return route.fulfill({ status: 422, json: { error: 'REGEL', rule: 'PROEVE', message: 'Serveren avviste brevet i prøven.' } });
+          if (naa === 'vent') return route.fallback();
+          // Serveren lagrer brevet, men svaret når ikke fram.
+          await route.fetch();
+          return route.abort().catch(() => {});
+        });
+      const iBrevet = (side: Side) => side.getByRole('button', { name: /^Sender/ });
+      const sporet = (navn: RegExp) =>
+        te.getByRole('navigation', { name: 'Forholdet og kravene i saken' }).getByRole('button', { name: navn });
+      const send = async (side: Side, knapp: RegExp) => {
+        await side.getByRole('checkbox', { name: /kontrollert brevet/ }).check(vent);
+        await side.getByRole('button', { name: knapp }).focus();
+        await side.keyboard.press('Enter');
+        await iBrevet(side).waitFor(vent);
+      };
+      const TIL_BH = /^Send til byggherren/;
+
+      await forsinket(te, /\/kommandoer$/);
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send innlegg' }).click(vent);
+      await te.getByRole('textbox', { name: 'Tittel' }).fill('Møtet om kabelgrøfta');
+      await te.getByRole('textbox', { name: 'Tekst' }).fill('Vi foreslår et møte på mandag.');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+
+      // Avvist: parten prøver å gå ut mens brevet sendes.
+      svaret = 'avvis';
+      await send(te, TIL_BH);
+      const adressen = te.url();
+      await sporet(/^Fristforlengelse/).click({ force: true });
+      for (let i = 0; i < 3; i++) {
+        await te.goBack({ waitUntil: 'commit', timeout: 3_000 }).catch(() => {});
+        await te.waitForTimeout(300);
+      }
+      await te.evaluate(() => (history.back(), history.back()));
+      await te.waitForTimeout(500);
+      await te.getByRole('link', { name: 'Saker' }).first().click();
+      await te.waitForTimeout(500);
+      krev(te.url() === adressen, `Siden ble forlatt: ${te.url()}`);
+      krev(await iBrevet(te).isVisible(), 'Brevet står ikke etter at parten prøvde å gå');
+      console.log(`Fokus etter forsøkene: ${await te.evaluate(() => document.activeElement?.textContent?.trim())}`);
+      krev((await te.getByRole('status').allTextContents()).some((t: string) => t.startsWith('Sender')), 'Sendingen er ikke en statusmelding');
+      await bilderIToBredder(te, `${ut}/brevet-sendes`);
+      await kontrollerAxe(te, 'brevet mens det sendes');
+      slipp();
+      await te.getByText('Serveren avviste brevet i prøven.').waitFor(vent);
+      await bilderIToBredder(te, `${ut}/brevet-er-avvist`);
+      await te.getByRole('link', { name: 'Tilbake til utkastet' }).click();
+      krev((await te.getByRole('textbox', { name: 'Tekst' }).inputValue()) === 'Vi foreslår et møte på mandag.', 'Teksten i utkastet er borte');
+
+      // Uten svar i 30 sekunder. Brevet er lagret.
+      svaret = 'tapt';
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await send(te, TIL_BH);
+      const start = Date.now();
+      await te.getByText('Vi vet ikke om brevet ble sendt').waitFor({ timeout: 40_000 });
+      const ventet = Math.round((Date.now() - start) / 1000);
+      console.log(`Uten svar: utfallet er ukjent etter ${ventet} s`);
+      krev(ventet >= 28 && ventet <= 32, `Fristen er ${ventet} s, ikke 30`);
+      await bilderIToBredder(te, `${ut}/uten-svar-i-30-sekunder`);
+      await kontrollerAxe(te, 'brevet etter 30 sekunder');
+      await sporet(/^Fristforlengelse/).click();
+      await te.getByRole('heading', { name: /^Fristforlengelse/, level: 2 }).waitFor(vent);
+      await sporet(/^Vederlagsjustering/).click();
+      await te.getByRole('button', { name: 'Fortsett utkastet' }).click();
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      slipp();
+      await te.waitForTimeout(1_500);
+      svaret = 'vent';
+      await te.unroute(/\/kommandoer$/);
+      await te.reload();
+      await te.getByText('Brevet er sendt til byggherren.').first().waitFor(vent);
+      krev((await te.getByRole('button', { name: 'Fortsett utkastet' }).count()) === 0, 'Utkastet står etter at brevet er lagret');
+
+      // Endringsordren: ukjent utfall, en ny lasting og det samme brevet igjen.
+      await forsinket(bh, /\/endringsordrer$/);
+      await skjemaetForEndringsordren(bh, saksrute, /Sperret kabelgrøft/);
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      svaret = 'tapt';
+      sendt.length = 0;
+      await send(bh, /Send til totalentreprenøren/);
+      const skjemaet = bh.url();
+      await bh.getByRole('link', { name: 'Saker' }).first().click();
+      await bh.waitForTimeout(500);
+      krev(bh.url() === skjemaet && (await iBrevet(bh).isVisible()), 'Byggherren kom ut mens endringsordren ble sendt');
+      slipp();
+      const ukjent = bh.getByText('Vi vet ikke om endringsordren ble sendt');
+      await ukjent.waitFor(vent);
+      await bh.reload();
+      await ukjent.waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/endringsordren-etter-ny-lasting`);
+      await kontrollerAxe(bh, 'endringsordren med ukjent utfall etter en ny lasting');
+      svaret = 'vent';
+      await bh.getByRole('button', { name: 'Prøv å sende igjen' }).click();
+      await iBrevet(bh).waitFor(vent);
+      slipp();
+      await bh.getByText('Endringsordren er sendt til totalentreprenøren.').waitFor(vent);
+      krev(sendt.length === 2 && sendt[0] === sendt[1], `Endringsordren ble sendt med ulike ID-er: ${sendt}`);
+      /* eslint-enable @typescript-eslint/no-explicit-any */
+    },
+  },
   'innsigelsen-mot-varselet': {
     tittel: 'Graving i akse D',
     formaal:

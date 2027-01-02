@@ -7,19 +7,16 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
-import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { MERKING, linje, medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { kjoerBrukerforloep, kontrollpunkt, somForloep } from '#kjerne/tester/brukerforloep.ts';
 import { kontrollerEtter } from '#kjerne/tester/kjoerer.ts';
-import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import type { Avsnitt } from '#kjerne/typer.ts';
 import { tomPost, tomtSvar } from '#lib/components/varden/kommandoer.ts';
 import {
   registrerOppsett,
   BF,
-  START,
   paastand,
   BEGRUNNELSE,
   versjonVed,
@@ -98,36 +95,6 @@ describe('Varden med brukerforløpet BF-01', () => {
         .flatMap(({ oppbygning: o }) => (o?.art === 'blankett' ? o.ruter : []))
         .flatMap((r) => (r.art === 'post' && r.gjelder === 'kravpost' ? [r.rad.noekkel] : []))
     ).toEqual(['P1', 'P2']);
-  });
-
-  it('bekrefter sendingen i sporet brukeren har åpnet mens brevet ble sendt (#2210)', async () => {
-    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
-    const sending = Promise.withResolvers<void>();
-    const kjernesak = lagKjernesak({
-      sakId: demosak.sakId,
-      prosjektId: 'demo',
-      part: 'BH',
-      hent: demosak.hent,
-      send: async (...args) => {
-        await sending.promise;
-        return demosak.send(...args);
-      },
-    });
-    await kjernesak.last();
-    render(Vardensak, { kjernesak });
-    await bhSvarerIVarden();
-    await sendBrevet('Send til totalentreprenøren');
-    expect(kjernesak.sender).toBe(true);
-
-    await fireEvent.click(screen.getByRole('button', { name: /^Fristforlengelse/ }));
-    sending.resolve();
-
-    expect(await screen.findByText('Brevet er sendt til totalentreprenøren.')).toBeVisible();
-    expect(screen.getByRole('button', { name: /^Fristforlengelse/ })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-    expect(screen.queryByRole('button', { name: 'Tilbake til saken' })).toBeNull();
   });
 
   it('BH sender svaret og TE godtar det i Varden, og kontrollene ved kontrollpunktene holder', async () => {

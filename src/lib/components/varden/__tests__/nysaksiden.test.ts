@@ -12,7 +12,11 @@ import { merkInnlogget } from '../lagredeutkast';
 import { NYSAK, SENDEFEIL, SKJEMA, USENDT } from '../tekster';
 import { nySakUtkast } from '../utkastet';
 
-const { goto, send } = vi.hoisted(() => ({ goto: vi.fn(), send: vi.fn() }));
+const { goto, send, navigasjon } = vi.hoisted(() => ({
+  goto: vi.fn(),
+  send: vi.fn(),
+  navigasjon: { foer: (() => {}) as (n: object) => void },
+}));
 vi.mock('$app/state', async () => {
   const { reaktiv } = await import('./reaktiv.svelte.ts');
   return {
@@ -24,7 +28,10 @@ vi.mock('$app/state', async () => {
     }),
   };
 });
-vi.mock('$app/navigation', () => ({ goto, beforeNavigate: vi.fn() }));
+vi.mock('$app/navigation', () => ({
+  goto,
+  beforeNavigate: (f: (n: object) => void) => (navigasjon.foer = f),
+}));
 vi.mock('$app/paths', () => ({ resolve: () => '/p-1' }));
 vi.mock('#lib/api/kjerne.ts', async (original) => ({
   ...(await original<object>()),
@@ -98,7 +105,16 @@ beforeEach(() => {
   merkInnlogget('bruker-a');
   page.params = { prosjektId: 'p-1' };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+/** Parten prøver å gå til en annen side. */
+function stoppes() {
+  const cancel = vi.fn();
+  navigasjon.foer({ type: 'popstate', shallow: false, willUnload: false, cancel });
+  return cancel.mock.calls.length > 0;
+}
 
 it('teksten som er rettet etter en avvist sending, står etter en ny lasting', async () => {
   iDenAndre('Teksten som ble avvist.');
@@ -299,30 +315,67 @@ it.each([
   }
 );
 
-// Kilde: «Prosjektgrensen må håndheves ved hvert lesepunkt» i CLAUDE.md. Sperren slipper parten etter 30 sekunder.
+// Kilde: «Prosjektgrensen må håndheves ved hvert lesepunkt» i CLAUDE.md, og 8 A i #3670.
 it.each([
-  ['avvist', AVVIST, false],
-  ['usikkert', NETTBRUDD, true],
-  ['lagret', null, false],
+  ['avvist', AVVIST],
+  ['lagret', null],
 ])(
-  'er utfallet %s etter at parten har gått til et annet prosjekt, endres bare utkastet i prosjektet det ble sendt fra',
-  async (_utfall, feil, laast) => {
+  'kommer svaret om at brevet er %s etter at parten har gått til et annet prosjekt, står forsøket i prosjektet det ble sendt fra',
+  async (_utfall, feil) => {
     iDenAndre('Teksten i P1.');
     render(NySakSiden);
+    await tittelen();
     let svar: { ok: (s: { sakId: string }) => void; nei: (f: ApiError) => void };
     send.mockImplementationOnce(() => new Promise((ok, nei) => (svar = { ok, nei })));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     await sendBrevet();
-    await waitFor(() => expect(send).toHaveBeenCalledOnce());
+    await vi.advanceTimersByTimeAsync(30_500);
     page.params = { prosjektId: 'p-2' };
     cleanup();
     if (feil) svar!.nei(feil);
     else svar!.ok({ sakId: 'sak-1' });
-    await new Promise((ferdig) => setTimeout(ferdig));
+    await vi.advanceTimersByTimeAsync(10);
     expect(nySakUtkast('bruker-a', 'p-2').les()).toBeNull();
-    if (feil) {
-      expect(utkastet()).toMatchObject({ ...IDENE, utfylling: utfylling('Teksten i P1.') });
-      expect(!!utkastet()!.forsok).toBe(laast);
-    } else expect(utkastet()).toBeNull();
+    expect(utkastet()).toMatchObject({ ...IDENE, utfylling: utfylling('Teksten i P1.') });
+    expect(utkastet()!.forsok).toBeDefined();
     expect(goto).not.toHaveBeenCalled();
   }
 );
+
+// Kilde: svaret 2.1.2027 (8 A i #3670).
+it('blir parten på siden til serveren har svart, og kan gå videre når det ikke kommer noe svar på 30 sekunder', async () => {
+  iDenAndre('Teksten.');
+  send.mockImplementation(() => new Promise(() => {}));
+  render(NySakSiden);
+  await tittelen();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  await sendBrevet();
+  await vi.advanceTimersByTimeAsync(29_000);
+  expect(stoppes()).toBe(true);
+  await vi.advanceTimersByTimeAsync(1_500);
+  expect(screen.getByText(NYSAK.usikkert.tittel)).toBeVisible();
+  expect(stoppes()).toBe(false);
+  expect(utkastet()?.forsok).toBeDefined();
+});
+
+it('har brevkontrollen virkningene av brevet når parten velger bort saken den nye kommer fra, mens nummeret hentes', async () => {
+  (page.data as { kandidater?: object[] }).kandidater = [
+    { sakId: 'koe-1', tittel: 'Graving', sakskode: { kode: 'koe', loepenummer: 7 } },
+  ];
+  const annen = nySakUtkast('bruker-a', 'p-1');
+  annen.les();
+  annen.lagre({ ...IDENE, utfylling: { ...utfylling('Teksten.'), fraSak: 'koe-1' } });
+  const { container } = render(NySakSiden);
+  await tittelen();
+  const valget = container.querySelector('select')!;
+  expect(valget).toHaveValue('koe-1');
+  void fireEvent.click(screen.getByRole('button', { name: NYSAK.seBrevet }));
+  await fireEvent.change(valget, { target: { value: '' } });
+  expect(await screen.findByText(/^Den nye saken og KOE-0*7 viser til hverandre/)).toBeVisible();
+  send.mockResolvedValueOnce({ sakId: 'sak-1' });
+  await fireEvent.click(screen.getByRole('checkbox'));
+  await fireEvent.click(screen.getByRole('button', { name: NYSAK.sendTekst }));
+  await waitFor(() => expect(send).toHaveBeenCalled());
+  expect(send.mock.calls[0]![1]).toMatchObject({ fraSak: 'koe-1' });
+  delete (page.data as { kandidater?: object[] }).kandidater;
+});

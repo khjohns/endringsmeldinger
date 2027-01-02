@@ -247,6 +247,52 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(screen.getByRole('checkbox', { name: /^Jeg har kontrollert brevet/ })).toBeDisabled();
   });
 
+  // Kilde: U-28 og U-29 i BF-06, og punkt 1 i #3745.
+  describe('brevkontrollen viser virkningene av brevet som sendes, også når byggherren endrer skjemaet mens nummeret hentes', () => {
+    /** Byggherren ber om brevet, og `endre` skjer før nummeret kommer. */
+    async function seBrevetOg(endre: () => Promise<unknown>) {
+      let gi = () => {};
+      hentMerking = () => new Promise((svar) => (gi = () => svar(MERKING)));
+      await seBrevet();
+      await endre();
+      gi();
+      await screen.findByRole('region', { name: 'Sending' });
+    }
+
+    it('en sak som fjernes, står i virkningene og bekreftelsen når brevet omfatter den', async () => {
+      const sendt = aapne(koeSak('koe-a')).send;
+      await fyllUt();
+      await seBrevetOg(() => fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-18' })));
+      expect(screen.getByText(/KOE-18 stenges\./)).toBeVisible();
+      await send();
+      await vi.waitFor(() => expect(sendt).toHaveBeenCalled());
+      expect(sendt.mock.calls[0][0].kommando).toMatchObject({ omfatter: ['koe-a'] });
+    });
+
+    it('et avslag som velges bort, står i virkningene når brevet har det', async () => {
+      aapne(koeSak('koe-a', { frist: true }));
+      await fyllUt();
+      await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut F1' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
+      const svar = { name: 'Svar på KOE-18 Fristforlengelse' };
+      await fireEvent.click(screen.getByRole('button', svar));
+      await fireEvent.click(screen.getByRole('radio', { name: /^Avslå kravet/ }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      await seBrevetOg(async () => {
+        await fireEvent.click(
+          screen.getByRole('button', {
+            name: ENDRINGSORDREN.endreValget('KOE-18 Fristforlengelse'),
+          })
+        );
+        await fireEvent.click(screen.getByRole('radio', { name: /^Gi kravet en egen post/ }));
+        await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      });
+      expect(
+        screen.getByText('Endringsordren avslår kravet om fristforlengelse i KOE-18.')
+      ).toBeVisible();
+    });
+  });
+
   it('fokus går til tittelen i skjemaet etter «Tilbake» i brevkontrollen (WCAG 2.4.3, #3301)', async () => {
     aapne(koeSak('koe-a'));
     await fyllUt();

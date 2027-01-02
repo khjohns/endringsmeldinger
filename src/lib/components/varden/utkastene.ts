@@ -87,14 +87,9 @@ export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
     return typeof v === 'string' ? v.trim() : v;
   });
 
-/** Valgene i kravene som kan være lagret uten at parten vet det, det siste først (#3466, #3740). */
-export const valgeneSomKanVaereLagret = <A extends 'vederlagskrav' | 'fristkrav'>(
-  x: UtkastAv<A>
-): NonNullable<Utkastvalg[A]>[] =>
-  (x.sendes ?? [])
-    .filter((s) => s.forsoek.kommando.type === 'krav')
-    .map((s) => JSON.parse(s.valg))
-    .reverse();
+/** Valgene i kravet som er sendt, eller `null` når brevet ikke var et krav, som et varsel alene (#3740). */
+export const sendtKrav = (s: Sending | undefined) =>
+  s?.forsoek.kommando.type === 'krav' ? JSON.parse(s.valg) : null;
 
 /** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */
 export function utenOpplasting(x: Utkast): Utkast {

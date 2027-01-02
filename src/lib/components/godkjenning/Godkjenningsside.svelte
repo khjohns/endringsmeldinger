@@ -34,6 +34,7 @@
   import Melding from '#lib/components/varden/Melding.svelte';
   import Tilbakelenke from '#lib/components/varden/Tilbakelenke.svelte';
   import { fokuser } from '#lib/components/varden/mangler.ts';
+  import { bliMensDetSendes } from '#lib/components/varden/sendingigang.svelte.ts';
   import { svarvirkninger } from '#lib/components/varden/svarvirkninger.ts';
   import {
     brevene,
@@ -52,6 +53,7 @@
   } from '#lib/components/varden/tekster/index.ts';
   import { brevAvFeltene, brevfeltene, harTekst } from '#lib/kjernesak/brevtekst.ts';
   import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
+  import { sendefrist } from '#lib/kjernesak/forsoek.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevlisten from './Brevlisten.svelte';
   import Fullmaktsdel from './Fullmaktsdel.svelte';
@@ -88,6 +90,9 @@
   >(null);
   let ukjentUtfall = $state(false);
   let sender = $state(false);
+  /** Det godkjente brevet sendes. Godkjenneren blir der til serveren har svart (8 A i #3670). */
+  let brevetSendes = $state(false);
+  bliMensDetSendes(() => brevetSendes);
   let kontrollerer = $state(false);
   /** Meldingen ved knappen etter et forsøk som ikke ble lagret. */
   let feil = $state<string | null>(null);
@@ -238,15 +243,17 @@
       return;
     }
     const bekreftetFullmakt = fullmakten.fullmakt;
-    sender = true;
+    sender = brevetSendes = true;
     feil = beskjed = null;
     try {
-      const { event_id, fullmakt } = await godkjennBrevet(prosjektId, sakId, pakkeId, {
-        kommando_id: nyKommandoId(),
-        brev: $state.snapshot(brevfeltene(brevet)) as ReturnType<typeof brevfeltene>,
-        fullmakt: bekreftetFullmakt,
-        stilling: stilling.trim() || null,
-      });
+      const { event_id, fullmakt } = await sendefrist()(
+        godkjennBrevet(prosjektId, sakId, pakkeId, {
+          kommando_id: nyKommandoId(),
+          brev: $state.snapshot(brevfeltene(brevet)) as ReturnType<typeof brevfeltene>,
+          fullmakt: bekreftetFullmakt,
+          stilling: stilling.trim() || null,
+        })
+      ).finally(() => (brevetSendes = false));
       gjort = { art: 'sendt', fullmakt, brevId: event_id };
       ukjentUtfall = false;
       void hentTilGodkjenning();
@@ -353,6 +360,7 @@
   }
 
   async function vis(hva: typeof her) {
+    if (brevetSendes) return;
     her = hva;
     await fokuser(() =>
       hva === 'brevet'
@@ -616,12 +624,14 @@
           <button
             type="button"
             aria-current={her === 'brevet' ? 'true' : undefined}
+            aria-disabled={brevetSendes ? 'true' : undefined}
             onclick={() => vis('brevet')}>{T.brevetTilGodkjenning}</button
           >
           {#each valget.svarerPaa as s (s.brev.id)}
             <button
               type="button"
               aria-current={typeof her === 'object' && her.id === s.brev.id ? 'true' : undefined}
+              aria-disabled={brevetSendes ? 'true' : undefined}
               onclick={() => vis(s.brev)}>{besvart(s)}</button
             >
           {/each}
@@ -631,6 +641,7 @@
             <button
               type="button"
               aria-current={her === 'alle' || annet ? 'true' : undefined}
+              aria-disabled={brevetSendes ? 'true' : undefined}
               onclick={() => vis('alle')}>{T.alleBrevene(alleBrevene.length)}</button
             >
           {/if}
@@ -751,6 +762,7 @@
                   {#if manglerBekreftelse && !bekreftet}
                     <p id={`${uid}-bekreft`} class="feilmelding">{T.manglerBekreftelse}</p>
                   {/if}
+                  <p class="visually-hidden" role="status">{sender ? T.sender : ''}</p>
                   <Knapp variant="primaer" opptatt={sender} onclick={godkjenn}>
                     <Send size={16} aria-hidden="true" />
                     {sender ? T.sender : T.godkjenn}

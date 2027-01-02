@@ -12,6 +12,7 @@
  */
 
 import { utkastlager } from './lagredeutkast';
+import type { Utstedelsesforsoek } from './endringsordre';
 import { FORHOLDENE, type NySak, type Utfylling } from './nysak';
 
 export interface LagretUtkast {
@@ -57,5 +58,30 @@ export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
     fjern: () => lager?.fjern(NY_SAK),
     /** Kaller `naar` når utkastet er endret, sendt eller forkastet i en annen fane. */
     foelg: (naar: () => void) => lager?.foelg(naar),
+  };
+}
+
+export interface LagretEndringsordre {
+  id: string;
+  kommandoId: string;
+  forsoek: Utstedelsesforsoek;
+}
+
+/**
+ * Endringsordrene som er sendt uten at utfallet er kjent, så et nytt forsøk etter en ny lasting sender
+ * den samme med de samme ID-ene (#3745). Flere faner kan sende hver sin.
+ */
+export function endringsordreforsoek(brukerId: string | undefined, prosjektId: string) {
+  const lager = utkastlager<LagretEndringsordre>(brukerId, prosjektId, NY_SAK, 'BH');
+  return {
+    les: () => lager?.les()[0] ?? null,
+    lagre(forsoek: Utstedelsesforsoek, kommandoId: string) {
+      for (const x of lager?.les() ?? []) lager!.behold(x.forstaatt ? x.utkast.id : x.id);
+      lager?.lagre([{ id: forsoek.sakId, kommandoId, forsoek }]);
+    },
+    fjern(sakId: string) {
+      lager?.les();
+      lager?.fjern(sakId);
+    },
   };
 }

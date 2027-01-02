@@ -1,4 +1,4 @@
-import { ApiError } from '#lib/api/client.ts';
+import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import { erUsikkertUtfall } from '#lib/api/kjerne.ts';
 
 /** Meldingen etter et usikkert utfall, med hva som kan være lagret og hvorfor et nytt forsøk er trygt. */
@@ -8,6 +8,28 @@ export const usikkertUtfall = (hva: string, trygt: string) =>
 export type Forsoeksutfall<F, T> =
   | { lagret: true; svar: T }
   | { lagret: false; feil: unknown; ventende: F | null };
+
+/** Så lenge venter serveren på transaksjonen (`TRANSAKSJONSFRIST_MS` i `server/datalag.ts`). */
+const FRIST_MS = 30_000;
+
+/**
+ * Fristen for svaret på en sending, fra den lages. Svarer ikke serveren innen den, er utfallet usikkert,
+ * som når forbindelsen brytes.
+ */
+export function sendefrist() {
+  const slutt = Date.now() + FRIST_MS;
+  return async <T>(svaret: Promise<T>): Promise<T> => {
+    let klokka: ReturnType<typeof setTimeout> | undefined;
+    const ute = new Promise<never>((_, avvis) => {
+      klokka = setTimeout(() => avvis(new ApiError(0, NETTFEIL)), slutt - Date.now());
+    });
+    try {
+      return await Promise.race([svaret, ute]);
+    } finally {
+      clearTimeout(klokka);
+    }
+  };
+}
 
 /**
  * Avslaget kommer etter at serveren har lest kvitteringen, så kommandoen er ikke lagret: 409, eller

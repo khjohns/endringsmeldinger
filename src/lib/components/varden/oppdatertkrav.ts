@@ -54,7 +54,7 @@ const flett = <T>(egen: T, foer: T | undefined, naa: T): T =>
  * (KA-U75). `foer` har den tomme posten skjemaet åpner med, uten ID, i det første kravet.
  *
  * Hver post i det nye kravet er den samme som høyst én i utkastet. En post uten ID kjennes igjen
- * slik den sto i et brev som kan være lagret uten at TE fikk vite det (#3466).
+ * slik den sto i et brev som er lagret uten at TE fikk vite det (#3466).
  */
 function postrekka<P extends Utkastpost>(
   egne: readonly P[],
@@ -67,8 +67,8 @@ function postrekka<P extends Utkastpost>(
     sammen,
     sammeNye,
   }: {
-    /** Postene i hvert av brevene som kan være lagret, det siste først. */
-    lagret: readonly (readonly P[])[];
+    /** Postene i brevet som er lagret. */
+    lagret: readonly P[];
     tom: P;
     roert: (p: P, foer: P | undefined) => boolean;
     sammen: (p: P, foer: P | undefined, naa: P) => P;
@@ -86,7 +86,7 @@ function postrekka<P extends Utkastpost>(
     }
   }
   koble((p, n) => p.id === n.id);
-  for (const brevet of [...lagret, egne]) {
+  for (const brevet of [lagret, egne]) {
     const slik = (p: P) => brevet.find((x) => x.noekkel === p.noekkel) ?? p;
     koble((p, n) => !p.id && sammeNye(slik(p), n) && !roert(slik(p), n));
     koble((p, n) => !p.id && sammeNye(slik(p), n));
@@ -129,17 +129,12 @@ const sammeKravpost = (a: Kravpostvalg, b: Kravpostvalg) => {
 };
 const utfylt = (p: Kravpostvalg) => [p.beskrivelse, p.pns, oppgjoeret(p), p.varsler, p.klarOver];
 
-function vederlaget(
-  v: Kravvalg,
-  foer: Kravvalg,
-  naa: Kravvalg,
-  kanVaereLagret: readonly Kravvalg[]
-): Kravvalg {
-  const lagret = kanVaereLagret.map((x) => x.poster);
+function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg, sendt: Kravvalg | null): Kravvalg {
+  const lagret = sendt?.poster ?? [];
   const varselvalget = (p: Kravpostvalg) => [p.noekkel, p.varsler, p.klarOver];
-  /** Varslene i et brev som kan være lagret (#3466), er dem kravet bygger på nå. */
+  /** Varslene i brevet som er lagret (#3466), er dem kravet bygger på nå. */
   const varslene = (p: Kravpostvalg): Pick<Kravpostvalg, 'varsler' | 'klarOver'> => {
-    return lagret.flat().some((x) => lik(varselvalget(x), varselvalget(p)))
+    return lagret.some((x) => lik(varselvalget(x), varselvalget(p)))
       ? { varsler: {}, klarOver: '' }
       : { varsler: p.varsler, klarOver: p.klarOver };
   };
@@ -182,11 +177,11 @@ const fristkravet = (
   v: Fristkravvalg,
   foer: Fristkravvalg,
   naa: Fristkravvalg,
-  kanVaereLagret: readonly Fristkravvalg[]
+  sendt: Fristkravvalg | null
 ): Fristkravvalg => ({
   ...v,
   frister: postrekka(v.frister, foer.frister, naa.frister, {
-    lagret: kanVaereLagret.map((x) => x.frister),
+    lagret: sendt?.frister ?? [],
     tom: nyFristpost(),
     roert: (p, f) => !f || !lik(utfyltFrist(p), utfyltFrist(f)),
     sammen: (p, f, n) => ({
@@ -200,16 +195,16 @@ const fristkravet = (
 });
 
 /**
- * Utkastet slik det står når et annet krav enn det `bygger` på, er blitt gjeldende. `kanVaereLagret`
- * er valgene i brevene fra utkastet som kan være det kravet, det siste først.
+ * Utkastet slik det står når et annet krav enn det `bygger` på, er blitt gjeldende. `sendt` er valgene i
+ * brevet fra utkastet når serveren har svart at det er lagret.
  */
 function oppdater<V extends Kravgrunnlag>(
   v: V,
   u: Utledning,
-  kanVaereLagret: readonly V[],
+  sendt: V | null,
   spor: Kravspor,
   fra: (krav: Krav | null) => V,
-  flettet: (v: V, foer: V, naa: V, kanVaereLagret: readonly V[]) => V,
+  flettet: (v: V, foer: V, naa: V, sendt: V | null) => V,
   idene: (v: V) => string[],
   utenTrekkene: (v: V, nyttKrav: boolean) => V
 ): V {
@@ -221,7 +216,7 @@ function oppdater<V extends Kravgrunnlag>(
   if (!naa) return egne;
   const foer = kravetMedId(u, spor, v.bygger);
   const [foerValg, naaValg] = [fra(foer), fra(naa)];
-  const ny = flettet(egne, foerValg, naaValg, kanVaereLagret);
+  const ny = flettet(egne, foerValg, naaValg, sendt);
   const fraFoer = [...idene(foerValg), ...(v.staar ?? [])];
   return {
     ...ny,
@@ -252,15 +247,11 @@ const idene = (poster: readonly { id: string | null }[]) =>
 export const erTomKravpost = (v: Kravvalg, p: Kravpostvalg): boolean =>
   p.id === null && lik(utfylt(p), utfylt(nyKravpost({ ...v })));
 
-export const oppdatertVederlagskrav = (
-  v: Kravvalg,
-  u: Utledning,
-  kanVaereLagret: readonly Kravvalg[]
-) =>
+export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, sendt: Kravvalg | null) =>
   oppdater(
     v,
     u,
-    kanVaereLagret,
+    sendt,
     'vederlag',
     postene,
     vederlaget,
@@ -272,15 +263,11 @@ export const oppdatertVederlagskrav = (
       return ny;
     }
   );
-export const oppdatertFristkrav = (
-  v: Fristkravvalg,
-  u: Utledning,
-  kanVaereLagret: readonly Fristkravvalg[]
-) =>
+export const oppdatertFristkrav = (v: Fristkravvalg, u: Utledning, sendt: Fristkravvalg | null) =>
   oppdater(
     v,
     u,
-    kanVaereLagret,
+    sendt,
     'frist',
     fristeneFra,
     fristkravet,

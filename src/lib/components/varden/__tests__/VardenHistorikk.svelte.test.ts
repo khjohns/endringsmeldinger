@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { flushSync } from 'svelte';
+import { ApiError } from '#lib/api/client.ts';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
@@ -48,7 +49,14 @@ afterEach(() => {
   side.state = {};
 });
 
-async function saken(part: Part, forloep: string, punkt: string, spor: Spor, vent?: Promise<void>) {
+async function saken(
+  part: Part,
+  forloep: string,
+  punkt: string,
+  spor: Spor,
+  vent?: Promise<void>,
+  onsend?: (kommandoId: string) => void
+) {
   const demosak = lagDemosak(finnForloep(forloep)!, punkt, part);
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
@@ -56,6 +64,7 @@ async function saken(part: Part, forloep: string, punkt: string, spor: Spor, ven
     part,
     hent: demosak.hent,
     send: async (...a) => {
+      onsend?.(a[2]);
       await vent;
       return demosak.send(...a);
     },
@@ -75,8 +84,8 @@ const tilSporet = (navn: RegExp) =>
     )
   );
 
-async function innleggTilKontrollen(vent?: Promise<void>) {
-  await saken('TE', 'BF-01', 'te-har-mottatt-svaret', 'vederlag', vent);
+async function innleggTilKontrollen(vent?: Promise<void>, onsend?: (id: string) => void) {
+  await saken('TE', 'BF-01', 'te-har-mottatt-svaret', 'vederlag', vent, onsend);
   await trykk('Send innlegg');
   await skriv('Tittel', 'Møtet');
   await skriv('Tekst', 'GAMMEL TEKST');
@@ -149,141 +158,112 @@ describe('tilbake i nettleseren etter at utkastet er endret (#3352)', () => {
       expect(screen.getByRole('heading', { name: /^Vederlagsjustering/, level: 2 })).toHaveFocus()
     );
   });
-
-  it('Tilbake mens svaret sendes, viser brevet til det er sendt, og så kvitteringen', async () => {
-    let lagre!: () => void;
-    const vent = new Promise<void>((r) => (lagre = r));
-    await saken('BH', 'BF-01', 'bh-har-mottatt-vederlagskravet', 'vederlag', vent);
-    const { bhSvarerIVarden } = await import('./vardenOppsett.ts');
-    await bhSvarerIVarden();
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
-    await trykk('Send til totalentreprenøren');
-    await tilSporet(/^Fristforlengelse/);
-    await gaa(-1);
-    expect(screen.queryByRole('textbox', { name: 'Beløpet du godkjenner' })).toBeNull();
-    expect(screen.getByRole('button', { name: /Sender/ })).toBeVisible();
-    lagre();
-    await screen.findByText(/er sendt til/);
-    expect(screen.queryByRole('radio', { name: 'Deler' })).toBeNull();
-  });
 });
 
-describe('utkastet kan ikke endres mens brevet sendes (svaret 24.12 i #3344, punkt 2 i «Forventet» i #3352)', () => {
-  /** Sendingen venter til `avgjoer` kalles, og feiler når den får en feil. */
+// Kilde: svaret 2.1.2027 (8 A i #3670) og #3352, punkt 2 i «Forventet».
+describe('parten blir i brevet til serveren har svart', () => {
+  afterEach(() => vi.useRealTimers());
+  /** Sendingen venter til `ferdig` eller `feil` kalles. */
   function sendingen() {
     let ferdig!: () => void;
     let feil!: (e: Error) => void;
     const vent = new Promise<void>((r, avvis) => ((ferdig = r), (feil = avvis)));
     return { vent, ferdig, feil };
   }
-  async function send(knapp: string) {
+  async function send(knapp = 'Send til byggherren') {
     await fireEvent.click(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     );
+    screen.getByRole('button', { name: knapp }).focus();
     await trykk(knapp);
   }
   const sender = () => screen.getByRole('button', { name: /Sender/ });
-  const utkastkortet = () => screen.queryByRole('region', { name: 'Utkast' });
+  const sporet = (navn: RegExp) =>
+    within(screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' })).getByRole(
+      'button',
+      { name: navn }
+    );
+  const teksten = () => screen.getByRole('textbox', { name: 'Tekst' });
 
-  it('innlegget: Tilbake, kortet og «Send innlegg» viser brevet med «Sender …», og resten av saken kan brukes', async () => {
+  it.each([
+    ['et annet spor', () => tilSporet(/^Fristforlengelse/)],
+    ['sporet brevet står i', () => tilSporet(/^Vederlagsjustering/)],
+    ['Tilbake i nettleseren', () => gaa(-1)],
+    ['to steg tilbake i nettleseren', () => gaa(-2)],
+  ])('%s fører ikke ut av brevet mens det sendes, og så kommer kvitteringen', async (_, ut) => {
     const { vent, ferdig } = sendingen();
     await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
-    await gaa(-1);
+    await send();
+    await ut();
     expect(sender()).toBeVisible();
-    expect(screen.queryByRole('textbox', { name: 'Tekst' })).toBeNull();
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk('Fortsett utkastet');
-    expect(sender()).toBeVisible();
-    await tilSporet(/Forholdet/);
-    await trykk('Send innlegg');
-    expect(sender()).toBeVisible();
+    expect(screen.getByText('GAMMEL TEKST')).toBeVisible();
+    expect(screen.queryByRole('link', { name: /^Tilbake til/ })).toBeNull();
     ferdig();
     expect(await screen.findByText(/er sendt til/)).toBeVisible();
     await trykk('Tilbake til saken');
-    expect(utkastkortet()).toBeNull();
-    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Utkast' })).toBeNull();
   });
 
-  it('lenken over brevet går til sporet mens brevet sendes', async () => {
+  it('svaret: valgene kan ikke endres med Tilbake mens brevet sendes', async () => {
     const { vent, ferdig } = sendingen();
-    await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
-    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til vederlagsjusteringen' }));
-    expect(utkastkortet()).not.toBeNull();
+    await saken('BH', 'BF-01', 'bh-har-mottatt-vederlagskravet', 'vederlag', vent);
+    const { bhSvarerIVarden } = await import('./vardenOppsett.ts');
+    await bhSvarerIVarden();
+    await send('Send til totalentreprenøren');
+    await gaa(-1);
+    expect(screen.queryByRole('textbox', { name: 'Beløpet du godkjenner' })).toBeNull();
+    expect(sender()).toBeVisible();
     ferdig();
-    expect(await screen.findByText(/er sendt til/)).toBeVisible();
-    expect(utkastkortet()).toBeNull();
+    await screen.findByText(/er sendt til/);
+    expect(screen.queryByRole('radio', { name: 'Deler' })).toBeNull();
   });
 
-  it('et annet utkast kan skrives mens brevet sendes, og står når det er sendt', async () => {
-    const { vent, ferdig } = sendingen();
-    await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk('Oppdater kravet');
-    await fireEvent.click(await screen.findByRole('button', { name: /^Forbehold/ }));
-    await skriv(/Forbehold/, 'FORBEHOLDET');
-    ferdig();
-    expect(await screen.findByText(/er sendt til/)).toBeVisible();
-    expect(screen.getByRole('textbox', { name: /Forbehold/ })).toHaveValue('FORBEHOLDET');
-  });
-
-  it('feiler sendingen etter at parten kom tilbake til brevet, står feilen der, og utkastet kan endres', async () => {
+  it('avvises brevet, står grunnen i brevet, og Tilbake viser utkastet, som kan endres', async () => {
     const { vent, feil } = sendingen();
     await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk('Fortsett utkastet');
-    feil(new Error('Serveren svarte ikke.'));
-    expect(await screen.findByRole('alert')).toBeVisible();
+    await send();
+    await gaa(-1);
+    feil(new ApiError(422, 'Teksten er for lang.', { rule: 'FOR_LANG' }));
+    expect(await screen.findByText('Teksten er for lang.')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Sender/ })).toBeNull();
     await gaa(-1);
-    await trykk('Fortsett utkastet');
-    expect(screen.getByRole('textbox', { name: 'Tekst' })).toHaveValue('GAMMEL TEKST');
+    expect(teksten()).toHaveValue('GAMMEL TEKST');
     await skriv('Tekst', 'NY TEKST');
-    expect(screen.getByRole('textbox', { name: 'Tekst' })).toHaveValue('NY TEKST');
+    expect(teksten()).toHaveValue('NY TEKST');
   });
 
-  it('feiler sendingen mens parten er på en annen side, står feilen der, og brevet sendes med samme utkast', async () => {
-    const { vent, feil } = sendingen();
-    await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
+  it('svarer ikke serveren på 30 sekunder, er utfallet ukjent, og parten kan gå videre eller sende det samme brevet igjen', async () => {
+    const idene: string[] = [];
+    await innleggTilKontrollen(new Promise(() => {}), (id) => idene.push(id));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await send();
+    await vi.advanceTimersByTimeAsync(29_000);
     await tilSporet(/^Fristforlengelse/);
-    feil(new Error('Serveren svarte ikke.'));
-    expect(
-      await screen.findByText(/^Brevet ble ikke sendt|^Det er usikkert om brevet/)
-    ).toBeVisible();
+    expect(sender()).toBeVisible();
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(screen.getByRole('alert')).toHaveTextContent('Vi vet ikke om brevet ble sendt');
+    await trykk('Prøv å sende igjen');
+    expect(idene).toEqual([idene[0], idene[0]]);
+    await vi.advanceTimersByTimeAsync(30_500);
+    await tilSporet(/^Fristforlengelse/);
+    expect(screen.queryByText('GAMMEL TEKST')).toBeNull();
     await tilSporet(/^Vederlagsjustering/);
     await trykk('Fortsett utkastet');
-    expect(screen.getByRole('textbox', { name: 'Tekst' })).toHaveValue('GAMMEL TEKST');
+    expect(teksten()).toHaveValue('GAMMEL TEKST');
   });
 
-  it('brevkontrollen for et annet brev sier ikke «Sender …»', async () => {
+  it('fokus blir på knappen mens brevet sendes, sendingen er en statusmelding, og sporene sier at de ikke kan velges', async () => {
     const { vent, ferdig } = sendingen();
     await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
-    await tilSporet(/^Vederlagsjustering/);
-    await trykk('Oppdater kravet');
-    await fireEvent.click(await screen.findByRole('button', { name: /^Forbehold/ }));
-    await skriv(/Forbehold/, 'FORBEHOLDET');
-    await trykk('Se brevet før sending');
-    expect(await screen.findByRole('button', { name: 'Send til byggherren' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: /Sender/ })).toBeNull();
+    const meldt = () => screen.getAllByRole('status').map((x) => x.textContent?.trim());
+    expect(meldt()).not.toContain('Sender …');
+    await send();
+    expect(sender()).toHaveFocus();
+    expect(meldt()).toContain('Sender …');
+    expect(sporet(/^Fristforlengelse/)).toHaveAttribute('aria-disabled', 'true');
     ferdig();
-    expect(await screen.findByText(/er sendt til/)).toBeVisible();
-  });
-
-  it('kvitteringen får fokus når kortet for brevet hadde det', async () => {
-    const { vent, ferdig } = sendingen();
-    await innleggTilKontrollen(vent);
-    await send('Send til byggherren');
-    await tilSporet(/^Vederlagsjustering/);
-    (await screen.findByRole('button', { name: 'Fortsett utkastet' })).focus();
-    ferdig();
-    const kvitteringen = await screen.findByText(/er sendt til/);
-    await vi.waitFor(() => expect(kvitteringen.closest('[tabindex="-1"]')).toHaveFocus());
+    await screen.findByText(/er sendt til/);
+    expect(sporet(/^Fristforlengelse/)).not.toHaveAttribute('aria-disabled');
+    await vi.waitFor(() => expect(document.body).not.toHaveFocus());
   });
 });

@@ -71,7 +71,12 @@ export interface NySak {
   kontrollertBrev?: Kontrollbrev;
   /** Skjemaet slik det var sendt, så et nytt forsøk etter ny innlasting sender det samme (#1526). */
   utkast: Utfylling;
+  /** Virkningene i brevkontrollen. Et forsøk fra før feltet kom, har dem ikke. */
+  virkninger?: string[];
 }
+
+/** Det brevet, virkningene og sendingen er laget av, slik skjemaet var da parten ba om brevet (#3745). */
+export type NySakGrunnlag = Omit<NySak, 'sakId' | 'brev' | 'kontrollertBrev'>;
 
 export type Paaberopelse = {
   type: 'krav';
