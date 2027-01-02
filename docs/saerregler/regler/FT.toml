@@ -1357,13 +1357,13 @@ id = "FT-85"
 steg = 6
 regel = "En godtakelse teller selv om forholdet ikke er avklart, eller svaret er subsidiært til et avslag på forholdet."
 sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken"]
-belegg = ["GR-U39", "GFK-U29 punkt 8"]
+belegg = ["GR-U39", "GFK-U29 punkt 8", "GFK-U55"]
 tester = [
   "kjerne/tester/forlengelser.test.ts: avtalt: alle dagene er godkjent subsidiært, og enigheten er betinget (GR-U39)",
 ]
 bygget = ["kjerne/tester/fristdatoen.test.ts: partene er enige om 14, selv om enigheten er betinget: fullmakten bygger på 14 (GR-U39)", "kjerne/tester/godtakelsenogtrekket.test.ts: FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt, men teller for fullmakten (EO-U77 punkt 1, 2 og 4, GR-U39)"]
 utfall = "med videre"
-endring = "Gjelder bare fullmakten og dagene som vises for seg. Datoen flyttes først av endringsordren (EO-U77 punkt 1)."
+endring = "Gjelder 30 %-grensen for forsering og dagene som vises for seg, ikke lenger fullmakten (GFK-U55). Datoen flyttes først av endringsordren (EO-U77 punkt 1)."
 dekning = "delvis"
 i_det_nye = "Datoen og fullmakten: Spor.sammenfall er uavhengig av forholdet. Mangler fullmakten og dagene for seg."
 tema = ["fullmakt", "fristdatoen og fullmakten"]

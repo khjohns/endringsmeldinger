@@ -44,3 +44,4 @@ for A og 0 dager for B. De trekker bestridelsen av A når raden ikke sier noe an
 | ND-07 | Lagt til: Kravet om B var 3 dager og ikke 0 | Ikke bestridt. 5 dager står | Bestridt. Kravet på 3 dager står, og de trenger ikke å velge | EO-U96 |
 | ND-08 | Lagt til: De har også krevd 12 dager for frist C, som er i en tredje post | Ikke bestridt. 5 dager står | Bestridt. Kravet om 0 dager står sammen med kravet om C, og de trenger ikke å velge | EO-U98, lesning d |
 | ND-09 | Lagt til: De trekker bestridelsen av både A og B | Ikke bestridt. 5 dager står | Ikke bestridt. 5 dager står | EO-U96 |
+| ND-10 | Lagt til: Som ND-08, men kravet om frist C er også på 0 dager | Brevet kan ikke sendes uten et valg | Brevet kan ikke sendes uten et valg | EO-U98, lesning d, HF-U35 punkt 5 |
