@@ -415,17 +415,14 @@ export function kontrollerTrekk(
   }
 }
 
-/** Trekket av bestridelsen og fristkravet viser til utsagn saken bestrider (EO-U95, EO-U96). */
+/** Fristkravet viser til utsagn saken bestrider (EO-U96). */
 export function kontrollerBestridteUtsagn(
   bestridelsen: Bestridelsen | null,
-  trekk: readonly Utsagn<'trekk_av_bestridelse'>[],
   fristkravene: readonly Krav[],
   ugyldig: Ugyldig
 ): void {
   const ukjent = (ider: readonly string[]) =>
     ider.some((id) => !bestridelsen?.utsagn.some((b) => b.id === id));
-  for (const t of trekk)
-    if (ukjent(t.utsagn)) ugyldig(t.id, 'trekket gjelder et utsagn saken ikke bestrider');
   for (const k of fristkravene)
     if (
       innholdIFristen(k).frister.some(

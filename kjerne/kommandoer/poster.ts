@@ -37,10 +37,13 @@ import {
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kontekst } from './skriving.ts';
 
-/** En post slik klienten sender den: uten ID, og uten `gjengir`, som kjernen avgjør. */
+/** En post slik klienten sender den: uten ID, og uten `gjengir` og `erstatter`, som kjernen avgjør. */
 export type PostIKommandoen =
-  | Omit<Extract<Endringsordrepost, { spor: 'vederlag' }>, 'id' | 'art'>
-  | (Omit<Extract<Endringsordrepost, { spor: 'frist' }>, 'id' | 'art' | 'gjengir' | 'frister'> & {
+  | Omit<Extract<Endringsordrepost, { spor: 'vederlag' }>, 'id' | 'art' | 'erstatter'>
+  | (Omit<
+      Extract<Endringsordrepost, { spor: 'frist' }>,
+      'id' | 'art' | 'gjengir' | 'erstatter' | 'frister'
+    > & {
       frister: (Omit<Postfrist, 'navn'> & { navn?: string })[];
     });
 
@@ -156,8 +159,6 @@ export function postene(
     const n = `$.poster[${i}]`;
     if (!p.gjelder.length && !p.omtale?.trim())
       return formfeil(`${n}.omtale: en post uten krav sier hva den gjelder`);
-    if (new Set(p.erstatter ?? []).size !== (p.erstatter ?? []).length)
-      return formfeil(`${n}.erstatter: samme utsagn står to ganger`);
     if (p.spor === 'vederlag') {
       const feil = feilIVederlaget(p, n);
       if (feil) return formfeil(feil);
@@ -252,8 +253,9 @@ export function postene(
       )
     );
 
-  const erstattede = detPosteneErstatter(poster, avslag, kravene, bestridt);
-  if ('regel' in erstattede) return brudd(erstattede);
+  const erstattede = detPosteneErstatter(poster, kravene, bestridt);
+  const hinder = hindrerErstatningen(poster, erstattede, bestridt);
+  if (hinder) return brudd(hinder);
   const lagret: Endringsordrepost[] = poster.map((p, i) => {
     const id = kontekst.nyId();
     const ider = erstattesMed(erstattede[i]!.map((x) => x.b));
@@ -267,7 +269,7 @@ export function postene(
       }),
       dager: f.dager,
     }));
-    const gjengir = gjengirEnigheten(p.gjelder, frister, kravene, erstattede[i]!);
+    const gjengir = gjengirEnigheten(p.gjelder, frister, kravene);
     return {
       id,
       art: 'post',
@@ -330,63 +332,35 @@ const bestridtAv = (noekkel: string, kravene: Kravene, bestridt: Bestridt): Best
 const kravetGjelderEtFradrag = (g: string, kravene: Kravene, bestridt: Bestridt): boolean =>
   somStaar(bestridtAv(g, kravene, bestridt).map((x) => x.b)).some(erFradrag);
 
-/**
- * De bestridte utsagnene hver post erstatter: dem kravene posten svarer på, står mot (EO-U75), og
- * dem byggherren oppgir for en post uten krav. Et utsagn med krav som ingen post svarer på, står
- * (EO-U73 ledd 1).
- */
-function detPosteneErstatter(
+/** De bestridte utsagnene hver post erstatter: dem kravene posten svarer på, står mot (EO-U75). */
+const detPosteneErstatter = (
   poster: readonly PostIKommandoen[],
-  avslag: readonly AvslagIKommandoen[],
   kravene: Kravene,
   bestridt: Bestridt
-): BestridtISaken[][] | Avvisning {
-  const ut: BestridtISaken[][] = [];
-  for (const [i, p] of poster.entries()) {
+): BestridtISaken[][] =>
+  poster.map((p) => {
     const saerskilt = p.spor === 'vederlag' ? p.saerskilt : undefined;
-    const erstatter = new Set(
-      p.gjelder.flatMap((g) => bestridtAv(kravetsNoekkel(g, saerskilt), kravene, bestridt))
-    );
-    for (const id of p.erstatter ?? []) {
-      const funnet = bestridt.get(id);
-      if (!funnet)
-        return avvis(
-          'ERSTATTER_IKKE_BESTRIDT',
-          `Post ${i + 1} erstatter et utsagn som ingen KOE endringsordren omfatter, bestrider. Bare et utsagn som er bestridt, erstattes.`
-        );
-      if (funnet.x.b.spor !== p.spor)
-        return avvis(
-          'FEIL_SPOR_FOR_ERSTATNINGEN',
-          `Post ${i + 1} erstatter ${funnet.x.omtale}, som gjelder ${funnet.x.b.spor === 'frist' ? 'fristen' : 'vederlaget'}.`
-        );
-      erstatter.add(funnet.x);
-    }
-    ut.push([...erstatter]);
-  }
-  const avslaatt = new Set(avslag.map((a) => kravetsNoekkel(a.gjelder, a.saerskilt)));
-  for (const [id, { x, sak }] of bestridt) {
-    const erstatterne = poster.filter((_, i) => ut[i]!.includes(x));
-    const mot = sak.kravene.filter((k) => k.bestrider?.includes(id));
-    if (!erstatterne.length && !mot.length)
-      return avvis(
-        'BESTRIDT_UTEN_ERSTATNING',
-        `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}, og har ikke sendt et krav mot det. Endringsordren har en post som erstatter det.`
-      );
-    if (
-      erstatterne.length &&
-      mot.length &&
-      mot.every((k) => avslaatt.has(kravetsNoekkel(k.gjelder, k.saerskilt)))
-    )
-      return avvis(
-        'AVSLAATT_OG_ERSTATTET',
-        `Byggherren avslår kravet mot ${x.omtale}, så det står. En post kan ikke erstatte det i samme endringsordre.`
-      );
+    return [
+      ...new Set(
+        p.gjelder.flatMap((g) => bestridtAv(kravetsNoekkel(g, saerskilt), kravene, bestridt))
+      ),
+    ];
+  });
+
+/** Det som hindrer at postene erstatter de bestridte utsagnene i `erstattede`. */
+function hindrerErstatningen(
+  poster: readonly PostIKommandoen[],
+  erstattede: readonly BestridtISaken[][],
+  bestridt: Bestridt
+): Avvisning | null {
+  for (const { x, sak } of bestridt.values()) {
+    const erstatterne = poster.filter((_, i) => erstattede[i]!.includes(x));
     const hinder = erstatterne.length
       ? (fradragetErstattes(x, sak, erstatterne) ?? fristenMangler(x, erstatterne))
       : null;
     if (hinder) return hinder;
   }
-  return ut;
+  return null;
 }
 
 /** EO-U73, EO-U84: postene som erstatter en post, har alle fristene i den, også dem som står uendret. */
@@ -516,21 +490,17 @@ function detSomStaarEtterAvslagene(
 
 /**
  * Hendelsen som holder enigheten posten gjengir, eller `null`: posten gjelder fristkravet i én
- * sak og erstatter bare det kravet gjelder, og dagene per frist er de samme som i enigheten (EO-U52,
- * EO-U96). En samlet post for
- * flere saker er et tilbud.
+ * sak, og dagene per frist er de samme som i enigheten (EO-U52). En samlet post for flere saker er et
+ * tilbud.
  */
 function gjengirEnigheten(
   gjelder: readonly string[],
   frister: readonly Postfrist[],
-  kravene: ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>,
-  erstatter: readonly BestridtISaken[]
+  kravene: Kravene
 ): string | null {
   if (gjelder.length !== 1) return null;
-  const x = kravene.get(gjelder[0]);
-  const enighet = x?.sak.enighet;
+  const enighet = kravene.get(gjelder[0])?.sak.enighet;
   if (!enighet) return null;
-  if (erstatter.some(({ b }) => !x.kravet.bestrider?.includes(b.id))) return null;
   const iPosten = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
   if (iPosten.size !== enighet.dager.size) return null;
   for (const [k, d] of enighet.dager) if (iPosten.get(k) !== d) return null;

@@ -12,10 +12,8 @@ import { kjentVarsel, varseletNaa } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import {
   bestridelsen,
-  bestridtMedFristkravet,
   sperrenForPosten,
   medBestridteUtsagn,
-  trekketAvBestridelsen,
   utsagneneBrevetOmtaler,
   type GodtattBestridelse,
   type LestEndringsordre,
@@ -28,7 +26,6 @@ import { akseptfristeneIBrevet } from './nyttelast.ts';
 import {
   BREVFELTENE,
   formfeil,
-  trekkerBestridelsenAv,
   vedleggI,
   type Kommando,
   type Avsnittsinndeling,
@@ -53,7 +50,6 @@ import { lagBrevtekst, lagDeresRef, lagViserTil } from '../frosset/brevtekst.ts'
 import {
   BrevetAvvises,
   KanIkkeUttrykkes,
-  trukketBestridelse,
   UtdypningUtenPunkt,
   type OmtalteUtsagn,
   type Saken,
@@ -476,8 +472,6 @@ function dokument(
           },
         ],
       };
-    case 'trekk_av_bestridelse':
-      return {};
     case 'send_varsel':
       // VS-U15, VS-U8: brevet er varselet, og datoen er serverens.
       return { utsagn: varselutsagn(k.varsler, nyId) };
@@ -710,8 +704,6 @@ function skriv(
       : null;
   if (bestridt && 'regel' in bestridt)
     return { godtatt: false, feil: 'REGELBRUDD', avvisning: bestridt };
-  const ikkeTrukket = trekketAvBestridelsen(k, u);
-  if (ikkeTrukket) return { godtatt: false, feil: 'REGELBRUDD', avvisning: ikkeTrukket };
   const iEnAnnenSak = sperrenForPosten(k, kontekst.sakId, u, kontekst.endringsordren, kjerne);
   if (iEnAnnenSak) return { godtatt: false, feil: 'REGELBRUDD', avvisning: iEnAnnenSak };
   const omtalte = utsagneneBrevetOmtaler(k, u, kontekst.endringsordren, kjerne);
@@ -766,12 +758,6 @@ function skriv(
           ...(bestridt.utenPaalegg ? { uten_paalegg: true } : {}),
           utsagn: bestridt.utsagn,
         },
-      ];
-    const trukne = trekkerBestridelsenAv(k);
-    if (trukne.length)
-      data.utsagn = [
-        ...((data.utsagn as unknown[] | undefined) ?? []),
-        { id: kontekst.nyId(), art: 'trekk_av_bestridelse', utsagn: trukne },
       ];
   } catch (feil) {
     // Frysingen leser standpunktene kjernen nettopp skrev; kan den ikke det, er raden feil.
@@ -1163,7 +1149,6 @@ function brevtekstFor(
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {
     const omForholdet = svaretPaaForholdet(u);
-    const fristkrav = dokument.krav.find((x) => x.spor === 'frist');
     const saken: Saken = {
       sakskode,
       tittel: sak.tittel,
@@ -1200,11 +1185,6 @@ function brevtekstFor(
       },
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
       ...(omtalte ? { omtalteUtsagn: omtalte } : {}),
-      ...(fristkrav && u.bestridelsen
-        ? {
-            bestridtOmFristen: bestridtMedFristkravet(fristkrav, trukketBestridelse(dokument), u),
-          }
-        : {}),
     };
     const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
     const paaberopelsen = (gjelder: string) => {

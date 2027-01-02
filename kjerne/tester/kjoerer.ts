@@ -9,7 +9,6 @@ import { enighetenVises, slikDenVises } from '../utledning/slikdenvises.ts';
 import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
-import { trekkerBestridelsenAv } from '../kommandoer/kommando.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
@@ -643,8 +642,7 @@ export class Kjoering {
     u: Utledning
   ): Promise<LestEndringsordre | undefined> {
     const b = h.bestrider as { sak?: string } | undefined;
-    const gjelderPosten =
-      k.type === 'krav' || k.type === 'aksept' || trekkerBestridelsenAv(k).length > 0;
+    const gjelderPosten = k.type === 'krav' || k.type === 'aksept';
     const bestrides = gjelderPosten ? u.bestridelsen?.endringsordre : undefined;
     const eo = b?.sak
       ? this.sak(b.sak)

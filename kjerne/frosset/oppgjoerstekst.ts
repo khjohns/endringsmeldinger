@@ -51,6 +51,18 @@ export function posteneMedEndringsordren(postene: readonly StaaendePost[]): stri
   );
 }
 
+/** Postene totalentreprenøren har bestridt i saken uten å kreve noe (`posteneUtenKrav`), eller ingen setning. */
+export const utenKravsetningen = (postene: readonly StaaendePost[], sak: string): string[] =>
+  postene.length
+    ? [
+        ENDRINGSORDRENS_ORD.sakene.utenKrav(
+          posteneMedEndringsordren(postene),
+          postene.length > 1,
+          sak
+        ),
+      ]
+    : [];
+
 /**
  * Hvem som mener at posten eller fristen skal bli det, eller `null` når endringsordren gjør det.
  * `samletFor` er utsagnene når flere poster erstatter dem.

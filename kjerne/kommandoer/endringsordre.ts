@@ -10,14 +10,14 @@ import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import type { LestAnnenSak } from './bestridelse.ts';
 import { ENDRINGSORDRENS_ORD, type Kravbrev } from '../frosset/ordlyd.ts';
-import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
+import { posteneUtenKrav, virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import {
   endringsordrebrevet,
   postensNavn,
   gjeldendeKravene,
   utsagneneIEndringsordren,
 } from '../utledning/endringsordre.ts';
-import { erFradrag, erstattesMed, gjelderSammePost } from '../utledning/oppgjoeret.ts';
+import { erFradrag, gjelderSammePost } from '../utledning/oppgjoeret.ts';
 import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { POSTFRIST_I_KOMMANDOEN, SAK_OPPRETTET, VEDERLAG_I_POSTEN } from '../format/format.ts';
@@ -143,11 +143,8 @@ export type Utstedelsesutfall =
     }
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
-/** En post i kommandoen, uten ID og uten `gjengir`, som kjernen setter (`postene`). */
 /** Kravene posten gjelder. Tom er det en post uten krav (EO-U42). */
 const KRAVENE = { type: 'array', items: TEKST };
-/** EO-U49 punkt 39 og 40: de bestridte utsagnene en post uten krav erstatter. */
-const ERSTATTER = { type: 'array', minItems: 1, items: TEKST };
 
 const POST_I_KOMMANDOEN = {
   anyOf: [
@@ -157,7 +154,6 @@ const POST_I_KOMMANDOEN = {
         gjelder: KRAVENE,
         omtale: TEKST,
         ...VEDERLAG_I_POSTEN,
-        erstatter: ERSTATTER,
       },
       ['spor', 'gjelder', 'oppgjoersform']
     ),
@@ -167,7 +163,6 @@ const POST_I_KOMMANDOEN = {
         gjelder: KRAVENE,
         omtale: TEKST,
         frister: { type: 'array', minItems: 1, items: POSTFRIST_I_KOMMANDOEN },
-        erstatter: ERSTATTER,
       },
       ['spor', 'gjelder', 'frister']
     ),
@@ -207,6 +202,13 @@ const regelbrudd = (avvisning: Avvisning): Utstedelsesutfall => ({
   avvisning,
 });
 
+/** En sak endringsordren kan omfatte. Hvilke poster som er uten krav, avgjøres av alle sakene sammen. */
+interface Omfattet {
+  u: Utledning;
+  sak: Omit<OmfattetSak, 'utenKrav'>;
+  forPostene: SakenForPostene;
+}
+
 /**
  * Det i KOE-saken som hindrer at endringsordren omfatter den (EO-U49 punkt 7, 8 og 19, MM-U2), med
  * saken omtalt med kode og tittel. `inngaarI` er koden til EO-saken den alt inngår i.
@@ -218,7 +220,7 @@ function hindrer(
   kjerne: Kjerne,
   inngaarI: (sakId: string) => Sakskode | null,
   endringsordrene: ReadonlyMap<string, LestAnnenSak>
-): { avvisning: Avvisning } | { sak: OmfattetSak; forPostene: SakenForPostene } {
+): { avvisning: Avvisning } | Omfattet {
   const lest = lesJournal(journal, kjerne.leserformat);
   const u = utled(lest, kjerne.regler);
   const sak = lest.find((h) => h.art === 'sak');
@@ -318,6 +320,7 @@ function hindrer(
     throw new Error(`Serveren har ikke lest EO-saken ${u.bestridelsen.endringsordre}.`);
   const bestridtKode = bestridtSak ? sakensKode(bestridtSak) : null;
   return {
+    u,
     forPostene: {
       omtalt: iSetningen,
       kravene,
@@ -335,7 +338,6 @@ function hindrer(
       enigIForholdet: endringsordrenGirEnighet(u),
       forholdet: krav,
       gjelderEndring: forholdetErEnEndring(u),
-      bestridt: erstattesMed(bestridt.map((x) => x.b)),
       bestridtEndringsordre:
         bestridtKode && ENDRINGSORDRENS_ORD.bestridt.endringsordre(bestridtKode),
     },
@@ -431,19 +433,27 @@ export function utstedelse(
   if (kontekst.part !== 'BH')
     return regelbrudd(avvis('FEIL_PART', 'Bare byggherren kan utstede en endringsordre.'));
 
-  const sakene: OmfattetSak[] = [];
-  const forPostene: SakenForPostene[] = [];
+  const omfattede: Omfattet[] = [];
   for (const id of k.omfatter) {
     const lest = omfattet.get(id);
     if (!lest) throw new Error(`Serveren har ikke lest saken ${id} endringsordren omfatter.`);
     const funnet = hindrer(id, lest.journal, lest.sakskode, kjerne, inngaarI, endringsordrene);
     if ('avvisning' in funnet) return regelbrudd(funnet.avvisning);
-    sakene.push(funnet.sak);
-    forPostene.push(funnet.forPostene);
+    omfattede.push(funnet);
   }
+  const utledningene = omfattede.map(({ u }) => u);
+  const sakene = omfattede.map(({ u, sak }) => ({
+    ...sak,
+    utenKrav: posteneUtenKrav(u, utledningene),
+  }));
   const paalegget = hindrerPaalegget(k, sakene);
   if (paalegget) return regelbrudd(paalegget);
-  const provd = postene(k.poster ?? [], k.avslag ?? [], forPostene, kontekst);
+  const provd = postene(
+    k.poster ?? [],
+    k.avslag ?? [],
+    omfattede.map((x) => x.forPostene),
+    kontekst
+  );
   if ('feil' in provd) return { godtatt: false, ...provd };
 
   const tidspunkt = kontekst.tidspunkt();

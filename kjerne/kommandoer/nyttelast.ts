@@ -580,7 +580,6 @@ export function nyttelastkontroll(
       return kontrollerKunnskapsdatoen(k, u);
     case 'send_varsel':
     case 'trekk':
-    case 'trekk_av_bestridelse':
     case 'foresporsel':
     case 'ingen_krav':
       return null;

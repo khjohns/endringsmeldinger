@@ -43,8 +43,6 @@ export function handlingsnoekler(k: Kommando, u: Utledning): Handlingsnoekkel[] 
       return [{ type: 'godta', spor: k.spor }];
     case 'trekk':
       return [{ type: 'trekke', spor: k.spor }];
-    case 'trekk_av_bestridelse':
-      return [{ type: 'trekke_bestridelsen' }];
     case 'send_varsel':
       // Beslutningsdelen i VS-U87, D-2 i BF-37: hvert varsel i brevet er en handling for seg.
       return k.varsler.map(

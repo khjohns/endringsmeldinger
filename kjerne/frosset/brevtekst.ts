@@ -16,7 +16,12 @@
 
 import { svareneTil } from '../utledning/foresporsler.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { beloepsendringen, dagendringen, type Beloepsendringen } from './oppgjoerstekst.ts';
+import {
+  beloepsendringen,
+  dagendringen,
+  utenKravsetningen,
+  type Beloepsendringen,
+} from './oppgjoerstekst.ts';
 import type { Dagene } from '../utledning/oppgjoeret.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
@@ -58,7 +63,6 @@ import {
   utelates,
   varseletIEtAnnetBrev,
   varselnoekkelen,
-  trukketBestridelsestekst,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
@@ -93,6 +97,7 @@ import {
   VARSELSPOR,
   erKravspor,
   type Sakskode,
+  type StaaendePost,
 } from '../typer.ts';
 import type {
   Avsnitt,
@@ -317,8 +322,6 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       const verdi = sporet.trukket(krav);
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);
     }
-    case 'trekk_av_bestridelse':
-      return trukketBestridelsestekst(u.utsagn, saken);
     case 'korrigering': {
       // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med partene skrevet fullt
       // ut (`docs/sprak.md`) og henvisningen etter LV-U44.
@@ -680,8 +683,8 @@ export interface OmfattetSak {
   forholdet: Krav;
   /** EO-U49 punkt 19 (EO-U47): forholdet er en endring. Ellers får saken den faste teksten. */
   gjelderEndring: boolean;
-  /** Utsagnene saken bestrider, med postene bak dem, som en post uten krav kan erstatte (EO-U49 punkt 39). */
-  bestridt: readonly string[];
+  /** Postene totalentreprenøren har bestridt i saken uten å kreve noe (`posteneUtenKrav`). */
+  utenKrav: readonly StaaendePost[];
   /** Endringsordren saken bestrider, med koden, som «endringsordre EO-1». */
   bestridtEndringsordre: string | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
@@ -763,14 +766,14 @@ export function endringsordretekst(
                     poster.some(
                       (p) =>
                         p.spor === spor &&
-                        (s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder)) ||
-                          p.erstatter?.some((id) => s.bestridt.includes(id)))
+                        s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder))
                     )
                   )
                 ),
               ]
             : []
         ),
+        ...sakene.flatMap((s, i) => utenKravsetningen(s.utenKrav, omtalt[i])),
       ])
     );
   }

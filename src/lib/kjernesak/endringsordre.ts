@@ -25,12 +25,14 @@ import {
   kroner,
   lesJournal,
   paaleggetErEtValg,
+  posteneUtenKrav,
   preklusjonPaaberopt,
   sakenForPaalegget,
   sakensKode,
   sakstittelen,
   utled,
   venterPaaTilbud,
+  utenKravsetningen,
   utstedelse,
 } from '#kjerne/innganger/endringsordre.ts';
 import type { LestEndringsordre } from '#kjerne/kommandoer/bestridelse.ts';
@@ -208,6 +210,25 @@ export async function lesEndringsordrenSakenBestrider(
     })
   );
   return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker };
+}
+
+/** Setningen i brevet om postene som er bestridt uten et krav, for hver sak som har dem. */
+export function utenKravISakene(
+  sakene: readonly { sakId: string; journal: Journalrad[]; omtalt: string }[]
+): { sakId: string; tekst: string }[] {
+  const lest = sakene.map((s) => ({
+    ...s,
+    u: utled(lesJournal(s.journal, KJERNE.leserformat), KJERNE.regler),
+  }));
+  return lest.flatMap(({ sakId, omtalt, u }) =>
+    utenKravsetningen(
+      posteneUtenKrav(
+        u,
+        lest.map((x) => x.u)
+      ),
+      omtalt
+    ).map((tekst) => ({ sakId, tekst }))
+  );
 }
 
 /** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */
