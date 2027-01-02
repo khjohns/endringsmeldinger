@@ -699,13 +699,11 @@
 
   /** Brevkontrollen for BHs svar på det gjeldende kravet, eller på varselet som står alene (VS-U79). */
   function tilSvarkontroll(x: Utkast, k: TilBrevkontrollen) {
-    const kravet = saken?.spor[x.spor].gjeldendeKrav?.dokument;
     tilKontroll({
       ...k,
       sendTekst: BREVKONTROLL.sendSvaret,
       tilbakeTil: 'utkastet',
-      svarerPaa:
-        (erSvar(x) ? brev.find((b) => b.id === kravet) : u && brevMedUtsagn(u, x.gjelder)) ?? null,
+      svarerPaa: null,
       relasjoner: breveneIHodet(k),
       utkast: x.id,
     });
