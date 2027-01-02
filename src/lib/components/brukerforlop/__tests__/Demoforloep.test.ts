@@ -25,7 +25,7 @@ import {
 import { kontrollerEtter } from '#kjerne/tester/kjoerer.ts';
 import { SAKEN } from '#lib/components/varden/tekster/saken.ts';
 import { STILLING } from '#lib/components/varden/tekster/handlingene.ts';
-import { dato } from '#lib/components/varden/tekster/format.ts';
+import { dagensDato, dato } from '#lib/components/varden/tekster/format.ts';
 import Demoforloep from '../Demoforloep.svelte';
 
 const BF = finn('BF-01');
@@ -443,5 +443,27 @@ describe('demoruta for brukerforløpet BF-06B, med flere saker', () => {
       'KOE-21',
     ]);
     expect(lenkene[1]).toHaveAttribute('href', lenke(sakId('KOE-18')));
+  });
+});
+
+describe('én dato i demoen (#3760)', () => {
+  it('tidslinja i skjemaet har dagen i demoen, som det sendte brevet får, og nettleserens dato gjelder igjen når demoen lukkes', async () => {
+    const nettleserens = dagensDato();
+    let demosak: Demosak | null = null;
+    const { unmount } = render(Demoforloep, {
+      forloep: START,
+      punkt: 'bh-har-mottatt-vederlagskravet',
+      onpunkt: () => {},
+      onstart: (d: Demosak) => (demosak = d),
+    });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    const linja = (await screen.findByText('Svaret sendes')).closest('li')!;
+    const iDemoen = demosak!.klokke().slice(0, 10);
+    expect(iDemoen).not.toBe(nettleserens);
+    expect(linja).toHaveTextContent(dato(iDemoen));
+    await bhSenderSvaret(demosak!);
+    expect(demosak!.journal().at(-1)!.tidsstempel.slice(0, 10)).toBe(iDemoen);
+    unmount();
+    expect(dagensDato()).toBe(nettleserens);
   });
 });

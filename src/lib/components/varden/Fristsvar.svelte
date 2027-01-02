@@ -249,7 +249,7 @@
     for (const f of frister) valg.frister[f.id] ??= tomFrist();
   });
   function godkjennAlle() {
-    for (const f of frister) (valg.frister[f.id] ??= tomFrist()).dager = 'alle';
+    for (const f of frister) (valg.frister[f.id] ??= tomFrist()).dager ??= 'alle';
   }
 
   // Svaret uten begrunnelsene og forbeholdet, så det ikke regnes på nytt for hvert tegn i et

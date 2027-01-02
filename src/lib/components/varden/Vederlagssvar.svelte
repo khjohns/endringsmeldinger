@@ -50,6 +50,7 @@
     harBeloep,
     hjemmelenVedFormen,
     innsigelsenI,
+    harSvartPaaFormen,
     kanKreveTilbud,
     kanSiOmJusteringen,
     kravetIKortform,
@@ -192,11 +193,14 @@
     );
   });
   function godkjennAlleFormer() {
-    for (const p of medForm) (valg.poster[p.betegnelse] ??= tomPost()).form = 'godtar';
+    for (const p of medForm) {
+      const v = (valg.poster[p.betegnelse] ??= tomPost());
+      if (!harSvartPaaFormen(v, p)) v.form = 'godtar';
+    }
   }
   function godkjennAlle() {
     for (const p of poster)
-      if (!etterRegel(p)) (valg.poster[p.betegnelse] ??= tomPost()).beloep = 'hele';
+      if (!etterRegel(p)) (valg.poster[p.betegnelse] ??= tomPost()).beloep ??= 'hele';
   }
 
   // Svaret uten begrunnelsene og forbeholdet, så det ikke regnes på nytt for hvert tegn i et

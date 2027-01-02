@@ -72,7 +72,7 @@
   const kjernesak = $derived(lagKjernesak({ sakId, prosjektId, part: 'BH' }));
 </script>
 
-<svelte:head><title>Ny endringsordre — Solfar</title></svelte:head>
+<svelte:head><title>Ny endringsordre – Termino</title></svelte:head>
 
 {#key prosjektId}
   <Vardensak
