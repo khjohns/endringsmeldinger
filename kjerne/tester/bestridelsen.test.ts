@@ -242,29 +242,35 @@ describe('fristen', () => {
       return { ...brevet, svar: [svar[0], { ...svar[1], ...begrunnet }] } as Handling;
     };
 
-    it('F1 teller én gang når den er bestridt på nytt i en annen sak (EO-U77 punkt 4)', async () => {
-      const k = await kjoert([
-        ...krevd,
-        utenF1(12),
-        svaret(2, [8]),
-        bestridelsen(3, 1, ['F1']),
-        fristkravet(3, [18]),
-        svaret(3, [0]),
-        aksepten(3, 'S3-f'),
-        nyttSvar(3, [14], 'S3b', 'S3-f'),
-      ]);
-      const saker = await Promise.all(
-        ['EO-1', 'KOE-2', 'KOE-3'].map(async (sakId) => ({
-          sakId,
-          u: await utledningen(k, sakId),
-        }))
-      );
-      const dagene = forlengelseneISakene(saker).forFullmakten.map((f) => [f.fristId, f.dager]);
-      expect(dagene.sort()).toEqual([
-        [1, 14],
-        [2, 8],
-      ]);
-    });
+    it.each([
+      ['ute av kravet', [utenF1(12)], [8]],
+      ['tatt inn igjen uendret', [utenF1(12), fristkravet(2, [10, 14], 'K2-f3')], [10, 8]],
+    ])(
+      'F1 teller én gang når den er bestridt på nytt i en annen sak (EO-U77 punkt 4): %s',
+      async (_, versjonene, dager) => {
+        const k = await kjoert([
+          ...krevd,
+          ...versjonene,
+          svaret(2, dager),
+          bestridelsen(3, 1, ['F1']),
+          fristkravet(3, [18]),
+          svaret(3, [0]),
+          aksepten(3, 'S3-f'),
+          nyttSvar(3, [14], 'S3b', 'S3-f'),
+        ]);
+        const saker = await Promise.all(
+          ['EO-1', 'KOE-2', 'KOE-3'].map(async (sakId) => ({
+            sakId,
+            u: await utledningen(k, sakId),
+          }))
+        );
+        const dagene = forlengelseneISakene(saker).forFullmakten.map((f) => [f.fristId, f.dager]);
+        expect(dagene.sort()).toEqual([
+          [1, 14],
+          [2, 8],
+        ]);
+      }
+    );
 
     it('avslaget på kravet om F2 gjelder ikke posten med F1, som ikke lenger er i kravet (EO-U97)', async () => {
       const k = await kjoert([...krevd, utenF1(12), svaret(2, [0])]);
