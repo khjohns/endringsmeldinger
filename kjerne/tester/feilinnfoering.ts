@@ -11675,7 +11675,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325w',
     feilklasse: 'dagene for en frist ingen post har, teller i den eldre saken (EO-U92)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['if (andres.length && andres.length === bestridt.length) continue;', '']],
+    endringer: [['poster.some(avgjoeres)', 'true']],
     mal: ['ingen av dagene i den eldre saken teller'],
   },
   {
@@ -11721,7 +11721,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'fullmakten regner med svaret i den eldre saken etter at posten er gjort opp i en nyere (EO-U92)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['postenISaken(b, s.u) !== null', "postenISaken(b, s.u) === 'bestridt'"]],
+    endringer: [['endrer || postenISaken(b, u)', "endrer || postenISaken(b, u) === 'bestridt'"]],
     mal: ['svaret i KOE-2 teller ikke når en ny endringsordre'],
   },
   {

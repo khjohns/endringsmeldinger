@@ -5,7 +5,7 @@
  */
 
 import { dokumenterI } from '../format/leser.ts';
-import { KRAVSPOR, type BestridtUtsagn, type Krav, type Kravet } from '../typer.ts';
+import { KRAVSPOR, type BestridtUtsagn, type Krav, type Kravet, type Svar } from '../typer.ts';
 import { enighetenOm } from './aksepten.ts';
 import { alleKravene } from './bortfallet.ts';
 import { gjeldendeKravene } from './endringsordre.ts';
@@ -15,8 +15,22 @@ import type { Utledning } from './typer.ts';
 
 /** Et krav, et trekk eller en aksept: postene det gjelder, og dem som er bestridt etterpå. */
 interface OmPostene {
+  /** Da brevet ble registrert (`Dokument.registrert`). */
+  registrert: string;
   gjelder: BestridtUtsagn[];
   bestridt: BestridtUtsagn[];
+}
+
+type Sagt = Omit<OmPostene, 'registrert'>;
+
+/** De bestridte utsagnene svaret på kravet endrer: dem det gjelder, og ikke avslår (EO-U73 ledd 1). */
+export function endretAv(
+  alle: readonly BestridtUtsagn[],
+  krav: Krav,
+  svar: Svar
+): BestridtUtsagn[] {
+  const avslaatt = utsagneneDetGjelder(alle, { krav, avslag: svar });
+  return utsagneneDetGjelder(alle, { krav, svar }).filter((b) => !avslaatt.includes(b));
 }
 
 /**
@@ -28,25 +42,25 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
     krav.flatMap((k) => utsagneneDetGjelder(alle, { krav: k }));
 
   /** Kravene som faller bort med trekket eller med innsigelsen etter punkt 32.2 (EO-U94, EO-U95). */
-  const bortfallet = (utsagn: string): OmPostene => ({
+  const bortfallet = (utsagn: string): Sagt => ({
     gjelder: krevdI(
       KRAVSPOR.flatMap((n) => alleKravene(u, n)).filter((k) => u.bortfall[k.id]?.utsagn === utsagn)
     ),
     bestridt: [],
   });
 
-  const aksepten = (id: string): OmPostene[] => {
+  const aksepten = (id: string): Sagt[] => {
     const svar = u.svar[id]?.svar;
     const krav = svar && alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder);
     if (!krav) return [];
-    const gjelder = utsagneneDetGjelder(alle, { krav, svar });
-    const avslaatt = utsagneneDetGjelder(alle, { krav, avslag: svar });
-    return [{ gjelder, bestridt: gjelder.filter((b) => !avslaatt.includes(b)) }];
+    return [
+      { gjelder: utsagneneDetGjelder(alle, { krav, svar }), bestridt: endretAv(alle, krav, svar) },
+    ];
   };
 
   // En post som er ute av kravet, er trukket (EO-U76 punkt 1), også når fristen settes tilbake til
   // dagene som står (EO-U97).
-  const kravet = (k: Krav): OmPostene => {
+  const kravet = (k: Krav): Sagt => {
     const versjonene = alleKravene(u, k.spor);
     const tidligere = versjonene.slice(
       0,
@@ -55,14 +69,27 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
     return { gjelder: krevdI(tidligere), bestridt: krevdI([k]) };
   };
 
-  return [...dokumenterI(u.journal)].flatMap((d) => [
-    ...d.utsagn.flatMap((x) => [
-      bortfallet(x.id),
-      ...(x.art === 'aksept' ? aksepten(x.gjelder) : []),
-    ]),
-    ...d.krav.map(kravet),
-  ]);
+  return [...dokumenterI(u.journal)].flatMap((d) =>
+    [
+      ...d.utsagn.flatMap((x) => [
+        bortfallet(x.id),
+        ...(x.art === 'aksept' ? aksepten(x.gjelder) : []),
+      ]),
+      ...d.krav.map(kravet),
+    ].map((sagt) => ({ ...sagt, registrert: d.registrert }))
+  );
 }
+
+/**
+ * Da totalentreprenøren sist bestred posten bak `b` i saken: med kravet eller aksepten, eller med
+ * bestridelsen når posten ikke er krevd endret (EO-U97).
+ */
+export const sistBestridt = (u: Utledning, b: BestridtUtsagn): string =>
+  sagtOmPostene(u, u.bestridelsen?.utsagn ?? [])
+    .filter(({ bestridt }) => bestridt.some((x) => gjelderSammePost(b, x)))
+    .at(-1)?.registrert ??
+  [...dokumenterI(u.journal)].find((d) => d.utsagn.some((x) => x.art === 'bestridelse_av_utsagn'))!
+    .registrert;
 
 /**
  * De bestridte utsagnene der bestridelsen ikke er over: Det siste totalentreprenøren har sagt om

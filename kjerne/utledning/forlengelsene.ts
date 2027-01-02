@@ -9,8 +9,10 @@ import {
   registrerte,
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
+import { fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
-import { postenISaken, virksommeBestridelser } from './bestridelsen.ts';
+import { endretAv, postenISaken, sistBestridt, virksommeBestridelser } from './bestridelsen.ts';
+import { alleKravene } from './bortfallet.ts';
 import { bestridtAvKravet, dageneEtterSvaret, erstattesMed, somStaar } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
@@ -78,6 +80,68 @@ function oppgjoeretISaken(u: Utledning): { erstattet: StaaendePost[]; dager: For
   };
 }
 
+/** ID-ene til postene bak det bestridte utsagnet, eller ID-en til et avslag uten en post bak seg. */
+const posteneI = (b: BestridtUtsagn): string[] =>
+  b.staar?.length ? b.staar.map((p) => p.id) : [b.id];
+
+/** Fristene hver post gjelder. For et avslag uten post er det fristene i kravet som ble avslått. */
+function fristenePerPost(saker: readonly { u: Utledning }[]): ReadonlyMap<string, Set<string>> {
+  const kravene = new Map(
+    saker.flatMap(({ u }) => alleKravene(u, 'frist')).map((k) => [k.id, innholdIFristen(k).frister])
+  );
+  const perPost = new Map<string, Set<string>>();
+  for (const { u } of saker)
+    for (const h of u.journal)
+      for (const x of h.art === 'dokument' ? h.dokument.utsagn : []) {
+        const fristene =
+          x.art === 'avslag'
+            ? kravene.get(x.gjelder)
+            : x.art === 'post' && x.spor === 'frist'
+              ? x.frister
+              : undefined;
+        if (fristene) perPost.set(x.id, new Set(fristene.map(fristnoekkel)));
+      }
+  return perPost;
+}
+
+/**
+ * Saken som avgjør dagene i hver post, slik at posten telles én gang (EO-U73, EO-U77 punkt 4):
+ * den siste saken som bestred posten, når den bestrider posten nå, når en ny endringsordre har gjort
+ * opp posten der (EO-U92), eller når byggherrens svar endrer den. Ellers gjelder den forrige.
+ * `null` når dagene i posten står. Saken fullmakten regnes i, går foran for postene den bestrider.
+ */
+function sakenSomAvgjoer(
+  saker: readonly { sakId: string; u: Utledning }[],
+  verdsettes: string | undefined
+): ReadonlyMap<string, string | null> {
+  const bestridt = saker
+    .flatMap(({ sakId, u }) => {
+      const utsagnene = bestridtOmFristen(u);
+      const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor.frist;
+      const grunnlag = dageneISaken(u)?.grunnlag;
+      const endret =
+        krav && svar && grunnlag && grunnlag !== 'subsidiaert_til_forholdet'
+          ? endretAv(utsagnene, krav, svar)
+          : [];
+      return utsagnene.flatMap((b) => {
+        const endrer = endret.includes(b);
+        return sakId === verdsettes || endrer || postenISaken(b, u)
+          ? [{ sakId, b, endrer, sist: sistBestridt(u, b) }]
+          : [];
+      });
+    })
+    .sort(
+      (a, b) =>
+        Number(a.sakId === verdsettes) - Number(b.sakId === verdsettes) ||
+        (a.sist < b.sist ? -1 : a.sist > b.sist ? 1 : 0)
+    );
+  return new Map(
+    bestridt.flatMap(({ sakId, b, endrer }) =>
+      posteneI(b).map((id) => [id, endrer || sakId === verdsettes ? sakId : null] as const)
+    )
+  );
+}
+
 /**
  * Fristene der ny frist ikke vises ved kravet: en sendt endringsordre har svart på det, eller posten
  * saken har bestridt, er erstattet uten at kravet er besvart. Det gjelder fristene i posten og i den nye.
@@ -139,18 +203,13 @@ export function forlengelseneISakene(
   const ikkeTattMed: MedSaken[] = [];
   const iSakene: MedSaken[] = [];
   const erstattetISakene = new Set<string>();
-  // EO-U92 og EO-U77 punkt 4: posten gjøres opp i den siste saken som bestred den i samme
-  // endringsordre. Et avslag i en senere endringsordre bestrides for seg.
-  const gjoeresOppIEnAnnen = (b: BestridtUtsagn, sakId: string, { bestridelsen }: Utledning) =>
-    saker.some(
-      (s) =>
-        s.sakId !== sakId &&
-        s.u.bestridelsen?.endringsordre === bestridelsen?.endringsordre &&
-        postenISaken(b, s.u) !== null
-    );
+  const avgjoer = sakenSomAvgjoer(saker, verdsettes);
+  const fristeneTil = fristenePerPost(saker);
   for (const { sakId, u } of saker) {
+    const bestridt = bestridtOmFristen(u);
+    const poster = [...new Set(bestridt.flatMap(posteneI))];
     if (sakId === verdsettes) {
-      for (const p of somStaar(bestridtOmFristen(u)))
+      for (const p of somStaar(bestridt))
         for (const fristId of fristeneI(p)) erstattetISakene.add(dageneIPosten(p.id, fristId));
       continue;
     }
@@ -158,15 +217,23 @@ export function forlengelseneISakene(
     const iSaken = forlengelseneISaken(u);
     ikkeIEndringsordre.push(...iSaken.tattMed.map(medSaken));
     ikkeTattMed.push(...iSaken.ikkeTattMed.map(medSaken));
-    const bestridt = bestridtOmFristen(u);
-    const andres = bestridt.filter((b) => gjoeresOppIEnAnnen(b, sakId, u));
-    if (andres.length && andres.length === bestridt.length) continue;
+    const avgjoeres = (id: string) => avgjoer.get(id) === sakId;
+    /**
+     * Dagene for fristen avgjøres i saken: for alle postene med fristen, siden dagene gjelder dem
+     * samlet (EO-U73), eller for en av postene når ingen av dem har fristen.
+     */
+    const avgjoeresHer = (fristId: number): boolean => {
+      const noekkel = fristnoekkel({ frist_id: fristId, navn: '' });
+      const medFristen = poster.filter((id) => fristeneTil.get(id)?.has(noekkel));
+      return medFristen.length ? medFristen.every(avgjoeres) : poster.some(avgjoeres);
+    };
     const oppgjoeret = oppgjoeretISaken(u);
-    const iEnAnnenSak = new Set(somStaar(andres).flatMap(fristeneI));
-    iSakene.push(...oppgjoeret.dager.filter((f) => !iEnAnnenSak.has(f.fristId)).map(medSaken));
+    iSakene.push(
+      ...oppgjoeret.dager.filter((f) => !poster.length || avgjoeresHer(f.fristId)).map(medSaken)
+    );
     for (const p of oppgjoeret.erstattet)
       for (const fristId of fristeneI(p))
-        if (!iEnAnnenSak.has(fristId)) erstattetISakene.add(dageneIPosten(p.id, fristId));
+        if (avgjoeresHer(fristId)) erstattetISakene.add(dageneIPosten(p.id, fristId));
   }
   return {
     iEndringsordrene: postene.map((p) => p.dager),
