@@ -277,6 +277,8 @@ export const GODKJENNINGEN = haerdet({
     'Interne notater og andre utkast følger ikke med.',
     'Brevet sendes til totalentreprenøren når godkjenneren har godkjent det.',
   ],
+  // Virkningene av svaret, hos saksbehandleren og godkjenneren
+  naarBrevetErSendt: 'Når brevet er sendt',
   leggFram: 'Legg fram til godkjenning',
   leggerFram: 'Legger fram …',
   lagtFramFor: (navn: string) => `Brevet er lagt fram for ${navn}`,

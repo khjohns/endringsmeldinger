@@ -300,16 +300,16 @@ describe('demoruta for brukerforløpet BF-46', () => {
     return [...del.querySelectorAll('p')].map((p) => p.textContent!.trim());
   }
 
-  // U-6 og G-5 i BF-46.md: ved kravet står «Enige», og linja under sier at aksepten er sendt
+  // U-6 og G-5 i BF-46.md: ved kravet står «Sammenfall», og linja under sier at aksepten er sendt
   // etter akseptfristen, for begge sider. Etiketten er kjernens (HF-U23 punkt 7).
   it.each(['TE', 'BH'] as const)(
-    'ved kravet står «Enige» og at aksepten er sendt etter akseptfristen, for %s',
+    'ved kravet står «Sammenfall» og at aksepten er sendt etter akseptfristen, for %s',
     async (part) => {
       render(Demoforloep, { forloep: BF46, punkt: 'bh-har-mottatt-aksepten', onpunkt: () => {} });
       await screen.findByRole('heading', { name: BF46.tittel });
       await somPart(part);
       const tekst = fanen().textContent!;
-      expect(tekst).toContain('Enige');
+      expect(tekst).toContain('Sammenfall');
       expect(tekst).toContain('Aksepten er sendt etter akseptfristen 15. oktober 2026');
       expect(tekst).not.toContain('Siste:');
     }

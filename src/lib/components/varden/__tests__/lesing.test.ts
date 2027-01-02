@@ -181,22 +181,19 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
   function linjeneEtter(u: Awaited<ReturnType<typeof utledning>>) {
     const s = u.spor.vederlag;
     expect(s.enighet, 'Forutsetning: partene er enige om vederlaget').not.toBeNull();
-    const svarbrevet = brevene(u).find((b) => b.id === s.gjeldendeSvar!.dokument)!;
-    return vederlagetIAksepten(u, s.enighet, s.krav, svarbrevet);
+    return vederlagetIAksepten(u, s.enighet, s.krav);
   }
 
   it('en kravpost BH mener skal gjøres opp som regningsarbeid, navngis med betegnelsen ved siden av beløpet for den andre', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), regningsarbeid('P2')])).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(100000)} hvis du godtar svaret i brev 3.`,
+      `Du godtar en vederlagsjustering på ${kroner(100000)}.`,
       'P2 har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.',
     ]);
   });
 
   it('uten noen kravpost med fast beløp navngis kravpostene, og 0 kr står ikke', async () => {
     const linjene = await linjeneOmBeloepet([regningsarbeid('P1'), regningsarbeid('P2')]);
-    expect(linjene).toEqual([
-      'Godtar du, har P1 og P2 ikke et fast beløp prinsipalt, og dere er ikke enige om et beløp for dem.',
-    ]);
+    expect(linjene).toEqual(['P1 og P2 har ikke et fast beløp prinsipalt.']);
   });
 
   it('et avslag på kravet mot en post i en endringsordre lar posten stå, og 0 kr står ikke (EO-U73 ledd 1, RT-03, #3308)', async () => {
@@ -235,15 +232,129 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
         [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
       );
     expect(linjeneEtter(await medSvaret({ vurdering: 'avslaatt' }))).toEqual([
-      'Partene er enige om at kravet er avslått hvis du godtar svaret i brev 3.',
+      'Du godtar at kravet er avslått.',
       `V1 i EO-1 står på ${kroner(180_000)} som før.`,
     ]);
     expect(
       linjeneEtter(await medSvaret({ vurdering: 'delvis', godkjent_belop: 0, blir_null: true })),
       'byggherren svarer at posten skal bli 0 kr (RT-08)'
-    ).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(0)} hvis du godtar svaret i brev 3.`,
+    ).toEqual([`Du godtar en vederlagsjustering på ${kroner(0)}.`]);
+  });
+
+  it('0 kr fordi varselet etter punkt 34.1.3 kom for sent, er ikke et avslag, og posten står (KA-U88 punkt 4, RT-13)', async () => {
+    const u = await utledning(
+      [
+        {
+          handling: 'utstede_endringsordre',
+          sak: 'EO-1',
+          sakstittel: 'Endringsordren',
+          omfatter: [],
+          beskrivelse: 'Endringen byggherren pålegger.',
+          poster: [
+            {
+              spor: 'vederlag',
+              gjelder: [],
+              oppgjoersform: 'tilbud',
+              navn: 'V1',
+              omtale: 'Arbeidet i V1.',
+              beloep: 180_000,
+              saerskilt: 'produktivitet',
+            },
+          ],
+        },
+        {
+          ...PAABEROPELSE,
+          underkategori: 'endringsordre',
+          bestrider: { sak: 'EO-1', utsagn: ['V1'] },
+        },
+        { handling: 'krav', spor: 'vederlag', produktivitet: 300_000, navn: 'K-v1' },
+        brevet(
+          { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' },
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            produktivitet: {
+              varslet_i_tide: false,
+              begrenset_belop: 0,
+              vurdering: 'delvis',
+              godkjent_belop: 250_000,
+            },
+          }
+        ),
+        AKSEPTEN,
+      ],
+      [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
+    );
+    const linjene = linjeneEtter(u);
+    expect(linjene).not.toContain('Du godtar at kravet er avslått.');
+    expect(linjene).toContain(`V1 i EO-1 står på ${kroner(180_000)} som før.`);
+  });
+
+  it('et helt avslag godtas uten vilkår når forholdet er ubesvart (HF-U35 punkt 1)', async () => {
+    const med = async (svar: Record<string, unknown>) =>
+      linjeneEtter(
+        await utledning([
+          PAABEROPELSE,
+          { handling: 'krav', spor: 'vederlag', belop: 300_000, navn: 'K-v1' },
+          brevet({ spor: 'vederlag', navn: 'S-v1', ...svar }),
+          AKSEPTEN,
+        ])
+      );
+    expect(await med({ vurdering: 'avslaatt' })).toEqual(['Du godtar at kravet er avslått.']);
+    expect(await med({ vurdering: 'delvis', godkjent_belop: 100_000 })).toEqual([
+      'Det byggherren har godkjent, gjelder bare dersom forholdet gir grunnlag for kravet.',
+      `Du godtar en vederlagsjustering på ${kroner(100_000)}.`,
     ]);
+  });
+
+  it('vilkåret gjelder det byggherren har godkjent, ikke kravposten som er avslått ved siden av (EO-U93, HF-U35 punkt 1)', async () => {
+    const post = (navn: string, beloep: number) => ({
+      spor: 'vederlag',
+      gjelder: [],
+      oppgjoersform: 'tilbud',
+      navn,
+      omtale: `Arbeidet i ${navn}.`,
+      beloep,
+    });
+    const u = await utledning(
+      [
+        {
+          handling: 'utstede_endringsordre',
+          sak: 'EO-1',
+          sakstittel: 'Endringsordren',
+          omfatter: [],
+          beskrivelse: 'Endringen byggherren pålegger.',
+          poster: [post('V1', 180_000), post('V2', 50_000)],
+        },
+        {
+          ...PAABEROPELSE,
+          underkategori: 'endringsordre',
+          bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+        },
+        {
+          ...KRAVET,
+          kravposter: [
+            { belop: 300_000, bestrider: 'V1' },
+            { belop: 90_000, bestrider: 'V2' },
+          ],
+        },
+        brevet({
+          spor: 'vederlag',
+          navn: 'S-v1',
+          kravposter: [
+            { post: 'P1', vurdering: 'avslaatt' },
+            { post: 'P2', vurdering: 'delvis', godkjent_belop: 70_000 },
+          ],
+        }),
+        AKSEPTEN,
+      ],
+      [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
+    );
+    const linjene = linjeneEtter(u);
+    expect(linjene[0]).toBe(
+      'Det byggherren har godkjent, gjelder bare dersom forholdet gir grunnlag for kravet.'
+    );
+    expect(linjene).toContain(`V1 i EO-1 står på ${kroner(180_000)} som før.`);
   });
 
   it('0 kr står når en post skal bli 0 kr, også ved siden av en post uten fast beløp (EO-U73 ledd 2, #3308)', async () => {
@@ -293,14 +404,14 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
       [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
     );
     expect(linjeneEtter(u)).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(0)} hvis du godtar svaret i brev 3.`,
+      `Du godtar en vederlagsjustering på ${kroner(0)}.`,
       'P2 har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.',
     ]);
   });
 
   it('kontrollsak: BH godkjenner begge kravpostene med fast sum, enigheten registreres uten aksept, og bare beløpet står', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), fastSum('P2')], false)).toEqual([
-      `Partene er enige om en vederlagsjustering på ${kroner(140000)} hvis du godtar svaret i brev 3.`,
+      `Du godtar en vederlagsjustering på ${kroner(140000)}.`,
     ]);
   });
 });

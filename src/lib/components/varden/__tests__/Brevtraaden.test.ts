@@ -17,6 +17,7 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 import Brevtraad from '#lib/components/varden/Brevtraad.svelte';
+import { traaddelene } from '#lib/components/varden/dokumentlista.ts';
 import {
   brevene,
   enighetsparet,
@@ -66,13 +67,12 @@ const brevet = (...svar: Record<string, unknown>[]): Handling => ({
 });
 
 /** Datolinja for brevet etter datoen, som tekst. */
-function datolinja(u: Utledning, dokument: string, spor: Spor): string[] {
+function datolinja(u: Utledning, dokument: string, spor: Spor, deler = brevtraaden(u)): string[] {
   const alle = new Map(brevene(u).map((b) => [b.id, b]));
-  return TRAADEN.datolinja(brevtraaden(u).get(dokument) ?? [], spor, (id) => alle.get(id)).map(
-    (ledd) =>
-      ledd
-        .map((l) => ('brev' in l ? brevref(l.brev) : 'tekst' in l ? l.tekst : 'endringsordren'))
-        .join('')
+  return TRAADEN.datolinja(deler.get(dokument) ?? [], spor, (id) => alle.get(id)).map((ledd) =>
+    ledd
+      .map((l) => ('brev' in l ? brevref(l.brev) : 'tekst' in l ? l.tekst : 'endringsordren'))
+      .join('')
   );
 }
 
@@ -179,7 +179,7 @@ describe('datolinja og flaten (#2560)', () => {
     expect(flaten(deler.get(svar)!, 'vederlag')).toBe('enige');
     expect(flaten(deler.get(aksept)!, 'vederlag')).toBe('enige');
     expect(datolinja(u, krav, 'vederlag')).toEqual(['besvart i brev 4']);
-    expect(datolinja(u, svar, 'vederlag')).toEqual(['svar på brev 3', 'godtatt i brev 5']);
+    expect(datolinja(u, svar, 'vederlag')).toEqual(['svar på brev 3', 'svaret godtatt i brev 5']);
     expect(datolinja(u, aksept, 'vederlag')).toEqual(['godtar svaret i brev 4']);
     // Tråden for hele saken: brevene har bare en del i vederlaget, så flaten er den samme (MM-U10).
     expect([krav, svar, aksept].map((d) => flaten(deler.get(d)!, 'forhold'))).toEqual([
@@ -188,6 +188,67 @@ describe('datolinja og flaten (#2560)', () => {
       'enige',
     ]);
   });
+
+  // Oppdragsgiver 01.01 i #3670: teksten sier om et avslag eller et annet svar er godtatt. Et krav som
+  // er tapt, er ikke avslått (#3631).
+  it.each([
+    ['avslaget på forholdet', 'forhold', [forholdet('avslaatt')], 'avslaget'],
+    [
+      'innsigelsen mot varselet',
+      'forhold',
+      [{ ...forholdet('godkjent'), varslet_i_tide: false }],
+      'svaret',
+    ],
+    [
+      'avslaget på vederlagskravet',
+      'vederlag',
+      [forholdet('godkjent'), { spor: 'vederlag', navn: 'S-v1', vurdering: 'avslaatt' }],
+      'avslaget',
+    ],
+    [
+      'et lavere beløp',
+      'vederlag',
+      [
+        forholdet('godkjent'),
+        { spor: 'vederlag', navn: 'S-v1', vurdering: 'delvis', godkjent_belop: 200_000 },
+      ],
+      'svaret',
+    ],
+    [
+      'avslaget på fristkravet',
+      'frist',
+      [forholdet('godkjent'), fristen({ hindring: false })],
+      'avslaget',
+    ],
+    ['færre dager', 'frist', [forholdet('godkjent'), fristen({ dager: 3 })], 'svaret'],
+    [
+      'innsigelsen etter punkt 33.4',
+      'frist',
+      [forholdet('godkjent'), fristen({ dager: 10, varsel_i_tide: false })],
+      'svaret',
+    ],
+  ] as [string, Spor, Record<string, unknown>[], string][])(
+    'totalentreprenøren godtar %s: datolinja sier hva som er godtatt',
+    async (_, spor, svarene, hva) => {
+      const u = await utledning([
+        PAABEROPELSE,
+        { handling: 'krav', spor: 'vederlag', belop: 300_000, navn: 'K-v1' },
+        FRISTKRAVET,
+        brevet(...svarene),
+        { handling: 'aksept', spor, navn: 'A1' },
+      ]);
+      const [svar, aksept] = brevene(u)
+        .slice(-2)
+        .map((b) => b.id) as [string, string];
+      const deler = traaddelene(u);
+      expect(datolinja(u, svar, spor, deler)).toContain(
+        `${hva} godtatt i brev ${nummer(u, aksept)}`
+      );
+      expect(datolinja(u, aksept, spor, deler)).toEqual([
+        `godtar ${hva} i brev ${nummer(u, svar)}`,
+      ]);
+    }
+  );
 
   it('«venter på svar» står ved det gjeldende kravet i hvert spor bare mens sporets betegnelse sier det, og ikke i en sak som inngår i en endringsordre (MM-U30, EO-U49 punkt 8, #3084)', () => {
     const s = sakMedKrav();
@@ -661,7 +722,7 @@ describe('den doble ringen og paret (#3086)', () => {
     return { rad, symbol, fremhevet, lest };
   }
 
-  it('BF-01 etter aksepten: svaret og aksepten har ring og «godtatt», kravet i brev 3 har ingen, og pekeren på ringen fremhever det andre brevet uten å åpne det (KA-U1, #2582)', async () => {
+  it('BF-01 etter aksepten: svaret og aksepten har ring og «svaret godtatt», kravet i brev 3 har ingen, og pekeren på ringen fremhever det andre brevet uten å åpne det (KA-U1, #2582)', async () => {
     const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
     const u = await k.utledning();
     const s = u.spor.vederlag;
@@ -674,11 +735,11 @@ describe('den doble ringen og paret (#3086)', () => {
     expect(enighetsparet(deler.get(krav)!, 'vederlag')).toBeNull();
     expect(enighetsparet(deler.get(svar)!, 'vederlag')).toEqual({
       med: [aksept],
-      ord: ['godtatt'],
+      ord: ['svaret godtatt'],
     });
     expect(enighetsparet(deler.get(aksept)!, 'vederlag')).toEqual({
       med: [svar],
-      ord: ['godtatt'],
+      ord: ['svaret godtatt'],
     });
 
     const { rad, symbol, fremhevet, lest } = await vis(u, 'vederlag');
@@ -689,7 +750,7 @@ describe('den doble ringen og paret (#3086)', () => {
     ]);
     expect(rad(svar).querySelector('.enighetsmerke')).toBeNull();
     expect(
-      within(rad(aksept)).getByRole('button', { description: /, godtatt$/ })
+      within(rad(aksept)).getByRole('button', { description: /, svaret godtatt$/ })
     ).toBeInTheDocument();
 
     await fireEvent.mouseEnter(symbol(svar));

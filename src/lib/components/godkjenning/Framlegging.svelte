@@ -20,6 +20,7 @@
   import Tekstomraade from '#lib/components/varden/Tekstomraade.svelte';
   import Valg from '#lib/components/varden/Valg.svelte';
   import { fokuser, iGruppen } from '#lib/components/varden/mangler.ts';
+  import { svarvirkninger } from '#lib/components/varden/svarvirkninger.ts';
   import { GODKJENNINGEN as T, SAKEN } from '#lib/components/varden/tekster/index.ts';
   import {
     tekstenKanVaereUtdatert,
@@ -85,6 +86,7 @@
         'saksbehandleren'
       )
   );
+  const virkninger = $derived(svarvirkninger(kjernesak, kommando));
   const venter = $derived(venterISammeSpor(godkjenning.pakker ?? [], kommando));
   const godkjennerfeil = $derived(
     valgt ? null : borte ? T.ikkeITeam : forsoekt ? T.velgGodkjenner : null
@@ -271,6 +273,14 @@
             {#each T.virkningerAvFramleggingen as v, i (i)}<p>{v}</p>{/each}
           </div>
         </div>
+        {#if virkninger.length}
+          <div class="del">
+            <h3>{T.naarBrevetErSendt}</h3>
+            <div class="virkninger">
+              {#each virkninger as v, i (i)}<p>{v}</p>{/each}
+            </div>
+          </div>
+        {/if}
         <div class="del handling">
           {#if venter && !sender}
             <Melding art="info" ikon>

@@ -49,7 +49,7 @@ async function sendeforsok(feil: ApiError, nyMerking?: string) {
   await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
   const melding = await screen.findByRole('alert');
   expect(send).toHaveBeenCalledTimes(1);
-  return { kjernesak, melding, send, onsendt };
+  return { kjernesak, kommando, brev, melding, send, onsendt };
 }
 
 describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
@@ -66,6 +66,7 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     expect(lenke).toHaveAttribute('target', '_blank');
     expect(melding).not.toHaveTextContent('INTERN TILGANGSFEIL');
     expect(kjernesak.sendeavvisning).toEqual({ status: 403 });
+    expect(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).not.toBeChecked();
     kjernesak.fjernFeil();
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(kjernesak.sendeavvisning).toBeNull();
@@ -86,6 +87,31 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     );
     expect(melding).not.toHaveTextContent('Brevet ble ikke sendt');
     expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
+    expect(
+      screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }),
+      'brevet kan være lagret'
+    ).toBeChecked();
+  });
+
+  it('åpnes brevkontrollen igjen med en annen tekst etter et usikkert utfall, sendes brevet som vises, og ikke det første (LV-U87 punkt 3)', async () => {
+    const { kjernesak, kommando, brev, send } = await sendeforsok(new ApiError(0, 'Nettbrudd.'));
+    cleanup();
+    render(Brevkontroll, {
+      kjernesak,
+      kommando,
+      ...brev,
+      tittel: 'Brevet som vises',
+      svarerPaa: null,
+      virkninger: [],
+      sendTekst: 'Send til byggherren',
+      tilbakeTil: 'utkastet',
+      ontilbake: () => {},
+      onsendt: () => {},
+    });
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    expect(send.mock.calls[1]![3]).toMatchObject({ brevtittel: 'Brevet som vises' });
   });
 
   it('500 med sikker feilkode viser beklagelse og rådet om å prøve senere', async () => {

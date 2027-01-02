@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { KORTBREV, brevref, brevrefMedDatoenStor } from './felles';
+import { KORTBREV, SAKEN_ER, type Lukning, brevref, brevrefMedDatoenStor } from './felles';
 import { dato, haerdet } from './format';
 
 /** Skjemaet for korrigeringen av datoen (BF-02A, skissen `korrigering-av-datoen.html`). */
@@ -18,7 +18,7 @@ export const KORRIGERING = haerdet({
   brevet: (b: Brevref) => brevrefMedDatoenStor(b, b.registrert),
   /** U-2 i BF-02A. */
   straks: 'Den nye datoen står i saken etter at korrigeringen er sendt.',
-  lukket: 'Saken står lukket. Korrigeringen endrer ikke utfallet.',
+  lukket: (lukning: Lukning) => `${SAKEN_ER[lukning]} Korrigeringen endrer ikke utfallet.`,
   nyDato: (hva: keyof typeof DATOEN) => `Ny dato for når ${DATOEN[hva]}`,
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
   forklaringHjelp: 'Forklaringen står i brevet under den nye datoen.',
@@ -37,5 +37,5 @@ export const KORRIGERING = haerdet({
   sendTekst: 'Send korrigeringen til byggherren',
   /** U-4 i BF-02A: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
   kvittering: (d: string, hva: keyof typeof DATOEN, lukket: boolean) =>
-    `Korrigeringen er sendt til byggherren. Det står nå i saken at ${DATOEN[hva]} ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,
+    `Korrigeringen er sendt til byggherren. Det står nå i saken at ${DATOEN[hva]} ${dato(d)}.${lukket ? ' Utfallet er det samme.' : ''}`,
 });

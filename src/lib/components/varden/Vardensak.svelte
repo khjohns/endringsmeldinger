@@ -11,6 +11,7 @@
     erTrukket,
     IKKE_SENDT,
     type Kjernesakkontekst,
+    type Sendeavvisning,
     USIKKERT,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -126,6 +127,7 @@
     skalLagres,
     utenOpplasting,
     valgeneI,
+    valgeneSomKanVaereLagret,
     type Art,
     type Skjemaart,
     type Utkast,
@@ -493,8 +495,10 @@
     if (erSvar(x)) oppdaterErstatter(x);
     if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u);
     if (x.art === 'fristsvar') foelgFristkravet(x.valg, u);
-    if (x.art === 'vederlagskrav' && x.valg) x.valg = oppdatertVederlagskrav(x.valg, u);
-    if (x.art === 'fristkrav' && x.valg) x.valg = oppdatertFristkrav(x.valg, u);
+    if (x.art === 'vederlagskrav' && x.valg)
+      x.valg = oppdatertVederlagskrav(x.valg, u, valgeneSomKanVaereLagret(x));
+    if (x.art === 'fristkrav' && x.valg)
+      x.valg = oppdatertFristkrav(x.valg, u, valgeneSomKanVaereLagret(x));
     // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
     for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
     for (const f of x.framlagt ?? []) if (f.valg === foer) f.valg = valgeneI(x);
@@ -796,6 +800,7 @@
 
   function sendingenStarter(k: Kontroll) {
     sendes = k;
+    melding = null;
   }
 
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
@@ -829,8 +834,8 @@
   }
   async function undersoek(id: string) {
     undersoekes.push(id);
-    // Parten kan ikke endre utkastet imens. Skjemaet tilpasser det til saken når det åpnes, så det
-    // gjøres her først, og valgene brevet ble laget av, følger med.
+    // Parten kan ikke endre utkastet imens. Det tilpasses saken først, og valgene brevet ble laget av,
+    // følger med.
     foelgSaken(utkastet(id)!);
     const valgene = valgeneI(utkastet(id)!);
     let lagret: string | undefined;
@@ -903,30 +908,33 @@
     tilSaken(harUtkast(valgt) ? tekst : MOTTATT.forkastet, 'forkastet');
 
   /**
-   * Etter en avvist sending kan saken være lastet på nytt. Har den fått en ny versjon, kan
-   * «Svarer på», «Dette sender du» og virkningene være endret, og de regnes i skjemaet. Avsenderen
-   * går da tilbake dit med valgene i behold, og brevkontrollen bygges på nytt derfra (oppdragsgiver
-   * 07.11, punkt 2 i #1596). Er versjonen uendret, kan en annen sak ha fått nummeret. Brevet lages
-   * da igjen av den samme kommandoen, så teksten og hodet avsenderen godkjenner, er det som sendes
-   * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, står brevet og meldingen fra
-   * sendingen. Hindret en annen sak brevet (EO-U92), går avsenderen tilbake til skjemaet med serverens
-   * grunn, også når sakene ikke kunne hentes på nytt.
+   * Etter en avvist sending står brevkontrollen bare når brevet er laget på nytt mot saken slik den er
+   * hentet nå, så teksten og hodet avsenderen godkjenner, er det som sendes (LV-U2, LV-U51, D-5 i
+   * BF-07). Ellers går avsenderen tilbake til skjemaet med valgene i behold og grunnen: saken har fått
+   * en ny versjon, så virkningene regnes i skjemaet (oppdragsgiver 07.11, punkt 2 i #1596), eller
+   * brevet kan ikke lages på nytt.
    */
-  async function byggPaaNytt(k: Kontroll, endret: string = MOTTATT.sakenEndret) {
+  async function byggPaaNytt(
+    k: Kontroll,
+    avvist: Sendeavvisning | null,
+    endret: string = MOTTATT.sakenEndret
+  ) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
-    const annenSak = kjernesak.sendeavvisning?.annenSak;
-    if (annenSak || kjernesak.versjon !== k.versjon) {
-      kjernesak.fjernFeil();
-      tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      const tekst = annenSak ? `${IKKE_SENDT} ${annenSak}` : usendt ? IKKE_SENDT : endret;
-      melding = { tekst, art: 'endret' };
-      await fokuser(() => meldingen);
-      return;
-    }
-    const { brevet } = brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
-    if (!brevet) return;
-    // LV-U2.
-    tilArbeid({ ...arbeid, ...brevet }, valgt, true);
+    const nyVersjon = kjernesak.versjon !== k.versjon;
+    // DL-U17 punkt 10.
+    const kanSendes = kjernesak.kontraktAktiv || k.kommando.type === 'innlegg';
+    const { brevet } =
+      nyVersjon || !kanSendes || (kjernesak.utdatert && avvist?.grunnen)
+        ? { brevet: null }
+        : brevTilKontrollen(kjernesak, k.kommando, k.vedlegg);
+    if (brevet) return tilArbeid({ ...arbeid, ...brevet }, valgt, true);
+    kjernesak.fjernFeil();
+    tilArbeid(tilUtkastet(k.utkast), valgt, true);
+    const erEndret = !avvist || (nyVersjon && avvist.versjonskonflikt);
+    const avvisningen = avvist?.grunnen ? `${IKKE_SENDT} ${avvist.grunnen}` : IKKE_SENDT;
+    const tekst = !erEndret ? avvisningen : usendt ? IKKE_SENDT : endret;
+    melding = { tekst, art: 'endret' };
+    await fokuser(() => meldingen);
   }
 
   // Godkjenningen av byggherrens svar (#3533, BF-56).
@@ -978,7 +986,7 @@
         if (arbeid.art === 'kontroll' && arbeid.kommando === k.kommando)
           void tilSaken(GODKJENNINGEN.lagtFramFor(navn), 'sendt');
       },
-      onendret: () => byggPaaNytt(k, GODKJENNINGEN.ikkeLagtFramSaken),
+      onendret: () => byggPaaNytt(k, null, GODKJENNINGEN.ikkeLagtFramSaken),
       ontilsaken: () => {
         tilArbeid(LES, valgt, true);
         void fokuser(() => kortflate);
@@ -1445,7 +1453,7 @@
    */
   function etterFristvarselet(x: UtkastAv<'fristkrav'>) {
     // Kravet kan være lagt til mens varselet sto.
-    const v = x.valg && u ? oppdatertFristkrav(x.valg, u) : null;
+    const v = x.valg && u ? oppdatertFristkrav(x.valg, u, valgeneSomKanVaereLagret(x)) : null;
     const kravet = v && u ? kravetEtterVarselet(v, u) : null;
     // Kravet lagres ikke herfra når et utkast er endret i en annen fane, så det som er lagret, står.
     if (kravet && lager?.erForeldet()) utkastene = utkastene.filter((y) => y.id !== x.id);
@@ -2191,7 +2199,7 @@
           sendes={sendes?.kommando === k.kommando}
           onsending={(paagaar) => (paagaar ? sendingenStarter(k) : sendingenErFerdig(k))}
           onsendt={() => sendt(k)}
-          onavvist={() => byggPaaNytt(k)}
+          onavvist={(avvist) => byggPaaNytt(k, avvist)}
           utdatert={k.versjon !== kjernesak.versjon}
           framlegging={k.tilGodkjenning ? framleggingen(k) : null}
         />

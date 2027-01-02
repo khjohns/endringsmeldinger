@@ -201,7 +201,7 @@ export function avvikIVederlagsvarslene(
             )
         )
       )
-        return 'Byttet gjelder ikke varselet kravposten bygger på.';
+        return 'Byttet gjelder ikke varselet kravposten viser til.';
       const sendt = registrertDato(brevene.find((b) => b.id === krav.dokument)!);
       if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';
       // Et bytte gjengir varselet. En ny kunnskapsdato gis i et eget brev (VS-U146 punkt 17).

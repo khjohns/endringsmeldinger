@@ -347,7 +347,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
     it('en endring der § 32.2 gjelder', () => {
       expect(nyVersjon(PAABEROPELSE.innhold)).toEqual([
-        `1 Forholdet\n\n${nyVersjonen}\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Påberopelsen bygger på varselet etter punkt\u00a032.2 i brev 1 av 2. oktober 2026.\n\n${MOTTATT_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
+        `1 Forholdet\n\n${nyVersjonen}\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Forholdet ble varslet i brev 1 av 2. oktober 2026 (punkt\u00a032.2).\n\n${MOTTATT_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
       ]);
     });
 

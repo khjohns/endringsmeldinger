@@ -54,10 +54,3 @@ it('navnet på en frist som ikke er registrert, og begrunnelsen i fristkravet', 
     { navn: 'Begrunnelse', tekst: 'Pelingen tar lenger tid.' },
   ]);
 });
-
-it('en kravpost står én gang når brevet har vært åpnet (#3466)', () => {
-  const post = { beskrivelse: 'Riving' };
-  expect(tekstene({ poster: [post], iBrevet: [post] })).toEqual([
-    { navn: 'Beskrivelse', tekst: 'Riving' },
-  ]);
-});

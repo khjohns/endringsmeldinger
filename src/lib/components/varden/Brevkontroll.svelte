@@ -7,7 +7,7 @@
 <script module lang="ts">
   import type { Kontrollbrev } from './nysak';
   import { brevfeltene, harTekst, type Brev as Kjernebrev } from '#lib/kjernesak/brevtekst.ts';
-  import { IKKE_SENDT } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { IKKE_SENDT, type Sendeavvisning } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Brevet } from './lesing';
   import type { ComponentProps } from 'svelte';
   import Framlegging from '#lib/components/godkjenning/Framlegging.svelte';
@@ -167,9 +167,10 @@
     onsendt: () => void;
     /**
      * Sendingen ble ikke lagret. Saken kan være lastet på nytt, så eieren lager brevet igjen
-     * mot saken slik den står (LV-U2, LV-U51, D-5 i BF-07).
+     * mot saken slik den står (LV-U2, LV-U51, D-5 i BF-07). `avvist` er serverens avvisning av
+     * dette brevet, eller `null` når det ikke ble sendt til serveren.
      */
-    onavvist?: () => void;
+    onavvist?: (avvist: Sendeavvisning | null) => void;
     /** Saken er endret siden brevet ble laget, så brevet sendes ikke, som når sendingen avvises. */
     utdatert?: boolean;
     /** Svaret legges fram for en godkjenner i stedet for å sendes (GFK-U34). */
@@ -257,9 +258,16 @@
   let stegviseren = $state<HTMLOListElement | null>(null);
   // Bare en feil fra sendingen her vises, ikke en som står igjen fra et tidligere forsøk (#1393).
   let harSendt = $state(untrack(() => sendes));
+  /** Brevet her sendes, til utfallet er kjent og brevet er laget på nytt. */
+  const sendesHer = $derived(kjernesak.sender && harSendt);
   const proevIgjen = $derived(
     (harSendt || gjenopptar) && !!kjernesak.venterPaa?.(kommando) ? kjernesak.provIgjen : undefined
   );
+  // Et avvist brev kontrolleres på nytt, også når teksten er den samme (LV-U2). Et brev som kan være
+  // lagret, er ikke avvist.
+  $effect.pre(() => {
+    if (harSendt && kjernesak.sendeavvisning && !proevIgjen) kontrollert = false;
+  });
   // Fokus til panelet når brevkontrollen åpnes, så tastatur og skjermleser starter der.
   onMount(() => stegviseren?.focus());
   const medBrevet = $derived({ ...kommando, ...kontrollerteFelt(kontrollbrevet) });
@@ -271,26 +279,29 @@
   }
 
   async function send() {
-    if (!proevIgjen && !kontrollert) {
+    // Knappen avgjør hvilket brev som sendes, også når `harSendt` endres under.
+    const igjen = proevIgjen;
+    if (!igjen && !kontrollert) {
       manglerKontroll = true;
       // Beskjeden og aria-describedby må stå før fokus flyttes, så skjermleseren leser dem.
       await fokuser(() => avkrysning);
       return;
     }
-    if (utdatert && !proevIgjen) return onavvist?.();
+    if (utdatert && !igjen) return onavvist?.(null);
     harSendt = true;
     sendtMedMerking = merking;
     onsending?.(true);
     let sendt = false;
     try {
-      sendt = await (proevIgjen
-        ? proevIgjen()
+      sendt = await (igjen
+        ? igjen()
         : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
     } finally {
       onsending?.(false);
+      lest = null;
     }
     if (sendt) onsendt();
-    else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();
+    else if (!kjernesak.venterPaa?.(kommando)) onavvist?.(kjernesak.sendeavvisning ?? null);
   }
 </script>
 
@@ -302,7 +313,10 @@
 
 <div class="kontroll" style:--sendeknappens-hoeyde={`${sendeknappensHoeyde}px`}>
   <!-- Lenken står over begge kolonnene, så brevet og sendepanelet begynner på samme høyde. -->
-  {#if visTilbake && !proevIgjen}<p class="tilbake">
+  {#if visTilbake && !proevIgjen}<p
+      class="tilbake"
+      style:visibility={sendesHer && !kjernesak.sendeavvisning ? 'hidden' : undefined}
+    >
       <Tilbakelenke onclick={tilbake}>{BREVKONTROLL.tilbake(tilbakeTil)}</Tilbakelenke>
     </p>{/if}
   <div class="venstre" id={`${uid}-brevet`} tabindex="-1">
@@ -383,61 +397,66 @@
           </div>
         </div>
       {/if}
-      <div class="send">
-        <label class="avkryss" class:ugyldig={manglerKontroll && !kontrollert}>
-          <input
-            type="checkbox"
-            bind:checked={kontrollert}
-            bind:this={avkrysning}
-            aria-describedby={manglerKontroll && !kontrollert
-              ? `${uid}-hvorfor-ikke-send`
-              : undefined}
-            aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
-          />
-          <span>{bekreftelse}</span>
-        </label>
-        {#if manglerKontroll && !kontrollert}<p id={`${uid}-hvorfor-ikke-send`} class="feilmelding">
-            {BREVKONTROLL.hvorforIkke}
-          </p>{/if}
-        <div class="sendeknapp" bind:this={sendeknapp}>
-          <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
-            <Send size={16} aria-hidden="true" />
-            {kjernesak.sender && harSendt
-              ? BREVKONTROLL.sender
-              : proevIgjen
-                ? USIKKERT_UTFALL.proevIgjen
-                : sendTekst}
-          </Knapp>
-        </div>
-        {#if proevIgjen && !kjernesak.sender}
-          <Melding art="info" ikon role="alert">
-            <strong>{usikkert.tittel}</strong>
-            <p>{usikkert.forklaring}</p>
-            {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
-            {#if teamhindring}<p>{teamhindring}</p>{/if}
-          </Melding>
-          {#if gjenopptar}{@render laast?.()}{/if}
-        {:else if harSendt && kjernesak.feil && !kjernesak.sender}
-          <Melding art="feil">
-            <strong>{SENDEFEIL.tittel}</strong>
-            {#if avvisningsstatus === 403}
-              {@render utenTilgang()}
-            {:else if avvisning}
-              <p>{avvisning}</p>
-              {#if nummerEndret}
-                <p><a href={`#${uid}-brevet`}>{SENDEFEIL.seOverBrevet}</a></p>
-              {:else if avvisning === SENDEFEIL.serverfeil}
-                <p>{SENDEFEIL.proevSenere}</p>
+      <!-- Avsenderen godkjenner brevet som vises (LV-U87 punkt 3), så et annet brev har ingen sending. -->
+      {#if !lest}<div class="send">
+          <label class="avkryss" class:ugyldig={manglerKontroll && !kontrollert}>
+            <input
+              type="checkbox"
+              bind:checked={kontrollert}
+              bind:this={avkrysning}
+              disabled={sendesHer}
+              aria-describedby={manglerKontroll && !kontrollert
+                ? `${uid}-hvorfor-ikke-send`
+                : undefined}
+              aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
+            />
+            <span>{bekreftelse}</span>
+          </label>
+          {#if manglerKontroll && !kontrollert}<p
+              id={`${uid}-hvorfor-ikke-send`}
+              class="feilmelding"
+            >
+              {BREVKONTROLL.hvorforIkke}
+            </p>{/if}
+          <div class="sendeknapp" bind:this={sendeknapp}>
+            <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
+              <Send size={16} aria-hidden="true" />
+              {sendesHer
+                ? BREVKONTROLL.sender
+                : proevIgjen
+                  ? USIKKERT_UTFALL.proevIgjen
+                  : sendTekst}
+            </Knapp>
+          </div>
+          {#if proevIgjen && !kjernesak.sender}
+            <Melding art="info" ikon role="alert">
+              <strong>{usikkert.tittel}</strong>
+              <p>{usikkert.forklaring}</p>
+              {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
+              {#if teamhindring}<p>{teamhindring}</p>{/if}
+            </Melding>
+            {#if gjenopptar}{@render laast?.()}{/if}
+          {:else if harSendt && kjernesak.feil && !kjernesak.sender}
+            <Melding art="feil">
+              <strong>{SENDEFEIL.tittel}</strong>
+              {#if avvisningsstatus === 403}
+                {@render utenTilgang()}
+              {:else if avvisning}
+                <p>{avvisning}</p>
+                {#if nummerEndret}
+                  <p><a href={`#${uid}-brevet`}>{SENDEFEIL.seOverBrevet}</a></p>
+                {:else if avvisning === SENDEFEIL.serverfeil}
+                  <p>{SENDEFEIL.proevSenere}</p>
+                {/if}
+              {:else}
+                {@const grunn = kjernesak.feil.startsWith(IKKE_SENDT)
+                  ? kjernesak.feil.slice(IKKE_SENDT.length).trimStart()
+                  : kjernesak.feil}
+                {#if grunn}<p>{grunn}</p>{/if}
               {/if}
-            {:else}
-              {@const grunn = kjernesak.feil.startsWith(IKKE_SENDT)
-                ? kjernesak.feil.slice(IKKE_SENDT.length).trimStart()
-                : kjernesak.feil}
-              {#if grunn}<p>{grunn}</p>{/if}
-            {/if}
-          </Melding>
-        {/if}
-      </div>
+            </Melding>
+          {/if}
+        </div>{/if}
     </section>
   {/if}
 </div>

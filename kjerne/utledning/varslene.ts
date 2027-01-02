@@ -471,8 +471,8 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
   );
 }
 
-export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning =>
-  avvis('KRAVET_BYGGER_PAA_VARSELET', `${hva} må gis i svaret på kravet, som bygger på varselet.`);
+export const kravetByggerPaaVarselet = (): Avvisning =>
+  avvis('KRAVET_BYGGER_PAA_VARSELET', 'Svaret må gjelde kravet totalentreprenøren har sendt.');
 
 export const byggerPaaVarselet = (
   u: Utledning,
@@ -495,7 +495,7 @@ export function hindrerSvarForSeg(
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
   const krav = u.spor[spor].gjeldendeKrav;
-  if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet(hva);
+  if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet();
   const forrige = beggeDelene(u, spor).some((s) =>
     s.svarPaaVarsler.some(
       (x) =>

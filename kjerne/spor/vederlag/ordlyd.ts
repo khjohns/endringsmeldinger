@@ -33,7 +33,7 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   postbeloep: (beloep: string, post: string) => `${beloep} i ${post}`,
   /** VS-U163 punkt 2, VS-U164. */
   byggerOgsaaPaa: (kravet: string, varslene: string[]) =>
-    `Kravet om vederlagsjustering i ${kravet} bygger også på varselet etter NS 8407 punkt 34.1.2 i ${varslene.join(' og ')}.`,
+    `Kravet om vederlagsjustering i ${kravet} ble også varslet i ${liste(varslene)} (NS 8407 punkt 34.1.2).`,
   kravetsBeloep: (deler: string[]) => (deler.length ? deler.join(' og ') : 'uten krevd beløp'),
 };
 

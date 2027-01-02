@@ -81,7 +81,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
     s.send('TE', krav);
     expect(s.avvisning('BH', svaret(id))).toMatchObject({
       regel: 'KRAVET_BYGGER_PAA_VARSELET',
-      melding: expect.stringContaining('bygger på varselet'),
+      melding: expect.stringContaining('må gjelde kravet'),
     });
     expect(s.u().forstaatt).toBe(true);
   });

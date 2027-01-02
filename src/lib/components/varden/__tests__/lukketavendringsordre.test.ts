@@ -75,7 +75,7 @@ describe.each(['forhold', 'vederlag'] as const)('brevet om en dato i %s', (spor:
   };
 
   it.each([true, false])(
-    'sier at saken står lukket når den inngår i en endringsordre: %s',
+    'sier at saken er stengt når den inngår i en endringsordre: %s',
     async (iEndringsordre) => {
       const s = forloepet(iEndringsordre);
       const u = s.u();
@@ -90,12 +90,12 @@ describe.each(['forhold', 'vederlag'] as const)('brevet om en dato i %s', (spor:
         onbrevkontroll: () => {},
         onforkast: () => {},
       });
-      expect(tekst(container).includes('Saken står lukket.')).toBe(iEndringsordre);
+      expect(tekst(container).includes('Saken er stengt.')).toBe(iEndringsordre);
       cleanup();
       s.send('TE', kommando(gjelder(s)));
       await visSaken(s.journal, 'TE', spor);
       const traaden = tekst(await screen.findByRole('list', { name: /^Brevene/ }));
-      expect(traaden.includes('Saken står lukket.')).toBe(iEndringsordre);
+      expect(traaden.includes('Saken er stengt.')).toBe(iEndringsordre);
       expect(traaden.includes('i et senere svar')).toBe(!iEndringsordre);
     }
   );

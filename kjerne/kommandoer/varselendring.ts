@@ -59,7 +59,7 @@ export function valgtVarsel(
     return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
       ? avvis(
           'VARSELDATOEN_KAN_IKKE_ENDRES',
-          `Påberopelsen bygger alt på varselet med datoen ${norskDato(brukt.henvisning.dato)}, og en ny versjon kan ikke endre den.`
+          `Datoen for varselet er allerede oppgitt som ${norskDato(brukt.henvisning.dato)}. Oppgi den samme datoen her.`
         )
       : iDetRettedeDokumentet(u, brukt);
   if (iBrevet) {
@@ -123,7 +123,7 @@ export function byttet(fra: string, u: Utledning): Avvisning | null {
   return vederlagspostene(u, fra).length ||
     varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)
     ? null
-    : avvis('UKJENT_VARSEL', 'Påberopelsen bygger ikke på varselet som skal byttes.');
+    : avvis('UKJENT_VARSEL', 'Bare et varsel for påberopelsen eller en kravpost kan byttes.');
 }
 
 /** Utgiftene varselet etter punkt 34.1.3 gjelder i byttet (FM-18). */
@@ -139,7 +139,10 @@ function varsleneIByttet(
   const mulige = vederlagspostene(u, k.fra);
   const poster = k.poster ? mulige.filter((p) => k.poster!.includes(p.id)) : mulige;
   if (k.poster && poster.length !== k.poster.length)
-    return avvis('UKJENT_VARSEL', 'Kravposten bygger ikke på varselet som skal byttes.');
+    return avvis(
+      'UKJENT_VARSEL',
+      'Varselet som skal byttes, må gjelde alle kravpostene som er valgt.'
+    );
   if (poster.length) {
     const krav = u.spor.vederlag.gjeldendeKrav!;
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
@@ -168,7 +171,8 @@ function varsleneIByttet(
   for (const valg of k.til) {
     const v = valgtVarsel(valg, u, nyId);
     if ('regel' in v) return v;
-    if (v.id === k.fra) return avvis('SAMME_VARSEL', 'Påberopelsen bygger alt på dette varselet.');
+    if (v.id === k.fra)
+      return avvis('SAMME_VARSEL', 'Velg et annet varsel enn det som skal byttes.');
     if (harVarselet([...staar, ...til], v)) return SAMME_STED;
     const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u);
     if (sperren) return sperren;
@@ -188,7 +192,7 @@ function varselEtterPaaberopelsen(
   return varselEtterKravet(dato, sendt)
     ? avvis(
         'VARSEL_ETTER_KRAVET',
-        `Varselet kan ikke være sendt ${norskDato(dato)}, etter ${hva} som bygger på det, ${norskDato(sendt)}.`
+        `Varselet må være sendt senest samme dag som ${hva}, ${norskDato(sendt)}.`
       )
     : null;
 }
@@ -230,7 +234,10 @@ export function varsleneByttetKanVelge(
 export function rettingen(varsel: string, u: Utledning): Avvisning | null {
   const kjent = kjentVarsel(u, varsel);
   if (!kjent)
-    return avvis('UKJENT_VARSEL', 'Ingen påberopelse i saken bygger på varselet datoen gjelder.');
+    return avvis(
+      'UKJENT_VARSEL',
+      'Datoen kan bare rettes for et varsel påberopelsen eller et krav viser til.'
+    );
   return 'dokument' in kjent.varsel.henvisning
     ? null
     : avvis(

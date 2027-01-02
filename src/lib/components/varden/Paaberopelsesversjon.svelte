@@ -3,7 +3,7 @@
   Brevet TE skriver står i det venstre arket, med teksten fra versjonen som erstattes (S-3 B),
   og brevene TE bygger på står i det høyre (U-16 i BF-44, endringsloggen i BF-10). «Se brevet før
   sending» står nederst i arket (#3065). Byggherrens svar er åpent fra start, i verktøylinja og arket
-  fra sporsiden (`Brevpanel`, #3066), og «erstatter brev N» åpner kravet. Når brevet er lukket, står
+  fra sporsiden (`Brevpanel`, #3066), og «oppdaterer påberopelsen i brev N» åpner kravet. Når brevet er lukket, står
   panelet og tidslinja der. Datoen og korrigeringen av den står på oversikten. Brevet sendes fra brevkontrollen,
   som de andre brevene (S-4b). Kjernen lager brevet og avviser det den ikke godtar.
 -->
@@ -111,7 +111,7 @@
           kommando,
           ...brevet,
           vedlegg,
-          virkninger: enig ? [NYVERSJON.enighet(svarbrevet!)] : [],
+          virkninger: enig ? [NYVERSJON.svaretStaar(svarbrevet!)] : [],
         }),
     });
   }
@@ -148,7 +148,7 @@
     {#if side.smal || valgt}<Skjemasteg onkontroll={tilForhaandsvisningen} />{/if}
     <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
       {#snippet gjelder()}
-        {#if kravbrev}{@const l = HODET.erstatter(kravbrev)}{l.foer}<Knapp
+        {#if kravbrev}{@const l = HODET.oppdaterer('påberopelsen', kravbrev)}{l.foer}<Knapp
             variant="lenke"
             kompakt
             iFlukt

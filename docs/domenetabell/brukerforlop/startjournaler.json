@@ -2321,7 +2321,7 @@
     {
       "id": "BF-02D",
       "tittel": "TE korrigerer datoen pålegget ble mottatt i en lukket sak",
-      "brukerhistorie": "BH har påberopt at varselet kom for sent og avslått forholdet subsidiært. TE har godtatt svaret, og saken er lukket. TE korrigerer datoen i et eget brev. Saken står lukket, utfallet endres ikke, og BH kan ta stilling til opplysningen i et innlegg.",
+      "brukerhistorie": "BH har påberopt at varselet kom for sent og avslått forholdet subsidiært. TE har godtatt svaret, og saken er avsluttet. TE korrigerer datoen i et eget brev. Utfallet endres ikke, og BH kan ta stilling til opplysningen i et innlegg.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -12150,7 +12150,7 @@
           "versjon": 6,
           "forstaaelse": [
             "Partene ser aksepten i tråden med setningen om at den er sendt etter akseptfristen (U-3).",
-            "Ved kravet står «Enige», og linja under sier at aksepten er sendt etter akseptfristen, med datoen og uten tolkning (U-6).",
+            "Ved kravet står «Sammenfall», og linja under sier at aksepten er sendt etter akseptfristen, med datoen og uten tolkning (U-6).",
             "Etter aksepten står akseptfristen ikke lenger over handlingene ved byggherrens svar. Datoen står i brevet og i linja ved kravet (U-8).",
             "Byggherren har ingen handling for å svare på aksepten, men kan sende et nytt svar. Løsningen avgjør ikke virkningen av at aksepten kom etter fristen (U-7, D-5).",
             "Aksepten er sendt med «Godta svaret». En aksept sendt utenfor løsningen og lagt til etterpå er ikke en del av forløpet."

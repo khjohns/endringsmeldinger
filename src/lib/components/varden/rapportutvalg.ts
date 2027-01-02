@@ -226,7 +226,7 @@ function omUenigheten(r: Rapportsvaret, lenken: Lenken): Tekstledd[] {
   const stykket = ({ koe, d }: (typeof differansene)[number]): Tekstledd[] => [
     lenken(koe.sak_id),
     ...(d.enige
-      ? [T.parteneErEnige]
+      ? [T.vedSammenfall]
       : [
           ` (${T.minus(kroner(d.etter_kravet!), kroner(d.i_endringsordren!))} `,
           ...ramset(

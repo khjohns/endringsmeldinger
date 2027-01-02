@@ -4,11 +4,8 @@
 -->
 <script lang="ts">
   import { varselEtterKravet } from '#kjerne/innganger/varselvalget.ts';
-  import {
-    sakenErAapen,
-    sisteDatoopplysning,
-    type Kjernesakkontekst,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { lukningen } from './lesing';
   import { VARSELSPOR } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -41,19 +38,19 @@
   const det = $derived(varseletIBrevet(u, gjelder)!);
   const spor = $derived(VARSELSPOR[det.hjemmel ?? '32.2']);
   const T = $derived(det.hjemmel ? VARSELRETTING_I_KRAVET : VARSELRETTING);
-  const lukket = $derived(!sakenErAapen(u));
+  const lukning = $derived(lukningen(u));
   const kanGodtas = $derived(kjernesak.handlinger.includes(`godta:${spor}`));
   // En lukket sak får ikke et nytt svar. Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
   const etter = $derived(
-    lukket || !valg.dato || det.hjemmel
+    lukning || !valg.dato || det.hjemmel
       ? null
       : kjernesak.forhaandsvist(varselrettingen({ ...valg, forklaring: '' }, gjelder))
   );
   const svaretPaaKravet = $derived(
-    spor !== 'forhold' && !lukket ? svaretMedDatoen(u, spor, gjelder) : null
+    spor !== 'forhold' && !lukning ? svaretMedDatoen(u, spor, gjelder) : null
   );
   const virkninger = $derived([
-    ...virkningeneAvBrevet(T.utfallet(lukket), etter, kjernesak.handlinger),
+    ...virkningeneAvBrevet(T.utfallet(lukning), etter, kjernesak.handlinger),
     ...(svaretPaaKravet ? [VARSELBREVET.svaretGjelder(svaretPaaKravet, 'datoen', kanGodtas)] : []),
   ]);
 

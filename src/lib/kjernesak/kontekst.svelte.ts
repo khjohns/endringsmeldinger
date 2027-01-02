@@ -163,8 +163,10 @@ export interface Sendeavvisning {
   status: number;
   /** Forklaringen når lista over teamene hindret sendingen (DL-U21). */
   teamhindring?: string;
-  /** Serverens grunn når en annen sak eller EO-saken hindret brevet (EO-U92). */
-  annenSak?: string;
+  /** Serverens grunn når brevet eller saken hindret sendingen, ikke tilgangen eller en serverfeil. */
+  grunnen?: string;
+  /** Saken er endret siden den ble hentet. */
+  versjonskonflikt?: true;
 }
 
 export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
@@ -172,7 +174,9 @@ export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
     ? {
         status: feil.status,
         teamhindring: teamhindring(feil) ?? undefined,
-        annenSak: ANNEN_SAK_ER_GRUNNEN.has(regelen(feil)) ? feil.message : undefined,
+        grunnen: feil.status === 400 || feil.status === 409 ? feil.message : undefined,
+        versjonskonflikt:
+          (feil.data as { error?: unknown } | undefined)?.error === 'VERSJONSKONFLIKT' || undefined,
       }
     : null;
 }
@@ -724,7 +728,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       ventende = utfall.ventende;
       if (utdatert?.mangler) utdatert = { ...utdatert, mangler: 'tidligere' };
       const e = utfall.feil;
-      sendeavvisning = sendeavvisningFra(e);
       const hva = ventende ? USIKKERT : IKKE_SENDT;
       const aarsak = ventende ? null : meldingFra(e, null);
       // Saken er endret siden den ble lastet, eller en annen sak har fått nummeret i teksten
@@ -734,6 +737,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       if (!lastet && !utdatert) utdatert = { fordi: KAN_VAERE_UTDATERT, aarsak: lastefeil };
       // Lastefeilen alene: meldingen om et tidligere lagret brev står etter Avbryt.
       feil = melding(melding(hva, aarsak), lastet ? null : lastefeil);
+      // Settes etter lastingen, så `fjernFeil` mens den pågår ikke fjerner den.
+      sendeavvisning = sendeavvisningFra(e);
       return false;
     } finally {
       sender = false;
@@ -825,10 +830,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     },
     get saksbilde() {
       return bilde;
-    },
-    /** Brevet setter forbeholdet etter GR-U26 foran et svar på vederlag eller frist (#1393). */
-    get forbehold() {
-      return !!utledning && harForbeholdOmForholdet(utledning, [{ spor: 'vederlag' }]);
     },
     vederlagsutkastet(utkast: Svarutkast) {
       if (!utledning) return null;

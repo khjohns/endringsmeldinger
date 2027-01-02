@@ -8,7 +8,6 @@
 <script lang="ts">
   import {
     erEtterBrevet,
-    sakenErAapen,
     type Kjernesakkontekst,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -17,7 +16,13 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
-  import { brevMedElement, brevene, kunnskapsdatovarslene, sisteKunnskapsdatoen } from './lesing';
+  import {
+    brevMedElement,
+    brevene,
+    kunnskapsdatovarslene,
+    lukningen,
+    sisteKunnskapsdatoen,
+  } from './lesing';
   import { KUNNSKAPSDATO, klarOverUtgiftene } from './tekster';
   import { iDagIOslo } from './dagen.svelte';
 
@@ -49,7 +54,7 @@
     const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
-  const lukket = $derived(!sakenErAapen(u));
+  const lukning = $derived(lukningen(u));
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-6).
   const idag = $derived(iDagIOslo());
@@ -81,8 +86,8 @@
     },
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },
   ]}
-  virkninger={[KUNNSKAPSDATO.straks, ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}
-  iBrevkontrollen={[KUNNSKAPSDATO.staar(lukket, svarbrevet)].filter((v) => v !== null)}
+  virkninger={[KUNNSKAPSDATO.straks, ...(lukning ? [KUNNSKAPSDATO.lukket(lukning)] : [])]}
+  iBrevkontrollen={[KUNNSKAPSDATO.staar(lukning, svarbrevet)].filter((v) => v !== null)}
   dato={{ etikett: KUNNSKAPSDATO.etikett, maks: idag, feil: datofeil }}
   linjer={(dato) => [
     KUNNSKAPSDATO.linjeNy(dato, varselet.utgifter),

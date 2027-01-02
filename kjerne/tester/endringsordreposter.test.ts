@@ -414,7 +414,9 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
       })
     );
     expect(poster[1]).toMatchObject({ gjengir: s.u().spor.frist.enighet!.holder });
-    expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-04 av 5. oktober 2026.');
+    expect(tekst).toContain(
+      'Dagene i posten ble avklart i brev K201-KOE-017-04 av 5. oktober 2026.'
+    );
     // Punkt 21: den eneste posten om fristen gjengir enigheten, og punktet sier ikke at den er et tilbud.
     expect(tekst.split('Fristforlengelse').at(-1)).not.toContain('tilbud');
   });
@@ -454,7 +456,35 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
       })
     );
     expect(poster[1]).toMatchObject({ gjengir: aksepten.event_id });
-    expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-05 av 6. oktober 2026.');
+    expect(tekst).toContain(
+      'Dagene i posten ble avklart i brev K201-KOE-017-05 av 6. oktober 2026.'
+    );
+  });
+
+  it('har bare den ene av to poster dager som er avklart før, sier brevet at den andre er et tilbud (punkt 21)', () => {
+    const avklart = enigOmFristen(sakMedKrav());
+    const ubesvart = sak(undefined, KOE_18);
+    ubesvart.send('TE', PAABEROPELSE);
+    ubesvart.send('TE', FRISTKRAV);
+    const { poster, tekst } = godtatt(
+      utsted(
+        [
+          ['koe-17', avklart, KOE_17],
+          ['koe-18', ubesvart, KOE_18],
+        ],
+        {
+          poster: [
+            vederlagspost([p1(avklart)]),
+            fristpost([fristkravet(avklart)], 20),
+            fristpost([fristkravet(ubesvart)], 15),
+          ],
+        }
+      )
+    );
+    expect(poster.map((p) => 'gjengir' in p)).toEqual([false, true, false]);
+    expect(tekst.split('Fristforlengelse').at(-1)).toContain(
+      'Postene er byggherrens tilbud, unntatt der det står at dagene i posten ble avklart i et tidligere brev.'
+    );
   });
 
   it('EO-U52: en post på 0 dager for en annen frist enn enigheten om 0 dager gjengir den ikke', () => {

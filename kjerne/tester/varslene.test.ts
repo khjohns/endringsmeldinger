@@ -358,7 +358,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)).toEqual([
-      '1 Forholdet\n\nNy versjon av påberopelsen i brev 2 av 3. oktober 2026.\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Påberopelsen bygger på varselet etter punkt\u00a032.2 i brev 1 av 2. oktober 2026.\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
+      '1 Forholdet\n\nNy versjon av påberopelsen i brev 2 av 3. oktober 2026.\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Forholdet ble varslet i brev 1 av 2. oktober 2026 (punkt\u00a032.2).\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
     ]);
     expect(s.u().datoopplysninger, 'gjengivelsen er ikke en ny opplysning').toHaveLength(2);
   });
@@ -1071,8 +1071,7 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     const poster = (p2: Data) => [{ ...tilbudspost, beloep: 1000 }, p2, justert];
     expect(s.avvisning('TE', vederlagskrav(poster(regning)))).toEqual({
       regel: 'VARSELVALGET_MANGLER',
-      melding:
-        'Kravpost nr. 2 sier ikke hvilket varsel etter punkt 34.4 den bygger på. Saken har et slikt varsel. Velg varselet, eller at kravet selv er varselet.',
+      melding: 'Velg hvor regningsarbeidet for kravpost nr. 2 er varslet.',
     });
     const krav = vederlagskrav(poster({ ...regning, varsler: [{ hjemmel: '34.4', varsel }] }));
     expect(s.avvisning('TE', krav), 'valget etter punkt 34.4 gjelder bare P2').toBeNull();

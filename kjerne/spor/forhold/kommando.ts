@@ -205,10 +205,7 @@ function varsleneIPaaberopelsen(
   nyId: () => string
 ): VarselIPaaberopelsen[] | Avvisning {
   if (!valgene && maaVelgeVarsel(u))
-    return avvis(
-      'VARSELVALGET_MANGLER',
-      'Påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'
-    );
+    return avvis('VARSELVALGET_MANGLER', 'Velg hvor forholdet er varslet.');
   const varslene: VarselIPaaberopelsen[] = [];
   for (const valg of valgene ?? (['paaberopelsen'] as const)) {
     const v =
