@@ -1282,7 +1282,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvFristkravet bestridtAvKravet dageneSomStaar utsagneneDetGjelder',
+    'bestridtAvFristkravet bestridtAvKravet dageneSomStaar ikkeLengerIFristkravet',
     ['spor/frist/tekst.ts'],
   ],
   ['Fristinnhold', 'relasjon', 'bestrider', ['spor/frist/tekst.ts']],

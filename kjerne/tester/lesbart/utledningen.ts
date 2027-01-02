@@ -2293,5 +2293,11 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Fristinnhold', 'relasjon', 'bestrider', ['utledning/kontroller.ts']],
   ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/kontroller.ts']],
   ['Fristinnhold', 'relasjon', 'bestrider', ['utledning/oppgjoeret.ts']],
+  [
+    'spor/frist/format.ts',
+    'relasjon',
+    'fristnoekkel',
+    ['utledning/oppgjoeret.ts:fristenIEnAnnenPost'],
+  ],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerBestridteUtsagn', ['utledning/utled.ts']],
 ];

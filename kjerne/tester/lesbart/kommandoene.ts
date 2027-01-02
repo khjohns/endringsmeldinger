@@ -2440,10 +2440,16 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'uklartHvilkePoster bestridtAvFristkravet',
+    'uklartHvilkePoster bestridtAvFristkravet ikkeLengerIFristkravet fristenIEnAnnenPost',
     ['kommandoer/bestridelse.ts'],
   ],
   ['Kommando', 'kommando', 'trekker_bestridelsen', ['kommandoer/bestridelse.ts']],
+  [
+    'spor/frist/format.ts',
+    'brevtekst',
+    'betegnelsen',
+    ['kommandoer/bestridelse.ts:uklartFristkrav'],
+  ],
   ['FellesSvar', 'relasjon', 'gjelder dokument', ['kommandoer/handlinger.ts']],
   ['utledning/oppgjoeret.ts', 'predikat', 'utsagneneDetGjelder', ['kommandoer/handlinger.ts']],
   ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/handlinger.ts']],
