@@ -386,7 +386,8 @@ export const OPPGJOERETS_ORD = {
   posten: 'posten',
   fradraget: (posten?: string) => (posten ? `fradraget i ${posten}` : 'fradraget'),
   samletFor: (utsagn: string[]) => `det samlede oppgjøret for ${liste(utsagn)}`,
-  fristforlengelsen: 'fristforlengelsen',
+  fristforlengelsen: (poster?: string[]) =>
+    poster ? `fristforlengelsen i ${liste(poster)}` : 'fristforlengelsen',
   etFradrag: (beloep: string) => `et fradrag på ${beloep}`,
   forskjellen: (verdi: string, retning: 'mer' | 'mindre' | 'større') =>
     `Det er ${verdi} ${retning} enn før.`,

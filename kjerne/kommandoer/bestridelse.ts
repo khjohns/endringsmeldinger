@@ -399,7 +399,7 @@ export function trekketAvBestridelsen(k: Kommando, u: Utledning): Avvisning | nu
   if (trukne.length !== ider.length)
     return avvis(
       'UTSAGNET_ER_IKKE_BESTRIDT',
-      'Saken bestrider ikke alle postene eller avslagene bestridelsen skal trekkes for. Last siden på nytt og prøv igjen.'
+      'Noe av det du har valgt, er ikke bestridt i denne saken. Last siden på nytt og velg igjen.'
     );
   const alle = u.bestridelsen!.utsagn;
   for (const spor of KRAVSPOR) {
@@ -413,7 +413,7 @@ export function trekketAvBestridelsen(k: Kommando, u: Utledning): Avvisning | nu
     return avvis(
       'KRAVET_GJELDER_POSTEN',
       iKravet.length
-        ? `${emne} er fortsatt med i kravet om ${spor === 'frist' ? 'fristforlengelse' : 'vederlagsjustering'}. Trekk også kravet for det bestridelsen skal trekkes for.`
+        ? `${emne} er fortsatt med i kravet om ${spor === 'frist' ? 'fristforlengelse' : 'vederlagsjustering'}. Trekk også denne delen av kravet i det samme brevet.`
         : `${emne} er endret i byggherrens svar. Skal bestridelsen trekkes, må totalentreprenøren sende en ny versjon av kravet i samme brev.`
     );
   }
@@ -624,7 +624,7 @@ export function kravetIBestridelsen(
   if (fristkravetBestrider?.some((id) => !b?.utsagn.some((x) => x.id === id && x.spor === 'frist')))
     return avvis(
       'FRISTKRAVET_UTEN_UTSAGN',
-      'Fristkravet gjelder en post eller et avslag om fristen som KOE-en ikke bestrider. Velg blant dem KOE-en bestrider.'
+      'Kravet om fristforlengelse kan bare gjelde poster og avslag om frist som er bestridt i denne saken. Velg blant dem.'
     );
   if (!b)
     return kravposter.some((p) => p.bestrider !== undefined)
@@ -678,7 +678,7 @@ function uklartFristkrav(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): 
   return uklartHvilkePoster(frister, u.bestridelsen!.utsagn, (b) => !staar.has(b.id))
     ? avvis(
         'FRISTKRAVET_ER_UKLART',
-        'Flere av postene og avslagene kravet kan gjelde, er om den samme fristen, og ikke alle er bestridt nå. Oppgi hvilke av dem kravet gjelder.'
+        'Flere poster eller avslag i endringsordren gjelder den samme fristen, og ikke alle er bestridt lenger. Oppgi hvilke av dem kravet gjelder.'
       )
     : null;
 }
@@ -729,10 +729,11 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
       ? dageneBlir(innholdIFristen(krav).frister, bestridtAvFristkravet(bestridt, krav))
       : posteneBlir(krevdIVederlaget(krav), bestridt);
   const mindre = endringene.filter((x) => x.forskjellen < 0);
+  const bestrider = k.spor === 'frist' ? innholdIFristen(krav).bestrider : undefined;
   return mindre.length
     ? avvis(
         'KRAVET_ER_LAVERE',
-        `${mindre.map((x) => endringsteksten(x, 'krav')).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
+        `${mindre.map((x) => endringsteksten(x, 'krav', bestrider)).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
       )
     : null;
 }

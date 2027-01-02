@@ -294,7 +294,8 @@ export function dageneMotDetSomStaar(
 /** Det et krav eller et svar gjør med det som står: beløpet i øre for postene, eller dagene for én frist. */
 export type Oppgjoersendring =
   | { spor: 'vederlag'; staar: StaaendePost[]; blir: Oere; foer: Oere; forskjellen: Oere }
-  | ({ spor: 'frist' } & Dagene);
+  /** `staar` er postene fristen gjelder. */
+  | ({ spor: 'frist'; staar: StaaendePost[] } & Dagene);
 
 /**
  * Hva kravet, eller beløpene byggherren godkjenner i svaret på det, gjør postene det gjelder til.
@@ -334,7 +335,11 @@ export function dageneBlir(
   bestridt: readonly BestridtUtsagn[]
 ): Oppgjoersendring[] {
   const { staar, dagene } = dageneIKravet(frister, bestridt);
-  return staar.length ? dagene.map((d) => ({ spor: 'frist', ...d })) : [];
+  if (!staar.length) return [];
+  return dagene.map((d) => {
+    const medFristen = staar.filter((p) => gjelderFristen(p, d.frist));
+    return { spor: 'frist', staar: medFristen.length ? medFristen : staar, ...d };
+  });
 }
 
 /** Utsagnene om fristen som `dagene` endrer. */

@@ -274,7 +274,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
         }),
         ...posteneKravetGjelder(k, b),
         ...dageneBlir(frister, bestridtAvFristkravet(b.t.j.bestridt, k)).map((x) =>
-          felt(ledd(endringsteksten(x, 'krav')))
+          felt(ledd(endringsteksten(x, 'krav', innholdIFristen(k).bestrider)))
         ),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
@@ -781,7 +781,10 @@ function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
     dagsvarene(krav, s),
     bestridtAvFristkravet(j.bestridt, krav)
   );
-  return [...endringer.map((x) => endringsteksten(x, 'svar')), ...staarSomFoer(staar)];
+  return [
+    ...endringer.map((x) => endringsteksten(x, 'svar', innholdIFristen(krav).bestrider)),
+    ...staarSomFoer(staar),
+  ];
 }
 
 /** Standpunktet i `v` med begrunnelsen. */

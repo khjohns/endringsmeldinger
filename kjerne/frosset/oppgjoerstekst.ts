@@ -77,9 +77,10 @@ export function beloepsendringen(
 export function dagendringen(
   { frist, blir, forskjellen }: Dagene,
   kilden: Kilden = null,
-  samletFor?: string[]
+  samletFor?: string[],
+  poster?: string[]
 ): string {
-  const hva = samletFor ? ORD.samletFor(samletFor) : ORD.fristforlengelsen;
+  const hva = samletFor ? ORD.samletFor(samletFor) : ORD.fristforlengelsen(poster);
   return `${ORD.blir(kilde(kilden), hva, fristMedDager(betegnelsen(frist), blir))} ${
     forskjellen === 0
       ? ORD.uendret
@@ -87,10 +88,18 @@ export function dagendringen(
   }`;
 }
 
-/** Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. */
-export const endringsteksten = (e: Oppgjoersendring, kilden: Kilden): string =>
+/**
+ * Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. Oppgir fristkravet
+ * hvilke poster det gjelder (`bestrider`), nevner setningen dem, for andre poster kan ha dager for den
+ * samme fristen (EO-U96).
+ */
+export const endringsteksten = (
+  e: Oppgjoersendring,
+  kilden: Kilden,
+  bestrider?: readonly string[]
+): string =>
   e.spor === 'frist'
-    ? dagendringen(e, kilden)
+    ? dagendringen(e, kilden, undefined, bestrider && e.staar.map(omtalenAvPosten))
     : beloepsendringen(
         { blir: e.blir, foer: e.foer, posten: liste(e.staar.map(omtalenAvPosten)) },
         kilden

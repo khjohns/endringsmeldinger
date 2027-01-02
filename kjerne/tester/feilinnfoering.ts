@@ -11896,6 +11896,13 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['if (trukne.length !== ider.length)', 'if (trukne.length > ider.length)']],
     mal: ['bare det som er bestridt i saken, kan trekkes'],
   },
+  {
+    id: 'F3325ao',
+    feilklasse: 'dagene i kravet for én post leses som dagene for hele fristen (EO-U96)',
+    fil: `${K}/frosset/oppgjoerstekst.ts`,
+    endringer: [['bestrider && e.staar.map(omtalenAvPosten)', 'undefined']],
+    mal: ['brevet sier hvilken post kravet gjelder', 'gjelder post F1'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

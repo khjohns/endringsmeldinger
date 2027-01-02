@@ -183,7 +183,7 @@ describe('vederlaget', () => {
       expect(await avvisningen(begge, utenV2)).toEqual({
         regel: 'KRAVET_GJELDER_POSTEN',
         melding:
-          'Post V2 i endringsordre EO-1 er fortsatt med i kravet om vederlagsjustering. Trekk også kravet for det bestridelsen skal trekkes for.',
+          'Post V2 i endringsordre EO-1 er fortsatt med i kravet om vederlagsjustering. Trekk også denne delen av kravet i det samme brevet.',
       });
       const medV2 = {
         ...utenKravetForV2,
@@ -457,13 +457,28 @@ describe('fristen', () => {
 
         Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg.
 
-        Med kravet blir fristforlengelsen 15 dager for frist 2 Overtakelse. Det er 5 dager mer enn før.
+        Med kravet blir fristforlengelsen i F1 i endringsordre EO-1 15 dager for frist 2 Overtakelse. Det er 5 dager mer enn før.
 
         Totalentreprenørens begrunnelse
         4 Ikke lenger bestridt
 
         Totalentreprenøren trekker bestridelsen av post F2 i endringsordre EO-1. Posten står som i endringsordren."
       `);
+    });
+
+    it('svaret og varselet om et lavere krav sier at dagene gjelder post F1', async () => {
+      const trukket = await medGodtatt(samlet(10, 5, 20), bareF1(15));
+      const sagt = JSON.stringify(
+        (await (await kjoert([...trukket, svaret(2, [12])])).sak('KOE-2').journal()).at(-1)!.data
+      ).replaceAll('\u00a0', ' ');
+      expect(sagt).toContain(
+        'Med byggherrens svar blir fristforlengelsen i F1 i endringsordre EO-1 12 dager for frist 2 Overtakelse. Det er 2 dager mer enn før.'
+      );
+      expect(await avvisningen(samlet(10, 5, 20), bareF1(8))).toEqual({
+        regel: 'KRAVET_ER_LAVERE',
+        melding:
+          'Med kravet blir fristforlengelsen i F1 i endringsordre EO-1 8 dager for frist 2 Overtakelse. Det er 2 dager mindre enn før. Rett kravet, eller bekreft at det skal være lavere.',
+      });
     });
   });
 
