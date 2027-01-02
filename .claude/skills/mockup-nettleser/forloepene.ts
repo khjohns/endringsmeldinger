@@ -346,7 +346,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       inneholder(
         'påberopelsen',
         await f.send('ny-sak'),
-        'bygger på varselet etter punkt 32.2 i totalentreprenørens e-post av 15. desember 2026'
+        'Forholdet ble varslet i totalentreprenørens e-post av 15. desember 2026'
       );
       await f.sakenErSendt();
       const typene = (await f.journalen()).journal.length;

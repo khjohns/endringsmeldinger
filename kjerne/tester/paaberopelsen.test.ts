@@ -164,9 +164,7 @@ describe('brevet med en ny versjon (LV-U119 og endringen av LV-U56)', () => {
     s.send('TE', paaberop({ ...PAALEGG, ...MOTTATT }));
     const brevet = tekst(s.send('TE', paaberop({ ...PAALEGG, ...MOTTATT })));
     expect(brevet).toContain('Ny versjon av påberopelsen i brev 2 av 3. oktober 2026.');
-    expect(brevet).toContain(
-      'Påberopelsen bygger på varselet etter punkt 32.2 i brev 1 av 2. oktober 2026.'
-    );
+    expect(brevet).toContain('Forholdet ble varslet i brev 1 av 2. oktober 2026 (punkt 32.2).');
     expect(brevet).not.toContain('erstatter');
     expect(brevet).not.toContain('Brevet er varsel');
   });
