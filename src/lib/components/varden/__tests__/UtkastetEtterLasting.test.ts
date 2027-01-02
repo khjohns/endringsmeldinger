@@ -639,7 +639,12 @@ it('et lagret krav sendes ikke på nytt når parten åpner utkastet mens servere
   const versjonen = kjernesak.versjon;
   await trykk(FORTSETT);
   expect(kall).toBe(1);
+  expect(
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' }, { timeout: 3000 }),
+    'brevet vises mens serveren lar vente på seg'
+  ).toBeVisible();
   avbryt();
+  await screen.findByText(USIKKERT_UTFALL.tittel);
   await trykk(USIKKERT_UTFALL.proevIgjen);
   expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
   expect(harUtkast()).toBe(false);

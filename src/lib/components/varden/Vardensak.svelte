@@ -817,9 +817,17 @@
     if (uavklarte(x).length) void undersoek(x.id);
     else foelgSaken(x);
   }
-  /** Parten kan ikke endre utkastet før det er avklart. Svarer ikke serveren, står det uendret. */
   async function undersoek(id: string) {
+    await spoerServeren(id);
+    await tick();
+    // Brevet er byttet ut med skjemaet eller saken når det er avklart.
+    if (arbeid.art !== 'kontroll' && fokusErTapt()) await fokuser(fokuspunktet);
+  }
+  /** Parten kan ikke endre utkastet før det er avklart. Svarer ikke serveren, står det uendret. */
+  async function spoerServeren(id: string) {
     undersoekes.push(id);
+    // Et raskt svar lukker ikke skjemaet parten skriver i.
+    const klokka = setTimeout(() => utenSvar.push(id), 1000);
     let lagret: string | undefined;
     const avslaatt: string[] = [];
     for (const { forsoek } of $state.snapshot(uavklarte(utkastet(id)!))) {
@@ -827,6 +835,7 @@
       if (erSendt) lagret = forsoek.kommandoId;
       if (erSendt === false) avslaatt.push(forsoek.kommandoId);
     }
+    clearTimeout(klokka);
     undersoekes = undersoekes.filter((y) => y !== id);
     const x = utkastet(id);
     if (!x) return;
@@ -869,9 +878,6 @@
         venterPaa: () => true,
         async provIgjen() {
           await undersoek(id);
-          // Brevkontrollen forsvinner når det er avklart.
-          await tick();
-          if (fokusErTapt()) await fokuser(fokuspunktet);
           return false;
         },
         send: async () => false,
