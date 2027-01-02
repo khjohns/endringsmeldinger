@@ -503,13 +503,13 @@ export const ENDRINGSORDRENS_ORD = {
     },
     /**
      * Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. `fristene` er de
-     * brevet gjelder, når det ikke gjelder alle i posten.
+     * brevet avklarte, når det ikke er alle i posten.
      */
     gjengir: (brevet: string, fristene: string[]) =>
       `Dagene ${fristene.length ? `for ${liste(fristene)}` : 'i posten'} ble avklart i ${brevet}.`,
     tilbud: 'Postene er byggherrens tilbud.',
     tilbudUtenomGjengivelsen:
-      'Postene er byggherrens tilbud, unntatt der det står at dagene i posten ble avklart i et tidligere brev.',
+      'Postene er byggherrens tilbud, unntatt dagene som ble avklart i et tidligere brev.',
     /** Punkt 69 og 70, «avslår» etter P5. */
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>

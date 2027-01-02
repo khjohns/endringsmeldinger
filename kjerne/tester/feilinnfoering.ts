@@ -12036,8 +12036,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        'new Set(endringer.map((e) => fristnoekkel(e.frist)))',
-        'new Set([...endringer, ...uendret].map((e) => fristnoekkel(e.frist)))',
+        'endringer.map((e) => fristnoekkel(e.frist)).filter((noekkel) => !staar.has(noekkel))',
+        '[...endringer, ...uendret].map((e) => fristnoekkel(e.frist))',
       ],
     ],
     mal: ['svaret gjelder bare frist 2 av de to i posten'],
@@ -12046,8 +12046,24 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3670c',
     feilklasse: 'brevet nevner fristene også når svaret gjelder alle i posten',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['iBrevet.length < x.frister.length ?', 'x.frister.length ?']],
+    endringer: [['fristene.length === x.frister.length;', 'false;']],
     mal: ['kontrollsak: svaret gjelder begge fristene'],
+  },
+  {
+    id: 'F3670d',
+    feilklasse:
+      'brevet sier ikke at dagene som ikke er avklart før, er byggherrens tilbud (EO-U49 punkt 21)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['avklart(x).length === x.frister.length', 'avklart(x).length > 0']],
+    mal: ['svaret gjelder bare frist 2 av de to i posten'],
+  },
+  {
+    id: 'F3670e',
+    feilklasse:
+      'brevet sier at dagene for en frist ble avklart, når noen av dem står fra en annen post (EO-U84)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['.filter((noekkel) => !staar.has(noekkel))', '']],
+    mal: ['står noen av dagene for frist 2 fra en annen post'],
   },
 ];
 /** En kopi av arbeidstreet. */

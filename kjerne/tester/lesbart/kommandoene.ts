@@ -633,7 +633,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/frist/utledning.ts:enighetenOmDagene',
     'predikat',
-    'fristene',
+    'avklart',
     ['kommandoer/endringsordre.ts:hindrer'],
   ],
   ['Postene', 'relasjon', 'avslag poster', ['kommandoer/endringsordre.ts:utstedelse']],

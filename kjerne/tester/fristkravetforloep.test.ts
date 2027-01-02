@@ -704,6 +704,10 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
       );
       expect(tekst).toContain(`Dagene for frist 2 Overtakelse ${avklartIBrevet}`);
       expect(tekst).not.toContain('Dagene i posten');
+      // Spørsmål 25 i #3670: dagene for frist 3 er ikke avklart før, også når posten er den eneste.
+      expect(tekst).toContain(
+        'Postene er byggherrens tilbud, unntatt dagene som ble avklart i et tidligere brev.'
+      );
     });
 
     it('kontrollsak: svaret gjelder begge fristene, og setningen gjelder posten', async () => {
@@ -720,6 +724,31 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
       );
       expect(tekst).toContain(`Dagene i posten ${avklartIBrevet}`);
       expect(tekst).not.toContain('Dagene for frist');
+      expect(tekst).not.toContain('tilbud');
+    });
+
+    it('står noen av dagene for frist 2 fra en annen post, er bare frist 3 avklart i brevet', async () => {
+      const steg = await medGodtatt(
+        [
+          ...delvisFelles,
+          kravet([
+            [1, 12, ['F1']],
+            [2, 9],
+          ]),
+        ],
+        svaret(2, [12, 9])
+      );
+      const tekst = await omFristen(
+        await medGodtatt(
+          steg,
+          eo2([
+            [1, 17],
+            [2, 9],
+          ])
+        )
+      );
+      expect(tekst).toContain('Dagene for frist 3 Mekanisk ferdigstillelse ble avklart i brev');
+      expect(tekst).toContain('unntatt dagene som ble avklart i et tidligere brev.');
     });
   });
 
