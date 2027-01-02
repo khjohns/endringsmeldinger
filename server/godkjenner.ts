@@ -54,6 +54,7 @@ import { fast, feilsvar, kontraktInaktiv, lagret, ugyldig } from './inngang.ts';
 import { lesJournal } from './lager.ts';
 import {
   kommandosum,
+  LaasIkkeGitt,
   medSkrivegrunnlag,
   skrivHendelse,
   type Skrivegrunnlag,
@@ -637,8 +638,9 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
     const { event_id, versjon } = foerste.rad;
     return lagret([201, { ...sendt(event_id, fullmakt), versjon }], utfallUsikkert);
   } catch (feil) {
-    if (feil instanceof Stoppet || feil instanceof PakkeAvsluttet || feil instanceof PakkeNektet) {
-      const imens = await lukketImens();
+    // Ingenting er lagret her, men svaret kan være sendt fra en annen fane imens.
+    if (!(feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt)) {
+      const imens = await lukketImens().catch(() => null);
       if (imens) return imens;
     }
     if (feil instanceof Stoppet) return feil.svar;

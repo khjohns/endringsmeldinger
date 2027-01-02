@@ -24,7 +24,10 @@ export interface Fullmaktsvisning {
   fullmakt: Fullmakt;
 }
 
-type Svaret = { spor?: unknown; vurderinger?: { resultat?: unknown } };
+type Svaret = {
+  spor?: unknown;
+  vurderinger?: { resultat?: unknown; frister?: { blir_null?: boolean }[] };
+};
 
 const forholdet = (kommando: Record<string, unknown>) =>
   ([kommando.svar].flat() as (Svaret | undefined)[]).find((s) => s?.spor === 'forhold')?.vurderinger
@@ -90,7 +93,11 @@ export function fullmaktsvisning(
   const beloep = kroner(verdi.beloep);
   if (verdi.beloep === 0) {
     const resultat = forholdet(kommando);
-    const avslag = resultat === undefined || resultat === 'avslaatt';
+    // EO-U73 ledd 2: dagene som skal bli 0, er ikke et avslag.
+    const blirNull = ([kommando.svar].flat() as (Svaret | undefined)[]).some((s) =>
+      s?.vurderinger?.frister?.some((f) => f.blir_null)
+    );
+    const avslag = resultat === 'avslaatt' || (resultat === undefined && !blirNull);
     return {
       overskrift: avslag ? O.tilAvslaget : O.tilBrevet,
       stort: null,

@@ -78,6 +78,17 @@ describe('fullmakten godkjenneren må ha', () => {
     }
   );
 
+  it('et svar om at dagene skal bli 0, kalles ikke et avslag (EO-U73 ledd 2)', () => {
+    const fristsvar = (frist: object) =>
+      fullmaktsvisning(verdi({}), {
+        svar: [{ spor: 'frist', vurderinger: { frister: [frist] } }],
+      }).bekreftelse;
+    expect(fristsvar({ dager: 0, blir_null: true })).toBe(
+      'Jeg har fullmakt til å godkjenne brevet'
+    );
+    expect(fristsvar({ dager: 0 })).toBe('Jeg har fullmakt til å godkjenne avslaget');
+  });
+
   it('kravene brevet ikke svarer på, står med hvorfor de teller og dagmulkten de er regnet av (GFK-U41, GFK-U55)', () => {
     const v = fullmaktsvisning(
       verdi({

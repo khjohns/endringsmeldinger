@@ -1955,6 +1955,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await godkjenner.getByRole('main').getByRole('listitem').getByRole('link').first().click(vent);
       await godkjenner.getByRole('checkbox').check(vent);
 
+      await bilder(godkjenner, 'foer');
       // Fristen er rettet til en uten dagmulkt mens godkjenneren leser, så serveren avviser godkjenningen.
       await fjernDagmulkten();
       const godkjenn = godkjenner.getByRole('button', { name: 'Godkjenn og send til totalentreprenøren' });

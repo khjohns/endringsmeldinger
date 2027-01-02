@@ -98,8 +98,8 @@ function fristverdi(
   fristId: number | undefined,
   dager: number
 ): Fristverdi {
-  const sats = (fristId !== undefined && dagmulktene.get(fristId)) || null;
-  const verdi = dager === 0 ? 0 : sats && oere(sats * dager);
+  const sats = fristId === undefined ? null : (dagmulktene.get(fristId) ?? null);
+  const verdi = dager === 0 ? 0 : sats === null ? null : oere(sats * dager);
   return { fristId: fristId ?? null, dager, sats, verdi };
 }
 

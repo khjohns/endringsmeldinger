@@ -19,6 +19,7 @@ import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst } from '../datalag.ts';
 import { lesFristtabell, rettKontraktsfrist } from '../registrering.ts';
 import * as pakker from '../godkjenning.ts';
+import * as verdier from '../fullmakt.ts';
 import { lagPakke, lesPakke, registrerHandling, UgyldigPakke } from '../godkjenning.ts';
 import { utstedelse } from '../../kjerne/kommandoer/endringsordre.ts';
 import { ENDRINGSORDRE } from '../../kjerne/typer.ts';
@@ -2889,6 +2890,34 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         return { foerste };
       });
       expect(await foerste).toMatchObject({ status: 201, kropp: { fullmakt } });
+    });
+
+    it('feiler forsøket etter at svaret er sendt fra en annen fane, får godkjenneren vite at det er sendt (GFK-U7)', async () => {
+      const lagt = await enDag();
+      const fullmakt = { art: 'beloep', beloep: SATS };
+      const [en, to] = [
+        await godkjenningen(lagt, { fullmakt }),
+        await godkjenningen(lagt, { fullmakt }),
+      ];
+      const les = pakker.lesPakke;
+      const feiler = vi.spyOn(verdier, 'lesDagmulktene');
+      let sendt: Awaited<ReturnType<typeof godkjennDet>> | undefined;
+      const lest = vi.spyOn(pakker, 'lesPakke').mockImplementationOnce(async (...a) => {
+        const aapen = await les(...a);
+        sendt = await godkjennDet(lagt.sti, en);
+        feiler.mockRejectedValueOnce(new Error('Basen svarer ikke'));
+        return aapen;
+      });
+      try {
+        expect(await godkjennDet(lagt.sti, to)).toMatchObject({
+          status: 201,
+          kropp: { success: true, event_id: sendt!.kropp.event_id },
+        });
+        expect(sendt!.status).toBe(201);
+      } finally {
+        lest.mockRestore();
+        feiler.mockRestore();
+      }
     });
 
     it('har fristen ikke lenger dagmulkt når svaret godkjennes, må godkjenneren bekrefte ubegrenset fullmakt (GFK-U43, DF-06)', async () => {

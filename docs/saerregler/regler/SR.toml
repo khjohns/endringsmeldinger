@@ -763,7 +763,7 @@ tester = ["server/tester/godkjenning.test.ts: to svar om den samme fristen i hve
 grunn = "At verdien må være den godkjenneren bekreftet, står i SR-69."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "godkjenning"]
-dekker = ["M:S3533b", "M:S3557d", "M:S3557f", "M:S3533h", "M:S3533i", "M:S3671b", "M:S3671c"]
+dekker = ["M:S3533b", "M:S3557d", "M:S3557f", "M:S3533h", "M:S3533i", "M:S3635h", "M:S3671b", "M:S3671c"]
 
 [[regel]]
 id = "SR-66"
