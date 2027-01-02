@@ -642,6 +642,10 @@ export function brevMedElement(u: Utledning, id: string): Brevet | null {
   return kart.get(id) ?? null;
 }
 
+/** Svaret og kravpostene slik kjernen leser dem, for `svarvirkninger.ts`. */
+export { erVarselsvar } from '#kjerne/format/leser.ts';
+export { kravposterI, svarenePaaKravpostene };
+
 /** Brevet utsagnet `id` står i, som forespørselen etter § 33.6.2. */
 export const brevMedUtsagn = brevMedElement;
 

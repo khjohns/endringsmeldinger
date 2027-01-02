@@ -2,14 +2,12 @@
  * Virkningene av byggherrens svar, lest av svaret slik kjernen forhåndsviser det. De er de samme når
  * brevet sendes, legges fram og godkjennes.
  */
-import { erVarselsvar } from '#kjerne/format/leser.ts';
-import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
-import { kravposterI, svarenePaaKravpostene } from '#kjerne/spor/vederlag/format.ts';
 import type { Spor, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { harForbeholdOmForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { tilfellet } from './forholdssvar';
-import { nyttSvarIUtkastet } from './lesing';
+import { standpunktet } from './kommandoer';
+import { erVarselsvar, kravposterI, nyttSvarIUtkastet, svarenePaaKravpostene } from './lesing';
 import { enighetslinjer, senkningslinjer } from './tidligeresvar';
 import { BREVKONTROLL, BREVSTEG, FORHOLDSSVAR, SKJEMA, TIDLIGERE_SVAR, VIRKNING } from './tekster';
 
