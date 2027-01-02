@@ -4716,7 +4716,7 @@
     {
       "id": "EO-31",
       "tilfelle": "Byggherren sender en endringsordre som omfatter en KOE som bestrider utsagn i en tidligere endringsordre, med poster som erstatter dem, eller avslag på kravene mot dem.",
-      "forventet": "Et avslag erstatter ingenting: posten, fradraget eller dagene som er bestridt, står som før, også bak et avslag som bestrides på nytt (EO-U73). En post erstatter det kravene den svarer på, står mot (EO-U75), og postene bak det. En post uten krav sier hva den erstatter, og bare noe som er bestridt i samme spor. Et bestridt utsagn uten krav mot seg må ha en post som erstatter det. Avslås hvert krav mot utsagnet, kan ingen post erstatte det i samme endringsordre. Den samme posten kan ikke være bestridt i to av sakene (EO-U49 punkt 38). Et bestridt fradrag erstattes av et fradrag, eller av en post med beløp når kravet er like stort som fradraget eller større (EO-U63). Et fradrag uten beløp erstattes av et fradrag med beløp alene, eller av et fradrag uten beløp og poster med beløp, hver for seg eller sammen (EO-U72). Brevet sier hva posten erstatter, hva posten, fradraget eller dagene blir, og forskjellen fra det som sto. Forskjellen for poster om vederlag regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Den står ved den siste posten i gruppen. Et fradrag ført på nytt med samme beløp omtales som det samme fradraget (EO-U63). Etter et avslag sier brevet hva som står.",
+      "forventet": "Et avslag erstatter ingenting: posten, fradraget eller dagene som er bestridt, står som før, også bak et avslag som bestrides på nytt (EO-U73). En post erstatter det kravene den svarer på, står mot (EO-U75), og postene bak det. Et utsagn det ikke er krevd noe for, er ikke bestridt. Det står, kan ikke erstattes, og endringsordren sier at det står (EO-U99). Avslås hvert krav mot utsagnet, kan ingen post erstatte det i samme endringsordre. Den samme posten kan ikke være bestridt i to av sakene (EO-U49 punkt 38). Et bestridt fradrag erstattes av et fradrag, eller av en post med beløp når kravet er like stort som fradraget eller større (EO-U63). Et fradrag uten beløp erstattes av et fradrag med beløp alene, eller av et fradrag uten beløp og poster med beløp, hver for seg eller sammen (EO-U72). Brevet sier hva posten erstatter, hva posten, fradraget eller dagene blir, og forskjellen fra det som sto. Forskjellen for poster om vederlag regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Den står ved den siste posten i gruppen. Et fradrag ført på nytt med samme beløp omtales som det samme fradraget (EO-U63). Etter et avslag sier brevet hva som står.",
       "bh_standpunkt": "Endringsordren er byggherrens tilbud.",
       "rettslig_virkning": "Løsningen avgjør ikke hva partene har avtalt. Forskjellen er en opplysning i brevet og legges ikke til noen sum.",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4731,7 +4731,8 @@
         "EO-U63",
         "EO-U72",
         "EO-U73",
-        "EO-U75"
+        "EO-U75",
+        "EO-U99"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -4781,7 +4782,7 @@
     {
       "id": "EO-32",
       "tilfelle": "Prosjektet har kjeder av KOE og endringsordre der utsagn er bestridt og erstattet.",
-      "forventet": "Summen av endringsordrene teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i. De andre postene i endringsordren har ingen betydning for det (EO-U64). Poster uten beløp telles som antall ved siden av, med fradrag uten beløp for seg, og et avslag er ikke med i antallene. En KOE som bestrider, legges ikke til summen av kravene så lenge bestridelsen virker. Kravpostene uten fast beløp i de andre KOE-ene telles som antall, også når kravet har et fast beløp. Linja for uenigheten har summen av differansene og antallet KOE-er der en differanse ikke kan regnes. Differansen regnes for hver post som har beløp, når kravpostene mot den har fast beløp: summen av kravene mot posten minus beløpet i den, også bak et avslag (EO-U73), og mot et fradrag hele kravet. Samme post trekkes fra bare én gang, også når flere avslag gjelder den, og en bestridt post uten krav vises uten beløp (EO-U76 punkt 3). Kjernen regner fortsatt per vederlagsgruppe (#3325). Den er 0 kr når partene er enige om svaret på kravet, og er kravet mot en post avslått i det svaret, er posten ikke lenger bestridt (EO-U74). Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med en post om fristen som ikke er erstattet og gir flere enn 0 dager.",
+      "forventet": "Summen av endringsordrene teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i. De andre postene i endringsordren har ingen betydning for det (EO-U64). Poster uten beløp telles som antall ved siden av, med fradrag uten beløp for seg, og et avslag er ikke med i antallene. En KOE som bestrider, legges ikke til summen av kravene så lenge bestridelsen virker. Kravpostene uten fast beløp i de andre KOE-ene telles som antall, også når kravet har et fast beløp. Linja for uenigheten har summen av differansene og antallet KOE-er der en differanse ikke kan regnes. Differansen regnes for hver post som har beløp, når kravpostene mot den har fast beløp: summen av kravene mot posten minus beløpet i den, også bak et avslag (EO-U73), og mot et fradrag hele kravet. Samme post trekkes fra bare én gang, også når flere avslag gjelder den (EO-U76 punkt 3). En post det ikke er krevd noe for, er ikke bestridt og er ikke med (EO-U99). Kjernen regner fortsatt per vederlagsgruppe (#3325). Den er 0 kr når partene er enige om svaret på kravet, og er kravet mot en post avslått i det svaret, er posten ikke lenger bestridt (EO-U74). Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med en post om fristen som ikke er erstattet og gir flere enn 0 dager.",
       "bh_standpunkt": "Ikke relevant.",
       "rettslig_virkning": "Summene er beregninger og avgjør ikke hva partene rettslig har avtalt (EO-U59).",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4793,7 +4794,8 @@
         "EO-U64",
         "EO-U73",
         "EO-U74",
-        "EO-U76"
+        "EO-U76",
+        "EO-U99"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [

@@ -191,6 +191,8 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 **Merk:** Kan deles i to PR-er: bestridelsen med fradragene, og rapporten med sakslisten.
 
 > **Merknad 1.1.2027.** [EO-U81](../../plans/vedtak.md#eo-u81)–[EO-U84](../../plans/vedtak.md#eo-u84) endrer hva steget bygger: Kravet og svaret sier hva fradraget skal bli, et fradrag kan bestrides sammen med andre poster, alle former kan erstatte det når byggherren bekrefter, og skjemaet fyller ut alle fristene i posten. [EO-U85](../../plans/vedtak.md#eo-u85) endrer verdien fullmakten regnes av i steg 6, også for resultat 5: Et fradrag som blir mindre, har en verdi. [EO-U88](../../plans/vedtak.md#eo-u88) sier hva verdien er når en ny endringsordre erstatter noe, og i svaret i KOE-en. [EO-U89](../../plans/vedtak.md#eo-u89) lar byggherren svare noe lavere enn det som står, når de bekrefter det. De forventede resultatene står i [regnetabellen](../../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md), og BP-10 følger KF-01 der.
+>
+> **Merknad 2.1.2027.** [EO-U99](../../plans/vedtak.md#eo-u99) og [EO-U100](../../plans/vedtak.md#eo-u100) endrer steget igjen: En post det ikke er krevd noe for, er ikke bestridt, og byggherren kan ikke lenger svare noe lavere enn det som står, slik EO-U89 sa. De forventede resultatene står i [regnetabellen](../../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md#ikke-krevd).
 
 ### Steg 9: Kontroller alt
 

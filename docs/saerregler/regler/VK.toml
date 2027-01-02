@@ -882,9 +882,10 @@ sted = [
   "kjerne/spor/vederlag/format.ts:vederlagskravetErAvslaatt",
   "kjerne/regler/vederlag.ts:beregnVederlag",
 ]
-belegg = ["EO-U73 punkt 1 og 2"]
+belegg = ["EO-U73 punkt 1 og 2", "EO-U100"]
 tester = ["kjerne/tester/kravmotfradrag.test.ts"]
 utfall = "med videre"
+endring = "EO-U100: Byggherren kan bare si at noe skal bli 0 kr når kravet gjelder et fradrag. For en post avslår de."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridte poster og «skal bli 0 kr» finnes ikke."

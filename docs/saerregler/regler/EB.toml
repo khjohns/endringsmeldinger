@@ -1957,9 +1957,9 @@ sted = [
   "kjerne/utledning/telling.ts:differansen",
   "kjerne/utledning/oppgjoeret.ts:kravetMotDetSomStaar",
 ]
-belegg = ["EO-U59 regel 4", "EO-U58"]
+belegg = ["EO-U59 regel 4", "EO-U58", "EO-U99"]
 utfall = "med videre"
-endring = "EO-U76 (vedtatt 23.12, ikke bygget, #3325) punkt 3: Uenigheten regnes for hver post, ikke for hver gruppe. Den samme posten trekkes fra bare én gang, også når flere avslag gjelder den. En bestridt post uten krav vises uten beløp."
+endring = "EO-U76 (vedtatt 23.12, ikke bygget, #3325) punkt 3: Uenigheten regnes for hver post, ikke for hver gruppe. Den samme posten trekkes fra bare én gang, også når flere avslag gjelder den. EO-U99: En post det ikke er krevd noe for, er ikke bestridt og er ikke med."
 grunn = "Feil i dag: Regnes for hele gruppen (FO-49, #3325)."
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
