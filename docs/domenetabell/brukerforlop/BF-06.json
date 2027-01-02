@@ -507,7 +507,8 @@
     "EO-U93",
     "EO-U94",
     "EO-U95",
-    "EO-U96"
+    "EO-U96",
+    "EO-U97"
   ],
   "venter_paa": [
     "#1525",
@@ -665,6 +666,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U96, #3325",
       "hva": "Trekker totalentreprenøren bestridelsen av en post, trekkes kravet for den samtidig, og skjemaet og brevet sier det. Gjelder et fristkrav begge postene samlet, oppgir de i samme brev hvor mange dager de fortsatt krever for den andre posten. Står det igjen et krav byggherren alt har svart på, og trekket har endret det, må de svare på nytt."
+    },
+    {
+      "dato": "2027-01-01",
+      "forhold": "EO-U97, #3325",
+      "hva": "Har en bestridt post ikke noe krav når totalentreprenøren godtar avslaget på kravet for en annen post, er den fortsatt bestridt. Skjemaet spør om bestridelsen av den også skal trekkes."
     }
   ]
 }

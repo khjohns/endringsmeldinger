@@ -81,9 +81,6 @@
     valgfri,
   } from './svarskjema';
   import {
-    BREVKONTROLL,
-    VIRKNING,
-    BREVSTEG,
     FORHOLDSSVAR,
     HOVEDLINJER,
     SKJEMA,
@@ -525,25 +522,6 @@
     ])
   );
 
-  const virkninger = $derived([
-    BREVSTEG.enigheten,
-    ...postutfall.flatMap((x) => {
-      const post = poster.find((p) => p.id === x.gjelder)!;
-      if (x.tapt) return [SKJEMA.tapIPosten(post.betegnelse)];
-      return x.venter ? [SKJEMA.venterPaaTilbud(post.betegnelse)] : [];
-    }),
-    ...(nyttSvar?.beslutningsgrunnlag.sammenfall
-      ? [VIRKNING.sammenfall('vederlagsjustering')]
-      : []),
-    ...(kjernesak.forbehold ? [VIRKNING.forbehold] : []),
-    // KA-U64: varselet etter § 34.4 har ingen virkning.
-    ...(nyttSvar?.standpunkter.some(
-      (s) => s.art === 'rettidighet' && !s.iTide && s.hjemmel !== '34.4'
-    )
-      ? [BREVKONTROLL.akseptOmfatterInnsigelsene]
-      : []),
-  ]);
-
   /** Oppgjørsformene byggherren kan mene, uten den totalentreprenøren krever (OV-U115 punkt 1 og 5). */
   const FORMENE: Form[] = ['enhetspriser', 'justerte_enhetspriser', 'regningsarbeid'];
   const formene = (
@@ -661,7 +639,6 @@
     somNyttSvar(vederlagssvaret(valg, u, kjernesak.regler, punktene)!, valg.erstatter)}
   bind:tekster={valg}
   {alternativer}
-  {virkninger}
   {mangler}
   {postliste}
   {begrunnelserISkjemaet}

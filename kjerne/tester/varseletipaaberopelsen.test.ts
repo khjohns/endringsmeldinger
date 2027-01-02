@@ -81,7 +81,7 @@ describe('varselet i et dokument (VS-U146 punkt 10)', () => {
       { id: d.varsel, hjemmel: '32.2', henvisning: { dokument: d.dokument, dato: '2026-09-20' } },
     ]);
     expect(brevet).toContain(
-      'Påberopelsen bygger på varselet etter punkt 32.2 i totalentreprenørens brev av 20. september 2026.'
+      'Forholdet ble varslet i totalentreprenørens brev av 20. september 2026 (punkt 32.2).'
     );
     expect(brevet).not.toContain('Brevet er varsel');
   });
@@ -187,7 +187,7 @@ describe('dokumentet rettes etter at påberopelsen viser til det (OV-U150 punkt 
     expect(s.avvisning('TE', paaberop([den(d, '2026-09-25')]))).toEqual({
       regel: 'VARSELDATOEN_KAN_IKKE_ENDRES',
       melding:
-        'Påberopelsen bygger alt på varselet med datoen 20. september 2026, og en ny versjon kan ikke endre den.',
+        'Datoen for varselet er allerede oppgitt som 20. september 2026. Oppgi den samme datoen her.',
     });
   });
 
@@ -231,12 +231,12 @@ describe('varselet i et brev, og valget i en ny versjon (VS-U146 punkt 9)', () =
     const [foerste] = varslene(s);
     const brevet = tekst(s.send('TE', paaberop(['paaberopelsen'])));
     expect(brevet).toContain('Brevet er varsel etter NS 8407 punkt 32.2.');
-    expect(brevet).not.toContain('Påberopelsen bygger på');
+    expect(brevet).not.toContain('Forholdet ble varslet');
     const [andre] = varslene(s);
     expect(andre!.id).not.toBe(foerste!.id);
     expect(tekst(besvar(s, false))).toContain('varselet i brev 2 av 3. oktober 2026 kom for sent');
     expect(tekst(s.send('TE', paaberop([{ varsel: andre!.id }])))).toContain(
-      'Påberopelsen bygger på varselet etter punkt 32.2 i brev 2 av 3. oktober 2026.'
+      'Forholdet ble varslet i brev 2 av 3. oktober 2026 (punkt 32.2).'
     );
   });
 
@@ -245,7 +245,7 @@ describe('varselet i et brev, og valget i en ny versjon (VS-U146 punkt 9)', () =
     s.send('TE', paaberop());
     const brevet = tekst(s.send('TE', paaberop([{ varsel: s.krav('forhold') }, 'paaberopelsen'])));
     expect(brevet).toContain('Brevet er varsel etter NS 8407 punkt 32.2.');
-    expect(brevet).toContain('bygger på varselet etter punkt 32.2 i brev 1 av 2. oktober 2026.');
+    expect(brevet).toContain('Forholdet ble varslet i brev 1 av 2. oktober 2026 (punkt 32.2).');
     expect(tekst(besvar(s, false))).toContain(
       'varslene i brev 1 av 2. oktober 2026 og brev 2 av 3. oktober 2026 kom for sent'
     );

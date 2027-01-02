@@ -283,7 +283,7 @@ describe('når byggherren svarte på kravet i et brev før endringsordren (#3728
     await vis(s.journal, 'vederlag');
     const k = await kortet('vederlag');
     expect(tekst(k)).toMatch(/Tidligere svar i brev 4.*Byggherren godkjente 100 000 kr/);
-    expect(tekst(k)).toContain('Gjaldt bare hvis det ble varslet i tide etter punkt 34.1.2.');
+    expect(tekst(k)).toContain('Gjaldt hvis det ble varslet i tide etter punkt 34.1.2.');
     expect(tekst(k)).not.toMatch(/Byggherren godkjenner|godkjente hvis/);
   });
 
@@ -305,7 +305,7 @@ describe('når byggherren svarte på kravet i et brev før endringsordren (#3728
     inngaarIEndringsordre(s);
     await vis(s.journal, 'vederlag');
     await waitFor(async () => expect(await traaden()).toContain('besvart i endringsordre EO-1'));
-    expect(await traaden()).toContain('godtatt i brev 6');
+    expect(await traaden()).toContain('svaret godtatt i brev 6');
   });
 
   it.each([

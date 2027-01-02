@@ -38,7 +38,11 @@ export const HODET = haerdet({
     foer: gjeldende ? `i gjeldende ${gjeldende}, ` : 'i ',
     ...brevetMedDato(b),
   }),
-  erstatter: (b: Brevmeddato): Gjelderlinje => ({ foer: 'erstatter ', ...brevetMedDato(b) }),
+  /** «oppdaterer kravet i brev 3 av 1. januar 2027». */
+  oppdaterer: (hva: 'kravet' | 'påberopelsen', b: Brevmeddato): Gjelderlinje => ({
+    foer: `oppdaterer ${hva} i `,
+    ...brevetMedDato(b),
+  }),
   /** «for svikt i byggherrens prosjektering, påberopt i brev 1». */
   forholdet: (navn: string | null, b: Brevref): Gjelderlinje => ({
     foer: `for ${navn ? liten(navn) : 'forholdet'}, påberopt i `,

@@ -124,9 +124,9 @@ export const FORHOLDET_I_BLANKETTEN = {
   ],
   /** Varslene etter punkt 32.2 påberopelsen bygger på (VS-U146 punkt 9 og V1). */
   byggerPaa: (varslene: readonly Blankettledd[]): Setning => [
-    `Påberopelsen bygger på ${varslene.length > 1 ? 'varslene' : 'varselet'} etter punkt 32.2 i `,
+    'Forholdet ble varslet i ',
     ...varslene.flatMap((sted, i): Setning => [skillet(i, varslene.length), sted]),
-    '.',
+    ' (punkt 32.2).',
   ],
   /** Hva en ny versjon av påberopelsen gjelder (LV-U56). */
   nyVersjon: (navn: string, henvisning: string) =>

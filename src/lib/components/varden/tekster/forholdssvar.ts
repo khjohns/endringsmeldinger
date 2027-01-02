@@ -62,19 +62,21 @@ export const FORHOLDSSVAR = haerdet({
   linjeAvslaarForholdet: 'Du avslår forholdet',
   linjeFrafall: 'Du frafaller pålegget',
   // U-7 og D-5: hva svaret gjør, lest av kjernens utledning av utkastet.
-  virkningEndringsordre: 'Svaret er en endringsordre. Den går gjennom fullmakten før den sendes.',
+  virkningEndringsordre: 'Svaret er en endringsordre.',
   // GR-U46: endringsordren for noe nytt i beskrivelsen av pålegget sendes i en egen sak.
   virkningEndringsordrenStaar:
     'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak.',
-  virkningEnighet:
-    'Enigheten om forholdet registreres ut fra valgene. Kravene om vederlag og frist står for seg.',
+  // KA-U87, designdelen.
+  valgene:
+    'Valgene i svaret avgjør om det stemmer med påberopelsen, også når svaret har et forbehold.',
+  kraveneStaarForSeg: 'Kravene om vederlag og frist står for seg.',
   virkningFrafall:
     'Pålegget er frafalt, og forholdet er avklart. Kravene om vederlag og frist for det utførte arbeidet behandles i saken.',
   virkningSubsidiaertAvslag:
     'Svarene på vederlag og frist gjelder subsidiært. Totalentreprenøren kan godta svaret, og da avsluttes saken.',
   // VS-U146 punkt 12.
   virkningSubsidiaertEnig: (mener: MenerOmVarselet) =>
-    `Svarene på vederlag og frist gjelder subsidiært. Partene er enige om at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]} hvis totalentreprenøren godtar svaret. Kravene i saken faller da bort, men saken er fortsatt åpen.`,
+    `Svarene på vederlag og frist gjelder subsidiært. Totalentreprenøren kan godta at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]}. Kravene i saken faller da bort, men saken er fortsatt åpen.`,
   // VS-U167.
   virkningSubsidiaertFrafall:
     'Frafallet av pålegget gjelder bare hvis innsigelsen mot varselet ikke fører frem.',

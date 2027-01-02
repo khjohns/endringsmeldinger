@@ -49,25 +49,24 @@ export const TIDLIGERE_SVAR = haerdet({
     b === '33.7'
       ? `Byggherren skal svare på kravet om fristforlengelse uten ugrunnet opphold. Innsigelser som kommer for sent, kan tapes (${punkt('33.7')} annet ledd).`
       : `Byggherren skal svare på varselet om justering av enhetsprisene uten ugrunnet opphold. Innsigelser som kommer for sent, kan tapes (${punkt('34.3.3')} annet ledd).`,
-  /** OV-U110: enigheten om et svar som ikke er byggherrens siste. */
-  enighet: (svar: Brevref, holder: Brevref | null, etterFristen: boolean, forholdet: boolean) =>
-    holder
-      ? `Partene er enige om svaret i ${brevref(svar)}. Totalentreprenøren godtok det i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
-      : `Partene er enige om svaret i ${brevref(svar)}, fordi det samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
   /**
-   * KA-U88 punkt 13: det som ble sagt om det eldre svaret, når avslaget på forholdet er godtatt eller
-   * kravet er falt bort. Uten å si om enigheten står.
+   * OV-U110, KA-U88 punkt 13: det brevene sa om et svar som ikke er byggherrens siste. `holder` er
+   * brevet med aksepten, og `null` ved sammenfall.
    */
-  sagtFoer: (svar: Brevref, holder: Brevref | null, etterFristen: boolean, forholdet: boolean) =>
+  sagtFoer: (
+    svar: Brevref,
+    holder: Brevref | null,
+    { avslag, etterFristen, forholdet }: Record<'avslag' | 'etterFristen' | 'forholdet', boolean>
+  ) =>
     holder
-      ? `Svaret i ${brevref(svar)} ble godtatt i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
+      ? `${avslag ? 'Avslaget' : 'Svaret'} i ${brevref(svar)} ble godtatt i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
       : `Svaret i ${brevref(svar)} samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
   /** VS-U146 punkt 20. */
   avslagetGodtatt: (svar: Brevref, holder: Brevref) =>
     `Avslaget i ${brevref(svar)} er godtatt i ${brevref(holder)}, og saken er avsluttet.`,
-  /** HF-U29 punkt 8: det nye svaret og enigheten. `svaret` begynner setningen. */
-  avviker: (svaret: string) => `${svaret} avviker fra denne enigheten.`,
-  stemmer: (svaret: string) => `${svaret} stemmer med denne enigheten.`,
+  /** HF-U29 punkt 8: det nye svaret og det eldre. `svaret` begynner setningen. */
+  avviker: (svaret: string, eldre: Brevref) => `${svaret} avviker fra svaret i ${brevref(eldre)}.`,
+  stemmer: (svaret: string, eldre: Brevref) => `${svaret} stemmer med svaret i ${brevref(eldre)}.`,
   /** Subjektet før sendingen hos byggherren og ved «Godta» hos totalentreprenøren. */
   svaret: 'Svaret',
   svaretDuGodtar: 'Svaret du godtar,',

@@ -1,7 +1,7 @@
 {
   "id": "BF-02D",
   "tittel": "TE korrigerer datoen pålegget ble mottatt i en lukket sak",
-  "brukerhistorie": "BH har påberopt at varselet kom for sent og avslått forholdet subsidiært. TE har godtatt svaret, og saken er lukket. TE korrigerer datoen i et eget brev. Saken står lukket, utfallet endres ikke, og BH kan ta stilling til opplysningen i et innlegg.",
+  "brukerhistorie": "BH har påberopt at varselet kom for sent og avslått forholdet subsidiært. TE har godtatt svaret, og saken er avsluttet. TE korrigerer datoen i et eget brev. Utfallet endres ikke, og BH kan ta stilling til opplysningen i et innlegg.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,

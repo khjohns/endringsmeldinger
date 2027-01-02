@@ -6,7 +6,7 @@ import type { Brevet, Brevref, Registreringen, Rettingen } from '../lesing';
 import { avsendereI } from '../avsendere';
 import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN, LEGG_TIL, PUNKTART } from './korrespondansen';
-import { brevref, partene } from './felles';
+import { brevref, detGodtatte, partene } from './felles';
 import { SKJEMA, VARSELTITLENE_I_TRAADEN } from './svaret';
 import type { Traaddel } from '../dokumentlista';
 import {
@@ -50,7 +50,7 @@ const TEKSTENE = haerdet({
   fra: (parter: readonly Part[]) => ` fra ${partene(parter)}`,
   /**
    * Etter avsenderen for skjermleseren når raden har dobbel ring, med ordene i datolinja: «godkjent»,
-   * «godtatt», og «enig» for forholdet (språkfila, «Datolinja i brevtråden», #3086).
+   * «svaret godtatt», og «enig» for forholdet (språkfila, «Datolinja i brevtråden», #3086).
    */
   enighet: (ord: readonly string[]) => `, ${ord.join(' og ')}`,
   // Samme tekst som ved brevet i skjemaene, med én kilde (#1909).
@@ -125,8 +125,8 @@ const TEKSTENE = haerdet({
  * Datolinja for brevets del i ett spor, med ordene i språkfila («Datolinja i brevtråden»):
  * tilstanden kjernen gir (`brevtraaden`), og hvordan brevet henger sammen med de andre. Ved
  * sammenfall sier linja hva svaret gjør, også etter at enigheten har mistet virkningen, fordi
- * brevet betyr det det sa da (MM-U50). Ved en aksept sier den «godtar svaret i» og «godtatt i»
- * (KA-U1, #2582). «Venter på svar» står når kjernen sier at kravet venter på svar etter sporets
+ * brevet betyr det det sa da (MM-U50). Ved en aksept sier den «godtar svaret i» og «svaret
+ * godtatt i», og «avslaget» når svaret avslår (KA-U1, #2582, #3622). «Venter på svar» står når kjernen sier at kravet venter på svar etter sporets
  * betegnelse (MM-U30, #3084).
  */
 function relasjonene(d: Traaddel, ref: (id: string) => Brevref | undefined): Ledd[][] {
@@ -175,9 +175,9 @@ function relasjonene(d: Traaddel, ref: (id: string) => Brevref | undefined): Led
   } else if (d.tilstand === 'gjeldende_varsel')
     ut.push([{ tekst: 'gjeldende varsel', sterk: true }]);
   const godtatt = til(d.godtattI);
-  if (godtatt.length) ut.push([{ tekst: 'godtatt i ' }, ...godtatt]);
+  if (godtatt.length) ut.push([{ tekst: `${detGodtatte(!!d.avslag)} godtatt i ` }, ...godtatt]);
   const svaret = til(d.godtar);
-  if (svaret.length) ut.push([{ tekst: 'godtar svaret i ' }, ...svaret]);
+  if (svaret.length) ut.push([{ tekst: `godtar ${detGodtatte(!!d.avslag)} i ` }, ...svaret]);
   const nyere = til(d.oppdatertI);
   if (nyere.length) ut.push([{ tekst: 'oppdatert i ' }, ...nyere]);
   return ut;

@@ -20,9 +20,9 @@ export const NYVERSJON = haerdet({
   forrigeBrev: 'Forrige brev',
   forrigeBrevet: (krav: Brevref) => `Påberopelsen i ${brevref(krav)}`,
   viserTilBrev: (svar: Brevref) => `Byggherrens svar i ${brevref(svar)}`,
-  /** D-6 og 10d: en registrert enighet står (KA-U52 punkt 5). */
-  enighet: (svar: Brevref) =>
-    `Du godtok svaret i ${brevref(svar)}. Enigheten står, og det nye brevet avviker fra den.`,
+  /** D-6 og 10d: svaret står, og det nye brevet avviker (KA-U52 punkt 5 og designdelen). */
+  svaretStaar: (svar: Brevref) =>
+    `Svaret i ${brevref(svar)} står som før. Det nye brevet avviker fra det.`,
   forkastTekst: 'Begrunnelsen og vedleggene i utkastet slettes. Det kan ikke gjøres om.',
   sendTekst: 'Send til byggherren',
   tilbakeTil: 'utkastet',

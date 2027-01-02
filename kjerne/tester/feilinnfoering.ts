@@ -5751,7 +5751,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret bare på varselet i fristkravet tas imot selv om kravet bygger på det (VS-U163 punkt 2, VS-U146 punkt 16)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['return kravetByggerPaaVarselet(hva);', 'return null;']],
+    endringer: [['return kravetByggerPaaVarselet();', 'return null;']],
     mal: [
       'etter svaret på kravet tilbys ikke svaret bare på varselet, og det avvises',
       'svaret på varselet som kravet bygger på må gis i kravsvaret',
@@ -5853,8 +5853,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        'if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet(hva);',
-        "if (krav && byggerPaaVarselet(u, krav, varsel) && !(spor === 'frist' && krav.erstatter && hva === 'Revisjonen')) return kravetByggerPaaVarselet(hva);",
+        'if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet();',
+        "if (krav && byggerPaaVarselet(u, krav, varsel) && !(spor === 'frist' && krav.erstatter && hva === 'Revisjonen')) return kravetByggerPaaVarselet();",
       ],
     ],
     mal: ['etter en ny kravversjon avvises fortsatt et eget svar på varselet kravet bygger på'],
@@ -9463,8 +9463,8 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
-        'const posten = `Kravpost nr. ${i + 1}`;',
-        "const posten = `Kravpost nr. ${i + 1}`;\n    const k = u.spor.vederlag.gjeldendeKrav;\n    const foer = k && kravposterI(k).find((q) => q.id === (p as Kravpost).id);\n    if (u.spor.vederlag.krav.length > 1 && k && foer && varselhjemmel(foer) !== varselhjemmel(p) && foer.varsler?.some((v) => erKravetSelv(v, k.dokument)) && p.varsler?.some((v) => 'kravet' in v)) return IKKE_ET_VARSEL;",
+        'const valgene = [...(p.varsler ?? [])];',
+        "const valgene = [...(p.varsler ?? [])];\n    const k = u.spor.vederlag.gjeldendeKrav;\n    const foer = k && kravposterI(k).find((q) => q.id === (p as Kravpost).id);\n    if (u.spor.vederlag.krav.length > 1 && k && foer && varselhjemmel(foer) !== varselhjemmel(p) && foer.varsler?.some((v) => erKravetSelv(v, k.dokument)) && p.varsler?.some((v) => 'kravet' in v)) return IKKE_ET_VARSEL;",
       ],
     ],
     mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],

@@ -663,7 +663,7 @@ it('avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 pun
   };
   const iInnlegg = {
     regel: 'INGEN_VARSEL',
-    melding: expect.stringContaining('svarer på det i et innlegg'),
+    melding: expect.stringContaining('kan svare på varselet i et innlegg'),
   };
   expect(s.avvisning('BH', forSeg)).toMatchObject(iInnlegg);
   s.send(

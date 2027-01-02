@@ -4,13 +4,21 @@ import type { Kravspor, Part, Spor, Standpunkt } from '#kjerne/typer.ts';
 import type { Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Datoopplysningen, Brevinnholdet } from '../lesing';
 import { iSvaretPaaForholdet, setningene, standpunkttekst, utsagnet } from './standpunkt';
-import { I_EN_NY_SAK, SAKSDELEN, SPORNAVN, brevref, brevrefStor } from './felles';
+import {
+  I_EN_NY_SAK,
+  SAKEN_ER,
+  type Lukning,
+  SAKSDELEN,
+  SPORNAVN,
+  brevref,
+  brevrefStor,
+} from './felles';
 import { dato, haerdet, liten, oppramset } from './format';
 
 /** Siden for forholdet (#1449, prototypen `grunnlagsoversikt.html`, OV-U76–OV-U78). */
 /** Korrigeringen i en lukket sak (D-6 og U-6 i BF-02A; oppdragsgiver 06.11, #1646). */
-const KORRIGERT_I_LUKKET =
-  'Saken står lukket. Korrigeringen endrer ikke utfallet. Byggherren kan ta stilling til den nye datoen i et innlegg.';
+const korrigertILukket = (lukning: Lukning) =>
+  `${SAKEN_ER[lukning]} Korrigeringen endrer ikke utfallet. Byggherren kan ta stilling til den nye datoen i et innlegg.`;
 
 export const FORHOLDET = haerdet({
   utenNavn: 'Forholdet',
@@ -87,14 +95,14 @@ export const FORHOLDET = haerdet({
   /** Ved et svar når TE har korrigert datoen etter svaret (designdelen i MM-U59, U-5 i BF-02A). */
   sisteOpplysningVedSvaret: (o: Pick<Datoopplysningen, 'hva' | 'dato' | 'brev' | 'korrigertI'>) =>
     `Da byggherren sendte svaret, hadde totalentreprenøren oppgitt ${dato(o.dato)} som datoen ${o.hva === 'paalegg_mottatt' ? 'pålegget ble mottatt' : 'totalentreprenøren ble klar over forholdet'} (${brevref(o.brev)}).${o.korrigertI ? ` Totalentreprenøren korrigerte datoen i ${brevref(o.korrigertI)}.` : ''}`,
-  korrigerILukket: KORRIGERT_I_LUKKET,
+  korrigerILukket: korrigertILukket,
   /**
    * Hva korrigeringen gjør med saken (D-2, D-6 og U-6 i BF-02A; oppdragsgiver 06.11, #1646),
    * og `null` når byggherren ikke har svart.
    */
-  korrigeringenStaar: (lukket: boolean, svar: Brevref | null): string | null =>
-    lukket
-      ? KORRIGERT_I_LUKKET
+  korrigeringenStaar: (lukning: Lukning | null, svar: Brevref | null): string | null =>
+    lukning
+      ? korrigertILukket(lukning)
       : svar
         ? `Svaret i ${brevref(svar)} står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.`
         : null,

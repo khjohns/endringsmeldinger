@@ -260,7 +260,7 @@ describe.each(KATEGORIENE)('påberopelsen av %s viser til et varsel (VS-U167)', 
       const s = sak();
       const brevet = tekst(s.send('TE', { ...nyVersjon(leggTil(s)), innhold }));
       expect(brevet).toContain(
-        'Påberopelsen bygger på varselet etter punkt 32.2 i totalentreprenørens brev av 20. september 2026.'
+        'Forholdet ble varslet i totalentreprenørens brev av 20. september 2026 (punkt 32.2).'
       );
       expect(brevet).not.toContain('Brevet er varsel');
       const nytt = tekst(s.send(...svaret(s, { ...INNSIGELSE, mener_om_varselet: mener })));

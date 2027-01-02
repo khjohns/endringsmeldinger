@@ -8,8 +8,6 @@
 -->
 <script lang="ts">
   import { kategori } from '#kjerne/spor/forhold/format.ts';
-  import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
-  import { preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import {
     svarpunkteneIForholdet,
     forholdet as forholdIKatalogen,
@@ -52,6 +50,7 @@
     type SvarOmVarselet,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
+  import { forholdsvirkninger } from './svarvirkninger';
   import { nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
   import {
     begrunnelserForTemaene,
@@ -234,27 +233,9 @@
         };
       })
   );
-  // U-7 og D-5: hva svaret gjør, lest av kjernens utledning av utkastet.
-  const virkning = $derived.by(() => {
-    if (!nyttSvar) return null;
-    if (endringsordre) return FORHOLDSSVAR.virkningEndringsordre;
-    if (tilfelletMed(valg.resultat!, omVarselet) === 'endringsordren_staar')
-      return FORHOLDSSVAR.virkningEndringsordrenStaar;
-    if (etter?.frafalt) return FORHOLDSSVAR.virkningFrafall;
-    if (etter?.forholdAvklart) return FORHOLDSSVAR.virkningEnighet;
-    const brevet = etter?.svar[nyttSvar.id];
-    if (
-      innsigelsenNaa &&
-      brevet &&
-      standpunktet(brevet.svar, 'forhold')?.resultat !== 'avslaatt' &&
-      preklusjonPaaberopt(brevet.svar)
-    )
-      return [
-        ...(valg.resultat === 'paalegg_frafalt' ? [FORHOLDSSVAR.virkningSubsidiaertFrafall] : []),
-        FORHOLDSSVAR.virkningSubsidiaertEnig(innsigelsenNaa),
-      ].join(' ');
-    return FORHOLDSSVAR.virkningSubsidiaertAvslag;
-  });
+  const virkninger = $derived(
+    nyttSvar && etter ? forholdsvirkninger(kjernesak, nyttSvar, etter) : []
+  );
 
   const kreves = $derived(begrunnelsenKreves(f, valg));
   const mangler = $derived(
@@ -286,7 +267,6 @@
   utkast={tilBrevet}
   medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene)!)}
   bind:tekster={valg}
-  virkninger={virkning ? [virkning] : []}
   {mangler}
   begrunnelseKreves={kreves}
   {begrunnelserISkjemaet}
@@ -359,7 +339,7 @@
           <p class="dempet">{FORHOLDSSVAR.setningenStaar}</p>
         </Sitat>
       {/if}
-      {#if virkning}<p class="virkning">{virkning}</p>{/if}
+      {#if virkninger.length}<p class="virkning">{virkninger.join(' ')}</p>{/if}
       {@render begrunnelse('forhold')}
     </Spoersmaal>
   {/snippet}

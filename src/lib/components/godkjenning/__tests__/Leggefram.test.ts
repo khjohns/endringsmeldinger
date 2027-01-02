@@ -16,6 +16,7 @@ vi.mock('#lib/api/godkjenning.ts', async (original) => ({ ...(await original()),
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import type { Framlegging, Handling, Sakspakke } from '#lib/api/godkjenning.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import type { Spor } from '#kjerne/typer.ts';
 import FramleggingPanel from '../Framlegging.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { merkInnlogget, utkastlager } from '#lib/components/varden/lagredeutkast.ts';
@@ -100,11 +101,15 @@ function lagSaken(forloep = 'BF-08', steg = 'bh-har-mottatt-paaberopelsen') {
   return { demosak, kjernesak };
 }
 type Saken = ReturnType<typeof lagSaken>;
-async function vis({ demosak, kjernesak }: Saken = lagSaken(), medGodkjenning = true) {
+async function vis(
+  { demosak, kjernesak }: Saken = lagSaken(),
+  medGodkjenning = true,
+  spor: Spor = 'forhold'
+) {
   await kjernesak.last();
   const { unmount } = render(Vardensak, {
     kjernesak,
-    spor: 'forhold',
+    spor,
     godkjenning: medGodkjenning
       ? lagSaksgodkjenning({ prosjektId: 'p-1', sakId: demosak.sakId })
       : null,
@@ -152,6 +157,17 @@ async function skrivAvslaget() {
   });
   await tilBrevet();
 }
+async function skrivForbeholdet() {
+  await fireEvent.click(screen.getByRole('button', { name: /^Forbehold/ }));
+  await fireEvent.input(await screen.findByRole('textbox', { name: /^Forbehold/ }), {
+    target: { value: 'Forutsatt at tegningene leveres.' },
+  });
+}
+/** Setningene under «Når brevet er sendt». */
+const virkningene = async () =>
+  [...(await overskrift('Når brevet er sendt')).parentElement!.querySelectorAll('p')].map((p) =>
+    p.textContent!.replace(/\s+/g, ' ')
+  );
 async function leggFram(navn = 'Ola Berg') {
   await fireEvent.click(await screen.findByRole('radio', { name: new RegExp(navn) }));
   await fireEvent.click(knapp(LEGG_FRAM));
@@ -189,6 +205,35 @@ describe('framleggingen', () => {
     // Serveren avviser et annet brev enn det kjernen lager for saksbehandleren (LV-U2).
     expect(JSON.stringify(kropp.kommando)).not.toContain('Settes ved godkjenning');
     expect(kropp.kommando.brevtekst).toBeDefined();
+  });
+
+  it('svaret med en endringsordre og et forbehold sier at valgene avgjør, i skjemaet og før det legges fram (KA-U87)', async () => {
+    await vis();
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på påberopelsen' }));
+    await fireEvent.click(await screen.findByRole('radio', { name: 'Ingen innsigelse' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }));
+    const setningene = [
+      'Svaret er en endringsordre.',
+      'Valgene i svaret avgjør om det stemmer med påberopelsen, også når svaret har et forbehold. Kravene om vederlag og frist står for seg.',
+    ];
+    expect(screen.getByText(setningene.join(' '))).toBeVisible();
+    await skrivForbeholdet();
+    await tilBrevet();
+    expect(await virkningene()).toEqual(setningene);
+  });
+
+  it('svaret som godkjenner hele vederlagskravet med et forbehold, sier hva det gjør, før det legges fram (KA-U87)', async () => {
+    await vis(lagSaken('BF-01', 'bh-har-mottatt-vederlagskravet'), true, 'vederlag');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Hele/ }));
+    await skrivForbeholdet();
+    await tilBrevet();
+    expect(await virkningene()).toEqual([
+      'Valgene i svaret avgjør om det stemmer med kravet, også når svaret har et forbehold.',
+      'Svaret samsvarer med totalentreprenørens krav om vederlagsjustering. Totalentreprenøren trenger ikke å godta svaret.',
+    ]);
   });
 
   it('uten en valgt godkjenner legges ingenting fram, og fokus går til valget', async () => {
@@ -393,6 +438,7 @@ describe('kortet på saken', () => {
     const ola = await screen.findByRole('radio', { name: /Ola Berg/ });
     expect(ola).not.toBeChecked();
     expect(screen.getByText('Svarte at fullmakten mangler')).toBeVisible();
+    expect((await virkningene())[0]).toMatch(/^Svarene på vederlag og frist gjelder subsidiært\./);
     await leggFram('Nina Solli');
     expect(await overskrift(/er til godkjenning hos Nina Solli/)).toBeVisible();
     expect(pakker[0]!.kommando).toEqual(pakker[1]!.kommando);

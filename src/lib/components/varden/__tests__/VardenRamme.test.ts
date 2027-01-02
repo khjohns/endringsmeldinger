@@ -44,20 +44,20 @@ describe('Varden med brukerforløpet BF-01', () => {
       expect(b.textContent).not.toMatch(/venter på|neste steg|skal svare|må svare/i);
   });
 
-  it('ved «Enige» står de to brevene enigheten bygger på: påberopelsen og svaret ved sammenfall, svaret og aksepten ved aksept (KA-U1, system.md «Skallet»)', async () => {
+  it('ved «Sammenfall» står de to brevene enigheten bygger på: påberopelsen og svaret ved sammenfall, svaret og aksepten ved aksept (KA-U1, system.md «Skallet»)', async () => {
     aapne('te-har-godtatt-svaret');
     const panelet = within(
       await screen.findByRole('navigation', { name: 'Forholdet og kravene i saken' })
     );
     const vederlag = within(panelet.getByRole('list', { name: 'Krav' })).getAllByRole('button')[0];
-    expect(vederlag.querySelector('.betegnelse')?.textContent).toBe('Enige');
+    expect(vederlag.querySelector('.betegnelse')?.textContent).toBe('Sammenfall');
     // BF-01: byggherren godtar påberopelsen i brev 2 og svarer på vederlagskravet i brev 4, og
     // totalentreprenøren godtar svaret i brev 5.
     expect(vederlag.querySelector('.brevet')?.textContent).toBe('brev 4 og 5');
     const forholdet = within(panelet.getByRole('list', { name: 'Kontraktsforhold' })).getAllByRole(
       'button'
     )[0];
-    expect(forholdet.querySelector('.betegnelse')?.textContent).toBe('Enige');
+    expect(forholdet.querySelector('.betegnelse')?.textContent).toBe('Sammenfall');
     expect(forholdet.querySelector('.brevet')?.textContent).toBe('brev 1 og 2');
   });
 

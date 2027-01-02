@@ -37,6 +37,7 @@
     TRAADEN,
     VARSELENDRINGEN,
     kortDatoMedAar,
+    type Lukning,
   } from './tekster';
   import type { Varselendringen } from './varselbrevet';
 
@@ -53,7 +54,7 @@
     varsleneIBrevet = new Map(),
     forslag,
     korrigerbare = [],
-    lukketNaa = false,
+    lukketNaa = null,
     lukketVed,
     vist = null,
     smal = false,
@@ -101,9 +102,9 @@
     /** Opplysningene om datoen kjernen tilbyr å korrigere (`korrigere:<id>`, MM-U59 punkt 10). */
     korrigerbare?: string[];
     /** Saken er lukket nå, når korrigeringen av datoen tilbys (MM-U51). */
-    lukketNaa?: boolean;
+    lukketNaa?: Lukning | null;
     /** Saken var lukket da brevet ble sendt (MM-U50, GR-U27). */
-    lukketVed?: (brev: string) => boolean;
+    lukketVed?: (brev: string) => Lukning | null;
     /** Brevet som vises ved siden av tråden, eller i raden når `smal`. */
     vist?: string | null;
     /** Under 1181 px står brevet i raden, ikke i høyre kolonne (U-16). */
@@ -540,11 +541,11 @@
             {#if endringen}<Varselendring {endringen} />{/if}
             {#if i.opplysning && !i.opplysning.korrigering && lukketNaa && korrigerbare.includes(i.opplysning.id)}
               <!-- Under brevet, ikke i det parten skrev (oppdragsgiver 06.11, #1646). -->
-              <Melding art="info" levende={false}>{FORHOLDET.korrigerILukket}</Melding>
+              <Melding art="info" levende={false}>{FORHOLDET.korrigerILukket(lukketNaa)}</Melding>
             {/if}
             {#if i.opplysning?.korrigering}
               {@const staar = FORHOLDET.korrigeringenStaar(
-                lukketVed?.(b.id) ?? false,
+                lukketVed?.(b.id) ?? null,
                 brev.slice(0, n).findLast((x) => x.art === 'svar' && x.spor.includes('forhold')) ??
                   null
               )}

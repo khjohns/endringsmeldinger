@@ -283,7 +283,7 @@ describe('Sakslisten i Varden', () => {
       '310 000',
       'Svar',
       'subsidiært',
-      'Enige',
+      'Sammenfall',
       'etter appens lesing',
       'Avslått',
       'Byggherren har svart',
