@@ -73,15 +73,29 @@ export interface LagretEndringsordre {
  */
 export function endringsordreforsoek(brukerId: string | undefined, prosjektId: string) {
   const lager = utkastlager<LagretEndringsordre>(brukerId, prosjektId, NY_SAK, 'BH');
+  const lagrede = () =>
+    (lager?.les() ?? []).map((x) => ({ id: x.forstaatt ? x.utkast.id : x.id, lest: x }));
+  const innholdet = (id: string) => JSON.stringify(lagrede().find((x) => x.id === id));
+  /** Forsøket slik denne siden sist leste eller skrev det. En annen fane kan ha sendt det på nytt. */
+  let sett: string | undefined;
   return {
-    les: () => lager?.les()[0] ?? null,
-    lagre(forsoek: Utstedelsesforsoek, kommandoId: string) {
-      for (const x of lager?.les() ?? []) lager!.behold(x.forstaatt ? x.utkast.id : x.id);
+    les() {
+      const foerste = lagrede()[0];
+      sett = JSON.stringify(foerste);
+      return foerste?.lest ?? null;
+    },
+    /** `false` når en annen fane har endret forsøket. Da lagres ingenting. */
+    lagre(forsoek: Utstedelsesforsoek, kommandoId: string): boolean {
+      if (innholdet(forsoek.sakId) !== sett) return false;
+      for (const { id } of lagrede()) lager!.behold(id);
       lager?.lagre([{ id: forsoek.sakId, kommandoId, forsoek }]);
+      sett = innholdet(forsoek.sakId);
+      return true;
     },
     fjern(sakId: string) {
-      lager?.les();
+      if (innholdet(sakId) !== sett) return;
       lager?.fjern(sakId);
+      sett = undefined;
     },
   };
 }

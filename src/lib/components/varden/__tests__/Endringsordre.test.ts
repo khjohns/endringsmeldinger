@@ -235,6 +235,26 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(JSON.stringify(sendt.mock.lastCall)).toContain('Den nye beskrivelsen.');
   });
 
+  it('avvisningen vises når det nye nummeret ikke er hentet innen fristen', async () => {
+    const sendt = aapne(koeSak('koe-a')).send;
+    sendt.mockRejectedValueOnce(
+      new ApiError(409, 'Nummeret er tatt.', { error: 'LOEPENUMMER_TATT' })
+    );
+    await fyllUt();
+    await seBrevet();
+    await screen.findByRole('region', { name: 'Sending' });
+    hentMerking = () => new Promise(() => {});
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await send();
+      await vi.advanceTimersByTimeAsync(30_500);
+      expect(screen.getByText('Nummeret er tatt.')).toBeVisible();
+      expect(screen.queryByRole('button', { name: /Sender/ })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('byggherren blir i brevkontrollen mens endringsordren sendes', async () => {
     const sendt = aapne(koeSak('koe-a')).send;
     sendt.mockImplementation(() => new Promise(() => {}));

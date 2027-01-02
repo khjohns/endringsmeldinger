@@ -39,7 +39,8 @@
   bliMensDetSendes(() => sender);
   const send: SendEndringsordre = async (forsoek) => {
     const gjentak = sendt;
-    forsoekene.lagre(forsoek, kommandoId);
+    // Et brev som kan være lagret, kan alltid sendes uendret igjen.
+    if (!forsoekene.lagre(forsoek, kommandoId) && !gjentak) throw new Error(USENDT.annenFane);
     sender = sendt = true;
     try {
       const svar = await sendefrist()(utstedEndringsordre(prosjektId, kommandoId)(forsoek));
@@ -84,7 +85,7 @@
     {#snippet nySak(onpanel)}
       {#if lest && !lest.forstaatt}
         {@const { id, utkast } = lest}
-        {@const u = (utkast as Partial<LagretEndringsordre>).forsoek?.grunnlag?.u}
+        {@const u = (utkast as Partial<LagretEndringsordre>).forsoek?.skjemaet?.u}
         <Usendtutkast
           tittel={ENDRINGSORDREN.tittel}
           forklaring={`${ENDRINGSORDREN.usikkert.tittel}. ${USENDT.forklaring(USENDT.aarsak.skjemaet, USENDT.det.brev, false)}`}

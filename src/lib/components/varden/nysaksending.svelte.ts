@@ -6,7 +6,7 @@
  * nye nummeret, og avsenderen kontrollerer det på nytt (LV-U46).
  */
 
-import { sendForsoek } from '#lib/kjernesak/forsoek.ts';
+import { sendefrist, sendForsoek } from '#lib/kjernesak/forsoek.ts';
 import {
   sendeavvisningFra,
   tekstenKanVaereUtdatert,
@@ -41,6 +41,7 @@ export class Nysaksending<F> {
     this.fjernFeil();
     const nr = ++this.nr;
     this.sender = true;
+    const innenFristen = sendefrist();
     try {
       const utfall = await sendForsoek(forsoek, this.send, this.ventende !== null);
       if (utfall.lagret) {
@@ -52,7 +53,7 @@ export class Nysaksending<F> {
       this.sendeavvisning = sendeavvisningFra(e);
       this.feil = e instanceof Error ? e.message : String(e);
       if (tekstenKanVaereUtdatert(e)) {
-        const endret = await this.nyttBrev();
+        const endret = await innenFristen(this.nyttBrev()).catch(() => false);
         if (nr === this.nr) this.nummerEndret = endret;
       }
       return false;

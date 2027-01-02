@@ -14,14 +14,17 @@ const FRIST_MS = 30_000;
 
 /**
  * Fristen for svaret på en sending, fra den lages. Svarer ikke serveren innen den, er utfallet usikkert,
- * som når forbindelsen brytes.
+ * som når forbindelsen brytes. `avbrudd` stopper en forespørsel som ikke er sendt ennå.
  */
-export function sendefrist() {
+export function sendefrist(avbrudd?: AbortController) {
   const slutt = Date.now() + FRIST_MS;
   return async <T>(svaret: Promise<T>): Promise<T> => {
     let klokka: ReturnType<typeof setTimeout> | undefined;
     const ute = new Promise<never>((_, avvis) => {
-      klokka = setTimeout(() => avvis(new ApiError(0, NETTFEIL)), slutt - Date.now());
+      klokka = setTimeout(() => {
+        avvis(new ApiError(0, NETTFEIL));
+        avbrudd?.abort();
+      }, slutt - Date.now());
     });
     try {
       return await Promise.race([svaret, ute]);

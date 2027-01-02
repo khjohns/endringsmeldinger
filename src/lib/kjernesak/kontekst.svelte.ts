@@ -499,7 +499,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       const aarsak = meldingFra(e, 'Saken kunne ikke hentes.');
       hindring = teamhindring(e);
       lastefeil = aarsak;
-      if (etterLagring) utdatert = { fordi: IKKE_LASTET, aarsak };
+      // Kommer lastefeilen etter fristen, er det alt ført hva som mangler.
+      if (etterLagring) utdatert = { ...utdatert, fordi: IKKE_LASTET, aarsak };
       else if (utdatert) utdatert = { ...utdatert, aarsak };
       feil = utdatertAarsak ?? aarsak;
       return false;

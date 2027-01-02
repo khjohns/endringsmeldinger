@@ -739,9 +739,13 @@ describe('et ukjent utfall (U-20)', () => {
         expect(b).toHaveAttribute('aria-disabled', 'true');
         await fireEvent.click(b);
       }
+      await fireEvent.click(screen.getByRole('button', { name: /^Returner brevet/ }));
       expect(screen.getByRole('button', { name: 'Sender …' })).toBeVisible();
+      const signalet = api.godkjennBrevet.mock.lastCall![4] as AbortSignal;
+      expect(signalet.aborted).toBe(false);
       await vi.advanceTimersByTimeAsync(30_500);
       await overskrift('Vi vet ikke om brevet er sendt');
+      expect(signalet.aborted, 'forespørselen sendes ikke etterpå').toBe(true);
     } finally {
       vi.useRealTimers();
     }

@@ -397,8 +397,12 @@ export interface Brevgrunnlag {
   sakene: KoeISkjemaet[];
   /** U-28 i BF-06. */
   virkninger: string[];
-  /** Skjemaet, så byggherren kan gå tilbake til det også etter en ny lasting. */
+}
+
+/** Skjemaet slik det sto, så byggherren kan gå tilbake til det også etter en ny lasting. */
+export interface Skjemaet {
   u: EoUtfylling;
+  sakene: KoeISkjemaet[];
   valg: Postvalg;
 }
 
@@ -408,6 +412,7 @@ export interface Utstedelsesforsoek {
   kommando: Utstedelse & ForhaandsvistBrev;
   versjoner: { sak_id: string; versjon: number }[];
   grunnlag: Brevgrunnlag;
+  skjemaet: Skjemaet;
   /** Brevet byggherren så. */
   kontrollertBrev: Kontrollbrev;
 }

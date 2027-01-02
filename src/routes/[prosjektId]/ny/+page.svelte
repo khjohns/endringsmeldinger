@@ -56,7 +56,7 @@
   const send: SendNySak = async (nySak) => {
     // Etter `await` kan ruta gjelde et annet prosjekt, så utkastet og ID-ene leses før.
     const her = utkastet;
-    const uten = { sakId, kommandoId, utfylling: nySak.utkast };
+    const uten = { sakId, kommandoId, utfylling: sist ?? nySak.utkast };
     const gjentak = sendt;
     her.lagre({ ...uten, forsok: nySak });
     // Et brev som kan være lagret, kan alltid sendes uendret igjen.
@@ -70,13 +70,12 @@
     } catch (feil) {
       const usikkert = kanVaereLagret(feil, gjentak);
       sendt = usikkert;
-      const utfylling = sist ?? uten.utfylling;
-      if (!usikkert) her.lagre({ ...uten, utfylling });
+      if (!usikkert) her.lagre(uten);
       if (!usikkert && foreldet) {
         // Etter en ny lasting er det utkastet fra den andre fanen som gjelder.
         ulagret = {
           hvorfor: feil instanceof Error ? `${feil.message} ` : `${feil} `,
-          utfylling,
+          utfylling: uten.utfylling,
         };
       }
       throw feil;

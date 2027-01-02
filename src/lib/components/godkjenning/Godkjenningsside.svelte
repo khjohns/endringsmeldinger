@@ -244,15 +244,22 @@
     }
     const bekreftetFullmakt = fullmakten.fullmakt;
     sender = brevetSendes = true;
+    const avbrudd = new AbortController();
     feil = beskjed = null;
     try {
-      const { event_id, fullmakt } = await sendefrist()(
-        godkjennBrevet(prosjektId, sakId, pakkeId, {
-          kommando_id: nyKommandoId(),
-          brev: $state.snapshot(brevfeltene(brevet)) as ReturnType<typeof brevfeltene>,
-          fullmakt: bekreftetFullmakt,
-          stilling: stilling.trim() || null,
-        })
+      const { event_id, fullmakt } = await sendefrist(avbrudd)(
+        godkjennBrevet(
+          prosjektId,
+          sakId,
+          pakkeId,
+          {
+            kommando_id: nyKommandoId(),
+            brev: $state.snapshot(brevfeltene(brevet)) as ReturnType<typeof brevfeltene>,
+            fullmakt: bekreftetFullmakt,
+            stilling: stilling.trim() || null,
+          },
+          avbrudd.signal
+        )
       ).finally(() => (brevetSendes = false));
       gjort = { art: 'sendt', fullmakt, brevId: event_id };
       ukjentUtfall = false;
@@ -347,6 +354,7 @@
   }
 
   async function aapneReturen(utenFullmakt = false) {
+    if (brevetSendes) return;
     if (utenFullmakt) grunn = 'fullmakt';
     returfeil = null;
     her = 'brevet';
@@ -511,8 +519,11 @@
     {#if endret}{@render venterPaa()}{/if}
     {#if !leser && !sperre}
       <p class="uten">
-        <Knapp variant="lenke" kompakt onclick={() => aapneReturen(true)}
-          >{T.returnerUtenFullmakt}</Knapp
+        <Knapp
+          variant="lenke"
+          kompakt
+          aria-disabled={brevetSendes ? 'true' : undefined}
+          onclick={() => aapneReturen(true)}>{T.returnerUtenFullmakt}</Knapp
         >
       </p>
     {/if}

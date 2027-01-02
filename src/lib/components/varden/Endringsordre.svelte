@@ -60,6 +60,7 @@
     versjonene,
     virkningene,
     type Brevgrunnlag,
+    type Skjemaet,
     kraveneI,
     type EoUtfylling,
     type Kandidat,
@@ -105,7 +106,7 @@
   const id = (felt: string) => `${uid}-${felt}`;
 
   const startforsoek = untrack(() => gjenoppta);
-  const start = startforsoek?.grunnlag;
+  const start = startforsoek?.skjemaet;
   let u = $state<EoUtfylling>(start?.u ?? { tittel: '', paaleggerEndring: null, beskrivelse: '' });
   let sakene = $state<KoeISkjemaet[]>(start?.sakene ?? []);
   let valg = $state<Postvalg>(start?.valg ?? { poster: [], avslag: [] });
@@ -335,6 +336,7 @@
    * brevkontrollen viser det byggherren ba om sist.
    */
   let bedtOm = 0;
+  const skjemaet = () => $state.snapshot({ u, sakene, valg }) as Skjemaet;
 
   async function seBrevet() {
     const nr = ++bedtOm;
@@ -358,12 +360,9 @@
         );
     }
     if (!Object.keys(ny).length) {
-      const naa = $state.snapshot({ u, sakene, valg }) as Pick<
-        Brevgrunnlag,
-        'u' | 'sakene' | 'valg'
-      >;
+      const naa = skjemaet();
       const grunnlag: Brevgrunnlag = {
-        ...naa,
+        sakene: naa.sakene,
         kommando: kommandoen(naa.u, naa.sakene, naa.valg),
         virkninger: virkningene(naa.sakene, naa.valg),
       };
@@ -423,6 +422,7 @@
             kommando: { ...kontroll.grunnlag.kommando, ...brev },
             versjoner: versjonene(kontroll.grunnlag.sakene),
             grunnlag: kontroll.grunnlag,
+            skjemaet: skjemaet(),
             kontrollertBrev: kontroll.brevet,
           })
         : Promise.resolve(false)

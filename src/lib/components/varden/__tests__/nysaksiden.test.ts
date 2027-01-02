@@ -358,6 +358,28 @@ it('blir parten på siden til serveren har svart, og kan gå videre når det ikk
   expect(utkastet()?.forsok).toBeDefined();
 });
 
+it('står teksten som ble rettet mens nummeret ble hentet, også etter et ukjent utfall, en ny lasting og en avvisning', async () => {
+  iDenAndre('Teksten i brevet.');
+  render(NySakSiden);
+  await tittelen();
+  void fireEvent.click(screen.getByRole('button', { name: NYSAK.seBrevet }));
+  await fireEvent.input(screen.getByDisplayValue('Teksten i brevet.'), {
+    target: { value: 'Rettet etterpå.' },
+  });
+  send.mockRejectedValueOnce(NETTBRUDD);
+  await fireEvent.click(await screen.findByRole('checkbox'));
+  await fireEvent.click(screen.getByRole('button', { name: NYSAK.sendTekst }));
+  await proevIgjen();
+  cleanup();
+  render(NySakSiden);
+  send.mockRejectedValueOnce(AVVIST);
+  await fireEvent.click(await proevIgjen());
+  await screen.findByText(SENDEFEIL.tittel);
+  await fireEvent.click(await screen.findByRole('button', { name: /^Tilbake til/ }));
+  expect(screen.getByDisplayValue('Rettet etterpå.')).toBeVisible();
+  expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
+});
+
 it('har brevkontrollen virkningene av brevet når parten velger bort saken den nye kommer fra, mens nummeret hentes', async () => {
   (page.data as { kandidater?: object[] }).kandidater = [
     { sakId: 'koe-1', tittel: 'Graving', sakskode: { kode: 'koe', loepenummer: 7 } },

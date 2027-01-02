@@ -261,6 +261,10 @@ describe('parten blir i brevet til serveren har svart', () => {
     expect(sender()).toHaveFocus();
     expect(meldt()).toContain('Sender …');
     expect(sporet(/^Fristforlengelse/)).toHaveAttribute('aria-disabled', 'true');
+    // Knappene i toppen, som vises på smalere skjermer.
+    const raden = [...document.querySelectorAll('.sporrad button')];
+    expect(raden).toHaveLength(3);
+    for (const k of raden) expect(k).toHaveAttribute('aria-disabled', 'true');
     ferdig();
     await screen.findByText(/er sendt til/);
     expect(sporet(/^Fristforlengelse/)).not.toHaveAttribute('aria-disabled');

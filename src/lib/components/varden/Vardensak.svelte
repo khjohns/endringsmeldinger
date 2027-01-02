@@ -1997,6 +1997,7 @@
       <button
         type="button"
         aria-current={valgt === s ? 'page' : undefined}
+        aria-disabled={sendes() ? 'true' : undefined}
         onclick={() => velgSpor(s)}
         ><span class="fanehode"
           ><span class="fanenavn" data-navn={s === 'forhold' ? TRAADEN.sporet.forhold : SPORNAVN[s]}

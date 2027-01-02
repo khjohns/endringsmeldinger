@@ -174,6 +174,36 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
   });
 
+  // Kilde: #3380 og 8 A i #3670.
+  it('feiler hentingen av saken etter fristen, sier saken fortsatt at brevet er sendt', async () => {
+    const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
+    let feil: (e: Error) => void = () => {};
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockImplementation(() => new Promise((_, nei) => (feil = nei))),
+      send: async () => ({ event_id: 'brev-1', versjon: 9 }),
+    });
+    await kjernesak.last();
+    vi.useFakeTimers();
+    try {
+      const sendt = kjernesak.send({ type: 'innlegg' }, {} as never);
+      await vi.advanceTimersByTimeAsync(30_500);
+      expect(await sendt).toBe(true);
+      expect(kjernesak.manglerBrev).not.toBeNull();
+      const foer = kjernesak.manglerBrev;
+      feil(new ApiError(0, 'Nettbrudd.'));
+      await vi.advanceTimersByTimeAsync(10);
+      expect(kjernesak.manglerBrev).toBe(foer);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('avvises et nytt brev mens et lagret brev mangler i saken, sier saken at det er et tidligere brev som er lagret (#3380)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const kjernesak = lagKjernesak({

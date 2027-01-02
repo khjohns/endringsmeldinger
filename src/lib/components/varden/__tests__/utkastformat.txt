@@ -752,6 +752,7 @@ Utstedelsesforsoek
   kommando: Utstedelse & ForhaandsvistBrev
   kontrollertBrev: Kontrollbrev
   sakId: string
+  skjemaet: Skjemaet
   versjoner: [{ sak_id: string; versjon: number; }]
 
 Utstedelse & ForhaandsvistBrev
@@ -808,8 +809,6 @@ AvslagIKommandoen
 Brevgrunnlag
   kommando: Utstedelse
   sakene: [KoeISkjemaet]
-  u: EoUtfylling
-  valg: Postvalg
   virkninger: [string]
 
 Utstedelse
@@ -885,6 +884,11 @@ SakIProsjektet
   sakskode: Sakskode | null
   tittel: null | string
   versjon: number
+
+Skjemaet
+  sakene: [KoeISkjemaet]
+  u: EoUtfylling
+  valg: Postvalg
 
 EoUtfylling
   beskrivelse: string

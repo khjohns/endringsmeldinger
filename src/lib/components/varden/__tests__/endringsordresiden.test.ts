@@ -183,6 +183,24 @@ it('står forsøket med ukjent utfall når en annen endringsordre sendes i en an
   await waitFor(() => expect(lagret()).toEqual([id]));
 });
 
+it('står det nyere forsøket når en fane med det eldre forkaster sitt', async () => {
+  send.mockRejectedValueOnce(NETTBRUDD);
+  render(Siden);
+  await fyllUtOgSend();
+  await proevIgjen();
+  await lastPaaNytt();
+  await proevIgjen();
+  const [id] = lagret();
+  const innholdet = JSON.parse(localStorage.getItem(id!)!).utkast;
+  innholdet.forsoek.kommando.beskrivelse = 'Rettet i den andre fanen.';
+  localStorage.setItem(id!, lagretTekst(innholdet));
+  await trykk(SKJEMA.forkast);
+  await fireEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: SKJEMA.forkast })
+  );
+  expect(localStorage.getItem(id!)).toContain('Rettet i den andre fanen.');
+});
+
 it('vises teksten når forsøket er lagret i en eldre form, og den kan forkastes', async () => {
   send.mockRejectedValueOnce(NETTBRUDD);
   render(Siden);
