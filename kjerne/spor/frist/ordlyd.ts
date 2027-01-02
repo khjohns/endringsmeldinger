@@ -1,6 +1,13 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { BLANKETTENS_ORDLYD, dager, opplistet, skillet, stor } from '../../frosset/ordlyd.ts';
+import {
+  BLANKETTENS_ORDLYD,
+  dager,
+  liste,
+  opplistet,
+  skillet,
+  stor,
+} from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
 
@@ -112,6 +119,11 @@ export const FRISTEN_I_BLANKETTEN = {
     brevet,
     '.',
   ],
+  /** EO-U96: postene og avslagene i endringsordren kravet gjelder, og dagene i en post som ikke lenger er bestridt. */
+  gjelderUtsagnene: (utsagn: string[], endringsordre: string) =>
+    `Kravet gjelder ${liste(utsagn)} i ${endringsordre}.`,
+  trekkerKravetFor: (poster: string[]) => `Totalentreprenøren trekker kravet for ${liste(poster)}.`,
+  kommerITillegg: (poster: string[]) => `Dagene i ${liste(poster)} kommer i tillegg.`,
   trekketOgEndringsordren: ' Trekket endrer ikke fristforlengelsen i endringsordren.',
 
   foerKravet,

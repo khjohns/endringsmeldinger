@@ -21,7 +21,14 @@ import { gjelderBareVarselet, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
-import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN, punktnavn } from './ordlyd.ts';
+import {
+  BREVTEKSTENS_ORDLYD,
+  datoMedOrd,
+  KUNNSKAPSDATOEN,
+  medEksMva,
+  OMTALEN,
+  punktnavn,
+} from './ordlyd.ts';
 import { erKravspor } from '../typer.ts';
 import type {
   BestridtUtsagn,
@@ -91,6 +98,34 @@ export interface Saken {
    * brevet har bestridelsen (`omtaleneIBestridelsen`).
    */
   bestridelsen?: OmtaltBestridelse;
+  /** EO-U95, EO-U96: de bestridte utsagnene et trekk av bestridelsen eller et fristkrav nevner. */
+  omtalteUtsagn?: OmtalteUtsagn;
+}
+
+/** Utsagn saken bestrider, omtalt, etter ID-en, og endringsordren de står i. */
+export interface OmtalteUtsagn {
+  navn: ReadonlyMap<string, { art: 'post' | 'avslag'; navn: string }>;
+  endringsordre: string;
+}
+
+/** Bestridte utsagn brevet trekker bestridelsen av (EO-U95). */
+export const trukketBestridelse = (d: Pick<Dokument, 'utsagn'>): string[] =>
+  d.utsagn.flatMap((u) => (u.art === 'trekk_av_bestridelse' ? u.utsagn : []));
+
+/** Oppslaget i `Saken.omtalteUtsagn`. */
+export function omtaltI({ omtalteUtsagn: x }: Saken): {
+  omtalt: (id: string) => { art: 'post' | 'avslag'; navn: string };
+  endringsordre: string;
+} {
+  if (!x) throw new KanIkkeUttrykkes('utsagnene brevet gjelder, er ikke omtalt');
+  return {
+    endringsordre: x.endringsordre,
+    omtalt: (id) => {
+      const navn = x.navn.get(id);
+      if (!navn) throw new KanIkkeUttrykkes(`utsagnet ${id} er ikke omtalt`);
+      return navn;
+    },
+  };
 }
 
 /** Utsagnene i bestridelsen og endringsordren de står i, omtalt i brevet med bestridelsen. */
@@ -98,6 +133,22 @@ export interface OmtaltBestridelse {
   utsagn: string[];
   endringsordre: string;
   brevet: string;
+}
+
+/** EO-U95: trekket av bestridelsen av `utsagn`, og at postene og avslagene står. */
+export function trukketBestridelsestekst(utsagn: readonly string[], saken: Saken): string {
+  const { omtalt, endringsordre } = omtaltI(saken);
+  const ordene = BREVTEKSTENS_ORDLYD.trekkAvBestridelsen;
+  const omtalte = utsagn.map(omtalt);
+  const antall = (art: 'post' | 'avslag') => omtalte.filter((x) => x.art === art).length;
+  return [
+    ordene.trekker(
+      omtalte.map((x) => x.navn),
+      endringsordre
+    ),
+    ...(antall('post') ? [ordene.postene(antall('post'))] : []),
+    ...(antall('avslag') ? [ordene.avslagene(antall('avslag'))] : []),
+  ].join(' ');
 }
 
 /** Kravet en kommando om et kommende avsnitt ikke kan uttrykke. Brevet skrives ikke. */

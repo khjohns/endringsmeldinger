@@ -9,6 +9,7 @@ import { enighetenVises, slikDenVises } from '../utledning/slikdenvises.ts';
 import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
+import { trekkerBestridelsenAv } from '../kommandoer/kommando.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
@@ -450,8 +451,8 @@ export class Kjoering {
       k.varsler = ['paaberopelsen'];
     const endringsordren = await this.endringsordren(h, k, klient);
     // #3175: utsagnene påberopelsen bestrider, med etikettene, i EO-saken med koden i `sak`.
-    if (endringsordren && h.bestrider)
-      (k as Extract<Kommando, { type: 'krav' }>).bestrider = {
+    if (endringsordren && k.type === 'krav' && h.bestrider && !Array.isArray(h.bestrider))
+      k.bestrider = {
         endringsordre: endringsordren.sakId,
         utsagn: ((h.bestrider as { utsagn: string[] }).utsagn ?? []).map((x) => this.navn.id(x)),
       };
@@ -642,9 +643,10 @@ export class Kjoering {
     u: Utledning
   ): Promise<LestEndringsordre | undefined> {
     const b = h.bestrider as { sak?: string } | undefined;
-    const bestrides =
-      k.type === 'krav' || k.type === 'aksept' ? u.bestridelsen?.endringsordre : undefined;
-    const eo = b
+    const gjelderPosten =
+      k.type === 'krav' || k.type === 'aksept' || trekkerBestridelsenAv(k).length > 0;
+    const bestrides = gjelderPosten ? u.bestridelsen?.endringsordre : undefined;
+    const eo = b?.sak
       ? this.sak(b.sak)
       : [...this.saker.values()].find((bane) => bane.sakId === bestrides);
     if (!eo) return undefined;

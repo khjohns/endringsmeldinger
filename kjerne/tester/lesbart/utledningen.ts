@@ -2282,4 +2282,16 @@ export const UTLEDNINGEN: Lesbar[] = [
     'staar dagene',
     ['utledning/oppgjoeret.ts'],
   ],
+  // #3325: trekket av bestridelsen, og utsagnene fristkravet gjelder (EO-U95, EO-U96).
+  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvFristkravet', ['spor/frist/utledning.ts']],
+  ['Utsagn', 'utsagn', 'utsagn', ['utledning/bestridelsen.ts']],
+  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvFristkravet', ['utledning/endringsordre.ts']],
+  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvFristkravet', ['utledning/forlengelsene.ts']],
+  ['Bestridelsen', 'utsagn', 'utsagn', ['utledning/kontroller.ts']],
+  ['BestridtUtsagn', 'frosset', 'id', ['utledning/kontroller.ts']],
+  ['Utsagn', 'utsagn', 'utsagn', ['utledning/kontroller.ts']],
+  ['Fristinnhold', 'relasjon', 'bestrider', ['utledning/kontroller.ts']],
+  ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/kontroller.ts']],
+  ['Fristinnhold', 'relasjon', 'bestrider', ['utledning/oppgjoeret.ts']],
+  ['utledning/kontroller.ts', 'predikat', 'kontrollerBestridteUtsagn', ['utledning/utled.ts']],
 ];

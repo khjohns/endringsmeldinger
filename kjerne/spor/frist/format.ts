@@ -146,7 +146,8 @@ export const FORESPORSLER = liste(
 
 /**
  * Innholdet i fristkravet, lagret eller i kommandoen, etter `KRAVINNHOLD`. `trekker` er fristene
- * fra forrige versjon TE trekker (KA-U76).
+ * fra forrige versjon TE trekker (KA-U76), og `bestrider` de bestridte utsagnene kravet gjelder når det
+ * ikke gjelder alle om fristen (EO-U96).
  */
 export function fristinnhold(lagret: boolean): {
   properties: Skjema;
@@ -157,6 +158,7 @@ export function fristinnhold(lagret: boolean): {
     properties: {
       frister: liste(fristIKravet(lagret)),
       trekker: liste(ID),
+      bestrider: { ...liste(ID), minItems: 1 },
       svarer_paa: FORESPORSLER,
       viser_til: liste(lagret ? VARSEL_OM_FRISTEN : FRISTVARSELVALG),
     },
@@ -244,6 +246,7 @@ export interface Fristinnhold {
   viser_til: readonly VarselOmFristen[];
   frister: FristIKravet[];
   trekker: string[];
+  bestrider?: string[];
 }
 
 /** Fristkravet i kravet. */
@@ -252,6 +255,7 @@ export const innholdIFristen = (krav: Pick<Krav, 'innhold'>): Fristinnhold => ({
   viser_til: krav.innhold.viser_til as Fristinnhold['viser_til'],
   frister: krav.innhold.frister as FristIKravet[],
   trekker: (krav.innhold.trekker as string[] | undefined) ?? [],
+  bestrider: krav.innhold.bestrider as string[] | undefined,
 });
 
 /** Fristen slik kontrakten betegner den: nummeret, når den har et, og navnet (U-1). */

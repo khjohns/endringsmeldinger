@@ -91,6 +91,16 @@ export function bestridtAvKravet(
   return utsagnene.filter((b) => b.id === id);
 }
 
+/** De bestridte utsagnene fristkravet gjelder: dem kravet oppgir, ellers alle om fristen (EO-U96). */
+export function bestridtAvFristkravet(
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>
+): BestridtUtsagn[] {
+  const { bestrider } = innholdIFristen(krav);
+  const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
+  return bestrider ? omFristen.filter((b) => bestrider.includes(b.id)) : omFristen;
+}
+
 /** De bestridte utsagnene kravposten står mot (EO-U75). */
 export const bestridtAvKravposten = (
   bestridt: readonly BestridtUtsagn[],
@@ -184,6 +194,22 @@ function fristenGjelder(
   const harFristen = (utsagn: readonly BestridtUtsagn[]) =>
     somStaar(utsagn).some((p) => gjelderFristen(p, frist));
   return !somStaar([b]).length || harFristen([b]) || !harFristen(omFristen);
+}
+
+/**
+ * En frist i et nytt fristkrav kan gjelde flere poster, og `erOver` sier at minst én av dem ikke lenger
+ * er bestridt. Da må kravet oppgi hvilke det gjelder (EO-U76 punkt 4, EO-U96).
+ */
+export function uklartHvilkePoster(
+  frister: readonly Omit<Postfrist, 'dager'>[],
+  bestridt: readonly BestridtUtsagn[],
+  erOver: (b: BestridtUtsagn) => boolean
+): boolean {
+  const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
+  return frister.some((f) => {
+    const utsagnene = omFristen.filter((b) => fristenGjelder(f, b, omFristen));
+    return utsagnene.some(erOver) && utsagnene.some((b) => !gjelderSammePost(b, utsagnene[0]!));
+  });
 }
 
 export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap<string, number> {
@@ -351,14 +377,15 @@ export function utsagneneDetGjelder(
       );
     });
   }
-  if ('avslag' in x) return avslaattOmFristen(dagsvarene(x.krav, x.avslag), bestridt);
-  const { dagene } = dageneIKravet(innholdIFristen(krav).frister, bestridt);
-  const iKravet = medEndretFrist(bestridt, dagene);
+  const mot = bestridtAvFristkravet(bestridt, krav);
+  if ('avslag' in x) return avslaattOmFristen(dagsvarene(x.krav, x.avslag), mot);
+  const { dagene } = dageneIKravet(innholdIFristen(krav).frister, mot);
+  const iKravet = medEndretFrist(mot, dagene);
   if (!('svar' in x)) return iKravet;
-  const endringer = dageneEtterSvaret(dagsvarene(x.krav, x.svar), bestridt).endringer;
+  const endringer = dageneEtterSvaret(dagsvarene(x.krav, x.svar), mot).endringer;
   const iSvaret = medEndretFrist(
-    bestridt,
+    mot,
     endringer.flatMap((e) => (e.spor === 'frist' ? [e] : []))
   );
-  return bestridt.filter((b) => iKravet.includes(b) || iSvaret.includes(b));
+  return mot.filter((b) => iKravet.includes(b) || iSvaret.includes(b));
 }

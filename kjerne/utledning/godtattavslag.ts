@@ -15,7 +15,7 @@ import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
 import { alleKravene } from './bortfallet.ts';
 import {
   avslaattOmFristen,
-  bestridtAvKravet,
+  bestridtAvFristkravet,
   somStaar,
   vederlagskravetPerPost,
 } from './oppgjoeret.ts';
@@ -85,9 +85,9 @@ export function fristavslagene(
   u: Utledning,
   enighet: Enighet
 ): ReadonlyMap<string, PostMedDager[]> {
-  const bestridt = bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
-  if (!bestridt.length) return new Map();
   const { svar, krav } = svaretOgKravet(u, enighet);
+  const bestridt = bestridtAvFristkravet(u.bestridelsen?.utsagn ?? [], krav);
+  if (!bestridt.length) return new Map();
   const svarene = dagsvarene(krav, svar);
   const avslaatt = new Set(svarene.filter((f) => f.avslaatt).map(fristnoekkel));
   const fristene = innholdIFristen(krav).frister;

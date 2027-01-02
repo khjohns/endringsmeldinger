@@ -136,6 +136,7 @@ export const PART: Record<string, Part> = {
   krav: 'TE',
   aksept: 'TE',
   trekk: 'TE',
+  trekk_av_bestridelse: 'TE',
   varsel: 'TE',
   korrigering: 'TE',
   kunnskapsdato: 'TE',
@@ -438,7 +439,7 @@ const INNHOLD = {
   },
   // KA-U74, KA-U79: bevis-sakene har én frist, som ikke er registrert. En ny versjon tar den med
   // med sin `id`.
-  frist: (h: Handling, u?: Utledning, nyId?: () => string) => {
+  frist: (h: Handling, u?: Utledning, nyId?: () => string, navn?: Navn) => {
     // Flere frister: `frister` med navnet eller `frist_id` i fristtabellen (`FRISTTABELLEN`), og
     // `trekker` og `erstatter` med navnet på en frist som har stått i sporet.
     if (Array.isArray(h.frister)) {
@@ -455,6 +456,8 @@ const INNHOLD = {
           ...f,
         })),
         ...(Array.isArray(h.trekker) ? { trekker: h.trekker.map(idFor) } : {}),
+        // EO-U96: etikettene til utsagnene i endringsordren.
+        ...(Array.isArray(h.bestrider) ? { bestrider: h.bestrider.map((x) => navn!.id(x)) } : {}),
       };
     }
     const forrige = u?.spor.frist.gjeldendeKrav;
@@ -674,6 +677,12 @@ const sammeKorrespondanseI = (h: Handling, navn: Navn) =>
     ? { samme_korrespondanse: navn.id(h.samme_korrespondanse) }
     : {};
 
+/** EO-U95: etikettene til utsagnene bestridelsen trekkes for i det samme brevet. */
+const trekkerBestridelsen = (h: Handling, navn: Navn) =>
+  Array.isArray(h.trekker_bestridelsen)
+    ? { trekker_bestridelsen: h.trekker_bestridelsen.map((x) => navn.id(x)) }
+    : {};
+
 /** Kommandoen klienten sender for handlingen, regnet av klientens utledning `u`. */
 export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: Navn): Kommando {
   const spor = h.spor as Spor;
@@ -688,7 +697,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
             ? INNHOLD.vederlag(h, u, undefined, navn)
             : spor === 'forhold'
               ? INNHOLD.forhold(h)
-              : INNHOLD.frist(h, u)),
+              : INNHOLD.frist(h, u, undefined, navn)),
           // VS-U146 punkt 10: vis til et dokument som allerede er lagt til i forløpet.
           ...(spor !== 'forhold' && Array.isArray(h.viser_til)
             ? {
@@ -705,6 +714,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
             : {}),
         },
         ...(h.bekrefter_lavere_krav ? { bekrefter_lavere_krav: true } : {}),
+        ...trekkerBestridelsen(h, navn),
         ...(spor === 'vederlag' ? {} : utdypning(h)),
         ...(spor === 'forhold' ? varsleneSomFoer(u) : {}),
       };
@@ -744,10 +754,16 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         spor,
         svar,
         regelversjon: regler.versjon,
+        ...trekkerBestridelsen(h, navn),
       };
     }
     case 'trekk':
-      return { type: 'trekk', spor };
+      return { type: 'trekk', spor, ...trekkerBestridelsen(h, navn) };
+    case 'trekk_av_bestridelse':
+      return {
+        type: 'trekk_av_bestridelse',
+        utsagn: (h.utsagn as string[]).map((x) => navn.id(x)),
+      };
     case 'varsel': {
       // OV-U5: varselet etter § 33.4 i fristen, etter § 34.1.2 i vederlaget. `hjemmel` velger
       // et annet varsel i vederlaget (OV-U25, VS-U48, VS-U52), og `arbeid` er arbeidet etter

@@ -12,7 +12,7 @@ import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
-import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import { bestridtAvFristkravet, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
   dagsvarene,
@@ -74,7 +74,7 @@ function avslaatteDager(u: Utledning, dagtalletGodtatt: boolean) {
   const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor.frist;
   if (!krav || svar?.gjelder !== krav.id || !('frister' in svar.utregning)) return [];
   const avvist = betingelsenFraForholdet(u, 'frist') === 'avvist';
-  const staar = dageneSomStaar(u.bestridelsen?.utsagn ?? []);
+  const staar = dageneSomStaar(bestridtAvFristkravet(u.bestridelsen?.utsagn ?? [], krav));
   const rader = utregningIFristen(svar.utregning).frister;
   return innholdIFristen(krav).frister.flatMap((frist, i) => {
     const { gjelder, godkjent_dager: godkjent } = rader[i]!;

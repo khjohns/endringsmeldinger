@@ -58,6 +58,10 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
     ...d.utsagn.flatMap((x) => [
       bortfallet(x.id),
       ...(x.art === 'aksept' ? aksepten(x.gjelder) : []),
+      // EO-U95, EO-U96.
+      ...(x.art === 'trekk_av_bestridelse'
+        ? [{ gjelder: alle.filter((b) => x.utsagn.includes(b.id)), bestridt: [] }]
+        : []),
     ]),
     ...d.krav.map(kravet),
   ]);

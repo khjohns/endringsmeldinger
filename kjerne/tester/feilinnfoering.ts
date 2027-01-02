@@ -11790,7 +11790,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325ab',
     feilklasse: 'et trekk som ikke lar noe krav stå igjen, godtas som en ny versjon (EO-U97)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['trekker.length && ingenKrav', 'trekker.length < 0 && ingenKrav']],
+    endringer: [
+      [
+        '(trekker.length || k.trekker_bestridelsen) && ingenKrav',
+        'trekker.length < 0 && ingenKrav',
+      ],
+    ],
     mal: ['var kravet om F1 det eneste'],
   },
   {
@@ -11821,6 +11826,74 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['svarenePaaKravet(svarene, bestridt).flatMap(', 'svarene.flatMap(']],
     mal: ['en post kravet lot stå uendret, omtaler den ikke'],
+  },
+  {
+    id: 'F3325ag',
+    feilklasse: 'trekket av bestridelsen avslutter den ikke (EO-U95)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [["...(x.art === 'trekk_av_bestridelse'", "...(x.art === ('' as never)"]],
+    mal: ['TB-02 og TB-03', 'TB-20'],
+  },
+  {
+    id: 'F3325ah',
+    feilklasse: 'fristkravet gjelder alle postene med fristen, også når det oppgir én (EO-U96)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [
+      [
+        'return bestrider ? omFristen.filter((b) => bestrider.includes(b.id)) : omFristen;',
+        'return omFristen;',
+      ],
+    ],
+    mal: ['til sammen riktig antall dager', 'M6'],
+  },
+  {
+    id: 'F3325ai',
+    feilklasse: 'bestridelsen trekkes mens kravet for posten står (EO-U96)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['if (!igjen.length) continue;', 'if (igjen) continue;']],
+    mal: ['TB-14', 'kravet for F1 må oppgis i samme brev'],
+  },
+  {
+    id: 'F3325aj',
+    feilklasse:
+      'et nytt fristkrav tar med en post som ikke lenger er bestridt, uten at kravet sier det (EO-U76 punkt 4)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['uklartFristkrav(k, u) ??', '']],
+    mal: ['M6'],
+  },
+  {
+    id: 'F3325ak',
+    feilklasse:
+      'forslaget etter et gammelt svar tar med posten bestridelsen er trukket for (EO-U96)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['&& bestridelsenErTrukketEtter(u, sisteSvar)', '&& false']],
+    mal: ['TB-17', 'TB-18'],
+  },
+  {
+    id: 'F3325al',
+    feilklasse: 'fullmakten regner ikke med dagene i posten kravet ikke gjelder (EO-U96)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      [
+        '? bestridtAvFristkravet(utsagnene, krav)',
+        "? bestridtAvKravet(utsagnene, { spor: 'frist' })",
+      ],
+    ],
+    mal: ['til sammen riktig antall dager'],
+  },
+  {
+    id: 'F3325am',
+    feilklasse: 'bestridelsen av en post svaret endrer, trekkes uten et nytt krav (EO-U96)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['const igjen = iKravet.length ? iKravet : iSvaret;', 'const igjen = iKravet;']],
+    mal: ['et svar som endrer F1, kan ikke godtas'],
+  },
+  {
+    id: 'F3325an',
+    feilklasse: 'et utsagn saken ikke bestrider, kan trekkes (EO-U95)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['if (trukne.length !== ider.length)', 'if (trukne.length > ider.length)']],
+    mal: ['bare det som er bestridt i saken, kan trekkes'],
   },
 ];
 /** En kopi av arbeidstreet. */

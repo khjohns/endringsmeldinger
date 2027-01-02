@@ -13,6 +13,8 @@ import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import {
   bestridelsen,
   sperrenForPosten,
+  trekketAvBestridelsen,
+  utsagneneBrevetOmtaler,
   type GodtattBestridelse,
   type LestEndringsordre,
 } from './bestridelse.ts';
@@ -24,6 +26,7 @@ import { akseptfristeneIBrevet } from './nyttelast.ts';
 import {
   BREVFELTENE,
   formfeil,
+  trekkerBestridelsenAv,
   vedleggI,
   type Kommando,
   type Avsnittsinndeling,
@@ -49,6 +52,7 @@ import {
   BrevetAvvises,
   KanIkkeUttrykkes,
   UtdypningUtenPunkt,
+  type OmtalteUtsagn,
   type Saken,
   type Utdypning,
   type VarseletISvaret,
@@ -469,6 +473,8 @@ function dokument(
           },
         ],
       };
+    case 'trekk_av_bestridelse':
+      return {};
     case 'send_varsel':
       // VS-U15, VS-U8: brevet er varselet, og datoen er serverens.
       return { utsagn: varselutsagn(k.varsler, nyId) };
@@ -701,8 +707,13 @@ function skriv(
       : null;
   if (bestridt && 'regel' in bestridt)
     return { godtatt: false, feil: 'REGELBRUDD', avvisning: bestridt };
+  const ikkeTrukket = trekketAvBestridelsen(k, u);
+  if (ikkeTrukket) return { godtatt: false, feil: 'REGELBRUDD', avvisning: ikkeTrukket };
   const iEnAnnenSak = sperrenForPosten(k, kontekst.sakId, u, kontekst.endringsordren, kjerne);
   if (iEnAnnenSak) return { godtatt: false, feil: 'REGELBRUDD', avvisning: iEnAnnenSak };
+  const omtalte = utsagneneBrevetOmtaler(k, u, kontekst.endringsordren, kjerne);
+  if (omtalte && 'regel' in omtalte)
+    return { godtatt: false, feil: 'REGELBRUDD', avvisning: omtalte };
   // LV-U14: brevet lagrer ID-en, filnavnet og summen fra mellomlageret.
   let bundne: Vedlegg[] = [];
   for (const id of vedleggI(k)) {
@@ -753,6 +764,12 @@ function skriv(
           utsagn: bestridt.utsagn,
         },
       ];
+    const trukne = trekkerBestridelsenAv(k);
+    if (trukne.length)
+      data.utsagn = [
+        ...((data.utsagn as unknown[] | undefined) ?? []),
+        { id: kontekst.nyId(), art: 'trekk_av_bestridelse', utsagn: trukne },
+      ];
   } catch (feil) {
     // Frysingen leser standpunktene kjernen nettopp skrev; kan den ikke det, er raden feil.
     if (feil instanceof Uforstaatt)
@@ -786,7 +803,11 @@ function skriv(
       u,
       kjerne,
       utdypninger,
-      { sakskode: kontekst.sakskode, bestridelsen: bestridt ?? undefined },
+      {
+        sakskode: kontekst.sakskode,
+        bestridelsen: bestridt ?? undefined,
+        omtalte: omtalte ?? undefined,
+      },
       k.type === 'innlegg' ? k.tittel.trim() : null
     );
   } catch (feil) {
@@ -1122,7 +1143,11 @@ function brevtekstFor(
   {
     sakskode,
     bestridelsen: bestridt,
-  }: Pick<Kontekst, 'sakskode'> & { bestridelsen?: GodtattBestridelse },
+    omtalte,
+  }: Pick<Kontekst, 'sakskode'> & {
+    bestridelsen?: GodtattBestridelse;
+    omtalte?: OmtalteUtsagn;
+  },
   /** MM-U47, designdelen: tittelen parten skrev på innlegget. */
   partensTittel: string | null = null
 ): {
@@ -1170,6 +1195,7 @@ function brevtekstFor(
         frist: u.spor.frist.gjeldendeKrav?.id ?? null,
       },
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
+      ...(omtalte ? { omtalteUtsagn: omtalte } : {}),
     };
     const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
     const paaberopelsen = (gjelder: string) => {

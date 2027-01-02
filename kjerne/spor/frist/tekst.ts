@@ -8,6 +8,8 @@ import {
   utelates,
   varseletErVedlagt,
   type StandpunktIArt,
+  omtaltI,
+  trukketBestridelse,
 } from '../../frosset/brevdeler.ts';
 import {
   type Blankettbygger,
@@ -20,7 +22,14 @@ import {
 } from '../../frosset/blankettdeler.ts';
 
 import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
-import { dageneBlir, dageneEtterSvaret, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import {
+  bestridtAvFristkravet,
+  bestridtAvKravet,
+  dageneBlir,
+  dageneEtterSvaret,
+  dageneSomStaar,
+  utsagneneDetGjelder,
+} from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
 import { FORHOLDET, hindringenEtter } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
@@ -263,7 +272,10 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             )
           );
         }),
-        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(endringsteksten(x, 'krav')))),
+        ...posteneKravetGjelder(k, b),
+        ...dageneBlir(frister, bestridtAvFristkravet(b.t.j.bestridt, k)).map((x) =>
+          felt(ledd(endringsteksten(x, 'krav')))
+        ),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {
@@ -271,6 +283,32 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
       },
     },
   ];
+}
+
+/**
+ * EO-U96: utsagnene kravet gjelder, når det oppgir dem. Har brevet trukket bestridelsen av en annen post
+ * med den samme fristen, kommer dagene i den i tillegg.
+ */
+function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] {
+  const { frister, bestrider } = innholdIFristen(k);
+  if (!bestrider) return [];
+  const { omtalt, endringsordre } = omtaltI(b.t.saken);
+  const navnene = (ider: readonly string[]) => ider.map((id) => omtalt(id).navn);
+  const bestridt = b.t.j.bestridt;
+  const fristene = new Set(frister.map(fristnoekkel));
+  const sammeFrist = bestridtAvKravet(bestridt, { spor: 'frist' })
+    .filter((x) => trukketBestridelse(b.t.nytt).includes(x.id))
+    .filter((x) => [...dageneSomStaar([x]).keys()].some((f) => fristene.has(f)));
+  const forrige = k.erstatter
+    ? utsagneneDetGjelder(bestridt, { krav: b.t.j.krav(k.erstatter) })
+    : [];
+  const ogsaaKravet = navnene(sammeFrist.flatMap((x) => (forrige.includes(x) ? [x.id] : [])));
+  const setningene = [
+    BLANKETT.gjelderUtsagnene(navnene(bestrider), endringsordre),
+    ...(ogsaaKravet.length ? [BLANKETT.trekkerKravetFor(ogsaaKravet)] : []),
+    ...(sammeFrist.length ? [BLANKETT.kommerITillegg(navnene(sammeFrist.map((x) => x.id)))] : []),
+  ];
+  return [felt(ledd(setningene.join(' ')))];
 }
 
 /** Varselet etter punkt 33.4, og forespørselen etter punkt 33.6.2 og begrunnelsen etter bokstav b. */
@@ -739,7 +777,10 @@ function svaretISammendraget(
 
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
 function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
-  const { staar, endringer } = dageneEtterSvaret(dagsvarene(krav, s), j.bestridt);
+  const { staar, endringer } = dageneEtterSvaret(
+    dagsvarene(krav, s),
+    bestridtAvFristkravet(j.bestridt, krav)
+  );
   return [...endringer.map((x) => endringsteksten(x, 'svar')), ...staarSomFoer(staar)];
 }
 

@@ -1124,6 +1124,7 @@ tema = ["bestridelse og fradrag"]
 dekker = [
   "K:kjerne/kommandoer/bestridelse.ts:bestridelsen:ENDRINGSORDREN_FINNES_IKKE",
   "K:kjerne/kommandoer/bestridelse.ts:bestridelsen:SAK_IKKE_FORSTAATT",
+  "K:kjerne/kommandoer/bestridelse.ts:lesForstaatt:SAK_IKKE_FORSTAATT",
 ]
 
 [[regel]]
@@ -1186,7 +1187,7 @@ id = "EB-79"
 steg = 8
 regel = "Et utsagn kan bare bestrides av én sak om gangen. En ny sak kan bestride det når den første bestridelsen er opphørt."
 sted = ["kjerne/kommandoer/bestridelse.ts:alleredeBestridt"]
-belegg = ["EO-U49 punkt 38", "EO-U59 regel 6", "EO-U76 punkt 4", "EO-U93"]
+belegg = ["EO-U49 punkt 38", "EO-U59 regel 6", "EO-U76 punkt 4", "EO-U93", "EO-U95"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: posten kan bestrides i en ny KOE når avslaget er godtatt",
 ]
@@ -1194,6 +1195,7 @@ utfall = "med videre"
 bygget = [
   "kjerne/tester/bestridelsen.test.ts: %s, og bare KOE-3 bestrider V1",
   "kjerne/tester/bestridelsen.test.ts: TB-21: KOE-3 kan bestride F2, men ikke F1, som fortsatt er bestridt i KOE-2 (EO-U97)",
+  "kjerne/tester/trekkavbestridelsen.test.ts: TB-08 og TB-13: KOE-3 kan bestride V2 først når KOE-2 har trukket bestridelsen",
 ]
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
@@ -1228,6 +1230,7 @@ utfall = "med videre"
 bygget = [
   "kjerne/tester/posten.test.ts: kjeden på tre ledd: posten bak avslaget i EO-2 kan ikke kreves på nytt i saken som bestred den i EO-1",
   "kjerne/tester/bestridelsen.test.ts: er én post, som er bestridt så lenge et av kravene ikke er avslått",
+  "kjerne/tester/trekkavbestridelsen.test.ts: bestridelsen av et avslag kan ikke trekkes så lenge det kreves noe for den samme posten",
 ]
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
@@ -1919,12 +1922,13 @@ dekker = ["M:F3175h", "M:F3098a"]
 [[regel]]
 id = "EB-128"
 steg = 8
-regel = "Saken står for seg så lenge noe er bestridt. Er bestridelsen opphørt fordi kravet er trukket, regnes den ikke lenger blant sakene som bestrider."
+regel = "Saken står for seg så lenge noe er bestridt. Er bestridelsen opphørt fordi kravet eller bestridelsen er trukket, regnes den ikke lenger blant sakene som bestrider."
 sted = ["kjerne/utledning/telling.ts:koen"]
 belegg = ["EO-U59 regel 3 og 6", "EO-U76 punkt 1 og 4"]
 utfall = "med videre"
 bygget = [
   "kjerne/tester/bestridelsen.test.ts: TB-19: fristkravet teller ikke i rapporten når avslaget er godtatt, selv om F1 er bestridt uten krav (EO-U97)",
+  "kjerne/tester/trekkavbestridelsen.test.ts: KOE-2 regnes ikke blant sakene som bestrider når bestridelsen er trukket (EO-U59 regel 3)",
 ]
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
@@ -2370,12 +2374,73 @@ dekker = [
   "M:F3325ac",
 ]
 
+[[regel]]
+id = "EB-159"
+steg = 8
+regel = "Totalentreprenøren kan trekke bestridelsen av en post eller et avslag for seg, eller i samme brev som et trekk, et nytt krav eller en godtakelse. Bare det saken bestrider, kan trekkes."
+sted = ["kjerne/kommandoer/bestridelse.ts:trekketAvBestridelsen", "kjerne/utledning/bestridelsen.ts:sagtOmPostene"]
+belegg = ["EO-U95", "EO-U97"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/trekkavbestridelsen.test.ts: TB-02 og TB-03: bestridelsen av V2 trekkes alene, eller i samme brev som kravet",
+  "kjerne/tester/trekkavbestridelsen.test.ts: TB-20: bestridelsen av F1 trekkes når avslaget godtas",
+  "kjerne/tester/trekkavbestridelsen.test.ts: bare det som er bestridt i saken, kan trekkes",
+]
+tema = ["bestridelse og fradrag"]
+dekker = [
+  "H:utsagn:trekk_av_bestridelse",
+  "K:kjerne/kommandoer/bestridelse.ts:trekketAvBestridelsen:UTSAGNET_ER_IKKE_BESTRIDT",
+  "K:kjerne/kommandoer/bestridelse.ts:utsagneneBrevetOmtaler:SAK_IKKE_FORSTAATT",
+  "M:F3325ag",
+  "M:F3325an",
+]
+
+[[regel]]
+id = "EB-160"
+steg = 8
+regel = "Trekkes bestridelsen av en post, må kravet for den trekkes i samme brev. Har byggherren svart på kravet, må de svare på nytt på det som står igjen, og det gamle svaret kan ikke godtas."
+sted = ["kjerne/kommandoer/bestridelse.ts:trekketAvBestridelsen", "kjerne/kommandoer/handlinger.ts:bestridelsenErTrukketEtter"]
+belegg = ["EO-U96"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/trekkavbestridelsen.test.ts: TB-14: kravet for V2 trekkes i samme brev som bestridelsen",
+  "kjerne/tester/trekkavbestridelsen.test.ts: TB-17: byggherren må svare på nytt, og det gamle svaret kan ikke godtas",
+  "kjerne/tester/trekkavbestridelsen.test.ts: et svar som endrer F1, kan ikke godtas i samme brev som bestridelsen av F1 trekkes",
+]
+tema = ["bestridelse og fradrag"]
+dekker = [
+  "K:kjerne/kommandoer/bestridelse.ts:trekketAvBestridelsen:KRAVET_GJELDER_POSTEN",
+  "M:F3325ai",
+  "M:F3325ak",
+  "M:F3325am",
+]
+
+[[regel]]
+id = "EB-161"
+steg = 8
+regel = "Gjelder flere poster den samme fristen, og er ikke alle bestridt, sier fristkravet hvilke det gjelder. Dagene i de andre postene står og kommer i tillegg."
+sted = ["kjerne/utledning/oppgjoeret.ts:bestridtAvFristkravet", "kjerne/kommandoer/bestridelse.ts:uklartFristkrav"]
+belegg = ["EO-U96", "EO-U76 punkt 4", "EO-U73"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/trekkavbestridelsen.test.ts: %s: kravet for F1 alene, godkjent, og dagene i F2 blir til sammen riktig antall dager",
+  "kjerne/tester/trekkavbestridelsen.test.ts: M6: kravet sier hvilke poster det gjelder når F2 ikke lenger er bestridt",
+]
+tema = ["bestridelse og fradrag", "fristberegning"]
+dekker = [
+  "K:kjerne/kommandoer/bestridelse.ts:kravetIBestridelsen:FRISTKRAVET_UTEN_UTSAGN",
+  "K:kjerne/kommandoer/bestridelse.ts:uklartFristkrav:FRISTKRAVET_ER_UKLART",
+  "M:F3325ah",
+  "M:F3325aj",
+  "M:F3325al",
+]
+
 [[ikke_regel]]
 grunn = "Tekniske vern for en tilstand serveren eller kjernen selv skal hindre: En sak er ikke lest, eller det kjernen har skrevet, henger ikke sammen."
 dekker = [
   "X:kjerne/kommandoer/bestridelse.ts:bestridelsen",
   "X:kjerne/kommandoer/bestridelse.ts:lesAndreSaken",
-  "X:kjerne/kommandoer/bestridelse.ts:sperrenForPosten",
+  "X:kjerne/kommandoer/bestridelse.ts:endringsordrenSakenBestrider",
   "X:kjerne/kommandoer/endringsordre.ts:bestridteUtsagn",
   "X:kjerne/kommandoer/endringsordre.ts:hindrer",
   "X:kjerne/kommandoer/endringsordre.ts:utstedelse",
@@ -2383,4 +2448,8 @@ dekker = [
 
 [[ikke_regel]]
 grunn = "Tekniske vern som stopper når kjernen ikke kan lage eller lese brevet den selv skriver (MM-U2)."
-dekker = ["X:kjerne/kommandoer/endringsordre.ts:utstedelse"]
+dekker = [
+  "X:kjerne/frosset/brevdeler.ts:omtaltI",
+  "X:kjerne/kommandoer/endringsordre.ts:utstedelse",
+  "X:kjerne/utledning/kontroller.ts:kontrollerBestridteUtsagn",
+]

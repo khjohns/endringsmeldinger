@@ -11,7 +11,13 @@ import {
 } from '../spor/frist/utledning.ts';
 import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
 import { postenISaken, virksommeBestridelser } from './bestridelsen.ts';
-import { bestridtAvKravet, dageneEtterSvaret, erstattesMed, somStaar } from './oppgjoeret.ts';
+import {
+  bestridtAvFristkravet,
+  bestridtAvKravet,
+  dageneEtterSvaret,
+  erstattesMed,
+  somStaar,
+} from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
 type MedSaken = Forlengelse & { sakId: string };
@@ -51,8 +57,14 @@ const fristeneI = (p: StaaendePost | Endringsordrepost): number[] =>
 
 const dageneIPosten = (id: string, fristId: number): string => `${id} ${fristId}`;
 
-const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] =>
-  bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
+/** De bestridte utsagnene det gjeldende fristkravet gjelder, og uten et krav alle om fristen. */
+function bestridtOmFristen(u: Utledning): BestridtUtsagn[] {
+  const utsagnene = u.bestridelsen?.utsagn ?? [];
+  const krav = u.spor.frist.gjeldendeKrav;
+  return krav
+    ? bestridtAvFristkravet(utsagnene, krav)
+    : bestridtAvKravet(utsagnene, { spor: 'frist' });
+}
 
 const posteneBak = (bestridt: readonly BestridtUtsagn[]): Set<string> =>
   new Set(somStaar(bestridt).map((p) => p.id));

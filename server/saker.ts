@@ -359,10 +359,17 @@ function endringsordrenSomBestrides(kommando: unknown): string | null {
   return typeof eo === 'string' ? eo : null;
 }
 
-/** Om totalentreprenøren krever noe eller godtar et svar, så kjernen trenger sakene om posten (#3325). */
-function erKravEllerAksept(kommando: unknown): boolean {
-  const { type } = (kommando ?? {}) as { type?: unknown };
-  return type === 'krav' || type === 'aksept';
+/**
+ * Om totalentreprenøren krever noe, godtar et svar eller trekker bestridelsen av en post (EO-U95), så kjernen
+ * trenger sakene om posten (#3325).
+ */
+function gjelderPosten(kommando: unknown): boolean {
+  const { type, trekker_bestridelsen: trekker } = (kommando ?? {}) as {
+    type?: unknown;
+    trekker_bestridelsen?: unknown;
+  };
+  if (type === 'krav' || type === 'aksept') return true;
+  return type === 'trekk_av_bestridelse' || (type === 'trekk' && trekker !== undefined);
 }
 
 type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;
@@ -457,7 +464,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
         dageneStaar: dageneStaar(kropp.kommando),
         // Viser saken til seg selv, avviser kjernen den som en sak uten endringsordre.
         bestrider: eo === null || eo === sakId ? undefined : eo,
-        kravEllerAksept: erKravEllerAksept(kropp.kommando),
+        kravEllerAksept: gjelderPosten(kropp.kommando),
       }
     );
   } catch (feil) {

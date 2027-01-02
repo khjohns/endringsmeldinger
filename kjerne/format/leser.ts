@@ -433,6 +433,7 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   avslag: 'BH',
   // EO-U54: totalentreprenøren bestrider utsagn i endringsordren i en ny KOE.
   bestridelse_av_utsagn: 'TE',
+  trekk_av_bestridelse: 'TE',
 };
 
 /**

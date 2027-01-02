@@ -871,4 +871,6 @@ export const FORMATET: Lesbar[] = [
     'KRAVPOSTVARSLER MENER_OM_VARSELET VEDERLAGSVILKAAR',
     ['spor/vederlag/format.ts:?'],
   ],
+  // #3325: trekket av bestridelsen, og utsagnene fristkravet gjelder (EO-U95, EO-U96).
+  ['Krav.innhold', 'relasjon', 'bestrider', ['spor/frist/format.ts']],
 ];

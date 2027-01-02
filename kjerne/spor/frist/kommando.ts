@@ -28,7 +28,7 @@ import {
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
-import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import { bestridtAvFristkravet, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
@@ -779,7 +779,8 @@ export const SKRIVING_I_FRISTEN = {
  */
 const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, bestridt) => {
   const { sist, forrige } = fristeneISporet(krav, []);
-  const staar = dageneSomStaar(bestridt);
+  const { bestrider } = innholdIFristen(besvart);
+  const staar = dageneSomStaar(bestridtAvFristkravet(bestridt, besvart));
   const staaende = (f: FristIKravet) => staar.get(fristnoekkel(f));
   const frister = innholdIFristen(besvart).frister.flatMap(({ id }) => {
     const frist = sist.get(id)!;
@@ -789,7 +790,9 @@ const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, 
   });
   if (frister.every((f) => f.dager === staaende(f))) return 'trekk';
   const { trekker, uendret } = motForrigeVersjon(frister, [...forrige.values()]);
-  return uendret ? null : { frister, ...(trekker.length ? { trekker } : {}) };
+  return uendret
+    ? null
+    : { frister, ...(trekker.length ? { trekker } : {}), ...(bestrider ? { bestrider } : {}) };
 };
 
 /** KA-U92: `Sporsenighetsvei` i fristen. */

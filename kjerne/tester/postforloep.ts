@@ -106,6 +106,12 @@ export const trekket = (n: number, spor = 'frist'): Handling => ({
   sak: `KOE-${n}`,
   spor,
 });
+/** Trekket av bare bestridelsen av utsagnene (EO-U95). */
+export const trekketAvBestridelsen = (n: number, utsagn: string[]): Handling => ({
+  handling: 'trekk_av_bestridelse',
+  sak: `KOE-${n}`,
+  utsagn,
+});
 export const vurderingene = (dager: number[]): Data => ({
   spor: 'frist',
   varsel_i_tide: true,
