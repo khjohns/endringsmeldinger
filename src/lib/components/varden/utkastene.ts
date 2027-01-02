@@ -87,10 +87,14 @@ export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
     return typeof v === 'string' ? v.trim() : v;
   });
 
-/** Valgene i brevene som kan være lagret uten at parten vet det, det siste først (#3466, #3740). */
-export const valgeneSomKanVaereLagret = <A extends Art>(
+/** Valgene i kravene som kan være lagret uten at parten vet det, det siste først (#3466, #3740). */
+export const valgeneSomKanVaereLagret = <A extends 'vederlagskrav' | 'fristkrav'>(
   x: UtkastAv<A>
-): NonNullable<Utkastvalg[A]>[] => (x.sendes ?? []).map((s) => JSON.parse(s.valg)).reverse();
+): NonNullable<Utkastvalg[A]>[] =>
+  (x.sendes ?? [])
+    .filter((s) => s.forsoek.kommando.type === 'krav')
+    .map((s) => JSON.parse(s.valg))
+    .reverse();
 
 /** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */
 export function utenOpplasting(x: Utkast): Utkast {

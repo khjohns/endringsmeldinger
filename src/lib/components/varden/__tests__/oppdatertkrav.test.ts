@@ -217,6 +217,16 @@ describe('det påbegynte vederlagskravet', () => {
       ]);
     });
 
+    it('også når et nytt brev med en annen beskrivelse også kan være lagret', () => {
+      const { v, j, idene } = lagret({ beskrivelse: 'Riving', beloep: visKroner(60000) });
+      const foerste = structuredClone(v);
+      v.poster[0]!.beskrivelse = 'Riving av vegg';
+      const andre = structuredClone(v);
+      expect(postene(oppdatertVederlagskrav(v, u(j), [andre, foerste]))).toEqual([
+        [idene[0], 'Riving av vegg', visKroner(60000).replace(/\s/g, ' ')],
+      ]);
+    });
+
     it('og en ny post tar ikke ID-en til en post TE har tatt med igjen', () => {
       const uten1 = vederlag(foer, [tilbud('Stillas', 10000, p2)], { trekker: [p1] });
       const v = vederlagsvalg(u(uten1));
@@ -326,6 +336,14 @@ describe('det påbegynte vederlagskravet', () => {
       const v = paabegynt();
       const ny = oppdatertVederlagskrav(v, u(naa), [structuredClone(v)]);
       expect(ny.poster[1]).toMatchObject({ varsler: {}, klarOver: '' });
+    });
+
+    it('står når TE har rettet datoen etter brevet som kan være lagret (svaret på spørsmål 53)', () => {
+      const v = paabegynt();
+      const sendt = structuredClone(v);
+      v.poster[1]!.klarOver = '2026-09-29';
+      const ny = oppdatertVederlagskrav(v, u(naa), [sendt]);
+      expect(ny.poster[1]).toMatchObject({ ...valgt, klarOver: '2026-09-29' });
     });
 
     it('står når TE har valgt det etter brevet som kan være lagret', () => {

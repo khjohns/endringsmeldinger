@@ -67,8 +67,8 @@ function postrekka<P extends Utkastpost>(
     sammen,
     sammeNye,
   }: {
-    /** Postene i brevene som kan være lagret, det siste først. */
-    lagret: readonly P[];
+    /** Postene i hvert av brevene som kan være lagret, det siste først. */
+    lagret: readonly (readonly P[])[];
     tom: P;
     roert: (p: P, foer: P | undefined) => boolean;
     sammen: (p: P, foer: P | undefined, naa: P) => P;
@@ -85,9 +85,9 @@ function postrekka<P extends Utkastpost>(
       if (n) egen.set(n, p);
     }
   }
-  const sendt = (p: P) => lagret.find((x) => x.noekkel === p.noekkel) ?? p;
   koble((p, n) => p.id === n.id);
-  for (const slik of [sendt, (p: P) => p]) {
+  for (const brevet of [...lagret, egne]) {
+    const slik = (p: P) => brevet.find((x) => x.noekkel === p.noekkel) ?? p;
     koble((p, n) => !p.id && sammeNye(slik(p), n) && !roert(slik(p), n));
     koble((p, n) => !p.id && sammeNye(slik(p), n));
   }
@@ -135,10 +135,11 @@ function vederlaget(
   naa: Kravvalg,
   kanVaereLagret: readonly Kravvalg[]
 ): Kravvalg {
-  const lagret = kanVaereLagret.flatMap((x) => x.poster);
+  const lagret = kanVaereLagret.map((x) => x.poster);
+  const varselvalget = (p: Kravpostvalg) => [p.noekkel, p.varsler, p.klarOver];
   /** Varslene i et brev som kan være lagret (#3466), er dem kravet bygger på nå. */
   const varslene = (p: Kravpostvalg): Pick<Kravpostvalg, 'varsler' | 'klarOver'> => {
-    return lagret.some((x) => x.noekkel === p.noekkel && lik(x.varsler, p.varsler))
+    return lagret.flat().some((x) => lik(varselvalget(x), varselvalget(p)))
       ? { varsler: {}, klarOver: '' }
       : { varsler: p.varsler, klarOver: p.klarOver };
   };
@@ -185,7 +186,7 @@ const fristkravet = (
 ): Fristkravvalg => ({
   ...v,
   frister: postrekka(v.frister, foer.frister, naa.frister, {
-    lagret: kanVaereLagret.flatMap((x) => x.frister),
+    lagret: kanVaereLagret.map((x) => x.frister),
     tom: nyFristpost(),
     roert: (p, f) => !f || !lik(utfyltFrist(p), utfyltFrist(f)),
     sammen: (p, f, n) => ({
