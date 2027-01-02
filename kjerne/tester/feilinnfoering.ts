@@ -9107,7 +9107,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravet om en frist er ikke avslått når byggherren godkjenner dager for en annen (EO-U73 ledd 1, EO-U75)',
     fil: `${K}/utledning/oppgjoeret.ts`,
-    endringer: [['(beroert.length ? beroert : svarene)', 'svarene']],
+    endringer: [['beroert.length > 0 && beroert.every(', 'svarene.every(']],
     mal: ['bare posten der byggherren godkjente dager', 'kravet om den ene fristen er avslått'],
   },
   {
