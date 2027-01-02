@@ -178,9 +178,11 @@
     VARSELRETTING,
     VARSELSVARET,
     brevref,
+    brevrefStor,
     omtalenAvKorrespondansen,
   } from './tekster';
   import { SAKSDELEN } from './tekster/felles';
+  import { oppramset } from './tekster/format';
   import { brevAvFeltene, harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
   import Godkjenningshistorikk from '#lib/components/godkjenning/Godkjenningshistorikk.svelte';
@@ -683,15 +685,26 @@
     );
   }
 
+  /** Brevene i hodet på brevet: «Svarer på: Brev 2 og brev 3». */
+  const breveneIHodet = (k: TilBrevkontrollen): Brevrelasjon[] =>
+    (k.blankettramme?.viser_til ?? []).flatMap(({ etikett, linjer }) => {
+      const ider = linjer
+        .flat()
+        .flatMap((l) => (l.art === 'brevhenvisning' ? [l.kilde.dokument] : []));
+      const vist = brev.filter((b) => ider.includes(b.id));
+      return vist.length
+        ? [{ hva: etikett, brev: oppramset(vist.map((b, i) => (i ? brevref(b) : brevrefStor(b)))) }]
+        : [];
+    });
+
   /** Brevkontrollen for BHs svar på det gjeldende kravet, eller på varselet som står alene (VS-U79). */
   function tilSvarkontroll(x: Utkast, k: TilBrevkontrollen) {
-    const kravet = saken?.spor[x.spor].gjeldendeKrav?.dokument;
     tilKontroll({
       ...k,
       sendTekst: BREVKONTROLL.sendSvaret,
       tilbakeTil: 'utkastet',
-      svarerPaa:
-        (erSvar(x) ? brev.find((b) => b.id === kravet) : u && brevMedUtsagn(u, x.gjelder)) ?? null,
+      svarerPaa: null,
+      relasjoner: breveneIHodet(k),
       utkast: x.id,
     });
   }

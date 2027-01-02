@@ -77,8 +77,18 @@ export const punkt = (...numre: string[]) =>
 /** «pkt. 33.4» eller «pkt. 33.5 og 33.6.1», for henvisningen som står alene i et merke (OV-U75). */
 export const hjemmelsmerke = haerdet((...numre: string[]) => `pkt. ${liste(numre)}`);
 
+const nettleserens = () => new Date();
+let klokka = nettleserens;
+/** Bytter nettleserens klokke ut i visningen, som i demoruta, og gir funksjonen som bytter tilbake. */
+export function brukKlokka(annen: () => Date): () => void {
+  klokka = annen;
+  return () => {
+    if (klokka === annen) klokka = nettleserens;
+  };
+}
+
 /** Dagens dato i Oslo, ÅÅÅÅ-MM-DD, for `max` i et datofelt og dagene til i dag. */
-export const dagensDato = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' });
+export const dagensDato = () => klokka().toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' });
 
 /** Kalenderdagene fra `fra` til `til`, regnet på datoene i Oslo. Ingen vurdering av fristen. */
 export function kalenderdager(fra: string, til: string): number {

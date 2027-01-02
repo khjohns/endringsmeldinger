@@ -7,7 +7,7 @@
    * G-12 og G-11 i BF-46. Et forløp med flere saker (#3057) åpner saken i `sak`, og «Knyttet til»
    * lenker til de andre sakene i forløpet med `sakslenke`.
    */
-  import type { Component, ComponentProps } from 'svelte';
+  import { onDestroy, type Component, type ComponentProps } from 'svelte';
   import { ChevronRight } from 'lucide-svelte';
   import NySak from '#lib/components/varden/NySak.svelte';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -22,7 +22,7 @@
     type Startjournal,
   } from '#lib/kjernesak/demosak.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { dato } from '#lib/components/varden/tekster/format.ts';
+  import { brukKlokka, dato } from '#lib/components/varden/tekster/format.ts';
   import { dokumenterI, lesJournal } from '#kjerne/format/leser.ts';
   import { KJERNE } from '#kjerne/versjon.ts';
   import type { Part, Spor } from '#kjerne/typer.ts';
@@ -127,6 +127,8 @@
 
   // Klokka i demoen, som brevkontrollen lager teksten med (U-9 og G-11 i BF-46).
   const iDag = $derived((void versjon, aapen.demosak.klokke()));
+  // Skjemaene og tidslinja har samme dato som brevkontrollen og det sendte brevet.
+  onDestroy(brukKlokka(() => new Date(iDag)));
 
   function byttSide(part: Part) {
     if (part === aapen.demosak.part) return;

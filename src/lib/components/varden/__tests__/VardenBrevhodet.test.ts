@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Avsnitt, Brevhode, Rammetekst } from '#kjerne/typer.ts';
 import { rammetekst } from '#kjerne/frosset/brevhode.ts';
-import { lagDemosak } from '#lib/kjernesak/demosak.ts';
+import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
@@ -341,4 +341,47 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
     expect(screen.getByText(/saken er endret siden du åpnet kontrollen av brevet/)).toBeTruthy();
     expect(send).toHaveBeenCalledTimes(1);
   });
+});
+
+// Forventet resultat 2 i #3760: panelet har brevene i hodet på brevet (BL-14).
+it('et svar med innsigelse mot varselet i brev 2 og på kravet i brev 3 viser begge i panelet og i brevet', async () => {
+  const demosak = lagDemosak(finnForloep('BF-44')!, 'bh-har-mottatt-kravet', 'BH');
+  const kjernesak = lagKjernesak({
+    sakId: demosak.sakId,
+    prosjektId: 'demo',
+    part: 'BH',
+    hent: demosak.hent,
+    send: demosak.send,
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'vederlag' });
+  const klikk = (navn: string | RegExp) =>
+    fireEvent.click(screen.getByRole('button', { name: navn }));
+  await klikk('Svar på kravet');
+  await fireEvent.click(
+    within(screen.getByRole('group', { name: /^Har du en innsigelse mot varselet\?/ })).getByRole(
+      'radio',
+      { name: 'Varselet kom for sent' }
+    )
+  );
+  await klikk(/^Godkjenn fast sum for alle/);
+  await klikk('Godkjenn alle beløpene');
+  await klikk(/P2/);
+  await fireEvent.click(
+    within(screen.getByRole('group', { name: /34\.1\.3/ })).getByRole('radio', {
+      name: 'Ingen innsigelse',
+    })
+  );
+  await klikk('Se brevet før sending');
+
+  const panelet = screen.getByRole('region', { name: 'Sending' });
+  expect(within(panelet).getByText('Svarer på').nextElementSibling).toHaveTextContent(
+    /^Brev 2 og brev 3$/
+  );
+  const iBrevet = screen
+    .getAllByText('Svarer på', { selector: 'dt' })
+    .find((dt) => !panelet.contains(dt))!.parentElement!;
+  const merkingen = (nummer: number) =>
+    demosak.journal().find((r) => r.data.brevnummer === nummer)!.data.merking as string;
+  for (const nummer of [2, 3]) expect(iBrevet).toHaveTextContent(merkingen(nummer));
 });

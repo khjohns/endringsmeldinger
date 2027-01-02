@@ -366,6 +366,16 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     });
   });
 
+  it('«Godkjenn alle dagene» beholder dagene byggherren alt har svart for en frist, og fyller ut den andre (forventet resultat 1 i #3760)', async () => {
+    const sendt = await svarskjemaet(medFristkrav);
+    await svarPaaHeleKravet('Ja');
+    await fireEvent.click(screen.getAllByRole('radio', { name: 'Noen' })[0]!);
+    await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '7' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    await seBrevet();
+    expect(vurderingen(sendt).frister).toEqual([{ dager: 7 }, { dager: 10 }]);
+  });
+
   it('kravet spesifisert for sent ber om dagene byggherren måtte forstå i fristen, og de står i vurderingen (D-5)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
     await svarPaaHeleKravet('Nei, dagene begrenses');
