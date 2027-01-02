@@ -331,7 +331,7 @@ describe('et fradrag uten beløp', () => {
     [
       'RT-26',
       'nytt fradrag uten beløp og en egen post',
-      eo2([fradragUtenBeloep('V3', { erstatter: ['V1'] }), ny(40_000)]),
+      eo2([fradragUtenBeloep('V3'), ny(40_000)]),
       40_000,
       1,
     ],
@@ -349,11 +349,6 @@ describe('et fradrag uten beløp', () => {
   it('EO-U59 regel 4 og EO-U64: uenigheten kan ikke regnes mot et fradrag uten beløp', async () => {
     const r = await rapportFor(steg);
     expect(r.hele_prosjektet.uenighet).toEqual({ sum: 0, regnet: 0, kan_ikke_regnes: 1 });
-  });
-
-  it('EO-U72: et fradrag med nettobeløpet står alene', async () => {
-    const poster = [post('V3', -60_000, { erstatter: ['V1'] }), ny(40_000)];
-    expect(await avvistAv([...steg, eo2(poster)])).toBe('FRADRAG_MED_BELOEP_OG_POST');
   });
 });
 
@@ -722,12 +717,6 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
           ]),
         },
       });
-    const iKoe3 = await veien(steg, [delvis(200_000)], [p1(280_000)], {
-      svar,
-      krav: { trekker_saerskilt: true },
-      etter: [bestridelsen(3, 1, ['V2'])],
-    });
-    expect(iKoe3, 'KOE-3 bestrider V2').toMatchObject({ art: 'nytt_svar', grunn: 'sperret' });
   });
 
   describe('to bestridte poster (EO-U75)', () => {

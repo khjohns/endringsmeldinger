@@ -43,7 +43,7 @@ function bestridtISporet(
   return utsagneneDetGjelder(alle, { krav }).filter((b) => !avslaatt.includes(b));
 }
 
-/** De bestridte utsagnene, også når en ny endringsordre har gjort dem opp. */
+/** De bestridte utsagnene (EO-U99), også når en ny endringsordre har gjort dem opp. */
 export function ikkeOpphevet(u: Utledning): BestridtUtsagn[] {
   const alle = u.bestridelsen?.utsagn ?? [];
   if (!alle.length || avsluttetAvTe(u)) return [];

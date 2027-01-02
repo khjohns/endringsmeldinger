@@ -185,11 +185,7 @@ const STEG: readonly Handling[] = [
   endringsordren('EO-3', [], [fast('E3V1', 75_000)]),
   paaberopelsen('KOE-13', 'endringsordre', { bestrider: { sak: 'EO-3', utsagn: ['E3V1'] } }),
   vederlaget('KOE-13', { belop: 110_000 }),
-  endringsordren(
-    'EO-4',
-    ['KOE-13'],
-    [{ ...svarer('E4V1', 95_000, 'KOE-13-v#P1'), erstatter: ['E3V1'] }]
-  ),
+  endringsordren('EO-4', ['KOE-13'], [svarer('E4V1', 95_000, 'KOE-13-v#P1')]),
   endringsordren(
     'EO-5',
     [],

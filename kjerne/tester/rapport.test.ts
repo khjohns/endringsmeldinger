@@ -467,7 +467,7 @@ describe('stillingen til kravene (MM-U45 punkt 2 og 8, EO-U59 regel 3)', () => {
     });
   });
 
-  it('et varsel i en KOE som bestrider, står for seg og er ikke med i antallet varsler', async () => {
+  it('et varsel i en KOE som har bestridt uten å kreve noe, er med i antallet varsler (EO-U99)', async () => {
     const steg = bevissaken('F-3175-1');
     const bestridelsen = steg.findIndex((h) => h.bestrider !== undefined);
     const { sak: kode } = steg[bestridelsen];
@@ -475,8 +475,8 @@ describe('stillingen til kravene (MM-U45 punkt 2 og 8, EO-U59 regel 3)', () => {
       ...steg.slice(0, bestridelsen + 1),
       { handling: 'varsel', sak: kode, spor: 'frist' },
     ]);
-    expect(koen(r, kode as string).frist.stilling).toBe('bestrider');
-    expect(r.hele_prosjektet.frist).toMatchObject({ varslet: 0, bestrider: 0 });
+    expect(koen(r, kode as string).frist.stilling).toBe('varslet');
+    expect(r.hele_prosjektet.frist).toMatchObject({ varslet: 1, bestrider: 0 });
   });
 });
 
@@ -607,21 +607,6 @@ describe('raden for en endringsordre', () => {
     expect(rad.fristposter[0]).toMatchObject({ navn: 'F1', frister: [{ dager: 8 }] });
     expect(rad.avslag[0].svarer_paa).toMatchObject([{ sak_id: 'KOE-17', betegnelse: 'P1' }]);
     expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, endringsordrer: 1 });
-  });
-
-  it('tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)', async () => {
-    const steg = bevissaken('F-3175-1');
-    const siste = steg[5];
-    const [forste] = siste.poster as Record<string, unknown>[];
-    const r = await rapportFor([
-      ...steg.slice(0, 5),
-      {
-        ...siste,
-        poster: [forste, { ...posten([], 500_000, 'W2'), erstatter: forste.erstatter }],
-      },
-    ]);
-    const { poster } = eoen(r, siste.sak as string);
-    expect(poster.map((p) => p.tillegg?.beloep)).toEqual([undefined, null]);
   });
 
   it('tillegget kan ikke regnes når den bestridte posten er uten beløp (EO-U61)', async () => {
@@ -803,30 +788,6 @@ describe('kjedene (U-18 i BF-53)', () => {
     ]);
   });
 
-  it('endringsordren følger av hver KOE i kjeden den omfatter, også en som bestrider uten å kreve noe (T-12)', async () => {
-    const steg = [
-      ...toPosterIEo1,
-      bestridelsen('KOE-18', 'EO-1', ['V1']),
-      vederlagskravet('KOE-18', [{ belop: 100_000 }]),
-      bestridelsen('KOE-19', 'EO-1', ['V2']),
-      endringsordren(
-        'EO-2',
-        ['KOE-18', 'KOE-19'],
-        [{ ...posten(['KOE-18-v#P1'], 250_000, 'V7'), erstatter: ['V1', 'V2'] }]
-      ),
-    ];
-    const { kjedene } = await rapportFor(steg);
-    expect(kjedene.map((k) => k.ledd.map((l) => [l.sak_id, l.fra]))).toEqual([
-      [
-        ['KOE-17', []],
-        ['EO-1', ['KOE-17']],
-        ['KOE-18', ['EO-1']],
-        ['KOE-19', ['EO-1']],
-        ['EO-2', ['KOE-18', 'KOE-19']],
-      ],
-    ]);
-  });
-
   it('kjeden har tillegget ved hver post som ikke er erstattet, også når de står i hver sin endringsordre (U-18)', async () => {
     const steg = [
       ...toPosterIEo1,
@@ -838,25 +799,14 @@ describe('kjedene (U-18 i BF-53)', () => {
       endringsordren(
         'EO-2',
         ['KOE-18'],
-        [
-          { ...posten(['KOE-18-v#P1'], 90_000, 'V3'), erstatter: ['V1'] },
-          { ...posten(['KOE-18-v#P2'], 170_000, 'V4'), erstatter: ['V2'] },
-        ]
+        [posten(['KOE-18-v#P1'], 90_000, 'V3'), posten(['KOE-18-v#P2'], 170_000, 'V4')]
       ),
       bestridelsen('KOE-19', 'EO-2', ['V3']),
       vederlagskravet('KOE-19', [{ belop: 120_000 }]),
       bestridelsen('KOE-20', 'EO-2', ['V4']),
       vederlagskravet('KOE-20', [{ belop: 200_000 }]),
-      endringsordren(
-        'EO-3',
-        ['KOE-19'],
-        [{ ...posten(['KOE-19-v#P1'], 95_000, 'V5'), erstatter: ['V3'] }]
-      ),
-      endringsordren(
-        'EO-4',
-        ['KOE-20'],
-        [{ ...posten(['KOE-20-v#P1'], 180_000, 'V6'), erstatter: ['V4'] }]
-      ),
+      endringsordren('EO-3', ['KOE-19'], [posten(['KOE-19-v#P1'], 95_000, 'V5')]),
+      endringsordren('EO-4', ['KOE-20'], [posten(['KOE-20-v#P1'], 180_000, 'V6')]),
     ];
     const regnestykkene = async (til: number) =>
       (await rapportFor(steg, til)).kjedene.map((k) => k.regnestykker);
@@ -889,18 +839,11 @@ describe('kjedene (U-18 i BF-53)', () => {
         endringsordren(
           'EO-2',
           ['KOE-18'],
-          [
-            { ...posten(['KOE-18-v#P1'], 50_000, 'V3'), erstatter: ['V1'] },
-            { ...posten(['KOE-18-v#P2'], 60_000, 'V4'), erstatter: ['V1'] },
-          ]
+          [posten(['KOE-18-v#P1'], 50_000, 'V3'), posten(['KOE-18-v#P2'], 60_000, 'V4')]
         ),
         bestridelsen('KOE-19', 'EO-2', [bestridt]),
         vederlagskravet('KOE-19', [{ belop: 90_000 }]),
-        endringsordren(
-          'EO-3',
-          ['KOE-19'],
-          [{ ...posten(['KOE-19-v#P1'], 70_000, 'V5'), erstatter: [bestridt] }]
-        ),
+        endringsordren('EO-3', ['KOE-19'], [posten(['KOE-19-v#P1'], 70_000, 'V5')]),
       ]);
       expect(kjedene.map((k) => k.regnestykker)).toEqual([
         [

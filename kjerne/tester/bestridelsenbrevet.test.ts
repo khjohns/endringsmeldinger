@@ -116,12 +116,6 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
     it('en post uten samlet beløp gir ikke noe samlet oppgjør (F-3175-K9)', async () => {
       expect(await blir('F-3175-K9')).toEqual([]);
     });
-
-    it('V7 erstatter V1 og V2, og V8 erstatter V2: 210 000 mot 180 000 kr (F-3175-K10)', async () => {
-      expect(await blir('F-3175-K10')).toEqual([
-        'Det samlede oppgjøret for V1 i endringsordre EO-1 og V2 i endringsordre EO-1 blir 210\u00a0000\u00a0kr. Det er 30\u00a0000\u00a0kr mer enn før.',
-      ]);
-    });
   });
 
   describe('endringsordren som gjør opp et bestridt fradrag på 100 000 kr (EO-U63, EO-U73)', () => {
@@ -196,37 +190,6 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       spesifisering_i_tide: true,
       hindring: true,
       dager,
-    });
-
-    it('to fristposter som erstatter den samme posten, har én setning per frist, med summen av dagene (EO-U59 regel 8)', async () => {
-      const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
-      const steg = [
-        utstedt('EO-1', [], [{ ...f1, frister: [frist(1, 20), frist(2, 5)] }]),
-        bestridelsen(['F1']),
-        {
-          handling: 'krav',
-          sak: 'KOE-2',
-          navn: 'K2-x',
-          spor: 'frist',
-          frister: [frist(1, 40)],
-        },
-        utstedt(
-          'EO-2',
-          ['KOE-2'],
-          [
-            { ...f1, navn: 'F2', gjelder: ['K2-x'], frister: [frist(1, 25)] },
-            { ...f1, navn: 'F3', erstatter: ['F1'], frister: [frist(1, 10), frist(2, 5)] },
-          ]
-        ),
-      ] as Forloep['steg'];
-      const saker = ['EO-1', 'KOE-2', 'EO-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
-      const linjer = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'EO-2');
-      const setning = (dager: number, navn: string, forskjellen: string) =>
-        `Det samlede oppgjøret for F1 i endringsordre EO-1 blir ${dager} dager for frist ${navn}. ${forskjellen}`;
-      expect(linjer.filter((l) => / blir /.test(l))).toEqual([
-        setning(35, '2 Overtakelse', 'Det er 15 dager mer enn før.'),
-        setning(5, '3 Mekanisk ferdigstillelse', 'Det er det samme som før.'),
-      ]);
     });
 
     it('kravposten uten beløp sier hvilken av de bestridte postene den gjelder (EO-U75)', async () => {

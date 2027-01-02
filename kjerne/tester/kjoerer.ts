@@ -342,9 +342,6 @@ export class Kjoering {
           gjelder: Array.isArray(x.gjelder)
             ? x.gjelder.map((g: string) => postId(x, g))
             : postId(x, x.gjelder as string),
-          ...(Array.isArray(x.erstatter)
-            ? { erstatter: x.erstatter.map((g: string) => this.navn.id(g)) }
-            : {}),
         }));
     // #3175: EO-sakene med utsagnene sakene bestrider, som serveren leser.
     const endringsordrene = new Map<string, LestAnnenSak>();

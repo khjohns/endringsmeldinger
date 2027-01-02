@@ -1,6 +1,6 @@
 /**
  * En post er bestridt når det står et krav mot den, eller når partene er enige om noe som ikke er ført i en
- * endringsordre (#3303, svaret på spørsmål 26 i #3670). Forløpene er fra
+ * endringsordre (EO-U99, #3303). Forløpene er fra
  * https://github.com/khjohns/endringsmeldinger/issues/3303#issuecomment-8304424899.
  */
 
