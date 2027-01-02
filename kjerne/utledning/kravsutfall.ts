@@ -1,5 +1,5 @@
 import type { GodtattInnsigelse, Kravspor, Kravsutfall, Standpunkt } from '../typer.ts';
-import { dagsvarene, utregningIFristen } from '../spor/frist/format.ts';
+import { innholdIFristen, utregningIFristen } from '../spor/frist/format.ts';
 import { besvarteKravposter } from '../spor/vederlag/utledning.ts';
 import { betingelsenFraForholdet } from './gjeldende.ts';
 import type { Utledning } from './typer.ts';
@@ -23,17 +23,16 @@ export function utfalletIKravsporet(
   const krav = u.spor[spor].gjeldendeKrav!;
   const betinget = betingelsenFraForholdet(u, spor) ? { betinget: true as const } : {};
   if (spor === 'frist') {
-    const innsigelsene = new Map(
-      utregningIFristen(svar.utregning).frister.map((r) => [r.gjelder, r.innsigelser])
-    );
+    const rader = utregningIFristen(svar.utregning).frister;
     return {
       ...betinget,
-      poster: dagsvarene(krav, svar).map((p) => {
-        const innsigelser = innsigelsene.get(p.id)!.map(innsigelsen);
+      poster: innholdIFristen(krav).frister.map((p, i) => {
+        const rad = rader[i]!;
+        const innsigelser = rad.innsigelser.map(innsigelsen);
         return {
           gjelder: p.id,
-          krevd: { dager: p.krevd },
-          godtatt: { dager: p.dager },
+          krevd: { dager: p.dager },
+          godtatt: { dager: rad.godkjent_dager },
           ...(innsigelser.length ? { innsigelser } : {}),
         };
       }),

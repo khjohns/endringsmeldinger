@@ -28,7 +28,6 @@ import {
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
-import { kravversjonene } from '../../utledning/krevdefrister.ts';
 import { dageneFristenHar } from '../../utledning/oppgjoeret.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
@@ -125,7 +124,7 @@ export function fristeneIKravetStrider(
 ): { avvisning: Avvisning; grunn: string; toGanger: number | null } | null {
   const strid = stridenIFristene(
     k.innhold as Parameters<typeof stridenIFristene>[0],
-    kravversjonene(u.spor.frist),
+    u.spor.frist.krav,
     false,
     u.bortfalt.frist.krav
   );

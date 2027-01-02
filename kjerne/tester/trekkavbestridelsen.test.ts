@@ -300,6 +300,22 @@ describe('vederlaget', () => {
     expect(await bestrider([...steg, hele], 'KOE-3')).toEqual([]);
   });
 
+  it('en kravpost kan ikke trekkes i brevet som godtar avslaget på den', async () => {
+    const avslaatt = [
+      ...toPoster,
+      krav([mot('V1', 300_000), mot('V2', 80_000)]),
+      svar('S2', [godkjenner('P1', 240_000), { post: 'P2', vurdering: 'avslaatt' }], [forholdet]),
+    ];
+    const godtar = (post: string) => ({ ...godta('S2-v'), trekker_bestridelsen: [post] });
+    expect(await avvisningen(avslaatt, godtar('V2'))).toEqual({
+      regel: 'KRAVET_GJELDER_POSTEN',
+      melding:
+        'Post V2 i endringsordre EO-1 er fortsatt med i kravet om vederlagsjustering. Bestridelsen av posten kan ikke trekkes i det samme brevet som svaret godtas. Posten er ikke lenger bestridt når svaret er godtatt, hvis hele kravet mot posten er avslått.',
+    });
+    expect(await regelen(avslaatt, godtar('V1'))).toBe('KRAVET_GJELDER_POSTEN');
+    expect(await bestrider([...avslaatt, godta('S2-v')], 'KOE-2')).toEqual(['V1']);
+  });
+
   it('bare det som er bestridt i saken, kan trekkes', async () => {
     expect(await regelen([...bareV1, utenV2], utenV2)).toBe('UTSAGNET_ER_IKKE_BESTRIDT');
     expect(await regelen([...bareV1, trekket(2, 'forhold')], utenV2)).toBe('SAK_AVSLUTTET');
@@ -775,9 +791,8 @@ describe('fristen', () => {
       ];
       const svart = await medGodtatt(steg, nyttSvar(2, [14], 'S3-f', 'S2-f'));
       expect(await perFrist([...svart, aksepten(2, 'S3-f')])).toEqual({ 1: 14 });
-      const trukket = { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] };
-      const utenF1Her = await medGodtatt(steg.slice(0, -1), trukket);
-      expect(await regelen(utenF1Her, nyttSvar(2, [14], 'S3-f', 'S2-f'))).toBe('KRAV_TRUKKET');
+      const medTrekket = { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] };
+      expect(await regelen(steg.slice(0, -1), medTrekket)).toBe('KRAVET_GJELDER_POSTEN');
     });
 
     it.each([
@@ -785,9 +800,8 @@ describe('fristen', () => {
       ['i et dokument lagt til i ettertid', { sendt: '2026-09-20' }],
     ])('et trekk står når et senere svar godtas %s', async (_, mer: Data) => {
       const steg = [
-        ...krevd.slice(0, 2),
-        fristkravet(2, [20, 12]),
-        svaret(2, [0, 0]),
+        ...krevd,
+        svaret(2, [0]),
         { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] },
       ];
       const svart = await medGodtatt(steg, nyttSvar(2, [11], 'S3-f', 'S2-f'));

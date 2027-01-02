@@ -57,11 +57,13 @@ import {
   somStaar,
   staarEtterAvslaget,
   fristenErIEnAnnenPost,
-  gjelderBareNoe,
   ikkeLengerIFristkravet,
+  kravetGjelder,
+  posteneMaaNevnes,
   utsagneneDetGjelder,
   utsagneneFristenGjelder,
   utsagnetKravpostenBestrider,
+  type Oppgjoersendring,
 } from '../utledning/oppgjoeret.ts';
 import type { Bestridelsen, Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
@@ -397,7 +399,7 @@ function endringsordrenSakenBestrider(
 
 /**
  * Det som hindrer at bestridelsen av utsagnene i `k` trekkes: et av dem er ikke bestridt, eller kravet
- * som står etter brevet, eller svaret på det, gjelder det fortsatt (EO-U96).
+ * som står etter brevet, gjelder det (EO-U96). Et avslag som godtas i brevet, endrer ikke det (EO-U93).
  */
 export function trekketAvBestridelsen(k: Kommando, u: Utledning): Avvisning | null {
   const ider = trekkerBestridelsenAv(k);
@@ -413,37 +415,23 @@ export function trekketAvBestridelsen(k: Kommando, u: Utledning): Avvisning | nu
     const krevd = detSomStaarEtter(k, spor, u, alle);
     const igjen = trukne.filter((b) => krevd.some((x) => gjelderSammePost(b, x)));
     if (!igjen.length) continue;
-    const { emne } = posteneSomEmne(somStaar(igjen), 'avslaget i endringsordren');
+    const { emne, ordet } = posteneSomEmne(somStaar(igjen), 'avslaget i endringsordren');
+    const iKravet = `${emne} er fortsatt med i kravet om ${spor === 'frist' ? 'fristforlengelse' : 'vederlagsjustering'}.`;
+    if (k.type !== 'aksept')
+      return avvis(
+        'KRAVET_GJELDER_POSTEN',
+        `${iKravet} Trekk også denne delen av kravet i det samme brevet.`
+      );
+    const naarSvaretErGodtatt =
+      k.spor === spor
+        ? ` ${stor(ordet)} er ikke lenger bestridt når svaret er godtatt, hvis hele kravet mot ${ordet} er avslått.`
+        : '';
     return avvis(
       'KRAVET_GJELDER_POSTEN',
-      `${emne} er fortsatt med i kravet om ${spor === 'frist' ? 'fristforlengelse' : 'vederlagsjustering'}. Trekk også denne delen av kravet i det samme brevet.`
+      `${iKravet} Bestridelsen av ${ordet} kan ikke trekkes i det samme brevet som svaret godtas.${naarSvaretErGodtatt}`
     );
   }
-  return fristenGjelderOgsaaAndre(k, u, trukne);
-}
-
-/**
- * En frist i kravet som står etter brevet, gjelder både en post bestridelsen trekkes for, og en annen. Da
- * må en ny versjon av kravet si hvor mange dager som kreves for den andre (EO-U96).
- */
-function fristenGjelderOgsaaAndre(
-  k: Kommando,
-  u: Utledning,
-  trukne: readonly BestridtUtsagn[]
-): Avvisning | null {
-  const krav = u.spor.frist.gjeldendeKrav;
-  if (!krav || ('spor' in k && k.spor === 'frist' && k.type !== 'aksept')) return null;
-  const trekkes = (b: BestridtUtsagn) => trukne.some((x) => gjelderSammePost(b, x));
-  const gjelderBegge = innholdIFristen(krav).frister.some((f) => {
-    const mot = bestridtAvFristen(u.bestridelsen!.utsagn, f);
-    return mot.some(trekkes) && !mot.every(trekkes);
-  });
-  return gjelderBegge
-    ? avvis(
-        'FRISTKRAVET_ER_UKLART',
-        'Kravet om fristforlengelse har en frist som også gjelder en post eller et avslag som fortsatt er bestridt. Send en ny versjon av kravet i det samme brevet, og oppgi hva det gjelder.'
-      )
-    : null;
+  return null;
 }
 
 /** Utsagnene kravet i sporet gjelder etter brevet med `k`. */
@@ -455,19 +443,17 @@ function detSomStaarEtter(
 ): BestridtUtsagn[] {
   if (k.type === 'krav' && k.spor === spor)
     return utsagneneDetGjelder(alle, { krav: { spor, innhold: k.innhold } });
-  const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor[spor];
-  if (!krav || (k.type === 'trekk' && k.spor === spor)) return [];
-  const over =
-    k.type === 'aksept' && k.spor === spor && svar
-      ? utsagneneDetGjelder(alle, { krav, avslag: svar })
-      : [];
-  return utsagneneDetGjelder(alle, { krav }).filter((b) => !over.includes(b));
+  const krav = u.spor[spor].gjeldendeKrav;
+  return krav && !(k.type === 'trekk' && k.spor === spor)
+    ? utsagneneDetGjelder(alle, { krav })
+    : [];
 }
 
-/** Utsagnene fristkravet gjelder eller ikke lenger gjelder, når det ikke gjelder alle. */
+/** Utsagnene brevet sier at fristkravet gjelder, eller ikke lenger gjelder (`kravetGjelder`). */
 function utsagneneFristkravetNevner(k: Pick<Krav, 'innhold'>, u: Utledning): string[] {
   const alle = u.bestridelsen?.utsagn ?? [];
-  return gjelderBareNoe(alle, k)
+  const { kravet, fristene } = kravetGjelder(alle, k);
+  return kravet || fristene.length
     ? [
         ...bestridtAvFristkravet(alle, k),
         ...ikkeLengerIFristkravet(alle, k, u.spor.frist.gjeldendeKrav),
@@ -633,9 +619,7 @@ function utsagneneISvaret(
 ): BestridtUtsagn[] {
   const { krav, gjeldendeSvar } = u.spor[spor];
   const besvart = krav.find((x) => x.id === gjeldendeSvar?.gjelder);
-  return besvart && gjeldendeSvar
-    ? utsagneneDetGjelder(bestridt, { krav: besvart, svar: gjeldendeSvar })
-    : [];
+  return besvart ? utsagneneDetGjelder(bestridt, { krav: besvart }) : [];
 }
 
 /** Henvisningsraden i EO-saken for bestridelsen i brevet `rad`, eller `null` uten bestridelse. */
@@ -801,11 +785,12 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
       ? dageneBlir(innholdIFristen(krav).frister, bestridt)
       : posteneBlir(krevdIVederlaget(krav), bestridt);
   const mindre = endringene.filter((x) => x.forskjellen < 0);
-  const nevnt = k.spor === 'frist' && gjelderBareNoe(bestridt, krav) ? null : undefined;
+  const nevnt = (x: Oppgjoersendring) =>
+    x.spor === 'frist' && posteneMaaNevnes(x, bestridt, krav) ? null : undefined;
   return mindre.length
     ? avvis(
         'KRAVET_ER_LAVERE',
-        `${mindre.map((x) => endringsteksten(x, 'krav', nevnt)).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
+        `${mindre.map((x) => endringsteksten(x, 'krav', nevnt(x))).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
       )
     : null;
 }

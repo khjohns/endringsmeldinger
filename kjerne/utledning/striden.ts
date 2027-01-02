@@ -7,7 +7,6 @@ import type { Dokument, Krav, Svar, Utsagn as Utsagnet } from '../typer.ts';
 import { akseptenStrider } from './aksepten.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import { kontrollerI } from './kontroller.ts';
-import { kravversjonene } from './krevdefrister.ts';
 import type { Utledning } from './typer.ts';
 
 /** VS-U146 punkt 7 og 20. I en avsluttet eller stengt sak er det fremdeles mulig å rette en dato. */
@@ -55,11 +54,7 @@ const sperret = (u: Utledning): string | null =>
 function kravetStrider(k: Krav, u: Utledning): string | null {
   const l = sperret(u);
   if (l) return `en kravversjon etter at ${l}`;
-  const poster = kontrollerI(k.spor).kravet(
-    k,
-    kravversjonene(u.spor[k.spor]),
-    u.bortfalt[k.spor].krav
-  );
+  const poster = kontrollerI(k.spor).kravet(k, u.spor[k.spor].krav, u.bortfalt[k.spor].krav);
   return poster ? `en kravversjon som ${poster}` : null;
 }
 

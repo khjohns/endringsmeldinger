@@ -290,25 +290,19 @@ export const godkjennerDager = (utregning: Record<string, unknown>): boolean =>
  */
 export type Dagsvaret = FristIKravet & { krevd: number; avslaatt: boolean };
 
-/**
- * Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. En frist som var ute av kravet da svaret
- * ble sendt, har ikke noe svar. Tomt uten en utregning.
- */
+/** Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. Tomt uten en utregning. */
 export function dagsvarene(krav: Krav, { utregning }: Pick<Svar, 'utregning'>): Dagsvaret[] {
   if (!('frister' in utregning)) return [];
-  const radene = new Map(utregningIFristen(utregning).frister.map((r) => [r.gjelder, r]));
-  return innholdIFristen(krav).frister.flatMap((f) => {
-    const rad = radene.get(f.id);
-    return rad
-      ? [
-          {
-            ...f,
-            dager: rad.godkjent_dager,
-            krevd: f.dager,
-            avslaatt: rad.resultat === 'avslaatt',
-          },
-        ]
-      : [];
+  const rader = utregningIFristen(utregning).frister;
+  return innholdIFristen(krav).frister.map((f) => {
+    const rad = rader.find((r) => r.gjelder === f.id);
+    if (!rad) throw new Uforstaatt(`svaret: utregningen har ingen rad for fristen ${f.id}`);
+    return {
+      ...f,
+      dager: rad.godkjent_dager,
+      krevd: f.dager,
+      avslaatt: rad.resultat === 'avslaatt',
+    };
   });
 }
 

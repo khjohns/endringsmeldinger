@@ -12,7 +12,6 @@ import {
   fristkravet,
   fristpost,
   kjoert,
-  nyttSvar,
   svaret,
   utledningen,
 } from '#kjerne/tester/postforloep.ts';
@@ -229,9 +228,12 @@ it('K10: kortet med kravet og svaret viser ikke frist 1 når bestridelsen av F1 
     [1, 20],
     [2, 12],
   ]);
-  const trukket = [...steg, { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] }];
+  const utenF1 = fristkravet(2, [null, 12], 'K3', {
+    trekker: ['Overtakelse'],
+    trekker_bestridelsen: ['F1'],
+  });
+  const trukket = [...steg, utenF1];
   expect(await fristeneIKortet(trukket)).toEqual([[2, 12]]);
-  expect(await fristeneIKortet([...trukket, nyttSvar(2, [11], 'S3-f', 'S2-f')])).toEqual([[2, 12]]);
 });
 
 // EO-U95, lesning i.
