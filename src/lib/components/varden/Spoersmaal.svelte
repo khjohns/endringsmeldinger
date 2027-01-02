@@ -44,7 +44,8 @@
 >
   {#if tittel}
     <div class="sp-hode">
-      <h3 {id}>
+      <!-- Overskriften tar imot fokus når handlingen ved den forsvinner (WCAG 2.4.3). -->
+      <h3 {id} tabindex="-1">
         {#if tillegg}{`${tittel} · `}<span class="num">{tillegg}</span>{:else}{tittel}{/if}
       </h3>
       {#if handling}<span class="handling">{@render handling()}</span>

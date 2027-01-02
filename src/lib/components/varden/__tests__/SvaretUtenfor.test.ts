@@ -237,7 +237,7 @@ describe('flaten i svaret på fristkravet (GR-U43, GR-U47, U-9 i BF-08)', () => 
     await ja('Ble det varslet uten ugrunnet opphold?');
     await ja('Er fremdriften hindret av forholdet?');
     await ja('Ble kravet spesifisert uten ugrunnet opphold?');
-    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn dagene som gjenstår' }));
   };
 
   it('brevet uten henvisning har forbeholdet, og «Gå til forholdet» åpner forholdet', async () => {

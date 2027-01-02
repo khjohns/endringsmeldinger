@@ -23,6 +23,7 @@
     foersteFelt,
     kontrollerVedFerdig,
     valgene,
+    sumrad,
   }: {
     poster: readonly P[];
     /** Starten på ID-ene i lista, så feltene i posten kan nås fra oppsummeringen. */
@@ -49,6 +50,8 @@
     kontrollerVedFerdig?: (p: P) => string | null;
     /** Valgene i den åpne posten. */
     valgene: Snippet<[P]>;
+    /** Raden under postene, med summene i kolonnen for svaret. `null` når det ikke er noen sum. */
+    sumrad?: { navn: string; summer: { tekst: string; beloep: string }[] } | null;
   } = $props();
 
   const flere = $derived(poster.length > 1);
@@ -163,6 +166,24 @@
     </li>
   {/each}
 </ul>
+{#if flere && sumrad !== undefined}
+  <!-- Regionen står også uten summer, så den leses opp når summene kommer. -->
+  <div aria-live="polite">
+    {#if sumrad}
+      <div class="postlinje sum">
+        <h4>{sumrad.navn}</h4>
+        <dl>
+          {#each sumrad.summer as s (s.tekst)}
+            <div>
+              <dt>{s.tekst}:</dt>
+              <dd>{s.beloep}</dd>
+            </div>
+          {/each}
+        </dl>
+      </div>
+    {/if}
+  </div>
+{/if}
 
 <style>
   .poster {
@@ -243,6 +264,28 @@
     padding: 0;
     list-style: none;
   }
+  .sum {
+    border-bottom: var(--rule);
+  }
+  .sum dl {
+    grid-column: 3 / -1;
+    display: grid;
+    gap: var(--spacing-1);
+    font-size: 14px;
+  }
+  .sum dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-2);
+  }
+  .sum dt {
+    color: var(--ink-2);
+  }
+  .sum dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
   /* Vilkåret har samme skrift som i panelet (`Standpunktlinje`). */
   .vilkaar {
     color: var(--ink-3);
@@ -264,6 +307,8 @@
       grid-template-columns: minmax(0, 1fr) auto;
     }
     .postlinje > div:first-child,
+    .postlinje > h4,
+    .sum dl,
     .krav,
     .lest {
       grid-column: 1;

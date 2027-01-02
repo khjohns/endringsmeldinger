@@ -47,6 +47,7 @@ import {
   kravposterI,
   svarenePaaKravpostene,
   svaretGjelderEtVarsel,
+  utregningIVederlaget,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
@@ -654,6 +655,31 @@ export function nyttSvarIUtkastet(u: Utledning, etter: Utledning | null, spor: S
   if (!etter) return null;
   const kjent = new Set(u.spor[spor].svar.map((x) => x.id));
   return etter.spor[spor].svar.find((x) => !kjent.has(x.id)) ?? null;
+}
+
+export interface Svarsummene {
+  /** Navnet på sumraden i brevet. */
+  navn: string;
+  /** Summen i tabellen over kravpostene i brevet. */
+  iBrevet: number;
+  /** Summen når ingen av innsigelsene fører frem, eller `null` når den er den samme (#3760). */
+  utenInnsigelsene: number | null;
+}
+
+/**
+ * Summene i svaret på vederlagskravet, eller `null` når tabellen i brevet ikke har en sum for det
+ * byggherren godkjenner.
+ */
+export function svarsummene(svar: Svar, u: Utledning): Svarsummene | null {
+  const brevtekst = dokumentene(u).find((d) => d.id === svar.dokument)?.brevtekst ?? [];
+  const sumraden = brevtekst
+    .flatMap((a) => (a.oppbygning?.art === 'blankett' ? a.oppbygning.ruter : []))
+    .flatMap((r) => (r.art === 'tabell' && r.gjelder === 'kravpost' && r.sum ? [r.sum] : []))[0];
+  const navn = sumraden?.flatMap((c) => c.tekst).find((l) => l.art === 'tekst')?.tekst;
+  const iBrevet = sumraden?.at(-1)?.tekst.find((l) => l.art === 'beloep')?.beloep;
+  if (navn === undefined || iBrevet === undefined) return null;
+  const sum = utregningIVederlaget(svar.utregning).subsidiaert_godkjent_beloep ?? iBrevet;
+  return { navn, iBrevet, utenInnsigelsene: sum === iBrevet ? null : sum };
 }
 
 /** Dagen brevet ble sendt, slik avsenderen oppga den, eller dagen det ble sendt herfra. */

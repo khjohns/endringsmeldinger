@@ -248,8 +248,10 @@
   $effect.pre(() => {
     for (const f of frister) valg.frister[f.id] ??= tomFrist();
   });
-  function godkjennAlle() {
-    for (const f of frister) (valg.frister[f.id] ??= tomFrist()).dager ??= 'alle';
+  const utenDager = $derived(frister.filter((f) => fristvalget(valg, f.id).dager === null));
+  async function godkjennAlle() {
+    for (const f of utenDager) (valg.frister[f.id] ??= tomFrist()).dager = 'alle';
+    await fokuser(() => document.getElementById(`${uid}-sp-dager`));
   }
 
   // Svaret uten begrunnelsene og forbeholdet, så det ikke regnes på nytt for hvert tegn i et
@@ -1045,7 +1047,7 @@
       aktiv={foersteSporsmaal === 'dager' || foersteSporsmaal === 'dager_maatte_forstaa'}
       tittel={FRISTSVAR.dagerTittel}
       hjemmel={['33.5', '33.7']}
-      handling={flere ? alleFristene : undefined}
+      handling={flere && utenDager.length ? alleFristene : undefined}
     >
       {#if flere}<p class="dempet">{FRISTSVAR.ettSvarPerFrist}</p>{/if}
       <Postliste

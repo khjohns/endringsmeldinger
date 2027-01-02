@@ -143,12 +143,15 @@ export const SKJEMA = haerdet({
   beloepSpoersmaal: 'Hvor mye av beløpet godkjenner du?',
   kravpostene: 'Kravpostene',
   ettSvarPerPost: 'Ett svar per kravpost. Åpne en kravpost for å svare på den.',
-  godkjennAlleFormer: 'Godkjenn fast sum for alle kravpostene',
-  godkjennAlle: 'Godkjenn alle beløpene',
+  godkjennAlleFormer: 'Godkjenn fast sum for kravpostene som gjenstår',
+  godkjennAlle: 'Godkjenn beløpene som gjenstår',
   // Med en kravpost etter en beregningsregel (U-9 i BF-14).
-  godkjennAlleFormerRegel: 'Godta oppgjørsformen totalentreprenøren krever for alle kravpostene',
-  godkjennAlleFormerBlandet: 'Godkjenn fast sum og godta beregningsreglene for alle kravpostene',
-  godkjennAlleFaste: 'Godkjenn alle kravpostene med fast sum som tilbudt',
+  godkjennAlleFormerRegel:
+    'Godta oppgjørsformen totalentreprenøren krever for kravpostene som gjenstår',
+  godkjennAlleFormerBlandet:
+    'Godkjenn fast sum og godta beregningsreglene for kravpostene som gjenstår',
+  summenIBrevet: 'Summen i brevet',
+  summenUtenInnsigelsene: 'Hvis ingen av innsigelsene fører frem',
   teTilbyr: (beloep: number, pns?: string) =>
     `Totalentreprenøren tilbyr fast sum, ${kroner(beloep)}${pns ? ` · PNS ${pns}` : ''}`,
   /**
@@ -387,7 +390,7 @@ export const FRISTSVAR = haerdet({
   spesifisertForSent: 'Spesifisert for sent',
   dagerTittel: 'Fristforlengelse',
   ettSvarPerFrist: 'Ett svar per frist. Åpne en frist for å svare på den.',
-  godkjennAlle: 'Godkjenn alle dagene',
+  godkjennAlle: 'Godkjenn dagene som gjenstår',
   teKrever: (n: number) => `Totalentreprenøren krever ${dager(n)}`,
   maatteForstaaEtikett: 'Dagene du måtte forstå at totalentreprenøren hadde krav på',
   maatteForstaaHjelp: (grense: number | undefined) =>

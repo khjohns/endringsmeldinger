@@ -118,16 +118,18 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
     brevtråden (se «Farge som betyr noe», #3085).
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
-- **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
-  Rett under svaret som gjør svarene under subsidiære, står setningen «Svarene under er
-  subsidiære.», med kravposten når innsigelsen bare rammer én av flere kravposter i lista. Over hvert
-  spørsmål som følger, står ordet «Subsidiært» som dempet tekst, i samme familie som «Valgfri» og
-  henvisningen, uten flate, ramme eller merke. Skjemaet skiller ikke lagene: ett ord også ved
-  flere lag (#3024). Ordet åpner lista «Gjelder hvis» med én linje per innsigelse spørsmålet
-  bygger på, med en kantlinje til venstre, og spørsmålet selv står kort (#1391). Hver linje
-  lenker til feltet sitt. Grunnen fra svaret på forholdet har ikke noe felt i skjemaet, så den åpner
-  siden for forholdet, og utkastet beholdes (#1412). Skjermleseren får lista med spørsmålet også når den er lukket.
-  Lagene skal komme fra kjernen (#1400).
+- **Vilkåret for et svar får ingen farge.** Det skilles med tekst og form (#197). Over et spørsmål
+  som bare gjelder hvis en innsigelse ikke fører frem, står en lukket liste som dempet tekst, i
+  samme familie som «Valgfri» og henvisningen, uten flate, ramme eller merke. Lista har én linje per
+  innsigelse spørsmålet bygger på, med en kantlinje til venstre, og spørsmålet selv står kort
+  (#1391). Hver linje lenker til feltet sitt. Grunnen fra svaret på forholdet har ikke noe felt i
+  skjemaet, så den åpner siden for forholdet, og utkastet beholdes (#1412). Skjermleseren får lista
+  med spørsmålet også når den er lukket. Vilkårene kommer fra kjernen (#1400).
+  - I svaret på vederlagskravet heter lista «Gjelder hvis». Ordet «subsidiært» brukes ikke, og det
+    står ingen setning under svaret (OV-U155, #3631).
+  - I de andre svarskjemaene heter den «Subsidiært», ett ord også ved flere innsigelser. Rett under
+    svaret som gjør svarene under subsidiære, står «Svarene under er subsidiære.», med fristen når
+    det bare gjelder én av flere (#3024).
 - **Byggherrens tidligere svar står over spørsmålet om varselet** (`Svarhistorikk`): datoen, brevet,
   standpunktet, kravet det gjaldt og begrunnelsen i brevet, på `--surface-inset`. «Vis til» setter en
   setning inn i begrunnelsen én gang og flytter fokus dit
@@ -423,7 +425,7 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
 - **En lenkeknapp som åpenbart er en handling, er dempet** (`dempet` i `Knapp`): den står alene
   på en fast plass til høyre i en rad eller ved en overskrift og begynner med et verb, som
   «Send innlegg», «Send varsel» og «Endre» ved en kravpost. «Fjern posten» og «Trekk …» står fast
-  til høyre i foten til den åpne posten, og «Godkjenn alle dagene» til høyre for overskriften
+  til høyre i foten til den åpne posten, og «Godkjenn dagene som gjenstår» til høyre for overskriften
   «Fristforlengelse» i fristsvaret, med hjemmelen på linja under (#3142). «Legg til» har pluss
   foran og står også uten understrek til pekeren kommer. Den har primærfargen uten
   understrek og vanlig vekt, og får understreken ved pekeren og fokus. En lenke i løpende
@@ -686,7 +688,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
     at saken kan være opprettet (U-12 i BF-05). Brevet har den stiplede kanten, men ikke stempelet
     «Utkast · ikke sendt», for det kan være sendt. Det vises i stedet for skjemaet til serveren har
     svart, også etter en ny lasting (#3748). Datoen i brevet er «Settes ved sending», og
-    avkrysningen før sendingen vises ikke (#3670).
+    avkrysningen før sendingen vises ikke (#3670). På smal skjerm står meldingen i den faste linja
+    rett over knappen (#3760).
   - Når brevet er sendt, står «Sendt <dato> kl. <tid>» over arket, ved lenken tilbake til saken
     ([LV-U102](../docs/plans/vedtak.md#lv-u102)). Kvitteringen står under den og over arket, så
     den synes uten å bla, og leveringen til Catenda står i samme melding (oppdragsgiver 23.12,

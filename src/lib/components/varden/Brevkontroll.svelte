@@ -429,14 +429,16 @@
                   ? USIKKERT_UTFALL.proevIgjen
                   : sendTekst}
             </Knapp>
+            {#if proevIgjen && !kjernesak.sender}
+              <Melding art="info" ikon role="alert">
+                <strong>{usikkert.tittel}</strong>
+                <p>{usikkert.forklaring}</p>
+                {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
+                {#if teamhindring}<p>{teamhindring}</p>{/if}
+              </Melding>
+            {/if}
           </div>
           {#if proevIgjen && !kjernesak.sender}
-            <Melding art="info" ikon role="alert">
-              <strong>{usikkert.tittel}</strong>
-              <p>{usikkert.forklaring}</p>
-              {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
-              {#if teamhindring}<p>{teamhindring}</p>{/if}
-            </Melding>
             {#if gjenopptar}{@render laast?.()}{/if}
           {:else if harSendt && kjernesak.feil && !kjernesak.sender}
             <Melding art="feil">
@@ -558,6 +560,7 @@
   }
   .sendeknapp {
     display: grid;
+    gap: var(--spacing-3);
   }
   .avkryss {
     display: flex;
@@ -602,8 +605,23 @@
       background: var(--surface);
       border-top: var(--rule-strong);
     }
+    /* Forklaringen står rett over knappen i den faste linja, så den synes uten å bla. */
+    .sendeknapp > :global(.melding) {
+      order: -1;
+    }
     .kontroll :global(:focus-visible) {
       scroll-margin-bottom: var(--sendeknappens-hoeyde);
+    }
+  }
+  /* Ved 400 % forstørrelse ville linja med forklaringen dekket hele vinduet (WCAG 1.4.10). */
+  @media (max-width: 1180px) and (max-height: 360px) {
+    .kontroll:has(.sendeknapp > :global(.melding)) {
+      padding-bottom: 0;
+    }
+    .sendeknapp:has(> :global(.melding)) {
+      position: static;
+      padding: 0;
+      border-top: 0;
     }
   }
 </style>
