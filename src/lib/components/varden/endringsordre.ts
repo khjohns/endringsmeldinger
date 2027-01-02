@@ -91,9 +91,13 @@ const tomPost = (k: KravISkjemaet, id: string): Postutkast =>
         id,
         spor: 'frist',
         kravene: [k.noekkel],
-        // En post med dagene i enigheten gjengir den (EO-U49 punkt 25, EO-U52).
+        // En post med dagene i enigheten gjengir den (EO-U49 punkt 25, EO-U52), og en frist det ikke er
+        // krevd noe for, har dagene som står (EO-U84).
         dager: Object.fromEntries(
-          k.frister.map((f) => [f.noekkel, k.enighet?.[f.noekkel]?.toString() ?? ''])
+          k.frister.map((f) => {
+            const dager = k.enighet?.[f.noekkel] ?? (f.krevd === null ? f.staar : undefined);
+            return [f.noekkel, dager?.toString() ?? ''];
+          })
         ),
       };
 
@@ -222,7 +226,9 @@ export function postfeil(
 /** Det kravet krever, i kolonnen «Krevd»: hovedlinja og linja under, per frist i fristkravet. */
 export function kravverdi(k: KravISkjemaet): [string, string | null][] {
   if (k.spor === 'frist')
-    return k.frister.map((f) => [dager(f.krevd), k.frister.length > 1 ? f.betegnelse : null]);
+    return k.frister.flatMap((f): [string, string | null][] =>
+      f.krevd === null ? [] : [[dager(f.krevd), k.frister.length > 1 ? f.betegnelse : null]]
+    );
   const form = ENDRINGSORDREN.formnavn[k.justert ? 'justerte' : k.oppgjoersform];
   if (k.oppgjoersform === 'tilbud' && k.beloep !== null) return [[kroner(k.beloep), form]];
   if (k.oppgjoersform === 'regningsarbeid' && k.overslag !== null)

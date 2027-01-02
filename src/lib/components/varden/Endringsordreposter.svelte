@@ -330,7 +330,13 @@
           : iPosten.length > 1
             ? ENDRINGSORDREN.antallDagerSamlet
             : ENDRINGSORDREN.antallDager}
-        hjelp={avtalt !== undefined ? ENDRINGSORDREN.enigeOm(dager(avtalt), f.betegnelse) : null}
+        hjelp={f.krevd === null && f.staar !== undefined
+          ? ENDRINGSORDREN.staarUendret(dager(f.staar))
+          : avtalt !== undefined
+            ? ENDRINGSORDREN.enigeOm(dager(avtalt), f.betegnelse)
+            : f.staar !== undefined
+              ? ENDRINGSORDREN.medDagerSomStaar(dager(f.staar))
+              : null}
         enhet="dager"
         bredde="tall"
         inputmode="numeric"

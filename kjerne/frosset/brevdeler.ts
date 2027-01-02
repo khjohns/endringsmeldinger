@@ -100,6 +100,8 @@ export interface Saken {
   bestridelsen?: OmtaltBestridelse;
   /** EO-U95, EO-U96: de bestridte utsagnene et trekk av bestridelsen eller et fristkrav nevner. */
   omtalteUtsagn?: OmtalteUtsagn;
+  /** Utsagnene om fristen som er bestridt når brevet med et fristkrav er sendt (`bestridtMedFristkravet`). */
+  bestridtOmFristen?: readonly BestridtUtsagn[];
 }
 
 /** Utsagn saken bestrider, omtalt, etter ID-en, og endringsordren de står i. */

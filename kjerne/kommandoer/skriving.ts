@@ -12,6 +12,7 @@ import { kjentVarsel, varseletNaa } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import {
   bestridelsen,
+  bestridtMedFristkravet,
   sperrenForPosten,
   medBestridteUtsagn,
   trekketAvBestridelsen,
@@ -52,6 +53,7 @@ import { lagBrevtekst, lagDeresRef, lagViserTil } from '../frosset/brevtekst.ts'
 import {
   BrevetAvvises,
   KanIkkeUttrykkes,
+  trukketBestridelse,
   UtdypningUtenPunkt,
   type OmtalteUtsagn,
   type Saken,
@@ -1161,6 +1163,7 @@ function brevtekstFor(
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {
     const omForholdet = svaretPaaForholdet(u);
+    const fristkrav = dokument.krav.find((x) => x.spor === 'frist');
     const saken: Saken = {
       sakskode,
       tittel: sak.tittel,
@@ -1197,6 +1200,11 @@ function brevtekstFor(
       },
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
       ...(omtalte ? { omtalteUtsagn: omtalte } : {}),
+      ...(fristkrav && u.bestridelsen
+        ? {
+            bestridtOmFristen: bestridtMedFristkravet(fristkrav, trukketBestridelse(dokument), u),
+          }
+        : {}),
     };
     const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
     const paaberopelsen = (gjelder: string) => {

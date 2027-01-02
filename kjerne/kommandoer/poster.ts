@@ -4,11 +4,12 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
-import { liste, stor } from '../frosset/ordlyd.ts';
-import { omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
+import { dager, stor } from '../frosset/ordlyd.ts';
+import { omtalenAvPosten, posteneMedEndringsordren } from '../frosset/oppgjoerstekst.ts';
 import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
-import { fristnoekkel } from '../spor/frist/format.ts';
+import { betegnelsen, fristnoekkel } from '../spor/frist/format.ts';
+import { fristMedDager } from '../spor/frist/ordlyd.ts';
 import type { enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
 import { kraveneSomStaar } from '../utledning/bestridelsen.ts';
@@ -302,15 +303,10 @@ export function posteneSomEmne(
   avslaget: string
 ): { emne: string; ordet: string } {
   if (!postene.length) return { emne: stor(avslaget), ordet: 'avslaget' };
-  const navnene = new Map<string, string[]>();
-  for (const { navn, endringsordre } of postene)
-    navnene.set(endringsordre, [...(navnene.get(endringsordre) ?? []), navn]);
-  const emne = liste(
-    [...navnene].map(
-      ([eo, n]) => `${n.length > 1 ? 'postene' : 'post'} ${liste(n)} i endringsordre ${eo}`
-    )
-  );
-  return { emne: stor(emne), ordet: postene.length > 1 ? 'postene' : 'posten' };
+  return {
+    emne: stor(posteneMedEndringsordren(postene)),
+    ordet: postene.length > 1 ? 'postene' : 'posten',
+  };
 }
 
 /**
@@ -385,10 +381,30 @@ function detPosteneErstatter(
         'AVSLAATT_OG_ERSTATTET',
         `Byggherren avslår kravet mot ${x.omtale}, så det står. En post kan ikke erstatte det i samme endringsordre.`
       );
-    const hinder = erstatterne.length ? fradragetErstattes(x, sak, erstatterne) : null;
+    const hinder = erstatterne.length
+      ? (fradragetErstattes(x, sak, erstatterne) ?? fristenMangler(x, erstatterne))
+      : null;
     if (hinder) return hinder;
   }
   return ut;
+}
+
+/** EO-U73, EO-U84: postene som erstatter en post, har alle fristene i den, også dem som står uendret. */
+function fristenMangler(
+  { b }: BestridtISaken,
+  erstatterne: readonly PostIKommandoen[]
+): Avvisning | null {
+  const med = new Set(
+    erstatterne.flatMap((p) => (p.spor === 'frist' ? p.frister.map(fristnoekkel) : []))
+  );
+  for (const post of somStaar([b]))
+    for (const f of post.spor === 'frist' ? post.frister : [])
+      if (!med.has(fristnoekkel(f)))
+        return avvis(
+          'FRISTEN_MANGLER_I_POSTEN',
+          `${stor(posteneMedEndringsordren([post]))} gir ${fristMedDager(betegnelsen(f), f.dager)}. Posten som erstatter den, må også ha denne fristen. Oppgi ${dager(f.dager)} hvis antallet skal stå.`
+        );
+  return null;
 }
 
 /**
@@ -515,8 +531,8 @@ function gjengirEnigheten(
   const enighet = x?.sak.enighet;
   if (!enighet) return null;
   if (erstatter.some(({ b }) => !x.kravet.bestrider?.includes(b.id))) return null;
-  const dager = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
-  if (dager.size !== enighet.dager.size) return null;
-  for (const [k, d] of enighet.dager) if (dager.get(k) !== d) return null;
+  const iPosten = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
+  if (iPosten.size !== enighet.dager.size) return null;
+  for (const [k, d] of enighet.dager) if (iPosten.get(k) !== d) return null;
   return enighet.holder;
 }

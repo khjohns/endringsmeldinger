@@ -299,21 +299,55 @@ export function dageneBlir(
   });
 }
 
+/** Dagene i postene bak `bestridt` som ingen av `endringer` gjelder, per frist. De står uendret (EO-U84). */
+export function dageneUtenEndring(
+  bestridt: readonly BestridtUtsagn[],
+  endringer: readonly Fristendring[]
+): Fristendring[] {
+  const perFrist = new Map<string, Fristendring>();
+  for (const post of somStaar(bestridt))
+    for (const { dager, ...frist } of fristeneI([post])) {
+      const noekkel = fristnoekkel(frist);
+      const endres = endringer.some(
+        (e) => fristnoekkel(e.frist) === noekkel && e.staar.some((p) => p.id === post.id)
+      );
+      if (endres) continue;
+      const foer = perFrist.get(noekkel);
+      perFrist.set(noekkel, {
+        spor: 'frist',
+        staar: [...(foer?.staar ?? []), post],
+        frist,
+        blir: (foer?.blir ?? 0) + dager,
+        forskjellen: 0,
+      });
+    }
+  return [...perFrist.values()];
+}
+
 /**
- * Postene som står når svaret avslår alt som er krevd mot dem, og det svaret gjør de andre fristene i
- * kravet til. Avslås bare noe av det som er krevd mot en post, står dagene for den fristen.
+ * Dagene etter svaret: postene som står når svaret avslår alt som er krevd mot dem, det svaret gjør
+ * fristene i de andre postene til, og dagene i de postene som det ikke er krevd noe for. Avslås bare noe
+ * av det som er krevd mot en post, står dagene for den fristen.
  */
 export function dageneEtterSvaret(
   svarene: readonly Dagsvaret[],
   bestridt: readonly BestridtUtsagn[]
-): { staar: StaaendePost[]; endringer: Fristendring[] } {
+): { staar: StaaendePost[]; endringer: Fristendring[]; uendret: Fristendring[] } {
   const avslaatt = avslaattOmFristen(svarene, bestridt);
   const resten = bestridt.filter((b) => !avslaatt.includes(b));
   const blir = svarene.flatMap((f) => {
-    const dager = f.avslaatt ? dageneFristenHar(f, resten) : f.dager;
-    return dager === undefined ? [] : [{ ...f, dager }];
+    if (!f.avslaatt) return [f];
+    const mot = bestridtAvFristen(bestridt, f);
+    return mot.length && mot.every((b) => avslaatt.includes(b))
+      ? []
+      : [{ ...f, dager: dageneFristenHar(f, resten) ?? 0 }];
   });
-  return { staar: somStaar(avslaatt), endringer: dageneBlir(blir, resten) };
+  const endringer = dageneBlir(blir, resten);
+  return {
+    staar: somStaar(avslaatt),
+    endringer,
+    uendret: dageneUtenEndring(bestridtAvFristene(resten, svarene), endringer),
+  };
 }
 
 /**

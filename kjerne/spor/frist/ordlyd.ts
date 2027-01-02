@@ -126,6 +126,17 @@ export const FRISTEN_I_BLANKETTEN = {
   kommerITillegg: (poster: string[]) => `Dagene i ${liste(poster)} kommer i tillegg.`,
   trekketOgEndringsordren: ' Trekket endrer ikke fristforlengelsen i endringsordren.',
 
+  /** EO-U84: dagene i de bestridte postene som det ikke er krevd noe for. */
+  staarUendret: (
+    fristene: readonly { poster: string; flere: boolean; frist: string; dager: number }[]
+  ) =>
+    [
+      ...fristene.map(
+        (f) =>
+          `${stor(f.poster)} gir ${f.flere ? 'til sammen ' : ''}${fristMedDager(f.frist, f.dager)}.`
+      ),
+      'Totalentreprenøren krever ingen endring av disse dagene.',
+    ].join(' '),
   foerKravet,
   alleredeKrevd: (frister: readonly { navn: string; dager: number }[]) =>
     frister.length

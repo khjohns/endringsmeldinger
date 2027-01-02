@@ -4,10 +4,16 @@
  * Utsagnene og deres spor står i bestridelsen, frosset da den ble sendt (`BestridtUtsagn`).
  */
 
+import { innholdIFristen, type FristIKravet } from '../spor/frist/format.ts';
 import type { BestridtUtsagn, Kravet } from '../typer.ts';
 import { gjeldendeKravene } from './endringsordre.ts';
 import { erOver } from './krevdefrister.ts';
-import { gjelderSammePost } from './oppgjoeret.ts';
+import {
+  bestridtAvFristen,
+  dageneBlir,
+  dageneUtenEndring,
+  gjelderSammePost,
+} from './oppgjoeret.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
@@ -34,6 +40,22 @@ export function kraveneSomStaar(u: Utledning): Kravet[] {
     const bestrider = k.bestrider.filter((id) => bestridt.has(id));
     return bestrider.length ? [{ ...k, bestrider }] : [];
   });
+}
+
+/**
+ * Fristene byggherren tar stilling til i posten som svarer på fristkravet `kravet` (`kraveneSomStaar`): dem
+ * totalentreprenøren krever, og dagene i de samme postene som det ikke er krevd noe for (EO-U84).
+ */
+export function fristeneTilPosten(
+  u: Utledning,
+  kravet: Kravet
+): { krevd: FristIKravet[]; uendret: ReturnType<typeof dageneUtenEndring> } {
+  const krav = u.spor.frist.gjeldendeKrav;
+  const frister = krav ? innholdIFristen(krav).frister : [];
+  if (!kravet.bestrider) return { krevd: frister, uendret: [] };
+  const mot = (u.bestridelsen?.utsagn ?? []).filter((b) => kravet.bestrider!.includes(b.id));
+  const krevd = frister.filter((f) => bestridtAvFristen(mot, f).length);
+  return { krevd, uendret: dageneUtenEndring(mot, dageneBlir(krevd, mot)) };
 }
 
 /** De bestridte utsagnene som virker: ikke opphevet, og ikke gjort opp av en ny endringsordre. */

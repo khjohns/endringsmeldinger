@@ -12,7 +12,7 @@ import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
-import { dageneFristenHar } from '../../utledning/oppgjoeret.ts';
+import { dageneEtterSvaret, dageneFristenHar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
   dagsvarene,
@@ -190,21 +190,23 @@ export function forlengelseneISaken(u: Utledning): {
 
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
- * `fristnoekkel`, også en frist med 0 dager. `null` uten en
- * enighet med virkning, etter de samme vilkårene som `dageneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * `fristnoekkel`, også en frist med 0 dager og dagene i postene som står uendret (EO-U84). `null` uten en
+ * enighet med virkning, etter de samme vilkårene som `dageneISaken`, og når enigheten bare er at postene
+ * står. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
   u: Utledning
 ): { holder: string; dager: ReadonlyMap<string, number> } | null {
-  const s = u.spor.frist;
-  if (!s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
-  const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
+  const { enighet } = u.spor.frist;
+  const dagene = enighet && dageneISaken(u);
+  if (!dagene) return null;
+  const { endringer, uendret } = dageneEtterSvaret(dagene.frister, u.bestridelsen?.utsagn ?? []);
   const dager = new Map<string, number>();
-  for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
-    const f = frister.get(gjelder);
-    if (f) dager.set(fristnoekkel(f), d);
+  for (const { frist, blir } of [...endringer, ...uendret]) {
+    const noekkel = fristnoekkel(frist);
+    dager.set(noekkel, (dager.get(noekkel) ?? 0) + blir);
   }
-  return dager.size ? { holder: s.enighet.holder, dager } : null;
+  return dager.size ? { holder: enighet.holder, dager } : null;
 }
 
 export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>

@@ -21,13 +21,18 @@ import {
   standpunktsledd,
 } from '../../frosset/blankettdeler.ts';
 
-import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
+import {
+  endringsteksten,
+  posteneMedEndringsordren,
+  staarSomFoer,
+} from '../../frosset/oppgjoerstekst.ts';
 import {
   bestridtAvFristkravet,
   bestridtAvKravet,
   dageneBlir,
   dageneEtterSvaret,
   dageneSomStaar,
+  dageneUtenEndring,
   gjelderBareNoe,
   ikkeLengerIFristkravet,
 } from '../../utledning/oppgjoeret.ts';
@@ -223,6 +228,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
     ? [...standpunktsledd(BLANKETT.kreverSomSvar), ...ledd(` ${BLANKETT.svarPaaForesporselen}`)]
     : standpunktsledd(varselet.length ? BLANKETT.kreverFoelgende : BLANKETT.krever);
   const staar = dageneSomStaar(b.t.j.bestridt);
+  const endringer = dageneBlir(frister, b.t.j.bestridt);
   const somOmtalt = (f: FristIKravet): OmtaltFrist => ({
     navn: betegnelsen(f),
     medNummer: !!f.nummer,
@@ -274,9 +280,8 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           );
         }),
         ...posteneKravetGjelder(k, b),
-        ...endringene(dageneBlir(frister, b.t.j.bestridt), 'krav', k, b.t.j).map((x) =>
-          felt(ledd(x))
-        ),
+        ...endringene(endringer, 'krav', k, b.t.j).map((x) => felt(ledd(x))),
+        ...fristeneSomStaar(dageneUtenEndring(b.t.saken.bestridtOmFristen ?? [], endringer)),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {
@@ -285,6 +290,25 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
     },
   ];
 }
+
+/** Fristene i postene som er bestridt, og som det ikke er krevd noe for (EO-U84). */
+const fristeneSomStaar = (uendret: ReturnType<typeof dageneUtenEndring>): Blankettdel['ruter'] =>
+  uendret.length
+    ? [
+        felt(
+          ledd(
+            BLANKETT.staarUendret(
+              uendret.map((x) => ({
+                poster: posteneMedEndringsordren(x.staar),
+                flere: x.staar.length > 1,
+                frist: betegnelsen(x.frist),
+                dager: x.blir,
+              }))
+            )
+          )
+        ),
+      ]
+    : [];
 
 /**
  * EO-U96: utsagnene kravet gjelder, når det ikke gjelder alle. Har brevet trukket kravet for eller bestridelsen

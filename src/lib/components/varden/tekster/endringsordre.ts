@@ -118,6 +118,11 @@ export const ENDRINGSORDREN = haerdet({
   antallDager: 'Antall dager fristen forlenges',
   antallDagerSamlet: 'Antall dager fristen forlenges for kravene samlet',
   enigeOm: (dager: string, frist: string) => `Partene er enige om ${dager} for ${frist}.`,
+  /** EO-U84: dagene i de bestridte postene som det ikke er krevd noe for. */
+  staarUendret: (dager: string) =>
+    `Posten som er bestridt, gir ${dager}. Totalentreprenøren krever ingen endring av dem.`,
+  medDagerSomStaar: (dager: string) =>
+    `De bestridte postene gir også ${dager} som totalentreprenøren ikke krever endret. Ta dem med i antallet.`,
   avvikerFraEnigheten: 'Posten avviker fra den registrerte enigheten.',
   brukDagene: (dager: string) => `Bruk ${dager}`,
   ferdig: 'Ferdig',

@@ -107,6 +107,17 @@ export const bestridelseneIEndringsordren = (journal: readonly Domenehendelse[])
       : []
   );
 
+/** KOE-ene endringsordren omfatter, og dem som har bestridt utsagn i den. Brevene i KOE-ene kan nevne dem. */
+export function sakeneIEndringsordren(journal: readonly Domenehendelse[]): string[] {
+  const utsagnet = endringsordrebrevet(journal)?.utsagn[0];
+  return [
+    ...new Set([
+      ...(utsagnet?.art === 'endringsordre' ? utsagnet.omfatter : []),
+      ...bestridelseneIEndringsordren(journal).map((b) => b.sak),
+    ]),
+  ];
+}
+
 /** Hvorfor kjernen ikke forstår hendelsen i en EO-sak, eller `null`. */
 function grunnen(
   h: Domenehendelse,

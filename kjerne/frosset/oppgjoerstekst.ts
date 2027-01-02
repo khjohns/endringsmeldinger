@@ -36,6 +36,18 @@ export interface Beloepsendringen {
 export const omtalenAvPosten = (p: StaaendePost): string =>
   ENDRINGSORDRENS_ORD.erstatter.post(p.navn, p.endringsordre);
 
+/** Postene samlet per endringsordre, inne i en setning: «postene F1 og F2 i endringsordre EO-1». */
+export function posteneMedEndringsordren(postene: readonly StaaendePost[]): string {
+  const navnene = new Map<string, string[]>();
+  for (const { navn, endringsordre } of postene)
+    navnene.set(endringsordre, [...(navnene.get(endringsordre) ?? []), navn]);
+  return liste(
+    [...navnene].map(
+      ([eo, n]) => `${n.length > 1 ? 'postene' : 'post'} ${liste(n)} i endringsordre ${eo}`
+    )
+  );
+}
+
 /**
  * Hvem som mener at posten eller fristen skal bli det, eller `null` når endringsordren gjør det.
  * `samletFor` er utsagnene når flere poster erstatter dem.

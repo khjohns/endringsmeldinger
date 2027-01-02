@@ -44,6 +44,7 @@ import {
 import {
   bestridtAvFristen,
   bestridtAvFristkravet,
+  bestridtAvKravet,
   bestridtAvKravposten,
   dageneBlir,
   dageneFristenHar,
@@ -472,6 +473,26 @@ function utsagneneFristkravetNevner(k: Pick<Krav, 'innhold'>, u: Utledning): str
         ...ikkeLengerIFristkravet(alle, k, u.spor.frist.gjeldendeKrav),
       ].map((b) => b.id)
     : [];
+}
+
+/** De bestridte utsagnene om fristen som fortsatt er bestridt når kravet er sendt, også dem uten krav (EO-U97). */
+export function bestridtMedFristkravet(
+  k: Pick<Krav, 'innhold'>,
+  trekkes: readonly string[],
+  u: Utledning
+): BestridtUtsagn[] {
+  const alle = bestridtAvKravet(u.bestridelsen?.utsagn ?? [], { spor: 'frist' });
+  const iKravet = bestridtAvFristkravet(alle, k);
+  const foer = ikkeOpphevet(u);
+  const ute = [
+    ...ikkeLengerIFristkravet(alle, k, u.spor.frist.gjeldendeKrav),
+    ...alle.filter((b) => trekkes.includes(b.id)),
+  ];
+  return alle.filter(
+    (b) =>
+      iKravet.includes(b) ||
+      (foer.includes(b) && !ute.some((trukket) => gjelderSammePost(b, trukket)))
+  );
 }
 
 /**
