@@ -107,3 +107,4 @@ F1 gir 12 dager og F2 gir 3 dager for Ferdigstillelse, i den samme endringsordre
 | SF-03 | Lagt til: F1 gir også 6 dager for en delfrist | Til sammen 15 dager for Ferdigstillelse. De 6 dagene står bare i F1 | EO-U101, lesning b |
 | SF-04 | Lagt til: Dagene i F2 ble avklart i et tidligere brev | Til sammen 15 dager for Ferdigstillelse | EO-U101, lesning d |
 | SF-05 | Lagt til: Bare F1 gjelder Ferdigstillelse. En tidligere endringsordre ga 3 dager for den | 12 dager for Ferdigstillelse, uten noen sum | EO-U101, lesning c |
+| SF-06 | Lagt til: F1 erstatter 10 dager i en tidligere endringsordre | Til sammen 15 dager for Ferdigstillelse. Ved F1 står det at det er 2 dager mer enn før | EO-U101, lesning h, EO-U73 punkt 2 |
