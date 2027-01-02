@@ -89,17 +89,13 @@ export function dagendringen(
 }
 
 /**
- * Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. Oppgir fristkravet
- * hvilke poster det gjelder (`bestrider`), nevner setningen dem, for andre poster kan ha dager for den
- * samme fristen (EO-U96).
+ * Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. Gjelder fristkravet
+ * ikke alt som er bestridt (`medPostene`), nevner setningen postene, for andre poster kan ha dager for
+ * den samme fristen (EO-U96).
  */
-export const endringsteksten = (
-  e: Oppgjoersendring,
-  kilden: Kilden,
-  bestrider?: readonly string[]
-): string =>
+export const endringsteksten = (e: Oppgjoersendring, kilden: Kilden, medPostene = false): string =>
   e.spor === 'frist'
-    ? dagendringen(e, kilden, undefined, bestrider && e.staar.map(omtalenAvPosten))
+    ? dagendringen(e, kilden, undefined, medPostene ? e.staar.map(omtalenAvPosten) : undefined)
     : beloepsendringen(
         { blir: e.blir, foer: e.foer, posten: liste(e.staar.map(omtalenAvPosten)) },
         kilden

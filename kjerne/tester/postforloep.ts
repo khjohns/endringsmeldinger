@@ -81,19 +81,27 @@ export const bestridelsen = (n: number, eo: number, utsagn: string[]): Handling 
   underkategori: 'endringsordre',
   bestrider: { sak: `EO-${eo}`, utsagn },
 });
+/**
+ * Kravet med dagene for frist 1, 2 og så videre. `null` er en frist det ikke kreves noe for, og `bestrider`
+ * er det alle fristene i kravet gjelder.
+ */
 export const fristkravet = (
   n: number,
-  dager: number[],
+  dager: (number | null)[],
   navn = `K${n}-f`,
-  mer: Data = {}
-): Handling => ({
-  handling: 'krav',
-  sak: `KOE-${n}`,
-  spor: 'frist',
-  navn,
-  frister: dager.map((d, i) => ({ frist_id: i + 1, dager: d })),
-  ...mer,
-});
+  { bestrider, ...mer }: Data = {}
+): Handling => {
+  const frister = (mer.frister ??
+    dager.flatMap((d, i) => (d === null ? [] : [{ frist_id: i + 1, dager: d }]))) as Data[];
+  return {
+    handling: 'krav',
+    sak: `KOE-${n}`,
+    spor: 'frist',
+    navn,
+    ...mer,
+    frister: frister.map((f) => ({ ...(bestrider ? { bestrider } : {}), ...f })),
+  };
+};
 export const vederlagskravet = (n: number, belop: number, navn = `K${n}-v`): Handling => ({
   handling: 'krav',
   sak: `KOE-${n}`,

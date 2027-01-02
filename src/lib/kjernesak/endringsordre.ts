@@ -16,7 +16,7 @@ import {
   enighetensVirkning,
   enighetenOmDagene,
   fristnoekkel,
-  fristeneSomErKrevd,
+  innholdIFristen,
   innholdIVederlaget,
   KJERNE,
   kraveneISaken,
@@ -253,7 +253,7 @@ export function kraveneIKoeSaken(
     const felles = { noekkel: kravetsNoekkel(k.gjelder, k.saerskilt), sakId, gjelder: k.gjelder };
     if (k.spor === 'frist') {
       const frister = u.spor.frist.gjeldendeKrav
-        ? fristeneSomErKrevd(u, u.spor.frist.gjeldendeKrav)
+        ? innholdIFristen(u.spor.frist.gjeldendeKrav).frister
         : [];
       return {
         ...felles,

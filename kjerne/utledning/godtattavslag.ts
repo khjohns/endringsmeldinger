@@ -4,7 +4,7 @@
  * `ikkeOpphevet` i `bestridelsen.ts`.
  */
 
-import { betegnelsen, dagsvarene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
+import { betegnelsen, dagsvarene, fristnoekkel, type Dagsvaret } from '../spor/frist/format.ts';
 import {
   beloepeneILeddene,
   krevdIVederlaget,
@@ -15,7 +15,7 @@ import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
 import { alleKravene } from './bortfallet.ts';
 import {
   avslaattOmFristen,
-  bestridtAvFristkravet,
+  bestridtAvFristen,
   somStaar,
   vederlagskravetPerPost,
 } from './oppgjoeret.ts';
@@ -86,35 +86,29 @@ export function fristavslagene(
   enighet: Enighet
 ): ReadonlyMap<string, PostMedDager[]> {
   const { svar, krav } = svaretOgKravet(u, enighet);
-  const bestridt = bestridtAvFristkravet(u.bestridelsen?.utsagn ?? [], krav);
+  const bestridt = u.bestridelsen?.utsagn ?? [];
   if (!bestridt.length) return new Map();
   const svarene = dagsvarene(krav, svar);
-  const avslaatt = new Set(svarene.filter((f) => f.avslaatt).map(fristnoekkel));
-  const fristene = innholdIFristen(krav).frister;
-  const iKravet = new Set(fristene.map(fristnoekkel));
+  const iKravet = new Set(svarene.map(fristnoekkel));
+  const heltAvslaatt = avslaattOmFristen(svarene, bestridt);
   const dageneI = (utsagn: readonly BestridtUtsagn[]) =>
     somStaar(utsagn).flatMap((p) =>
       p.spor === 'frist'
         ? p.frister.map((f) => ({ post: postnavnet(p), f, noekkel: fristnoekkel(f) }))
         : []
     );
-  const staar = dageneI(bestridt);
-  const heltAvslaatt = dageneI(avslaattOmFristen(svarene, bestridt));
   /**
    * Har ingen av postene fristen, er det dagene kravet ikke nevner, som står, i postene der hele
    * kravet er avslått.
    */
-  const dagene = (noekkel: string): PostMedDager[] => {
-    const forFristen = staar.filter((x) => x.noekkel === noekkel);
+  const dagene = (frist: Dagsvaret): PostMedDager[] => {
+    const mot = bestridtAvFristen(bestridt, frist);
+    const forFristen = dageneI(mot).filter((x) => x.noekkel === fristnoekkel(frist));
     return forFristen.length
       ? forFristen.map(({ post, f }) => ({ ...post, dager: f.dager }))
-      : heltAvslaatt
+      : dageneI(mot.filter((b) => heltAvslaatt.includes(b)))
           .filter((x) => !iKravet.has(x.noekkel))
           .map(({ post, f }) => ({ ...post, dager: f.dager, frist: betegnelsen(f) }));
   };
-  return new Map(
-    fristene
-      .filter((f) => avslaatt.has(fristnoekkel(f)))
-      .map((f) => [f.id, dagene(fristnoekkel(f))])
-  );
+  return new Map(svarene.filter((f) => f.avslaatt).map((f) => [f.id, dagene(f)]));
 }

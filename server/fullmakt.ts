@@ -4,7 +4,6 @@
  * er kjernens utregning (B-13). Fristdagene verdsettes per frist med satsen og datoen i
  * fristtabellen (`server/kontraktsfrister.ts`).
  */
-import { fristeneSomErKrevd } from '../kjerne/utledning/krevdefrister.ts';
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
 import { svaretsVarsel } from '../kjerne/kommandoer/standpunkter.ts';
@@ -14,6 +13,7 @@ import {
   utregningForSvarutkast,
 } from '../kjerne/kommandoer/nyttelast.ts';
 import {
+  innholdIFristen,
   innsigelsenIFristen,
   type InnsigelseIFristen,
   utregningIFristen,
@@ -253,11 +253,10 @@ export function fullmaktsverdi(
       tell(del, [godkjent, subsidiaer], [ukjent, ukjent]);
       continue;
     }
-    const fristId = new Map(fristeneSomErKrevd(u, krav).map((f) => [f.id, f.frist_id]));
+    const fristId = new Map(innholdIFristen(krav).frister.map((f) => [f.id, f.frist_id]));
     const [fraHoved, fraSub] = [hovedlinjer.length, subsidiaerlinjer.length];
     let [h, sub] = [0, 0];
     for (const rad of utregningIFristen(r).frister) {
-      if (!fristId.has(rad.gjelder)) continue;
       const id = fristId.get(rad.gjelder);
       if (rad.godkjent_dager === undefined)
         throw new Error('Et svar fra løsningen oppgir dagene for fristen i det første laget');
@@ -326,7 +325,7 @@ function kravverdi(
       [],
     ];
   const linjer: Fristverdi[] = [];
-  const verdi = fristeneSomErKrevd(u, krav).reduce(
+  const verdi = innholdIFristen(krav).frister.reduce(
     (sum, f) => sum + verdsett(f.frist_id, f.dager, linjer),
     0
   );

@@ -28,6 +28,7 @@ import {
   dageneBlir,
   dageneEtterSvaret,
   dageneSomStaar,
+  gjelderBareNoe,
   ikkeLengerIFristkravet,
 } from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
@@ -273,8 +274,8 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           );
         }),
         ...posteneKravetGjelder(k, b),
-        ...dageneBlir(frister, bestridtAvFristkravet(b.t.j.bestridt, k)).map((x) =>
-          felt(ledd(endringsteksten(x, 'krav', innholdIFristen(k).bestrider)))
+        ...endringene(dageneBlir(frister, b.t.j.bestridt), 'krav', k, b.t.j).map((x) =>
+          felt(ledd(x))
         ),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
@@ -286,16 +287,16 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
 }
 
 /**
- * EO-U96: utsagnene kravet gjelder, når det oppgir dem. Har brevet trukket kravet for eller bestridelsen
+ * EO-U96: utsagnene kravet gjelder, når det ikke gjelder alle. Har brevet trukket kravet for eller bestridelsen
  * av en annen post med den samme fristen, kommer dagene i den i tillegg.
  */
 function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] {
-  const { frister, bestrider } = innholdIFristen(k);
-  if (!bestrider) return [];
+  const bestridt = b.t.j.bestridt;
+  if (!gjelderBareNoe(bestridt, k)) return [];
   const { omtalt, endringsordre } = omtaltI(b.t.saken);
   const navnene = (ider: readonly string[]) => ider.map((id) => omtalt(id).navn);
-  const bestridt = b.t.j.bestridt;
-  const fristene = new Set(frister.map(fristnoekkel));
+  const bestrider = bestridtAvFristkravet(bestridt, k).map((x) => x.id);
+  const fristene = new Set(innholdIFristen(k).frister.map(fristnoekkel));
   const forrige = k.erstatter ? b.t.j.krav(k.erstatter) : null;
   const ikkeLengerMed = ikkeLengerIFristkravet(bestridt, k, forrige);
   const sammeFrist = bestridtAvKravet(bestridt, { spor: 'frist' })
@@ -779,16 +780,21 @@ function svaretISammendraget(
   });
 }
 
+/** Det kravet eller svaret gjør dagene i postene til. Uten en post som står, er det ikke noe å endre. */
+const endringene = (
+  endringer: ReturnType<typeof dageneBlir>,
+  kilden: 'krav' | 'svar',
+  krav: Krav,
+  j: Journalen
+): string[] =>
+  endringer
+    .filter((x) => x.staar.length)
+    .map((x) => endringsteksten(x, kilden, gjelderBareNoe(j.bestridt, krav)));
+
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
 function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
-  const { staar, endringer } = dageneEtterSvaret(
-    dagsvarene(krav, s),
-    bestridtAvFristkravet(j.bestridt, krav)
-  );
-  return [
-    ...endringer.map((x) => endringsteksten(x, 'svar', innholdIFristen(krav).bestrider)),
-    ...staarSomFoer(staar),
-  ];
+  const { staar, endringer } = dageneEtterSvaret(dagsvarene(krav, s), j.bestridt);
+  return [...endringene(endringer, 'svar', krav, j), ...staarSomFoer(staar)];
 }
 
 /** Standpunktet i `v` med begrunnelsen. */

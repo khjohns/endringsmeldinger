@@ -23,7 +23,6 @@ import type {
   Fristutregning,
   Hjemmel,
   Krav,
-  Postfrist,
   Standpunkt,
   Standpunktsart,
   Fristinnsigelse,
@@ -87,6 +86,8 @@ export const svaretGjelderFristvarselet = (svar: Pick<Svar, 'standpunkter'>): bo
   fristvarseletsHjemmel(svar) !== null;
 
 const DAGER: Skjema = { type: 'integer', minimum: 1 };
+/** EO-U73, EO-U96: de bestridte utsagnene fristen gjelder. */
+const BESTRIDER: Skjema = liste(ID);
 
 /**
  * Én frist i kravet med dagene for den (KA-U73, KA-U74, KA-U79): en frist i fristtabellen for
@@ -94,6 +95,7 @@ const DAGER: Skjema = { type: 'integer', minimum: 1 };
  * kontrakten gir den. I kommandoen sender klienten bare `frist_id` og dagene for en registrert
  * frist, og `id` bare for å erstatte en frist som ikke er registrert. Serveren setter `id`, og
  * nummeret og navnet fra fristtabellen (`kommandoer/skriving.ts`). Kravet har ingen sum (U-1).
+ * `bestrider` er utsagnene fristen gjelder i en KOE som bestrider (`medBestridteUtsagn`).
  */
 function fristIKravet(lagret: boolean): Skjema {
   return {
@@ -104,11 +106,12 @@ function fristIKravet(lagret: boolean): Skjema {
           frist_id: { type: 'integer', minimum: 1 },
           ...(lagret ? { nummer: TEKST, navn: TEKST } : {}),
           dager: DAGER,
+          bestrider: BESTRIDER,
         },
         lagret ? ['id', 'frist_id', 'navn', 'dager'] : ['frist_id', 'dager']
       ),
       objekt(
-        { id: ID, nummer: TEKST, navn: TEKST, dager: DAGER },
+        { id: ID, nummer: TEKST, navn: TEKST, dager: DAGER, bestrider: BESTRIDER },
         lagret ? ['id', 'navn', 'dager'] : ['navn', 'dager']
       ),
     ],
@@ -146,8 +149,7 @@ export const FORESPORSLER = liste(
 
 /**
  * Innholdet i fristkravet, lagret eller i kommandoen, etter `KRAVINNHOLD`. `trekker` er fristene
- * fra forrige versjon TE trekker (KA-U76), og `bestrider` de bestridte utsagnene kravet gjelder når det
- * ikke gjelder alle om fristen (EO-U96).
+ * fra forrige versjon TE trekker (KA-U76).
  */
 export function fristinnhold(lagret: boolean): {
   properties: Skjema;
@@ -158,7 +160,6 @@ export function fristinnhold(lagret: boolean): {
     properties: {
       frister: liste(fristIKravet(lagret)),
       trekker: liste(ID),
-      bestrider: { ...liste(ID), minItems: 1 },
       svarer_paa: FORESPORSLER,
       viser_til: liste(lagret ? VARSEL_OM_FRISTEN : FRISTVARSELVALG),
     },
@@ -228,6 +229,8 @@ export interface FristIKravet {
   nummer?: string;
   navn: string;
   dager: number;
+  /** De bestridte utsagnene fristen gjelder, i en KOE som bestrider. */
+  bestrider?: string[];
 }
 
 /** En frist i en ny kravversjon, lagret eller i kommandoen, der feltene ikke er kontrollert. */
@@ -246,7 +249,6 @@ export interface Fristinnhold {
   viser_til: readonly VarselOmFristen[];
   frister: FristIKravet[];
   trekker: string[];
-  bestrider?: string[];
 }
 
 /** Fristkravet i kravet. */
@@ -255,7 +257,6 @@ export const innholdIFristen = (krav: Pick<Krav, 'innhold'>): Fristinnhold => ({
   viser_til: krav.innhold.viser_til as Fristinnhold['viser_til'],
   frister: krav.innhold.frister as FristIKravet[],
   trekker: (krav.innhold.trekker as string[] | undefined) ?? [],
-  bestrider: krav.innhold.bestrider as string[] | undefined,
 });
 
 /** Fristen slik kontrakten betegner den: nummeret, når den har et, og navnet (U-1). */
@@ -287,28 +288,31 @@ export const godkjennerDager = (utregning: Record<string, unknown>): boolean =>
  * Det svaret prinsipalt sier om en frist i kravet, og dagene kravet har for den. `avslaatt` er at
  * kravet om fristen er avslått, også når varselet kom for sent (EO-U73 ledd 1).
  */
-export type Dagsvaret = Postfrist & { krevd: number; avslaatt: boolean };
+export type Dagsvaret = FristIKravet & { krevd: number; avslaatt: boolean };
 
-/** Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. Tomt uten en utregning. */
+/**
+ * Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. En frist som var ute av kravet da svaret
+ * ble sendt, har ikke noe svar. Tomt uten en utregning.
+ */
 export function dagsvarene(krav: Krav, { utregning }: Pick<Svar, 'utregning'>): Dagsvaret[] {
   if (!('frister' in utregning)) return [];
-  return innholdIFristen(krav).frister.map((f) => {
-    const { resultat, godkjent_dager: dager } = radenFor(utregning, f.id, 'svaret');
-    return { ...f, dager, krevd: f.dager, avslaatt: resultat === 'avslaatt' };
+  const radene = new Map(utregningIFristen(utregning).frister.map((r) => [r.gjelder, r]));
+  return innholdIFristen(krav).frister.flatMap((f) => {
+    const rad = radene.get(f.id);
+    return rad
+      ? [
+          {
+            ...f,
+            dager: rad.godkjent_dager,
+            krevd: f.dager,
+            avslaatt: rad.resultat === 'avslaatt',
+          },
+        ]
+      : [];
   });
 }
 
 type Data = Record<string, unknown>;
-
-/** Raden for fristen `gjelder` i utregningen. */
-const radenFor = (utregning: Data, gjelder: string, sti: string): Fristrad => {
-  const rad =
-    'frister' in utregning
-      ? utregningIFristen(utregning).frister.find((r) => r.gjelder === gjelder)
-      : undefined;
-  if (!rad) throw new Uforstaatt(`${sti}: utregningen har ingen rad for fristen ${gjelder}`);
-  return rad;
-};
 
 /** Standpunktene som er fristens egne, lest av det lagrede svaret. Rettidigheten leses felles. */
 function standpunktIFristen(e: Data): Standpunkt | null {

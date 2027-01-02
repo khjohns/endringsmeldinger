@@ -28,7 +28,8 @@ import {
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
-import { bestridtAvFristkravet, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import { kravversjonene } from '../../utledning/krevdefrister.ts';
+import { dageneFristenHar } from '../../utledning/oppgjoeret.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
@@ -71,7 +72,6 @@ import {
   innholdIFristen,
   innsigelsenIFristen,
   vilkaarForFriststandpunkt,
-  type FristIKravet,
   type InnsigelseIFristen,
 } from './format.ts';
 import {
@@ -125,7 +125,7 @@ export function fristeneIKravetStrider(
 ): { avvisning: Avvisning; grunn: string; toGanger: number | null } | null {
   const strid = stridenIFristene(
     k.innhold as Parameters<typeof stridenIFristene>[0],
-    u.spor.frist.krav,
+    kravversjonene(u.spor.frist),
     false,
     u.bortfalt.frist.krav
   );
@@ -716,7 +716,9 @@ function fristeneSomLagres(
     const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);
     // `fristIkkeRegistrert` har avvist en frist som ikke står i fristtabellen. Uten den står
     // fristen uten navn, og kjernen forstår ikke kravet den skriver (MM-U2).
-    return f ? { id, ...f, dager: p.dager } : { ...p, id };
+    return f
+      ? { id, ...f, dager: p.dager, ...(p.bestrider ? { bestrider: p.bestrider } : {}) }
+      : { ...p, id };
   });
   return { ...innhold, frister };
 }
@@ -774,25 +776,21 @@ export const SKRIVING_I_FRISTEN = {
 
 /**
  * Fristkravet byggherren godkjente (`Sporsenighetsvei.kravet`). Fristene byggherren ikke ga dager
- * for, og fristene som skal tilbake til dagene som står (EO-U97), trekkes. Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88
- * punkt 13).
+ * for, og dem som skal tilbake til dagene som står (EO-U97), trekkes. Navnet og den registrerte fristen er
+ * fra den siste versjonen med fristen (VS-U88 punkt 13).
  */
 const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, bestridt) => {
   const { sist, forrige } = fristeneISporet(krav, []);
-  const { bestrider } = innholdIFristen(besvart);
-  const staar = dageneSomStaar(bestridtAvFristkravet(bestridt, besvart));
-  const staaende = (f: FristIKravet) => staar.get(fristnoekkel(f));
-  const frister = innholdIFristen(besvart).frister.flatMap(({ id }) => {
-    const frist = sist.get(id)!;
-    const dager = godkjent.get(id) ?? staaende(frist);
-    const tilbake = dager === staaende(frist) && forrige.get(id)?.dager !== dager;
-    return dager === undefined || tilbake ? [] : [{ ...frist, dager }];
+  const frister = innholdIFristen(besvart).frister.flatMap(({ id, bestrider }) => {
+    const dager = godkjent.get(id);
+    const frist = { ...sist.get(id)!, ...(bestrider ? { bestrider } : {}) };
+    return dager === undefined || dager === dageneFristenHar(frist, bestridt)
+      ? []
+      : [{ ...frist, dager }];
   });
-  if (frister.every((f) => f.dager === staaende(f))) return 'trekk';
+  if (!frister.length) return 'trekk';
   const { trekker, uendret } = motForrigeVersjon(frister, [...forrige.values()]);
-  return uendret
-    ? null
-    : { frister, ...(trekker.length ? { trekker } : {}), ...(bestrider ? { bestrider } : {}) };
+  return uendret ? null : { frister, ...(trekker.length ? { trekker } : {}) };
 };
 
 /** KA-U92: `Sporsenighetsvei` i fristen. */

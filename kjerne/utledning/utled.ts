@@ -56,6 +56,7 @@ import {
 import { harGodtattSvarPaaKravet } from './aksepten.ts';
 import { alleKravene } from './bortfallet.ts';
 import { kontrollerAksepter } from './aksepten.ts';
+import { fristkravetNaa } from './krevdefrister.ts';
 import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
 import {
   svaretGjelderEtVarsel,
@@ -208,7 +209,8 @@ export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett
       try {
         const svar = h.dokument.svar.map((s) => {
           if (gjelderBareVarselet(s, foer.elementer[s.gjelder]?.art === 'varsel')) return s;
-          const krav = alleKravene(foer, s.spor).find((k) => k.id === s.gjelder);
+          const sendt = alleKravene(foer, s.spor).find((k) => k.id === s.gjelder);
+          const krav = sendt && fristkravetNaa(foer, sendt);
           const b = s.beslutningsgrunnlag;
           if (
             b.godkjenner_hele_kravet !== undefined &&
@@ -686,7 +688,7 @@ function utledSporene(
   const varsleneVedSvaret = Object.fromEntries(
     [...svareneSomKontrolleres.values()].map((s) => [s.id, varsleneISvaret(s)])
   );
-  return {
+  const u: Utledning = {
     ...ikkeForstaatt(journal, regler, begrensninger),
     forstaatt: true,
     svar,
@@ -703,4 +705,7 @@ function utledSporene(
     bestridelsen,
     paaberopelserUtenVarsel3412,
   };
+  const { frist } = staar;
+  if (frist.gjeldendeKrav) frist.gjeldendeKrav = fristkravetNaa(u, frist.gjeldendeKrav);
+  return u;
 }

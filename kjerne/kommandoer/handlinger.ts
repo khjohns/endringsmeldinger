@@ -25,6 +25,7 @@ import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { trukketBestridelse } from '../frosset/brevdeler.ts';
 import { utsagneneDetGjelder } from '../utledning/oppgjoeret.ts';
+import { kravversjonene } from '../utledning/krevdefrister.ts';
 import { kravsperren } from './nyttelast.ts';
 import type { Kommando } from './kommando.ts';
 import type { Avvisning, BestridtUtsagn } from '../typer.ts';
@@ -244,10 +245,15 @@ export function enighetsveien(
   spor: Kravspor,
   iEnAnnenSak: (k: Kommando) => Avvisning | null
 ): (Enighetsvei & { svar: string }) | null {
-  const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
+  const { gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
   if (forutsetninger({ type: 'krav', spor }, 'TE', u) !== null) return null;
-  const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav, u.bestridelsen?.utsagn ?? []);
+  const vei = veienEtterSvaret(
+    ENIGHETSVEI[spor],
+    sisteSvar,
+    kravversjonene(u.spor[spor]),
+    u.bestridelsen?.utsagn ?? []
+  );
   const nyttSvar = (grunn: Nyttsvargrunn) =>
     ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;
   if (vei?.art !== 'trekk' && bestridelsenErTrukketEtter(u, sisteSvar)) return nyttSvar('sperret');

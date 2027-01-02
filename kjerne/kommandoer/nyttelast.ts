@@ -5,7 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
-import { fristenErIkkeKrevd, kravetIBestridelsen, nulletISvaret } from './bestridelse.ts';
+import { kravetIBestridelsen, nulletISvaret } from './bestridelse.ts';
 import { PARTEN } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
@@ -197,10 +197,7 @@ function kontrollerSvar(
       return avvis('UGYLDIG_VURDERING', `Vurderingene kan ikke regnes ut: ${feil.message}.`);
     throw feil;
   }
-  const sperre =
-    nyttelastI(s.spor).svarsperre(s, krav, u) ??
-    nulletISvaret(s, krav, u) ??
-    fristenErIkkeKrevd(s, server, krav, u);
+  const sperre = nyttelastI(s.spor).svarsperre(s, krav, u) ?? nulletISvaret(s, krav, u);
   if (sperre) return sperre;
   // #520: et felt som ikke gjelder kategorien, avvises av utregningen før dette. Skrivingen
   // registrerer standpunktene og utregningen for brevet her (#814).

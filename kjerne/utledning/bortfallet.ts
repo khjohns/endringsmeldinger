@@ -18,6 +18,7 @@ import {
   type Spor,
   type Svar,
 } from '../typer.ts';
+import { bestridtAvFristkravet, gjelderSammePost } from './oppgjoeret.ts';
 import type { Avslutning, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
@@ -101,7 +102,7 @@ export function utfalletIForholdet(
  */
 export function avslutningeneI(d: Dokument, u: Utledning): Avslutning[] {
   return d.utsagn.flatMap((x): Avslutning[] => {
-    if (x.art !== 'trekk' && x.art !== 'aksept') return [];
+    if (x.art !== 'trekk' && x.art !== 'aksept' && x.art !== 'trekk_av_bestridelse') return [];
     const felles = {
       utsagn: x.id,
       dokument: d.id,
@@ -111,9 +112,26 @@ export function avslutningeneI(d: Dokument, u: Utledning): Avslutning[] {
       const art = akseptenIForholdet(x.gjelder, u);
       return art ? [{ ...felles, art, spor: 'forhold' }] : [];
     }
+    if (x.art === 'trekk_av_bestridelse')
+      return heleFristkravetErTrukket(d, x.utsagn, u)
+        ? [{ ...felles, art: 'trekk', spor: 'frist' }]
+        : [];
     const spor = SPOR.find((n) => u.spor[n].krav.some((k) => k.id === x.gjelder));
     return spor ? [{ ...felles, art: 'trekk', spor }] : [];
   });
+}
+
+/**
+ * Bestridelsen av alt fristkravet gjelder, trekkes i et brev som verken trekker kravet eller har et nytt
+ * (EO-U96).
+ */
+function heleFristkravetErTrukket(d: Dokument, utsagn: readonly string[], u: Utledning): boolean {
+  const krav = u.spor.frist.gjeldendeKrav;
+  if (!krav || d.krav.length || d.utsagn.some((x) => x.art === 'trekk')) return false;
+  const alle = u.bestridelsen?.utsagn ?? [];
+  const trukne = alle.filter((b) => utsagn.includes(b.id));
+  const igjen = alle.filter((b) => !trukne.some((x) => gjelderSammePost(b, x)));
+  return !bestridtAvFristkravet(igjen, krav).length;
 }
 
 /** Det i saken `u` som faller bort med avslutningene i et brev, etter ID-en. */

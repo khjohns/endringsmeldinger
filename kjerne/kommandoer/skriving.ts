@@ -13,6 +13,7 @@ import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import {
   bestridelsen,
   sperrenForPosten,
+  medBestridteUtsagn,
   trekketAvBestridelsen,
   utsagneneBrevetOmtaler,
   type GodtattBestridelse,
@@ -665,8 +666,8 @@ function skriv(
 ): Utfall {
   const form = formen(mottatt);
   if (form) return form;
-  const k = mottatt as Kommando;
   const u = utled(lesJournal(journal, kjerne.leserformat), kjerne.regler);
+  const k = medBestridteUtsagn(mottatt as Kommando, u);
   const lest = u.journal;
   const tidspunkt = kontekst.tidspunkt();
   const bygde: Bygde = new Map();

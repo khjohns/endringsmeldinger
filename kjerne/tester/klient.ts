@@ -451,13 +451,13 @@ const INNHOLD = {
         return String(navn);
       };
       return {
-        frister: (h.frister as Record<string, unknown>[]).map(({ erstatter, ...f }) => ({
+        frister: (h.frister as Record<string, unknown>[]).map(({ erstatter, bestrider, ...f }) => ({
           ...(erstatter === undefined ? {} : { id: idFor(erstatter) }),
           ...f,
+          // EO-U96: etikettene til utsagnene i endringsordren.
+          ...(Array.isArray(bestrider) ? { bestrider: bestrider.map((x) => navn!.id(x)) } : {}),
         })),
         ...(Array.isArray(h.trekker) ? { trekker: h.trekker.map(idFor) } : {}),
-        // EO-U96: etikettene til utsagnene i endringsordren.
-        ...(Array.isArray(h.bestrider) ? { bestrider: h.bestrider.map((x) => navn!.id(x)) } : {}),
       };
     }
     const forrige = u?.spor.frist.gjeldendeKrav;

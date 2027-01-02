@@ -1,20 +1,15 @@
 /**
- * Det totalentreprenøren har sagt om postene og avslagene saken bestrider, og hvilke frister i kravet som
- * fortsatt er krevd (EO-U76, EO-U93 til EO-U97). Fristen leser fila, så den importerer verken
+ * Det totalentreprenøren har sagt om postene og avslagene saken bestrider, og fristkravet slik det
+ * gjelder nå (EO-U76, EO-U93 til EO-U97). Fristen leser fila, så den importerer verken
  * `predikater.ts` eller `endringsordre.ts`, som leser fristen.
  */
 
 import { dokumenterI } from '../format/leser.ts';
-import { innholdIFristen, type FristIKravet } from '../spor/frist/format.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { KRAVSPOR, type BestridtUtsagn, type Krav } from '../typer.ts';
 import { alleKravene } from './bortfallet.ts';
-import {
-  bestridtAvFristkravet,
-  gjelderSammePost,
-  utsagneneDetGjelder,
-  utsagneneFristenGjelder,
-} from './oppgjoeret.ts';
-import type { Utledning } from './typer.ts';
+import { bestridtAvFristen, gjelderSammePost, utsagneneDetGjelder } from './oppgjoeret.ts';
+import type { Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav, et trekk eller en aksept: postene det gjelder, og dem som er bestridt etterpå. */
 interface OmPostene {
@@ -106,27 +101,20 @@ export function ikkeTrukket(u: Utledning): BestridtUtsagn[] {
 }
 
 /**
- * Fristene i `krav` som fortsatt er krevd. En frist er ikke krevd lenger når bestridelsen av alt den
- * gjaldt da kravet ble sendt, er trukket (EO-U76 punkt 1, EO-U84, EO-U96). Er avslaget godtatt uten et
- * trekk, er fristen fortsatt med (EO-U92).
+ * Fristkravet slik det gjelder nå. En frist er ute når bestridelsen av alt den gjelder, er trukket
+ * (EO-U96). Er avslaget godtatt uten et trekk, er fristen fortsatt med (EO-U92). Brevene viser kravet slik
+ * det ble sendt (MM-U50).
  */
-export function fristeneSomErKrevd(u: Utledning, krav: Pick<Krav, 'innhold'>): FristIKravet[] {
-  const { frister } = innholdIFristen(krav);
-  const alle = u.bestridelsen?.utsagn ?? [];
-  if (!alle.length) return frister;
-  const staar = new Set(ikkeTrukket(u));
-  const mot = bestridtAvFristkravet(alle, krav);
-  return frister.filter((f) => {
-    const gjelder = utsagneneFristenGjelder(f, mot);
-    return !gjelder.length || gjelder.some((b) => staar.has(b));
-  });
+export function fristkravetNaa(u: Utledning, krav: Krav): Krav {
+  if (krav.spor !== 'frist' || !u.bestridelsen) return krav;
+  const staar = ikkeTrukket(u);
+  const frister = innholdIFristen(krav).frister.filter((f) => bestridtAvFristen(staar, f).length);
+  return { ...krav, innhold: { ...krav.innhold, frister } };
 }
 
-/**
- * Fristkravet med bare fristene som fortsatt er krevd. Den som regner med dagene i kravet eller i svaret
- * på det, leser dem herfra. Brevene og visningen av dem viser hele kravet (MM-U50).
- */
-export const detSomErKrevd = (u: Utledning, krav: Krav): Krav => ({
-  ...krav,
-  innhold: { ...krav.innhold, frister: fristeneSomErKrevd(u, krav) },
-});
+/** Versjonene av kravet i sporet, med den gjeldende slik den gjelder nå. */
+export const kravversjonene = ({
+  krav,
+  gjeldendeKrav,
+}: Pick<Sporutledning, 'krav' | 'gjeldendeKrav'>): Krav[] =>
+  krav.map((k) => (k.id === gjeldendeKrav?.id ? gjeldendeKrav : k));

@@ -427,8 +427,12 @@ export function kontrollerBestridteUtsagn(
   for (const t of trekk)
     if (ukjent(t.utsagn)) ugyldig(t.id, 'trekket gjelder et utsagn saken ikke bestrider');
   for (const k of fristkravene)
-    if (ukjent(innholdIFristen(k).bestrider ?? []))
-      ugyldig(k.id, 'fristkravet gjelder et utsagn saken ikke bestrider');
+    if (
+      innholdIFristen(k).frister.some(
+        (f) => ukjent(f.bestrider ?? []) || (bestridelsen && !f.bestrider)
+      )
+    )
+      ugyldig(k.id, 'en frist i kravet gjelder ikke et utsagn saken bestrider');
 }
 
 /**

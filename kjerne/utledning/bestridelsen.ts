@@ -4,11 +4,10 @@
  * Utsagnene og deres spor står i bestridelsen, frosset da den ble sendt (`BestridtUtsagn`).
  */
 
-import { KRAVSPOR, type BestridtUtsagn, type Kravet } from '../typer.ts';
-import { enighetenOm } from './aksepten.ts';
+import type { BestridtUtsagn, Kravet } from '../typer.ts';
 import { gjeldendeKravene } from './endringsordre.ts';
 import { erOver } from './krevdefrister.ts';
-import { gjelderSammePost, utsagneneDetGjelder } from './oppgjoeret.ts';
+import { gjelderSammePost } from './oppgjoeret.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
@@ -30,23 +29,10 @@ export function ikkeOpphevet(u: Utledning): BestridtUtsagn[] {
  */
 export function kraveneSomStaar(u: Utledning): Kravet[] {
   const bestridt = new Set(ikkeOpphevet(u).map((b) => b.id));
-  const krevd = new Set(
-    KRAVSPOR.flatMap((n) => {
-      const { gjeldendeKrav: krav, svar } = u.spor[n];
-      if (!krav) return [];
-      // En post svaret endret, er til oppgjør når svaret er godtatt, også når kravet lot den stå
-      // (EO-U92 tilfelle 1).
-      const godtatt = svar.filter((s) => s.gjelder === krav.id && enighetenOm(u.spor[n], s));
-      const alle = u.bestridelsen?.utsagn ?? [];
-      return [{ krav }, ...godtatt.map((s) => ({ krav, svar: s }))].flatMap((x) =>
-        utsagneneDetGjelder(alle, x)
-      );
-    }).map((b) => b.id)
-  );
   return gjeldendeKravene(u).flatMap((k) => {
     if (!k.bestrider) return [k];
     const bestrider = k.bestrider.filter((id) => bestridt.has(id));
-    return bestrider.some((id) => krevd.has(id)) ? [{ ...k, bestrider }] : [];
+    return bestrider.length ? [{ ...k, bestrider }] : [];
   });
 }
 
