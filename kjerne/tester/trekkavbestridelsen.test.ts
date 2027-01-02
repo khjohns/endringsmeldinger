@@ -410,6 +410,7 @@ describe('fristen', () => {
       expect(await regelen(iKoe3, nytt(['F1']))).toBeNull();
       expect(await regelen(iKoe3, nytt(['F1', 'F2']))).toBe('UTSAGNET_ER_BESTRIDT');
       const trukketIKoe3 = [...iKoe3, trekketAvBestridelsen(3, ['F2'])];
+      expect(await regelen(trukketIKoe3, nytt(['F1', 'F2']))).toBeNull();
       expect(await bestrider([...trukketIKoe3, nytt(['F1', 'F2'])], 'KOE-2')).toEqual(['F1', 'F2']);
     });
 
