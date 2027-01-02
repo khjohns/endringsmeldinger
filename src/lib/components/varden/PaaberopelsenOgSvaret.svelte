@@ -72,20 +72,19 @@
           <Endringsordrenavn eo={endringsordren} />
           {ENDRINGSORDREN.erSvaret('forhold')}
         </p>
+        <h3>{tidligereSvarI(svar)}</h3>
       {/if}
       {#if endringen?.svaret === svar.id}
         <div class="endret"><Varselendring {endringen} /></div>
       {/if}
       {#each grupper as linjer, i (i)}
         <section class="gruppe" class:dempet={!!linjer[0]!.vilkaar?.length}>
-          <h3>
-            {erErstattet && !linjer[0]!.vilkaar?.length
-              ? tidligereSvarI(svar)
-              : standpunktoverskrift({
-                  vilkaar: linjer[0]!.vilkaar ?? [],
-                  heller: !!linjer[0]!.heller,
-                })}
-          </h3>
+          {#if !erErstattet || linjer[0]!.vilkaar?.length}<h3>
+              {standpunktoverskrift({
+                vilkaar: linjer[0]!.vilkaar ?? [],
+                heller: !!linjer[0]!.heller,
+              })}
+            </h3>{/if}
           <ul>
             {#each linjer as l (l.standpunkt.id)}
               <li>

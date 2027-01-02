@@ -5,6 +5,7 @@
 import type { Dokumentpunkt, Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
+import { endringsordrenFor } from './endringsordresvaret';
 import {
   brevtraaden,
   harVarselEllerKrav,
@@ -79,15 +80,27 @@ export const dokumentetSier = (
       ? 'besvart'
       : null;
 
+/** Brevets del i et spor i tråden. Kravet kan ha fått sitt siste svar i en endringsordre (#3728). */
+export type Traaddel = BrevetISporet & { besvartIEndringsordren?: boolean };
+
+/** Endringsordren er byggherrens siste svar, så svaret i brevet er ikke lenger det gjeldende. */
+function medEndringsordren(u: Utledning, dokument: string, d: BrevetISporet): Traaddel {
+  if (endringsordrenFor(u, d.spor) !== 'svaret') return d;
+  // Kravet har endringsordren som siste svar også når partene var enige før den (EO-U49 punkt 70).
+  if (d.art === 'krav' && u.spor[d.spor].gjeldendeKrav?.dokument === dokument)
+    return { ...d, besvartIEndringsordren: true };
+  return d.tilstand === 'gjeldende_svar' ? { ...d, tilstand: null } : d;
+}
+
 /** Brevenes del i sporene. Et krav et dokument har svar på, står ikke som at det venter på svar. */
-export const traaddelene = (u: Utledning): Map<string, BrevetISporet[]> =>
+export const traaddelene = (u: Utledning): Map<string, Traaddel[]> =>
   new Map(
     [...brevtraaden(u)].map(([id, deler]) => [
       id,
       deler.map((d) =>
         'venterPaaSvar' in d && d.venterPaaSvar && iDokument(u, d.spor).svar
           ? { ...d, venterPaaSvar: false }
-          : d
+          : medEndringsordren(u, id, d)
       ),
     ])
   );

@@ -70,9 +70,11 @@
     vedleggsleveringene,
     type Brevet,
     type Sideprops,
+    underkategorien,
   } from './lesing';
   import {
     BREVTYPER,
+    BYTT_VARSELET_OM_FORHOLDET,
     VARSELBREVET,
     VARSELHENVISNING,
     FRISTEN,
@@ -398,7 +400,9 @@
               hjemmel,
               poster.map((p) => p.betegnelse)
             )
-          : null;
+          : spor === 'forhold' && underkategorien(u) !== 'irregulaer_endring'
+            ? BYTT_VARSELET_OM_FORHOLDET
+            : null;
       },
       linje: gjelderVarselet,
     },
