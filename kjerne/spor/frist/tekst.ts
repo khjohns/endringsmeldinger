@@ -301,7 +301,12 @@ function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] 
   const sammeFrist = bestridtAvKravet(bestridt, { spor: 'frist' })
     .filter((x) => ikkeLengerMed.includes(x) || trukketBestridelse(b.t.nytt).includes(x.id))
     .filter((x) => [...dageneSomStaar([x]).keys()].some((f) => fristene.has(f)));
-  const ogsaaKravet = navnene(sammeFrist.flatMap((x) => (ikkeLengerMed.includes(x) ? [x.id] : [])));
+  // En frist som er ute av kravet, har sin egen setning. Et avslag uten en post bak har ingen frist.
+  const ogsaaKravet = navnene(
+    ikkeLengerMed
+      .filter((x) => sammeFrist.includes(x) || !dageneSomStaar([x]).size)
+      .map((x) => x.id)
+  );
   const setningene = [
     BLANKETT.gjelderUtsagnene(navnene(bestrider), endringsordre),
     ...(ogsaaKravet.length ? [BLANKETT.trekkerKravetFor(ogsaaKravet)] : []),

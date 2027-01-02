@@ -573,5 +573,29 @@ describe('fristen', () => {
         'FRISTKRAVET_UTEN_UTSAGN'
       );
     });
+
+    it('brevet sier at kravet for et avslag uten en post bak er trukket (EO-U96)', async () => {
+      const steg: Handling[] = [
+        {
+          handling: 'krav',
+          sak: 'KOE-4',
+          spor: 'forhold',
+          navn: 'K4-g',
+          underkategori: 'irregulaer_endring',
+        },
+        fristkravet(4, [9]),
+        endringsordren(1, ['KOE-4'], {
+          poster: [fristpost('F1', 1, 5)],
+          avslag: [{ gjelder: 'K4-f', navn: 'A1' }],
+        }),
+        bestridelsen(2, 1, ['F1', 'A1']),
+        fristkravet(2, [14]),
+      ];
+      const ny = await medGodtatt(steg, fristkravet(2, [12], 'K2-f2', { bestrider: ['F1'] }));
+      expect(await bestrider(ny, 'KOE-2')).toEqual(['F1']);
+      expect(await brevet(ny)).toContain(
+        'Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for avslaget på kravet om fristforlengelse i sak KOE-4'
+      );
+    });
   });
 });
