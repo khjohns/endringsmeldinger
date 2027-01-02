@@ -212,6 +212,36 @@ export function uklartHvilkePoster(
   });
 }
 
+/**
+ * Bestridte utsagn `forrige` krav gjelder, og som fristkravet ikke gjelder når det oppgir andre. Kravet
+ * for dem er trukket (EO-U76 punkt 1, EO-U96).
+ */
+export function ikkeLengerIFristkravet(
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>,
+  forrige: Pick<Krav, 'innhold'> | null
+): BestridtUtsagn[] {
+  if (!forrige || !innholdIFristen(krav).bestrider) return [];
+  const mot = bestridtAvFristkravet(bestridt, krav);
+  return utsagneneDetGjelder(bestridt, { krav: { spor: 'frist', ...forrige } }).filter(
+    (b) => !mot.some((x) => gjelderSammePost(b, x))
+  );
+}
+
+/** En frist i kravet som står i en bestridt post, men ikke i noen av dem kravet oppgir (EO-U96). */
+export function fristenIEnAnnenPost(
+  krav: Pick<Krav, 'innhold'>,
+  bestridt: readonly BestridtUtsagn[]
+): Omit<Postfrist, 'dager'> | null {
+  const mot = bestridtAvFristkravet(bestridt, krav);
+  const krevd = new Set(innholdIFristen(krav).frister.map(fristnoekkel));
+  return (
+    fristeneI(somStaar(bestridt)).find(
+      (f) => krevd.has(fristnoekkel(f)) && !mot.some((b) => fristenGjelder(f, b, bestridt))
+    ) ?? null
+  );
+}
+
 export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap<string, number> {
   const dager = new Map<string, number>();
   for (const f of fristeneI(somStaar(bestridt))) {

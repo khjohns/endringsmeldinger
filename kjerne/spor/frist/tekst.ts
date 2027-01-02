@@ -28,7 +28,7 @@ import {
   dageneBlir,
   dageneEtterSvaret,
   dageneSomStaar,
-  utsagneneDetGjelder,
+  ikkeLengerIFristkravet,
 } from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
 import { FORHOLDET, hindringenEtter } from '../../frosset/tekst.ts';
@@ -286,8 +286,8 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
 }
 
 /**
- * EO-U96: utsagnene kravet gjelder, når det oppgir dem. Har brevet trukket bestridelsen av en annen post
- * med den samme fristen, kommer dagene i den i tillegg.
+ * EO-U96: utsagnene kravet gjelder, når det oppgir dem. Har brevet trukket kravet for eller bestridelsen
+ * av en annen post med den samme fristen, kommer dagene i den i tillegg.
  */
 function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] {
   const { frister, bestrider } = innholdIFristen(k);
@@ -296,13 +296,12 @@ function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] 
   const navnene = (ider: readonly string[]) => ider.map((id) => omtalt(id).navn);
   const bestridt = b.t.j.bestridt;
   const fristene = new Set(frister.map(fristnoekkel));
+  const forrige = k.erstatter ? b.t.j.krav(k.erstatter) : null;
+  const ikkeLengerMed = ikkeLengerIFristkravet(bestridt, k, forrige);
   const sammeFrist = bestridtAvKravet(bestridt, { spor: 'frist' })
-    .filter((x) => trukketBestridelse(b.t.nytt).includes(x.id))
+    .filter((x) => ikkeLengerMed.includes(x) || trukketBestridelse(b.t.nytt).includes(x.id))
     .filter((x) => [...dageneSomStaar([x]).keys()].some((f) => fristene.has(f)));
-  const forrige = k.erstatter
-    ? utsagneneDetGjelder(bestridt, { krav: b.t.j.krav(k.erstatter) })
-    : [];
-  const ogsaaKravet = navnene(sammeFrist.flatMap((x) => (forrige.includes(x) ? [x.id] : [])));
+  const ogsaaKravet = navnene(sammeFrist.flatMap((x) => (ikkeLengerMed.includes(x) ? [x.id] : [])));
   const setningene = [
     BLANKETT.gjelderUtsagnene(navnene(bestrider), endringsordre),
     ...(ogsaaKravet.length ? [BLANKETT.trekkerKravetFor(ogsaaKravet)] : []),

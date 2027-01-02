@@ -11903,6 +11903,20 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['bestrider && e.staar.map(omtalenAvPosten)', 'undefined']],
     mal: ['brevet sier hvilken post kravet gjelder', 'gjelder post F1'],
   },
+  {
+    id: 'F3325ap',
+    feilklasse: 'kravet for en post trekkes uten at brevet sier det (EO-U96)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['ikkeLengerMed.includes(x) ||', '']],
+    mal: ['også når brevet ikke nevner bestridelsen'],
+  },
+  {
+    id: 'F3325aq',
+    feilklasse: 'dagene i en post kravet ikke gjelder, telles to ganger (EO-U96)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['krevd.has(fristnoekkel(f)) && !mot.some', 'false && !mot.some']],
+    mal: ['en frist bare en annen post har'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

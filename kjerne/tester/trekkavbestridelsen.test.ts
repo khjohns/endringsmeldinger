@@ -480,6 +480,15 @@ describe('fristen', () => {
           'Med kravet blir fristforlengelsen i F1 i endringsordre EO-1 8 dager for frist 2 Overtakelse. Det er 2 dager mindre enn før. Rett kravet, eller bekreft at det skal være lavere.',
       });
     });
+
+    it('kravet for F2 trekkes også når brevet ikke nevner bestridelsen, og brevet sier det', async () => {
+      const ny = fristkravet(2, [15], 'K2-f2', { bestrider: ['F1'] });
+      const steg = await medGodtatt(samlet(10, 5, 20), ny);
+      expect(await bestrider(steg, 'KOE-2')).toEqual(['F1']);
+      expect(await brevet(steg)).toContain(
+        'Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg.'
+      );
+    });
   });
 
   describe('F1 og F2 gjelder hver sin frist', () => {
@@ -550,6 +559,19 @@ describe('fristen', () => {
 
         Totalentreprenøren trekker bestridelsen av post F1 i endringsordre EO-1. Posten står som i endringsordren."
       `);
+    });
+
+    it('en frist bare en annen post har, regnes ikke med i kravet for F2', async () => {
+      const ny = (mer: Data) => fristkravet(2, [10, 12], 'K2-f2', mer);
+      const steg = krevd([20, 12]);
+      expect(await avvisningen(steg, ny({ bestrider: ['F2'] }))).toEqual({
+        regel: 'FRISTKRAVET_UTEN_UTSAGN',
+        melding:
+          'Kravet gjelder frist 2 Overtakelse. Fristen står i en annen post enn dem kravet gjelder. Oppgi også den posten, eller ta fristen ut av kravet.',
+      });
+      expect(await regelen(steg, ny({ bestrider: ['F1', 'F2'] }))).not.toBe(
+        'FRISTKRAVET_UTEN_UTSAGN'
+      );
     });
   });
 });

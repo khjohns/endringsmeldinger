@@ -52,6 +52,8 @@ import {
   posteneBlir,
   somStaar,
   staarEtterAvslaget,
+  fristenIEnAnnenPost,
+  ikkeLengerIFristkravet,
   uklartHvilkePoster,
   utsagneneDetGjelder,
   utsagnetKravpostenBestrider,
@@ -442,6 +444,13 @@ function detSomStaarEtter(
   };
 }
 
+const utsagneneFristkravetNevner = (k: Pick<Krav, 'innhold'>, u: Utledning): string[] => [
+  ...(innholdIFristen(k).bestrider ?? []),
+  ...ikkeLengerIFristkravet(u.bestridelsen?.utsagn ?? [], k, u.spor.frist.gjeldendeKrav).map(
+    (b) => b.id
+  ),
+];
+
 /**
  * De bestridte utsagnene brevet med `k` nevner, omtalt: dem bestridelsen trekkes for, og dem fristkravet
  * oppgir at det gjelder. `null` når brevet ikke nevner noen.
@@ -454,7 +463,7 @@ export function utsagneneBrevetOmtaler(
 ): OmtalteUtsagn | Avvisning | null {
   const ider = new Set([
     ...trekkerBestridelsenAv(k),
-    ...(k.type === 'krav' && k.spor === 'frist' ? (innholdIFristen(k).bestrider ?? []) : []),
+    ...(k.type === 'krav' && k.spor === 'frist' ? utsagneneFristkravetNevner(k, u) : []),
   ]);
   if (!u.bestridelsen || !ider.size) return null;
   const lestEo = endringsordrenSakenBestrider(u.bestridelsen, endringsordren);
@@ -670,7 +679,15 @@ export function kravetIBestridelsen(
 /** EO-U76 punkt 4, EO-U96: kravet sier hvilke poster det gjelder når det ikke kan leses av fristene. */
 function uklartFristkrav(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
   const { frister, bestrider } = innholdIFristen(k);
-  if (bestrider) return null;
+  if (bestrider) {
+    const frist = fristenIEnAnnenPost({ innhold: k.innhold }, u.bestridelsen!.utsagn);
+    return frist
+      ? avvis(
+          'FRISTKRAVET_UTEN_UTSAGN',
+          `Kravet gjelder frist ${betegnelsen(frist)}. Fristen står i en annen post enn dem kravet gjelder. Oppgi også den posten, eller ta fristen ut av kravet.`
+        )
+      : null;
+  }
   const trukne = trekkerBestridelsenAv(k);
   const staar = new Set(
     virksommeBestridelser(u).flatMap((b) => (trukne.includes(b.id) ? [] : [b.id]))
