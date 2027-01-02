@@ -459,7 +459,7 @@ describe('fristen', () => {
 
         Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg.
 
-        Med kravet blir fristforlengelsen i F1 i endringsordre EO-1 15 dager for frist 2 Overtakelse. Det er 5 dager mer enn før.
+        Med kravet blir fristforlengelsen i post F1 15 dager for frist 2 Overtakelse. Det er 5 dager mer enn før.
 
         Totalentreprenørens begrunnelse
         4 Ikke lenger bestridt
@@ -474,12 +474,12 @@ describe('fristen', () => {
         (await (await kjoert([...trukket, svaret(2, [12])])).sak('KOE-2').journal()).at(-1)!.data
       ).replaceAll('\u00a0', ' ');
       expect(sagt).toContain(
-        'Med byggherrens svar blir fristforlengelsen i F1 i endringsordre EO-1 12 dager for frist 2 Overtakelse. Det er 2 dager mer enn før.'
+        'Med byggherrens svar blir fristforlengelsen 12 dager for frist 2 Overtakelse. Det er 2 dager mer enn før. Det gjelder post F1 i endringsordre EO-1.'
       );
       expect(await avvisningen(samlet(10, 5, 20), bareF1(8))).toEqual({
         regel: 'KRAVET_ER_LAVERE',
         melding:
-          'Med kravet blir fristforlengelsen i F1 i endringsordre EO-1 8 dager for frist 2 Overtakelse. Det er 2 dager mindre enn før. Rett kravet, eller bekreft at det skal være lavere.',
+          'Med kravet blir fristforlengelsen 8 dager for frist 2 Overtakelse. Det er 2 dager mindre enn før. Det gjelder post F1 i endringsordre EO-1. Rett kravet, eller bekreft at det skal være lavere.',
       });
     });
 
@@ -550,7 +550,7 @@ describe('fristen', () => {
 
         Kravet gjelder post F2 i endringsordre EO-1.
 
-        Med kravet blir fristforlengelsen i F2 i endringsordre EO-1 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.
+        Med kravet blir fristforlengelsen i post F2 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.
 
         Totalentreprenørens begrunnelse
         4 Ikke lenger bestridt

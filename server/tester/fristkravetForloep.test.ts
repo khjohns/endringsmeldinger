@@ -679,4 +679,23 @@ describe('brevet med fristkravet viser alle fristene i de bestridte postene (EO-
     );
     expect(await staar(steg)).toEqual([]);
   });
+
+  it('står posten bak avslaget i en annen endringsordre enn den som er bestridt, sier setningen hvilken', async () => {
+    const steg = await medGodtatt(
+      [eo1(posten('F1', [[1, 10]])), bestridelsen(2, 1, ['F1']), kravet([[1, 20]])],
+      endringsordren(2, ['KOE-2'], {
+        poster: [posten('F5', [[2, 5]])],
+        avslag: [{ gjelder: 'K2-f', navn: 'A2' }],
+      }),
+      bestridelsen(3, 2, ['A2', 'F5']),
+      fristkravet(3, [], 'K3-f', { frister: fristene([[1, 18, ['A2']]]) })
+    );
+    const { brevtekst } = (await (await kjoert(steg)).sak('KOE-3').journal()).at(-1)!.data as {
+      brevtekst: { laast?: string }[];
+    };
+    const linjene = brevtekst.flatMap((a) => a.laast?.split('\n') ?? []);
+    expect(linjene).toContain(
+      'Med kravet blir fristforlengelsen 18 dager for frist 2 Overtakelse. Det er 8 dager mer enn før. Det gjelder post F1 i endringsordre EO-1.'
+    );
+  });
 });

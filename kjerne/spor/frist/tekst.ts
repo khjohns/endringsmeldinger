@@ -280,7 +280,13 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           );
         }),
         ...posteneKravetGjelder(k, b),
-        ...endringene(endringer, 'krav', k, b.t.j).map((x) => felt(ledd(x))),
+        ...endringene(
+          endringer,
+          'krav',
+          k,
+          b.t.j,
+          b.t.saken.omtalteUtsagn?.endringsordre ?? null
+        ).map((x) => felt(ledd(x))),
         ...fristeneSomStaar(dageneUtenEndring(b.t.saken.bestridtOmFristen ?? [], endringer)),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
@@ -809,16 +815,20 @@ const endringene = (
   endringer: ReturnType<typeof dageneBlir>,
   kilden: 'krav' | 'svar',
   krav: Krav,
-  j: Journalen
+  j: Journalen,
+  /** Endringsordren brevet alt har nevnt. */
+  endringsordren: string | null
 ): string[] =>
   endringer
     .filter((x) => x.staar.length)
-    .map((x) => endringsteksten(x, kilden, gjelderBareNoe(j.bestridt, krav)));
+    .map((x) =>
+      endringsteksten(x, kilden, gjelderBareNoe(j.bestridt, krav) ? endringsordren : undefined)
+    );
 
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
 function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
   const { staar, endringer } = dageneEtterSvaret(dagsvarene(krav, s), j.bestridt);
-  return [...endringene(endringer, 'svar', krav, j), ...staarSomFoer(staar)];
+  return [...endringene(endringer, 'svar', krav, j, null), ...staarSomFoer(staar)];
 }
 
 /** Standpunktet i `v` med begrunnelsen. */

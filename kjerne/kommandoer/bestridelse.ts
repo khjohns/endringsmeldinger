@@ -801,11 +801,11 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
       ? dageneBlir(innholdIFristen(krav).frister, bestridt)
       : posteneBlir(krevdIVederlaget(krav), bestridt);
   const mindre = endringene.filter((x) => x.forskjellen < 0);
-  const medPostene = k.spor === 'frist' && gjelderBareNoe(bestridt, krav);
+  const nevnt = k.spor === 'frist' && gjelderBareNoe(bestridt, krav) ? null : undefined;
   return mindre.length
     ? avvis(
         'KRAVET_ER_LAVERE',
-        `${mindre.map((x) => endringsteksten(x, 'krav', medPostene)).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
+        `${mindre.map((x) => endringsteksten(x, 'krav', nevnt)).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
       )
     : null;
 }
