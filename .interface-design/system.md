@@ -954,6 +954,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     gjentar ikke brevteksten.
   - «Når du sender» står rett over avkrysningen, på `--surface-inset` uten strek, og med én
     påstand per setning. Det er der virkningen står, også den som før sto ved handlingen i tråden.
+  - Legges svaret fram til godkjenning, står de samme setningene under «Når brevet er sendt», etter «Når du
+    legger fram brevet» hos saksbehandleren og «Når du godkjenner» hos godkjenneren (KA-U87, #3743).
   - Sendeknappen sier hvem brevet sendes til, kort: «Send til totalentreprenøren».
 - **Utkastet sier det selv.** Stempelet sier «Utkast · ikke sendt». Det sier ikke at
   brevet bare er synlig for teamet, fordi det er åpenbart for et utkast (oppdragsgiver 12.11 i

@@ -291,8 +291,6 @@
       }),
     ])
   );
-  // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
-  const virkninger: string[] = [];
   // Tittelen kjernen gir brevet, etter svarene i det (LV-U80), og før BH har valgt, varslene i brevet.
   const tittel = $derived(
     lagBrevtittel({ krav: [], utsagn: [], svar: nyeStandpunkter.svarene }) ??
@@ -327,7 +325,6 @@
       punkteneFor(varslene.find((v) => v.id === id)!).filter((p) => punktene.includes(p))
     )}
   {tekster}
-  {virkninger}
   {mangler}
   {begrunnelserISkjemaet}
   {skjemapunkter}

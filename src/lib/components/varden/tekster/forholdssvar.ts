@@ -62,7 +62,7 @@ export const FORHOLDSSVAR = haerdet({
   linjeAvslaarForholdet: 'Du avslår forholdet',
   linjeFrafall: 'Du frafaller pålegget',
   // U-7 og D-5: hva svaret gjør, lest av kjernens utledning av utkastet.
-  virkningEndringsordre: 'Svaret er en endringsordre. Den går gjennom fullmakten før den sendes.',
+  virkningEndringsordre: 'Svaret er en endringsordre.',
   // GR-U46: endringsordren for noe nytt i beskrivelsen av pålegget sendes i en egen sak.
   virkningEndringsordrenStaar:
     'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak.',
