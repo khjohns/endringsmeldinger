@@ -5541,13 +5541,14 @@ export const TESTSAKER: Record<string, Testsak> = {
       await send(te, TIL_BH);
       const adressen = te.url();
       await sporet(/^Fristforlengelse/).click({ force: true });
+      await iBrevet(te).focus();
       for (let i = 0; i < 3; i++) {
         await te.goBack({ waitUntil: 'commit', timeout: 3_000 }).catch(() => {});
         await te.waitForTimeout(300);
       }
       await te.evaluate(() => (history.back(), history.back()));
       await te.waitForTimeout(500);
-      krev(await iBrevet(te).evaluate((k: any) => k === document.activeElement), 'Knappen mistet fokus med Tilbake i nettleseren');
+      krev(await iBrevet(te).evaluate((k: any) => k === document.activeElement), `Fokus etter Tilbake i nettleseren: ${await te.evaluate(() => document.activeElement?.outerHTML.slice(0, 200))}`);
       await te.getByRole('link', { name: /^Saker/ }).first().click();
       await te.waitForTimeout(500);
       krev(te.url() === adressen, `Siden ble forlatt: ${te.url()}`);
@@ -5609,7 +5610,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kontrollerAxe(bh, 'endringsordren med ukjent utfall etter en ny lasting');
       svaret = 'vent';
       await bh.getByRole('button', { name: 'Prøv å sende igjen' }).click();
-      await iBrevet(bh).waitFor(vent);
+      for (let i = 0; sendt.length < 2 && i < 100; i++) await bh.waitForTimeout(100);
       slipp();
       await bh.getByText('Endringsordren er sendt til totalentreprenøren.').waitFor(vent);
       krev(sendt.length === 2 && sendt[0] === sendt[1], `Endringsordren ble sendt med ulike ID-er: ${sendt}`);

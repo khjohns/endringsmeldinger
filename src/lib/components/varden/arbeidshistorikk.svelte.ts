@@ -34,10 +34,10 @@ export function arbeidshistorikk<T>(vis: (visning: T) => void, sendes: () => boo
   /** SvelteKit kan ikke stoppe et steg i historikken i siden, så steget legges til på nytt fra `fra`. */
   function bliI(id: string, fra: string | undefined) {
     trinn.set(id, { ...trinn.get(id)!, forrige: fra && trinn.has(fra) ? fra : undefined });
-    gaaTil(id, false);
+    void gaaTil(id, false);
   }
   const gaaTil = (id: string, erstatt: boolean) =>
-    void goto(page.url.href, {
+    goto(page.url.href, {
       state: { ...page.state, vardenArbeid: id },
       shallow: true,
       replace: erstatt,
@@ -54,7 +54,7 @@ export function arbeidshistorikk<T>(vis: (visning: T) => void, sendes: () => boo
     const forelder = erstatt && aktiv ? trinn.get(aktiv)?.forrige : aktiv;
     trinn.set(id, { visning: neste, forrige: forelder });
     aktiv = id;
-    gaaTil(id, erstatt);
+    void gaaTil(id, erstatt);
   }
 
   function tilbake(hvor: (visning: T) => boolean): boolean {
