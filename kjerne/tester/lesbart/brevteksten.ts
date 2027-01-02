@@ -1245,4 +1245,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     'svareneTil',
     ['frosset/brevtekst.ts:detRettidighetenGjelder'],
   ],
+  // #3325: brevet nevner bare fristene i kravet og dem det trekker (EO-U97).
+  ['spor/frist/format.ts', 'relasjon', 'fristnoekkel', ['spor/frist/tekst.ts:kravetsDeler']],
+  ['Oppgjoersendring', 'predikat', 'spor', ['spor/frist/tekst.ts:kravetsDeler']],
+  ['Dagene', 'predikat', 'frist', ['spor/frist/tekst.ts:kravetsDeler']],
 ];

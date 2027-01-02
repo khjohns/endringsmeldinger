@@ -2040,10 +2040,10 @@ dekker = ["X:kjerne/spor/frist/tekst.ts:fristenI", "X:kjerne/spor/frist/tekst.ts
 [[regel]]
 id = "FT-129"
 steg = 6
-regel = "Avslår byggherren hele kravet mot en post om fristen, står dagene i posten, både i datoen og i fullmakten. Svarer byggherren at dagene skal bli 0, er det ikke et avslag, og posten står ikke. En frist i posten som kravet ikke nevner, blir 0 dager når resten godkjennes."
+regel = "Avslår byggherren hele kravet mot en post om fristen, står dagene i posten, både i datoen og i fullmakten. Svarer byggherren at dagene skal bli 0, er det ikke et avslag, og posten står ikke. En frist i posten som kravet ikke nevner, står med dagene i endringsordren."
 sted = ["kjerne/utledning/forlengelsene.ts:oppgjoeretISaken"]
-belegg = ["EO-U73 ledd 1", "EO-U73 ledd 2"]
+belegg = ["EO-U73 ledd 1", "EO-U73 ledd 2", "EO-U84"]
 utfall = "med videre"
-bygget = ["kjerne/tester/fristdatoen.test.ts: byggherren avslår hele kravet: de 10 dagene står for begge (EO-U73 ledd 1)", "kjerne/tester/fristdatoen.test.ts: en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)", "kjerne/tester/fristdatoen.test.ts: byggherren svarer at dagene skal bli 0 for den ene fristen, %s: dagene i posten står ikke (EO-U73 ledd 2)"]
+bygget = ["kjerne/tester/fristdatoen.test.ts: byggherren avslår hele kravet: de 10 dagene står for begge (EO-U73 ledd 1)", "kjerne/tester/fristdatoen.test.ts: en frist i posten som kravet ikke nevner, står med dagene i endringsordren (EO-U84)", "kjerne/tester/fristdatoen.test.ts: byggherren svarer at dagene skal bli 0 for den ene fristen, %s: dagene i posten står ikke (EO-U73 ledd 2)"]
 tema = ["fullmakt", "fristberegning", "flere saker", "bestridelse og fradrag", "fristdatoen og fullmakten"]
-dekker = ["M:F3505d", "M:F3505f"]
+dekker = ["M:F3505d", "M:F3505f", "M:F3325ad"]

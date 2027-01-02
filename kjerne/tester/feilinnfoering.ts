@@ -11279,7 +11279,10 @@ const MUTASJONER: Mutasjon[] = [
       'posten tas ut av fullmakten når byggherren avslår hele kravet mot den (EO-U73 ledd 1)',
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
-      ['const staaende = new Set(staar.map((p) => p.id));', 'const staaende = new Set<string>();'],
+      [
+        'const staaende = new Set([...staar, ...uberoert].map((p) => p.id));',
+        'const staaende = new Set<string>();',
+      ],
     ],
     mal: ['byggherren avslår hele kravet'],
   },
@@ -11752,7 +11755,9 @@ const MUTASJONER: Mutasjon[] = [
       'TB-23: kravet om F1 trekkes',
       'dagene for F1 står også i den neste versjonen',
       'F1 teller fortsatt med 10 dager',
-      'kravet om den ene fristen er trukket, og kravet og svaret',
+      'F1 teller én gang når den er bestridt på nytt',
+      'forslaget etter svaret trekker kravet om F1',
+      'kravet om den ene fristen er trukket, og brevet med trekket',
       'F-3325-4',
     ].map((test) => ({ test, melding: 'avvist: KRAVET_ER_LAVERE' })),
   },
@@ -11777,6 +11782,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['dager === undefined || tilbake', 'dager === undefined']],
     mal: ['forslaget etter svaret trekker kravet om F1'],
+  },
+  {
+    id: 'F3325ad',
+    feilklasse:
+      'en post svaret ikke gjelder, regnes som endret i saken, og teller to ganger (EO-U77 punkt 4)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['...staar, ...uberoert', '...staar']],
+    mal: ['F1 teller én gang når den er bestridt på nytt'],
   },
 ];
 /** En kopi av arbeidstreet. */

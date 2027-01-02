@@ -67,8 +67,8 @@ function oppgjoeretISaken(u: Utledning): { erstattet: StaaendePost[]; dager: For
   const poster = somStaar(bestridt);
   if (!dagene || dagene.grunnlag === 'subsidiaert_til_forholdet' || !poster.length)
     return { erstattet: [], dager: forlengelseneISaken(u).tattMed };
-  const { staar, endringer } = dageneEtterSvaret(dagene.frister, bestridt);
-  const staaende = new Set(staar.map((p) => p.id));
+  const { staar, endringer, uberoert } = dageneEtterSvaret(dagene.frister, bestridt);
+  const staaende = new Set([...staar, ...uberoert].map((p) => p.id));
   return {
     erstattet: poster.filter((p) => !staaende.has(p.id)),
     dager: registrerte(

@@ -530,7 +530,7 @@ function fristenUtenKrav(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): 
     return (
       staaende !== undefined &&
       f.dager !== staaende &&
-      (nye.get(noekkel) ?? staaende) === staaende &&
+      nye.get(noekkel) === staaende &&
       !trekker.includes(f.id)
     );
   });
@@ -539,7 +539,7 @@ function fristenUtenKrav(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): 
       'FRISTEN_ER_IKKE_TRUKKET',
       `Endringsordren gir allerede ${dager(staar.get(fristnoekkel(tilbake))!)} for fristen ${betegnelsen(tilbake)}. Trekk kravet om denne fristen hvis antallet skal stå.`
     );
-  const ingenKrav = dageneBlir(frister, u.bestridelsen!.utsagn).every((x) => x.forskjellen === 0);
+  const ingenKrav = !utsagneneDetGjelder(u.bestridelsen!.utsagn, { krav: k }).length;
   return trekker.length && ingenKrav
     ? avvis(
         'INGEN_FRIST_ER_KREVD',

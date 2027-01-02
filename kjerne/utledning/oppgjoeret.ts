@@ -172,6 +172,17 @@ const fristeneI = (postene: readonly StaaendePost[]): Postfrist[] =>
 export const gjelderFristen = (p: StaaendePost, frist: Omit<Postfrist, 'dager'>): boolean =>
   fristeneI([p]).some((f) => fristnoekkel(f) === fristnoekkel(frist));
 
+/** Svarene om fristene i posten bak `b`, og om fristene ingen av de bestridte postene har. */
+function svareneOmPosten(
+  svarene: readonly Dagsvaret[],
+  b: BestridtUtsagn,
+  omFristen: readonly BestridtUtsagn[]
+): Dagsvaret[] {
+  const harFristen = (utsagn: readonly BestridtUtsagn[], f: Dagsvaret) =>
+    somStaar(utsagn).some((p) => gjelderFristen(p, f));
+  return svarene.filter((f) => harFristen([b], f) || !harFristen(omFristen, f));
+}
+
 /**
  * Utsagnene om fristen der svaret avslår hele kravet mot posten bak dem (EO-U73 ledd 1, EO-U75):
  * kravet om fristene i posten, og om fristene ingen av de bestridte postene har. Er det ingen av
@@ -183,10 +194,8 @@ export function avslaattOmFristen(
 ): BestridtUtsagn[] {
   if (!svarene.length) return [];
   const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
-  const harFristen = (utsagn: readonly BestridtUtsagn[], f: Dagsvaret) =>
-    somStaar(utsagn).some((p) => gjelderFristen(p, f));
   return omFristen.filter((b) => {
-    const beroert = svarene.filter((f) => harFristen([b], f) || !harFristen(omFristen, f));
+    const beroert = svareneOmPosten(svarene, b, omFristen);
     return (beroert.length ? beroert : svarene).every((f) => f.avslaatt);
   });
 }
@@ -200,13 +209,19 @@ export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap
   return dager;
 }
 
-/** Postene som står når svaret avslår kravet mot dem, og det svaret gjør dagene i de andre til. */
+/**
+ * Postene som står når svaret avslår kravet mot dem, det svaret gjør dagene i de andre til, og
+ * postene svaret ikke gjelder, fordi kravet ikke nevner fristene i dem.
+ */
 export function dageneEtterSvaret(
   svarene: readonly Dagsvaret[],
   bestridt: readonly BestridtUtsagn[]
-): { staar: StaaendePost[]; endringer: Oppgjoersendring[] } {
+): { staar: StaaendePost[]; endringer: Oppgjoersendring[]; uberoert: StaaendePost[] } {
   const avslaatt = avslaattOmFristen(svarene, bestridt);
-  const resten = bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => !avslaatt.includes(b));
+  const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
+  const gjelder = (b: BestridtUtsagn) => svareneOmPosten(svarene, b, omFristen).length > 0;
+  const uberoert = omFristen.filter((b) => !avslaatt.includes(b) && !gjelder(b));
+  const resten = omFristen.filter((b) => !avslaatt.includes(b) && !uberoert.includes(b));
   const foer = dageneSomStaar(resten);
   const blir = svarene.flatMap(({ avslaatt: avslag, dager, ...frist }) => {
     const dagene = avslag ? foer.get(fristnoekkel(frist)) : dager;
@@ -215,6 +230,7 @@ export function dageneEtterSvaret(
   return {
     staar: somStaar(avslaatt),
     endringer: dageneBlir(blir, resten),
+    uberoert: somStaar(uberoert),
   };
 }
 

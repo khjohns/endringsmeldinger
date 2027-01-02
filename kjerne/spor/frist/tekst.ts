@@ -212,6 +212,11 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   const krever = svarerPaa.length
     ? [...standpunktsledd(BLANKETT.kreverSomSvar), ...ledd(` ${BLANKETT.svarPaaForesporselen}`)]
     : standpunktsledd(varselet.length ? BLANKETT.kreverFoelgende : BLANKETT.krever);
+  // En frist som ble trukket i et tidligere brev, kan være gjort opp i en annen sak siden.
+  const iBrevet = new Set([...frister, ...trukket.map((t) => t.frist)].map(fristnoekkel));
+  const endringeneIBrevet = dageneBlir(frister, b.t.j.bestridt).filter(
+    (x) => x.spor === 'frist' && iBrevet.has(fristnoekkel(x.frist))
+  );
   const somOmtalt = (f: FristIKravet): OmtaltFrist => ({
     navn: betegnelsen(f),
     medNummer: !!f.nummer,
@@ -259,7 +264,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             ledd(...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)))
           )
         ),
-        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(endringsteksten(x, 'krav')))),
+        ...endringeneIBrevet.map((x) => felt(ledd(endringsteksten(x, 'krav')))),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {

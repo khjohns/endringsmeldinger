@@ -241,6 +241,56 @@ describe('fristen', () => {
       return { ...brevet, svar: [svar[0], { ...svar[1], ...begrunnet }] } as Handling;
     };
 
+    it('F1 teller én gang når den er bestridt på nytt i en annen sak (EO-U77 punkt 4)', async () => {
+      const k = await kjoert([
+        ...krevd,
+        utenF1(12),
+        svaret(2, [8]),
+        bestridelsen(3, 1, ['F1']),
+        fristkravet(3, [18]),
+        svaret(3, [0]),
+        aksepten(3, 'S3-f'),
+        nyttSvar(3, [14], 'S3b', 'S3-f'),
+      ]);
+      const saker = await Promise.all(
+        ['EO-1', 'KOE-2', 'KOE-3'].map(async (sakId) => ({
+          sakId,
+          u: await utledningen(k, sakId),
+        }))
+      );
+      const dagene = forlengelseneISakene(saker).forFullmakten.map((f) => [f.fristId, f.dager]);
+      expect(dagene.sort()).toEqual([
+        [1, 14],
+        [2, 8],
+      ]);
+    });
+
+    it('kravet mot et avslag uten en post står igjen når kravet om den andre fristen trekkes (EO-U76 punkt 1)', async () => {
+      const steg: Handling[] = [
+        { ...bestridelsen(1, 0, []), underkategori: 'irregulaer_endring', bestrider: undefined },
+        fristkravet(1, [7]),
+        endringsordren(1, ['KOE-1'], { avslag: [avslaget('K1-f')] }),
+        bestridelsen(2, 1, ['A1']),
+        fristkravet(2, [20, 12]),
+      ];
+      expect(await avvisningen(steg, utenF1(12))).toBeNull();
+      expect(await bestrider([...steg, utenF1(12)], 'KOE-2')).toEqual(['A1']);
+    });
+
+    it('en frist som ikke er registrert, kan erstattes uten et trekk (KA-U79)', async () => {
+      const post = { ...fristpost('F1', 1, 10), frister: [{ navn: 'Prøvedrift', dager: 10 }] };
+      const steg = [
+        endringsordren(1, [], { poster: [post] }),
+        bestridelsen(2, 1, ['F1']),
+        fristkravet(2, [], 'K2-f', { frister: [{ navn: 'Prøvedrift', dager: 20 }] }),
+      ];
+      const erstattet = fristkravet(2, [], 'K2-f2', {
+        frister: [{ frist_id: 1, dager: 20, erstatter: 'Prøvedrift' }],
+      });
+      expect(await avvisningen(steg, erstattet)).toBeNull();
+      expect(await bestrider([...steg, erstattet], 'KOE-2')).toEqual(['F1']);
+    });
+
     it.each([
       ['10 dager', [10, 8]],
       ['avslag', [0, 8]],
@@ -255,6 +305,11 @@ describe('fristen', () => {
           art: 'nytt_krav',
           innhold: { frister: [{ frist_id: 2, dager: 8 }], trekker: [f1] },
         });
+        const sendt = await utledningen(await kjoert([...steg, utenF1(8, 'K2-f3')]), 'KOE-2');
+        expect(
+          enighetsveien(sendt, 'frist', () => null),
+          'forslaget er sendt'
+        ).toBeNull();
       }
     );
 

@@ -906,7 +906,7 @@ describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 l
     ]);
   });
 
-  it('EO-U73 ledd 2: dagene kravet ikke nevner, står ikke når byggherren godkjenner dager for en annen frist i posten', async () => {
+  it('avslaget på en frist ingen post har, viser ingen post når byggherren godkjenner dager for en annen frist i posten (EO-U73 ledd 2)', async () => {
     const f1MedTo = {
       ...fristpost('F1', 20),
       frister: [

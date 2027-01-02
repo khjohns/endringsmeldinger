@@ -784,7 +784,7 @@ const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, 
   const frister = innholdIFristen(besvart).frister.flatMap(({ id }) => {
     const frist = sist.get(id)!;
     const dager = godkjent.get(id) ?? staaende(frist);
-    const tilbake = dager === staaende(frist) && (forrige.get(id)?.dager ?? dager) !== dager;
+    const tilbake = dager === staaende(frist) && forrige.get(id)?.dager !== dager;
     return dager === undefined || tilbake ? [] : [{ ...frist, dager }];
   });
   if (frister.every((f) => f.dager === staaende(f))) return 'trekk';

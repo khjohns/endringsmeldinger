@@ -1576,7 +1576,7 @@ dekker = ["M:F3280o"]
 [[regel]]
 id = "EB-105"
 steg = 8
-regel = "Svaret på fristkravet viser hvilke poster som står, og hva dagene i de andre blir. Et avslag på én frist lar dagene for den stå. Godkjenner byggherren dager for en frist i posten, blir en frist kravet ikke nevner, 0 dager. Er hele kravet mot posten avslått, står også de dagene. Er antallet dager ukjent for en frist, vises ingen endring."
+regel = "Svaret på fristkravet viser hvilke poster som står, og hva dagene i de andre blir. Et avslag på én frist lar dagene for den stå. En frist kravet ikke nevner, står med dagene i endringsordren. Er hele kravet mot posten avslått, står også de dagene. Er antallet dager ukjent for en frist, vises ingen endring."
 sted = [
   "kjerne/utledning/oppgjoeret.ts:dageneEtterSvaret",
   "kjerne/utledning/godtattavslag.ts:fristavslagene",

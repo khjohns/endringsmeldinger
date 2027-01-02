@@ -313,15 +313,16 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
     expect((await dagene([...BESTRIDT, svaret('KOE-2', [null])])).fullmakten).toEqual([]);
   });
 
-  it('en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)', async () => {
+  it('en frist i posten som kravet ikke nevner, står med dagene i endringsordren (EO-U84)', async () => {
     const steg = [
       toFrister,
-      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }).map((h) =>
-        h.spor === 'frist' ? { ...h, bekrefter_lavere_krav: true } : h
-      ),
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14 }),
       svaret('KOE-2', [14]),
     ];
-    expect((await dagene(steg)).fullmakten).toEqual([['KOE-2', 1, 14]]);
+    expect((await dagene(steg)).fullmakten).toEqual([
+      ['KOE-2', 1, 14],
+      ['KOE-2', 2, 5],
+    ]);
   });
 });
 
