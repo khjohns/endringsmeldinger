@@ -118,7 +118,7 @@ export interface Forlengelse {
 }
 
 /** Dagene i byggherrens gjeldende svar eller i enigheten om det, per frist i kravet. */
-export function dageneISaken(u: Utledning): {
+function dageneISaken(u: Utledning): {
   frister: Dagsvaret[];
   grunnlag: 'avtalt' | 'avtalt_betinget' | 'godkjent' | 'subsidiaert_til_forholdet';
 } | null {
@@ -154,8 +154,7 @@ export const registrerte = (
 
 /**
  * Dagene i saken for fristene i fristtabellen, til de står i en endringsordre. `tattMed` er dagene
- * byggherren har godkjent eller partene er enige om, som fullmakten regner med (EO-U77 punkt 4,
- * GFK-U29 punkt 8). `ikkeTattMed` er dagene byggherren bare har godkjent subsidiært, uten enighet.
+ * byggherren har godkjent eller partene er enige om (EO-U77 punkt 2). `ikkeTattMed` er dagene byggherren bare har godkjent subsidiært, uten enighet.
  * Gjeldende svar er svaret på gjeldende krav, så et nytt krav avslutter forlengelsen (HF-U5). Et
  * trukket krav og en enighet uten virkning gir ingen (GR-U7, KA-U6). En frist som ikke er
  * registrert, kobles ikke til fristtabellen (KA-U79).

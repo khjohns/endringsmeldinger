@@ -11,6 +11,7 @@ import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
+import { dageneTilSammen } from './dagenetilsammen.ts';
 import type { Handling } from './klient.ts';
 import {
   aksepten,
@@ -364,13 +365,13 @@ describe('fristen', () => {
       navn: 'S3',
       svar: [{ ...(svaret(2, [dager]).svar as Data[])[1], navn: 'S3-f' }],
     });
-    /** Summen av dagene fullmakten regner med for fristen. */
+    /** Dagene for fristen til sammen. */
     async function dagene(steg: Handling[], koder = ['EO-1', 'KOE-2']) {
       const k = await kjoert(steg);
       const saker = await Promise.all(
         koder.map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
       );
-      return forlengelseneISakene(saker).forFullmakten.reduce((sum, f) => sum + f.dager, 0);
+      return dageneTilSammen(saker)[1];
     }
 
     it.each([
@@ -628,16 +629,12 @@ describe('fristen', () => {
       frister: fristene(...dager),
       ...mer,
     });
-    /** Dagene fullmakten regner med, per frist. */
     async function perFrist(steg: readonly Handling[], koder = ['EO-1', 'KOE-2']) {
       const k = await kjoert(steg);
       const saker = await Promise.all(
         koder.map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
       );
-      const sum: Record<number, number> = {};
-      for (const f of forlengelseneISakene(saker).forFullmakten)
-        sum[f.fristId] = (sum[f.fristId] ?? 0) + f.dager;
-      return sum;
+      return dageneTilSammen(saker);
     }
     const gjengir = async (steg: readonly Handling[], eo: string) => {
       const journal = await (await kjoert(steg)).sak(eo).journal();
@@ -768,14 +765,14 @@ describe('fristen', () => {
       expect(await bestrider([...svart, aksepten(2, 'S3-f')], 'KOE-2')).toEqual(['F2']);
     });
 
-    it('F1 er ute av det saken bestrider når fullmakten regnes', async () => {
+    it('dagene i F1 er ikke bestridt lenger', async () => {
       const k = await kjoert(await medGodtatt(krevd, utenF1));
       const saker = await Promise.all(
         ['EO-1', 'KOE-2'].map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
       );
-      const { forFullmakten, iEndringsordrene } = forlengelseneISakene(saker, 'KOE-2');
-      expect(forFullmakten.map((f) => [f.fristId, f.dager])).toEqual([[1, 10]]);
+      const { iEndringsordrene } = forlengelseneISakene(saker);
       expect(iEndringsordrene.find((f) => f.fristId === 1)).toMatchObject({
+        dager: 10,
         erstattesAv: [],
         bestridtAv: [],
       });

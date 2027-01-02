@@ -50,7 +50,6 @@ import {
   KONFLIKT,
   KONTRAKT_INAKTIV,
   LAAS_FEILET,
-  OPPTATT,
   LAAS_IKKE_GITT,
   LOEPENUMMER_TATT,
   NEKTET,
@@ -145,12 +144,6 @@ export class LaasIkkeGitt extends Error {}
  */
 export class LaasFeilet extends Error {}
 
-/**
- * Et annet brev i prosjektet holdt `koe_api.laas_godkjenningene` til tidsgrensen gikk ut (51414).
- * Ingenting er lagret, og avsenderen kan prøve igjen (#3635).
- */
-export class MidlertidigOpptatt extends Error {}
-
 /** Meldingen `koe_api.skriv_hendelse` gir med 51409; formen er en kontrakt (`20261016230000_skranker.sql`). */
 const KONFLIKTMELDING = /^Versjonskonflikt: journalen har versjon (\d+)$/;
 
@@ -202,8 +195,6 @@ function oversett(feil: unknown, forventet: number | null): unknown {
       return new LaasIkkeGitt(melding, { cause: feil });
     case LAAS_FEILET:
       return new LaasFeilet(melding, { cause: feil });
-    case OPPTATT:
-      return new MidlertidigOpptatt(melding, { cause: feil });
     default:
       return feil;
   }
@@ -223,17 +214,6 @@ const medKjerneutgaven = (r: sql.Request): sql.Request =>
   r
     .input('projeksjonsversjon', sql.Int, KJERNE.projeksjonsversjon)
     .input('regelversjon', sql.Int, KJERNE.regler.versjon);
-
-/** Tar låsen på godkjenningene i prosjektet. Et avslag gjelder tilgangen til prosjektet, ikke saken. */
-async function laasGodkjenningene(foresp: Foresp): Promise<void> {
-  try {
-    await foresp().execute('koe_api.laas_godkjenningene');
-  } catch (feil) {
-    if (feilnummer(feil) === NEKTET)
-      throw new SkrivingAvvist((feil as Error).message, { cause: feil });
-    throw feil;
-  }
-}
 
 /** Innholdet i `sak_opprettet` som kjernen har godtatt. */
 export interface Innhold {
@@ -541,16 +521,13 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
  * begynner på nytt og låser sakene i rekkefølge. En sak som ikke bestrider noe, leser ikke mer og tar
  * ingen ny lås.
  *
- * Skrivingen venter på godkjenningene og de andre brevene som kan endre dagene i prosjektet, unntatt når
- * `dageneStaar` er sann (`koe_api.laas_godkjenningene`, #3635).
- *
  * Med `godkjenning` er `forventet` versjonen svaret ble lagt fram på, og saken kan ha kommet lenger.
  *
  * Avviser basen brevet fordi tidspunktet er eldre enn 30 sekunder (51419),
  * prøves skrivingen én gang til med et nytt tidspunkt (#599). Avvises også den,
  * kastes basens feil.
  *
- * @throws Versjonskonflikt, LoepenummerTatt, InngaarAlleredeIEndringsordre, SakFinnesIkke, SkrivingAvvist, KontraktInaktiv, UgyldigKommando, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, MidlertidigOpptatt, UgyldigKontekst, UsikkertUtfall
+ * @throws Versjonskonflikt, LoepenummerTatt, InngaarAlleredeIEndringsordre, SakFinnesIkke, SkrivingAvvist, KontraktInaktiv, UgyldigKommando, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
 export async function skrivHendelse<A>(
   pool: Pool,
@@ -565,14 +542,12 @@ export async function skrivHendelse<A>(
     bestrider,
     kravEllerAksept = false,
     godkjenning,
-    dageneStaar = false,
   }: {
     vedlegg?: readonly string[];
     berorte?: readonly Beroert[];
     bestrider?: string;
     kravEllerAksept?: boolean;
     godkjenning?: Godkjenningssteg;
-    dageneStaar?: boolean;
   } = {}
 ): Promise<Skriveutfall<A> | Gjentatt> {
   const forsoek = (endringsordren: string | undefined) =>
@@ -595,7 +570,6 @@ export async function skrivHendelse<A>(
       // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
       const kvittering = await lesKvittering(foresp, kommando);
       if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
-      if (!dageneStaar) await laasGodkjenningene(foresp);
       const { grunnlag, journaler, maal } = await lesSkrivegrunnlag(
         foresp,
         kontekst,
@@ -817,10 +791,9 @@ export type Opprettelsesutfall<A> =
  * en henvisningsrad etter påberopelsen, uansett hvilken versjon den har. En sak utenfor prosjektet
  * finnes ikke (RV-07).
  *
- * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`. Bare da venter
- * opprettelsen på godkjenningene i prosjektet.
+ * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`.
  *
- * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, MidlertidigOpptatt, UgyldigKontekst, UsikkertUtfall
+ * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
 export async function opprettSakMedPaaberopelse<A>(
   pool: Pool,
@@ -852,9 +825,6 @@ export async function opprettSakMedPaaberopelse<A>(
           if (!UUID.test(id)) throw new SakFinnesIkke(`Saken ${id} finnes ikke i prosjektet.`);
         const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
-        // Bestridelsen endrer dagene fullmakten i andre saker regner med (GFK-U43). Før de andre
-        // låsene, som i `skrivHendelse`.
-        if (bestrider !== null) await laasGodkjenningene(foresp);
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
         const vedlegg = await lesVedleggUtenSak(foresp, kontekst, vedleggider);
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen
@@ -1014,7 +984,7 @@ export interface Utstedelsesgrunnlag extends Brevgrunnlag {
  * av sakene alt i en endringsordre som ble sendt samtidig, avviser skranken
  * `sakrelasjon_hoeyst_en_endringsordre` henvisningen, og ingenting er skrevet (EO-U49 punkt 7).
  *
- * @throws InngaarAlleredeIEndringsordre, Versjonskonflikt, SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, MidlertidigOpptatt, UgyldigKontekst, UsikkertUtfall
+ * @throws InngaarAlleredeIEndringsordre, Versjonskonflikt, SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
 export async function utstedEndringsordre<A>(
   pool: Pool,
@@ -1040,7 +1010,6 @@ export async function utstedEndringsordre<A>(
           throw new UgyldigKommando('Samme sak er berørt to ganger.');
         const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
-        await laasGodkjenningene(foresp);
         // Løpenumrene låses før sakene, som i `skrivHendelse` (vranglås, 1205).
         const sakskode = await lesSakskode(foresp, sakId, ENDRINGSORDRE);
         const journaler = await lesJournalene(foresp, berorte.map((b) => b.sakId).sort());

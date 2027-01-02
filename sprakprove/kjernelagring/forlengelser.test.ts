@@ -1,7 +1,6 @@
 /**
- * Fristgrunnlaget for fullmakten mot testbasen i SQL Server (GFK-U19, GFK-U26): fristtabellen
- * og forlengelsene i de andre sakene i prosjektet, lest i saksbehandlerens transaksjon. Sakene
- * skrives med testskriveren i `bane.ts`. Hvilke dager som er en forlengelse, prøves i
+ * Forlengelsene i sakene i prosjektet, lest mot testbasen i SQL Server for fristtabellen, og
+ * dagmulkten for fullmakten. Sakene skrives med testskriveren i `bane.ts`. Hvilke dager som er en forlengelse, prøves i
  * `kjerne/tester/forlengelser.test.ts` og `kjerne/tester/fristdatoen.test.ts`. Inngangen for
  * fristtabellen gir datoen etter de sendte endringsordrene, og nevner resten med grunnen (EO-U77). Krever
  * `KOE_SQLSERVER_TILKOBLING`.
@@ -10,10 +9,9 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { kjoer, type Forloep } from '../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../kjerne/tester/klient.ts';
-import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../../server/autorisasjon.ts';
 import { transaksjon, type Kontekst } from '../../server/datalag.ts';
-import { lesFristgrunnlaget } from '../../server/fullmakt.ts';
+import { lesDagmulktene } from '../../server/fullmakt.ts';
 import { iTransaksjon, settInn } from '../../server/tester/sqlserver_migrert.ts';
 import {
   kall,
@@ -98,20 +96,11 @@ const BESTRIDELSEN: Handling[] = [
   },
 ];
 
-describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('forlengelsene i SQL Server', () => {
   let o: Oppsett;
   let avtalt: string;
   let godkjent: string;
 
-  const les = (k: Kontekst, sakId: string) =>
-    transaksjon(o.datalag.kjoeretid.pool, k, (f) => lesFristgrunnlaget(f, sakId, KJERNE));
-  /** Datoen, satsen og sakene i forlengelsene for Overtakelsen. */
-  const overtakelsen = async (k: Kontekst, sakId: string) => {
-    const g = await les(k, sakId);
-    expect(g.ikkeForstaatt).toEqual([]);
-    const f = g.frister.get(1)!;
-    return { dato: f.dato, sats: f.sats, saker: f.tattMed.map((x) => [x.sakId, x.grunnlag]) };
-  };
   const bh = (): Kontekst => ({
     aktor: o.bh.id,
     prosjekt: o.prosjekt.id,
@@ -167,28 +156,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
   // Testskriveren i `bane.ts` tildeler ingen kode; det gjør inngangen for brevet (LV-U46).
   const KODE = null;
 
-  it('GFK-U19, GFK-U26: datoen er fristen etter forlengelsene i de andre sakene, ikke i saken selv', async () => {
-    expect(await overtakelsen(bh(), godkjent)).toEqual({
-      dato: '2026-12-19',
-      sats: 1000,
-      saker: [[avtalt, 'avtalt']],
-    });
-    expect(await overtakelsen(bh(), avtalt)).toEqual({
-      dato: '2026-12-20',
-      sats: 1000,
-      saker: [[godkjent, 'godkjent']],
-    });
-  });
-
-  it('i en ny sak telles begge forlengelsene', async () => {
-    const ny = (await basebane(o)).sakId;
-    expect((await overtakelsen(bh(), ny)).dato).toBe('2026-12-23');
-  });
-
   it('uten siden og et av prosjektets team i konteksten er fristtabellen tom, så fristdagene kan ikke verdsettes', async () => {
-    const tomt = { frister: new Map(), ikkeForstaatt: [] };
-    expect(await les({ aktor: o.bh.id, prosjekt: o.prosjekt.id }, avtalt)).toEqual(tomt);
-    expect(await les({ ...bh(), prosjekt: o.annetProsjekt.id }, avtalt)).toEqual(tomt);
+    const les = (k: Kontekst) => transaksjon(o.datalag.kjoeretid.pool, k, lesDagmulktene);
+    expect(await les(bh())).toEqual(new Map([[1, 1000]]));
+    expect(await les({ aktor: o.bh.id, prosjekt: o.prosjekt.id })).toEqual(new Map());
+    expect(await les({ ...bh(), prosjekt: o.annetProsjekt.id })).toEqual(new Map());
   });
 
   it('EO-U77 punkt 1 og 2: uten en endringsordre flytter verken avtalte eller godkjente dager datoen i fristtabellen, og de nevnes', async () => {
@@ -219,15 +191,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
 
   it('GFK-U27, EO-U77 punkt 2: dager byggherren har godkjent subsidiært til avslaget av forholdet, flytter ikke datoen og nevnes som ikke tatt med', async () => {
     const subsidiaert = await sak(fristsaken(2, false, 'avslaatt'));
-    const ny = (await basebane(o)).sakId;
-    const g = await les(bh(), ny);
-    expect(g.ikkeForstaatt).toEqual([]);
-    expect(g.frister.get(1)).toMatchObject({
-      dato: '2026-12-23',
-      ikkeTattMed: [
-        { sakId: subsidiaert, fristId: 1, dager: 2, grunnlag: 'subsidiaert_til_forholdet' },
-      ],
-    });
     const { frister } = await fristtabellen(o.te);
     expect(frister[0]).toMatchObject({
       dato_etter_forlengelsene: '2026-12-16',
@@ -266,7 +229,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
   });
 
   // EO-U77 og EO-U73 ledd 2. Kjeden prøves i `kjerne/tester/fristdatoen.test.ts`.
-  it('CF-30: fristen bygger på de 10 dagene i endringsordren, og fullmakten i andre saker på de 14 som er godkjent', async () => {
+  it('CF-30: fristen bygger på de 10 dagene i endringsordren, og de 14 som er godkjent, vises for seg', async () => {
     await iTransaksjon(o.datalag.base.pool, null, (r) =>
       settInn(r, 'kontraktsfrist', {
         prosjekt_id: o.prosjekt.id,
@@ -293,9 +256,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
       kontroller: [],
     };
     await kjoer(forloep, koe, { saker: [eo] });
-    const dato = async (sakId: string) => (await les(bh(), sakId)).frister.get(2)!.dato;
-    expect(await dato(avtalt), 'i en annen sak').toBe('2026-09-15');
-    expect(await dato(koe.sakId), 'i saken som bestrider de 10 dagene').toBe('2026-09-01');
     const { frister } = await fristtabellen(o.te);
     expect(frister[1]).toMatchObject({
       dato_etter_forlengelsene: '2026-09-11',
@@ -307,9 +267,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
   // Til slutt, fordi saken gjør datoen ukjent for testene over.
   it('MM-U2: en sak kjernen ikke har skrevet, gjør datoen ukjent og nevnes', async () => {
     const ukjent = await opprettKjernesak(o, o.prosjekt, null);
-    const g = await les(bh(), avtalt);
-    expect(g.ikkeForstaatt).toEqual([ukjent]);
-    expect(g.frister.get(1)!.dato).toBeNull();
     const { frister, saker_ikke_forstaatt } = await fristtabellen(o.te);
     expect(saker_ikke_forstaatt).toEqual([{ sak_id: ukjent, sakskode: null }]);
     expect(frister[0]).toMatchObject({ dato: '2026-12-16', dato_etter_forlengelsene: null });

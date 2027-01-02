@@ -12,6 +12,8 @@ import { fristvurderinger } from '../spor/frist/frysing.ts';
 import { enighetenOmDagene, forserbareDager } from '../spor/frist/utledning.ts';
 import { gjengi } from '../frosset/brevtekst.ts';
 import { utledJournal } from '../sakstyper/register.ts';
+import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
+import { dageneTilSammen } from './dagenetilsammen.ts';
 import type { Handling } from './klient.ts';
 import {
   aksepten,
@@ -29,7 +31,6 @@ import {
   type Data,
 } from './postforloep.ts';
 import type { BestridtUtsagn } from '../typer.ts';
-import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import { dageneEtterSvaret, dageneFristenHar } from '../utledning/oppgjoeret.ts';
 import { senkningen } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -68,13 +69,8 @@ async function sakene(steg: readonly Handling[], koder = ['EO-1', 'KOE-2']) {
   return Promise.all(koder.map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) })));
 }
 const koe2 = async (steg: readonly Handling[]) => (await sakene(steg, ['KOE-2']))[0]!.u;
-/** Dagene fullmakten i en annen sak regner med, per frist. */
-async function dagene(steg: readonly Handling[], koder?: string[]) {
-  const sum: Record<number, number> = {};
-  for (const f of forlengelseneISakene(await sakene(steg, koder)).forFullmakten)
-    sum[f.fristId] = (sum[f.fristId] ?? 0) + f.dager;
-  return sum;
-}
+const dagene = async (steg: readonly Handling[], koder?: string[]) =>
+  dageneTilSammen(await sakene(steg, koder));
 /** Fristene i det gjeldende kravet, med dagene. */
 async function krevd(steg: readonly Handling[]) {
   const { gjeldendeKrav } = (await koe2(steg)).spor.frist;
@@ -243,16 +239,13 @@ describe('forløpene for fristkravet', () => {
     expect(await regelen(steg, kravet([[1, 14]], 'K3'))).toBe('FRISTKRAVET_ER_UKLART');
   });
 
-  it('K9: fullmakten i saken regner med de 5 dagene som står, og ikke med dem kravet gjelder (FR-09)', async () => {
-    const saker = await sakene([...enPost(20, 5), kravet([[1, 40]])]);
-    const { forFullmakten } = forlengelseneISakene(saker, 'KOE-2');
-    expect(forFullmakten.map((f) => [f.fristId, f.dager])).toEqual([[2, 5]]);
-  });
-
-  it('dagene F2 gir for den samme fristen, er med når fullmakten regnes i saken som bare krever noe for F1', async () => {
+  it('kravet for F1 erstatter ikke dagene F2 gir for den samme fristen (EO-U96)', async () => {
     const saker = await sakene([...sammeFrist, kravet([[1, 20, ['F1']]])]);
-    const { forFullmakten } = forlengelseneISakene(saker, 'KOE-2');
-    expect(forFullmakten.map((f) => [f.fristId, f.dager])).toEqual([[1, 5]]);
+    const postene = forlengelseneISakene(saker).iEndringsordrene;
+    expect(postene.map((f) => [f.dager, f.erstattesAv])).toEqual([
+      [10, ['KOE-2']],
+      [5, []],
+    ]);
   });
 
   it('K10: F1 er 18 dager i EO-2, og KOE-2 har ikke noe krav for frist 1', async () => {

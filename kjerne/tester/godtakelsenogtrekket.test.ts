@@ -280,12 +280,11 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(virkningene(s)).toEqual(['virksom', 'virksom']);
   });
 
-  it('FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt, men teller for fullmakten (EO-U77 punkt 1, 2 og 4, GR-U39)', () => {
+  it('FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt (EO-U77 punkt 1 og 2)', () => {
     for (const s of [medNyttSammenfall(), sakenMedSammenfall(AVSLAG)]) {
       const dager = [{ sakId: 'KOE-1', dager: 20, grunnlag: 'avtalt_betinget' }];
       expect(forlengelseneISakene([{ sakId: 'KOE-1', u: s.u() }])).toMatchObject({
         iEndringsordrene: [],
-        forFullmakten: dager,
         ikkeIEndringsordre: dager,
         ikkeTattMed: [],
       });

@@ -24,7 +24,11 @@ export interface Fullmaktsvisning {
   fullmakt: Fullmakt;
 }
 
-type Svaret = { spor?: unknown; vurderinger?: { resultat?: unknown } };
+type Nullbar = { blir_null?: boolean };
+type Svaret = {
+  spor?: unknown;
+  vurderinger?: { resultat?: unknown; frister?: Nullbar[]; kravposter?: Nullbar[] };
+};
 
 const forholdet = (kommando: Record<string, unknown>) =>
   ([kommando.svar].flat() as (Svaret | undefined)[]).find((s) => s?.spor === 'forhold')?.vurderinger
@@ -89,17 +93,18 @@ export function fullmaktsvisning(
   const fullmakt: Fullmakt = { art: 'beloep', beloep: verdi.beloep };
   const beloep = kroner(verdi.beloep);
   if (verdi.beloep === 0) {
-    // Dager uten hverdager gir ingen dagmulkt, men brevet godkjenner dem likevel (GFK-U24).
-    const medDager = verdi.frister.some((f) => f.dager > 0);
     const resultat = forholdet(kommando);
-    const avslag = !medDager && (resultat === undefined || resultat === 'avslaatt');
+    // EO-U73 ledd 2: dager eller et beløp som skal bli 0, er ikke et avslag.
+    const blirNull = ([kommando.svar].flat() as (Svaret | undefined)[]).some((s) =>
+      [...(s?.vurderinger?.frister ?? []), ...(s?.vurderinger?.kravposter ?? [])].some(
+        (x) => x.blir_null
+      )
+    );
+    const avslag = resultat === 'avslaatt' || (resultat === undefined && !blirNull);
     return {
       overskrift: avslag ? O.tilAvslaget : O.tilBrevet,
       stort: null,
-      forklaringer: [
-        ...(medDager ? grunnlag : []),
-        medDager ? T.dagerUtenDagmulkt(beloep) : T.ingenVerdi(beloep),
-      ],
+      forklaringer: [T.ingenVerdi(beloep)],
       linjer: [],
       bekreftelse: avslag ? T.bekreftAvslaget : T.bekreftBrevet,
       fullmakt,
@@ -123,9 +128,7 @@ export function fullmaktsvisning(
     return verdi.frister.map((f) => ({
       navn:
         verdi.frister.length > 1 ? [navn, fristnavn(f.fristId)].filter(Boolean).join(', ') : navn,
-      under: f.hverdager
-        ? T.dagmulkten(dager(f.dager), f.hverdager, kroner(f.sats ?? 0))
-        : dager(f.dager),
+      under: f.dager ? T.dagmulkten(dager(f.dager), kroner(f.sats ?? 0)) : dager(0),
       beloep: kroner(f.verdi ?? 0),
     }));
   });

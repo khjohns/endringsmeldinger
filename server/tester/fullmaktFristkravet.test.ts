@@ -12,7 +12,7 @@ import {
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { fullmaktsverdi } from '../fullmakt.ts';
 
-it('K9: fullmakten regnes av de 30 dagene, ikke av de 5 som står (FR-09)', async () => {
+it('K9 og DF-08: 20 dager i en endringsordre skal bli 30, og fullmakten regnes av de 30, ikke av 50 eller 10, og ikke av de 5 som står (FR-09, GFK-U55)', async () => {
   const frister = [
     { frist_id: 1, dager: 20 },
     { frist_id: 2, dager: 5 },
@@ -34,6 +34,7 @@ it('K9: fullmakten regnes av de 30 dagene, ikke av de 5 som står (FR-09)', asyn
     },
     resultat: {},
   } as unknown as Parameters<typeof fullmaktsverdi>[0][number];
-  const verdi = fullmaktsverdi([svar], u, new Map(), KJERNE.regler);
+  const verdi = fullmaktsverdi([svar], u, new Map([[1, 100_000]]), KJERNE.regler);
+  expect(verdi.beloep).toBe(3_000_000);
   expect(verdi.frister.map((f) => [f.fristId, f.dager])).toEqual([[1, 30]]);
 });

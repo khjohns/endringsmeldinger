@@ -223,7 +223,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('EO-saken låses ved krav og aksept (#332
       versjon,
       { id: randomUUID(), sha256: 'b'.repeat(64) },
       (g) => ({ skriv: false, avvisning: g }),
-      { kravEllerAksept, dageneStaar: true }
+      { kravEllerAksept }
     );
     if (utfall.skriv !== false) throw new Error('Ingenting skulle skrives.');
     return utfall.avvisning;

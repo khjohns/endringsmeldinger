@@ -1,4 +1,4 @@
-/** F2011l (#3629, kommentar 8180442692), VS-U88 punkt 12–15 og GFK-U24. */
+/** F2011l (#3629, kommentar 8180442692), VS-U88 punkt 12–15 og GFK-U55. */
 import { expect, it } from 'vitest';
 import { FRISTKRAV, PAABEROPELSE, sak, SAK, svar } from '../../kjerne/tester/brevsak.ts';
 import { tekst } from '../../kjerne/tester/omleggingsforloep.ts';
@@ -8,7 +8,7 @@ import { fristtabellsvaret } from '../../kjerne/spor/frist/visning.ts';
 import { rapporten } from '../../kjerne/utledning/rapport.ts';
 import { sakslinjen } from '../../kjerne/utledning/visning.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import { fristgrunnlaget, fullmaktsverdi } from '../fullmakt.ts';
+import { fullmaktsverdi } from '../fullmakt.ts';
 import type { Fristtabell } from '../kontraktsfrister.ts';
 
 const tabell: Fristtabell = {
@@ -82,21 +82,12 @@ it.each(['tabellen', 'navnet alene'])(
       ),
       spor: 'frist' as const,
     };
-    const grunnlag = fristgrunnlaget(tabell, { tattMed: [], ikkeTattMed: [] }, []);
-    const verdi = fullmaktsverdi([fristsvar], s.u(), grunnlag.frister, KJERNE.regler);
-    // Blant dagene 1.–10. november er 1. og 8. søndager.
-    expect(verdi.beloep).toBe(registrert ? 40000 : null);
+    const verdi = fullmaktsverdi([fristsvar], s.u(), new Map([[7, 5000]]), KJERNE.regler);
+    expect(verdi.beloep).toBe(registrert ? 50000 : null);
     expect(verdi.frister).toEqual([
       registrert
-        ? { fristId: 7, dager: 10, hverdager: 8, sats: 5000, verdi: 40000, ikkeVerdsatt: null }
-        : {
-            fristId: null,
-            dager: 10,
-            hverdager: null,
-            sats: null,
-            verdi: null,
-            ikkeVerdsatt: 'ikke_registrert',
-          },
+        ? { fristId: 7, dager: 10, sats: 5000, verdi: 50000 }
+        : { fristId: null, dager: 10, sats: null, verdi: null },
     ]);
     s.send('BH', { type: 'brev', svar: [fristsvar] });
 

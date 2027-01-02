@@ -1,8 +1,8 @@
 /**
  * Verdien fullmakten for byggherrens svar regnes av (GFK-06 med presiseringen 24.09 og
  * GFK-U3). Kravene er kjernens kravversjoner (KA-U2, DT-02), og svarets beløp og dager
- * er kjernens utregning (B-13). Fristdagene verdsettes per frist med satsen og datoen i
- * fristtabellen (`server/kontraktsfrister.ts`).
+ * er kjernens utregning (B-13). Alle dagene ganges med satsen for fristen i
+ * fristtabellen (GFK-U55, `server/kontraktsfrister.ts`).
  */
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
@@ -18,21 +18,8 @@ import {
   type InnsigelseIFristen,
   utregningIFristen,
 } from '../kjerne/spor/frist/format.ts';
-import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
-import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
-import { lesKontraktsfrister, type Fristtabell } from './kontraktsfrister.ts';
-import {
-  forlengelseneI,
-  lesForlengelsene,
-  lesUtledeteSaker,
-  type UtledetSak,
-} from './forlengelser.ts';
-import {
-  datoenEtterForlengelsene,
-  type Forlengelsene,
-  type SakensForlengelse,
-} from '../kjerne/spor/frist/visning.ts';
+import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import { fasteBeloepIKravet, krevdSamlet } from '../kjerne/spor/vederlag/format.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { utfallIVederlagsutkastet } from '../kjerne/spor/vederlag/frysing.ts';
@@ -55,42 +42,10 @@ export interface Brevverdi {
 const oere = (kr: number) => tilTall(beloep(kr)!);
 
 /**
- * Det en frist i fristtabellen verdsettes med: datoen hverdagene telles fra, og satsen.
- * `dato` er `null` når forlengelsene i de andre sakene ikke kan leses.
+ * Dagmulkten per dag for hver frist i fristtabellen, etter fristens ID. `null` er en frist uten dagmulkt
+ * eller uten sats (GFK-U3, GFK-U20).
  */
-export interface Fristgrunnlag {
-  dato: string | null;
-  dagmulktbelagt: boolean;
-  /**
-   * Kroner per dag i fristtabellen, eller `null` når satsen ikke kan regnes (GFK-U3). Dager for en
-   * frist som ikke er dagmulktbelagt, verdsettes ikke, uansett sats (GFK-U20).
-   */
-  sats: number | null;
-  /**
-   * Dagene for fristen i de andre sakene som forlenger den for fullmakten (EO-U77 punkt 4,
-   * `ForlengelseneISakene`).
-   */
-  tattMed: SakensForlengelse[];
-  /** Dagene for fristen som ikke er tatt med, for utregningen (svaret på spørsmål 4 i
-   * `docs/vedlegg/fristen-del2-pr3-2026-11-14/sporsmal.md`). */
-  ikkeTattMed: SakensForlengelse[];
-}
-
-/**
- * Fristgrunnlaget for verdien, og sakene utregningen nevner: forlengelsene per frist, og
- * sakene kjernen ikke forstår eller ikke har skrevet (MM-U2), som gjør datoen ukjent.
- */
-export interface Fristgrunnlaget {
-  frister: Map<number, Fristgrunnlag>;
-  ikkeForstaatt: string[];
-}
-
-/** Hvorfor dagene for en frist ikke kan verdsettes (KA-U79, GFK-U20, GFK-U3, MM-U2). */
-export type IkkeVerdsatt =
-  | 'ikke_registrert'
-  | 'ikke_dagmulktbelagt'
-  | 'sats_mangler'
-  | 'dato_ukjent';
+export type Dagmulktene = ReadonlyMap<number, number | null>;
 
 /** Verdien av dagene for én frist i brevet (GFK-U17, GFK-U21, U-10 i BF-45). */
 export interface Fristverdi {
@@ -100,13 +55,10 @@ export interface Fristverdi {
   dager: number;
   /** Innsigelsene mot fristkravet som ikke må føre frem for at dagtallet skal gjelde. */
   innsigelser?: InnsigelseIFristen['innsigelse'][];
-  /** Hverdagene i forlengelsen (GFK-U24), eller `null` når dagene ikke kan verdsettes. */
-  hverdager: number | null;
-  /** Kroner per dag, eller `null` når dagene ikke kan verdsettes. */
+  /** Kroner per dag, eller `null` når fristen ikke har en sats (`Dagmulktene`) eller ikke er registrert (KA-U79). */
   sats: number | null;
   /** Kroner, eller `null` når dagene ikke kan verdsettes. */
   verdi: number | null;
-  ikkeVerdsatt: IkkeVerdsatt | null;
 }
 
 /**
@@ -141,35 +93,14 @@ export interface Verdidel {
   ukjent: UkjentVerdi | null;
 }
 
-/** Dagene for fristen `fristId` verdsatt med fristgrunnlaget (GFK-U17, GFK-U19–GFK-U21, GFK-U24). */
 function fristverdi(
-  frister: ReadonlyMap<number, Fristgrunnlag>,
+  dagmulktene: Dagmulktene,
   fristId: number | undefined,
   dager: number
 ): Fristverdi {
-  const g = fristId === undefined ? undefined : frister.get(fristId);
-  const linje = { fristId: fristId ?? null, dager };
-  if (dager === 0)
-    return {
-      ...linje,
-      hverdager: 0,
-      sats: g?.dagmulktbelagt ? g.sats : null,
-      verdi: 0,
-      ikkeVerdsatt: null,
-    };
-  const ikke = (ikkeVerdsatt: IkkeVerdsatt): Fristverdi => ({
-    ...linje,
-    hverdager: null,
-    sats: null,
-    verdi: null,
-    ikkeVerdsatt,
-  });
-  if (!g) return ikke('ikke_registrert');
-  if (!g.dagmulktbelagt) return ikke('ikke_dagmulktbelagt');
-  if (g.sats === null) return ikke('sats_mangler');
-  if (g.dato === null) return ikke('dato_ukjent');
-  const hverdager = hverdagerIForlengelsen(g.dato, dager);
-  return { ...linje, hverdager, sats: g.sats, verdi: oere(g.sats * hverdager), ikkeVerdsatt: null };
+  const sats = fristId === undefined ? null : (dagmulktene.get(fristId) ?? null);
+  const verdi = dager === 0 ? 0 : sats === null ? null : oere(sats * dager);
+  return { fristId: fristId ?? null, dager, sats, verdi };
 }
 
 /**
@@ -180,9 +111,8 @@ function fristverdi(
  * subsidiære summeres hver for seg, og det største gjelder; alternativene legges ikke sammen.
  *
  * Dagene for hver frist verdsettes for seg og summeres (GFK-U21): satsen for fristen ganger
- * hverdagene i forlengelsen fra datoen i `frister` (GFK-U17, GFK-U19, GFK-U24). Dager for en
- * frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller dato, kan ikke
- * verdsettes (GFK-U3, GFK-U20, KA-U79). Null dager har verdien 0 for enhver frist.
+ * alle dagene (GFK-U55). Dager for en frist som ikke er registrert, ikke er dagmulktbelagt eller
+ * mangler sats, kan ikke verdsettes (GFK-U3, GFK-U20, KA-U79). Null dager har verdien 0 for enhver frist.
  *
  * Uten anslag er verdien ukjent når byggherren godtar eller selv mener en beregningsregel
  * i første ledd. Krav om tilbud og bare subsidiær godtakelse er unntatt (GFK-U36).
@@ -194,7 +124,7 @@ function fristverdi(
 export function fullmaktsverdi(
   svar: readonly Svarutkast[],
   u: Utledning,
-  frister: ReadonlyMap<number, Fristgrunnlag>,
+  dagmulktene: Dagmulktene,
   regler: Regelsett
 ): Fullmaktsverdi {
   let hoved = 0;
@@ -226,7 +156,7 @@ export function fullmaktsverdi(
     linjer: Fristverdi[],
     innsigelser?: Fristverdi['innsigelser']
   ): number => {
-    const v = fristverdi(frister, fristId, dager);
+    const v = fristverdi(dagmulktene, fristId, dager);
     if (innsigelser?.length) v.innsigelser = innsigelser;
     linjer.push(v);
     return v.verdi ?? 0;
@@ -292,7 +222,6 @@ export function fullmaktsverdi(
   const [hUkjent, subUkjent] = [hoveddeler, subsidiaerdeler].map((l) =>
     l.some((d) => d.ukjent !== null)
   );
-  // Ved lik verdi tar vi med alle kalenderdagene, også en søndag uten dagmulkt.
   const subsidiaerGjelder = hUkjent === subUkjent ? sub >= h : subUkjent;
   const verdi = Math.max(h, sub);
   return {
@@ -333,69 +262,10 @@ function kravverdi(
 }
 
 /**
- * Fristene i fristtabellen med datoen etter forlengelsene i de andre sakene (GFK-U19,
- * GFK-U26) og satsen. Forstår ikke kjernen en av sakene, kan datoen ikke regnes, fordi saken
- * kan ha forlenget fristen (MM-U2).
+ * Dagmulktene i prosjektet. Leses når svaret legges fram og igjen når det godkjennes, for
+ * fristen kan være rettet imens (GFK-U43).
  */
-export function fristgrunnlaget(
-  tabell: Fristtabell,
-  {
-    tattMed,
-    ikkeTattMed,
-  }: { tattMed: readonly SakensForlengelse[]; ikkeTattMed: readonly SakensForlengelse[] },
-  ikkeForstaatt: readonly string[]
-): Fristgrunnlaget {
-  const forFristen = (fristId: number, l: readonly SakensForlengelse[]) =>
-    l.filter((x) => x.fristId === fristId);
-  return {
-    frister: new Map(
-      tabell.frister.map((f) => [
-        f.fristId,
-        {
-          dato: datoenEtterForlengelsene(f.dato, f.fristId, tattMed, ikkeForstaatt),
-          dagmulktbelagt: f.dagmulktbelagt,
-          sats: f.sats,
-          tattMed: forFristen(f.fristId, tattMed),
-          ikkeTattMed: forFristen(f.fristId, ikkeTattMed),
-        },
-      ])
-    ),
-    ikkeForstaatt: [...ikkeForstaatt],
-  };
-}
-
-const grunnlagetAv = (
-  tabell: Fristtabell,
-  { forFullmakten, ikkeTattMed, ikkeForstaatt }: Forlengelsene
-): Fristgrunnlaget =>
-  fristgrunnlaget(tabell, { tattMed: forFullmakten, ikkeTattMed }, ikkeForstaatt);
-
-/**
- * Fristgrunnlaget for verdien for fullmakten i saken `sakId`: fristtabellen og forlengelsene i de andre
- * sakene i prosjektet (GFK-U26). Leses når svaret legges fram og igjen når det godkjennes, for et brev
- * i en annen sak kan ha endret verdien (GFK-U43).
- */
-export async function lesFristgrunnlaget(
-  foresp: Foresp,
-  sakId: string,
-  kjerne: Kjerne
-): Promise<Fristgrunnlaget> {
-  const tabell = await lesKontraktsfrister(foresp);
-  return grunnlagetAv(tabell, await lesForlengelsene(foresp, kjerne, sakId));
-}
-
-/** Sakene i prosjektet, lest én gang, og fristgrunnlaget for hver av dem (`lesFristgrunnlaget`). */
-export async function lesFristgrunnlagene(
-  foresp: Foresp,
-  kjerne: Kjerne
-): Promise<{
-  sakene: ReadonlyMap<string, UtledetSak>;
-  fristgrunnlagetFor: (sakId: string) => Fristgrunnlaget;
-}> {
-  const tabell = await lesKontraktsfrister(foresp);
-  const saker = await lesUtledeteSaker(foresp, kjerne);
-  return {
-    sakene: new Map(saker.map((s) => [s.sakId, s])),
-    fristgrunnlagetFor: (sakId) => grunnlagetAv(tabell, forlengelseneI(saker, sakId)),
-  };
+export async function lesDagmulktene(foresp: Foresp): Promise<Dagmulktene> {
+  const { frister } = await lesKontraktsfrister(foresp);
+  return new Map(frister.map((f) => [f.fristId, f.sats]));
 }
