@@ -1,6 +1,6 @@
 /**
  * Fristkravet i en KOE som bestrider en endringsordre, i skjemaet for en ny endringsordre, i saksvisningen
- * og i forhåndsvisningen (#3325). Forløpene er de samme som i `server/tester/fristkravetForloep.test.ts`.
+ * og i forhåndsvisningen (#3325). Forløpene er de samme som i `kjerne/tester/fristkravetforloep.test.ts`.
  */
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -173,6 +173,26 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
       [1, 17],
       [2, 9],
     ]);
+  });
+
+  it('avslo byggherren dagene for en frist, sier skjemaet hva det er etter svaret, ikke at svaret ga dem', async () => {
+    const p = await postenISkjemaet([
+      ...toFristerIF2,
+      kravet([
+        [1, 20],
+        [2, 12],
+      ]),
+      svaret(2, [0, 11]),
+      aksepten(2, 'S2-f'),
+    ]);
+    (p.valg.poster[0] as { dager: Record<string, string> }).dager['registrert 2'] = '8';
+    visPosten(p);
+    expect(
+      screen.getByText('Etter byggherrens svar er det 5 dager for 2 Overtakelse.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Posten avviker fra dagene etter byggherrens svar\./)
+    ).toBeInTheDocument();
   });
 
   it('svarer posten på et krav til om den samme fristen, må byggherren skrive det samlede antallet', async () => {

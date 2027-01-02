@@ -13,7 +13,7 @@ import { fristnoekkel, innholdIFristen, type FristIKravet } from '../spor/frist/
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtalteUtsagn, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, dager, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
-import { endringsteksten } from '../frosset/oppgjoerstekst.ts';
+import { posteneMedEndringsordren, endringsteksten } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
@@ -415,23 +415,48 @@ export function trekketAvBestridelsen(k: Kommando, u: Utledning): Avvisning | nu
     const krevd = detSomStaarEtter(k, spor, u, alle);
     const igjen = trukne.filter((b) => krevd.some((x) => gjelderSammePost(b, x)));
     if (!igjen.length) continue;
-    const { emne, ordet } = posteneSomEmne(somStaar(igjen), 'avslaget i endringsordren');
-    const iKravet = `${emne} er fortsatt med i kravet om ${spor === 'frist' ? 'fristforlengelse' : 'vederlagsjustering'}.`;
+    const postene = somStaar(igjen);
     if (k.type !== 'aksept')
       return avvis(
         'KRAVET_GJELDER_POSTEN',
-        `${iKravet} Trekk også denne delen av kravet i det samme brevet.`
+        `${posteneSomEmne(postene, 'avslaget i endringsordren').emne} er fortsatt med i kravet om ${KRAVET_I_SPORET[spor].ubestemt}. Trekk også denne delen av kravet i det samme brevet.`
       );
-    const naarSvaretErGodtatt =
-      k.spor === spor
-        ? ` ${stor(ordet)} er ikke lenger bestridt når svaret er godtatt, hvis hele kravet mot ${ordet} er avslått.`
-        : '';
     return avvis(
       'KRAVET_GJELDER_POSTEN',
-      `${iKravet} Bestridelsen av ${ordet} kan ikke trekkes i det samme brevet som svaret godtas.${naarSvaretErGodtatt}`
+      kravetStaarNaarSvaretGodtas(postene, spor, k.spor === spor)
     );
   }
   return null;
+}
+
+const KRAVET_I_SPORET = {
+  vederlag: { ubestemt: 'vederlagsjustering', bestemt: 'vederlagsjusteringen' },
+  frist: { ubestemt: 'fristforlengelse', bestemt: 'fristforlengelsen' },
+};
+
+/** Avvisningen når bestridelsen trekkes i brevet som godtar svaret. Uten `postene` er et avslag bestridt. */
+function kravetStaarNaarSvaretGodtas(
+  postene: readonly StaaendePost[],
+  spor: Kravspor,
+  svaretGjelderKravet: boolean
+): string {
+  const flere = postene.length > 1;
+  const [krevd, ordet, avslaas] = postene.length
+    ? [
+        `${KRAVET_I_SPORET[spor].ubestemt} for ${posteneMedEndringsordren(postene)}`,
+        flere ? 'postene' : 'posten',
+        `Avslås hele kravet for ${flere ? 'postene, er de' : 'posten, er den'} ikke lenger bestridt når svaret er godtatt.`,
+      ]
+    : [
+        `${KRAVET_I_SPORET[spor].bestemt} som er avslått i endringsordren`,
+        'avslaget',
+        'Avslås hele kravet, er avslaget ikke lenger bestridt når svaret er godtatt.',
+      ];
+  return [
+    `Totalentreprenøren har krevd ${krevd}.`,
+    `Bestridelsen av ${ordet} kan derfor ikke trekkes i samme brev som svaret godtas.`,
+    ...(svaretGjelderKravet ? [avslaas] : []),
+  ].join(' ');
 }
 
 /** Utsagnene kravet i sporet gjelder etter brevet med `k`. */
@@ -766,10 +791,13 @@ function fristenStaarUendret(
   const krevd =
     forrige &&
     innholdIFristen(forrige).frister.some((f) => fristnoekkel(f) === fristnoekkel(uendret));
-  return avvis(
-    krevd ? 'FRISTEN_ER_IKKE_TRUKKET' : 'FRISTEN_STAAR_UENDRET',
-    `Endringsordren gir allerede ${dager(uendret.dager)} for fristen ${omtalenAvFristen(uendret, u)}. ${krevd ? 'Trekk kravet om denne fristen' : 'Ta fristen ut av kravet'} hvis antallet skal stå.`
-  );
+  const staar = `Endringsordren gir allerede ${dager(uendret.dager)} for fristen ${omtalenAvFristen(uendret, u)}.`;
+  return krevd
+    ? avvis(
+        'FRISTEN_ER_IKKE_TRUKKET',
+        `${staar} Trekk kravet om denne fristen hvis antallet skal stå.`
+      )
+    : avvis('FRISTEN_STAAR_UENDRET', `${staar} Ta fristen ut av kravet hvis antallet skal stå.`);
 }
 
 /**

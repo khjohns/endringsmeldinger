@@ -6,8 +6,8 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1527 | 288 | 138 | 794 | 307 | 109 |
-| **Serveren og basen** | 481 | 173 | 0 | 290 | 18 | 64 |
+| **Kjernen** | 1528 | 290 | 136 | 795 | 307 | 109 |
+| **Serveren og basen** | 481 | 177 | 0 | 285 | 19 | 64 |
 
 ## Per del
 
@@ -20,10 +20,10 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Hva partene kan sende (KO)](#ko) | 187 | 15 | 2 | 113 | 57 | 9 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 192 | 27 | 1 | 115 | 49 | 6 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 46 | 1 | 90 | 19 | 17 |
-| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 162 | 56 | 77 | 19 | 10 | 37 |
+| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 163 | 56 | 76 | 21 | 10 | 37 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 139 | 35 | 10 | 47 | 47 | 7 |
-| [Brevet og blanketten (TK)](#tk) | 155 | 30 | 7 | 90 | 28 | 5 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 78 | 0 | 118 | 9 | 49 |
+| [Brevet og blanketten (TK)](#tk) | 155 | 32 | 6 | 89 | 28 | 5 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 82 | 0 | 113 | 10 | 49 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 12 | 0 | 51 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 38 | 0 | 66 | 6 | 13 |
 | [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 45 | 0 | 55 | 2 | 2 |
@@ -34,9 +34,9 @@ Radene stegene som ikke er bygget, skal ta. [Stegene](../vedlegg/maalbilde-kjern
 
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
-| Steg 6 | 127 | 70 | 40 | 11 | 6 | 25 |
+| Steg 6 | 127 | 72 | 39 | 10 | 6 | 25 |
 | Steg 7 | 53 | 38 | 3 | 0 | 12 | 11 |
-| Steg 8 | 247 | 118 | 95 | 21 | 13 | 32 |
+| Steg 8 | 248 | 118 | 94 | 23 | 13 | 32 |
 
 ## Per tema
 
@@ -45,16 +45,16 @@ En rad kan ha flere temaer, og noen har ingen.
 |  | Rader | Gjenstår | Venter | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- | --- |
 | Rapporten, sakslisten og visningen | 110 | 68 | 39 | 3 | 0 | 13 |
-| Bestridelse og fradrag | 153 | 59 | 61 | 21 | 12 | 23 |
-| Flere saker | 118 | 53 | 17 | 41 | 7 | 19 |
-| Endringsordren og flere saker | 76 | 51 | 23 | 1 | 1 | 20 |
+| Bestridelse og fradrag | 154 | 59 | 60 | 23 | 12 | 23 |
+| Flere saker | 118 | 55 | 16 | 39 | 8 | 19 |
+| Endringsordren og flere saker | 76 | 52 | 22 | 1 | 1 | 20 |
 | Papirordre | 56 | 40 | 3 | 1 | 12 | 14 |
-| Fristberegning | 106 | 32 | 13 | 50 | 11 | 11 |
-| Godkjenning | 59 | 30 | 0 | 23 | 6 | 18 |
-| Fullmakt | 57 | 29 | 3 | 24 | 1 | 14 |
+| Fristberegning | 107 | 35 | 12 | 48 | 12 | 11 |
+| Fullmakt | 57 | 32 | 3 | 20 | 2 | 14 |
+| Godkjenning | 59 | 31 | 0 | 22 | 6 | 18 |
 | Negative beløp | 55 | 16 | 25 | 12 | 2 | 8 |
 | Dokumenter, innlegg og vedlegg | 75 | 15 | 0 | 60 | 0 | 6 |
-| Brevet | 120 | 13 | 1 | 101 | 5 | 3 |
+| Brevet | 120 | 14 | 1 | 100 | 5 | 3 |
 | Journalen og formatet | 60 | 10 | 4 | 46 | 0 | 6 |
 | Svaret, varslene og innsigelsene | 98 | 10 | 0 | 83 | 5 | 3 |
 | Datoene og rettingen av dem | 41 | 9 | 0 | 32 | 0 | 5 |
@@ -1330,7 +1330,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-87 | Bestrider saken bare vederlagsjusteringen, kan den ikke ha krav om særskilt vederlagsjustering. | venter |  |
 | EB-89 | Bestrider saken flere poster, sier totalentreprenøren hvilken post hver kravpost gjelder. Bestrider den bare én, gjelder kravposten den uten at de sier det. | venter |  |
 | EB-91 | Mot en post krever totalentreprenøren det posten skal bli. Mot et fradrag krever de det de vil ha i tillegg, som et beløp over 0 kr. | venter |  |
-| EB-92 | Er et krav lavere enn posten eller dagene som alt står, stopper løsningen sendingen og viser forskjellen. En frist i posten som kravet ikke nevner, er trukket eller står uendret, så dagene for den står. Totalentreprenøren må rette kravet eller bekrefte at det skal være lavere. Et krav på det samme trenger ikke en bekreftelse. | venter |  |
+| EB-92 | Er et krav lavere enn posten eller dagene som alt står, stopper løsningen sendingen og viser forskjellen. En frist i posten som kravet ikke nevner, er trukket eller står uendret, så dagene for den står. Totalentreprenøren må rette kravet eller bekrefte at det skal være lavere. Et vederlagskrav på det samme trenger ikke en bekreftelse, og en frist med de samme dagene er ikke et krav (EB-156). | venter |  |
 | EB-94 | Forskjellen mellom kravet og det som står, regnes ikke når kravet eller posten er uten beløp, eller når ingen post står. Kravet trenger da ikke en bekreftelse. | venter |  |
 | EB-103 | For fristen er kravet mot en post avslått når byggherren avslår dagene for alle fristene i posten som kravet gjelder. Godkjenner byggherren dager for en frist i posten, er den fortsatt bestridt. | venter |  |
 | EB-107 | Byggherren kan svare at posten eller fristen skal bli 0. Det er et nytt oppgjør og ikke et avslag. | venter |  |
@@ -1356,7 +1356,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-144 | Raden for en endringsordre viser både summen i brevet og det som telles. En post som er erstattet, teller 0 kr, og viser til posten som erstatter den. Har ingen av postene om vederlag i brevet et beløp, er summen i brevet ukjent, mens det som telles, er 0 kr. | venter |  |
 | EB-145 | Raden for en post viser hvilke krav den svarer på, hva den erstatter, og hvilken sak som bestrider den nå. Det siste vises ikke lenger når bestridelsen er opphørt eller gjort opp. | venter |  |
 | EB-146 | Raden for en sak sier at påberopelsen er trukket, eller at avslaget på forholdet er godtatt, også når saken ikke har noe krav. | venter |  |
-| EB-156 | En frist som står med de samme dagene som posten, er ikke et krav om posten. En endret frist som ingen av de bestridte postene har, gjelder alle postene om fristen. Kravet om hver endret frist gjelder også et bestridt avslag uten post. Det samme gjelder for kravet, svaret, avslaget og godtakelsen. | venter |  |
 | EB-10 | En sak kan bare inngå i én endringsordre, også når totalentreprenøren bestrider noe i den. | bygget | M:F2999g<br>kjerne/tester/endringsordre.test.ts: EO-U49 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den |
 | EB-79 | Et utsagn kan bare bestrides av én sak om gangen. En ny sak kan bestride det når den første bestridelsen er opphørt. | bygget | kjerne/tester/bestridelsen.test.ts: %s, og bare KOE-3 bestrider V1<br>kjerne/tester/bestridelsen.test.ts: TB-21: KOE-3 kan bestride F2, men ikke F1, som fortsatt er bestridt i KOE-2 (EO-U97)<br>kjerne/tester/trekkavbestridelsen.test.ts: TB-08 og TB-13: KOE-3 kan bestride V2 først når KOE-2 har trukket bestridelsen |
 | EB-81 | Et avslag og posten det lot stå, regnes som det samme. Bestrider én sak avslaget, kan en annen ikke bestride posten bak det. Det gjelder også to avslag i samme endringsordre som lot den samme posten stå. | bygget | kjerne/tester/posten.test.ts: kjeden på tre ledd: posten bak avslaget i EO-2 kan ikke kreves på nytt i saken som bestred den i EO-1<br>kjerne/tester/bestridelsen.test.ts: er én post, som er bestridt så lenge et av kravene ikke er avslått<br>kjerne/tester/trekkavbestridelsen.test.ts: bestridelsen av et avslag kan ikke trekkes så lenge det kreves noe for den samme posten |
@@ -1370,12 +1369,14 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-128 | Saken står for seg så lenge noe er bestridt. Er bestridelsen opphørt fordi kravet eller bestridelsen er trukket, regnes den ikke lenger blant sakene som bestrider. | bygget | kjerne/tester/bestridelsen.test.ts: TB-19: fristkravet teller ikke i rapporten når avslaget er godtatt, selv om F1 er bestridt uten krav (EO-U97)<br>kjerne/tester/trekkavbestridelsen.test.ts: KOE-2 regnes ikke blant sakene som bestrider når bestridelsen er trukket (EO-U59 regel 3) |
 | EB-154 | Totalentreprenøren kan ikke kreve noe for en post, eller godta et svar om den, mens en annen sak bestrider posten eller et avslag som lot den stå. Det samme gjelder når en ny endringsordre har gjort den opp i den andre saken. Det gjelder også et svar om flere poster når en annen sak bestrider én av dem, og en post kravet lot stå uendret når svaret endrer den. Et svar på forholdet kan godtas. | bygget | kjerne/tester/posten.test.ts: AK-01 og F4: svaret i den eldre saken kan ikke godtas mens en nyere sak bestrider posten<br>kjerne/tester/posten.test.ts: F3 og FF-08F: et nytt krav i den eldre saken stoppes mens en nyere sak bestrider posten |
 | EB-155 | Har en annen sak bestridt den samme posten, og løsningen ikke forstår den saken, stoppes et krav og en aksept om posten. En annen sak som bare har bestridt andre poster, eller et annet avslag uten den samme posten bak seg, stopper ikke. | bygget | kjerne/tester/posten.test.ts: en annen sak kjernen ikke forstår, stopper aksepten når den har bestridt den samme posten (MM-U2) |
+| EB-156 | En frist som står med de samme dagene som posten, er ikke et krav, og et krav som har den med, avvises. Hver frist i kravet sier hvilke poster og avslag den gjelder. Løsningen fyller det ut når det er entydig, og ellers må totalentreprenøren oppgi det. | bygget | kjerne/tester/fristkravetforloep.test.ts: en frist som står uendret, er ikke et krav og avvises (EO-U84)<br>kjerne/tester/fristkravetforloep.test.ts: kravet lagrer hva hver frist gjelder når det er entydig, og en felles frist gjelder begge postene (EO-U73)<br>kjerne/tester/posten.test.ts: avslutter også bestridelsen av et avslag uten post når det er godtatt (EO-U76 punkt 1, EO-U97) |
 | EB-157 | En endringsordre kan ikke omfatte to saker som bestrider den samme posten, for da ville posten bli gjort opp to ganger. | bygget | kjerne/tester/posten.test.ts: to avslag som lot den samme posten stå, er den samme posten |
 | EB-158 | Skal en frist tilbake til dagene som står, trekker totalentreprenøren kravet om den uttrykkelig i den nye versjonen. Står det da ikke igjen noe krav, trekker de hele fristkravet. Forslaget til et nytt krav etter byggherrens svar følger det samme. | bygget | kjerne/tester/bestridelsen.test.ts: TB-26: en ny versjon der F1 står på 10 dager uten at kravet om F1 trekkes, avvises (EO-U97)<br>kjerne/tester/bestridelsen.test.ts: var kravet om F1 det eneste, trekkes hele fristkravet (EO-U97)<br>kjerne/tester/bestridelsen.test.ts: forslaget etter svaret trekker kravet om F1 når svaret er %s for F1, og kan sendes (EO-U97, KA-U92) |
 | EB-159 | Totalentreprenøren kan trekke bestridelsen av en post eller et avslag for seg, eller i samme brev som et trekk, et nytt krav eller en godtakelse. Bare det saken bestrider, kan trekkes. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: TB-02 og TB-03: bestridelsen av V2 trekkes alene, eller i samme brev som kravet<br>kjerne/tester/trekkavbestridelsen.test.ts: TB-20: bestridelsen av F1 trekkes når avslaget godtas<br>kjerne/tester/trekkavbestridelsen.test.ts: bare det som er bestridt i saken, kan trekkes |
-| EB-160 | Trekkes bestridelsen av en post, må kravet for den trekkes i samme brev. Har byggherren svart på kravet, må de svare på nytt på det som står igjen, og det gamle svaret kan ikke godtas. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: TB-14: kravet for V2 trekkes i samme brev som bestridelsen<br>kjerne/tester/trekkavbestridelsen.test.ts: TB-17: byggherren må svare på nytt, og det gamle svaret kan ikke godtas<br>kjerne/tester/trekkavbestridelsen.test.ts: et svar som endrer F1, kan ikke godtas i samme brev som bestridelsen av F1 trekkes |
+| EB-160 | Trekkes bestridelsen av en post, må kravet for den trekkes i samme brev. Har byggherren svart på kravet, må de svare på nytt på det som står igjen, og det gamle svaret kan ikke godtas. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: TB-14: kravet for V2 trekkes i samme brev som bestridelsen<br>kjerne/tester/trekkavbestridelsen.test.ts: TB-17: byggherren må svare på nytt, og det gamle svaret kan ikke godtas<br>kjerne/tester/trekkavbestridelsen.test.ts: en kravpost kan ikke trekkes i brevet som godtar avslaget på den |
 | EB-161 | Gjelder flere poster den samme fristen, og er ikke alle bestridt, sier fristkravet hvilke det gjelder. Dagene i de andre postene står og kommer i tillegg. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: %s: kravet for F1 alene, godkjent, og dagene i F2 blir til sammen riktig antall dager<br>kjerne/tester/trekkavbestridelsen.test.ts: M6: kravet sier hvilke poster det gjelder når F2 ikke lenger er bestridt |
-| EB-162 | En frist i kravet er ikke lenger krevd når bestridelsen av alt den gjaldt da kravet ble sendt, er trukket. Byggherren kan ikke endre den i svaret, og den er ikke med i enigheten, fullmakten eller neste endringsordre. Er avslaget godtatt uten et trekk, kan byggherren fortsatt svare på nytt. | bygget | kjerne/tester/trekkavbestridelsen.test.ts: byggherren kan ikke endre F1 i svaret<br>kjerne/tester/trekkavbestridelsen.test.ts: F1 er ikke med i enigheten neste endringsordre gjengir<br>kjerne/tester/trekkavbestridelsen.test.ts: F1 er ute av det saken bestrider når fullmakten regnes |
+| EB-162 | En frist i kravet forsvinner bare i en ny versjon av kravet, eller når hele kravet trekkes. I brevet som godtar svaret, kan bestridelsen bare trekkes for poster og avslag det ikke er krevd noe for. For det som er krevd og avslått, er bestridelsen over når avslaget godtas. | bygget | kjerne/tester/fristkravetforloep.test.ts: K5: F1, som er krevd, kan ikke trekkes når avslaget godtas, og er ikke lenger bestridt uten trekket<br>kjerne/tester/fristkravetforloep.test.ts: K5: byggherren svarer på nytt for begge fristene, og svaret kan godtas (EO-U92) |
+| EB-163 | Dagene i de bestridte postene som det ikke er krevd noe for, og dagene for en frist byggherren avslår, står. De er med i enigheten om dagene, i posten som erstatter de bestridte postene, og i brevet med kravet. | bygget | kjerne/tester/fristkravetforloep.test.ts: K23: endringsordren som gjengir 30 dager for frist 1, har også de 5 som står for frist 2<br>kjerne/tester/fristkravetforloep.test.ts: K3: er kravet om én frist i posten avslått, er enigheten om 5 dager for den, ikke 0 |
 | EB-73 | En påberopelse sendt utenfor løsningen kan ikke legges til med en bestridelse. | faller | OV-U150 punkt 1 og 2: Et dokument endrer ikke utfallet, og en ny sak begynner med at påberopelsen sendes som brev. En påberopelse kan da ikke legges til, så sperren har ikke noe å gjelde for. |
 | EB-93 | Et lavere krav som er lagt til fra utenfor løsningen, trenger ikke en bekreftelse. | faller | OV-U150 punkt 1: Et krav i et dokument endrer ikke utfallet, så unntaket fra OV-U143 har ikke noe å gjelde for. Sendes kravet som brev, gjelder bekreftelsen. |
 | EB-96 | Har totalentreprenøren trukket kravpostene eller kravet om særskilt vederlagsjustering mot det de bestrider, kan de ikke kreve det på nytt i den samme saken. For fristen finnes ikke sperren: Et nytt fristkrav godtas, men bestridelsen virker ikke igjen. | faller | EO-U76 punkt 4: De kan kreve noe for posten igjen i den samme saken, også for fristen, og posten er da bestridt igjen. Unntakene står i EB-154. Er saken avsluttet, går kravet i en ny sak (OV-U150, OV-U151). |
@@ -1412,7 +1413,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | UT-66 | «Varslet» vises bare når totalentreprenøren har varslet og ikke krevd i sporet. | gjenstår |  |
 | UT-67 | Forholdet er «enige» når avslaget på det er godtatt, også når det ble godtatt etter en ny versjon av påberopelsen. | gjenstår |  |
 | UT-68 | Har vederlaget eller fristen verken krav eller varsel, sier sporet det. Forholdet får aldri betegnelsen, og den vises ikke når totalentreprenøren har avsluttet saken. | gjenstår |  |
-| UT-70 | Er kravene avgjort, sier statusen hva som har skjedd: Partene er enige om hvert krav, eller kravet er trukket. Den bruker ikke ordet «oppgjort». | gjenstår |  |
+| UT-70 | Er kravene avgjort, sier statusen hva som har skjedd: Hvert krav som er sendt i løsningen, er godkjent, trukket eller falt bort, eller svaret på det er godtatt. Den bruker ikke ordet «oppgjort». | gjenstår |  |
 | UT-80 | Er saken ikke forstått, sier en merknad at et varsel med frist må sendes utenfor løsningen. | gjenstår |  |
 | UT-82 | Har en part oppgitt når et brev ble sendt, men ikke når det ble mottatt, viser løsningen at mottaksdatoen mangler. Hver opplysning vises med parten som ga den. | gjenstår |  |
 | UT-88 | Et varsel uten krav telles for seg i nøkkeltallene. Det telles ikke når sporet har et krav, også et trukket, eller når saken er avsluttet, med i en endringsordre eller ikke forstått. | gjenstår |  |
@@ -1554,10 +1555,12 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-83 | Partens egen tekst står ordrett og er merket som partens begrunnelse, så den kan skilles fra den låste teksten. Løsningen tolker den ikke. Har punktet bare en overskrift, er overskriften ledeteksten, og beskrivelsen i endringsordren kalles ikke en begrunnelse. | gjenstår |  |
 | TK-87 | Forespørselen etter punkt 33.6.2 nevner ikke byggherrens tidligere innsigelser av seg selv. Byggherren kan skrive en begrunnelse, og brevet har den ordrett. Skjemaet viser de tidligere svarene. «Vis til» setter inn en setning med bestemmelsen, brevet og datoen, som byggherren kan endre. | gjenstår |  |
 | TK-91 | Godtakelsen sier hvilket svar totalentreprenøren godtar, og hvilket brev det står i. | gjenstår | Delvis bygget. Brevet sier svaret, brevet det står i og, for hver kravpost, det krevde, det godtatte og innsigelsene. For forholdet sier det hva som faller bort. Mangler: for fristen sier brevet ikke hva som var krevd, og uten en innsigelse mot en frist sier det heller ikke dagene som godtas. |
+| TK-92 | Godtar totalentreprenøren et svar på vederlaget eller fristen som bare gjelder dersom byggherren tar feil om forholdet, sier brevet at de er enige i beløpet eller dagene, men ikke i standpunktet til forholdet. | gjenstår |  |
 | TK-95 | Trekker totalentreprenøren et krav, sier brevet hvilket krav det er, brevet det sto i, og beløpet eller dagene. Trekkes påberopelsen, sier brevet hvilken sak det gjelder, og at trekket ikke opphever et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale. Brevet kaller ikke trekket et avkall. | gjenstår |  |
 | TK-99 | Bestrider totalentreprenøren en post eller et avslag i en endringsordre, står det i brevet med påberopelsen av den nye saken. Brevet nevner hver post og hvert avslag, endringsordren og brevet den ble sendt i. | gjenstår |  |
 | TK-100 | En endringsordre etter punkt 31.3 sendes som sitt eget brev i sin egen sak, med tittelen endringsordre og sakens kode. | gjenstår |  |
 | TK-101 | Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, eller bare beskrivelsen når byggherren har svart at den ikke pålegger en endring (EO-U71), og viser til sakene den omfatter med koden, tittelen, brevet med gjeldende påberopelse og brevene med de gjeldende kravene (LV-U117). En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, vederlaget og fristen. Følgene for SHA og kvalitet skriver byggherren i beskrivelsen. | gjenstår |  |
+| TK-102 | Er forholdet i en omfattet sak ikke besvart, avslått eller møtt med en innsigelse etter punkt 32.2, sier endringsordren at byggherren er enig i forholdet, slik ordren beskriver og omfatter det. | gjenstår |  |
 | TK-104 | Hver post i endringsordren sier beløpet og oppgjørsformen, eller dagene for hver frist, og hvilke kravposter eller krav i hvilke saker den svarer på. Dagene summeres ikke. Et overslag nevnes som en opplysning og ikke et tilbud. | gjenstår |  |
 | TK-105 | Et fradrag for arbeid som går ut, står som et fradrag i posten, med eller uten beløp. Et beløp under null regnes som et fradrag. Brevet skriver størrelsen på fradraget uten minustegn. | gjenstår |  |
 | TK-106 | Postene er byggherrens tilbud, og endringsordren sier det. En post som gjengir en tidligere enighet om dagene, viser til brevet og er unntatt fra setningen om tilbudet. | gjenstår |  |
@@ -1570,7 +1573,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-128 | Hilsenen og underskriften står bare når avsenderens navn er kjent. Brevet har i dag alltid én underskriver uten stilling. | gjenstår |  |
 | TK-138 | Hodet på en påberopelse som bestrider en endringsordre, viser til endringsordren og brevet den ble sendt i, selv om den står i en annen sak. | gjenstår |  |
 | TK-86 | Svarer byggherren med en endringsordre på en påberopelse, gjengis totalentreprenørens beskrivelse av forholdet fra påberopelsen, i begge brevformene. | venter |  |
-| TK-102 | Er forholdet i en omfattet sak ikke besvart, avslått eller møtt med en innsigelse etter punkt 32.2, sier endringsordren at byggherren er enig i forholdet, slik ordren beskriver og omfatter det. | venter |  |
 | TK-103 | Gjelder en omfattet sak svikt eller et annet forhold som ikke er en endring, eller bestrider den en endringsordre uten pålegg, sier endringsordren at byggherren ikke dermed mener at forholdet er en endring. Den nevner vederlag og frist bare når en post for saken gjelder det. | venter |  |
 | TK-111 | Brevet sier hva den bestridte posten, fradraget eller fristforlengelsen blir, og hvor mye mer eller mindre det er enn før. Det gjelder både en endringsordre, et krav og et svar, og brevet sier hvem som mener det. | venter |  |
 | TK-115 | Avslår byggherren hele kravet mot en bestridt post, sier brevet at posten, fradraget eller dagene står som før. Det gjelder både i en ny endringsordre og i et svar på kravet. Avslås bare en del, sier brevet hva posten blir. | venter |  |
@@ -1635,7 +1637,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-82 | Punktet om forholdet i svaret på vederlaget og fristen, akseptfristen, forbeholdet og sammendraget har ikke noe felt for begrunnelse. Forbeholdet har sitt eget felt. | bygget |  |
 | TK-84 | Partens forbehold til kravet eller svaret står samlet sist i brevet, og bare når det finnes. Svarer brevet på flere krav, sier det hvilket krav eller varsel hvert forbehold gjelder, med beskrivelsen når to varsler er etter samme bestemmelse. | bygget |  |
 | TK-85 | Vedleggene er en del av brevet og står med filnavnet, ikke en ID: i teksten, eller nummerert etter underskriften i en blankett. | bygget |  |
-| TK-92 | Godtar totalentreprenøren et svar på vederlaget eller fristen som bare gjelder dersom byggherren tar feil om forholdet, sier brevet at de er enige i beløpet eller dagene, men ikke i standpunktet til forholdet. | bygget |  |
 | TK-93 | Godtas et svar etter akseptfristen, sier brevet at godtakelsen er sendt etter datoen. Det sier ikke noe om virkningen. | bygget |  |
 | TK-94 | Har svaret en akseptfrist, står datoen sist i svaret den gjelder, uten at brevet sier hva den betyr. | bygget | kjerne/tester/akseptfristen.test.ts: svarbrevet meddeler akseptfristen med datoen, sist i svaret og foran punktet «Forbehold» sist i brevet (punkt 2, LV-U2, LV-U3, LV-U81) |
 | TK-97 | Et innlegg viser til ett brev eller dokument og har deretter partens egen tekst. | bygget |  |
@@ -1762,9 +1763,13 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-45 | Et avtalt fast beløp per dag gjelder i stedet for promillen og minstebeløpet. | gjenstår |  |
 | SR-47 | En frist som ikke er dagmulktbelagt, har ingen sats, uansett hva som er registrert for typen. | gjenstår |  |
 | SR-48 | Promillen av beløpet rundes til nærmeste øre, og et halvt øre rundes opp. Promillen brukes med høyst fire desimaler. Avrundingen skjer før beløpet sammenliknes med minstebeløpet. | gjenstår |  |
+| SR-51 | Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten: dagene i de sendte endringsordrene for datoen, og de godkjente dagene for fullmakten. For fullmakten holdes dagene i saken svaret gjelder, og i posten den bestrider, utenfor. | gjenstår |  |
+| SR-52 | En sak kjernen ikke forstår eller ikke har skrevet, hoppes ikke over når fristene regnes. Den nevnes, og datoen etter forlengelsene er da ukjent. | gjenstår |  |
 | SR-55 | Et krav som er trukket eller falt bort, har verdien 0 kr. Et krav som ikke er sendt, kan ikke verdsettes. | gjenstår |  |
-| SR-61 | Hverdagene telles fra datoen fristen har etter dagene som er avtalt eller godkjent i de andre sakene i kontrakten, også før endringsordren er sendt. | gjenstår | Feil i dag: Dagene i en post en senere endringsordre har erstattet, telles i tillegg til dagene i den nye (SV-58, FR-53, EO-U59 regel 1). |
+| SR-59 | Verdien av dagene for en frist er satsen ganger hverdagene i forlengelsen. Søndager, helligdager og høytidsdager regnes ikke med. Gjelder kravet flere frister, verdsettes hver for seg, og summen gjelder. | gjenstår |  |
+| SR-60 | Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. Gjelder flere av grunnene, vises den første i denne rekkefølgen. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten hverdager, sats og verdi, også når noen av dem er kjent, og med grunnen. | gjenstår |  |
 | SR-63 | Uten anslag er verdien ukjent når byggherren godtar eller selv foreslår regningsarbeid eller justerte enhetspriser for en kravpost. Da må godkjenneren ha ubegrenset fullmakt. En post som venter på tilbud, eller der justerte enhetspriser bare godtas subsidiært, bidrar med 0 kr. Andre poster med fast beløp teller fortsatt med. | gjenstår |  |
+| SR-65 | Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene og brevene som kan endre dagene i en sak, går etter hverandre i en kontrakt, så en forlengelse i en annen sak er med i verdien. Et brev som ikke slipper til innen ti sekunder, er ikke sendt, og avsenderen får vite at de kan prøve igjen, men ikke hva brevet ventet på. | gjenstår |  |
 | SR-66 | Alle i byggherrens kontraktsteam kan legge fram svarene i ett brev, med brevteksten og verdien, for én godkjenner, også en som er med i flere av byggherrens team. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle. Et svar som ikke er godkjent, kan ikke sendes. | gjenstår |  |
 | SR-68 | En ny pakke kan bare erstatte en som er returnert eller trukket i samme sak, og en pakke kan bare erstattes én gang. | gjenstår |  |
 | SR-75 | Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren. Har Catenda aldri svart for et av totalentreprenørens team, kan ingen velges eller godkjenne, og svaret sier at det ikke kan kontrolleres. | gjenstår |  |
@@ -1808,17 +1813,12 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-44 | Dagmulkten per dag er promillen av kontraktssummen for en overtakelsesfrist, og av verdien av delen for en delfrist. Er minstebeløpet høyere, gjelder det. | bygget |  |
 | SR-46 | Er satsen en promille og kontraktssummen eller verdien av delen mangler, kan dagmulkten ikke regnes. Minstebeløpet eller kontraktssummen brukes ikke i stedet. | bygget |  |
 | SR-50 | Fristtabellen for kontrakten kan leses av begge parter og av leserollen, og ikke av andre medlemmer. | bygget |  |
-| SR-51 | Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten: dagene i de sendte endringsordrene for datoen, og de godkjente dagene for fullmakten. For fullmakten holdes dagene i saken svaret gjelder, og i posten den bestrider, utenfor. | bygget |  |
-| SR-52 | En sak kjernen ikke forstår eller ikke har skrevet, hoppes ikke over når fristene regnes. Den nevnes, og datoen etter forlengelsene er da ukjent. | bygget |  |
 | SR-53 | Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev. Har kravet en post uten fast beløp, er verdien ukjent. | bygget |  |
 | SR-54 | Verdien av å avslå forholdet eller frafalle pålegget er 0. | bygget |  |
 | SR-56 | Hovedstandpunktet og det subsidiære summeres hver for seg over vederlaget og fristen i hele brevet, og det høyeste gjelder. De legges ikke sammen. Har en del av svaret ikke noe subsidiært tall, teller hovedstandpunktet for den i begge summene. Et tilfelle mellom det første og det siste regnes ikke med. | bygget |  |
 | SR-57 | Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises det subsidiære standpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest. | bygget |  |
 | SR-58 | Kan noe i et av standpunktene ikke verdsettes, er verdien av brevet ukjent, og godkjenneren må ha ubegrenset fullmakt. Det som kan verdsettes, vises som et minstebeløp. | bygget |  |
-| SR-59 | Verdien av dagene for en frist er satsen ganger hverdagene i forlengelsen. Søndager, helligdager og høytidsdager regnes ikke med. Gjelder kravet flere frister, verdsettes hver for seg, og summen gjelder. | bygget |  |
-| SR-60 | Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. Gjelder flere av grunnene, vises den første i denne rekkefølgen. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten hverdager, sats og verdi, også når noen av dem er kjent, og med grunnen. | bygget |  |
 | SR-64 | Verdien regnes i hele øre, rundet på samme måte som beløpene ellers. | bygget |  |
-| SR-65 | Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene og brevene som kan endre dagene i en sak, går etter hverandre i en kontrakt, så en forlengelse i en annen sak er med i verdien. Et brev som ikke slipper til innen ti sekunder, er ikke sendt, og avsenderen får vite at de kan prøve igjen, men ikke hva brevet ventet på. | bygget |  |
 | SR-67 | To brev fra byggherren kan vente på godkjenning i samme sak bare når de svarer på ulike spor. Ett felles spor sperrer hele det nye brevet, også på tvers av team. | bygget |  |
 | SR-69 | Godkjenneren kan godkjenne eller returnere svaret. Godkjenneren bekrefter fullmakten verdien krever, og er den en annen når svaret godkjennes, sendes det ikke. Godkjenningen sender brevet med det samme. En retur har en grunn, og en kommentar på høyst 4000 tegn når noe må endres. Alle i byggherrens kontraktsteam kan trekke det. | bygget |  |
 | SR-72 | Sender godkjenneren den samme handlingen på nytt, får de svar om at den er lagret. En annen handling, grunn eller kommentar enn den lagrede får svar om at svaret er lukket. Legges det samme svaret fram på nytt med samme kommando-ID, får saksbehandleren samme svar, og et annet svar med ID-en avvises. | bygget |  |
@@ -1903,6 +1903,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-159 | Visningen viser merknader om at et krav eller svar som er lagt til, ikke blir gjeldende, og om brev som er sendt samme dag. | faller | OV-U150 punkt 1: Et dokument endrer ikke utfallet, så rekkefølgen mellom et dokument og et brev samme dag har ikke noe å si. |
 | SR-160 | Svarer byggherren på et varsel som er lagt til mellom to krav, viser skjemaet det gjeldende svaret i et eget kort. | faller | Står fortsatt: Kortet vises fortsatt når et varsel i vederlaget er sendt som brev etter et krav, og kravet har et gjeldende svar. Byggherren ser da det gjeldende svaret ved siden av skjemaet. Et varsel i et dokument utløser det ikke. |
 | SR-21 | En sak kan også opprettes i løsningen med bare en tittel, uten påberopelse. | faller | Står fortsatt: Uten `ny_sak_id` oppretter `opprettNySak` fortsatt saken med bare tittelen. Totalentreprenøren kan derfor få en sak uten påberopelse gjennom API-et. |
+| SR-61 | Hverdagene telles fra datoen fristen har etter dagene som er avtalt eller godkjent i de andre sakene i kontrakten, også før endringsordren er sendt. | faller | Står fortsatt: Feil i dag: Dagene i en post en senere endringsordre har erstattet, telles i tillegg til dagene i den nye (SV-58, FR-53, EO-U59 regel 1). |
 | SR-162 | En innsigelse som står fra det forrige svaret, gjentas i det nye uten at byggherren velger noe, også mot en ny versjon av kravet. | faller | VS-U146 punkt 12 og VS-U178: En tidligere innsigelse gjentas ikke automatisk. Byggherren må velge på nytt (UT-15). |
 | SR-163 | Etter punkt 34.4 kan byggherren bare velge «i tide» når det gir opp en innsigelse som står. | faller | VS-U179: Byggherren tar stilling til om de har en innsigelse. Brevet fastslår verken at varselet kom i tide eller at en innsigelse er gitt opp (VT-117). |
 | SR-169 | Skjemaet for vederlag eller frist hadde egne felt for en henvisning til et tidligere svar på forholdet. | faller | Feltene er tatt ut. Informasjonen om forbeholdet og friteksten står. At hvert standpunkt kan si hvor og når det først ble gitt, er en egen regel (SV-31). |

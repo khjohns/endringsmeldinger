@@ -56,7 +56,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/kommandoer/handlinger.ts': { elementenesSpor: 1 },
     'kjerne/spor/vederlag/utledning.ts': { byggherrenHarBedtOmTilbud: 1 },
     'kjerne/utledning/aksepten.ts': { harGodtattSvarPaaKravet: 1 },
-    'kjerne/utledning/bestridelsen.ts': { kraveneSomStaar: 1 },
     'kjerne/utledning/bortfallet.ts': { 'del.velg': 1 },
     'kjerne/utledning/foresporsler.ts': { vedFristkravet: 2 },
     'kjerne/utledning/kontroller.ts': { kontrollerSvarkjedene: 1 },

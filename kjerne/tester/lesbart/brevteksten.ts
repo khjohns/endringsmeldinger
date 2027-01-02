@@ -362,7 +362,16 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'medLedeteksten', ['kommandoer/skriving.ts:frysBrevdelene']],
   ['frosset/tekst.ts', 'brevtekst', 'partensTekst', ['frosset/brevtekst.ts:deleneTilGjengivelse']],
   ['Partstekst', 'brevtekst', 'partstekst ledetekst', ['frosset/brevtekst.ts:gjengi']],
-  ['frosset/ordlyd.ts', 'brevtekst', 'dager', ['spor/frist/ordlyd.ts']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'dager',
+    [
+      'spor/frist/ordlyd.ts',
+      'kommandoer/bestridelse.ts:fristenStaarUendret',
+      'kommandoer/poster.ts:fristenMangler',
+    ],
+  ],
   [
     'spor/frist/ordlyd.ts',
     'brevtekst',
@@ -762,7 +771,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.linjen'],
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
-  ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'spor/frist/format.ts',
+    'brevtekst',
+    'betegnelsen',
+    ['frosset/brevtekst.ts:endringsordretekst', 'kommandoer/poster.ts:fristenMangler'],
+  ],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
   ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'bestridelse', ['spor/forhold/tekst.ts']],
   ['ENDRINGSORDRENS_ORD', 'brevtekst', 'erstatter', ['frosset/brevtekst.ts']],
@@ -799,6 +813,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'blir etFradrag forskjellen fradraget fristforlengelsen kilden posten samletFor sammeFradrag uendret',
     ['frosset/oppgjoerstekst.ts'],
   ],
+  ['OPPGJOERETS_ORD', 'brevtekst', 'gjelder', ['frosset/oppgjoerstekst.ts:endringenAvFristen']],
   ['OPPGJOERETS_ORD.kilden', 'brevtekst', 'krav svar', ['frosset/oppgjoerstekst.ts']],
   ['StaaendePost', 'frosset', 'endringsordre navn', ['frosset/oppgjoerstekst.ts']],
   [
@@ -808,7 +823,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/oppgjoerstekst.ts'],
   ],
   ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/oppgjoerstekst.ts']],
-  ['spor/frist/ordlyd.ts', 'brevtekst', 'fristMedDager', ['frosset/oppgjoerstekst.ts']],
+  [
+    'spor/frist/ordlyd.ts',
+    'brevtekst',
+    'fristMedDager',
+    ['frosset/oppgjoerstekst.ts', 'kommandoer/poster.ts:fristenMangler'],
+  ],
   ['Journalen', 'brevtekst', 'bestridt', ['spor/frist/tekst.ts']],
   ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['spor/frist/tekst.ts']],
   ['Journalen', 'brevtekst', 'bestridt', ['spor/vederlag/tekst.ts']],
@@ -844,6 +864,21 @@ export const BREVTEKSTEN: Lesbar[] = [
     'predikat',
     'endringer staar',
     ['spor/frist/tekst.ts'],
+  ],
+  [
+    'utledning/oppgjoeret.ts:dageneEtterSvaret',
+    'predikat',
+    'uendret',
+    ['spor/frist/utledning.ts:enighetenOmDagene'],
+  ],
+  [
+    'utledning/oppgjoeret.ts:dageneEtterSvaret',
+    'predikat',
+    'endringer',
+    [
+      'spor/frist/utledning.ts:enighetenOmDagene',
+      'utledning/forlengelsene.ts:forlengelseneISakene',
+    ],
   ],
   ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'gjelderPosten', ['spor/vederlag/tekst.ts']],
   // VS-U146 punkt 11: det korte brevet om varselet, og LV-U119: en ny versjon nevner den forrige.
@@ -1263,10 +1298,29 @@ export const BREVTEKSTEN: Lesbar[] = [
     'trekketOgEndringsordren',
     ['spor/frist/tekst.ts:kravetsDeler'],
   ],
-  ['spor/frist/format.ts', 'relasjon', 'fristnoekkel', ['spor/frist/tekst.ts:kravetsDeler']],
+  [
+    'spor/frist/format.ts',
+    'relasjon',
+    'fristnoekkel',
+    [
+      'spor/frist/tekst.ts:kravetsDeler',
+      'kommandoer/bestridelse.ts:fristenStaarUendret',
+      'kommandoer/bestridelse.ts:omtalenAvFristen',
+      'kommandoer/poster.ts:fristenMangler',
+      'utledning/oppgjoeret.ts:dageneBlir',
+      'utledning/oppgjoeret.ts:dageneFristenHar',
+      'utledning/oppgjoeret.ts:dageneUtenEndring',
+    ],
+  ],
   // #3325: trekket av bestridelsen, og utsagnene fristkravet gjelder (EO-U95, EO-U96).
-  ['Saken', 'brevtekst', 'omtalteUtsagn', ['frosset/brevdeler.ts']],
+  [
+    'Saken',
+    'brevtekst',
+    'omtalteUtsagn',
+    ['frosset/brevdeler.ts', 'spor/frist/tekst.ts:kravetsDeler'],
+  ],
   ['OmtalteUtsagn', 'brevtekst', 'endringsordre navn', ['frosset/brevdeler.ts']],
+  ['OmtalteUtsagn', 'brevtekst', 'endringsordre', ['spor/frist/tekst.ts:kravetsDeler']],
   [
     'frosset/brevdeler.ts:omtaltI',
     'brevtekst',
@@ -1295,7 +1349,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'bestridtAvFristkravet bestridtAvKravet dageneSomStaar ikkeLengerIFristkravet',
     ['spor/frist/tekst.ts'],
   ],
-  ['Fristinnhold', 'relasjon', 'bestrider', ['spor/frist/tekst.ts']],
   [
     'frosset/brevdeler.ts:omtaltI',
     'brevtekst',

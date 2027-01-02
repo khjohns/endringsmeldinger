@@ -808,7 +808,12 @@ export const FORMATET: Lesbar[] = [
     'spor/frist/format.ts',
     'utsagn',
     'innholdIFristen',
-    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslag.forFristkravet'],
+    [
+      VARSELOPPSLAG,
+      'format/varselendringer.ts:varseloppslag.forFristkravet',
+      'utledning/bestridelsen.ts:fristeneTilPosten',
+      'utledning/forlengelsene.ts:dageneIKravet',
+    ],
   ],
   [
     'spor/frist/format.ts:standpunktIFristen(e)',
@@ -871,6 +876,4 @@ export const FORMATET: Lesbar[] = [
     'KRAVPOSTVARSLER MENER_OM_VARSELET VEDERLAGSVILKAAR',
     ['spor/vederlag/format.ts:?'],
   ],
-  // #3325: trekket av bestridelsen, og utsagnene fristkravet gjelder (EO-U95, EO-U96).
-  ['Krav.innhold', 'relasjon', 'bestrider', ['spor/frist/format.ts']],
 ];

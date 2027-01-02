@@ -157,14 +157,14 @@ beskrivelse = """
 En versjon av kravet om fristforlengelse. `frister` har én rad per frist TE krever
 forlenget, med `id`, navn, eventuelt nummer og et positivt antall dager. En registrert
 frist har også `frist_id` fra prosjektets fristtabell. Kravet har ingen sum.
-`trekker` angir fristene TE trekker fra forrige versjon. `bestrider` angir de bestridte utsagnene
-kravet gjelder, med ID-en i `bestridelse_av_utsagn`. Mangler den, gjelder kravet alle de bestridte
-utsagnene om fristen. `viser_til` angir varslene
+Bestrider saken en endringsordre, har hver frist også `bestrider`, med ID-ene i
+`bestridelse_av_utsagn` til postene og avslagene fristen gjelder. Dager som står uendret, er ikke med i
+kravet. `trekker` angir fristene TE trekker fra forrige versjon. `viser_til` angir varslene
 etter punkt 33.4 med ID, hjemmel og henvisning til brevet eller dokumentet med dato.
 Kravet kan selv være varselet. `svarer_paa` angir forespørslene etter punkt 33.6.2
 som TE sier kravet besvarer, hver med `hendelse`, `element` og `dato`."""
-felt = ["id", "spor", "erstatter", "frister", "trekker", "bestrider", "svarer_paa", "viser_til"]
-grunnlag = "EO-U96, KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23, VS-U163 punkt 2 og 4, OV-U150"
+felt = ["id", "spor", "erstatter", "frister", "trekker", "svarer_paa", "viser_til"]
+grunnlag = "EO-U84, EO-U96, EO-U97, KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23, VS-U163 punkt 2 og 4, OV-U150"
 
 [[svar]]
 spor = "forhold"

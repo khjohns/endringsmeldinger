@@ -8,12 +8,10 @@ import type { Lesbar } from './klasse.ts';
 /** GFK-U26: lesingen av forlengelsene i en sak. */
 const FORLENGELSENE = 'spor/frist/utledning.ts:forlengelseneISaken';
 const DAGENE_I_SAKEN = 'spor/frist/utledning.ts:dageneISaken';
-const OPPGJOERET = 'utledning/forlengelsene.ts:oppgjoeretISaken';
 const I_SAKENE = 'utledning/forlengelsene.ts:forlengelseneISakene';
 const FRISTENE_I_POSTEN = 'utledning/forlengelsene.ts:fristeneI';
 const POSTENE_BAK = 'utledning/forlengelsene.ts:posteneBak';
 const UTEN_NY_FRIST = 'utledning/forlengelsene.ts:fristeneUtenNyFrist';
-const I_FRISTKRAVET = 'utledning/forlengelsene.ts:iFristkravet';
 
 export const DOKUMENTENE: Lesbar[] = [
   // Dokumentene og utsagnene i dem (typer.ts).
@@ -56,6 +54,20 @@ export const DOKUMENTENE: Lesbar[] = [
   ['spor/frist/format.ts:betegnelsen', 'utsagn', 'nummer navn'],
   // #2857: en frist med nummer heter «frist 3 Tett bygg» i kravet, en uten bare navnet.
   ['FristIKravet', 'utsagn', 'nummer', ['spor/frist/tekst.ts']],
+  [
+    'FristIKravet',
+    'relasjon',
+    'bestrider',
+    [
+      'kommandoer/bestridelse.ts:kravetIBestridelsen',
+      'kommandoer/bestridelse.ts:medBestridteUtsagn',
+      'kommandoer/bestridelse.ts:uklartFristkrav',
+      'spor/frist/kommando.ts:godkjentFristkrav',
+      'utledning/kontroller.ts:kontrollerBestridteUtsagn',
+      'utledning/oppgjoeret.ts:bestridtAvFristen',
+      'utledning/oppgjoeret.ts:bestridtAvFristene',
+    ],
+  ],
   // OV-U115 punkt 19–22 og arbeidsvalget 07.11 i domenetabellen: kravpostene i vederlagskravet, og kravpostene
   // fra forrige versjon TE trekker (KA-U56).
   [
@@ -142,52 +154,109 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', [UTEN_NY_FRIST]],
   [UTEN_NY_FRIST, 'relasjon', 'post sakId u', [UTEN_NY_FRIST]],
   ['Endringsordrepost', 'utsagn', 'erstatter', [UTEN_NY_FRIST]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [UTEN_NY_FRIST, POSTENE_BAK]],
-  ['StaaendePost', 'frosset', 'id', [UTEN_NY_FRIST, POSTENE_BAK]],
-  ['Bestridelsen', 'utsagn', 'utsagn', [I_SAKENE]],
-  ['Utledning', 'relasjon', 'bestridelsen', [I_SAKENE]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [I_FRISTKRAVET, I_SAKENE]],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'somStaar',
+    [
+      UTEN_NY_FRIST,
+      POSTENE_BAK,
+      'spor/frist/tekst.ts:dageneSomStaarFor',
+      'utledning/forlengelsene.ts:dageneIKravet',
+    ],
+  ],
+  [
+    'StaaendePost',
+    'frosset',
+    'id',
+    [
+      UTEN_NY_FRIST,
+      POSTENE_BAK,
+      'utledning/forlengelsene.ts:dageneForFristen',
+      'utledning/forlengelsene.ts:dageneIKravet',
+    ],
+  ],
+  [
+    'Bestridelsen',
+    'utsagn',
+    'utsagn',
+    [
+      I_SAKENE,
+      'spor/frist/utledning.ts:enighetenOmDagene',
+      'utledning/forlengelsene.ts:bestridtOmFristen',
+      'utledning/forlengelsene.ts:dageneIKravet',
+    ],
+  ],
+  [
+    'Utledning',
+    'relasjon',
+    'bestridelsen',
+    [
+      I_SAKENE,
+      'kommandoer/skriving.ts:brevtekstFor',
+      'spor/frist/utledning.ts:enighetenOmDagene',
+      'utledning/forlengelsene.ts:bestridtOmFristen',
+      'utledning/forlengelsene.ts:dageneIKravet',
+    ],
+  ],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'bestridtAvKravet',
+    [I_SAKENE, 'utledning/forlengelsene.ts:bestridtOmFristen'],
+  ],
   ['utledning/bestridelsen.ts', 'predikat', 'virksommeBestridelser', [I_SAKENE]],
   ['utledning/bestridelsen.ts', 'predikat', 'postenISaken', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],
   ['Utledning', 'relasjon', 'bestridelsen', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],
   ['Bestridelsen', 'relasjon', 'endringsordre', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [OPPGJOERET, I_SAKENE]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'dageneEtterSvaret', [OPPGJOERET]],
-  ['utledning/oppgjoeret.ts:dageneEtterSvaret', 'predikat', 'endringer staar', [OPPGJOERET]],
-  ['StaaendePost', 'frosset', 'id', [OPPGJOERET, I_SAKENE]],
-  ['Oppgjoersendring', 'predikat', 'spor', [OPPGJOERET]],
-  ['Dagene', 'predikat', 'blir frist', [OPPGJOERET]],
   ['Enighet', 'relasjon', 'holder', ['spor/frist/utledning.ts:enighetenOmDagene']],
-  ['Enighetsgrunnlag', 'frosset svar', 'utfall', ['spor/frist/utledning.ts:enighetenOmDagene']],
-  [
-    'Utfall',
-    'frosset svar',
-    'frister frister.gjelder frister.dager',
-    ['spor/frist/utledning.ts:enighetenOmDagene'],
-  ],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', [DAGENE_I_SAKEN]],
   ['Dagsvaret', 'frosset svar', 'avslaatt', [DAGENE_I_SAKEN]],
   [
     'spor/frist/utledning.ts',
     'predikat',
     'dageneISaken forlengelseneISaken registrerte',
-    [OPPGJOERET, I_SAKENE],
+    [I_SAKENE],
   ],
-  [DAGENE_I_SAKEN, 'frosset svar', 'frister', [FORLENGELSENE, OPPGJOERET]],
-  [DAGENE_I_SAKEN, 'relasjon', 'grunnlag', [FORLENGELSENE, OPPGJOERET]],
+  [
+    'spor/frist/utledning.ts:dageneISaken',
+    'frosset svar',
+    'frister',
+    [
+      FORLENGELSENE,
+      'spor/frist/utledning.ts:enighetenOmDagene',
+      'utledning/forlengelsene.ts:forlengelseneISakene',
+    ],
+  ],
+  [
+    'spor/frist/utledning.ts:dageneISaken',
+    'relasjon',
+    'grunnlag',
+    [FORLENGELSENE, 'utledning/forlengelsene.ts:forlengelseneISakene'],
+  ],
   ['Utledning', 'relasjon', 'journal', [I_SAKENE]],
   [
-    I_SAKENE,
+    'utledning/forlengelsene.ts:forlengelseneISakene',
     'relasjon',
-    'alle dager i post sakId u virksomme',
+    'dager i post sakId u virksomme',
     [I_SAKENE, `${I_SAKENE}.gjoeresOppIEnAnnen`],
   ],
+  [
+    'utledning/forlengelsene.ts:forlengelseneISakene',
+    'predikat',
+    'krevd',
+    ['utledning/forlengelsene.ts:forlengelseneISakene'],
+  ],
   ['Endringsordrepost', 'utsagn', 'frister spor', [FRISTENE_I_POSTEN]],
-  ['Postfrist', 'utsagn', 'frist_id', [FRISTENE_I_POSTEN]],
+  [
+    'Postfrist',
+    'utsagn',
+    'frist_id',
+    [FRISTENE_I_POSTEN, 'utledning/forlengelsene.ts:forlengelseneISakene'],
+  ],
   ['Forlengelse', 'frosset svar', 'fristId', [I_SAKENE]],
-  [FORLENGELSENE, 'predikat', 'tattMed', [OPPGJOERET, I_SAKENE]],
+  ['spor/frist/utledning.ts:forlengelseneISaken', 'predikat', 'tattMed', [I_SAKENE]],
   [FORLENGELSENE, 'predikat', 'ikkeTattMed', [I_SAKENE]],
-  [OPPGJOERET, 'predikat', 'dager erstattet', [I_SAKENE]],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
   ['BestridtUtsagn', 'frosset', 'id', ['format/leser.ts']],
   ['Journalrad.data', 'rad', 'utsagn', ['format/leser.ts']],
@@ -443,7 +512,4 @@ export const DOKUMENTENE: Lesbar[] = [
   ],
 
   ['VarselOmFristen', 'utsagn', 'hjemmel', ['typer.ts:erFristvarsler']],
-  // #3325: fristene svaret endrer i postene saken bestrider (EO-U97).
-  ['Postfrist', 'relasjon', 'frist_id', [OPPGJOERET]],
-  ['utledning/forlengelsene.ts:oppgjoeretISaken.erstattet', 'relasjon', 'post fristId', [I_SAKENE]],
 ];

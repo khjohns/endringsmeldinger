@@ -310,7 +310,7 @@ describe('vederlaget', () => {
     expect(await avvisningen(avslaatt, godtar('V2'))).toEqual({
       regel: 'KRAVET_GJELDER_POSTEN',
       melding:
-        'Post V2 i endringsordre EO-1 er fortsatt med i kravet om vederlagsjustering. Bestridelsen av posten kan ikke trekkes i det samme brevet som svaret godtas. Posten er ikke lenger bestridt når svaret er godtatt, hvis hele kravet mot posten er avslått.',
+        'Totalentreprenøren har krevd vederlagsjustering for post V2 i endringsordre EO-1. Bestridelsen av posten kan derfor ikke trekkes i samme brev som svaret godtas. Avslås hele kravet for posten, er den ikke lenger bestridt når svaret er godtatt.',
     });
     expect(await regelen(avslaatt, godtar('V1'))).toBe('KRAVET_GJELDER_POSTEN');
     expect(await bestrider([...avslaatt, godta('S2-v')], 'KOE-2')).toEqual(['V1']);
