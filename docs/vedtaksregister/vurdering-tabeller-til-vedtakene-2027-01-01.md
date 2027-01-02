@@ -14,6 +14,10 @@ gjeldende vedtak, og kilden står i raden. En rad som ikke gjør det, er merket 
 [Åpne rader](#aapne-rader). Radene som ikke sto i vurderingen, er merket med «lagt til». Radene er
 grunnlaget for testene når vedtakene bygges, og testen viser til ID-en. Beløp og datoer er oppdiktet.
 
+**Endret 2.1.2027:** [EO-U99](../plans/vedtak.md#eo-u99) og [EO-U100](../plans/vedtak.md#eo-u100) endrer utfallet i flere av radene. Der står
+det nye utfallet sist i raden, etter «Endret 2.1.2027», og det gjelder foran resten av raden. Radene til de to vedtakene står i
+[regnetabellen til vedtakene 2.1.2027](vurdering-tabeller-til-vedtakene-2027-01-02.md#ikke-krevd).
+
 Et fradrag har minus foran beløpet. «Oppgjøret» er det som står etter den siste hendelsen.
 «Forskjellen» er oppgjøret minus det som sto før. «Verdien» er den fullmakten regnes av for
 den nye endringsordren.
@@ -37,7 +41,7 @@ Endringsordre 1 er sendt 1. oktober, bestridelsen 10. oktober, svaret i KOE-en 1
 | FF-08F | Som FF-08, men en annen sak bestrider posten 17. oktober | 180 000 kr. Kravet 20. oktober avvises | 0 kr | – | – | EO-U76 punkt 4 |
 | FF-09 | Fradraget er 100 000 kr. Endringsordre 2 avslår kravet 20. oktober. En ny sak bestrider avslaget 25. oktober og krever at fradraget blir 70 000 kr eller mindre. Endringsordre 3 har et fradrag på 70 000 kr 1. november | −70 000 kr | +30 000 kr | 30 000 kr | Nei | EO-U73 punkt 1, EO-U81, EO-U83, EO-U85 |
 | FF-10 | Posten er regningsarbeid uten beløp, og totalentreprenøren krever 150 000 kr. Ny post på 150 000 kr i fast sum | 150 000 kr | Kan ikke regnes | 150 000 kr | Nei | EO-U73 punkt 2, EO-U61, EO-U49 «Fullmakt og verdi» |
-| FF-11 | Posten er 180 000 kr. Totalentreprenøren skriver 50 000 kr og mente 50 000 kr i tillegg | 180 000 kr. Skjemaet viser at kravet er 130 000 kr lavere enn posten, og totalentreprenøren må bekrefte før kravet sendes | 0 kr | – | – | EO-U73 punkt 3 |
+| FF-11 | Posten er 180 000 kr. Totalentreprenøren skriver 50 000 kr og mente 50 000 kr i tillegg | 180 000 kr. Skjemaet viser at kravet er 130 000 kr lavere enn posten, og totalentreprenøren må bekrefte før kravet sendes | 0 kr | – | – | EO-U73 punkt 3. **Endret 2.1.2027:** kravet kan ikke sendes, heller ikke etter en bekreftelse. Totalentreprenøren må kreve mer enn 180 000 kr ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | FF-12 | Fradraget er 100 000 kr, og kravet er at det blir 60 000 kr. Nytt fradrag på 130 000 kr | −130 000 kr | −30 000 kr | 0 kr | Ja. Oppgjøret blir 30 000 kr lavere | EO-U83, EO-U85 |
 
 Vurderingen sier at F7 gir 350 000 kr «også med et fradrag». Er fradraget på 50 000 kr, blir det 250 000 kr (FF-07F).
@@ -57,7 +61,7 @@ Fradraget er 100 000 kr når raden ikke sier noe annet.
 | KF-07 | Et fradrag på 60 000 kr. Fradraget som står, er uten beløp, og byggherren har ikke bedt om tilbud | – | Kravet tas imot | Kan ikke regnes | EO-U81, EO-U64 |
 | KF-08 | Lagt til: 0 kr eller et fradrag i en KOE som ikke bestrider noe | – | Kravet tas ikke imot | – | KA-U94, HF-U35 punkt 5 |
 | KF-09 | Lagt til: 0 kr for en bestridt post på 180 000 kr | – | Kravet tas ikke imot | – | EO-U81, KA-U94, HF-U35 punkt 5 |
-| KF-10 | Lagt til: 300 000 kr for en bestridt post på 180 000 kr | Svarer 0 kr | Posten skal bli 0 kr. Det er ikke et avslag. Byggherren må bekrefte, for svaret er lavere enn det som står | 120 000 kr | EO-U81, EO-U89 |
+| KF-10 | Lagt til: 300 000 kr for en bestridt post på 180 000 kr | Svarer 0 kr | Posten skal bli 0 kr. Det er ikke et avslag. Byggherren må bekrefte, for svaret er lavere enn det som står | 120 000 kr | EO-U81, EO-U89. **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse. Byggherren avslår eller sender en ny endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | KF-11 | Lagt til: et fradrag på 60 000 kr og, i samme sak, 300 000 kr for en post på 180 000 kr | – | Begge kravene tas imot | 40 000 + 120 000 = 160 000 kr | EO-U82, EO-U75, EO-U76 punkt 3 |
 | KF-12 | Lagt til: regningsarbeid uten samlet beløp | – | Kravet tas imot | Kan ikke regnes | EO-U81 og EO-U83, lesning |
 | KF-13 | Lagt til: enhetspriser til totalentreprenøren uten samlet beløp | – | Kravet tas imot | Kan ikke regnes | EO-U81 og EO-U83, lesning |
@@ -81,19 +85,19 @@ mener hvis den ikke gjør det. En strek betyr at byggherren ikke har noen innsig
 
 | ID | Det som står | Kravet | Fører fram | Ellers | Utfallet | Må bekrefte | Følger av |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| LS-01 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 150 000 kr | Svaret tas imot | Ja, 150 000 kr er lavere enn det som står | EO-U89 |
-| LS-02 | Post på 180 000 kr | 300 000 kr | – | 150 000 kr | Svaret tas imot | Ja | EO-U89 |
+| LS-01 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 150 000 kr | Svaret tas imot | Ja, 150 000 kr er lavere enn det som står | EO-U89. **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse. Byggherren avslår eller sender en ny endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| LS-02 | Post på 180 000 kr | 300 000 kr | – | 150 000 kr | Svaret tas imot | Ja | EO-U89. **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse. Byggherren avslår eller sender en ny endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | LS-03 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 240 000 kr | Svaret tas imot | Nei | EO-U89 |
-| LS-04 | Fradrag på 100 000 kr | Fradrag på 60 000 kr | Kravet er tapt, og −100 000 kr står | Fradrag på 130 000 kr | Svaret tas imot | Ja, −130 000 kr er lavere enn −100 000 kr | EO-U89 |
-| LS-05 | 20 dager | 40 dager | Kravet er tapt, og 20 dager står | 10 dager | Svaret tas imot | Ja | EO-U89 |
-| LS-06 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 180 000 kr | Svaret tas imot | Nei, det er ikke lavere | EO-U89 |
+| LS-04 | Fradrag på 100 000 kr | Fradrag på 60 000 kr | Kravet er tapt, og −100 000 kr står | Fradrag på 130 000 kr | Svaret tas imot | Ja, −130 000 kr er lavere enn −100 000 kr | EO-U89. **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse. Byggherren avslår eller sender en ny endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| LS-05 | 20 dager | 40 dager | Kravet er tapt, og 20 dager står | 10 dager | Svaret tas imot | Ja | EO-U89. **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse. Byggherren avslår eller sender en ny endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| LS-06 | Post på 180 000 kr | 300 000 kr | Kravet er tapt, og 180 000 kr står | 180 000 kr | Svaret tas imot | Nei, det er ikke lavere | EO-U89. **Endret 2.1.2027:** svaret tas ikke imot. 180 000 kr er ikke mer enn det som står, så byggherren avslår ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | LS-07 | 20 dager | 40 dager | Byggherren skriver 25 dager | 15 dager | Svaret tas ikke imot. De 25 dagene står ikke fordi kravet er tapt, og de er bedre for totalentreprenøren enn 15 | – | VS-U146 punkt 15, EO-U89, lesning b |
 | LS-08 | Post på 180 000 kr | 300 000 kr | – | 320 000 kr | Svaret tas ikke imot. Det er høyere enn kravet | – | KA-U88 punkt 3 |
-| LS-09 | 20 dager for frist 1 og 5 dager for frist 2 | 40 og 10 dager | – | 30 og 3 dager | Svaret tas imot | Ja, for frist 2 | EO-U89, lesning c, EO-U83, lesning |
+| LS-09 | 20 dager for frist 1 og 5 dager for frist 2 | 40 og 10 dager | – | 30 og 3 dager | Svaret tas imot | Ja, for frist 2 | EO-U89, lesning c, EO-U83, lesning. **Endret 2.1.2027:** svaret tas ikke imot, for 3 dager er mindre enn de 5 for frist 2. Byggherren avslår kravet om den fristen ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | LS-10 | Fradrag uten beløp | Fradrag på 60 000 kr | – | Fradrag på 60 000 kr | Svaret tas imot | Nei. Det er fortsatt et fradrag | EO-U90 |
 | LS-11 | Fradrag uten beløp | 0 kr | – | 0 kr | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90 |
 | LS-12 | Fradrag uten beløp | 20 000 kr til totalentreprenøren | – | 20 000 kr til totalentreprenøren | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90, lesning c |
-| LS-13 | Regningsarbeid uten beløp | 300 000 kr | – | 0 kr | Svaret tas imot | Ja, 0 kr er lavere enn posten som står | EO-U90, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)), EO-U89, lesning d |
+| LS-13 | Regningsarbeid uten beløp | 300 000 kr | – | 0 kr | Svaret tas imot | Ja, 0 kr er lavere enn posten som står | EO-U90, godkjent av oppdragsgiver ([8281262889](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8281262889)), EO-U89, lesning d. **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse, for 0 kr er alltid lavere enn posten ([EO-U100](../plans/vedtak.md#eo-u100), lesning f) |
 | LS-14 | Fradrag uten beløp | Regningsarbeid uten beløp | – | Regningsarbeid uten beløp | Svaret tas imot | Ja, fradraget faller helt bort | EO-U90, lesning c |
 
 ## <a id="krev-det"></a>«Krev det byggherren godkjente» (KA-U92 og KA-U98)
@@ -102,17 +106,17 @@ Byggherren har svart i KOE-en uten innsigelse og uten vilkår. Totalentreprenør
 
 | ID | Det som står | Byggherrens svar | «Krev det byggherren godkjente» | Følger av |
 | --- | --- | --- | --- | --- |
-| KG-01 | Post på 180 000 kr | 0 kr | Vises ikke. 0 kr kan ikke kreves for en post (KF-09) | KA-U92, lesning |
-| KG-02 | Fradrag på 100 000 kr | Fradrag på 130 000 kr | Vises ikke. Et større fradrag kan ikke kreves (KF-04) | KA-U92, lesning |
-| KG-03 | Post på 180 000 kr | 150 000 kr | Vises. Totalentreprenøren må bekrefte, for kravet er lavere enn posten | KA-U92, lesning, EO-U73 punkt 3 |
+| KG-01 | Post på 180 000 kr | 0 kr | Vises ikke. 0 kr kan ikke kreves for en post (KF-09) | KA-U92, lesning. **Endret 2.1.2027:** byggherren kan ikke svare 0 kr ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| KG-02 | Fradrag på 100 000 kr | Fradrag på 130 000 kr | Vises ikke. Et større fradrag kan ikke kreves (KF-04) | KA-U92, lesning. **Endret 2.1.2027:** byggherren kan ikke svare med et større fradrag ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| KG-03 | Post på 180 000 kr | 150 000 kr | Vises. Totalentreprenøren må bekrefte, for kravet er lavere enn posten | KA-U92, lesning, EO-U73 punkt 3. **Endret 2.1.2027:** byggherren kan ikke svare 150 000 kr, og totalentreprenøren kan ikke kreve det ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | KG-04 | Fradrag på 100 000 kr | Fradrag på 80 000 kr | Vises | KA-U92, lesning, EO-U81 |
 | KG-05 | Fradrag på 100 000 kr | 0 kr | Vises. 0 kr kan kreves mot et fradrag (KF-02) | KA-U92, lesning, EO-U81 |
-| KG-06 | To poster på 180 000 kr, bestridt i samme krav | 240 000 kr og 0 kr | Vises ikke. Trekkes kravet på den andre, står den på 180 000 kr, og byggherren svarte 0 kr | KA-U98 |
-| KG-07 | To poster på 180 000 kr, bestridt i samme krav | 240 000 kr og 180 000 kr | Vises. Den nye versjonen krever 240 000 kr for den første og trekker kravet på den andre | KA-U98, lesning c |
-| KG-08 | Post på 180 000 kr | 180 000 kr | Vises ikke. Totalentreprenøren trekker kravet, og posten står på 180 000 kr | KA-U98, lesning c |
+| KG-06 | To poster på 180 000 kr, bestridt i samme krav | 240 000 kr og 0 kr | Vises ikke. Trekkes kravet på den andre, står den på 180 000 kr, og byggherren svarte 0 kr | KA-U98. **Endret 2.1.2027:** byggherren kan ikke svare 0 kr for den andre posten. De avslår kravet ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| KG-07 | To poster på 180 000 kr, bestridt i samme krav | 240 000 kr og 180 000 kr | Vises. Den nye versjonen krever 240 000 kr for den første og trekker kravet på den andre | KA-U98, lesning c. **Endret 2.1.2027:** byggherren kan ikke svare 180 000 kr for den andre posten. De avslår kravet ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| KG-08 | Post på 180 000 kr | 180 000 kr | Vises ikke. Totalentreprenøren trekker kravet, og posten står på 180 000 kr | KA-U98, lesning c. **Endret 2.1.2027:** byggherren kan ikke svare 180 000 kr. De avslår kravet ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | KG-09 | Post på 180 000 kr og fradrag på 100 000 kr, bestridt i samme krav | 240 000 kr og 0 kr for fradraget | Vises. 0 kr kan kreves mot et fradrag | KA-U98, lesning b |
 | KG-10 | Ingen endringsordre. To kravposter | 240 000 kr og 0 kr | Vises. Posten på 0 kr trekkes | KA-U92, KA-U98, lesning a |
-| KG-11 | 20 dager for frist 1 og 5 dager for frist 2, krevd til 40 og 10 dager | 30 dager og 0 dager | Vises ikke. Trekkes kravet for frist 2, står de 5 dagene | KA-U98, lesning a |
+| KG-11 | 20 dager for frist 1 og 5 dager for frist 2, krevd til 40 og 10 dager | 30 dager og 0 dager | Vises ikke. Trekkes kravet for frist 2, står de 5 dagene | KA-U98, lesning a. **Endret 2.1.2027:** byggherren kan ikke svare 0 dager for frist 2. De avslår kravet om den ([EO-U100](../plans/vedtak.md#eo-u100)) |
 
 ## <a id="fristene"></a>Flere frister i den bestridte posten (EO-U84)
 
@@ -123,7 +127,7 @@ Posten gir 20 dager for frist 1 og 5 dager for frist 2.
 | FR-01 | Endrer frist 1 til 40 dager og lar frist 2 stå | 40 dager for frist 1 og 5 dager for frist 2 | Frist 1 er krevd. Frist 2 er ikke et krav | EO-U84 |
 | FR-02 | Som FR-01, og trekker så kravet om frist 1 | Bare trekket | Posten er ikke lenger bestridt. 20 og 5 dager står | EO-U84, EO-U76 punkt 1 |
 | FR-03 | Som FR-01. Byggherren avslår, og totalentreprenøren godtar avslaget | – | Posten er ikke lenger bestridt. 20 og 5 dager står | EO-U84, EO-U74, EO-U76 punkt 1 |
-| FR-04 | Endrer frist 1 til 40 dager og frist 2 til 0 dager | 40 dager og 0 dager, etter at totalentreprenøren har bekreftet at frist 2 blir lavere | Begge er krevd | EO-U84, EO-U73 punkt 3. Lesning: kravversjonen er ikke på 0 dager når frist 1 er 40 dager, så HF-U35 punkt 5 avviser den ikke |
+| FR-04 | Endrer frist 1 til 40 dager og frist 2 til 0 dager | 40 dager og 0 dager, etter at totalentreprenøren har bekreftet at frist 2 blir lavere | Begge er krevd | EO-U84, EO-U73 punkt 3. Lesning: kravversjonen er ikke på 0 dager når frist 1 er 40 dager, så HF-U35 punkt 5 avviser den ikke. **Endret 2.1.2027:** kravet kan ikke sendes med 0 dager for frist 2 ([EO-U100](../plans/vedtak.md#eo-u100)) |
 
 Radene under gjelder den nye endringsordren når kravet er som i FR-01. «Dagene fullmakten regnes av» er for hver
 frist, med satsen for den (GFK-U29 punkt 3 og 6).
@@ -157,7 +161,7 @@ frist, med satsen for den (GFK-U29 punkt 3 og 6).
 | FD-15 | 100 000 kr | Regningsarbeid uten beløp | Anslaget for regningsarbeidet og 100 000 kr. Uten anslag kreves ubegrenset fullmakt | EO-U88, lesning c, GFK-U35 |
 | FD-16 | Uten beløp | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 60 000 kr | Anslaget over det byggherren gir. Uten anslag kreves ubegrenset fullmakt | EO-U88 |
 | FD-17 | 100 000 kr | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 0 kr | 100 000 kr | EO-U88 |
-| FD-18 | 100 000 kr | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 130 000 kr | 0 kr | EO-U88 |
+| FD-18 | 100 000 kr | Ingen. Byggherren svarer i KOE-en at fradraget skal bli 130 000 kr | 0 kr | EO-U88. **Endret 2.1.2027:** byggherren kan ikke svare i KOE-en med et større fradrag ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | FD-19 | 100 000 kr, og en post på 180 000 kr. Begge er krevd i samme KOE | Ingen. Byggherren svarer i KOE-en at posten skal bli 240 000 kr og fradraget 80 000 kr | 240 000 + 20 000 = 260 000 kr | EO-U88, GFK-U29 punkt 2 |
 | FD-20 | Ingen. En post på 180 000 kr | Post på 240 000 kr | 240 000 kr | EO-U88, EO-U49 «Fullmakt og verdi» |
 | FD-21 | 100 000 kr og 50 000 kr | Ett fradrag på 120 000 kr | 150 000 − 120 000 = 30 000 kr | EO-U91 |
@@ -246,7 +250,7 @@ ikke sier noe annet. «Forløp» er nummeret i [sparringen](https://github.com/k
 | BO-15 | Ingen annen sak bestrider posten. Byggherren godkjenner hele kravet på 300 000 kr i sak 2 6. mars | Fortsatt ikke bestridt. Totalentreprenøren må godta svaret | EO-U93, lesning c, VS-U146 punkt 12 |
 | BO-16 | Byggherren avslår hele kravet i et nytt svar 6. mars, og totalentreprenøren godtar det | Fortsatt ikke bestridt | EO-U93, lesning c |
 | BO-17 | Sak 2 bestrider også post 2 på 50 000 kr og krever 80 000 kr for den. Byggherren svarte subsidiært 240 000 kr for post 1 og avslo kravet for post 2. Totalentreprenøren godtok svaret 4. mars | Post 1 er til oppgjør i sak 2, og sammenfallet er betinget. Post 2 er ikke bestridt, og 50 000 kr står | EO-U93, lesning b, EO-U76 punkt 1 |
-| BO-18 | Byggherren avslo forholdet, men svarte subsidiært at posten skal bli 0 kr. Det godtok totalentreprenøren 4. mars | Til oppgjør i sak 2 med 0 kr. Svaret er ikke et avslag | EO-U93, lesning b, EO-U81 |
+| BO-18 | Byggherren avslo forholdet, men svarte subsidiært at posten skal bli 0 kr. Det godtok totalentreprenøren 4. mars | Til oppgjør i sak 2 med 0 kr. Svaret er ikke et avslag | EO-U93, lesning b, EO-U81. **Endret 2.1.2027:** byggherren kan ikke svare at posten skal bli 0 kr ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | BO-19 | Byggherren avslo forholdet, men svarte subsidiært at posten skal gjøres opp som regningsarbeid, uten et samlet beløp. Det godtok totalentreprenøren 4. mars. Sak 3 vil bestride posten 7. mars | Til oppgjør i sak 2, og sammenfallet er betinget. Sak 3 kan ikke bestride den | EO-U93, lesning b, OV-U115 punkt 24 og 25, KA-U88 punkt 12, EO-U59 regel 6 |
 
 ## <a id="innsigelsen-er-godtatt"></a>Bestridelsen når innsigelsen etter punkt 32.2 er godtatt (EO-U94)
@@ -257,18 +261,18 @@ ellers enig i forholdet. 4. mars godtar totalentreprenøren det. Kravet faller b
 
 | ID | Det som skjer | Post 1 | Post 2 | Følger av |
 | --- | --- | --- | --- | --- |
-| PI-01 | Ingenting mer | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U94 |
+| PI-01 | Ingenting mer | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U94. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | PI-02 | Totalentreprenøren hadde også krevd 80 000 kr for post 2 | Ikke bestridt | Ikke bestridt. 50 000 kr står | EO-U94, lesning b |
-| PI-03 | Totalentreprenøren angrer og krever 300 000 kr for post 1 igjen 6. mars | Bestridt igjen fra 6. mars | Bestridt uten krav | EO-U94, lesning c, EO-U76 punkt 4, VS-U168 |
-| PI-04 | Som PI-03, men sak 3 har bestridt post 1 5. mars | Kravet i sak 2 tas ikke imot. Bestridt i sak 3 | Bestridt uten krav i sak 2 | EO-U94, EO-U76 punkt 4 |
-| PI-05 | Sak 3 vil bestride post 2 5. mars | Ikke bestridt | Sak 3 kan ikke bestride den. Den er bestridt i sak 2 | EO-U94, EO-U49 punkt 38 |
-| PI-06 | Totalentreprenøren krever 80 000 kr for post 2 i sak 2 6. mars | Ikke bestridt | Bestridt, nå med krav | EO-U94, VS-U168 |
-| PI-07 | Byggherren svarer på nytt uten innsigelsen 6. mars | Ikke bestridt. Totalentreprenøren må kreve på nytt | Bestridt uten krav | EO-U94, lesning c |
-| PI-08 | Før 4. mars hadde totalentreprenøren godtatt 240 000 kr for post 1 | Ikke bestridt. 180 000 kr står, for sammenfallet får ingen virkning | Bestridt uten krav | EO-U94, GR-U34 punkt 12 |
+| PI-03 | Totalentreprenøren angrer og krever 300 000 kr for post 1 igjen 6. mars | Bestridt igjen fra 6. mars | Bestridt uten krav | EO-U94, lesning c, EO-U76 punkt 4, VS-U168. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| PI-04 | Som PI-03, men sak 3 har bestridt post 1 5. mars | Kravet i sak 2 tas ikke imot. Bestridt i sak 3 | Bestridt uten krav i sak 2 | EO-U94, EO-U76 punkt 4. **Endret 2.1.2027:** post 2 er ikke bestridt i sak 2 ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| PI-05 | Sak 3 vil bestride post 2 5. mars | Ikke bestridt | Sak 3 kan ikke bestride den. Den er bestridt i sak 2 | EO-U94, EO-U49 punkt 38. **Endret 2.1.2027:** sak 3 kan bestride post 2, for det er ikke krevd noe for den i sak 2 ([EO-U99](../plans/vedtak.md#eo-u99), lesning c) |
+| PI-06 | Totalentreprenøren krever 80 000 kr for post 2 i sak 2 6. mars | Ikke bestridt | Bestridt, nå med krav | EO-U94, VS-U168. **Endret 2.1.2027:** post 2 er bestridt fra 6. mars, og ikke før ([EO-U99](../plans/vedtak.md#eo-u99), lesning b) |
+| PI-07 | Byggherren svarer på nytt uten innsigelsen 6. mars | Ikke bestridt. Totalentreprenøren må kreve på nytt | Bestridt uten krav | EO-U94, lesning c. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| PI-08 | Før 4. mars hadde totalentreprenøren godtatt 240 000 kr for post 1 | Ikke bestridt. 180 000 kr står, for sammenfallet får ingen virkning | Bestridt uten krav | EO-U94, GR-U34 punkt 12. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | PI-09 | Byggherren avslo forholdet i samme svar, og totalentreprenøren godtok avslaget 4. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U94, lesning d, OV-U151 |
-| PI-10 | Totalentreprenøren trakk hele vederlagskravet 4. mars i stedet for å godta innsigelsen | Ikke bestridt | Bestridt uten krav, som i PI-01 | EO-U95 |
-| PI-11 | Endringsordre 2 omfatter sak 2 10. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U94, EO-U59 regel 6 |
-| PI-12 | Totalentreprenøren trekker bestridelsen av post 2 6. mars. Saken har ikke noe krav | Ikke bestridt | Ikke bestridt fra 6. mars. 50 000 kr står | EO-U95 |
+| PI-10 | Totalentreprenøren trakk hele vederlagskravet 4. mars i stedet for å godta innsigelsen | Ikke bestridt | Bestridt uten krav, som i PI-01 | EO-U95. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| PI-11 | Endringsordre 2 omfatter sak 2 10. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U94, EO-U59 regel 6. **Endret 2.1.2027:** endringsordren trenger ikke et utsagn om post 2, og kan ikke erstatte den ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| PI-12 | Totalentreprenøren trekker bestridelsen av post 2 6. mars. Saken har ikke noe krav | Ikke bestridt | Ikke bestridt fra 6. mars. 50 000 kr står | EO-U95. **Endret 2.1.2027:** totalentreprenøren har ikke noe å trekke for post 2. Den er ikke bestridt ([EO-U99](../plans/vedtak.md#eo-u99)) |
 
 ## <a id="trekket"></a>Trekket av kravet og av bestridelsen (EO-U95)
 
@@ -277,21 +281,24 @@ krever bare noe for post 1, 300 000 kr, når raden ikke sier noe annet.
 
 | ID | Det som skjer | Post 1 | Post 2 | Følger av |
 | --- | --- | --- | --- | --- |
-| TB-01 | Totalentreprenøren trekker kravet 10. mars og trekker ikke bestridelsen av post 2 | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U95 |
-| TB-02 | Totalentreprenøren trekker bare bestridelsen av post 2 10. mars | Bestridt. Kravet på 300 000 kr står | Ikke bestridt. 50 000 kr står | EO-U95 |
-| TB-03 | Totalentreprenøren trekker kravet og bestridelsen av post 2 i samme brev 10. mars | Ikke bestridt | Ikke bestridt | EO-U95 |
-| TB-04 | Trekket av kravet 10. mars var en feil. Totalentreprenøren krever 300 000 kr igjen 11. mars, og ingen annen sak bestrider post 1 | Bestridt igjen fra 11. mars | Bestridt uten krav hele tiden | EO-U95, lesning d, EO-U76 punkt 4 |
-| TB-05 | Som TB-02. Totalentreprenøren angrer og krever 80 000 kr for post 2 12. mars, og ingen annen sak bestrider den | Bestridt | Bestridt igjen fra 12. mars, med krav | EO-U95, lesning d, EO-U76 punkt 4 |
+| TB-01 | Totalentreprenøren trekker kravet 10. mars og trekker ikke bestridelsen av post 2 | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U95. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-02 | Totalentreprenøren trekker bare bestridelsen av post 2 10. mars | Bestridt. Kravet på 300 000 kr står | Ikke bestridt. 50 000 kr står | EO-U95. **Endret 2.1.2027:** totalentreprenøren har ikke noe å trekke for post 2. Den er ikke bestridt ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-03 | Totalentreprenøren trekker kravet og bestridelsen av post 2 i samme brev 10. mars | Ikke bestridt | Ikke bestridt | EO-U95. **Endret 2.1.2027:** totalentreprenøren trekker bare kravet. Post 2 er ikke bestridt ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-04 | Trekket av kravet 10. mars var en feil. Totalentreprenøren krever 300 000 kr igjen 11. mars, og ingen annen sak bestrider post 1 | Bestridt igjen fra 11. mars | Bestridt uten krav hele tiden | EO-U95, lesning d, EO-U76 punkt 4. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-05 | Som TB-02. Totalentreprenøren angrer og krever 80 000 kr for post 2 12. mars, og ingen annen sak bestrider den | Bestridt | Bestridt igjen fra 12. mars, med krav | EO-U95, lesning d, EO-U76 punkt 4. **Endret 2.1.2027:** post 2 er bestridt første gang fra 12. mars ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | TB-06 | Som TB-05, men sak 3 har bestridt post 2 11. mars | Bestridt i sak 2 | Kravet i sak 2 tas ikke imot. Bestridt i sak 3 | EO-U76 punkt 4 |
-| TB-07 | Som TB-01. Endringsordre 2 omfatter sak 2 12. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U95, lesning e, EO-U59 regel 6 |
-| TB-08 | Som TB-01. Sak 3 vil bestride post 2 11. mars. Totalentreprenøren trekker bestridelsen av post 2 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Ikke bestridt | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | EO-U95, EO-U49 punkt 38, EO-U76 punkt 4 |
+| TB-07 | Som TB-01. Endringsordre 2 omfatter sak 2 12. mars | 180 000 kr står. Den kan ikke erstattes | Endringsordren må ha et utsagn som erstatter den | EO-U95, lesning e, EO-U59 regel 6. **Endret 2.1.2027:** endringsordren trenger ikke et utsagn om post 2, og kan ikke erstatte den ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-08 | Som TB-01. Sak 3 vil bestride post 2 11. mars. Totalentreprenøren trekker bestridelsen av post 2 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Ikke bestridt | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | EO-U95, EO-U49 punkt 38, EO-U76 punkt 4. **Endret 2.1.2027:** sak 3 kan bestride post 2 alt 11. mars ([EO-U99](../plans/vedtak.md#eo-u99), lesning c) |
 | TB-09 | Totalentreprenøren har også krevd 80 000 kr for post 2, og trekker hele kravet 10. mars | Ikke bestridt | Ikke bestridt | EO-U95, EO-U76 punkt 1 |
-| TB-10 | Byggherren avslår kravet, og totalentreprenøren godtar avslaget 10. mars | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U76 punkt 1, EO-U93 |
+| TB-10 | Byggherren avslår kravet, og totalentreprenøren godtar avslaget 10. mars | Ikke bestridt. 180 000 kr står | Bestridt uten krav | EO-U76 punkt 1, EO-U93. **Endret 2.1.2027:** post 2 er ikke bestridt, for det er ikke krevd noe for den. 50 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | TB-11 | Totalentreprenøren trekker påberopelsen 10. mars | Ikke bestridt. Saken er avsluttet | Ikke bestridt | EO-U95, lesning g, OV-U151 |
-| TB-12 | Post 2 er et avslag i stedet for en post. Totalentreprenøren trekker bare bestridelsen av avslaget 10. mars | Bestridt | Ikke bestridt. Avslaget står | EO-U95, også lesning i |
-| TB-13 | Sak 2 bestred post 2 med et krav på 90 000 kr, og totalentreprenøren godtok at det var avslått. Sak 3 bestrider post 2 uten krav fra 11. mars. Byggherren svarer 70 000 kr for post 2 i sak 2 12. mars | – | Totalentreprenøren må trekke bestridelsen av post 2 i sak 3 før de kan godta de 70 000 kr | EO-U95, lesning h, EO-U92 |
+| TB-12 | Post 2 er et avslag i stedet for en post. Totalentreprenøren trekker bare bestridelsen av avslaget 10. mars | Bestridt | Ikke bestridt. Avslaget står | EO-U95, også lesning i. **Endret 2.1.2027:** avslaget er ikke bestridt, for det er ikke krevd noe for det. Det er ikke noe å trekke ([EO-U99](../plans/vedtak.md#eo-u99), lesning a) |
+| TB-13 | Sak 2 bestred post 2 med et krav på 90 000 kr, og totalentreprenøren godtok at det var avslått. Sak 3 bestrider post 2 uten krav fra 11. mars. Byggherren svarer 70 000 kr for post 2 i sak 2 12. mars | – | Totalentreprenøren må trekke bestridelsen av post 2 i sak 3 før de kan godta de 70 000 kr | EO-U95, lesning h, EO-U92. **Endret 2.1.2027:** post 2 er ikke bestridt i sak 3, for det er ikke krevd noe for den der. Totalentreprenøren kan godta de 70 000 kr ([EO-U99](../plans/vedtak.md#eo-u99)) |
 
 ## <a id="kravet-folger-trekket"></a>Kravet når bestridelsen trekkes (EO-U96)
+
+**Endret 2.1.2027:** Totalentreprenøren trekker kravet for posten og ikke bestridelsen. «Trekker bestridelsen av post 2» leses som «trekker
+kravet for post 2» i TB-14 til TB-18, og utfallet er det samme ([EO-U99](../plans/vedtak.md#eo-u99), lesning e).
 
 I TB-14 og TB-17 er postene de samme som over: post 1 på 180 000 kr og post 2 på 50 000 kr. I TB-15, TB-16 og TB-18 gir endringsordre 1
 post 1 på 10 dager og post 2 på 5 dager for den samme fristen. Totalentreprenøren bestrider begge og krever at de
@@ -313,15 +320,15 @@ godtar avslaget 10. mars. Ingen annen sak bestrider postene. Raden sier fra når
 
 | ID | Det som skjer | Post F1 | Post F2 | Følger av |
 | --- | --- | --- | --- | --- |
-| TB-19 | Totalentreprenøren svarer nei på at F1 også skal trekkes | Bestridt uten krav. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, EO-U93 |
-| TB-20 | Totalentreprenøren svarer ja på at F1 også skal trekkes | Ikke bestridt. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, EO-U95 |
-| TB-21 | Som TB-19. Sak 3 vil bestride F1 11. mars. Totalentreprenøren trekker bestridelsen av F1 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | Ikke bestridt. Sak 3 kan bestride den fra 10. mars | EO-U97, EO-U95, EO-U49 punkt 38, EO-U76 punkt 1 |
-| TB-22 | Som TB-19. Endringsordre 2 omfatter sak 2 12. mars | Endringsordren må ha et utsagn som erstatter den. Da er F1 ikke lenger bestridt i sak 2 | 5 dager står. Den kan ikke erstattes | EO-U97, EO-U59 regel 6 |
+| TB-19 | Totalentreprenøren svarer nei på at F1 også skal trekkes | Bestridt uten krav. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, EO-U93. **Endret 2.1.2027:** F1 er ikke bestridt, og skjemaet spør ikke om den. 10 dager står ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-20 | Totalentreprenøren svarer ja på at F1 også skal trekkes | Ikke bestridt. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, EO-U95. **Endret 2.1.2027:** F1 er ikke bestridt, og skjemaet spør ikke om den ([EO-U99](../plans/vedtak.md#eo-u99)) |
+| TB-21 | Som TB-19. Sak 3 vil bestride F1 11. mars. Totalentreprenøren trekker bestridelsen av F1 i sak 2 12. mars, og sak 3 vil bestride den igjen 13. mars | Sak 3 kan ikke bestride den 11. mars, men kan det 13. mars | Ikke bestridt. Sak 3 kan bestride den fra 10. mars | EO-U97, EO-U95, EO-U49 punkt 38, EO-U76 punkt 1. **Endret 2.1.2027:** sak 3 kan bestride F1 alt 11. mars ([EO-U99](../plans/vedtak.md#eo-u99), lesning c) |
+| TB-22 | Som TB-19. Endringsordre 2 omfatter sak 2 12. mars | Endringsordren må ha et utsagn som erstatter den. Da er F1 ikke lenger bestridt i sak 2 | 5 dager står. Den kan ikke erstattes | EO-U97, EO-U59 regel 6. **Endret 2.1.2027:** endringsordren trenger ikke et utsagn om F1, og kan ikke erstatte den. 10 dager står ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | TB-23 | Kravet 1. mars var 20 dager for F1 og 12 dager for F2. 3. mars, før byggherren svarer, sender totalentreprenøren en ny versjon der F1 står på 10 dager, og som sier at kravet om F1 trekkes. Byggherren avslår, og avslaget godtas 10. mars | Ikke bestridt fra 3. mars. 10 dager står | Ikke bestridt fra 10. mars. 5 dager står | EO-U97, spørsmål 7 A og lesning c, EO-U76 punkt 1, VS-U88 punkt 14, OV-U115 punkt 21, EO-U84 |
-| TB-24 | Lagt til: Totalentreprenøren trekker fristkravet 10. mars i stedet for å godta avslaget, og trekker ikke bestridelsen av F1 | Bestridt uten krav. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, regelen for både penger og dager, EO-U95 |
+| TB-24 | Lagt til: Totalentreprenøren trekker fristkravet 10. mars i stedet for å godta avslaget, og trekker ikke bestridelsen av F1 | Bestridt uten krav. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, regelen for både penger og dager, EO-U95. **Endret 2.1.2027:** F1 er ikke bestridt. 10 dager står ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | TB-25 | Lagt til: F1 og F2 gjelder den samme fristen, og kravet er 20 dager for begge samlet. Byggherren avslår, og avslaget godtas 10. mars | Ikke bestridt. 10 dager står | Ikke bestridt. 5 dager står | EO-U97, lesning a, EO-U73, EO-U76 punkt 1 |
 | TB-26 | Lagt til: Som TB-23, men den nye versjonen 3. mars sier ikke at kravet om F1 trekkes | Versjonen avvises. Kravet på 20 dager står, og F1 er bestridt til avslaget godtas 10. mars. 10 dager står | Kravet på 12 dager fra 1. mars står. Ikke bestridt fra 10. mars. 5 dager står | EO-U97, lesning c, VS-U88 punkt 14, OV-U115 punkt 21, EO-U84, EO-U76 punkt 1 |
-| TB-27 | Lagt til: Postene er i stedet om vederlag, 180 000 kr i F1 og 50 000 kr i F2. Totalentreprenøren krever 80 000 kr for F2 og ingenting for F1. Avslaget godtas 10. mars | Bestridt uten krav til de trekker bestridelsen. 180 000 kr står, og skjemaet spør om den | Ikke bestridt fra 10. mars. 50 000 kr står | EO-U97, regelen for både penger og dager |
+| TB-27 | Lagt til: Postene er i stedet om vederlag, 180 000 kr i F1 og 50 000 kr i F2. Totalentreprenøren krever 80 000 kr for F2 og ingenting for F1. Avslaget godtas 10. mars | Bestridt uten krav til de trekker bestridelsen. 180 000 kr står, og skjemaet spør om den | Ikke bestridt fra 10. mars. 50 000 kr står | EO-U97, regelen for både penger og dager. **Endret 2.1.2027:** F1 er ikke bestridt, og skjemaet spør ikke om den. 180 000 kr står ([EO-U99](../plans/vedtak.md#eo-u99)) |
 | TB-28 | Lagt til: Som TB-27, men kravet var også 300 000 kr for F1. 3. mars trekker totalentreprenøren kravet for F1 i en ny versjon, og sender ikke noe mer | Ikke bestridt fra 3. mars. 180 000 kr står, og skjemaet sier det før de sender | Bestridt. Kravet på 80 000 kr står | EO-U97, spørsmål 7 A |
 
 ## <a id="aapne-rader"></a>Åpne rader
