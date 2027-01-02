@@ -214,6 +214,8 @@ export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, DetSvaretGjelde
 export const UTSAGNSTITTEL = {
   aksept: 'Aksept av svaret',
   trekk: 'Trekk av kravet',
+  // EO-U95. Ordlyden er et designvalg.
+  trekk_av_bestridelse: 'Trekk av bestridelsen',
   // #1635, oppdragsgiver 04.12: trekket av forholdet trekker hele saken (KA-U51). Ordlyden er et designvalg.
   trekkAvForholdet: 'Trekk av krav om endringsordre',
   // U-5 og G-6 i BF-48 (VS-U86 punkt 14). Ordlyden er et designvalg.
@@ -301,6 +303,14 @@ export const BREVTEKSTENS_ORDLYD = {
   /** EO-U54, EO-U55, LV-U84 punkt 1. Ordlyden er design. */
   bestridelse: (utsagn: string[], endringsordre: string, brevet: string) =>
     `Totalentreprenøren bestrider ${liste(utsagn)} i ${endringsordre}, sendt i ${brevet}.`,
+  /** EO-U95: bestridelsen trekkes, og postene og avslagene står. */
+  trekkAvBestridelsen: {
+    overskrift: 'Ikke lenger bestridt',
+    trekker: (utsagn: string[], endringsordre: string) =>
+      `Totalentreprenøren trekker bestridelsen av ${liste(utsagn)} i ${endringsordre}.`,
+    postene: (antall: number) => `${antall > 1 ? 'Postene' : 'Posten'} står som i endringsordren.`,
+    avslagene: (antall: number) => `${antall > 1 ? 'Avslagene' : 'Avslaget'} står.`,
+  },
   aksept: {
     godtar: (svaretGjelder: string, brevet: string) =>
       `Totalentreprenøren godtar byggherrens svar på ${svaretGjelder} i ${brevet}.`,
@@ -376,7 +386,9 @@ export const OPPGJOERETS_ORD = {
   posten: 'posten',
   fradraget: (posten?: string) => (posten ? `fradraget i ${posten}` : 'fradraget'),
   samletFor: (utsagn: string[]) => `det samlede oppgjøret for ${liste(utsagn)}`,
-  fristforlengelsen: 'fristforlengelsen',
+  fristforlengelsen: (poster?: string) =>
+    poster ? `fristforlengelsen i ${poster}` : 'fristforlengelsen',
+  gjelder: (poster: string) => `Det gjelder ${poster}.`,
   etFradrag: (beloep: string) => `et fradrag på ${beloep}`,
   forskjellen: (verdi: string, retning: 'mer' | 'mindre' | 'større') =>
     `Det er ${verdi} ${retning} enn før.`,

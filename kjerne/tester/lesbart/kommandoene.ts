@@ -638,10 +638,29 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/bestridelse.ts']],
   ['Bestridelsen', 'utsagn', 'endringsordre', ['kommandoer/endringsordre.ts']],
   ['BestridtISaken', 'relasjon', 'b', ['kommandoer/endringsordre.ts:hindrer']],
-  ['ENDRINGSORDRENS_ORD.bestridt', 'brevtekst', 'endringsordre', ['kommandoer/endringsordre.ts']],
-  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'bestridt', ['kommandoer/endringsordre.ts']],
+  [
+    'ENDRINGSORDRENS_ORD.bestridt',
+    'brevtekst',
+    'endringsordre',
+    [
+      'kommandoer/endringsordre.ts',
+      'frosset/oppgjoerstekst.ts:endringenAvFristen',
+      'frosset/oppgjoerstekst.ts:posteneMedEndringsordren',
+    ],
+  ],
+  [
+    'ENDRINGSORDRENS_ORD',
+    'brevtekst',
+    'bestridt',
+    [
+      'kommandoer/endringsordre.ts',
+      'frosset/oppgjoerstekst.ts:endringenAvFristen',
+      'frosset/oppgjoerstekst.ts:posteneMedEndringsordren',
+    ],
+  ],
   ['Bestrider', 'kommando', 'endringsordre utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtI', 'relasjon', 'sak utsagn', ['kommandoer/bestridelse.ts']],
+  ['BestridtI', 'relasjon', 'sak', ['utledning/endringsordre.ts:sakeneIEndringsordren']],
   ['BestridtISaken', 'relasjon', 'b krevd omtale', ['kommandoer/poster.ts']],
   ['BestridtUtsagn', 'frosset', 'id spor staar', ['kommandoer/bestridelse.ts']],
   // EO-U58, EO-U65, EO-U68, EO-U69: kravposten mot et bestridt fradrag.
@@ -725,17 +744,10 @@ export const KOMMANDOENE: Lesbar[] = [
     'bestridelsen sperrenForPosten',
     ['kommandoer/skriving.ts'],
   ],
-  ['kommandoer/bestridelse.ts:bestridelsen', 'predikat', 'k', ['kommandoer/bestridelse.ts']],
   [
     'kommandoer/bestridelse.ts:lesAndreSaken',
     'predikat',
     'omtalt u',
-    ['kommandoer/bestridelse.ts'],
-  ],
-  [
-    'kommandoer/bestridelse.ts:bestridelsen.navn',
-    'predikat',
-    'k sak',
     ['kommandoer/bestridelse.ts'],
   ],
   [
@@ -761,12 +773,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ['kommandoer/skriving.ts:skriv(data)', 'rad', 'utsagn', ['kommandoer/skriving.ts']],
   ['spor/forhold/format.ts', 'utsagn', 'innholdIForholdet', ['kommandoer/bestridelse.ts']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['kommandoer/bestridelse.ts']],
-  [
-    'utledning/bestridelsen.ts',
-    'predikat',
-    'godtattAvslaatt opphevedeGrupper',
-    ['kommandoer/bestridelse.ts'],
-  ],
   [
     'utledning/bestridelsen.ts',
     'predikat',
@@ -799,7 +805,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Kravet', 'relasjon', 'bestrider', ['kommandoer/bestridelse.ts']],
   ['Kravpost', 'relasjon', 'bestrider', ['kommandoer/bestridelse.ts']],
   ['Svarutkast.vurderinger', 'kommando', 'frister kravposter', ['kommandoer/bestridelse.ts']],
-  ['kommandoer/bestridelse.ts:bestridelsen', 'frosset', 'staar', ['kommandoer/bestridelse.ts']],
   ['kommandoer/bestridelse.ts:nulletISvaret', 'kommando', 'gjelder', ['kommandoer/bestridelse.ts']],
   [
     'kommandoer/bestridelse.ts:nulletISvaret.blirNull',
@@ -840,11 +845,24 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/vederlag/kommando.ts'],
   ],
   ['Oppgjoersendring', 'predikat', 'forskjellen', ['kommandoer/bestridelse.ts']],
+  ['Oppgjoersendring', 'predikat', 'spor', ['kommandoer/bestridelse.ts:kravetErLavere.nevnt']],
   [
     'frosset/oppgjoerstekst.ts',
     'brevtekst',
     'endringsteksten omtalenAvPosten',
     ['kommandoer/bestridelse.ts'],
+  ],
+  [
+    'frosset/oppgjoerstekst.ts',
+    'brevtekst',
+    'posteneMedEndringsordren',
+    [
+      'kommandoer/bestridelse.ts:kravetStaarNaarSvaretGodtas',
+      'kommandoer/poster.ts:fristenMangler',
+      'kommandoer/poster.ts:posteneSomEmne',
+      'spor/frist/tekst.ts:dageneSomStaarFor',
+      'spor/frist/tekst.ts:fristeneSomStaar',
+    ],
   ],
   [
     'utledning/oppgjoeret.ts',
@@ -2359,12 +2377,6 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:fristvarslerIDokumenter', 'spor/frist/kommando.ts:valgteFristvarsler'],
   ],
   // #3325: posten når flere saker kan ha bestridt den (EO-U92).
-  [
-    'kommandoer/bestridelse.ts:bestridelsen.andre',
-    'predikat',
-    'omtalt u',
-    ['kommandoer/bestridelse.ts:bestridelsen'],
-  ],
   ['FellesSvar', 'relasjon', 'gjelder', ['kommandoer/bestridelse.ts:utsagneneISvaret']],
   ['Utsagn', 'relasjon', 'utsagn', ['kommandoer/bestridelse.ts:lesAndreSaken']],
   [
@@ -2377,7 +2389,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'kommandoer/poster.ts:posteneSomEmne',
     'brevtekst',
     'emne ordet',
-    ['kommandoer/bestridelse.ts:sperrenForPosten', 'kommandoer/poster.ts:bestridtIFlereSaker'],
+    ['kommandoer/bestridelse.ts:sperrenForPosten'],
   ],
   [
     'kommandoer/poster.ts',
@@ -2391,21 +2403,15 @@ export const KOMMANDOENE: Lesbar[] = [
     'stor',
     ['kommandoer/bestridelse.ts:sperrenForPosten', 'kommandoer/poster.ts'],
   ],
-  ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['kommandoer/poster.ts:posteneSomEmne']],
-  ['StaaendePost', 'brevtekst', 'navn endringsordre', ['kommandoer/poster.ts:posteneSomEmne']],
-  [
-    'utledning/oppgjoeret.ts',
-    'predikat',
-    'fellesPoster',
-    ['kommandoer/poster.ts:bestridtIFlereSaker'],
-  ],
   [
     'utledning/bestridelsen.ts',
     'predikat',
     'ikkeOpphevet',
-    ['kommandoer/bestridelse.ts:sperrenForPosten'],
+    [
+      'kommandoer/bestridelse.ts:sperrenForPosten',
+      'kommandoer/bestridelse.ts:bestridtMedFristkravet',
+    ],
   ],
-  ['Bestridelsen', 'relasjon', 'endringsordre', ['kommandoer/bestridelse.ts:sperrenForPosten']],
   ['SPERREN', 'brevtekst', 'krav aksept', ['kommandoer/bestridelse.ts:sperrenForPosten']],
   [
     'SPERREN.krav',
@@ -2421,4 +2427,98 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['utledning/bestridelsen.ts', 'predikat', 'postenISaken', ['kommandoer/bestridelse.ts']],
   ['utledning/oppgjoeret.ts', 'predikat', 'gjelderSammePost', ['kommandoer/poster.ts']],
+  // #3325: kravet om én frist trekkes uttrykkelig (EO-U97).
+  ['Utledning', 'utsagn', 'bestridelsen', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/handlinger.ts:enighetsveien']],
+  // #3325: trekket av bestridelsen, og utsagnene fristkravet gjelder (EO-U95, EO-U96).
+  [
+    'kommandoer/bestridelse.ts:avslaatteKrav',
+    'predikat',
+    'u omtalt',
+    ['kommandoer/bestridelse.ts'],
+  ],
+  ['AvslaattKrav', 'predikat', 'k sak staar', ['kommandoer/bestridelse.ts']],
+  ['kommandoer/bestridelse.ts:lesForstaatt', 'predikat', 'u omtalt', ['kommandoer/bestridelse.ts']],
+  ['Bestridelsen', 'relasjon', 'endringsordre', ['kommandoer/bestridelse.ts']],
+  ['kommandoer/kommando.ts', 'predikat', 'trekkerBestridelsenAv', ['kommandoer/bestridelse.ts']],
+  ['utledning/bestridelsen.ts', 'predikat', 'virksommeBestridelser', ['kommandoer/bestridelse.ts']],
+  ['kommandoer/poster.ts:posteneSomEmne', 'brevtekst', 'emne', ['kommandoer/bestridelse.ts']],
+  ['kommandoer/poster.ts', 'brevtekst', 'posteneSomEmne', ['kommandoer/bestridelse.ts']],
+  ['FellesSvar', 'relasjon', 'gjelder', ['kommandoer/bestridelse.ts']],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'bestridtAvFristkravet ikkeLengerIFristkravet',
+    ['kommandoer/bestridelse.ts'],
+  ],
+  ['kommandoer/poster.ts:gjengirEnigheten', 'relasjon', 'kravet', ['kommandoer/poster.ts']],
+  ['FellesSvar', 'relasjon', 'gjelder dokument', ['kommandoer/handlinger.ts']],
+  ['utledning/oppgjoeret.ts', 'predikat', 'utsagneneDetGjelder', ['kommandoer/handlinger.ts']],
+  ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/handlinger.ts']],
+  ['Utledning', 'relasjon', 'bestridelsen', ['kommandoer/handlinger.ts']],
+  ['format/leser.ts', 'rad', 'dokumenterI', ['kommandoer/handlinger.ts']],
+  ['Utledning', 'utsagn', 'journal', ['kommandoer/handlinger.ts']],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/handlinger.ts']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'trukketBestridelse',
+    ['kommandoer/handlinger.ts', 'kommandoer/skriving.ts:brevtekstFor'],
+  ],
+  ['BestridtUtsagn', 'frosset', 'id', ['kommandoer/handlinger.ts']],
+  ['Kommando', 'kommando', 'utsagn trekker_bestridelsen', ['kommandoer/kommando.ts']],
+  [
+    'kommandoer/kommando.ts:trekketAvBestridelsenISporet(kommando)',
+    'kommando',
+    'trekker_bestridelsen spor',
+    ['kommandoer/kommando.ts'],
+  ],
+  [
+    'kommandoer/bestridelse.ts',
+    'predikat',
+    'trekketAvBestridelsen utsagneneBrevetOmtaler',
+    ['kommandoer/skriving.ts'],
+  ],
+  ['kommandoer/bestridelse.ts', 'predikat', 'medBestridteUtsagn', ['kommandoer/skriving.ts:skriv']],
+  [
+    'kommandoer/bestridelse.ts',
+    'predikat',
+    'bestridtMedFristkravet',
+    ['kommandoer/skriving.ts:brevtekstFor'],
+  ],
+  ['kommandoer/kommando.ts', 'predikat', 'trekkerBestridelsenAv', ['kommandoer/skriving.ts']],
+  ['kommandoer/skriving.ts:brevtekstFor', 'brevtekst', 'omtalte', ['kommandoer/skriving.ts']],
+  [
+    'KRAVET_I_SPORET.vederlag',
+    'brevtekst',
+    'ubestemt',
+    [
+      'kommandoer/bestridelse.ts:kravetStaarNaarSvaretGodtas',
+      'kommandoer/bestridelse.ts:trekketAvBestridelsen',
+    ],
+  ],
+  [
+    'KRAVET_I_SPORET.vederlag',
+    'brevtekst',
+    'bestemt',
+    ['kommandoer/bestridelse.ts:kravetStaarNaarSvaretGodtas'],
+  ],
+  [
+    'KRAVET_I_SPORET',
+    'brevtekst',
+    'vederlag',
+    [
+      'kommandoer/bestridelse.ts:kravetStaarNaarSvaretGodtas',
+      'kommandoer/bestridelse.ts:trekketAvBestridelsen',
+    ],
+  ],
+  [
+    'KRAVET_I_SPORET',
+    'brevtekst',
+    'frist',
+    [
+      'kommandoer/bestridelse.ts:kravetStaarNaarSvaretGodtas',
+      'kommandoer/bestridelse.ts:trekketAvBestridelsen',
+    ],
+  ],
 ];

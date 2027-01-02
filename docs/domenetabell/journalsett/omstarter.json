@@ -23,5 +23,10 @@
     "dato": "2026-12-31",
     "issue": "#3661",
     "grunn": "VS-U178, VS-U179 og VS-U180 fjerner første dato for innsigelsen. Tidligere svar omtales i begrunnelsen uten egne felt. Før første reelle hendelse etter B-17."
+  },
+  {
+    "dato": "2027-01-02",
+    "issue": "#3325",
+    "grunn": "Hver frist i kravet sier hvilke poster og avslag den gjelder, og dager som står uendret, er ikke med i kravet. Kravet selv har ikke lenger feltet bestrider (EO-U84, EO-U96 og EO-U97). Før første reelle hendelse etter B-17."
   }
 ]

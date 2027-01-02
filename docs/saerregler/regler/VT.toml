@@ -572,11 +572,6 @@ sted = ["kjerne/spor/vederlag/format.ts:vederlagskravetErAvslaatt"]
 belegg = ["EO-U73 ledd 2", "EO-U100"]
 utfall = "med videre"
 endring = "EO-U100: Gjelder bare et krav mot et fradrag (EO-U81). For en post kan byggherren ikke svare 0 kr."
-bygget = [
-  "M:F3280f",
-  "kjerne/tester/regnetabellen.test.ts: RT-08: byggherren svarer at posten skal bli 0 kr, og det er ikke et avslag",
-  "kjerne/tester/bestridelsenbrevet.test.ts: krav på 300 000 kr mot V1 på 180 000 kr, og svaret er %s",
-]
 dekning = "mangler"
 i_det_nye = "Bestridelse: «Skal bli 0 kr» finnes ikke."
 tema = ["bestridelse og fradrag"]

@@ -7,9 +7,9 @@
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Fristdager } from '../spor/frist/visning.ts';
 import type { Kravspor } from '../typer.ts';
-import { ikkeOpphevet } from './bestridelsen.ts';
+import { ikkeOpphevet, kraveneSomStaar } from './bestridelsen.ts';
 import { gruppen } from './oppgjoeret.ts';
-import { erstatter, gjeldendeKravene, type UtsagnIEndringsordren } from './endringsordre.ts';
+import { erstatter, type UtsagnIEndringsordren } from './endringsordre.ts';
 import type { Differanserad, Koerad, Kravhenvisning, Utsagnsnavn } from './rapport.ts';
 import { krevdFor, kroner, type SakITellingen, type TilleggetIGruppen } from './telling.ts';
 
@@ -90,7 +90,7 @@ function bestridelsene({ koene, utsagn }: KjedenesGrunnlag): Bestridelse[] {
       sak,
       spor: g === 'frist' ? ('frist' as const) : ('vederlag' as const),
       bestridt: kjente.filter((b) => gruppen(b) === g).map((b) => b.id),
-      kravene: gjeldendeKravene(sak.u)
+      kravene: kraveneSomStaar(sak.u)
         .filter((k) => gruppen(k) === g)
         .map((k) => k.gjelder),
     }));
@@ -180,7 +180,10 @@ function kravleddet(
       ),
       krav: kravene.map((k) => grunnlag.kravene.get(k)!),
       krevd: kroner(krevdFor(u, kravene)),
-      frister: spor === 'frist' ? (grunnlag.koerader.get(sakId)!.frist.krav?.frister ?? []) : [],
+      frister:
+        spor === 'frist' && kravene.length
+          ? (grunnlag.koerader.get(sakId)!.frist.krav?.frister ?? [])
+          : [],
     },
     dato: krav && datoenDetBleSendt(u, krav),
   };

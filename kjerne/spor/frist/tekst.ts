@@ -8,6 +8,8 @@ import {
   utelates,
   varseletErVedlagt,
   type StandpunktIArt,
+  omtaltI,
+  trukketBestridelse,
 } from '../../frosset/brevdeler.ts';
 import {
   type Blankettbygger,
@@ -19,8 +21,25 @@ import {
   standpunktsledd,
 } from '../../frosset/blankettdeler.ts';
 
-import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
-import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
+import {
+  endringsteksten,
+  posteneMedEndringsordren,
+  staarSomFoer,
+} from '../../frosset/oppgjoerstekst.ts';
+import {
+  bestridtAvFristen,
+  bestridtAvKravet,
+  dageneBlir,
+  dageneEtterSvaret,
+  dageneFristenHar,
+  dageneSomStaar,
+  dageneUtenEndring,
+  gjelderFristen,
+  ikkeLengerIFristkravet,
+  kravetGjelder,
+  posteneMaaNevnes,
+  somStaar,
+} from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
 import { FORHOLDET, hindringenEtter } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
@@ -36,6 +55,7 @@ import {
   type FristIKravet,
 } from './format.ts';
 import type {
+  BestridtUtsagn,
   Blankettledd,
   Blankettradrute,
   Krav,
@@ -203,6 +223,11 @@ function foresporslerIDokument(
     );
 }
 
+const somOmtalt = (f: FristIKravet): OmtaltFrist => ({
+  navn: betegnelsen(f),
+  medNummer: !!f.nummer,
+});
+
 /** Fristkravet i blankettform (eksempel 4, 10 og 12 A). */
 function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   const { frister, viser_til: til, svarer_paa: svarerPaa } = innholdIFristen(k);
@@ -212,10 +237,8 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   const krever = svarerPaa.length
     ? [...standpunktsledd(BLANKETT.kreverSomSvar), ...ledd(` ${BLANKETT.svarPaaForesporselen}`)]
     : standpunktsledd(varselet.length ? BLANKETT.kreverFoelgende : BLANKETT.krever);
-  const somOmtalt = (f: FristIKravet): OmtaltFrist => ({
-    navn: betegnelsen(f),
-    medNummer: !!f.nummer,
-  });
+  const staar = dageneSomStaar(b.t.j.bestridt);
+  const endringer = dageneBlir(frister, b.t.j.bestridt);
   return [
     ...varselet,
     {
@@ -254,12 +277,23 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
               ]
             : [];
         }),
-        ...trukket.map(({ frist, krav }) =>
-          felt(
-            ledd(...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)))
-          )
-        ),
-        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(endringsteksten(x, 'krav')))),
+        ...trukket.map(({ frist, krav }) => {
+          return felt(
+            ledd(
+              ...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)),
+              ...(staar.has(fristnoekkel(frist)) ? [BLANKETT.trekketOgEndringsordren] : [])
+            )
+          );
+        }),
+        ...posteneKravetGjelder(k, b),
+        ...endringene(
+          endringer,
+          'krav',
+          k,
+          b.t.j,
+          b.t.saken.omtalteUtsagn?.endringsordre ?? null
+        ).map((x) => felt(ledd(x))),
+        ...fristeneSomStaar(dageneUtenEndring(b.t.saken.bestridtOmFristen ?? [], endringer)),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {
@@ -267,6 +301,56 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
       },
     },
   ];
+}
+
+/** Fristene i postene som er bestridt, og som det ikke er krevd noe for (EO-U84). */
+const fristeneSomStaar = (uendret: ReturnType<typeof dageneUtenEndring>): Blankettdel['ruter'] =>
+  uendret.length
+    ? [
+        felt(
+          ledd(
+            BLANKETT.staarUendret(
+              uendret.map((x) => ({
+                poster: posteneMedEndringsordren(x.staar),
+                flere: x.staar.length > 1,
+                frist: betegnelsen(x.frist),
+                dager: x.blir,
+              }))
+            )
+          )
+        ),
+      ]
+    : [];
+
+/**
+ * EO-U96: utsagnene kravet og fristene gjelder, når det ikke er klart av postene (`kravetGjelder`). Har brevet trukket kravet for eller bestridelsen
+ * av en annen post med den samme fristen, kommer dagene i den i tillegg.
+ */
+function posteneKravetGjelder(k: Krav, b: Blankettbygger): Blankettdel['ruter'] {
+  const bestridt = b.t.j.bestridt;
+  const { kravet, fristene: uklare } = kravetGjelder(bestridt, k);
+  if (!kravet && !uklare.length) return [];
+  const { omtalt, endringsordre } = omtaltI(b.t.saken);
+  const navnene = (utsagn: readonly BestridtUtsagn[]) => utsagn.map((x) => omtalt(x.id).navn);
+  const fristene = new Set(innholdIFristen(k).frister.map(fristnoekkel));
+  const forrige = k.erstatter ? b.t.j.krav(k.erstatter) : null;
+  const ikkeLengerMed = ikkeLengerIFristkravet(bestridt, k, forrige);
+  const sammeFrist = bestridtAvKravet(bestridt, { spor: 'frist' })
+    .filter((x) => ikkeLengerMed.includes(x) || trukketBestridelse(b.t.nytt).includes(x.id))
+    .filter((x) => [...dageneSomStaar([x]).keys()].some((f) => fristene.has(f)));
+  // En frist som er ute av kravet, har sin egen setning. Et avslag uten en post bak har ingen frist.
+  const ogsaaKravet = navnene(
+    ikkeLengerMed.filter((x) => sammeFrist.includes(x) || !dageneSomStaar([x]).size)
+  );
+  const setningene = [
+    ...(kravet ? [BLANKETT.gjelderUtsagnene(navnene(kravet), endringsordre)] : []),
+    ...uklare.map((f) =>
+      BLANKETT.fristenGjelder(somOmtalt(f), navnene(bestridtAvFristen(bestridt, f)), endringsordre)
+    ),
+    ...(ogsaaKravet.length ? [BLANKETT.trekkerKravetFor(ogsaaKravet)] : []),
+    ...(sammeFrist.length ? [BLANKETT.kommerITillegg(navnene(sammeFrist))] : []),
+  ];
+  return [felt(ledd(setningene.join(' ')))];
 }
 
 /** Varselet etter punkt 33.4, og forespørselen etter punkt 33.6.2 og begrunnelsen etter bokstav b. */
@@ -382,6 +466,20 @@ function foelgenAvTap(s: Svar, p: Standpunkt, krav: Krav): Blankettledd[] {
   });
 }
 
+/** Postene fristen gjelder, med dagene de har for den, til sammen. `null` når ingen av dem har fristen. */
+function dageneSomStaarFor(frist: FristIKravet, bestridt: readonly BestridtUtsagn[]) {
+  const poster = somStaar(bestridtAvFristen(bestridt, frist)).filter((p) =>
+    gjelderFristen(p, frist)
+  );
+  return poster.length
+    ? {
+        poster: posteneMedEndringsordren(poster),
+        flere: poster.length > 1,
+        dager: dageneFristenHar(frist, bestridt)!,
+      }
+    : null;
+}
+
 /** LV-U124. Brevet gjengir utfallet som godtas og bare innsigelsene for den enkelte fristen. */
 export function godtakelsenIFristen(
   svar: Svar,
@@ -391,14 +489,17 @@ export function godtakelsenIFristen(
   const krav = j.kravVedSvaret(svar);
   const rader = utregningIFristen(svar.utregning).frister;
   return utfall.poster.map((post, i) => {
-    const navn = betegnelsen(fristenI(krav, post.gjelder));
-    const { innsigelser, taptUtenTall } = rader[i]!;
+    const frist = fristenI(krav, post.gjelder);
+    const navn = betegnelsen(frist);
+    const { innsigelser, taptUtenTall, resultat } = rader[i]!;
     if (!('dager' in post.godtatt) || post.godtatt.dager === undefined)
       throw new KanIkkeUttrykkes('godtakelsen mangler dagene for fristen');
     return [
       taptUtenTall
         ? FRISTSVARETS_ORDLYD.tapt(navn)
-        : FRISTSVARETS_ORDLYD.godtatt(navn, post.godtatt.dager),
+        : j.bestridt.length && resultat === 'avslaatt'
+          ? FRISTSVARETS_ORDLYD.godtattAvslag(navn, dageneSomStaarFor(frist, j.bestridt))
+          : FRISTSVARETS_ORDLYD.godtatt(navn, post.godtatt.dager),
       ...innsigelser.map((x) => {
         if (x.art === 'rettidighet')
           return BREVTEKSTENS_ORDLYD.aksept.innsigelsen(x.hjemmel, x.mener ?? 'for_sent', []);
@@ -733,10 +834,25 @@ function svaretISammendraget(
   });
 }
 
+/** Det kravet eller svaret gjør dagene i postene til. Uten en post som står, er det ikke noe å endre. */
+const endringene = (
+  endringer: ReturnType<typeof dageneBlir>,
+  kilden: 'krav' | 'svar',
+  krav: Krav,
+  j: Journalen,
+  /** Endringsordren brevet alt har nevnt. */
+  endringsordren: string | null
+): string[] =>
+  endringer
+    .filter((x) => x.staar.length)
+    .map((x) =>
+      endringsteksten(x, kilden, posteneMaaNevnes(x, j.bestridt, krav) ? endringsordren : undefined)
+    );
+
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
 function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
   const { staar, endringer } = dageneEtterSvaret(dagsvarene(krav, s), j.bestridt);
-  return [...endringer.map((x) => endringsteksten(x, 'svar')), ...staarSomFoer(staar)];
+  return [...endringene(endringer, 'svar', krav, j, null), ...staarSomFoer(staar)];
 }
 
 /** Standpunktet i `v` med begrunnelsen. */

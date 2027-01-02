@@ -3665,9 +3665,46 @@
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "EO-U76"
     ],
-    "naa": "85d4b392fa537bd5"
+    "naa": "e22015b458030658"
+   },
+   "KOE-2 forholdet": {
+    "vedtak": [
+     "EO-U76"
+    ],
+    "naa": "da839e80d98e43cd"
+   },
+   "KOE-2 vederlaget": {
+    "vedtak": [
+     "EO-U76"
+    ],
+    "naa": "a098c8e0ac42bf15"
+   },
+   "KOE-2 saken": {
+    "vedtak": [
+     "EO-U76"
+    ],
+    "naa": "cacc7af58b2781b4"
+   },
+   "EO-1 endringsordren": {
+    "vedtak": [
+     "EO-U76"
+    ],
+    "naa": "5cab71af9f252b16"
+   },
+   "EO-2 endringsordren": {
+    "vedtak": [
+     "EO-U76"
+    ],
+    "naa": "e22015b458030658"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "EO-U76"
+    ],
+    "naa": "e40285d73fa2edb4"
    }
   }
  },

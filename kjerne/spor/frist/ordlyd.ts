@@ -1,6 +1,13 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { BLANKETTENS_ORDLYD, dager, opplistet, skillet, stor } from '../../frosset/ordlyd.ts';
+import {
+  BLANKETTENS_ORDLYD,
+  dager,
+  liste,
+  opplistet,
+  skillet,
+  stor,
+} from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
 
@@ -55,6 +62,16 @@ export const FRISTSVARETS_ORDLYD = {
   enigI: 'antallet dager',
   godtatt: (navn: string, antall: number) => `${navn}. Totalentreprenøren godtar ${dager(antall)}.`,
   tapt: (navn: string) => `${navn}. Kravet er tapt.`,
+  /** EO-U73 ledd 1: avslaget på kravet, og dagene postene har for fristen. */
+  godtattAvslag: (navn: string, staar: { poster: string; flere: boolean; dager: number } | null) =>
+    [
+      `${navn}. Totalentreprenøren godtar at byggherren har avslått kravet om ${KRAVET_OM_FRIST}.`,
+      ...(staar
+        ? [
+            `${stor(staar.poster)} gir fortsatt ${staar.flere ? 'til sammen ' : ''}${dager(staar.dager)}.`,
+          ]
+        : []),
+    ].join(' '),
   godtattHindring: 'Totalentreprenøren godtar at forholdet ikke har hindret fremdriften.',
   godtattBegrensning: 'Totalentreprenøren godtar begrensningen etter punkt 33.6.1.',
 };
@@ -112,7 +129,27 @@ export const FRISTEN_I_BLANKETTEN = {
     brevet,
     '.',
   ],
+  /** EO-U96: postene og avslagene i endringsordren kravet gjelder, og dagene i en post som ikke lenger er bestridt. */
+  gjelderUtsagnene: (utsagn: string[], endringsordre: string) =>
+    `Kravet gjelder ${liste(utsagn)} i ${endringsordre}.`,
+  /** EO-U73, EO-U96: det kravet om én frist gjelder, når postene ikke viser det. */
+  fristenGjelder: (frist: OmtaltFrist, utsagn: string[], endringsordre: string) =>
+    `Kravet om forlengelse av ${gammelFrist(frist.navn, frist.medNummer)} gjelder ${liste(utsagn)} i ${endringsordre}.`,
+  trekkerKravetFor: (poster: string[]) => `Totalentreprenøren trekker kravet for ${liste(poster)}.`,
+  kommerITillegg: (poster: string[]) => `Dagene i ${liste(poster)} kommer i tillegg.`,
+  trekketOgEndringsordren: ' Trekket endrer ikke fristforlengelsen i endringsordren.',
 
+  /** EO-U84: dagene i de bestridte postene som det ikke er krevd noe for. */
+  staarUendret: (
+    fristene: readonly { poster: string; flere: boolean; frist: string; dager: number }[]
+  ) =>
+    [
+      ...fristene.map(
+        (f) =>
+          `${stor(f.poster)} gir ${f.flere ? 'til sammen ' : ''}${fristMedDager(f.frist, f.dager)}.`
+      ),
+      'Totalentreprenøren krever ingen endring av disse dagene.',
+    ].join(' '),
   foerKravet,
   alleredeKrevd: (frister: readonly { navn: string; dager: number }[]) =>
     frister.length

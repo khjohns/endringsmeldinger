@@ -104,6 +104,7 @@ export function ulikSakIMerkingenOgTittelen(merking: string, sak: Sakskode): boo
 const UTSAGN_MED_TITTEL = [
   'aksept',
   'trekk',
+  'trekk_av_bestridelse',
   'kunnskapsdato',
   'bytte_av_varsel',
   'retting_av_varseldato',

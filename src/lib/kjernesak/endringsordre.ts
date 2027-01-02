@@ -8,7 +8,7 @@
 
 import {
   avslaarForholdet,
-  bestridelseneIEndringsordren,
+  sakeneIEndringsordren,
   betegnelsen,
   dager,
   endringsordrenGirEnighet,
@@ -16,7 +16,7 @@ import {
   enighetensVirkning,
   enighetenOmDagene,
   fristnoekkel,
-  innholdIFristen,
+  fristeneTilPosten,
   innholdIVederlaget,
   KJERNE,
   kraveneISaken,
@@ -42,6 +42,7 @@ import {
   type Avvisning,
   type Journalrad,
   type Kravspor,
+  type Postfrist,
   type Oppgjoersform,
   type Sakskode,
 } from '#kjerne/typer.ts';
@@ -113,7 +114,10 @@ export function endringsordreMotNySak(
 /** Sakens kode, som «KOE-17» (LV-U44). Beløpet i kroner og dagene, som i brevet. */
 export { sakensKode, kroner, dager };
 
-/** En frist i fristkravet, med nøkkelen postene og enigheten kjenner den på (`fristnoekkel`). */
+/**
+ * En frist i posten som svarer på fristkravet, med nøkkelen postene og enigheten kjenner den på
+ * (`fristnoekkel`).
+ */
 export interface KravfristISkjemaet {
   noekkel: string;
   frist_id?: number;
@@ -121,7 +125,12 @@ export interface KravfristISkjemaet {
   navn: string;
   /** Fristen slik kontrakten betegner den (U-1). */
   betegnelse: string;
-  krevd: number;
+  /** Dagene totalentreprenøren krever, eller `null` når det ikke er krevd noe for fristen (EO-U84). */
+  krevd: number | null;
+  /** Dagene de bestridte postene gir for fristen uten at det er krevd noe for dem. Posten skal ha dem med. */
+  staar?: number;
+  /** `staar` er summen fra flere poster. */
+  staarIFlere?: true;
 }
 
 /**
@@ -151,6 +160,8 @@ export type KravISkjemaet = {
       frister: KravfristISkjemaet[];
       /** Dagene per frist partene er enige om, som en post kan gjengi (EO-U49 punkt 25, EO-U52). */
       enighet: Readonly<Record<string, number>> | null;
+      /** Kravet er mot poster i en endringsordre, så dagene kan også komme fra dem (EO-U73, EO-U84). */
+      motEndringsordren?: true;
     }
 );
 
@@ -170,8 +181,8 @@ export const bestridtEndringsordre = (journal: Journalrad[]): string | null =>
   utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler).bestridelsen?.endringsordre ?? null;
 
 /**
- * EO-saken KOE-saken bestrider utsagn i, med de andre KOE-sakene som har bestridt noe i den, slik
- * forhåndsvisningen av et krav og en aksept trenger den (`sperrenForPosten`, EO-U92). `undefined` når
+ * EO-saken KOE-saken bestrider utsagn i, med de andre KOE-sakene den omfatter, og dem som har bestridt
+ * noe i den (`sakeneIEndringsordren`), slik forhåndsvisningen av brevet trenger den. `undefined` når
  * saken ikke bestrider noe. En sak som ikke kan leses, mangler i `saker`, og kjernen kaster
  * `SakErIkkeLest` når kommandoen må prøves mot den. Serveren leser sakene på nytt når brevet sendes.
  */
@@ -184,9 +195,7 @@ export async function lesEndringsordrenSakenBestrider(
   if (eo === null) return undefined;
   const lest = await lesSak(eo);
   if (!lest.sakskode) throw new Error(`EO-saken ${eo} har ikke fått en kode`);
-  const andre = new Set(
-    bestridelseneIEndringsordren(lesJournal(lest.journal, KJERNE.leserformat)).map((b) => b.sak)
-  );
+  const andre = new Set(sakeneIEndringsordren(lesJournal(lest.journal, KJERNE.leserformat)));
   andre.delete(sakId);
   const saker = new Map<string, SakIProsjektet>();
   await Promise.all(
@@ -252,21 +261,39 @@ export function kraveneIKoeSaken(
   return kravene.map((k): KravISkjemaet => {
     const felles = { noekkel: kravetsNoekkel(k.gjelder, k.saerskilt), sakId, gjelder: k.gjelder };
     if (k.spor === 'frist') {
-      const frister = u.spor.frist.gjeldendeKrav
-        ? innholdIFristen(u.spor.frist.gjeldendeKrav).frister
-        : [];
+      const fristen = (f: Omit<Postfrist, 'dager'>) => ({
+        noekkel: fristnoekkel(f),
+        ...(f.frist_id !== undefined ? { frist_id: f.frist_id } : {}),
+        ...(f.nummer ? { nummer: f.nummer } : {}),
+        navn: f.navn,
+        betegnelse: betegnelsen(f),
+      });
+      const { krevd, uendret } = fristeneTilPosten(u, k);
+      const krevde = new Set(krevd.map(fristnoekkel));
+      const staar = new Map(uendret.map((x) => [fristnoekkel(x.frist), x]));
+      const medStaar = (f: Omit<Postfrist, 'dager'>) => {
+        const dagene = staar.get(fristnoekkel(f));
+        return {
+          ...fristen(f),
+          ...(dagene === undefined
+            ? {}
+            : {
+                staar: dagene.blir,
+                ...(dagene.staar.length > 1 ? { staarIFlere: true as const } : {}),
+              }),
+        };
+      };
       return {
         ...felles,
         spor: 'frist',
-        frister: frister.map((f) => ({
-          noekkel: fristnoekkel(f),
-          ...(f.frist_id !== undefined ? { frist_id: f.frist_id } : {}),
-          ...(f.nummer ? { nummer: f.nummer } : {}),
-          navn: f.navn,
-          betegnelse: betegnelsen(f),
-          krevd: f.dager,
-        })),
+        frister: [
+          ...krevd.map((f) => ({ ...medStaar(f), krevd: f.dager })),
+          ...uendret
+            .filter((x) => !krevde.has(fristnoekkel(x.frist)))
+            .map((x) => ({ ...medStaar(x.frist), krevd: null })),
+        ],
         enighet: enighet ? Object.fromEntries(enighet.dager) : null,
+        ...(k.bestrider ? { motEndringsordren: true as const } : {}),
       };
     }
     const post = kravposter.find((p) => p.id === k.gjelder);

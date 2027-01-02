@@ -469,6 +469,13 @@ export const BLANKETTENE: Lesbar[] = [
     'varseletGirIkkeKrav',
     ['spor/frist/tekst.ts:omRettidigheten'],
   ],
+  ['FRISTEN_I_BLANKETTEN', 'brevtekst', 'staarUendret', ['spor/frist/tekst.ts:fristeneSomStaar']],
+  [
+    'FRISTEN_I_BLANKETTEN',
+    'brevtekst',
+    'fristenGjelder',
+    ['spor/frist/tekst.ts:posteneKravetGjelder'],
+  ],
   [
     'FRISTEN_I_BLANKETTEN.forutsetninger',
     'brevtekst',
@@ -486,6 +493,12 @@ export const BLANKETTENE: Lesbar[] = [
     'brevtekst',
     'godtatt godtattBegrensning godtattHindring tapt',
     [GODTAKELSEN_I_FRISTEN],
+  ],
+  [
+    'FRISTSVARETS_ORDLYD',
+    'brevtekst',
+    'godtattAvslag',
+    ['spor/frist/tekst.ts:godtakelsenIFristen'],
   ],
   ['FellesSvar', 'frosset', 'beslutningsgrunnlag', ['frosset/blankett.ts:svarene']],
   [
@@ -620,6 +633,7 @@ export const BLANKETTENE: Lesbar[] = [
     'gjeldendeKrav',
     ['frosset/blankettdeler.ts:kravetSvaretIkkeGjelder', 'spor/frist/tekst.ts:utsagnetsDel'],
   ],
+  ['Saken', 'brevtekst', 'bestridtOmFristen', ['spor/frist/tekst.ts:kravetsDeler']],
   ['Standpunkt', 'utsagn', 'foresporsler', [OM_FORESPORSLENE, 'spor/frist/tekst.ts:vilkaarene']],
   [
     'Standpunkt',
@@ -700,6 +714,9 @@ export const BLANKETTENE: Lesbar[] = [
     ['spor/frist/tekst.ts:medUnntak'],
   ],
   ['spor/frist/ordlyd.ts:?', 'brevtekst', 'dager navn', ['spor/frist/ordlyd.ts:?']],
+  ['spor/frist/ordlyd.ts:?', 'brevtekst', 'poster', ['spor/frist/ordlyd.ts:?']],
+  ['spor/frist/ordlyd.ts:?', 'brevtekst', 'frist', ['spor/frist/ordlyd.ts:?']],
+  ['spor/frist/ordlyd.ts:?', 'brevtekst', 'flere', ['spor/frist/ordlyd.ts:?']],
   ['spor/frist/tekst.ts:medUnntak', 'brevtekst', 'frister navn', ['spor/frist/tekst.ts:medUnntak']],
   [
     'spor/frist/tekst.ts:tallMedVilkaar',

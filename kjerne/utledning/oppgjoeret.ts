@@ -5,7 +5,13 @@
  */
 
 import { beloep, type Oere } from '../regler/beloep.ts';
-import { dagsvarene, fristnoekkel, innholdIFristen, type Dagsvaret } from '../spor/frist/format.ts';
+import {
+  dagsvarene,
+  fristnoekkel,
+  innholdIFristen,
+  type Dagsvaret,
+  type FristIKravet,
+} from '../spor/frist/format.ts';
 import {
   krevdIVederlaget,
   vederlagskravetErAvslaatt,
@@ -77,8 +83,7 @@ export function utsagnetKravpostenBestrider(
 }
 
 /**
- * De bestridte utsagnene kravet står mot: det kravposten oppgir (EO-U75), og alle i gruppen for
- * fristen, som har ett krav.
+ * De bestridte utsagnene i gruppen til kravet: det kravposten oppgir (EO-U75), og alle om fristen.
  */
 export function bestridtAvKravet(
   bestridt: readonly BestridtUtsagn[],
@@ -90,6 +95,31 @@ export function bestridtAvKravet(
   const id = utsagnetKravpostenBestrider(bestridt, bestrider, kravet.saerskilt);
   return utsagnene.filter((b) => b.id === id);
 }
+
+/** De bestridte utsagnene en frist i kravet gjelder (EO-U73, EO-U96). */
+export const bestridtAvFristen = (
+  bestridt: readonly BestridtUtsagn[],
+  { bestrider }: Pick<FristIKravet, 'bestrider'>
+): BestridtUtsagn[] => bestridt.filter((b) => bestrider?.includes(b.id));
+
+const bestridtAvFristene = (
+  bestridt: readonly BestridtUtsagn[],
+  frister: readonly Pick<FristIKravet, 'bestrider'>[]
+): BestridtUtsagn[] => bestridt.filter((b) => frister.some((f) => f.bestrider?.includes(b.id)));
+
+/** De bestridte utsagnene fristene i kravet gjelder. En post uten en frist i kravet er bestridt uten krav (EO-U97). */
+export const bestridtAvFristkravet = (
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>
+): BestridtUtsagn[] => bestridtAvFristene(bestridt, innholdIFristen(krav).frister);
+
+/** Kravet gjelder ikke alt saken bestrider om fristen (EO-U96). */
+const gjelderBareNoe = (
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>
+): boolean =>
+  bestridtAvFristkravet(bestridt, krav).length <
+  bestridtAvKravet(bestridt, { spor: 'frist' }).length;
 
 /** De bestridte utsagnene kravposten står mot (EO-U75). */
 export const bestridtAvKravposten = (
@@ -172,23 +202,95 @@ const fristeneI = (postene: readonly StaaendePost[]): Postfrist[] =>
 export const gjelderFristen = (p: StaaendePost, frist: Omit<Postfrist, 'dager'>): boolean =>
   fristeneI([p]).some((f) => fristnoekkel(f) === fristnoekkel(frist));
 
+const harFristen = (b: BestridtUtsagn, frist: Omit<Postfrist, 'dager'>): boolean =>
+  somStaar([b]).some((p) => gjelderFristen(p, frist));
+
 /**
- * Utsagnene om fristen der svaret avslår hele kravet mot posten bak dem (EO-U73 ledd 1, EO-U75):
- * kravet om fristene i posten, og om fristene ingen av de bestridte postene har. Er det ingen av
- * dem, er det hele kravet som er avslått.
+ * Utsagnene en frist i et nytt krav gjelder når totalentreprenøren ikke oppgir dem: postene med fristen,
+ * samlet (EO-U73), eller det eneste som er bestridt. `null` når det kan være flere, eller når `erOver` sier
+ * at noe av det ikke lenger er bestridt (EO-U96).
  */
-export function avslaattOmFristen(
-  svarene: readonly Dagsvaret[],
-  bestridt: readonly BestridtUtsagn[]
-): BestridtUtsagn[] {
-  if (!svarene.length) return [];
+export function utsagneneFristenGjelder(
+  frist: Omit<Postfrist, 'dager'>,
+  bestridt: readonly BestridtUtsagn[],
+  erOver: (b: BestridtUtsagn) => boolean
+): BestridtUtsagn[] | null {
   const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
-  const harFristen = (utsagn: readonly BestridtUtsagn[], f: Dagsvaret) =>
-    somStaar(utsagn).some((p) => gjelderFristen(p, f));
-  return omFristen.filter((b) => {
-    const beroert = svarene.filter((f) => harFristen([b], f) || !harFristen(omFristen, f));
-    return (beroert.length ? beroert : svarene).every((f) => f.avslaatt);
+  const med = omFristen.filter((b) => harFristen(b, frist));
+  const mulige = med.length
+    ? [...med, ...omFristen.filter((b) => !somStaar([b]).length)]
+    : omFristen;
+  const ettOppgjoer = mulige.every((b) => gjelderSammePost(b, mulige[0]!));
+  return ettOppgjoer || (med.length === mulige.length && !mulige.some(erOver)) ? mulige : null;
+}
+
+/** Hva brevet med fristkravet sier at kravet gjelder. Det som er klart av postene, sies ikke. */
+export interface KravetGjelder {
+  /** Alt kravet gjelder, når det bare er noe av det som er bestridt om fristen, eller når det er uklart. */
+  kravet: BestridtUtsagn[] | null;
+  /** Fristene som gjelder noe annet enn de andre fristene i kravet, når postene ikke viser det. */
+  fristene: FristIKravet[];
+}
+
+export function kravetGjelder(
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>
+): KravetGjelder {
+  const { frister } = innholdIFristen(krav);
+  const iKravet = bestridtAvFristkravet(bestridt, krav);
+  const uklare = frister.filter((f) => {
+    const klart = utsagneneFristenGjelder(f, bestridt, () => false);
+    const mot = bestridtAvFristen(bestridt, f);
+    return klart?.length !== mot.length || mot.some((b) => !klart.includes(b));
   });
+  const gjelderDetSamme = frister.every(
+    (f) => bestridtAvFristen(bestridt, f).length === iKravet.length
+  );
+  const nevnes = gjelderBareNoe(bestridt, krav) || (gjelderDetSamme && uklare.length > 0);
+  return { kravet: nevnes ? iKravet : null, fristene: gjelderDetSamme ? [] : uklare };
+}
+
+/**
+ * Setningen om dagene sier hvilke poster endringen gjelder: Kravet gjelder ikke alt som er bestridt, andre
+ * bestridte poster har dager for den samme fristen, eller ingen har den (EO-U96).
+ */
+export function posteneMaaNevnes(
+  { staar, frist }: Fristendring,
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>
+): boolean {
+  if (gjelderBareNoe(bestridt, krav)) return true;
+  const alle = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
+  const medFristen = alle.filter((p) => gjelderFristen(p, frist));
+  return staar.length < (medFristen.length ? medFristen : alle).length;
+}
+
+/** Fristen står i en bestridt post, men ikke i noen av dem den er oppgitt å gjelde (EO-U96). */
+export function fristenErIEnAnnenPost(
+  frist: Omit<FristIKravet, 'id' | 'dager'>,
+  bestridt: readonly BestridtUtsagn[]
+): boolean {
+  const mot = bestridtAvFristen(bestridt, frist);
+  return (
+    bestridt.some((b) => harFristen(b, frist)) &&
+    !mot.some((b) => !somStaar([b]).length || harFristen(b, frist))
+  );
+}
+
+/**
+ * Bestridte utsagn `forrige` krav gjelder, og som det nye fristkravet ikke gjelder. Kravet for dem er
+ * trukket (EO-U76 punkt 1, EO-U96).
+ */
+export function ikkeLengerIFristkravet(
+  bestridt: readonly BestridtUtsagn[],
+  krav: Pick<Krav, 'innhold'>,
+  forrige: Pick<Krav, 'innhold'> | null
+): BestridtUtsagn[] {
+  if (!forrige) return [];
+  const mot = bestridtAvFristkravet(bestridt, krav);
+  return bestridtAvFristkravet(bestridt, forrige).filter(
+    (b) => !mot.some((x) => gjelderSammePost(b, x))
+  );
 }
 
 export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap<string, number> {
@@ -200,21 +302,92 @@ export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap
   return dager;
 }
 
-/** Postene som står når svaret avslår kravet mot dem, og det svaret gjør dagene i de andre til. */
+/** Dagene som står for fristen i utsagnene den gjelder, til sammen, når en post har den. */
+export const dageneFristenHar = (
+  frist: Omit<FristIKravet, 'id' | 'dager'>,
+  bestridt: readonly BestridtUtsagn[]
+): number | undefined =>
+  dageneSomStaar(bestridtAvFristen(bestridt, frist)).get(fristnoekkel(frist));
+
+/** Utsagnene der svaret avslår alle fristene som er krevd mot dem (EO-U73 ledd 1, EO-U75). */
+export const avslaattOmFristen = (
+  svarene: readonly Dagsvaret[],
+  bestridt: readonly BestridtUtsagn[]
+): BestridtUtsagn[] =>
+  bestridt.filter((b) => {
+    const mot = svarene.filter((f) =>
+      bestridtAvFristen(bestridt, f).some((x) => gjelderSammePost(b, x))
+    );
+    return mot.length > 0 && mot.every((f) => f.avslaatt);
+  });
+
+/** Det en frist i kravet, eller i svaret på det, gjør dagene i postene den gjelder til (EO-U73 ledd 2). */
+export function dageneBlir(
+  frister: readonly Dagfrist[],
+  bestridt: readonly BestridtUtsagn[]
+): Fristendring[] {
+  return frister.map((f) => {
+    const poster = somStaar(bestridtAvFristen(bestridt, f));
+    const medFristen = poster.filter((p) => gjelderFristen(p, f));
+    return {
+      spor: 'frist',
+      staar: medFristen.length ? medFristen : poster,
+      // Et krav som ikke er sendt, mangler navnet på en registrert frist.
+      frist: fristeneI(medFristen).find((x) => fristnoekkel(x) === fristnoekkel(f)) ?? f,
+      blir: f.dager,
+      forskjellen: f.dager - (dageneFristenHar(f, bestridt) ?? 0),
+    };
+  });
+}
+
+/** Dagene i postene bak `bestridt` som ingen av `endringer` gjelder, per frist. De står uendret (EO-U84). */
+export function dageneUtenEndring(
+  bestridt: readonly BestridtUtsagn[],
+  endringer: readonly Fristendring[]
+): Fristendring[] {
+  const perFrist = new Map<string, Fristendring>();
+  for (const post of somStaar(bestridt))
+    for (const { dager, ...frist } of fristeneI([post])) {
+      const noekkel = fristnoekkel(frist);
+      const endres = endringer.some(
+        (e) => fristnoekkel(e.frist) === noekkel && e.staar.some((p) => p.id === post.id)
+      );
+      if (endres) continue;
+      const foer = perFrist.get(noekkel);
+      perFrist.set(noekkel, {
+        spor: 'frist',
+        staar: [...(foer?.staar ?? []), post],
+        frist,
+        blir: (foer?.blir ?? 0) + dager,
+        forskjellen: 0,
+      });
+    }
+  return [...perFrist.values()];
+}
+
+/**
+ * Dagene etter svaret: postene som står når svaret avslår alt som er krevd mot dem, det svaret gjør
+ * fristene i de andre postene til, og dagene i de postene som det ikke er krevd noe for. Avslås bare noe
+ * av det som er krevd mot en post, står dagene for den fristen.
+ */
 export function dageneEtterSvaret(
   svarene: readonly Dagsvaret[],
   bestridt: readonly BestridtUtsagn[]
-): { staar: StaaendePost[]; endringer: Oppgjoersendring[] } {
+): { staar: StaaendePost[]; endringer: Fristendring[]; uendret: Fristendring[] } {
   const avslaatt = avslaattOmFristen(svarene, bestridt);
-  const resten = bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => !avslaatt.includes(b));
-  const foer = dageneSomStaar(resten);
-  const blir = svarene.flatMap(({ avslaatt: avslag, dager, ...frist }) => {
-    const dagene = avslag ? foer.get(fristnoekkel(frist)) : dager;
-    return dagene === undefined ? [] : [{ ...frist, dager: dagene }];
+  const resten = bestridt.filter((b) => !avslaatt.includes(b));
+  const blir = svarene.flatMap((f) => {
+    if (!f.avslaatt) return [f];
+    const mot = bestridtAvFristen(bestridt, f);
+    return mot.length && mot.every((b) => avslaatt.includes(b))
+      ? []
+      : [{ ...f, dager: dageneFristenHar(f, resten) ?? 0 }];
   });
+  const endringer = dageneBlir(blir, resten);
   return {
     staar: somStaar(avslaatt),
-    endringer: dageneBlir(blir, resten),
+    endringer,
+    uendret: dageneUtenEndring(bestridtAvFristene(resten, svarene), endringer),
   };
 }
 
@@ -243,7 +416,13 @@ export function dageneMotDetSomStaar(
 /** Det et krav eller et svar gjør med det som står: beløpet i øre for postene, eller dagene for én frist. */
 export type Oppgjoersendring =
   | { spor: 'vederlag'; staar: StaaendePost[]; blir: Oere; foer: Oere; forskjellen: Oere }
-  | ({ spor: 'frist' } & Dagene);
+  | Fristendring;
+
+/** `staar` er postene fristen gjelder, og tom når det bestridte ikke har noen post bak seg. */
+export type Fristendring = { spor: 'frist'; staar: StaaendePost[] } & Dagene;
+
+/** En frist i kravet, eller i svaret på det, med dagene den skal bli. */
+type Dagfrist = Omit<FristIKravet, 'id'>;
 
 /**
  * Hva kravet, eller beløpene byggherren godkjenner i svaret på det, gjør postene det gjelder til.
@@ -263,51 +442,15 @@ export const posteneBlir = (
       : [];
   });
 
-/** Som `posteneBlir`, for dagene per frist. */
-export function dageneBlir(
-  frister: readonly Postfrist[],
-  bestridt: readonly BestridtUtsagn[]
-): Oppgjoersendring[] {
-  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
-  return staar.length
-    ? dageneMotDetSomStaar(frister, staar).map((d) => ({ spor: 'frist', ...d }))
-    : [];
-}
-
-/** Utsagnene om fristen som `dagene` endrer. En endret frist som ingen av postene har, gjelder alle. */
-function medEndretFrist(
-  bestridt: readonly BestridtUtsagn[],
-  dagene: readonly Pick<Dagene, 'frist' | 'forskjellen'>[]
-): BestridtUtsagn[] {
-  const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
-  const staar = somStaar(omFristen);
-  const endret = dagene.filter((d) => d.forskjellen !== 0);
-  return omFristen.filter((b) =>
-    endret.some(
-      ({ frist }) =>
-        !b.staar ||
-        b.staar.some((p) => gjelderFristen(p, frist)) ||
-        !staar.some((p) => gjelderFristen(p, frist))
-    )
-  );
-}
-
-/** Et krav, svaret på det, eller avslaget i svaret. */
-export type KravSvarEllerAvslag =
+/** Et krav, eller avslaget i svaret på det. */
+export type KravEllerAvslag =
   | { krav: Pick<Krav, 'spor' | 'innhold'> }
-  | { krav: Krav; svar: Pick<Svar, 'utregning'> }
   | { krav: Krav; avslag: Pick<Svar, 'standpunkter' | 'utregning'> };
 
-/**
- * De bestridte utsagnene `x` gjelder:
- * - kravet: utsagnene det står mot. En frist som står uendret, er ikke et krav (EO-U84).
- * - svaret: utsagnene kravet gjelder, og dem svaret endrer dagene i (EO-U92 tilfelle 1, VS-U146
- *   punkt 12).
- * - avslaget: utsagnene der hele kravet er avslått (EO-U73 ledd 1).
- */
+/** De bestridte utsagnene kravet gjelder, eller dem der svaret avslår hele kravet (EO-U73 ledd 1). */
 export function utsagneneDetGjelder(
   bestridt: readonly BestridtUtsagn[],
-  x: KravSvarEllerAvslag
+  x: KravEllerAvslag
 ): BestridtUtsagn[] {
   const { krav } = x;
   if (krav.spor === 'forhold') return [];
@@ -323,16 +466,5 @@ export function utsagneneDetGjelder(
     });
   }
   if ('avslag' in x) return avslaattOmFristen(dagsvarene(x.krav, x.avslag), bestridt);
-  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
-  const iKravet = medEndretFrist(
-    bestridt,
-    dageneMotDetSomStaar(innholdIFristen(krav).frister, staar)
-  );
-  if (!('svar' in x)) return iKravet;
-  const endringer = dageneEtterSvaret(dagsvarene(x.krav, x.svar), bestridt).endringer;
-  const iSvaret = medEndretFrist(
-    bestridt,
-    endringer.flatMap((e) => (e.spor === 'frist' ? [e] : []))
-  );
-  return bestridt.filter((b) => iKravet.includes(b) || iSvaret.includes(b));
+  return bestridtAvFristkravet(bestridt, krav);
 }

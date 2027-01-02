@@ -4,7 +4,7 @@
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
-import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
+import { fristvarseletsHjemmel, innholdIFristen } from '../spor/frist/format.ts';
 import { lesVarselIder } from '../format/skjema.ts';
 import { erVarselsvar } from '../format/leser.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
@@ -37,6 +37,7 @@ import {
 import { KONTROLLER_I_FORHOLDET } from '../spor/forhold/utledning.ts';
 import type {
   Bakover,
+  Bestridelsen,
   FaltFoer,
   Henvisning,
   LestVarsel,
@@ -412,6 +413,26 @@ export function kontrollerTrekk(
     if (!k || gjeldende?.id !== k.id)
       ugyldig(t.id, 'trekket viser ikke til gjeldende kravversjon i sporet');
   }
+}
+
+/** Trekket av bestridelsen og fristkravet viser til utsagn saken bestrider (EO-U95, EO-U96). */
+export function kontrollerBestridteUtsagn(
+  bestridelsen: Bestridelsen | null,
+  trekk: readonly Utsagn<'trekk_av_bestridelse'>[],
+  fristkravene: readonly Krav[],
+  ugyldig: Ugyldig
+): void {
+  const ukjent = (ider: readonly string[]) =>
+    ider.some((id) => !bestridelsen?.utsagn.some((b) => b.id === id));
+  for (const t of trekk)
+    if (ukjent(t.utsagn)) ugyldig(t.id, 'trekket gjelder et utsagn saken ikke bestrider');
+  for (const k of fristkravene)
+    if (
+      innholdIFristen(k).frister.some(
+        (f) => ukjent(f.bestrider ?? []) || (bestridelsen && !f.bestrider)
+      )
+    )
+      ugyldig(k.id, 'en frist i kravet gjelder ikke et utsagn saken bestrider');
 }
 
 /**

@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
 import type { Journalrad } from '../typer.ts';
-import { gjortOpp } from '../utledning/bestridelsen.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -134,26 +133,5 @@ describe('en sak som bestrider en endringsordre uten pålegg (EO-U87)', () => {
     expect(brev).toContain(PAALEGGET);
     expect(brev).toContain(`${ENIG} i sak KOE-18`);
     expect(enighetensVirkning(utledet(j.get('KOE-18')!), 'vederlag')).toBe('virksom');
-  });
-
-  it('er avslaget i KOE-18 godtatt med vilkår om forholdet, har EO-2 gjort opp utsagnet, og det kan ikke bestrides igjen (EO-U49 punkt 40)', async () => {
-    const avslaget = {
-      ...SVARET_I_18,
-      svar: [{ spor: 'vederlag', navn: 'S18-v', vurdering: 'avslaatt' }],
-    } as Steg;
-    const j = await etter(
-      SVIKTEN,
-      SVIKTKRAVET,
-      { ...EO_1, paalegger_endring: true } as Steg,
-      KOE_18,
-      KRAVET_I_18,
-      avslaget,
-      { handling: 'aksept', sak: 'KOE-18', spor: 'vederlag', svar: 'S18-v' } as Steg,
-      uten(EO_2)
-    );
-    const u = utledet(j.get('KOE-18')!);
-    expect(u.spor.vederlag.enighet, 'forutsetning: avslaget er godtatt').not.toBeNull();
-    expect(gjortOpp(u)).toHaveLength(1);
-    expect(u.avklartVedEndringsordren).toBe(true);
   });
 });

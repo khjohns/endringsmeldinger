@@ -28,6 +28,7 @@ import {
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
+import { dageneFristenHar } from '../../utledning/oppgjoeret.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
@@ -715,7 +716,9 @@ function fristeneSomLagres(
     const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);
     // `fristIkkeRegistrert` har avvist en frist som ikke står i fristtabellen. Uten den står
     // fristen uten navn, og kjernen forstår ikke kravet den skriver (MM-U2).
-    return f ? { id, ...f, dager: p.dager } : { ...p, id };
+    return f
+      ? { id, ...f, dager: p.dager, ...(p.bestrider ? { bestrider: p.bestrider } : {}) }
+      : { ...p, id };
   });
   return { ...innhold, frister };
 }
@@ -773,14 +776,19 @@ export const SKRIVING_I_FRISTEN = {
 
 /**
  * Fristkravet byggherren godkjente (`Sporsenighetsvei.kravet`). Fristene byggherren ikke ga dager
- * for, trekkes. Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88
- * punkt 13).
+ * for, og dem som skal tilbake til dagene som står (EO-U97), trekkes. Navnet og den registrerte fristen er
+ * fra den siste versjonen med fristen (VS-U88 punkt 13).
  */
-const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) => {
+const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, bestridt) => {
   const { sist, forrige } = fristeneISporet(krav, []);
-  const frister = innholdIFristen(besvart).frister.flatMap(({ id }) =>
-    godkjent.has(id) ? [{ ...sist.get(id)!, dager: godkjent.get(id)! }] : []
-  );
+  const frister = innholdIFristen(besvart).frister.flatMap(({ id, bestrider }) => {
+    const dager = godkjent.get(id);
+    const frist = { ...sist.get(id)!, ...(bestrider ? { bestrider } : {}) };
+    return dager === undefined || dager === dageneFristenHar(frist, bestridt)
+      ? []
+      : [{ ...frist, dager }];
+  });
+  if (!frister.length) return 'trekk';
   const { trekker, uendret } = motForrigeVersjon(frister, [...forrige.values()]);
   return uendret ? null : { frister, ...(trekker.length ? { trekker } : {}) };
 };

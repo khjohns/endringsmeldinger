@@ -34,6 +34,7 @@
     postverdi,
     sumFasteBeloep,
     tattUt,
+    utenDageneForFristerUte,
     type KoeISkjemaet,
     type Postutkast,
     type Postvalg,
@@ -76,7 +77,7 @@
   let svaret = $state<Record<string, string | null>>({});
 
   function sett(ny: Postvalg) {
-    valg = ny;
+    valg = utenDageneForFristerUte(ny, sakene);
     onendret?.();
   }
 
@@ -318,9 +319,11 @@
     {@const frister = fristeneI(p, sakene)}
     {@const enighet =
       iPosten.length === 1 && iPosten[0].spor === 'frist' ? iPosten[0].enighet : null}
+    {@const medEndringsordren =
+      iPosten.length === 1 && iPosten[0].spor === 'frist' && iPosten[0].motEndringsordren}
     {#each frister as f (f.noekkel)}
       {@const avtalt = enighet?.[f.noekkel]}
-      {@const skrevet = dagene(p.dager[f.noekkel] ?? '')}
+      {@const skrevet = dagene(f.dager)}
       {@const felt = id(`${p.id}-${idFor(`dager-${f.noekkel}`)}`)}
       {@const avviker = avtalt !== undefined && skrevet !== undefined && skrevet !== avtalt}
       <Linjefelt
@@ -330,20 +333,30 @@
           : iPosten.length > 1
             ? ENDRINGSORDREN.antallDagerSamlet
             : ENDRINGSORDREN.antallDager}
-        hjelp={avtalt !== undefined ? ENDRINGSORDREN.svaretGa(dager(avtalt), f.betegnelse) : null}
+        hjelp={f.krevd === null && f.staar !== undefined
+          ? ENDRINGSORDREN.staarUendret(dager(f.staar), f.staarIFlere === true)
+          : avtalt !== undefined
+            ? medEndringsordren
+              ? ENDRINGSORDREN.etterSvaret(dager(avtalt))
+              : ENDRINGSORDREN.svaretGa(dager(avtalt), f.betegnelse)
+            : f.staar !== undefined
+              ? ENDRINGSORDREN.medDagerSomStaar(dager(f.staar))
+              : null}
         enhet="dager"
         bredde="tall"
         inputmode="numeric"
         paakrevd
         etter={avviker ? [`${felt}-avvik`] : []}
-        bind:verdi={() => p.dager[f.noekkel] ?? '', (t) => (p.dager[f.noekkel] = t)}
+        bind:verdi={() => f.dager, (t) => (p.dager[f.noekkel] = t)}
         feil={feil?.felt === `dager-${f.noekkel}` ? feil.tekst : null}
         oninput={() => endret(p)}
       />
       <!-- Skissen versjon 12, `#enighet`: avviket fra enigheten, og veien tilbake til den. -->
       {#if avviker && avtalt !== undefined}
         <p class="dempet" id={`${felt}-avvik`}>
-          {ENDRINGSORDREN.avvikerFraDagene}
+          {medEndringsordren
+            ? ENDRINGSORDREN.avvikerFraDageneEtterSvaret
+            : ENDRINGSORDREN.avvikerFraDagene}
           <Knapp
             variant="lenke"
             iFlukt

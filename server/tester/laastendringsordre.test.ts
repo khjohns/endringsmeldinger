@@ -322,6 +322,35 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('EO-saken låses ved krav og aksept (#332
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
   });
 
+  it.each([
+    ['alene', false],
+    ['i samme brev som trekket av kravet', true],
+  ])(
+    'trekket av bestridelsen %s venter på EO-saken, og posten kan så bestrides i en ny sak (EO-U95)',
+    async (_, medKrav) => {
+      const { eo, v1 } = await medPostene();
+      const sakId = await koe(eo, v1);
+      if (medKrav) await sender(sakId, vederlagskrav(300_000, v1));
+      const kommando = await medLaastTekst(
+        o,
+        sakId,
+        medKrav
+          ? { type: 'trekk', spor: 'vederlag', trekker_bestridelsen: [v1] }
+          : { type: 'trekk_av_bestridelse', utsagn: [v1] }
+      );
+      const versjon = (await journalen(sakId)).length;
+      const sendt = await mensLaast(eo, async () => {
+        const svar = sendMedTekst(server.url, o, sakId, { versjon, kommando });
+        await venter(1);
+        return { svar };
+      });
+      const svar = await sendt.svar;
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+      expect(bestriderNaa(await journalen(sakId))).toEqual([]);
+      expect(bestriderNaa(await journalen(await koe(eo, v1)))).toEqual([v1]);
+    }
+  );
+
   it('trekket og byggherrens svar i en sak som bestrider, venter ikke på EO-saken', async () => {
     const { eo, v1 } = await medPostene();
     const sakId = await koe(eo, v1);

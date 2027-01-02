@@ -12,7 +12,7 @@ import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
-import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import { dageneEtterSvaret, dageneFristenHar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
   dagsvarene,
@@ -72,16 +72,14 @@ export const begrunnelsenKanAvvisesSomSvar = (
 /** FO-U10–12, EO-U73. Godtakelse av dagtallet avgrenser kravet, også ved avslag på forholdet. */
 function avslaatteDager(u: Utledning, dagtalletGodtatt: boolean) {
   const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor.frist;
-  if (!krav || svar?.gjelder !== krav.id || !('frister' in svar.utregning)) return [];
+  if (!krav || svar?.gjelder !== krav.id) return [];
   const avvist = betingelsenFraForholdet(u, 'frist') === 'avvist';
-  const staar = dageneSomStaar(u.bestridelsen?.utsagn ?? []);
-  const rader = utregningIFristen(svar.utregning).frister;
-  return innholdIFristen(krav).frister.flatMap((frist, i) => {
-    const { gjelder, godkjent_dager: godkjent } = rader[i]!;
-    const krevd = dagtalletGodtatt ? godkjent : frist.dager;
-    const gitt = staar.get(fristnoekkel(frist)) ?? 0;
+  return dagsvarene(krav, svar).flatMap((frist) => {
+    const godkjent = frist.dager;
+    const krevd = dagtalletGodtatt ? godkjent : frist.krevd;
+    const gitt = dageneFristenHar(frist, u.bestridelsen?.utsagn ?? []) ?? 0;
     const dager = krevd - Math.max(gitt, avvist ? 0 : godkjent);
-    return dager > 0 ? [{ gjelder, dager }] : [];
+    return dager > 0 ? [{ gjelder: frist.id, dager }] : [];
   });
 }
 
@@ -136,11 +134,10 @@ export function dageneISaken(u: Utledning): {
           ? 'godkjent'
           : 'subsidiaert_til_forholdet',
     };
-  const fristene = innholdIFristen(krav).frister;
   const avtalt = new Map(enighet.grunnlag.utfall.frister!.map((f) => [f.gjelder, f.dager]));
   return {
-    frister: svarene.map((f, i) => {
-      const dager = avtalt.get(fristene[i]!.id) ?? 0;
+    frister: svarene.map((f) => {
+      const dager = avtalt.get(f.id) ?? 0;
       return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
     }),
     grunnlag: enighetenErBetinget(u, enighet) ? 'avtalt_betinget' : 'avtalt',
@@ -175,10 +172,16 @@ export function forlengelseneISaken(u: Utledning): {
     return { tattMed: dageneISvaret, ikkeTattMed: [] };
   const { gjeldendeKrav, gjeldendeSvar } = u.spor.frist;
   const fristen = new Map(innholdIFristen(gjeldendeKrav!).frister.map((f) => [f.id, f.frist_id]));
-  const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.map((r) => ({
-    frist_id: fristen.get(r.gjelder),
-    dager: r.godkjent_dager > 0 ? 0 : (r.subsidiaert_godkjent_dager ?? 0),
-  }));
+  const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.flatMap((r) =>
+    fristen.has(r.gjelder)
+      ? [
+          {
+            frist_id: fristen.get(r.gjelder),
+            dager: r.godkjent_dager > 0 ? 0 : (r.subsidiaert_godkjent_dager ?? 0),
+          },
+        ]
+      : []
+  );
   const bareSubsidiaert = registrerte(iFristen, 'subsidiaert_i_fristen');
   return grunnlag === 'godkjent'
     ? { tattMed: dageneISvaret, ikkeTattMed: bareSubsidiaert }
@@ -187,21 +190,23 @@ export function forlengelseneISaken(u: Utledning): {
 
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
- * `fristnoekkel`, også en frist med 0 dager. `null` uten en enighet med virkning, etter de samme
- * vilkårene som `dageneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * `fristnoekkel`, også en frist med 0 dager og dagene i postene som står uendret (EO-U84). `null` uten en
+ * enighet med virkning, etter de samme vilkårene som `dageneISaken`, og når enigheten bare er at postene
+ * står. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
   u: Utledning
 ): { holder: string; dager: ReadonlyMap<string, number> } | null {
-  const s = u.spor.frist;
-  if (!s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
-  const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
+  const { enighet } = u.spor.frist;
+  const dagene = enighet && dageneISaken(u);
+  if (!dagene) return null;
+  const { endringer, uendret } = dageneEtterSvaret(dagene.frister, u.bestridelsen?.utsagn ?? []);
   const dager = new Map<string, number>();
-  for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
-    const f = frister.get(gjelder);
-    if (f) dager.set(fristnoekkel(f), d);
+  for (const { frist, blir } of [...endringer, ...uendret]) {
+    const noekkel = fristnoekkel(frist);
+    dager.set(noekkel, (dager.get(noekkel) ?? 0) + blir);
   }
-  return { holder: s.enighet.holder, dager };
+  return dager.size ? { holder: enighet.holder, dager } : null;
 }
 
 export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>
@@ -221,7 +226,8 @@ export const fristenEtterForlengelsene = <F extends Pick<Forlengelse, 'fristId' 
     forlengelser.filter((f) => f.fristId === fristId)
   );
 
-const omtalen = (p: Fristinndata): string =>
+/** Fristen med navnet. En registrert frist i et krav som ikke er sendt, har bare `frist_id`. */
+export const omtalenAvFristinndata = (p: Fristinndata): string =>
   typeof p.navn === 'string'
     ? betegnelsen(p as { nummer?: string; navn: string })
     : `registrert som ${p.frist_id}`;
@@ -290,7 +296,10 @@ export function stridenIFristene(
   const med = new Set<string>();
   for (const [plass, p] of (ny.frister ?? []).entries()) {
     const strider = (grunn: string) => ({ grunn, toGanger: null });
-    const toGanger = () => ({ grunn: `har fristen ${omtalen(p)} to ganger`, toGanger: plass });
+    const toGanger = () => ({
+      grunn: `har fristen ${omtalenAvFristinndata(p)} to ganger`,
+      toGanger: plass,
+    });
     const noekkel = fristnoekkel(p);
     if (noekler.has(noekkel)) return toGanger();
     noekler.add(noekkel);
@@ -305,11 +314,14 @@ export function stridenIFristene(
       return strider(`bytter den registrerte fristen ${betegnelsen(kjent)} med en annen frist`);
     // KA-U76: en frist som har stått i sporet, beholder raden sin.
     if (id !== undefined && sto !== undefined && sto !== id)
-      return strider(`gir fristen ${omtalen(p)} en ny rad, men den har stått i sporet før`);
+      return strider(
+        `gir fristen ${omtalenAvFristinndata(p)} en ny rad, men den har stått i sporet før`
+      );
     if (rad === undefined) continue;
     if (med.has(rad)) return toGanger();
     med.add(rad);
-    if (trukket.has(rad)) return strider(`både tar med og trekker fristen ${omtalen(p)}`);
+    if (trukket.has(rad))
+      return strider(`både tar med og trekker fristen ${omtalenAvFristinndata(p)}`);
   }
   // KA-U76.
   const utelatt = utelattUtenTrekk(forrige, (id) => med.has(id) || trukket.has(id), betegnelsen);

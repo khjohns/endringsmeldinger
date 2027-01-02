@@ -872,6 +872,100 @@ export const TESTSAKER: Record<string, Testsak> = {
   'endringsordren-som-svar-etter-svarene': endringsordrenSomSvar('svar'),
   'endringsordren-som-svar-etter-svarene-og-avslaget': endringsordrenSomSvar('svar-og-avslag'),
   'endringsordren-som-svar-etter-innsigelsen': endringsordrenSomSvar('svar-med-innsigelse'),
+  'endringsordren-med-dagene-som-staar': {
+    tittel: 'Omlegging av sjakt for heis C',
+    formaal:
+      '#3325: posten i en ny endringsordre har også fristen det ikke er krevd noe for, og en frist som er trukket, har ingen ny dato (EO-U73, EO-U84).',
+    spor: 'frist',
+    steg: [
+      FRISTKRAVET('Byggherren har pålagt omlegging av sjakten for heis C.', 20)[0]!,
+      {
+        handling: 'krav',
+        spor: 'frist',
+        frister: [
+          { frist_id: 1, dager: 20 },
+          { frist_id: 2, dager: 5 },
+        ],
+        navn: 'K-f1',
+        utdypning: 'Arbeidet ligger på kritisk linje.',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut, kall, iSaken }) {
+      const vent = { timeout: 30_000 };
+      const { origin, pathname } = new URL(saksrute);
+      const prosjektet = pathname.split('/').slice(0, -1).join('/');
+      const trykk = (navn: string | RegExp) => bh.getByRole('button', { name: navn }).first().click(vent);
+      const nyEndringsordre = async (kode: string, tittel: string) => {
+        await bh.goto(`${origin}${prosjektet}/endringsordre`);
+        await trykk('Legg til sak');
+        await trykk(new RegExp(kode));
+        await bh.getByLabel('Tittel').fill(tittel);
+        await bh.getByLabel(/^Beskrivelse|^Byggherrens beskrivelse/).first().fill('Sjakten for heis C legges om.');
+      };
+      const feltene = () => bh.locator('input[inputmode="numeric"]');
+      await nyEndringsordre('KOE-1', 'Sjakten for heis C');
+      await trykk('Fyll ut F1');
+      await feltene().nth(0).fill('20');
+      await feltene().nth(1).fill('5');
+      await trykk('Ferdig');
+      const eoSak = await sendEndringsordren(bh, `${ut}/eo-1`);
+
+      // Visningen har ikke handlingen for å bestride en post.
+      const opprettet = await kall('TE', '/api/kjerne/saker', {
+        kommando_id: crypto.randomUUID(),
+        kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om dagene for heis C' },
+      });
+      const koe = (opprettet.kropp as { sak_id: string }).sak_id;
+      const k = await iSaken(koe);
+      for (const bane of (await iSaken(eoSak)).saker.values())
+        k.saker.set('EO-1', { ...bane, skriv: async () => {} });
+      const posten = (await k.saker.get('EO-1')!.journal())
+        .flatMap((r) => (r.data.utsagn ?? []) as { id: string; frister?: unknown[] }[])
+        .find((x) => x.frister);
+      k.navn.sett('F1', posten!.id);
+      for (const handling of [
+        {
+          handling: 'krav',
+          spor: 'forhold',
+          underkategori: 'endringsordre',
+          navn: 'K-g1',
+          bestrider: { sak: 'EO-1', utsagn: ['F1'] },
+        },
+        { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 40 }], navn: 'K-f1' },
+        {
+          handling: 'brev',
+          navn: 'D1',
+          svar: [
+            { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' },
+            {
+              spor: 'frist',
+              navn: 'S-f1',
+              varsel_i_tide: true,
+              spesifisering_i_tide: true,
+              hindring: true,
+              frister: [{ dager: 30 }],
+            },
+          ],
+        },
+        { handling: 'aksept', spor: 'frist', svar: 'S-f1' },
+      ] as Handling[]) {
+        const utfall = await k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`${handling.handling} ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      await te.goto(`${origin}${prosjektet}/${koe}?spor=frist`);
+      await te.getByText('40 dager').first().waitFor(vent);
+      await bildene(te, ut, 'kravet-og-svaret')('te');
+
+      await nyEndringsordre('KOE-2', 'Nye dager for heis C');
+      await bh.getByRole('button', { name: /^(Fyll ut|Endre|Rett) F1/ }).first().click(vent);
+      const dagene = [await feltene().nth(0).inputValue(), await feltene().nth(1).inputValue()];
+      if (dagene.join() !== '30,5') throw new Error(`Posten har ${dagene.join(' og ')} dager, ikke 30 og 5`);
+      await bh.getByText('Totalentreprenøren krever ingen endring av dem.', { exact: false }).waitFor(vent);
+      await bildene(bh, ut, 'posten')('bh');
+      await trykk('Ferdig');
+      await sendEndringsordren(bh, `${ut}/eo-2`);
+    },
+  },
   'veiledningen-ved-tre-krav': {
     tittel: 'Ny plassering av teknisk rom',
     formaal:

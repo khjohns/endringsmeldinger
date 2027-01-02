@@ -176,6 +176,8 @@ export type Kommando = (
       bestrider?: Bestrider;
       /** EO-U73 ledd 3: kravet skal være lavere enn posten eller dagene som står. */
       bekrefter_lavere_krav?: true;
+      /** EO-U95, EO-U96: bestridte utsagn totalentreprenøren trekker bestridelsen av i samme brev. */
+      trekker_bestridelsen?: string[];
     }
   | { type: 'brev'; svar: Svarutkast[] }
   | { type: 'revisjon'; erstatter: string; svar: Svarutkast }
@@ -184,8 +186,13 @@ export type Kommando = (
       spor: Spor;
       svar: string;
       regelversjon: number;
+      /** Som i kravet (EO-U95, EO-U97). */
+      trekker_bestridelsen?: string[];
     }
-  | { type: 'trekk'; spor: Spor }
+  /** `trekker_bestridelsen` som i kravet (EO-U95). */
+  | { type: 'trekk'; spor: Spor; trekker_bestridelsen?: string[] }
+  /** EO-U95: totalentreprenøren trekker bare bestridelsen av utsagnene i `utsagn`. */
+  | { type: 'trekk_av_bestridelse'; utsagn: string[] }
   /**
    * OV-U150 punkt 2, OV-U153: et dokument partene har skrevet eller sagt utenfor løsningen, med det hver
    * part har sagt i det (`innhold`), datoen, beskrivelsen med egne ord og filen. Det endrer ikke
@@ -353,6 +360,9 @@ const TIDLIGERE_VARSEL: Skjema[] = [
   objekt({ varsel: ID, dokument: ID, dato: KALENDERDAG }, ['varsel', 'dokument', 'dato']),
 ];
 
+/** Bestridte utsagn totalentreprenøren trekker bestridelsen av (EO-U95). */
+const UTSAGNENE: Skjema = { ...liste(ID), minItems: 1, uniqueItems: true };
+
 const SKJEMA: Record<Kommando['type'], Skjema> = {
   krav: objekt(
     {
@@ -370,6 +380,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
         anyOf: [{ const: 'paaberopelsen' }, ...TIDLIGERE_VARSEL],
       }),
       bekrefter_lavere_krav: { const: true },
+      trekker_bestridelsen: UTSAGNENE,
       dokumentasjon: liste(ID),
       ...BREVFELT,
     },
@@ -398,11 +409,19 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       spor: SPOR,
       svar: ID,
       regelversjon: { type: 'integer' },
+      trekker_bestridelsen: UTSAGNENE,
       ...BREVFELT,
     },
     ['type', 'spor', 'svar', 'regelversjon']
   ),
-  trekk: objekt({ type: { const: 'trekk' }, spor: SPOR, ...BREVFELT }, ['type', 'spor']),
+  trekk: objekt(
+    { type: { const: 'trekk' }, spor: SPOR, trekker_bestridelsen: UTSAGNENE, ...BREVFELT },
+    ['type', 'spor']
+  ),
+  trekk_av_bestridelse: objekt(
+    { type: { const: 'trekk_av_bestridelse' }, utsagn: UTSAGNENE, ...BREVFELT },
+    ['type', 'utsagn']
+  ),
   registrert_brev: objekt(
     {
       type: { const: 'registrert_brev' },
@@ -566,6 +585,14 @@ export type Innhold = Record<string, unknown>;
 
 /** Vedleggene kommandoen viser til. */
 export const vedleggI = (k: Kommando): string[] => ('dokumentasjon' in k && k.dokumentasjon) || [];
+
+/** De bestridte utsagnene kommandoen trekker bestridelsen av (EO-U95). */
+export const trekkerBestridelsenAv = (k: Kommando): readonly string[] =>
+  k.type === 'trekk_av_bestridelse'
+    ? k.utsagn
+    : (k.type === 'krav' || k.type === 'trekk' || k.type === 'aksept') && k.trekker_bestridelsen
+      ? k.trekker_bestridelsen
+      : [];
 
 /** Det som er sporets eget i formen på et krav (#1783). */
 export interface Kravform {
@@ -763,6 +790,12 @@ const formenIInnlegget: Formkontroll = (kommando, type) => {
   return feil;
 };
 
+/** Påberopelsen, og trekket eller godtakelsen som gjelder den, endrer ikke bestridelsen av en post. */
+const trekketAvBestridelsenISporet: Formkontroll = (kommando) =>
+  kommando.trekker_bestridelsen !== undefined && kommando.spor === 'forhold'
+    ? ['$.trekker_bestridelsen: bestridelsen av en post trekkes ikke i et brev om forholdet']
+    : [];
+
 const datoenIKorrigeringen: Formkontroll = (kommando, type) => {
   if (type !== 'korrigering') return [];
   const { felt, dato } = korrigertDato(
@@ -791,5 +824,6 @@ const FORMKONTROLLENE: readonly Formkontroll[] = [
   dokumentet,
   formenIInnlegget,
   datoenIKorrigeringen,
+  trekketAvBestridelsenISporet,
   datoeneIVarselendringen,
 ];

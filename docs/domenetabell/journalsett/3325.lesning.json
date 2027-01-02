@@ -69,7 +69,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -126,7 +126,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -192,7 +192,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -249,7 +249,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -324,7 +324,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -381,7 +381,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -448,7 +448,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -505,7 +505,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -567,7 +567,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -653,7 +653,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -694,7 +694,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -772,7 +772,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -814,7 +814,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -892,7 +892,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -975,7 +975,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1031,7 +1031,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1087,7 +1087,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1137,7 +1137,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -1182,7 +1182,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1239,7 +1239,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -1300,7 +1300,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1369,7 +1369,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -1412,7 +1412,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1457,7 +1457,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1514,7 +1514,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -1557,7 +1557,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1599,7 +1599,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1656,7 +1656,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -1693,7 +1693,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1728,7 +1728,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1762,7 +1762,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1809,7 +1809,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -1856,7 +1856,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -1898,7 +1898,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1935,7 +1935,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -1988,7 +1988,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -2053,7 +2053,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -2085,7 +2085,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -2122,7 +2122,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -2185,7 +2185,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -2217,7 +2217,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -2312,7 +2312,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -2377,7 +2377,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -2472,7 +2472,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -2529,7 +2529,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -2632,7 +2632,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -2689,7 +2689,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -2766,7 +2766,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -2823,7 +2823,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -2906,7 +2906,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -2960,7 +2960,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -3021,7 +3021,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -3078,7 +3078,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -3143,7 +3143,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3200,7 +3200,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -3261,7 +3261,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3318,7 +3318,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -3362,7 +3362,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -3418,7 +3418,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3495,7 +3495,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3527,7 +3527,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3584,7 +3584,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -3650,7 +3650,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3707,7 +3707,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -3750,7 +3750,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3830,7 +3830,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -3887,7 +3887,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -3954,7 +3954,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -4011,7 +4011,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -4078,7 +4078,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -4134,7 +4134,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -4207,7 +4207,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -4296,7 +4296,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -4364,7 +4364,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -4430,7 +4430,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -4472,7 +4472,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -4544,7 +4544,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -4586,7 +4586,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -4685,7 +4685,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -4736,7 +4736,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -4793,7 +4793,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -4856,7 +4856,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -4913,7 +4913,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -4954,7 +4954,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5011,7 +5011,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5051,7 +5051,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5120,7 +5120,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5162,7 +5162,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5234,7 +5234,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5275,7 +5275,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5353,7 +5353,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5419,7 +5419,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5459,7 +5459,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -5516,7 +5516,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5631,7 +5631,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5732,7 +5732,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5820,7 +5820,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -5881,7 +5881,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -5943,7 +5943,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6011,7 +6011,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6064,7 +6064,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -6104,7 +6104,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -6161,7 +6161,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -6210,7 +6210,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6242,7 +6242,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6290,7 +6290,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6322,7 +6322,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6370,7 +6370,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6419,7 +6419,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6464,7 +6464,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6529,7 +6529,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6586,7 +6586,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -6713,7 +6713,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -6770,7 +6770,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -6838,7 +6838,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -6895,7 +6895,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -7236,7 +7236,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -7304,7 +7304,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -7361,7 +7361,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -7432,7 +7432,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -7489,7 +7489,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -7558,7 +7558,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -7630,7 +7630,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -7736,7 +7736,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -8102,8 +8102,8 @@
   "KOE-2": {
    "forhold": {
     "krav": "0ff39604-0000-4000-8000-00000000002b",
-    "svar": "0ff39604-0000-4000-8000-000000000056",
-    "enighet": "0ff39604-0000-4000-8000-000000000059"
+    "svar": "0ff39604-0000-4000-8000-00000000005c",
+    "enighet": "0ff39604-0000-4000-8000-00000000005f"
    },
    "vederlag": {
     "bortfalt": "trekk"
@@ -8112,10 +8112,10 @@
     "bortfalt": "aksept"
    },
    "virkninger": {
-    "0ff39604-0000-4000-8000-000000000056": {
-     "id": "0ff39604-0000-4000-8000-000000000056",
+    "0ff39604-0000-4000-8000-00000000005c": {
+     "id": "0ff39604-0000-4000-8000-00000000005c",
      "spor": "forhold",
-     "dokument": "0ff39604-0000-4000-8000-000000000055",
+     "dokument": "0ff39604-0000-4000-8000-00000000005b",
      "gjelder": "0ff39604-0000-4000-8000-00000000002b",
      "godkjenner": {
       "resultat": "avslaatt"
@@ -8125,14 +8125,14 @@
      "akseptfrist": null,
      "standpunkter": [
       {
-       "id": "0ff39604-0000-4000-8000-000000000056/forhold",
+       "id": "0ff39604-0000-4000-8000-00000000005c/forhold",
        "art": "forhold",
        "resultat": "avslaatt"
       }
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": false
      }
@@ -8142,10 +8142,10 @@
   },
   "KOE-3": {
    "forhold": {
-    "krav": "0ff39604-0000-4000-8000-000000000042"
+    "krav": "0ff39604-0000-4000-8000-000000000048"
    },
    "vederlag": {
-    "krav": "0ff39604-0000-4000-8000-000000000049"
+    "krav": "0ff39604-0000-4000-8000-00000000004f"
    },
    "forhold_avklart": true,
    "inngaar_i_endringsordre": "0ff39604-0000-4000-8000-000000000007"
@@ -8254,10 +8254,10 @@
   },
   "KOE-3": {
    "forhold": {
-    "krav": "4890e093-0000-4000-8000-00000000003c"
+    "krav": "4890e093-0000-4000-8000-000000000042"
    },
    "vederlag": {
-    "krav": "4890e093-0000-4000-8000-000000000044"
+    "krav": "4890e093-0000-4000-8000-00000000004a"
    }
   },
   "EO-14": {}
@@ -8279,12 +8279,9 @@
    },
    "vederlag": {
     "krav": "4990e226-0000-4000-8000-000000000032"
-   },
-   "forhold_avklart": true,
-   "inngaar_i_endringsordre": "4990e226-0000-4000-8000-000000000004"
+   }
   },
-  "EO-1": {},
-  "EO-2": {}
+  "EO-1": {}
  },
  "F-3175-K3": {
   "KOE-17": {
@@ -8816,7 +8813,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -8856,7 +8853,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -8896,7 +8893,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -8937,7 +8934,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -9009,7 +9006,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -9051,7 +9048,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -9108,7 +9105,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "godkjenner_hele_kravet": true
      }
@@ -9150,7 +9147,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -9222,7 +9219,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -9344,7 +9341,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -9561,7 +9558,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -9571,15 +9568,76 @@
   },
   "KOE-3": {
    "forhold": {
-    "krav": "1d648ba6-0000-4000-8000-00000000004b"
+    "krav": "1d648ba6-0000-4000-8000-00000000004f"
    },
    "vederlag": {
-    "krav": "1d648ba6-0000-4000-8000-000000000052"
+    "krav": "1d648ba6-0000-4000-8000-000000000056"
    }
   },
   "KOE-18": {
    "forhold": {
-    "krav": "1d648ba6-0000-4000-8000-00000000005d"
+    "krav": "1d648ba6-0000-4000-8000-000000000061"
+   }
+  }
+ },
+ "F-3699-1": {
+  "KOE-17": {
+   "forhold": {
+    "krav": "8c4bafd1-0000-4000-8000-00000000000f"
+   },
+   "vederlag": {
+    "krav": "8c4bafd1-0000-4000-8000-000000000014"
+   },
+   "inngaar_i_endringsordre": "8c4bafd1-0000-4000-8000-000000000007"
+  },
+  "KOE-18": {
+   "forhold": {
+    "krav": "8c4bafd1-0000-4000-8000-000000000023"
+   },
+   "vederlag": {
+    "krav": "8c4bafd1-0000-4000-8000-00000000002a",
+    "svar": "8c4bafd1-0000-4000-8000-000000000033",
+    "enighet": "8c4bafd1-0000-4000-8000-000000000033"
+   },
+   "vederlagsledd": {
+    "8c4bafd1-0000-4000-8000-000000000033": [
+     {
+      "gjelder": "8c4bafd1-0000-4000-8000-00000000002b",
+      "ledd": [
+       {
+        "foererFram": [],
+        "foererIkkeFram": [],
+        "beloep": 200000
+       }
+      ]
+     }
+    ]
+   },
+   "inngaar_i_endringsordre": "8c4bafd1-0000-4000-8000-000000000008"
+  },
+  "KOE-19": {
+   "forhold": {
+    "krav": "8c4bafd1-0000-4000-8000-000000000045"
+   },
+   "vederlag": {
+    "krav": "8c4bafd1-0000-4000-8000-00000000004c"
+   },
+   "inngaar_i_endringsordre": "8c4bafd1-0000-4000-8000-000000000009"
+  },
+  "KOE-20": {},
+  "EO-1": {},
+  "EO-2": {},
+  "EO-3": {}
+ },
+ "F-3288-1": {
+  "KOE-17": {
+   "forhold": {
+    "krav": "c556fb0b-0000-4000-8000-000000000009"
+   }
+  },
+  "KOE-18": {
+   "forhold": {
+    "krav": "c556fb0b-0000-4000-8000-00000000000e"
    }
   }
  },
@@ -9630,7 +9688,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9675,7 +9733,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9730,7 +9788,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9775,7 +9833,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9829,7 +9887,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9871,7 +9929,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9903,7 +9961,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -9958,13 +10016,443 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
     }
    }
   }
+ },
+ "F-3325-1": {
+  "KOE-17": {},
+  "EO-1": {},
+  "KOE-2": {
+   "forhold": {
+    "krav": "f46d2e3d-0000-4000-8000-000000000014",
+    "svar": "f46d2e3d-0000-4000-8000-000000000029",
+    "enighet": "f46d2e3d-0000-4000-8000-000000000029"
+   },
+   "frist": {
+    "krav": "f46d2e3d-0000-4000-8000-00000000001b",
+    "svar": "f46d2e3d-0000-4000-8000-00000000003a"
+   },
+   "virkninger": {
+    "f46d2e3d-0000-4000-8000-000000000029": {
+     "id": "f46d2e3d-0000-4000-8000-000000000029",
+     "spor": "forhold",
+     "dokument": "f46d2e3d-0000-4000-8000-000000000028",
+     "gjelder": "f46d2e3d-0000-4000-8000-000000000014",
+     "godkjenner": {
+      "resultat": "godkjent"
+     },
+     "erstatter": null,
+     "paaberopelse": null,
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000029/forhold",
+       "art": "forhold",
+       "resultat": "godkjent"
+      }
+     ],
+     "utregning": {},
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": true,
+      "varslingsplikt": false
+     }
+    },
+    "f46d2e3d-0000-4000-8000-00000000002a": {
+     "id": "f46d2e3d-0000-4000-8000-00000000002a",
+     "spor": "frist",
+     "dokument": "f46d2e3d-0000-4000-8000-000000000028",
+     "gjelder": "f46d2e3d-0000-4000-8000-00000000001b",
+     "erstatter": null,
+     "paaberopelse": "f46d2e3d-0000-4000-8000-000000000014",
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000024",
+       "art": "rettidighet",
+       "gjelder": "f46d2e3d-0000-4000-8000-00000000001b",
+       "hjemmel": "33.4",
+       "iTide": true
+      },
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000025",
+       "art": "hindring",
+       "oppfylt": true
+      },
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000026",
+       "art": "spesifisering",
+       "gjelder": "f46d2e3d-0000-4000-8000-00000000001b",
+       "hjemmel": "33.6.1",
+       "iTide": true
+      },
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000027",
+       "art": "dager",
+       "gjelder": "f46d2e3d-0000-4000-8000-00000000001c",
+       "vurdert": 0
+      }
+     ],
+     "utregning": {
+      "frister": [
+       {
+        "gjelder": "f46d2e3d-0000-4000-8000-00000000001c",
+        "innsigelser": [],
+        "resultat": "avslaatt",
+        "godkjent_dager": 0,
+        "alternativer": [
+         {
+          "ved": "ellers",
+          "dager": 0
+         }
+        ]
+       }
+      ]
+     },
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": false,
+      "godkjenner_hele_kravet": false
+     }
+    },
+    "f46d2e3d-0000-4000-8000-00000000003a": {
+     "id": "f46d2e3d-0000-4000-8000-00000000003a",
+     "spor": "frist",
+     "dokument": "f46d2e3d-0000-4000-8000-000000000039",
+     "gjelder": "f46d2e3d-0000-4000-8000-00000000001b",
+     "erstatter": "f46d2e3d-0000-4000-8000-00000000002a",
+     "paaberopelse": "f46d2e3d-0000-4000-8000-000000000014",
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000035",
+       "art": "rettidighet",
+       "gjelder": "f46d2e3d-0000-4000-8000-00000000001b",
+       "hjemmel": "33.4",
+       "iTide": true
+      },
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000036",
+       "art": "hindring",
+       "oppfylt": true
+      },
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000037",
+       "art": "spesifisering",
+       "gjelder": "f46d2e3d-0000-4000-8000-00000000001b",
+       "hjemmel": "33.6.1",
+       "iTide": true
+      },
+      {
+       "id": "f46d2e3d-0000-4000-8000-000000000038",
+       "art": "dager",
+       "gjelder": "f46d2e3d-0000-4000-8000-00000000001c",
+       "vurdert": 14
+      }
+     ],
+     "utregning": {
+      "frister": [
+       {
+        "gjelder": "f46d2e3d-0000-4000-8000-00000000001c",
+        "innsigelser": [],
+        "resultat": "delvis_godkjent",
+        "godkjent_dager": 14,
+        "alternativer": [
+         {
+          "ved": "ellers",
+          "dager": 14
+         }
+        ]
+       }
+      ]
+     },
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": false,
+      "godkjenner_hele_kravet": false
+     }
+    }
+   },
+   "forhold_avklart": true
+  },
+  "KOE-3": {
+   "forhold": {
+    "krav": "f46d2e3d-0000-4000-8000-000000000043"
+   },
+   "frist": {
+    "bortfalt": "trekk"
+   }
+  }
+ },
+ "F-3325-2": {
+  "KOE-17": {},
+  "EO-1": {},
+  "KOE-2": {
+   "forhold": {
+    "krav": "f16d2984-0000-4000-8000-000000000015",
+    "svar": "f16d2984-0000-4000-8000-000000000040"
+   },
+   "vederlag": {
+    "krav": "f16d2984-0000-4000-8000-00000000001c",
+    "svar": "f16d2984-0000-4000-8000-000000000027",
+    "enighet": "f16d2984-0000-4000-8000-00000000002a"
+   },
+   "vederlagsledd": {
+    "f16d2984-0000-4000-8000-000000000027": [
+     {
+      "gjelder": "f16d2984-0000-4000-8000-00000000001d",
+      "ledd": [
+       {
+        "foererFram": [],
+        "foererIkkeFram": [],
+        "beloep": 0
+       }
+      ]
+     }
+    ]
+   },
+   "virkninger": {
+    "f16d2984-0000-4000-8000-000000000026": {
+     "id": "f16d2984-0000-4000-8000-000000000026",
+     "spor": "forhold",
+     "dokument": "f16d2984-0000-4000-8000-000000000025",
+     "gjelder": "f16d2984-0000-4000-8000-000000000015",
+     "godkjenner": {
+      "resultat": "avslaatt"
+     },
+     "erstatter": null,
+     "paaberopelse": null,
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "f16d2984-0000-4000-8000-000000000026/forhold",
+       "art": "forhold",
+       "resultat": "avslaatt"
+      }
+     ],
+     "utregning": {},
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": false,
+      "varslingsplikt": false
+     }
+    },
+    "f16d2984-0000-4000-8000-00000000002f": {
+     "id": "f16d2984-0000-4000-8000-00000000002f",
+     "spor": "forhold",
+     "dokument": "f16d2984-0000-4000-8000-00000000002e",
+     "gjelder": "f16d2984-0000-4000-8000-000000000015",
+     "godkjenner": {
+      "resultat": "godkjent"
+     },
+     "erstatter": "f16d2984-0000-4000-8000-000000000026",
+     "paaberopelse": null,
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "f16d2984-0000-4000-8000-00000000002f/forhold",
+       "art": "forhold",
+       "resultat": "godkjent"
+      }
+     ],
+     "utregning": {},
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": true,
+      "varslingsplikt": false
+     }
+    },
+    "f16d2984-0000-4000-8000-000000000040": {
+     "id": "f16d2984-0000-4000-8000-000000000040",
+     "spor": "forhold",
+     "dokument": "f16d2984-0000-4000-8000-00000000003f",
+     "gjelder": "f16d2984-0000-4000-8000-000000000015",
+     "godkjenner": {
+      "resultat": "avslaatt"
+     },
+     "erstatter": "f16d2984-0000-4000-8000-00000000002f",
+     "paaberopelse": null,
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "f16d2984-0000-4000-8000-000000000040/forhold",
+       "art": "forhold",
+       "resultat": "avslaatt"
+      }
+     ],
+     "utregning": {},
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": false,
+      "varslingsplikt": false
+     }
+    }
+   }
+  },
+  "KOE-3": {
+   "forhold": {
+    "krav": "f16d2984-0000-4000-8000-000000000034"
+   },
+   "vederlag": {
+    "krav": "f16d2984-0000-4000-8000-00000000003b"
+   }
+  }
+ },
+ "F-3325-3": {
+  "KOE-17": {
+   "forhold": {
+    "krav": "f26d2b17-0000-4000-8000-00000000000b"
+   },
+   "vederlag": {
+    "krav": "f26d2b17-0000-4000-8000-000000000012"
+   },
+   "forhold_avklart": true,
+   "inngaar_i_endringsordre": "f26d2b17-0000-4000-8000-000000000003"
+  },
+  "KOE-2": {
+   "forhold": {
+    "krav": "f26d2b17-0000-4000-8000-000000000024"
+   },
+   "vederlag": {
+    "krav": "f26d2b17-0000-4000-8000-000000000032"
+   },
+   "forhold_avklart": true,
+   "inngaar_i_endringsordre": "f26d2b17-0000-4000-8000-000000000004"
+  },
+  "EO-1": {},
+  "EO-2": {}
+ },
+ "F-3325-4": {
+  "KOE-17": {},
+  "EO-1": {},
+  "KOE-2": {
+   "forhold": {
+    "krav": "ef6d265e-0000-4000-8000-000000000014"
+   },
+   "frist": {
+    "krav": "ef6d265e-0000-4000-8000-00000000002e"
+   }
+  }
+ },
+ "F-3325-5": {
+  "KOE-17": {},
+  "EO-1": {},
+  "KOE-2": {
+   "forhold": {
+    "krav": "f06d27f1-0000-4000-8000-000000000016"
+   },
+   "frist": {
+    "krav": "f06d27f1-0000-4000-8000-000000000038"
+   }
+  }
+ },
+ "F-3325-6": {
+  "KOE-17": {},
+  "EO-1": {},
+  "KOE-2": {
+   "forhold": {
+    "krav": "ed6d2338-0000-4000-8000-000000000013",
+    "svar": "ed6d2338-0000-4000-8000-000000000028",
+    "enighet": "ed6d2338-0000-4000-8000-000000000028"
+   },
+   "frist": {
+    "krav": "ed6d2338-0000-4000-8000-00000000001a",
+    "svar": "ed6d2338-0000-4000-8000-000000000029",
+    "enighet": "ed6d2338-0000-4000-8000-00000000002c"
+   },
+   "virkninger": {
+    "ed6d2338-0000-4000-8000-000000000028": {
+     "id": "ed6d2338-0000-4000-8000-000000000028",
+     "spor": "forhold",
+     "dokument": "ed6d2338-0000-4000-8000-000000000027",
+     "gjelder": "ed6d2338-0000-4000-8000-000000000013",
+     "godkjenner": {
+      "resultat": "godkjent"
+     },
+     "erstatter": null,
+     "paaberopelse": null,
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "ed6d2338-0000-4000-8000-000000000028/forhold",
+       "art": "forhold",
+       "resultat": "godkjent"
+      }
+     ],
+     "utregning": {},
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": true,
+      "varslingsplikt": false
+     }
+    },
+    "ed6d2338-0000-4000-8000-000000000029": {
+     "id": "ed6d2338-0000-4000-8000-000000000029",
+     "spor": "frist",
+     "dokument": "ed6d2338-0000-4000-8000-000000000027",
+     "gjelder": "ed6d2338-0000-4000-8000-00000000001a",
+     "erstatter": null,
+     "paaberopelse": "ed6d2338-0000-4000-8000-000000000013",
+     "akseptfrist": null,
+     "standpunkter": [
+      {
+       "id": "ed6d2338-0000-4000-8000-000000000023",
+       "art": "rettidighet",
+       "gjelder": "ed6d2338-0000-4000-8000-00000000001a",
+       "hjemmel": "33.4",
+       "iTide": true
+      },
+      {
+       "id": "ed6d2338-0000-4000-8000-000000000024",
+       "art": "hindring",
+       "oppfylt": true
+      },
+      {
+       "id": "ed6d2338-0000-4000-8000-000000000025",
+       "art": "spesifisering",
+       "gjelder": "ed6d2338-0000-4000-8000-00000000001a",
+       "hjemmel": "33.6.1",
+       "iTide": true
+      },
+      {
+       "id": "ed6d2338-0000-4000-8000-000000000026",
+       "art": "dager",
+       "gjelder": "ed6d2338-0000-4000-8000-00000000001b",
+       "vurdert": 30
+      }
+     ],
+     "utregning": {
+      "frister": [
+       {
+        "gjelder": "ed6d2338-0000-4000-8000-00000000001b",
+        "innsigelser": [],
+        "resultat": "delvis_godkjent",
+        "godkjent_dager": 30,
+        "alternativer": [
+         {
+          "ved": "ellers",
+          "dager": 30
+         }
+        ]
+       }
+      ]
+     },
+     "beslutningsgrunnlag": {
+      "regelversjon": 258,
+      "sammenfall": false,
+      "godkjenner_hele_kravet": false
+     }
+    }
+   },
+   "forhold_avklart": true,
+   "inngaar_i_endringsordre": "ed6d2338-0000-4000-8000-000000000004"
+  },
+  "EO-2": {}
  },
  "BF-01": {
   "KOE-17": {
@@ -10024,7 +10512,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -10080,7 +10568,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -10135,7 +10623,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -10191,7 +10679,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -10258,7 +10746,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -10323,7 +10811,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": false
      }
@@ -10386,7 +10874,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -10432,7 +10920,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": true
      }
@@ -10494,7 +10982,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -10768,7 +11256,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -10968,7 +11456,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -11048,7 +11536,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -11122,7 +11610,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }
@@ -11162,7 +11650,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": false
      }
@@ -11254,7 +11742,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -11303,7 +11791,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "varslingsplikt": true
      }
@@ -11381,7 +11869,7 @@
       ]
      },
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": false,
       "godkjenner_hele_kravet": false
      }
@@ -11437,7 +11925,7 @@
      ],
      "utregning": {},
      "beslutningsgrunnlag": {
-      "regelversjon": 252,
+      "regelversjon": 258,
       "sammenfall": true,
       "varslingsplikt": false
      }

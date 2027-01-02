@@ -147,16 +147,16 @@ id = "U2"
 navn = "Trekk av påberopelsen eller hele kravet"
 part = "TE"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["KA-U51", "KA-U95", "KA-U96", "KA-U97", "OV-U115", "OV-U99", "VS-U146", "OV-U151", "EO-U95", "EO-U96", "EO-U99"]
+kilde = ["KA-U51", "KA-U95", "KA-U96", "KA-U97", "OV-U115", "OV-U99", "VS-U146", "OV-U151", "EO-U95", "EO-U96", "EO-U97", "EO-U99"]
 finnes = "Ja. Trekket gjelder bare det som trekkes (EO-U95). Trekkes kravet for en post, er posten ikke lenger bestridt, og en post uten krav har ikke noe å trekke (EO-U99). Har byggherren alt svart, venter det som står igjen av kravet, på nytt svar (EO-U96). Kravet, eller alle kravene når trekket gjelder påberopelsen, faller bort. Trekket av påberopelsen avslutter saken (VS-U146 punkt 20). Varslene kan brukes igjen (VS-U146 punkt 10)."
 form = "Strukturert, egen. Trekk av en kravpost er en form av G3. Trekket av bestridelsen er ikke en egen form (EO-U99). Brevet sier hva som trekkes, ikke at trekket er et avkall (KA-U97)."
 naar = "Nå. Ingen omvei."
 tilstander = "Åpner «trukket», til et nytt krav er sendt. Er påberopelsen trukket, står den."
 status = "naa"
-noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
-kommandoer = ["trekk"]
+noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist", "trekke_bestridelsen"]
+kommandoer = ["trekk", "trekk_av_bestridelse"]
 skjema = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
-mangler = "Sperren mot trekket av påberopelsen når byggherren har godkjent forholdet, og sperren mot trekk når en forseringssak viser til avslaget på fristkravet, skal ut (VS-U146 punkt 19, KA-U95 og KA-U96, #3498). Kjernen lar saken tas opp igjen etter trekket, og det skal ut (OV-U151, #3498). Et trekk av kravet avslutter bestridelsen av alle postene i sporet, og en post uten krav regnes som bestridt (EO-U95, EO-U99, #3303). Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
+mangler = "Sperren mot trekket av påberopelsen når byggherren har godkjent forholdet, og sperren mot trekk når en forseringssak viser til avslaget på fristkravet, skal ut (VS-U146 punkt 19, KA-U95 og KA-U96, #3498). Kjernen lar saken tas opp igjen etter trekket, og det skal ut (OV-U151, #3498). Kjernen har fortsatt trekket av bestridelsen, og det skal ut (EO-U99, #3303). Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
 
 [[handling]]
 id = "U3"

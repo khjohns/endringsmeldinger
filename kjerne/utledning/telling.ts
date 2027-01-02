@@ -23,12 +23,7 @@ import {
   type Kravspor,
   type Kravet,
 } from '../typer.ts';
-import {
-  gjortOpp,
-  godtattAvslaatt,
-  kraveneSomStaar,
-  virksommeBestridelser,
-} from './bestridelsen.ts';
+import { gjortOpp, kraveneSomStaar, virksommeBestridelser } from './bestridelsen.ts';
 import {
   endringsordrebrevet,
   gjeldendeKravene,
@@ -379,10 +374,11 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
   // regnes per vederlagsgruppe.
   const bestridt = virksommeBestridelser(u);
   // EO-U74: kravet som er avslått ved enighet, gjelder fortsatt det endringsordren har gjort opp.
-  const bestrider = bestridt.length > 0 || godtattAvslaatt(u).length > 0;
+  const somStaar = kraveneSomStaar(u);
+  const bestrider = bestridt.length > 0 || somStaar.length < gjeldendeKravene(u).length;
   const vederlag = stillingen(u, 'vederlag', bestrider);
   const frist = stillingen(u, 'frist', bestrider);
-  const kravene = new Set(kraveneSomStaar(u).map((k) => k.gjelder));
+  const kravene = new Set(somStaar.map((k) => k.gjelder));
   const krav = u.spor.vederlag.gjeldendeKrav;
   const { sum, utenFastBeloep } =
     krav && (vederlag === 'krevd' || vederlag === 'uten_beloep')
@@ -406,7 +402,7 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
             return iGruppen.length ? [differansen(krav, iGruppen, enige)] : [];
           }),
           fristkrav:
-            bestridt.some((b) => b.spor === 'frist') && u.spor.frist.gjeldendeKrav !== null,
+            bestridt.some((b) => b.spor === 'frist') && somStaar.some((k) => k.spor === 'frist'),
         }
       : null,
   };

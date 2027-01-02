@@ -29,10 +29,7 @@ import { henvisningsrad } from '../kjerne/kommandoer/henvisning.ts';
 import type { LestKoeSak } from '../kjerne/kommandoer/endringsordre.ts';
 import type { LestAnnenSak, LestEndringsordre } from '../kjerne/kommandoer/bestridelse.ts';
 import { lesJournal as tolkJournal } from '../kjerne/format/leser.ts';
-import {
-  bestridelseneIEndringsordren,
-  endringsordrebrevet,
-} from '../kjerne/utledning/endringsordre.ts';
+import { sakeneIEndringsordren } from '../kjerne/utledning/endringsordre.ts';
 import { KJERNE } from '../kjerne/versjon.ts';
 import { utledJournal } from '../kjerne/sakstyper/register.ts';
 import {
@@ -1128,13 +1125,8 @@ async function lesEndringsordren(
   const sakskode = await lesTildeltSakskode(foresp, sakId);
   if (!sakskode) return undefined;
   const lest = tolkJournal(journal, KJERNE.leserformat);
-  const utsagnet = endringsordrebrevet(lest)?.utsagn[0];
-  const ider = new Set([
-    ...(utsagnet?.art === 'endringsordre' ? utsagnet.omfatter : []),
-    ...bestridelseneIEndringsordren(lest).map((b) => b.sak),
-  ]);
   const saker = new Map<string, LestAnnenSak>();
-  for (const id of ider) saker.set(id, await lesAnnenSak(foresp, id));
+  for (const id of sakeneIEndringsordren(lest)) saker.set(id, await lesAnnenSak(foresp, id));
   return { sakId, sakskode, journal, saker };
 }
 

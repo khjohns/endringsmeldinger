@@ -808,7 +808,12 @@ export const FORMATET: Lesbar[] = [
     'spor/frist/format.ts',
     'utsagn',
     'innholdIFristen',
-    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslag.forFristkravet'],
+    [
+      VARSELOPPSLAG,
+      'format/varselendringer.ts:varseloppslag.forFristkravet',
+      'utledning/bestridelsen.ts:fristeneTilPosten',
+      'utledning/forlengelsene.ts:dageneIKravet',
+    ],
   ],
   [
     'spor/frist/format.ts:standpunktIFristen(e)',
