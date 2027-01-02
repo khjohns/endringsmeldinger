@@ -4773,6 +4773,7 @@
     }
   ],
   "koder_uten_rad": {
+    "FRISTEN_ER_IKKE_KREVD": "Byggherren kan ikke endre en frist i svaret når bestridelsen av posten den gjaldt, er trukket (EO-U96, arbeidsvalget 2. januar 2027 i #3325). Ingen rad sier avvisningen; den prøves i `kjerne/tester/trekkavbestridelsen.test.ts`.",
     "ANNEN_ENDRINGSORDRE": "Kontrollen av kommandoen: når grunnlaget er sendt, står endringsordren i underkategorien endringsordre, og en annen endringsordre påberopes i en ny sak (GR-U40 punkt 7 og 9). Ingen rad sier avvisningen; den prøves i `kjerne/tester/revisjonen.test.ts`.",
     "INGEN_FORESPORSEL": "TE må vise til en forespørsel fra byggherren når de oppgir at kravet eller begrunnelsen svarer på den (VS-U163 punkt 4). Ingen rad sier avvisningen. `kjerne/tester/foresporselskilder.test.ts` prøver både ugyldige henvisninger og valg av én av flere forespørsler.",
     "FORESPORSEL_BESVART": "Et krav og en begrunnelse er alternative svar på samme forespørsel etter punkt 33.6.2 (KA-U1, VS-U17, VS-U163 punkt 4). Ingen rad sier avvisningen av et nytt svar på den samme forespørselen. Den prøves i `kjerne/tester/foresporselen.test.ts` og `kjerne/tester/foresporsleroginnsigelser.test.ts`.",

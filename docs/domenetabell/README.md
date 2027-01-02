@@ -558,6 +558,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `FRADRAG_UTEN_PAALEGG` | EO-33 | — |
 | `FRAFALL_KAN_IKKE_GODTAS` | GR-26 | — |
 | `FRISTENE` | KA-57, KA-60 | — |
+| `FRISTEN_ER_IKKE_KREVD` | — | Byggherren kan ikke endre en frist i svaret når bestridelsen av posten den gjaldt, er trukket (EO-U96, arbeidsvalget 2. januar 2027 i #3325). Ingen rad sier avvisningen; den prøves i `kjerne/tester/trekkavbestridelsen.test.ts`. |
 | `FRISTEN_ER_IKKE_TRUKKET` | EO-30 | — |
 | `FRISTKRAVET_ER_UKLART` | EO-30 | — |
 | `FRISTKRAVET_UTEN_UTSAGN` | EO-30 | — |
