@@ -11571,6 +11571,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['(d) => d.forskjellen !== 0', '() => true']],
     mal: ['EO-U84: fristen i posten'],
+    forutsetninger: [
+      'svaret endrer en post kravet lot stå uendret',
+      'avvisningen nevner alle postene den andre saken bestrider',
+      'posten den nyere saken bestrider, og kan godtas',
+    ].map((test) => ({ test, melding: 'avvist: UTSAGNET_ER_BESTRIDT' })),
   },
   {
     id: 'F3325d',
@@ -11667,7 +11672,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325o',
     feilklasse: 'avslaget avslutter bestridelsen av en post kravet ikke gjelder (EO-U97)',
     fil: `${K}/utledning/oppgjoeret.ts`,
-    endringer: [['iKravet.filter((b) => avslaatt.includes(b))', 'avslaatt']],
+    endringer: [['somStaar === undefined || !(f.avslaatt || f.dager === somStaar)', 'true']],
     mal: ['avslaget på en uendret frist gjelder ikke posten'],
   },
   {
@@ -11763,6 +11768,7 @@ const MUTASJONER: Mutasjon[] = [
     forutsetninger: [
       'TB-23: kravet om F1 trekkes',
       'dagene for F1 står også i den neste versjonen',
+      'avslaget på kravet om F2 gjelder ikke posten med F1',
       'F1 teller fortsatt med 10 dager',
       'F1 teller én gang når den er bestridt på nytt',
       'forslaget etter svaret trekker kravet om F1',

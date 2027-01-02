@@ -345,8 +345,7 @@ export function utsagneneDetGjelder(
       const somStaar = uendret.get(fristnoekkel(f));
       return somStaar === undefined || !(f.avslaatt || f.dager === somStaar);
     });
-    const avslaatt = avslaattOmFristen(svarene, bestridt);
-    return iKravet.filter((b) => avslaatt.includes(b));
+    return avslaattOmFristen(svarene, bestridt);
   }
   if (!('svar' in x)) return iKravet;
   const endringer = dageneEtterSvaret(dagsvarene(x.krav, x.svar), bestridt).endringer;
