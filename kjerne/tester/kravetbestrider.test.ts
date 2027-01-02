@@ -196,6 +196,18 @@ it('er fristkravet trukket, gjelder et nytt krav ikke postene som er trukket, ut
   expect(await regelen(steg, fristkravet(2, [16], 'K2-f2', { bestrider: ['F1'] }))).toBeNull();
 });
 
+it('et nytt fristkrav gjelder også poster det ikke er krevd noe for før, samlet (EO-U99, EO-U73)', async () => {
+  const steg = [
+    endringsordren(1, [], {
+      poster: [fristpost('F1', 1, 8), fristpost('F2', 2, 10), fristpost('F3', 2, 5)],
+    }),
+    bestridelsen(2, 1, ['F1', 'F2', 'F3']),
+    fristkravet(2, [12]),
+    fristkravet(2, [12, 20], 'K2-f2'),
+  ];
+  expect(await bestrider(steg, 'KOE-2')).toEqual(['F1', 'F2', 'F3']);
+});
+
 describe('to saker om den samme posten', () => {
   const iKoe3 = [...BARE_V1, bestridelsen(3, 1, ['V2'])];
   const kravetIKoe3 = krav([mot('V2', 80_000)], { n: 3 });

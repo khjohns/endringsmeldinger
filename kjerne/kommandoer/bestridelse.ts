@@ -635,11 +635,15 @@ export function kravetIBestridelsen(
  */
 export function medBestridteUtsagn<K extends Kommando>(k: K, u: Utledning): K {
   if (k.type !== 'krav' || k.spor !== 'frist' || !u.bestridelsen) return k;
-  // Før det første kravet er ingen post trukket eller avslått.
-  const staar = alleKravene(u, 'frist').length ? virksommeBestridelser(u) : u.bestridelsen.utsagn;
+  const alle = u.bestridelsen.utsagn;
+  const krevd = alleKravene(u, 'frist').flatMap((krav) => utsagneneDetGjelder(alle, { krav }));
+  const virker = virksommeBestridelser(u);
+  // Det er krevd noe for utsagnet før, og det er ikke lenger bestridt.
+  const erOver = (b: BestridtUtsagn) =>
+    !virker.includes(b) && krevd.some((x) => gjelderSammePost(b, x));
   const frister = innholdIFristen(k).frister.map((f) => {
     if (f.bestrider) return f;
-    const mot = utsagneneFristenGjelder(f, u.bestridelsen!.utsagn, (b) => !staar.includes(b));
+    const mot = utsagneneFristenGjelder(f, alle, erOver);
     return mot?.length ? { ...f, bestrider: mot.map((b) => b.id) } : f;
   });
   return { ...k, innhold: { ...k.innhold, frister } };
