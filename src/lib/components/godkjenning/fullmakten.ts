@@ -24,9 +24,10 @@ export interface Fullmaktsvisning {
   fullmakt: Fullmakt;
 }
 
+type Nullbar = { blir_null?: boolean };
 type Svaret = {
   spor?: unknown;
-  vurderinger?: { resultat?: unknown; frister?: { blir_null?: boolean }[] };
+  vurderinger?: { resultat?: unknown; frister?: Nullbar[]; kravposter?: Nullbar[] };
 };
 
 const forholdet = (kommando: Record<string, unknown>) =>
@@ -93,9 +94,11 @@ export function fullmaktsvisning(
   const beloep = kroner(verdi.beloep);
   if (verdi.beloep === 0) {
     const resultat = forholdet(kommando);
-    // EO-U73 ledd 2: dagene som skal bli 0, er ikke et avslag.
+    // EO-U73 ledd 2: dager eller et beløp som skal bli 0, er ikke et avslag.
     const blirNull = ([kommando.svar].flat() as (Svaret | undefined)[]).some((s) =>
-      s?.vurderinger?.frister?.some((f) => f.blir_null)
+      [...(s?.vurderinger?.frister ?? []), ...(s?.vurderinger?.kravposter ?? [])].some(
+        (x) => x.blir_null
+      )
     );
     const avslag = resultat === 'avslaatt' || (resultat === undefined && !blirNull);
     return {

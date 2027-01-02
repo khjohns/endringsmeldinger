@@ -640,7 +640,10 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   } catch (feil) {
     // Ingenting er lagret her, men svaret kan være sendt fra en annen fane imens.
     if (!(feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt)) {
-      const imens = await lukketImens().catch(() => null);
+      const imens = await lukketImens().catch((nyFeil: unknown) => {
+        loggFeil('Svaret kunne ikke leses på nytt', nyFeil, 'warn');
+        return utfallUsikkert();
+      });
       if (imens) return imens;
     }
     if (feil instanceof Stoppet) return feil.svar;
