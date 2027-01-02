@@ -68,7 +68,13 @@
     type Svarvalg,
   } from './kommandoer';
   import { fokuser } from './mangler';
-  import { brevet, nyttSvarIUtkastet, sisteKunnskapsdatoen, standpunktene } from './lesing';
+  import {
+    brevet,
+    nyttSvarIUtkastet,
+    sisteKunnskapsdatoen,
+    standpunktene,
+    svarsummene,
+  } from './lesing';
   import {
     type Skjemalinje,
     begrunnelserForTemaene,
@@ -143,11 +149,20 @@
       .filter(Boolean)
       .join('. ') || null;
   const medForm = $derived(poster.filter((p) => p.oppgjoersform));
-  const harRegel = $derived(poster.some(etterRegel));
+  // Snarveiene gjelder bare det byggherren ikke har besvart (spørsmål 31 i #3760).
+  const utenForm = $derived(
+    medForm.filter((p) => !harSvartPaaFormen(postvalget(valg, p.betegnelse), p))
+  );
+  const utenBeloep = $derived(
+    poster.filter((p) => {
+      const v = postvalget(valg, p.betegnelse);
+      return harBeloep(v, p) && v.beloep === null;
+    })
+  );
   const godkjennAlleFormerTekst = $derived(
-    !harRegel
+    !utenForm.some(etterRegel)
       ? SKJEMA.godkjennAlleFormer
-      : medForm.every(etterRegel)
+      : utenForm.every(etterRegel)
         ? SKJEMA.godkjennAlleFormerRegel
         : SKJEMA.godkjennAlleFormerBlandet
   );
@@ -192,15 +207,15 @@
       { omVarselet: null }
     );
   });
-  function godkjennAlleFormer() {
-    for (const p of medForm) {
-      const v = (valg.poster[p.betegnelse] ??= tomPost());
-      if (!harSvartPaaFormen(v, p)) v.form = 'godtar';
-    }
+  // Snarveien forsvinner når den er brukt, så fokus går til overskriften over kravpostene.
+  const tilKravpostene = () => fokuser(() => document.getElementById(`${uid}-sp-poster`));
+  async function godkjennAlleFormer() {
+    for (const p of utenForm) (valg.poster[p.betegnelse] ??= tomPost()).form = 'godtar';
+    await tilKravpostene();
   }
-  function godkjennAlle() {
-    for (const p of poster)
-      if (!etterRegel(p)) (valg.poster[p.betegnelse] ??= tomPost()).beloep ??= 'hele';
+  async function godkjennAlle() {
+    for (const p of utenBeloep) (valg.poster[p.betegnelse] ??= tomPost()).beloep = 'hele';
+    await tilKravpostene();
   }
 
   // Svaret uten begrunnelsene og forbeholdet, så det ikke regnes på nytt for hvert tegn i et
@@ -246,6 +261,18 @@
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'vederlag'));
+  const summene = $derived(nyttSvar ? svarsummene(nyttSvar, etter!) : null);
+  const sumrad = $derived(
+    summene && {
+      navn: summene.navn,
+      summer: [
+        { tekst: SKJEMA.summenIBrevet, beloep: kroner(summene.iBrevet) },
+        ...(summene.utenInnsigelsene === null
+          ? []
+          : [{ tekst: SKJEMA.summenUtenInnsigelsene, beloep: kroner(summene.utenInnsigelsene) }]),
+      ],
+    }
+  );
   // Standpunktene i svaret slik kjernen forhåndsviser det, med vilkårene i brevet.
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const postenFor = (s: Standpunkt) =>
@@ -970,18 +997,16 @@
         aktiv={poster.some((p) => foerstePunkt === p.betegnelse)}
       >
         <p class="dempet">{SKJEMA.ettSvarPerPost}</p>
-        <div class="snarveier">
-          {#if medForm.length}
-            <Knapp variant="lenke" iFlukt onclick={godkjennAlleFormer}
-              >{godkjennAlleFormerTekst}</Knapp
-            >
-          {/if}
-          {#if poster.some((p) => !etterRegel(p))}
-            <Knapp variant="lenke" iFlukt onclick={godkjennAlle}
-              >{harRegel ? SKJEMA.godkjennAlleFaste : SKJEMA.godkjennAlle}</Knapp
-            >
-          {/if}
-        </div>
+        {#if utenForm.length || utenBeloep.length}<div class="snarveier">
+            {#if utenForm.length}
+              <Knapp variant="lenke" iFlukt onclick={godkjennAlleFormer}
+                >{godkjennAlleFormerTekst}</Knapp
+              >
+            {/if}
+            {#if utenBeloep.length}
+              <Knapp variant="lenke" iFlukt onclick={godkjennAlle}>{SKJEMA.godkjennAlle}</Knapp>
+            {/if}
+          </div>{/if}
         <Postliste
           bind:this={postliste}
           bind:valgt={valgtPost}
@@ -995,6 +1020,7 @@
           {leselinje}
           foersteFelt={foersteFeltet}
           valgene={postvalgene}
+          {sumrad}
         />
       </Spoersmaal>
     {:else if poster[0]}

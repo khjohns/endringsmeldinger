@@ -187,7 +187,7 @@ it('unntak gjelder per frist og punkt. Én gjenværende tapsgrunn beholder talle
   await motVarsel();
   await hindret();
   await begrens();
-  await knapp('Godkjenn alle dagene');
+  await knapp('Godkjenn dagene som gjenstår');
   await skriv(/Dagene du måtte forstå/, '8');
   await knapp('Endre');
   await skriv(tap, '4');

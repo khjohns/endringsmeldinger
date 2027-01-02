@@ -216,7 +216,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   // Arbeidsvalg 2 i #2507: seksjonene står i brevets rekkefølge (LV-U89), uten brevets nummer
   // (svar A i #2719).
   const godkjennAlle = () =>
-    fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Godkjenn dagene som gjenstår' }));
   const titlene = () =>
     [...document.querySelectorAll('h3[id*="-sp-"]')].map((h) => h.textContent?.trim() ?? '');
 
@@ -352,10 +352,10 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(punkt.queryByRole('textbox')).toBeNull();
   });
 
-  it('«Godkjenn alle dagene» ved overskriften gir én vurdering per frist med de krevde dagene (KA-U74, #3142)', async () => {
+  it('«Godkjenn dagene som gjenstår» ved overskriften gir én vurdering per frist med de krevde dagene (KA-U74, #3142)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
     await svarPaaHeleKravet('Ja');
-    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn dagene som gjenstår' }));
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).toEqual({
@@ -366,12 +366,14 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     });
   });
 
-  it('«Godkjenn alle dagene» beholder dagene byggherren alt har svart for en frist, og fyller ut den andre (forventet resultat 1 i #3760)', async () => {
+  it('«Godkjenn dagene som gjenstår» beholder dagene byggherren alt har svart for en frist, og fyller ut den andre (forventet resultat 1 i #3760)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
     await svarPaaHeleKravet('Ja');
     await fireEvent.click(screen.getAllByRole('radio', { name: 'Noen' })[0]!);
     await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '7' } });
-    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn dagene som gjenstår' }));
+    expect(screen.queryByRole('button', { name: 'Godkjenn dagene som gjenstår' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Fristforlengelse' })).toHaveFocus();
     await seBrevet();
     expect(vurderingen(sendt).frister).toEqual([{ dager: 7 }, { dager: 10 }]);
   });
@@ -379,7 +381,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   it('kravet spesifisert for sent ber om dagene byggherren måtte forstå i fristen, og de står i vurderingen (D-5)', async () => {
     const sendt = await svarskjemaet(medFristkrav);
     await svarPaaHeleKravet('Nei, dagene begrenses');
-    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn dagene som gjenstår' }));
     const felt = screen.getByLabelText(
       'Dagene du måtte forstå at totalentreprenøren hadde krav på'
     );
@@ -951,7 +953,7 @@ describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt sv
   const svarene = () =>
     within(screen.getByRole('group', { name: SPESIFISERINGEN })).getAllByRole('radio');
   const alleDagene = () =>
-    fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Godkjenn dagene som gjenstår' }));
 
   it('krever først svar om spesifiseringen og deretter dagene når innsigelsen gjentas', async () => {
     const valg = nyttSvar(medInnsigelsenMotDagene);

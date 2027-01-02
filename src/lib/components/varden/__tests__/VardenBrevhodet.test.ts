@@ -364,8 +364,8 @@ it('et svar med innsigelse mot varselet i brev 2 og på kravet i brev 3 viser be
       { name: 'Varselet kom for sent' }
     )
   );
-  await klikk(/^Godkjenn fast sum for alle/);
-  await klikk('Godkjenn alle beløpene');
+  await klikk(/^Godkjenn fast sum for kravpostene/);
+  await klikk('Godkjenn beløpene som gjenstår');
   await klikk(/P2/);
   await fireEvent.click(
     within(screen.getByRole('group', { name: /34\.1\.3/ })).getByRole('radio', {

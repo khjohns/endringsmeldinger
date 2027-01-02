@@ -272,6 +272,20 @@ async function bilderIToBredder(side: Side, sti: string) {
   await side.setViewportSize({ width: 1440, height: 900 });
 }
 
+/** Meldingen om ukjent utfall synes i vinduet på smal skjerm uten å bla, rett over knappen, og står ett sted (#3760). */
+async function ukjentUtfallOverKnappen(side: Side, sti: string) {
+  await side.setViewportSize({ width: 390, height: 844 });
+  await side.waitForTimeout(500);
+  await side.screenshot({ path: `${sti}-390-vinduet.png` });
+  const meldingen = side.getByText(/^Vi vet ikke om .* ble sendt$/);
+  const antall = await meldingen.count();
+  const m = await side.getByRole('alert').filter({ has: meldingen }).boundingBox();
+  const k = await side.getByRole('button', { name: 'Prøv å sende igjen' }).boundingBox();
+  if (antall !== 1 || !m || !k || m.y < 0 || m.y + m.height > k.y || k.y + k.height > 844)
+    throw new Error(`Meldingen står ikke i vinduet rett over knappen: ${JSON.stringify({ antall, m, k })}`);
+  await side.setViewportSize({ width: 1440, height: 900 });
+}
+
 /** Tidslinja ved siden av skjemaet har tekstene i `forventet`. */
 async function tidslinjaHar(side: Side, forventet: string[]) {
   const tidslinja = side.getByRole('region', { name: 'Tidslinje', exact: true }).first();
@@ -5670,6 +5684,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       krev((await te.getByRole('checkbox', { name: /kontrollert brevet/ }).count()) === 0, 'Avkrysningen står ved «Prøv å sende igjen»');
       krev((await te.getByText('Settes ved sending').count()) === 1, 'Brevet har en dato selv om utfallet er ukjent');
       await bilderIToBredder(te, `${ut}/uten-svar-i-30-sekunder`);
+      await ukjentUtfallOverKnappen(te, `${ut}/uten-svar-i-30-sekunder`);
       await kontrollerAxe(te, 'brevet etter 30 sekunder');
       await sporet(/^Fristforlengelse/).click();
       await te.getByRole('heading', { name: /^Fristforlengelse/, level: 2 }).waitFor(vent);
@@ -5687,6 +5702,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Vi vet ikke om brevet ble sendt').waitFor(vent);
       krev((await te.getByText('Utkast · ikke sendt').count()) === 0, 'Brevet sier at det ikke er sendt');
       await bilderIToBredder(te, `${ut}/brevet-etter-ny-lasting`);
+      await ukjentUtfallOverKnappen(te, `${ut}/brevet-etter-ny-lasting`);
       await kontrollerAxe(te, 'brevet etter en ny lasting');
       await te.unroute(/\/kommandoer$/);
       await te.getByRole('button', { name: 'Prøv å sende igjen' }).click();
@@ -5712,6 +5728,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.reload();
       await ukjent.waitFor(vent);
       await bilderIToBredder(bh, `${ut}/endringsordren-etter-ny-lasting`);
+      await ukjentUtfallOverKnappen(bh, `${ut}/endringsordren-etter-ny-lasting`);
       await kontrollerAxe(bh, 'endringsordren med ukjent utfall etter en ny lasting');
       svaret = 'vent';
       await bh.getByRole('button', { name: 'Prøv å sende igjen' }).click();

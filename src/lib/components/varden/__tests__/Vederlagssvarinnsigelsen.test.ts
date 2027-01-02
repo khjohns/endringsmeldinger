@@ -233,8 +233,8 @@ it('en kravpost innsigelsen ikke gjelder, har den ikke som vilkår i panelet (VS
     { ...fastSum('Forstyrrelser', 100000), saerskilt: 'produktivitet' },
   ]);
   await velg(HOVEDVARSELET, 'Varselet kom for sent');
-  await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn fast sum for alle/ }));
-  await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn alle beløpene/ }));
+  await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn fast sum for kravpostene/ }));
+  await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn beløpene som gjenstår/ }));
   await fireEvent.click(screen.getByRole('button', { name: /P2$/ }));
   await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
   await fireEvent.click(screen.getByRole('checkbox', { name: /gjelder ikke kravposten/ }));
@@ -472,14 +472,14 @@ describe('snarveiene fyller bare ut det byggherren ikke har besvart (#3760)', ()
   const medP2 = (p2: Partial<Svarvalg['poster'][string]>): Svarvalg =>
     reaktiv({ ...tomtSvar(), poster: { P2: { ...tomPost(), ...p2 } } });
 
-  it('«Godkjenn alle beløpene» beholder 20 000 av 40 000 kr for P2 og godkjenner hele P1', async () => {
+  it('«Godkjenn beløpene som gjenstår» beholder 20 000 av 40 000 kr for P2 og godkjenner hele P1', async () => {
     const f = await skjemaet(
       [fastSum('Betong', 100000), fastSum('Pumping', 40000)],
       false,
       medP2({ form: 'godtar', beloep: 'deler', delbeloep: '20 000' })
     );
-    await snarveien(/^Godkjenn fast sum for alle/);
-    await snarveien(/^Godkjenn alle beløpene/);
+    await snarveien(/^Godkjenn fast sum for kravpostene/);
+    await snarveien(/^Godkjenn beløpene som gjenstår/);
     expect((await f.sendes()).kravposter).toMatchObject([
       { aksepterer: true, godkjent_beloep: 100000 },
       { aksepterer: true, godkjent_beloep: 20000 },
@@ -492,8 +492,8 @@ describe('snarveiene fyller bare ut det byggherren ikke har besvart (#3760)', ()
       false,
       medP2({ form: 'regningsarbeid' })
     );
-    await snarveien(/^Godkjenn fast sum for alle/);
-    await snarveien(/^Godkjenn alle beløpene/);
+    await snarveien(/^Godkjenn fast sum for kravpostene/);
+    await snarveien(/^Godkjenn beløpene som gjenstår/);
     expect((await f.sendes()).kravposter).toMatchObject([
       { aksepterer: true, godkjent_beloep: 100000 },
       { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' },
@@ -506,11 +506,112 @@ describe('snarveiene fyller bare ut det byggherren ikke har besvart (#3760)', ()
       false,
       medP2({ kreverTilbud: true, omVarselet: 'ingen' })
     );
-    await snarveien(/^Godkjenn fast sum og godta/);
-    await snarveien(/^Godkjenn alle kravpostene med fast sum/);
+    await snarveien(/^Godkjenn fast sum for kravpostene/);
+    await snarveien(/^Godkjenn beløpene som gjenstår/);
     expect((await f.sendes()).kravposter[1]).toMatchObject({
       aksepterer: false,
       krever_tilbud: true,
     });
+  });
+
+  it('med fast sum og regningsarbeid ubesvart sier snarveien at den gjelder begge, og den forsvinner når begge er besvart (spørsmål 31 i #3760)', async () => {
+    await skjemaet(
+      [fastSum('Betong', 100000), { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' }],
+      false
+    );
+    await snarveien(/^Godkjenn fast sum og godta/);
+    expect(screen.queryByRole('button', { name: /^Godkjenn fast sum|^Godta oppgj/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Kravpostene' })).toHaveFocus();
+    await snarveien(/^Godkjenn beløpene/);
+    expect(screen.queryByRole('button', { name: /som gjenstår$/ })).toBeNull();
+  });
+
+  it('en kravpost der byggherren mener regningsarbeid, har ikke noe beløp som gjenstår (spørsmål 31 i #3760, KA-U72)', async () => {
+    await skjemaet(
+      [fastSum('Betong', 100000), fastSum('Pumping', 40000)],
+      false,
+      medP2({ form: 'regningsarbeid' })
+    );
+    await snarveien(/^Godkjenn beløpene/);
+    expect(screen.queryByRole('button', { name: /^Godkjenn beløpene/ })).toBeNull();
+  });
+});
+
+// Forventningene er svaret på spørsmål 30 i #3760, og «Sum med fast beløp» i brevet (LV-U122).
+describe('summene under kravpostene (#3760)', () => {
+  const svart = (p: Partial<Svarvalg['poster'][string]>) => ({
+    ...tomPost(),
+    form: 'godtar' as const,
+    ...p,
+  });
+  const medPostene = (poster: Svarvalg['poster']): Svarvalg =>
+    reaktiv({ ...tomtSvar(), omVarselet: 'for_sent', poster });
+  const summene = () =>
+    [...document.querySelectorAll('.sum dl > div')].map((x) =>
+      x.textContent!.replace(/\s+/g, ' ').trim()
+    );
+  const P2 = { ...fastSum('Forstyrrelser', 40000), saerskilt: 'produktivitet' };
+  const delvis = (beloep: string) => svart({ beloep: 'deler', delbeloep: beloep });
+
+  it('viser 110 000 kr i brevet, og 130 000 kr hvis ingen av innsigelsene fører frem', async () => {
+    await skjemaet(
+      [fastSum('Betong', 150000), P2],
+      true,
+      medPostene({
+        P1: delvis('100 000'),
+        P2: { ...delvis('30 000'), omSaerskiltVarsel: 'for_sent', begrenset: '10 000' },
+      })
+    );
+    expect(summene()).toEqual([
+      'Summen i brevet: 110 000 kr',
+      'Hvis ingen av innsigelsene fører frem: 130 000 kr',
+    ]);
+  });
+
+  it('er summene like, står bare summen i brevet', async () => {
+    await skjemaet(
+      [fastSum('Betong', 150000), fastSum('Pumping', 40000)],
+      true,
+      medPostene({ P1: delvis('100 000'), P2: delvis('30 000') })
+    );
+    expect(summene()).toEqual(['Summen i brevet: 130 000 kr']);
+  });
+
+  it('en kravpost etter regning er ikke med, og raden heter det samme som i brevet', async () => {
+    await skjemaet(
+      [
+        fastSum('Betong', 150000),
+        fastSum('Pumping', 40000),
+        { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' },
+      ],
+      true,
+      medPostene({
+        P1: delvis('100 000'),
+        P2: delvis('30 000'),
+        P3: svart({ omVarselet: 'ingen' }),
+      })
+    );
+    expect(screen.getByRole('heading', { name: 'Sum med fast beløp' })).toBeInTheDocument();
+    expect(summene()).toEqual(['Summen i brevet: 130 000 kr']);
+  });
+
+  it('med fast beløp i bare én kravpost har brevet ingen sum, og skjemaet heller ikke', async () => {
+    await skjemaet(
+      [fastSum('Betong', 150000), { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' }],
+      true,
+      medPostene({ P1: delvis('100 000'), P2: svart({ omVarselet: 'ingen' }) })
+    );
+    expect(punktene()).toContain('100 000 kr av 150 000 kr');
+    expect(summene()).toEqual([]);
+  });
+
+  it('mener byggherren regningsarbeid for begge, har raden ingen sum', async () => {
+    await skjemaet(
+      [fastSum('Betong', 150000), fastSum('Pumping', 40000)],
+      true,
+      medPostene({ P1: svart({ form: 'regningsarbeid' }), P2: svart({ form: 'regningsarbeid' }) })
+    );
+    expect(punktene()).toMatch(/regningsarbeid/i);
+    expect(summene()).toEqual([]);
   });
 });
