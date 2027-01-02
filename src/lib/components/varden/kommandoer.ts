@@ -192,6 +192,12 @@ const akseptIValget = (
         : undefined;
 type Formsvaret = Pick<Postvalg, 'form' | 'kreverTilbud'>;
 
+/** Byggherren har svart på oppgjørsformen, også når svaret bare er et krav om tilbud (KA-U71). */
+export const harSvartPaaFormen = (
+  p: Formsvaret,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
+): boolean => akseptIValget(p, post) !== undefined;
+
 /** Byggherren mener kontraktens enhetspriser der totalentreprenøren krever dem justert (VS-U148, VS-U158). */
 export const avslaarJusteringen = (
   p: Pick<Postvalg, 'form'>,
