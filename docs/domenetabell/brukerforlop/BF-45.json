@@ -330,15 +330,14 @@
           ]
         },
         {
-          "tekst": "Et nytt svar til godkjenning viser verdien for fullmakten for hver dagmulktbelagt frist, satsen ganger hverdagene, og en frist uten dagmulkt krever hele kjeden. Pakken til godkjenning er ikke bygget ennå (G-6).",
+          "tekst": "Et nytt svar til godkjenning viser verdien for fullmakten for hver dagmulktbelagt frist, satsen ganger alle dagene, og en frist uten dagmulkt krever hele kjeden. Pakken til godkjenning er ikke bygget ennå (G-6).",
           "kilde": [
             "GFK-U3",
             "GFK-U4",
-            "GFK-U17",
             "GFK-U19",
             "GFK-U20",
             "GFK-U21",
-            "GFK-U24"
+            "GFK-U55"
           ]
         }
       ]

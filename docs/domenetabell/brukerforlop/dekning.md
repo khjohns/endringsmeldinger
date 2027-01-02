@@ -137,11 +137,10 @@ på kilden, men har ingen kontroller ennå.
 | [GFK-U4](../../plans/vedtak.md#gfk-u4) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [GFK-U7](../../plans/vedtak.md#gfk-u7) | — | — | BF-06, BF-55, BF-56, BF-58 |
 | [GFK-U9](../../plans/vedtak.md#gfk-u9) | — | — | BF-56 |
-| [GFK-U17](../../plans/vedtak.md#gfk-u17) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [GFK-U19](../../plans/vedtak.md#gfk-u19) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [GFK-U20](../../plans/vedtak.md#gfk-u20) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
 | [GFK-U21](../../plans/vedtak.md#gfk-u21) | — | BF-45 bh-har-registrert-fremdriftsplanen | — |
-| [GFK-U24](../../plans/vedtak.md#gfk-u24) | — | BF-45 bh-har-registrert-fremdriftsplanen | BF-20 |
+| [GFK-U24](../../plans/vedtak.md#gfk-u24) | — | — | BF-20 |
 | [GFK-U26](../../plans/vedtak.md#gfk-u26) | — | BF-45 te-har-mottatt-svaret | — |
 | [GFK-U27](../../plans/vedtak.md#gfk-u27) | — | — | BF-20 |
 | [GFK-U28](../../plans/vedtak.md#gfk-u28) | — | — | BF-20 |
@@ -166,7 +165,7 @@ på kilden, men har ingen kontroller ennå.
 | [GFK-U52](../../plans/vedtak.md#gfk-u52) | — | — | BF-56 |
 | [GFK-U53](../../plans/vedtak.md#gfk-u53) | — | — | BF-56 |
 | [GFK-U54](../../plans/vedtak.md#gfk-u54) | — | — | BF-56 |
-| [GFK-U55](../../plans/vedtak.md#gfk-u55) | — | — | BF-06, BF-20, BF-56 |
+| [GFK-U55](../../plans/vedtak.md#gfk-u55) | — | BF-45 bh-har-registrert-fremdriftsplanen | BF-06, BF-20, BF-56 |
 | [GR-U1](../../plans/vedtak.md#gr-u1) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret | — |
 | [GR-U7](../../plans/vedtak.md#gr-u7) | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-08 te-har-mottatt-svaret, BF-44 bh-har-mottatt-kravet, BF-44 te-har-mottatt-svaret, BF-45 bh-har-mottatt-kravet, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-08 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-01V, BF-14 |
 | [GR-U8](../../plans/vedtak.md#gr-u8) | — | BF-44 te-har-mottatt-svaret | — |
