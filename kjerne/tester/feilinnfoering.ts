@@ -11759,6 +11759,8 @@ const MUTASJONER: Mutasjon[] = [
       'B6: 14 dager for F1 alene',
       'enigheten har også dagene F2 gir',
       'og svaret sier at dagene gjelder F1',
+      'står noen av dagene for frist 2 fra en annen post',
+      'har begge fristene også dager som står',
     ].map((test) => ({ test, melding: 'avvist: KRAVET_ER_LAVERE' })),
   },
   {
