@@ -28,6 +28,7 @@
     kraveneI,
     kravnavn,
     kravverdi,
+    medDageneSomStaar,
     postenMed,
     postfeil,
     postnummer,
@@ -76,7 +77,7 @@
   let svaret = $state<Record<string, string | null>>({});
 
   function sett(ny: Postvalg) {
-    valg = ny;
+    valg = medDageneSomStaar(valg, ny, sakene);
     onendret?.();
   }
 

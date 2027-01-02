@@ -166,14 +166,51 @@ export const egenPost = (v: Postvalg, krav: KravISkjemaet, id: string): Postvalg
 export const kraveneI = (post: Postutkast, sakene: readonly KoeISkjemaet[]) =>
   alleKravene(sakene).filter((k) => post.kravene.includes(k.noekkel));
 
-/** Fristene i en post om fristen: fristene i kravene den svarer på, hver én gang. */
+/**
+ * Fristene i en post om fristen: fristene i kravene den svarer på, hver én gang. Dagene som står, er
+ * summen for kravene, og `krevd` er `null` bare når ingen av dem krever noe for fristen.
+ */
 export function fristeneI(post: Postutkast, sakene: readonly KoeISkjemaet[]): KravfristISkjemaet[] {
   const frister = new Map<string, KravfristISkjemaet>();
   for (const k of kraveneI(post, sakene))
     if (k.spor === 'frist')
-      for (const f of k.frister) if (!frister.has(f.noekkel)) frister.set(f.noekkel, f);
+      for (const f of k.frister) {
+        const foer = frister.get(f.noekkel);
+        const staar = (foer?.staar ?? 0) + (f.staar ?? 0);
+        frister.set(f.noekkel, {
+          ...(foer ?? f),
+          krevd: foer?.krevd ?? f.krevd,
+          ...(staar ? { staar } : {}),
+        });
+      }
   return [...frister.values()];
 }
+
+/** Dagene skjemaet fyller ut for en frist det ikke er krevd noe for (EO-U84). */
+const ferdigUtfylt = (f: KravfristISkjemaet): string =>
+  f.krevd === null ? (f.staar?.toString() ?? '') : '';
+
+/**
+ * Valget etter en endring av hvilke krav postene svarer på. En frist byggherren ikke har skrevet noe for,
+ * får dagene som står i de nye kravene, og er tom når et av dem krever noe for fristen.
+ */
+export const medDageneSomStaar = (
+  foer: Postvalg,
+  etter: Postvalg,
+  sakene: readonly KoeISkjemaet[]
+): Postvalg => ({
+  ...etter,
+  poster: etter.poster.map((p) => {
+    const gammel = foer.poster.find((x) => x.id === p.id);
+    if (p.spor !== 'frist' || !gammel || p.kravene.join() === gammel.kravene.join()) return p;
+    const foerste = new Map(fristeneI(gammel, sakene).map((f) => [f.noekkel, ferdigUtfylt(f)]));
+    const dager = { ...p.dager };
+    for (const f of fristeneI(p, sakene))
+      if ((dager[f.noekkel] ?? '') === (foerste.get(f.noekkel) ?? ''))
+        dager[f.noekkel] = ferdigUtfylt(f);
+    return { ...p, dager };
+  }),
+});
 
 /** Kravene en post kan svare på: samme spor, og for vederlaget samme slags post (punkt 23). */
 export function kanInngaaI(post: Postutkast, krav: KravISkjemaet, sakene: readonly KoeISkjemaet[]) {

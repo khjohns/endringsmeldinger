@@ -48,6 +48,7 @@
     kommandoen,
     kravnavn,
     kravomtale,
+    medDageneSomStaar,
     medSaken,
     omfattet,
     postfeil,
@@ -293,7 +294,7 @@
 
   function fjern(sakIdSomFjernes: string) {
     const sak = sakene.find((s) => s.sakId === sakIdSomFjernes);
-    if (sak) valg = utenSaken(valg, sak);
+    if (sak) valg = medDageneSomStaar(valg, utenSaken(valg, sak), sakene);
     sakene = sakene.filter((s) => s.sakId !== sakIdSomFjernes);
     glemSvaretOmPaalegget();
     delete feil.sakene;

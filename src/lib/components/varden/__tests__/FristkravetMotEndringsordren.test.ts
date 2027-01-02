@@ -25,7 +25,17 @@ import {
   type KravISkjemaet,
 } from '#lib/kjernesak/endringsordre.ts';
 import Endringsordreposter from '../Endringsordreposter.svelte';
-import { kravverdi, medSaken, postkommandoene, type KoeISkjemaet } from '../endringsordre';
+import {
+  fristeneI,
+  inngaarI,
+  kravverdi,
+  medDageneSomStaar,
+  medSaken,
+  postkommandoene,
+  tattUt,
+  type KoeISkjemaet,
+  type Postvalg,
+} from '../endringsordre';
 import { kravetOgSvaretIFristen } from '../fristoversikt';
 import { brevene } from '../lesing';
 
@@ -164,6 +174,40 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
       [1, 17],
       [2, 9],
     ]);
+  });
+
+  it('svarer posten på et krav til om den samme fristen, må byggherren skrive det samlede antallet', async () => {
+    const fristen = { noekkel: 'f', navn: 'Overtakelse', betegnelse: 'Overtakelse' };
+    const saken = (noekkel: string, krevd: number | null, staar?: number): KoeISkjemaet => ({
+      sakId: noekkel,
+      tittel: noekkel,
+      sakskode: null,
+      versjon: 1,
+      journal: [],
+      kravene: [
+        {
+          noekkel,
+          sakId: noekkel,
+          gjelder: noekkel,
+          spor: 'frist',
+          frister: [{ ...fristen, krevd, ...(staar ? { staar } : {}) }],
+          enighet: null,
+        },
+      ],
+    });
+    const sakene = [saken('a', null, 5), saken('b', 10), saken('c', null, 3)];
+    const start = medSaken({ poster: [], avslag: [] }, sakene[0]!, () => 'p1');
+    const dagene = (v: Postvalg) => (v.poster[0] as { dager: Record<string, string> }).dager.f;
+    const med = (v: Postvalg, k: string) => medDageneSomStaar(v, inngaarI(v, 'p1', k), sakene);
+
+    expect(dagene(start)).toBe('5');
+    expect(dagene(med(start, 'c'))).toBe('8');
+    const samlet = med(start, 'b');
+    expect(dagene(samlet)).toBe('');
+    expect(fristeneI(samlet.poster[0]!, sakene)).toEqual([{ ...fristen, krevd: 10, staar: 5 }]);
+    expect(dagene(medDageneSomStaar(samlet, tattUt(samlet, 'p1', 'b'), sakene))).toBe('5');
+    const skrevet = { ...start, poster: [{ ...start.poster[0]!, dager: { f: '12' } }] } as Postvalg;
+    expect(dagene(med(skrevet, 'b'))).toBe('12');
   });
 });
 
