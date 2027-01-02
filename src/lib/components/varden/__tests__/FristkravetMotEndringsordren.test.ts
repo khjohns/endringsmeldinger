@@ -155,6 +155,31 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
     ).toBeInTheDocument();
   });
 
+  it('gir flere poster dagene som står, sier skjemaet at det er summen', async () => {
+    const steg = [
+      endringsordren(1, [], {
+        poster: [
+          posten('F1', [
+            [1, 10],
+            [2, 3],
+          ]),
+          posten('F2', [
+            [1, 5],
+            [2, 7],
+          ]),
+        ],
+      }),
+      bestridelsen(2, 1, ['F1', 'F2']),
+      kravet([[2, 12]]),
+    ];
+    visPosten(await postenISkjemaet(steg));
+    expect(
+      screen.getByText(
+        'De bestridte postene gir til sammen 15 dager. Totalentreprenøren krever ingen endring av dem.'
+      )
+    ).toBeInTheDocument();
+  });
+
   it('gjelder kravet om fristen bare F1, sier skjemaet at dagene i F2 skal med i antallet', async () => {
     const steg = [
       ...toFristerIF2,
@@ -225,6 +250,14 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
     expect(dagene(samlet)).toBe('');
     expect(fristeneI(samlet.poster[0]!, sakene)).toEqual([{ ...fristen, krevd: 10, staar: 5 }]);
     expect(dagene(medDageneSomStaar(samlet, tattUt(samlet, 'p1', 'b'), sakene))).toBe('5');
+    // En annen frist holder posten åpen mens kravet med de 5 dagene tas ut.
+    const annen = saken('d', 4);
+    (annen.kravene[0] as { frister: { noekkel: string }[] }).frister[0]!.noekkel = 'g';
+    const alle = [...sakene, annen];
+    const bytt = (v: Postvalg, ny: Postvalg) => medDageneSomStaar(v, ny, alle);
+    const medG = bytt(start, inngaarI(start, 'p1', 'd'));
+    const utenF = bytt(medG, tattUt(medG, 'p1', 'a'));
+    expect(dagene(bytt(utenF, inngaarI(utenF, 'p1', 'b')))).toBe('');
     const skrevet = { ...start, poster: [{ ...start.poster[0]!, dager: { f: '12' } }] } as Postvalg;
     expect(dagene(med(skrevet, 'b'))).toBe('12');
   });

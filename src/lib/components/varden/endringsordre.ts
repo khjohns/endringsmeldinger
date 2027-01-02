@@ -181,6 +181,9 @@ export function fristeneI(post: Postutkast, sakene: readonly KoeISkjemaet[]): Kr
           ...(foer ?? f),
           krevd: foer?.krevd ?? f.krevd,
           ...(staar ? { staar } : {}),
+          ...(foer?.staarIFlere || f.staarIFlere || (foer?.staar && f.staar)
+            ? { staarIFlere: true as const }
+            : {}),
         });
       }
   return [...frister.values()];
@@ -205,7 +208,12 @@ export const medDageneSomStaar = (
     if (p.spor !== 'frist' || !gammel || p.kravene.join() === gammel.kravene.join()) return p;
     const foerste = new Map(fristeneI(gammel, sakene).map((f) => [f.noekkel, ferdigUtfylt(f)]));
     const dager = { ...p.dager };
-    for (const f of fristeneI(p, sakene))
+    const fristene = fristeneI(p, sakene);
+    const iPosten = new Set(fristene.map((f) => f.noekkel));
+    // Dagene skjemaet fylte ut, blir ikke liggende til et senere krav om den samme fristen.
+    for (const [noekkel, utfylt] of foerste)
+      if (!iPosten.has(noekkel) && dager[noekkel] === utfylt) delete dager[noekkel];
+    for (const f of fristene)
       if ((dager[f.noekkel] ?? '') === (foerste.get(f.noekkel) ?? ''))
         dager[f.noekkel] = ferdigUtfylt(f);
     return { ...p, dager };

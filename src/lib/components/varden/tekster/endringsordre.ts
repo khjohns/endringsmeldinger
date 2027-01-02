@@ -127,8 +127,8 @@ export const ENDRINGSORDREN = haerdet({
   etterSvaret: (dager: string, frist: string) =>
     `Etter byggherrens svar er det ${dager} for ${frist}.`,
   /** EO-U84: dagene i de bestridte postene som det ikke er krevd noe for. */
-  staarUendret: (dager: string) =>
-    `Posten som er bestridt, gir ${dager}. Totalentreprenøren krever ingen endring av dem.`,
+  staarUendret: (dager: string, flere: boolean) =>
+    `${flere ? 'De bestridte postene gir til sammen' : 'Posten som er bestridt, gir'} ${dager}. Totalentreprenøren krever ingen endring av dem.`,
   medDagerSomStaar: (dager: string) =>
     `De bestridte postene gir også ${dager} som totalentreprenøren ikke krever endret. Ta dem med i antallet.`,
   avvikerFraDagene: 'Posten avviker fra dagene i byggherrens svar.',

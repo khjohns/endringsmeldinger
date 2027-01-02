@@ -129,6 +129,8 @@ export interface KravfristISkjemaet {
   krevd: number | null;
   /** Dagene de bestridte postene gir for fristen uten at det er krevd noe for dem. Posten skal ha dem med. */
   staar?: number;
+  /** `staar` er summen fra flere poster. */
+  staarIFlere?: true;
 }
 
 /**
@@ -268,10 +270,18 @@ export function kraveneIKoeSaken(
       });
       const { krevd, uendret } = fristeneTilPosten(u, k);
       const krevde = new Set(krevd.map(fristnoekkel));
-      const staar = new Map(uendret.map((x) => [fristnoekkel(x.frist), x.blir]));
+      const staar = new Map(uendret.map((x) => [fristnoekkel(x.frist), x]));
       const medStaar = (f: Omit<Postfrist, 'dager'>) => {
         const dagene = staar.get(fristnoekkel(f));
-        return { ...fristen(f), ...(dagene === undefined ? {} : { staar: dagene }) };
+        return {
+          ...fristen(f),
+          ...(dagene === undefined
+            ? {}
+            : {
+                staar: dagene.blir,
+                ...(dagene.staar.length > 1 ? { staarIFlere: true as const } : {}),
+              }),
+        };
       };
       return {
         ...felles,

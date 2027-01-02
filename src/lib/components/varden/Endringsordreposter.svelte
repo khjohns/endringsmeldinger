@@ -334,7 +334,7 @@
             ? ENDRINGSORDREN.antallDagerSamlet
             : ENDRINGSORDREN.antallDager}
         hjelp={f.krevd === null && f.staar !== undefined
-          ? ENDRINGSORDREN.staarUendret(dager(f.staar))
+          ? ENDRINGSORDREN.staarUendret(dager(f.staar), f.staarIFlere === true)
           : avtalt !== undefined
             ? (medEndringsordren ? ENDRINGSORDREN.etterSvaret : ENDRINGSORDREN.svaretGa)(
                 dager(avtalt),
