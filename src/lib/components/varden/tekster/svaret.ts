@@ -19,7 +19,7 @@ import type {
 } from '#kjerne/typer.ts';
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
+import { BREVSTEG, brevref, brevrefStor, formnavn, ukjentOmSendt } from './felles';
 import { dato, kl, haerdet, samlet } from './format';
 
 export { FEILET_VED_VARSELET, stor, unntatteFristerISvaret, varseltema };
@@ -487,8 +487,7 @@ export const SENDEFEIL = haerdet({
 });
 
 export const USIKKERT_UTFALL = haerdet({
-  tittel: 'Vi vet ikke om brevet ble sendt',
-  forklaring: 'Brevet sendes ikke to ganger.',
+  ...ukjentOmSendt('brevet', 'brevet', 'det'),
   proevIgjen: 'Prøv å sende igjen',
 });
 

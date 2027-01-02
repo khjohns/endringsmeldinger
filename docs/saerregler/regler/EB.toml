@@ -550,8 +550,8 @@ tema = ["fristberegning", "endringsordren og flere saker"]
 [[regel]]
 id = "EB-35"
 steg = 6
-regel = "En post gjengir et sammenfall om dagene bare når den gjelder fristkravet i én sak og har de samme dagene for de samme fristene. Ellers er den byggherrens tilbud. En post for flere saker gjengir aldri et sammenfall. En post om vederlaget er alltid et tilbud, også når den har beløpet det er sammenfall om."
-sted = ["kjerne/kommandoer/poster.ts:gjengirEnigheten", "kjerne/kommandoer/poster.ts:postene"]
+regel = "En post gjengir et sammenfall om dagene bare når den gjelder fristkravet i én sak og har de samme dagene for de samme fristene. Ellers er den byggherrens tilbud. En post for flere saker gjengir aldri et sammenfall. En post om vederlaget er alltid et tilbud, også når den har beløpet det er sammenfall om. Brevet ser på dagene for hver frist: Det viser til brevet der dagene ble avklart, og nevner fristene når det ikke gjelder alle i posten. Dagene som ikke er avklart før, er byggherrens tilbud."
+sted = ["kjerne/kommandoer/poster.ts:gjengirEnigheten", "kjerne/kommandoer/poster.ts:postene", "kjerne/frosset/brevtekst.ts:endringsordretekst", "kjerne/spor/frist/utledning.ts:enighetenOmDagene"]
 belegg = ["EO-U52", "EO-U49 punkt 21 og 25"]
 utfall = "med videre"
 endring = "Fristen endres av posten når endringsordren er sendt, enten den gjengir et sammenfall eller ikke (EO-U77 punkt 1). Skillet påvirker da bare teksten i brevet. Ordet «enighet» blir «sammenfall» (OV-U150)."
@@ -559,7 +559,7 @@ grunn = "Feil i dag: En endringsordre som ikke gjengir et sammenfall, flytter ik
 dekning = "delvis"
 i_det_nye = "Poster i endringsordren: Modellen: Ordre endrer fristen (fristen). Teksten om at posten gjengir et sammenfall, mangler."
 tema = ["flere saker", "fristberegning", "fullmakt", "endringsordren og flere saker"]
-dekker = ["M:F2999l"]
+dekker = ["M:F2999l", "M:F3670b", "M:F3670c", "M:F3670d", "M:F3670e", "M:F3670f", "M:F3670g"]
 
 [[regel]]
 id = "EB-36"

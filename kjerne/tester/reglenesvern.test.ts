@@ -1,12 +1,12 @@
 /**
- * Vern for reglene i tabellen i #3647: fristen fullmakten i en annen sak regnes fra, forespørselen etter en
+ * Vern for reglene i tabellen i #3647: dagene som vises for seg i fristtabellen, forespørselen etter en
  * godtatt innsigelse, brevet om en rettet varseldato, varseldatoen i et bytte og en retting, byggherrens punkt i et
  * dokument og vedleggene.
  */
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { forlengetFrist, hverdagerIForlengelsen } from '../regler/hverdager.ts';
+import { forlengetFrist } from '../regler/hverdager.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Journalrad } from '../typer.ts';
@@ -44,7 +44,7 @@ function medSisteBrev(s: Sak, fra: string, til: string): Journalrad[] {
 }
 const dagenEtter = (dato: string) => forlengetFrist(dato, 1);
 
-describe('fristen fullmakten i en annen sak regnes fra (GFK-U29 punkt 7 og 8, EO-U77 punkt 4)', () => {
+describe('dagene som er godkjent, og ikke står i en endringsordre ennå (EO-U77 punkt 2)', () => {
   it('teller dagene byggherren har godkjent, og ikke dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram', async () => {
     const forloep: Forloep = {
       id: 'fullmakten',
@@ -73,12 +73,10 @@ describe('fristen fullmakten i en annen sak regnes fra (GFK-U29 punkt 7 og 8, EO
       ],
     };
     const u = await (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
-    const { forFullmakten: tattMed } = forlengelseneISakene([{ sakId: 'KOE-1', u }]);
-    expect(tattMed).toEqual([{ sakId: 'KOE-1', fristId: 1, dager: 4, grunnlag: 'godkjent' }]);
-    // Fristen 18.12.2026 blir 22.12. De 10 dagene i den andre saken er 23.12–1.1, uten 25., 26. og 27.12 og 1.1.
-    const fristen = forlengetFrist('2026-12-18', tattMed[0]!.dager);
-    expect(fristen).toBe('2026-12-22');
-    expect(hverdagerIForlengelsen(fristen, 10)).toBe(6);
+    const { ikkeIEndringsordre } = forlengelseneISakene([{ sakId: 'KOE-1', u }]);
+    expect(ikkeIEndringsordre).toEqual([
+      { sakId: 'KOE-1', fristId: 1, dager: 4, grunnlag: 'godkjent' },
+    ]);
   });
 });
 

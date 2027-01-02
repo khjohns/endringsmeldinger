@@ -309,7 +309,9 @@ function hindrer(
   const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev) : null;
   // En enighet brevet ikke kan vise til, kan ikke gjengis, og posten er da et tilbud.
   const enigheten =
-    enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null;
+    enighet && enighetsomtale
+      ? { holder: enighet.holder, brevet: enighetsomtale, avklart: enighet.avklart }
+      : null;
   // EO-U49 punkt 39, EO-U59 regel 6: de bestridte utsagnene som virker, med utsagnet i endringsordren.
   const bestridt = bestridteUtsagn(u, endringsordrene, kjerne);
   if (!Array.isArray(bestridt)) return { avvisning: bestridt };

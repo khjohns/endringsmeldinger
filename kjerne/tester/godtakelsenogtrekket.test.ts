@@ -259,7 +259,7 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     s.send(...svaret(s, 'forhold', INNSIGELSE));
     s.send(...svaret(s, 'vederlag', vurderingen(s, 'vederlag')));
     expect(teksten(s.send(...godta(s, 'vederlag')))).toContain(
-      'Totalentreprenøren er enig i beløpet, men ikke i byggherrens standpunkt til forholdet.'
+      'Totalentreprenøren godtar beløpet, men ikke byggherrens standpunkt til forholdet.'
     );
   });
 
@@ -280,12 +280,11 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(virkningene(s)).toEqual(['virksom', 'virksom']);
   });
 
-  it('FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt, men teller for fullmakten (EO-U77 punkt 1, 2 og 4, GR-U39)', () => {
+  it('FO-17: dagene i en betinget enighet flytter ikke fristen før en endringsordre er sendt (EO-U77 punkt 1 og 2)', () => {
     for (const s of [medNyttSammenfall(), sakenMedSammenfall(AVSLAG)]) {
       const dager = [{ sakId: 'KOE-1', dager: 20, grunnlag: 'avtalt_betinget' }];
       expect(forlengelseneISakene([{ sakId: 'KOE-1', u: s.u() }])).toMatchObject({
         iEndringsordrene: [],
-        forFullmakten: dager,
         ikkeIEndringsordre: dager,
         ikkeTattMed: [],
       });

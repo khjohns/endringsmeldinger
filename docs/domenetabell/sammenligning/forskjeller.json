@@ -492,9 +492,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "517fe5aa1cf84f13"
+    "naa": "689d64ff7596282f"
    },
    "KOE-2 forholdet": {
     "vedtak": [
@@ -551,9 +552,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "aff7198b9fc713da"
+    "naa": "d44e468419e53219"
    },
    "KOE-2 vederlaget": {
     "vedtak": [
@@ -596,9 +598,10 @@
     "vedtak": [
      "LV-U88",
      "LV-U117",
-     "EO-U67"
+     "EO-U67",
+     "LV-U126"
     ],
-    "naa": "40e0a2221887d696"
+    "naa": "bf6450f650efd040"
    },
    "Rapporten": {
     "vedtak": [
@@ -619,9 +622,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "517fe5aa1cf84f13"
+    "naa": "689d64ff7596282f"
    },
    "KOE-2 vederlaget": {
     "vedtak": [
@@ -642,9 +646,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "aff7198b9fc713da"
+    "naa": "d44e468419e53219"
    },
    "KOE-2 vederlaget": {
     "vedtak": [
@@ -711,9 +716,10 @@
      "VS-U165",
      "OV-U115",
      "LV-U108",
-     "MM-U79"
+     "MM-U79",
+     "LV-U126"
     ],
-    "naa": "dcc28dcb02c34a43"
+    "naa": "4443669dbb9e3034"
    },
    "KOE-17 brev 7": {
     "vedtak": [
@@ -851,16 +857,18 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "fab7c225d537e977"
+    "naa": "7bfe86ce3b50c916"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "f024efeb8fa3b34e"
+    "naa": "16737467a2458bd5"
    },
    "KOE-2 vederlaget": {
     "vedtak": [
@@ -1286,17 +1294,19 @@
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "9509d01b436e11c0"
+    "naa": "1d487603574e8214"
    },
    "EO-21 brev 1": {
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "d3a11c83ca593d09"
+    "naa": "26f5df8bd4728a6a"
    },
    "EO-14 endringsordren": {
     "vedtak": [
@@ -1346,17 +1356,19 @@
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "9509d01b436e11c0"
+    "naa": "1d487603574e8214"
    },
    "EO-21 brev 1": {
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "53eb52a7cc002049"
+    "naa": "45c8436b5e671bad"
    },
    "EO-14 endringsordren": {
     "vedtak": [
@@ -1414,9 +1426,10 @@
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "84938ec465d27d02"
+    "naa": "8f53ac8ceae886fc"
    },
    "EO-14 endringsordren": {
     "vedtak": [
@@ -1454,9 +1467,10 @@
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "84938ec465d27d02"
+    "naa": "8f53ac8ceae886fc"
    },
    "EO-14 endringsordren": {
     "vedtak": [
@@ -1494,9 +1508,10 @@
     "vedtak": [
      "OV-U152",
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "e0bd6adad0024a80"
+    "naa": "a855e02a06e6144b"
    },
    "EO-1 endringsordren": {
     "vedtak": [
@@ -1956,9 +1971,10 @@
      "VS-U165",
      "OV-U115",
      "LV-U108",
-     "MM-U79"
+     "MM-U79",
+     "LV-U126"
     ],
-    "naa": "dcc28dcb02c34a43"
+    "naa": "4443669dbb9e3034"
    },
    "KOE-17 vederlaget": {
     "vedtak": [
@@ -1998,9 +2014,10 @@
      "VS-U165",
      "OV-U115",
      "LV-U108",
-     "MM-U79"
+     "MM-U79",
+     "LV-U126"
     ],
-    "naa": "4d9023daa511a64e"
+    "naa": "b6af22de4763444d"
    },
    "KOE-17 vederlaget": {
     "vedtak": [
@@ -2496,9 +2513,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "517fe5aa1cf84f13"
+    "naa": "689d64ff7596282f"
    }
   }
  },
@@ -2507,9 +2525,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "5474879f92d3dc08"
+    "naa": "382273b4bd6ae532"
    },
    "KOE-2 brev 3": {
     "vedtak": [
@@ -2732,23 +2751,26 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "83e939b3c2369c94"
+    "naa": "23fa7cb5ab44c63e"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "bd688b4580c5e030"
+    "naa": "85f9ac74c4bddd23"
    },
    "EO-4 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "e7c0f452c2e758e4"
+    "naa": "b07ac49dcad3c7fa"
    },
    "KOE-8 vederlaget": {
     "vedtak": [
@@ -3428,9 +3450,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "dff77b9029a4883e"
+    "naa": "10a8599231fcdc30"
    }
   }
  },
@@ -3439,16 +3462,18 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "be91da8a13dce2cc"
+    "naa": "aebe7df09d4b5c27"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "081c2c23bd516a45"
+    "naa": "fd61f30f540f56f5"
    }
   }
  },
@@ -3457,16 +3482,18 @@
    "EO-30 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "145b0646deb04e02"
+    "naa": "f4bc44837261941d"
    },
    "EO-31 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "9b3b7ff0be677a04"
+    "naa": "cf54501afdaf310a"
    }
   }
  },
@@ -3475,16 +3502,18 @@
    "EO-40 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "4777e2ff29ac9abc"
+    "naa": "c313d5ff617224d6"
    },
    "EO-41 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "998ab25c2195288e"
+    "naa": "9ce794a72f266da2"
    }
   }
  },
@@ -3493,23 +3522,26 @@
    "EO-40 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "4777e2ff29ac9abc"
+    "naa": "c313d5ff617224d6"
    },
    "EO-41 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "002e9feb052f168a"
+    "naa": "511a60b63143127b"
    },
    "EO-42 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "5415b9a9d4b87ebc"
+    "naa": "2742c0c1d81104fc"
    }
   }
  },
@@ -3518,16 +3550,18 @@
    "EO-40 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "4777e2ff29ac9abc"
+    "naa": "c313d5ff617224d6"
    },
    "EO-41 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "2ed82df135417583"
+    "naa": "6dcba56a02593dcb"
    }
   }
  },
@@ -3536,23 +3570,26 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "655aa946e9cec27a"
+    "naa": "9b804cc1fdc9753e"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "b30ac0319b246fcb"
+    "naa": "3f8a4701157db834"
    },
    "EO-25 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "e7785a26d1a80954"
+    "naa": "00e203be1aa3c2c9"
    }
   }
  },
@@ -3561,23 +3598,26 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "655aa946e9cec27a"
+    "naa": "9b804cc1fdc9753e"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "9426d8f0fd4b3ef6"
+    "naa": "a97b86fd2544298d"
    },
    "EO-25 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "b1ea132fde229db6"
+    "naa": "bc4dcd26ba8fee2e"
    }
   }
  },
@@ -3586,16 +3626,18 @@
    "EO-16 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "2cf1ceffc3cf60d7"
+    "naa": "c7d467e5657c931c"
    },
    "EO-22 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "46d172ee540ccaba"
+    "naa": "6f0e32a2c005bb95"
    }
   }
  },
@@ -3604,16 +3646,18 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "ce07722226e80484"
+    "naa": "87b0b1731d37744c"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "a41cb2ef4689bf06"
+    "naa": "51e28baa7527f720"
    }
   }
  },
@@ -3622,16 +3666,18 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "ce07722226e80484"
+    "naa": "87b0b1731d37744c"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "a7e6f9347e28d2e8"
+    "naa": "b3900014224ac81e"
    }
   }
  },
@@ -3640,16 +3686,18 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "636dda66ca5fcd1d"
+    "naa": "dfad5e80f667b44b"
    },
    "EO-30 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "5be445efd133fd14"
+    "naa": "bbdaf54f59776758"
    }
   }
  },
@@ -3658,9 +3706,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "97e8bc8653cc4af7"
+    "naa": "15c6e019b6c43b0f"
    },
    "EO-2 brev 1": {
     "vedtak": [
@@ -3713,16 +3762,18 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "f8db85f0da3146df"
+    "naa": "38683429419546d0"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "f09cb35f3ad9a1bd"
+    "naa": "939693c76d741fd5"
    }
   }
  },
@@ -3731,23 +3782,26 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "f8db85f0da3146df"
+    "naa": "38683429419546d0"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "611851a8a77a825c"
+    "naa": "00cd4016c23d2da8"
    },
    "EO-3 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "68ae1290bb0195d9"
+    "naa": "b45e9cd100f56c8d"
    }
   }
  },
@@ -3756,9 +3810,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "7c8d32c4f142c1f6"
+    "naa": "e24d57197f1dcd23"
    }
   }
  },
@@ -3767,23 +3822,26 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "3b65b529353269ca"
+    "naa": "9bdb05c2d97e96f3"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "c384e4cc377a0806"
+    "naa": "02672cf1de92f6f7"
    },
    "EO-30 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "cd9ea2c747bc76cc"
+    "naa": "6dc5e45d8aea21db"
    }
   }
  },
@@ -3792,23 +3850,26 @@
    "EO-10 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "57cbb1f0c5618549"
+    "naa": "4972ef9a7f729060"
    },
    "EO-20 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "4133b8fcc4d0188b"
+    "naa": "013fddebc364c95c"
    },
    "EO-30 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "179d34eee92917da"
+    "naa": "d73eafd753d0797e"
    }
   }
  },
@@ -3817,16 +3878,18 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "f8db85f0da3146df"
+    "naa": "38683429419546d0"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "5bd4dc44d4d215d4"
+    "naa": "49cf99dc3bb3d766"
    }
   }
  },
@@ -3835,16 +3898,18 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "f8db85f0da3146df"
+    "naa": "38683429419546d0"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "6aa617b970adfd71"
+    "naa": "c6b1b788a587fad6"
    }
   }
  },
@@ -3853,16 +3918,18 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "97e8bc8653cc4af7"
+    "naa": "15c6e019b6c43b0f"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "36141de87a7274a8"
+    "naa": "b40543b5950cd0b2"
    }
   }
  },
@@ -3871,9 +3938,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "5ed842b292afb914"
+    "naa": "8f70606859c551e9"
    }
   }
  },
@@ -3882,9 +3950,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "27e1d2b368889041"
+    "naa": "3327a4b60dc1c6ba"
    }
   }
  },
@@ -3893,9 +3962,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "d873588582631d93"
+    "naa": "2b533b27254b6ebe"
    }
   }
  },
@@ -3904,16 +3974,18 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "e672bcee2d2daa30"
+    "naa": "8680696db0c45b98"
    },
    "EO-3 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "99e6ed42288a27ef"
+    "naa": "8a19bec4cdbe181e"
    }
   }
  },
@@ -3922,23 +3994,26 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "b8ca471a03cd3923"
+    "naa": "fff415e7ad7f2bbd"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "617376a758f9153d"
+    "naa": "5218d9bf93a0fa76"
    },
    "EO-3 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "6f5f10057e80ffbe"
+    "naa": "b06737411d15d1d3"
    }
   }
  },
@@ -3947,16 +4022,18 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "cb2bb60881ad2f8a"
+    "naa": "39b11f1f28ab8c22"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "ccc38b182efde5b2"
+    "naa": "18ae3d61b786901e"
    }
   }
  },
@@ -3965,9 +4042,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "517fe5aa1cf84f13"
+    "naa": "689d64ff7596282f"
    }
   }
  },
@@ -3976,9 +4054,10 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "517fe5aa1cf84f13"
+    "naa": "689d64ff7596282f"
    }
   }
  },
@@ -3987,23 +4066,26 @@
    "EO-1 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "28af319d09033cf6"
+    "naa": "a5be1a1f3013c03e"
    },
    "EO-2 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "864cedf66b6b2fdc"
+    "naa": "329eefb82ca6f3af"
    },
    "EO-3 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "374d40f1ee2d14c5"
+    "naa": "875cbfc5048aa744"
    }
   }
  },
@@ -4012,9 +4094,10 @@
    "EO-14 brev 1": {
     "vedtak": [
      "LV-U88",
-     "LV-U117"
+     "LV-U117",
+     "LV-U126"
     ],
-    "naa": "054513c2c2dfd6bb"
+    "naa": "7fb3b74c144cbedd"
    }
   }
  }

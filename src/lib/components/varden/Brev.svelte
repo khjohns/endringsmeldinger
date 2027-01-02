@@ -113,7 +113,15 @@
     aria-label={tittel}
   >
     {#if blankettramme}
-      <Blankettbrev ramme={blankettramme} {tittel} {avsnitt} {utkast} {tilGodkjenning} {dato} />
+      <Blankettbrev
+        ramme={blankettramme}
+        {tittel}
+        {avsnitt}
+        {utkast}
+        datoSettes={utkast || ukjentUtfall}
+        {tilGodkjenning}
+        {dato}
+      />
     {:else}
       {#if hode}<header class="hode">
           <div class="topp">

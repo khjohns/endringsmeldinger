@@ -75,8 +75,6 @@ export const GODKJENNINGEN = haerdet({
   ubegrensetFullmakt: 'Ubegrenset fullmakt',
   ingenVerdi: (beloep: string) =>
     `Brevet godkjenner ingen beløp eller dager. Verdien er derfor ${beloep}.`,
-  dagerUtenDagmulkt: (beloep: string) =>
-    `Fristforlengelsen i brevet har ingen hverdager med dagmulkt. Verdien er derfor ${beloep}.`,
   returnerUtenFullmakt: 'Returner brevet hvis du ikke har fullmakten',
   endret: 'Endret',
   foer: (hva: string) => `Før ${hva}`,
@@ -90,8 +88,7 @@ export const GODKJENNINGEN = haerdet({
   beloepetTotalentreprenoerenKrever: 'Beløpet totalentreprenøren krever',
   krevd: (spor: Kravspor) => `Kravet om ${KRAVET[spor]}`,
   godkjent: { vederlag: 'Vederlagsjustering', frist: 'Fristforlengelse' },
-  dagmulkten: (dager: string, hverdager: number, sats: string) =>
-    `${dager} gir ${hverdager} ${hverdager === 1 ? 'hverdag' : 'hverdager'} × ${sats} i dagmulkt`,
+  dagmulkten: (dager: string, sats: string) => `${dager} × ${sats} i dagmulkt`,
   sum: 'Sum',
   subsidiaertVederlag:
     'For vederlaget teller beløpet byggherren godkjenner hvis avslaget ikke fører frem.',

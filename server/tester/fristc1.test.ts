@@ -17,9 +17,7 @@ import { sakslinjen } from '../../kjerne/utledning/visning.ts';
 import { fullmaktsverdi } from '../fullmakt.ts';
 
 // Søndag 1. og 8. november teller ikke i verdien av dagene (GFK-U29 punkt 7).
-const frister = new Map([
-  [1, { dato: '2026-10-31', dagmulktbelagt: true, sats: 5000, tattMed: [], ikkeTattMed: [] }],
-]);
+const frister = new Map([[1, 5000]]);
 const krav = (dager: number) => ({ ...FRISTKRAV, innhold: { frister: [{ frist_id: 1, dager }] } });
 
 function medKrav() {
@@ -74,8 +72,8 @@ function medInnsigelse(s: Sak) {
   const brev = { type: 'brev', svar: begge };
   expect(s.avvisning('BH', brev)).toBeNull();
   expect(fullmaktsverdi(begge, s.u(), frister, KJERNE.regler)).toMatchObject({
-    beloep: 60000,
-    frister: [{ fristId: 1, dager: 14, hverdager: 12, verdi: 60000 }],
+    beloep: 70000,
+    frister: [{ fristId: 1, dager: 14, verdi: 70000 }],
   });
   return s.send('BH', brev);
 }
@@ -195,9 +193,9 @@ it('C1 – bare fristen krever hele fullmaktskjeden inntil nytt krav er sendt (G
   });
   s.send('TE', krav(7));
   expect(revisjon(s).verdi).toMatchObject({
-    beloep: 155000,
-    gulv: 155000,
-    frister: [{ fristId: 1, dager: 7, hverdager: 6, verdi: 30000 }],
+    beloep: 160000,
+    gulv: 160000,
+    frister: [{ fristId: 1, dager: 7, verdi: 35000 }],
   });
   const nytt = { krav: { frister: [{ dager: 7 }] }, svar: null };
   expect(fristen(s)).toMatchObject({

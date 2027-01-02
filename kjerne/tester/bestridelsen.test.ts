@@ -13,7 +13,7 @@ import { lesJournal } from '../format/leser.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
-import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
+import { dageneTilSammen } from './dagenetilsammen.ts';
 import type { Handling } from './klient.ts';
 import {
   aksepten,
@@ -24,7 +24,6 @@ import {
   fristkravet,
   fristpost,
   kjoert,
-  nyttSvar,
   svaret,
   trekket,
   utledningen,
@@ -219,11 +218,7 @@ describe('fristen', () => {
       const saker = await Promise.all(
         ['EO-1', 'KOE-2'].map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
       );
-      const dagene = forlengelseneISakene(saker).forFullmakten.map((f) => [f.fristId, f.dager]);
-      expect(dagene.sort()).toEqual([
-        [1, 10],
-        [2, 8],
-      ]);
+      expect(dageneTilSammen(saker)).toEqual({ 1: 10, 2: 8 });
     });
 
     /** Svaret med begrunnelsen ved hver frist, så den ikke står under «Forbehold». */
@@ -237,36 +232,6 @@ describe('fristen', () => {
       };
       return { ...brevet, svar: [svar[0], { ...svar[1], ...begrunnet }] } as Handling;
     };
-
-    it.each([
-      ['ute av kravet', [utenF1(12)], [8]],
-      ['ute av to versjoner av kravet', [utenF1(12), fristkravet(2, [null, 14], 'K2-f3')], [8]],
-    ])(
-      'F1 teller én gang når den er bestridt på nytt i en annen sak (EO-U77 punkt 4): %s',
-      async (_, versjonene, dager) => {
-        const k = await kjoert([
-          ...krevd,
-          ...versjonene,
-          svaret(2, dager),
-          bestridelsen(3, 1, ['F1']),
-          fristkravet(3, [18]),
-          svaret(3, [0]),
-          aksepten(3, 'S3-f'),
-          nyttSvar(3, [14], 'S3b', 'S3-f'),
-        ]);
-        const saker = await Promise.all(
-          ['EO-1', 'KOE-2', 'KOE-3'].map(async (sakId) => ({
-            sakId,
-            u: await utledningen(k, sakId),
-          }))
-        );
-        const dagene = forlengelseneISakene(saker).forFullmakten.map((f) => [f.fristId, f.dager]);
-        expect(dagene.sort()).toEqual([
-          [1, 14],
-          [2, 8],
-        ]);
-      }
-    );
 
     it('avslaget på kravet om F2 gjelder ikke posten med F1, som ikke lenger er i kravet (EO-U97)', async () => {
       const k = await kjoert([...krevd, utenF1(12), svaret(2, [0])]);
@@ -340,78 +305,6 @@ describe('fristen', () => {
     ];
     expect(await bestrider(steg, 'KOE-2')).toEqual(['F1', 'F2']);
     expect(await bestrider([...steg, aksepten(2, 'S2-f')], 'KOE-2')).toEqual([]);
-  });
-
-  describe('dagene fullmakten regner med', () => {
-    /** F1 er 10 dager. Avslaget i KOE-2 er godtatt, og byggherren svarer så 14 dager der. */
-    const fjorten: Handling[] = [
-      endringsordren(1, [], { poster: [fristpost('F1', 1, 10)] }),
-      bestridelsen(2, 1, ['F1']),
-      fristkravet(2, [20]),
-      svaret(2, [0]),
-      aksepten(2, 'S2-f'),
-      nyttSvar(2, [14], 'S2b', 'S2-f'),
-    ];
-    const iKoe3: Handling[] = [bestridelsen(3, 1, ['F1']), fristkravet(3, [18])];
-    /** Dagene, uavhengig av rekkefølgen sakene leses i. */
-    async function dagene(steg: Handling[], koder: string[]) {
-      const k = await kjoert(steg);
-      const saker = await Promise.all(
-        koder.map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
-      );
-      const iRekkefoelgen = (x: typeof saker) =>
-        forlengelseneISakene(x).forFullmakten.map((f) => f.dager);
-      const dager = iRekkefoelgen(saker);
-      expect(iRekkefoelgen([...saker].reverse())).toEqual(dager);
-      return dager;
-    }
-
-    it('svaret i KOE-2 teller ikke når en ny endringsordre har gjort opp posten i KOE-3 (EO-U92)', async () => {
-      const eo2 = endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 12, ['K3-f'])] });
-      const steg = [...fjorten, ...iKoe3, eo2];
-      expect(await dagene(steg, ['KOE-2', 'KOE-3', 'EO-1', 'EO-2'])).toEqual([12]);
-    });
-
-    it('svaret i saken som bestrider avslaget, teller selv om posten er gjort opp i en annen sak', async () => {
-      const steg = [
-        endringsordren(1, [], { poster: [fristpost('F1', 1, 10)] }),
-        ...iKoe3,
-        endringsordren(2, ['KOE-3'], { avslag: [avslaget('K3-f')] }),
-        bestridelsen(4, 2, ['A1']),
-        fristkravet(4, [15]),
-        svaret(4, [14]),
-      ];
-      expect(await dagene(steg, ['KOE-3', 'KOE-4', 'EO-1', 'EO-2'])).toEqual([14]);
-      // Avslaget i KOE-4 er godtatt, og byggherren svarer så 14 dager (EO-U77 punkt 4).
-      const godtatt = [
-        ...steg.slice(0, -1),
-        svaret(4, [0]),
-        aksepten(4, 'S4-f'),
-        nyttSvar(4, [14], 'S4b', 'S4-f'),
-      ];
-      expect(await dagene(godtatt, ['KOE-3', 'KOE-4', 'EO-1', 'EO-2'])).toEqual([14]);
-    });
-
-    it('ingen av dagene i den eldre saken teller når alt den bestred, gjøres opp i en nyere (EO-U92)', async () => {
-      const eo2 = endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 12, ['K3-f'])] });
-      const nyFrist = [
-        ...fjorten.slice(0, 2),
-        fristkravet(2, [20, 6]),
-        svaret(2, [0, 0]),
-        aksepten(2, 'S2-f'),
-        nyttSvar(2, [14, 4], 'S2b', 'S2-f'),
-      ];
-      const saker = ['KOE-2', 'KOE-3', 'EO-1', 'EO-2'];
-      expect(await dagene([...nyFrist, ...iKoe3, eo2], saker), 'ny frist').toEqual([12]);
-      // EO-1 avslår et fristkrav som aldri ga noen post.
-      const avslagUtenPost: Handling[] = [
-        { ...bestridelsen(1, 0, []), underkategori: 'irregulaer_endring', bestrider: undefined },
-        fristkravet(1, [7]),
-        endringsordren(1, ['KOE-1'], { avslag: [avslaget('K1-f', 'F1')] }),
-        ...fjorten.slice(1),
-      ];
-      expect(await dagene([...avslagUtenPost, ...iKoe3, eo2], saker), 'uten post').toEqual([12]);
-    });
   });
 });
 

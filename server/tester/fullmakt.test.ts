@@ -1,6 +1,7 @@
 /**
  * Verdien fullmakten for byggherrens svar regnes av (S-1a, #818). Forventningene er
- * GFK-06 med presiseringen 24.09 og GFK-U3, og for fristdagene GFK-U17–GFK-U21 og GFK-U24.
+ * GFK-06 med presiseringen 24.09 og GFK-U3, og for fristdagene GFK-U55 med regnetabellen DF i
+ * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md`.
  * Kravene skrives gjennom kjernens `vurder`, så de er kjernens kravversjoner (KA-U2),
  * og beløpene og dagene i svaret er kjernens utregning (B-13).
  */
@@ -17,8 +18,7 @@ import {
 import type { Journalrad, Spor } from '../../kjerne/typer.ts';
 import type { Utledning } from '../../kjerne/utledning/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import { fristgrunnlaget, fullmaktsverdi, type Fristgrunnlag } from '../fullmakt.ts';
-import type { Fristtabell } from '../kontraktsfrister.ts';
+import { fullmaktsverdi } from '../fullmakt.ts';
 import { innholdIFristen } from '../../kjerne/spor/frist/format.ts';
 
 const UTDYPNING = 'Byggherren har pålagt en annen fundamentering.';
@@ -48,11 +48,6 @@ const FRISTTABELLEN = [
   { fristId: 1, nummer: '2', navn: 'Overtakelse' },
   { fristId: 2, nummer: '3', navn: 'Mekanisk ferdigstillelse' },
 ];
-/**
- * Onsdag 30. september 2026. Dagene etter er hverdager, utenom søndagene 4., 11. og 18. oktober
- * (GFK-U24): 20 kalenderdager er 17 hverdager, og 15 er 13.
- */
-const DATOEN = '2026-09-30';
 const FORHOLD_GODKJENT = { spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true };
 const SATS = 5000;
 const { regler } = KJERNE;
@@ -141,9 +136,8 @@ function svarutkast(h: Record<string, unknown>, u: Utledning): Svarutkast {
   };
 }
 
-/** Overtakelsen med satsen, regnet fra `DATOEN`. */
-const medSats = (sats: number | null): Map<number, Fristgrunnlag> =>
-  new Map([[1, { dato: DATOEN, dagmulktbelagt: true, sats, tattMed: [], ikkeTattMed: [] }]]);
+/** Dagmulkten for overtakelsen. */
+const medSats = (sats: number | null) => new Map([[1, sats]]);
 
 const verdi = async (krav: object[], svar: Record<string, unknown>[], sats: number | null) => {
   const u = utledning(krav);
@@ -156,10 +150,10 @@ const verdi = async (krav: object[], svar: Record<string, unknown>[], sats: numb
 };
 
 describe('verdien av brevet (GFK-06, presiseringen 24.09)', () => {
-  it('godkjent forhold uten svar på kravsporene har verdien i TEs krav, hverdagene ganget med satsen', async () => {
+  it('godkjent forhold uten svar på kravsporene har verdien i TEs krav, alle dagene ganget med satsen (GFK-U55, DF-10)', async () => {
     expect(
       await verdi([KRAV_PAABEROPELSE, KRAV_VEDERLAG, KRAV_FRIST], [FORHOLD_GODKJENT], SATS)
-    ).toEqual({ beloep: 100000 + 17 * SATS, gulv: 185000 });
+    ).toEqual({ beloep: 100000 + 20 * SATS, gulv: 200000 });
   });
 
   it('verdien regnes i hele øre som reglene regner beløp, ikke som flyttallet', async () => {
@@ -265,7 +259,7 @@ describe('verdien av brevet (GFK-06, presiseringen 24.09)', () => {
         ],
         SATS
       )
-    ).toEqual({ beloep: 13 * SATS, gulv: 13 * SATS });
+    ).toEqual({ beloep: 15 * SATS, gulv: 15 * SATS });
   });
 });
 
@@ -490,168 +484,83 @@ describe('verdien av regningsarbeid og enhetspriser', () => {
   });
 });
 
-describe('verdien av dagene per frist (GFK-U17–GFK-U21, GFK-U24)', () => {
-  const INGEN = { tattMed: [], ikkeTattMed: [] };
-  const tabell = (endret: Partial<Fristtabell['frister'][number]> = {}): Fristtabell => ({
-    kontraktssum: null,
-    satser: { overtakelsesfrist: null, delfrist: null },
-    frister: [
-      {
-        ...FRISTTABELLEN[0]!,
-        dato: DATOEN,
-        dagmulktbelagt: true,
-        fristtype: 'overtakelsesfrist',
-        delensVerdi: null,
-        sats: SATS,
-      },
-      {
-        ...FRISTTABELLEN[1]!,
-        dato: '2026-12-16',
-        dagmulktbelagt: true,
-        fristtype: 'overtakelsesfrist',
-        delensVerdi: null,
-        sats: 1000,
-        ...endret,
-      },
-    ],
-  });
-  const kravet = (frister: object[]) => ({
-    ...KRAV_FRIST,
-    innhold: { frister },
-  });
-  /** Verdien av svaret som godkjenner alle dagene i fristkravet. */
-  const verdiAv = (frister: object[], g: ReadonlyMap<number, Fristgrunnlag>) => {
-    const u = utledning([KRAV_PAABEROPELSE, kravet(frister)]);
-    const svar = { spor: 'frist', varsel_i_tide: true, spesifisering_i_tide: true, hindring: true };
-    return brevverdi([svarutkast(svar, u)], u, g, regler);
+describe('verdien av dagene per frist (GFK-U55, GFK-U21)', () => {
+  const SATSENE = new Map([
+    [1, 100_000],
+    [2, 50_000],
+  ]);
+  /** Verdien av svaret på fristkravet. Uten `svaret` godkjenner byggherren alle dagene. */
+  const verdiAv = (
+    frister: object[],
+    satsene: ReadonlyMap<number, number | null> = SATSENE,
+    svaret: Record<string, unknown> = {}
+  ) => {
+    const u = utledning([KRAV_PAABEROPELSE, { ...KRAV_FRIST, innhold: { frister } }]);
+    const svar = {
+      spor: 'frist',
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+      ...svaret,
+    };
+    return brevverdi([svarutkast(svar, u)], u, satsene, regler);
   };
+  const beloep = (kr: number) => ({ beloep: kr, gulv: kr });
 
-  it('GFK-U21: dagene for hver frist verdsettes med satsen for fristen og summeres', () => {
-    // Overtakelsen: 10 kalenderdager fra 30.09 er 9 hverdager. Mekanisk ferdigstillelse: 7 fra
-    // 16.12 er 6, uten søndagen 20.12.
-    expect(
-      verdiAv(
-        [
-          { frist_id: 1, dager: 10 },
-          { frist_id: 2, dager: 7 },
-        ],
-        fristgrunnlaget(tabell(), INGEN, []).frister
-      )
-    ).toEqual({ beloep: 9 * SATS + 6 * 1000, gulv: 51000 });
+  it('DF-01: 14 dager med 100 000 kr per hverdag er 1 400 000 kr', () => {
+    expect(verdiAv([{ frist_id: 1, dager: 14 }])).toEqual(beloep(1_400_000));
   });
 
-  it('GFK-U19: hverdagene telles fra fristen etter forlengelsene i de andre sakene', () => {
-    // Forlenget med 3 + 4 dager til 23.12: av de 7 dagene etter er 25., 26. og 27. desember
-    // fridager (hverdager.test.ts).
-    const forlengelser = [
-      { sakId: 'a', fristId: 2, dager: 3, grunnlag: 'avtalt' as const },
-      { sakId: 'b', fristId: 2, dager: 4, grunnlag: 'godkjent' as const },
-      { sakId: 'c', fristId: 1, dager: 30, grunnlag: 'godkjent' as const },
+  it('DF-03: én dag er 100 000 kr, uansett hvilken dag det er', () => {
+    expect(verdiAv([{ frist_id: 1, dager: 1 }])).toEqual(beloep(100_000));
+  });
+
+  it('DF-04: et avslag er 0 kr', () => {
+    expect(verdiAv([{ frist_id: 1, dager: 14 }], SATSENE, { dager: 0 })).toEqual(beloep(0));
+  });
+
+  it('DF-05: dagene for hver frist ganges med satsen for fristen og summeres', () => {
+    const frister = [
+      { frist_id: 1, dager: 14 },
+      { frist_id: 2, dager: 10 },
     ];
-    // GFK-U27: ikke tatt med.
-    const ikkeTattMed = [
-      { sakId: 'd', fristId: 2, dager: 9, grunnlag: 'subsidiaert_til_forholdet' as const },
-    ];
-    expect(
-      verdiAv(
-        [{ frist_id: 2, dager: 7 }],
-        fristgrunnlaget(tabell(), { tattMed: forlengelser, ikkeTattMed }, []).frister
-      )
-    ).toEqual({
-      beloep: 4 * 1000,
-      gulv: 4 * 1000,
-    });
+    expect(verdiAv(frister)).toEqual(beloep(1_900_000));
   });
 
-  it('GFK-U20: dager for en frist som ikke er dagmulktbelagt, er et krav som ikke er tallfestet', () => {
-    expect(
-      verdiAv(
-        [
-          { frist_id: 1, dager: 10 },
-          { frist_id: 2, dager: 7 },
-        ],
-        fristgrunnlaget(tabell({ dagmulktbelagt: false }), INGEN, []).frister
-      )
-    ).toEqual({ beloep: null, gulv: 9 * SATS });
-  });
-
-  it('GFK-U3: dager for en dagmulktbelagt frist uten sats kan ikke verdsettes', () => {
-    expect(
-      verdiAv(
-        [{ frist_id: 2, dager: 7 }],
-        fristgrunnlaget(tabell({ sats: null }), INGEN, []).frister
-      )
-    ).toEqual({ beloep: null, gulv: 0 });
-  });
-
-  it('KA-U79: dager for en frist som ikke er registrert, kan ikke verdsettes uten sats', () => {
-    expect(
-      verdiAv(
-        [
-          { frist_id: 1, dager: 10 },
-          { nummer: '4', navn: 'Rekkverket', dager: 5 },
-        ],
-        fristgrunnlaget(tabell(), INGEN, []).frister
-      )
-    ).toEqual({ beloep: null, gulv: 9 * SATS });
-  });
-
-  it('MM-U2: forstår ikke kjernen en annen sak i prosjektet, kan fristdagene ikke verdsettes', () => {
-    expect(
-      verdiAv(
-        [{ frist_id: 1, dager: 10 }],
-        fristgrunnlaget(tabell(), INGEN, ['en sak kjernen ikke forstår']).frister
-      )
-    ).toEqual({
+  it.each([
+    ['DF-06: fristen er uten dagmulkt, eller satsen mangler', { frist_id: 2, dager: 7 }],
+    ['KA-U79: fristen er ikke registrert', { nummer: '4', navn: 'Rekkverket', dager: 5 }],
+  ])('%s: verdien er ukjent, og gulvet er dagene for den andre fristen', (_, frist) => {
+    const satsene = new Map([
+      [1, 100_000],
+      [2, null],
+    ]);
+    expect(verdiAv([{ frist_id: 1, dager: 10 }, frist], satsene)).toEqual({
       beloep: null,
-      gulv: 0,
+      gulv: 1_000_000,
     });
-  });
-
-  it('spørsmål 4: grunnlaget har dagene i hver sak for fristen, også de som ikke er tatt med, og sakene kjernen ikke forstår', () => {
-    const tattMed = [{ sakId: 'a', fristId: 2, dager: 3, grunnlag: 'avtalt' as const }];
-    const ikkeTattMed = [
-      { sakId: 'd', fristId: 2, dager: 9, grunnlag: 'subsidiaert_til_forholdet' as const },
-    ];
-    const g = fristgrunnlaget(tabell(), { tattMed, ikkeTattMed }, ['e']);
-    expect(g.frister.get(2)).toEqual({
-      dato: null,
-      dagmulktbelagt: true,
-      sats: 1000,
-      tattMed,
-      ikkeTattMed,
-    });
-    expect(g.frister.get(1)).toMatchObject({ tattMed: [], ikkeTattMed: [] });
-    expect(g.ikkeForstaatt).toEqual(['e']);
   });
 });
 
 /**
  * Linjene verdien er regnet av, som pakken til godkjenning viser (U-10 i BF-45): dagene,
- * hverdagene, satsen og verdien for hver frist i rekkefølgen i brevet, fra laget som gir verdien.
- * Kildene er GFK-U17, GFK-U20, GFK-U21, GFK-U3 og KA-U79 for linjene, og presiseringen 24.09
+ * satsen og verdien for hver frist i rekkefølgen i brevet, fra laget som gir verdien.
+ * Kildene er GFK-U55, GFK-U20, GFK-U21, GFK-U3 og KA-U79 for linjene, og presiseringen 24.09
  * («det største gjelder») for laget.
  */
 describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
-  const grunnlag = (dagmulktbelagt: boolean, sats: number | null): Fristgrunnlag => ({
-    dato: DATOEN,
-    dagmulktbelagt,
-    sats,
-    tattMed: [],
-    ikkeTattMed: [],
-  });
   const FRISTSVAR = {
     spor: 'frist',
     varsel_i_tide: true,
     spesifisering_i_tide: true,
     hindring: true,
   };
-  const linjene = (krav: object, svar: Record<string, unknown>, g: Map<number, Fristgrunnlag>) => {
+  const linjene = (krav: object, svar: Record<string, unknown>, g: Map<number, number | null>) => {
     const u = utledning([KRAV_PAABEROPELSE, krav]);
     return fullmaktsverdi([svarutkast(svar, u)], u, g, regler);
   };
 
-  it('GFK-U21, GFK-U20, KA-U79: hver frist står med dagene, hverdagene, satsen og verdien, eller grunnen til at den ikke kan verdsettes', () => {
+  it('GFK-U21, GFK-U20, KA-U79: hver frist står med dagene, satsen og verdien, eller uten sats når den ikke kan verdsettes', () => {
     const krav = {
       ...KRAV_FRIST,
       innhold: {
@@ -666,61 +575,37 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       krav,
       FRISTSVAR,
       new Map([
-        [1, grunnlag(true, SATS)],
-        [2, grunnlag(false, null)],
+        [1, SATS],
+        [2, null],
       ])
     );
     expect(v).toEqual({
       beloep: null,
-      gulv: 17 * SATS,
+      gulv: 20 * SATS,
       forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
-        { fristId: 1, dager: 20, hverdager: 17, sats: SATS, verdi: 17 * SATS, ikkeVerdsatt: null },
+        { fristId: 1, dager: 20, sats: SATS, verdi: 20 * SATS },
         {
           fristId: 2,
           dager: 7,
-          hverdager: null,
           sats: null,
           verdi: null,
-          ikkeVerdsatt: 'ikke_dagmulktbelagt',
         },
         {
           fristId: null,
           dager: 5,
-          hverdager: null,
           sats: null,
           verdi: null,
-          ikkeVerdsatt: 'ikke_registrert',
         },
       ],
     });
   });
 
-  it('GFK-U3: en dagmulktbelagt frist uten sats står med grunnen, og null dager har verdien 0', () => {
-    const krav = {
-      ...KRAV_FRIST,
-      innhold: {
-        frister: [
-          { frist_id: 1, dager: 20 },
-          { frist_id: 2, dager: 7 },
-        ],
-      },
-    };
-    const g = new Map([
-      [1, grunnlag(true, null)],
-      [2, grunnlag(false, null)],
-    ]);
-    expect(linjene(krav, FRISTSVAR, g).frister.map((f) => f.ikkeVerdsatt)).toEqual([
-      'sats_mangler',
-      'ikke_dagmulktbelagt',
-    ]);
-    const avslag = linjene(krav, { ...FRISTSVAR, dager: 0 }, g);
+  it('GFK-U3: null dager har verdien 0, også uten sats', () => {
+    const avslag = linjene(KRAV_FRIST, { ...FRISTSVAR, dager: 0 }, new Map([[1, null]]));
     expect(avslag).toMatchObject({ beloep: 0, gulv: 0 });
-    expect(avslag.frister.map((f) => [f.verdi, f.ikkeVerdsatt])).toEqual([
-      [0, null],
-      [0, null],
-    ]);
+    expect(avslag.frister).toEqual([{ fristId: 1, dager: 0, sats: null, verdi: 0 }]);
   });
 
   it('presiseringen 24.09: linjene er fra laget som gir den største verdien, her det subsidiære', () => {
@@ -728,39 +613,26 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     const v = linjene(
       KRAV_FRIST,
       { ...FRISTSVAR, spesifisering_i_tide: false, maatte_forstaa: 5, dager: 15 },
-      new Map([[1, grunnlag(true, SATS)]])
+      new Map([[1, SATS]])
     );
     expect(v).toEqual({
-      beloep: 13 * SATS,
-      gulv: 13 * SATS,
+      beloep: 15 * SATS,
+      gulv: 15 * SATS,
       forhold: { art: 'ubesvart' },
-      deler: [{ spor: 'frist', kilde: 'svaret', beloep: 13 * SATS, ukjent: null }],
+      deler: [{ spor: 'frist', kilde: 'svaret', beloep: 15 * SATS, ukjent: null }],
       frister: [
         {
           fristId: 1,
           dager: 15,
           innsigelser: ['33.6.1'],
-          hverdager: 13,
           sats: SATS,
-          verdi: 13 * SATS,
-          ikkeVerdsatt: null,
+          verdi: 15 * SATS,
         },
       ],
     });
   });
 
-  it('ved lik verdi viser fullmakten også søndagen i den subsidiære fristforlengelsen', () => {
-    // Fra 30. september er 1.–3. oktober hverdager. Søndag 4. oktober gir ingen dagmulkt.
-    const v = linjene(
-      KRAV_FRIST,
-      { ...FRISTSVAR, spesifisering_i_tide: false, maatte_forstaa: 3, dager: 4 },
-      new Map([[1, grunnlag(true, SATS)]])
-    );
-    expect(v.beloep).toBe(3 * SATS);
-    expect(v.frister).toMatchObject([{ dager: 4, hverdager: 3, innsigelser: ['33.6.1'] }]);
-  });
-
-  it('GFK-U4: har bare det subsidiære laget dager som ikke kan verdsettes, er linjene fra det, så grunnen står', () => {
+  it('GFK-U4: har bare det subsidiære laget dager som ikke kan verdsettes, er linjene fra det', () => {
     // Prinsipalt 0 dager (måtte forstå 0 etter § 33.6.1), subsidiært 15 for en frist som ikke er registrert.
     const krav = {
       ...KRAV_FRIST,
@@ -781,10 +653,8 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
           fristId: null,
           dager: 15,
           innsigelser: ['33.6.1'],
-          hverdager: null,
           sats: null,
           verdi: null,
-          ikkeVerdsatt: 'ikke_registrert',
         },
       ],
     });
@@ -792,23 +662,16 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
 
   it('godkjenner brevet forholdet, står dagene i TEs krav som linjer når fristsporet ikke besvares (presiseringen 24.09)', () => {
     const u = utledning([KRAV_PAABEROPELSE, KRAV_FRIST]);
-    const v = fullmaktsverdi(
-      [svarutkast(FORHOLD_GODKJENT, u)],
-      u,
-      new Map([[1, grunnlag(true, SATS)]]),
-      regler
-    );
+    const v = fullmaktsverdi([svarutkast(FORHOLD_GODKJENT, u)], u, new Map([[1, SATS]]), regler);
     // Vederlagskravet er ikke sendt og kan ikke verdsettes, så bare gulvet er tallfestet.
     expect(v).toEqual({
       beloep: null,
-      gulv: 17 * SATS,
+      gulv: 20 * SATS,
       deler: [
         { spor: 'vederlag', kilde: 'kravet', beloep: null, ukjent: 'krav_ikke_sendt' },
-        { spor: 'frist', kilde: 'kravet', beloep: 17 * SATS, ukjent: null },
+        { spor: 'frist', kilde: 'kravet', beloep: 20 * SATS, ukjent: null },
       ],
-      frister: [
-        { fristId: 1, dager: 20, hverdager: 17, sats: SATS, verdi: 17 * SATS, ikkeVerdsatt: null },
-      ],
+      frister: [{ fristId: 1, dager: 20, sats: SATS, verdi: 20 * SATS }],
     });
   });
 });

@@ -40,7 +40,6 @@ export interface Verdi {
     fristId: number | null;
     dager: number;
     innsigelser?: InnsigelseIFristen['innsigelse'][];
-    hverdager: number | null;
     sats: number | null;
     verdi: number | null;
   }[];

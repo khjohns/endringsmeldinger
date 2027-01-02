@@ -483,7 +483,7 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
     );
     expect(poster.map((p) => 'gjengir' in p)).toEqual([false, true, false]);
     expect(tekst.split('Fristforlengelse').at(-1)).toContain(
-      'Postene er byggherrens tilbud, unntatt der det står at dagene i posten ble avklart i et tidligere brev.'
+      'Postene er byggherrens tilbud, unntatt dagene som ble avklart i et tidligere brev.'
     );
   });
 
