@@ -875,6 +875,13 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Listen skal lagres i nettleseren.
 - **Et utkast som ikke lenger kan sendes**, står med grunnen til at det ikke kan sendes, og «Forkast utkast». Teksten
   kan kopieres (oppdragsgiver 24.12, #3344).
+- **Brukeren skal bli i brevkontrollen mens brevet sendes** ([8 A, oppdragsgiver 2.1.2027](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8301629589)),
+  fra de trykker «Send», til serveren har svart. Det gjelder inne i en sak som i ny sak og ny endringsordre. Avvises brevet,
+  ser brukeren grunnen med en gang og går tilbake til utkastet med alt de har skrevet. Svarer ikke serveren, kan de gå
+  videre etter 30 sekunder. Kjent ulempe: De kan ikke lese andre brev eller begynne på noe annet mens brevet sendes. Det
+  erstatter «Resten av saken kan brukes som vanlig» i
+  [svaret 24.12](https://github.com/khjohns/endringsmeldinger/issues/3344#issuecomment-8022775899). Utkastet kan fortsatt ikke
+  endres mens brevet sendes.
 - **Utkastet er brevet mens det skrives** (oppdragsgiver 17.11, #2163, prototypen
   [utkastet-som-brev.html](../docs/design/prototyper/utkastet-som-brev.html)). Det gule er
   krympet til stempelet «Utkast · ikke sendt» i panelet, og arket har stiplet
