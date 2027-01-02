@@ -80,7 +80,9 @@ describe('saken den nye kommer fra, i skjemaet', () => {
   it('sender den valgte saken, og brevet nevner den ikke', async () => {
     const { send, onendret } = aapne();
     await velg('sak-21');
-    expect(screen.getByText(/^Krav, svar og enigheter i KOE-21 står som før\./)).toBeVisible();
+    expect(
+      screen.getByText(/^Det som er krevd, svart og godtatt i KOE-21, står som før\./)
+    ).toBeVisible();
     expect(onendret.mock.lastCall![0]).toMatchObject({ fraSak: 'sak-21' });
     await tilBrevet();
     expect(screen.getByText('Den nye saken og KOE-21 viser til hverandre.')).toBeVisible();
@@ -93,7 +95,7 @@ describe('saken den nye kommer fra, i skjemaet', () => {
     const { send } = aapne();
     await velg('sak-21');
     await velg('');
-    expect(screen.queryByText(/^Krav, svar og enigheter/)).toBeNull();
+    expect(screen.queryByText(/^Det som er krevd, svart og godtatt/)).toBeNull();
     await sendBrevet();
     expect(kroppen(send)).not.toHaveProperty('opprettet_fra_sak');
   });

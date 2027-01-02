@@ -215,7 +215,7 @@ describe('#2763 8: summen i kortet «Kravet og svaret» (OV-U73)', () => {
   );
 });
 
-describe('#2763 9: brevene ved «Enige» i sporlista (KA-U1, KA-U52)', () => {
+describe('#2763 9: brevene ved «Sammenfall» i sporlista (KA-U1, KA-U52)', () => {
   const K1: Handling = {
     handling: 'krav',
     spor: 'frist',
@@ -250,7 +250,7 @@ describe('#2763 9: brevene ved «Enige» i sporlista (KA-U1, KA-U52)', () => {
     expect(u.svar[s.enighet!.grunnlag.svar]!.svar.gjelder).toBe(s.gjeldendeKrav!.id);
   });
 
-  it('kontrollsak: et nytt krav etter enigheten gjør at sporet ikke har noen enighet, så «Enige» ikke står (KA-U52)', async () => {
+  it('kontrollsak: et nytt krav etter enigheten gjør at sporet ikke har noen enighet, så «Sammenfall» ikke står (KA-U52)', async () => {
     const u = await utledning([
       forholdet,
       K1,

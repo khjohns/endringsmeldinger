@@ -420,7 +420,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await radio('Enig');
     const virkning = document.querySelector('.virkning')!.textContent!;
     expect(virkning).toMatch(
-      /Partene er enige om at varselet etter punkt\s32\.2 kom for sent hvis totalentreprenøren godtar svaret/
+      /Totalentreprenøren kan godta at varselet etter punkt\s32\.2 kom for sent\./
     );
     expect(virkning).toContain('Kravene i saken faller da bort, men saken er fortsatt åpen.');
     expect(virkning).not.toContain('da avsluttes saken');
@@ -684,7 +684,7 @@ describe('innsigelsen mot varselet (VS-U146 punkt 12 og 14)', () => {
       'Hvis innsigelsen om at varselet etter punkt 32.2 mangler ikke fører frem'
     );
     expect(document.querySelector('.virkning')).toHaveTextContent(
-      'Partene er enige om at varselet etter punkt 32.2 mangler hvis totalentreprenøren godtar svaret.'
+      'Totalentreprenøren kan godta at varselet etter punkt 32.2 mangler.'
     );
     expect(document.body.textContent).not.toMatch(/punkt.32\.2 kom for sent/);
   });

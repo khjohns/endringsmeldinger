@@ -526,7 +526,7 @@
   );
 
   const virkninger = $derived([
-    BREVSTEG.enigheten,
+    BREVSTEG.valgene,
     ...postutfall.flatMap((x) => {
       const post = poster.find((p) => p.id === x.gjelder)!;
       if (x.tapt) return [SKJEMA.tapIPosten(post.betegnelse)];

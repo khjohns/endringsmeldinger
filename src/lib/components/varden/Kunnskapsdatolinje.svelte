@@ -10,7 +10,7 @@
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import type { Brevet, Kunnskapsdatovarselet } from './lesing';
-  import { KUNNSKAPSDATO } from './tekster';
+  import { KUNNSKAPSDATO, type Lukning } from './tekster';
 
   let {
     b,
@@ -28,7 +28,7 @@
     /** Brevet er byggherrens svar på vederlagskravet. */
     erSvaret: boolean;
     /** Saken var lukket da brevet ble sendt (MM-U50, GR-U27). */
-    lukketVed: (brev: string) => boolean;
+    lukketVed: (brev: string) => Lukning | null;
     /** Kjernen tilbyr TE å oppgi eller endre datoen (`oppgi_kunnskapsdato`). */
     kanOppgis?: boolean;
     /** Meldingen åpner brevet og setter fokus på handlingen i verktøylinja (#3087). */

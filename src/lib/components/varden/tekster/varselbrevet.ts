@@ -1,5 +1,13 @@
 import type { Brevref } from '../lesing';
-import { KORTBREV, VARSELNAVN, brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
+import {
+  KORTBREV,
+  SAKEN_ER,
+  type Lukning,
+  VARSELNAVN,
+  brevref,
+  brevrefMedDatoen,
+  brevrefMedDatoenStor,
+} from './felles';
 import { dato, haerdet, oppramset } from './format';
 import type { Kravvarselhjemmel, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 import { VARSELVALGET, hvorOgsaaVarslet, hvorVarslet } from './varselvalget';
@@ -29,8 +37,6 @@ const HENVISNINGEN = {
   vederlag: { hjemmel: '34.1.2', navn: 'Vederlagsjusteringen' },
 } as const;
 type Kravspor = keyof typeof HENVISNINGEN;
-
-const LUKKET = 'Saken står lukket.';
 
 /** Det korte brevet der totalentreprenøren bytter varselet eller retter datoen for det (VS-U146 punkt 11). */
 export const VARSELBREVET = haerdet({
@@ -120,8 +126,8 @@ export const VARSELHENVISNING = haerdet({
 
 export const VARSELRETTING = haerdet({
   ...KORTBREV,
-  utfallet: (lukket: boolean) =>
-    `${lukket ? `${LUKKET} ` : ''}Rettingen endrer ikke utfallet, og påberopelsen sendes ikke på nytt.`,
+  utfallet: (lukning: Lukning | null) =>
+    `${lukning ? `${SAKEN_ER[lukning]} ` : ''}Rettingen endrer ikke utfallet, og påberopelsen sendes ikke på nytt.`,
   oppgitt: 'Oppgitt dato',
   dato,
   nyDato: 'Ny dato for når varselet ble sendt',
@@ -142,14 +148,14 @@ export const VARSELRETTING = haerdet({
   iTidslinja: 'Varselet sendt',
   sendTekst: 'Send rettingen til byggherren',
   kvittering: (d: string, lukket: boolean) =>
-    `Rettingen er sendt til byggherren. Det står nå i saken at varselet ble sendt ${dato(d)}.${lukket ? ` ${LUKKET} Utfallet er det samme.` : ''}`,
+    `Rettingen er sendt til byggherren. Det står nå i saken at varselet ble sendt ${dato(d)}.${lukket ? ' Utfallet er det samme.' : ''}`,
 });
 
 /** Rettingen av datoen for et varsel kravet bygger på. */
 export const VARSELRETTING_I_KRAVET = haerdet({
   ...VARSELRETTING,
-  utfallet: (lukket: boolean) =>
-    `${lukket ? `${LUKKET} ` : ''}Rettingen endrer ikke utfallet, og kravet sendes ikke på nytt.`,
+  utfallet: (lukning: Lukning | null) =>
+    `${lukning ? `${SAKEN_ER[lukning]} ` : ''}Rettingen endrer ikke utfallet, og kravet sendes ikke på nytt.`,
   datoHjelp: 'Datoen kan ikke være etter dagen kravet ble sendt.',
   etterPaaberopelsen: (kravet: Varselref) =>
     `Datoen er etter kravet i ${varselet(kravet)}. Skriv en dato fram til den dagen.`,

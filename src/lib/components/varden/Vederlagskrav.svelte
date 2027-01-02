@@ -787,7 +787,7 @@
   avsender="TE"
   spor={['vederlag']}
   oppfolging={kravbrevet
-    ? { linje: HODET.erstatter(kravbrevet), brev: kravbrevet }
+    ? { linje: HODET.oppdaterer('kravet', kravbrevet), brev: kravbrevet }
     : paaberopelsen
       ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
       : null}

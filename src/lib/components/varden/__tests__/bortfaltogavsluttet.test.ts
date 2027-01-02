@@ -101,20 +101,19 @@ describe('avslaget på forholdet er godtatt', () => {
     expect(
       tidligere.getByText('Avslaget i brev 4 er godtatt i brev 5, og saken er avsluttet.')
     ).toBeInTheDocument();
-    expect(teksten()).not.toMatch(/Partene er enige om svaret|avviker fra denne enigheten/);
+    expect(teksten()).not.toMatch(/avviker fra svaret/);
   });
 
   it('en påberopelse avslaget ikke gjaldt, står ikke som ubesvart (KA-U92)', async () => {
     await vis([PAABEROPELSE, svar('avslaatt'), PAABEROPELSE, GODTA], 'forhold');
     expect(teksten()).toContain('Avslaget i brev 2 er godtatt i brev 4, og saken er avsluttet.');
     expect(teksten()).not.toContain('Byggherren har ikke svart på denne påberopelsen.');
-    expect(teksten()).not.toContain('Partene er enige om svaret');
   });
 
   it('før aksepten står enigheten med det nye svaret (OV-U110)', async () => {
     await vis([PAABEROPELSE, svar('godkjent'), nyttSvar('avslaatt')], 'forhold');
     expect(teksten()).toContain(
-      'Partene er enige om svaret i brev 2, fordi det samsvarte med påberopelsen. Brev 3 avviker fra denne enigheten.'
+      'Svaret i brev 2 samsvarte med påberopelsen. Brev 3 avviker fra svaret i brev 2.'
     );
   });
 });

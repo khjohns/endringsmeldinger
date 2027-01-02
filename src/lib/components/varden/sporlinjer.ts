@@ -38,7 +38,7 @@ export function sporlinjene(
   const u = kjernesak.utledning;
   const uleste = ulesteBrev(brev, kjernesak.part, kjernesak.lesteBrev);
   const betegnelser = betegnelsene(kjernesak.saksbilde);
-  // Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved
+  // Ved «Sammenfall» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved
   // sammenfall, svaret og aksepten ved aksept (KA-U1, `Enighet` i kjernen).
   const enigeI = (s: Spor): Brevet[] => {
     const e = saken?.spor[s].enighet;

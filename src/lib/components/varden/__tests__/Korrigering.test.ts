@@ -330,7 +330,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     await kontrollerEtter(somForloep(BF), 3, k, paastand);
   });
 
-  it('BF-02D: i den lukkede saken står korrigeringen ved datoen med at den ikke endrer utfallet, og kvitteringen sier at saken står lukket (MM-U51, GR-U27, U-6)', async () => {
+  it('BF-02D: i den lukkede saken står korrigeringen ved datoen med at den ikke endrer utfallet, og kvitteringen sier at utfallet er det samme (MM-U51, GR-U27, U-6)', async () => {
     const BF = finn('BF-02D');
     const punkt = kontrollpunkt(BF, 'saken-er-lukket');
     const { k, bane } = await kjoerBrukerforloep(BF, { til: punkt.id, paastand });
@@ -339,28 +339,28 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     await tilForholdet();
     expect(
       (await innlegget(1)).getByText(
-        /Saken står lukket\. Korrigeringen endrer ikke utfallet\. Byggherren kan ta stilling til den nye datoen i et innlegg\./
+        /Saken er avsluttet\. Korrigeringen endrer ikke utfallet\. Byggherren kan ta stilling til den nye datoen i et innlegg\./
       )
     ).toBeTruthy();
     await teKorrigerer('2026-09-20');
     expect(screen.getByRole('region', { name: 'Sending' }).textContent).toMatch(
-      /Saken står lukket\. Korrigeringen endrer ikke utfallet/
+      /Saken er avsluttet\. Korrigeringen endrer ikke utfallet/
     );
     await sendKorrigeringen();
     const foer = versjonVed('BF-02D', punkt.id);
     await vi.waitFor(() => expect(nyeRader(demosak(), foer)).toHaveLength(1));
     k.registrer(BF.steg![3], nyeRader(demosak(), foer));
     await kontrollerEtter(somForloep(BF), 4, k, paastand);
-    await vi.waitFor(() =>
-      expect(kvitteringen()).toMatch(/Saken står lukket\. Utfallet er det samme\./)
-    );
+    await vi.waitFor(() => expect(kvitteringen()).toMatch(/Utfallet er det samme\./));
     // Teksten om den lukkede saken står én gang ved korrigeringen.
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
-    expect((await innlegget(4)).getAllByText(/^Saken står lukket\. Korrigeringen/)).toHaveLength(1);
+    expect((await innlegget(4)).getAllByText(/^Saken er avsluttet\. Korrigeringen/)).toHaveLength(
+      1
+    );
   });
 
   it('i en åpen sak uten svar fra byggherren har korrigeringen ingen tekst om svaret, og kvitteringen nevner ikke et svar (U-2, U-4)', () => {
-    expect(FORHOLDET.korrigeringenStaar(false, null)).toBeNull();
+    expect(FORHOLDET.korrigeringenStaar(null, null)).toBeNull();
     expect(KORRIGERING.kvittering('2026-09-20', 'paalegg_mottatt', false)).toBe(
       'Korrigeringen er sendt til byggherren. Det står nå i saken at pålegget ble mottatt 20. september 2026.'
     );
@@ -396,12 +396,12 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
         'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
       )
     ).toBeTruthy();
-    expect(korrigeringen.queryByText(/^Saken står lukket/)).toBeNull();
+    expect(korrigeringen.queryByText(/^Saken er avsluttet/)).toBeNull();
     // Kontrollsak: korrigeringen etter aksepten står i den lukkede saken.
     cleanup();
     vis(await forloepet([1, 2, 3, 4]));
     await tilForholdet();
-    expect((await innlegget(4)).getByText(/^Saken står lukket\. Korrigeringen/)).toBeTruthy();
+    expect((await innlegget(4)).getByText(/^Saken er avsluttet\. Korrigeringen/)).toBeTruthy();
   });
 
   it('korrigeringen sendt før TE trakk påberopelsen, sier at svaret står (MM-U50, GR-U5)', async () => {
@@ -409,7 +409,7 @@ describe('meldingen under korrigeringen er den som gjaldt da den ble sendt (#252
     vis(await forloepet([1, 2, 3, 'trekk'], 'BF-02A'));
     await tilForholdet();
     const korrigeringen = await innlegget(3);
-    expect(korrigeringen.queryByText(/^Saken står lukket/)).toBeNull();
+    expect(korrigeringen.queryByText(/^Saken er avsluttet/)).toBeNull();
     expect(
       korrigeringen.getByText(
         'Svaret i brev 2 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.'
