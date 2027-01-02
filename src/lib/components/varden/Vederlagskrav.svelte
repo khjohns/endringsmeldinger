@@ -92,7 +92,7 @@
     type Kravpostvalg,
     type Kravvalg,
   } from './vederlagskrav';
-  import { erTomKravpost, fjernetFraUtkastet, oppdatertVederlagskrav } from './oppdatertkrav';
+  import { erTomKravpost, fjernetFraUtkastet } from './oppdatertkrav';
 
   let {
     kjernesak,
@@ -115,9 +115,7 @@
   const id = (felt: string) => `${uid}-${felt}`;
 
   // svelte-ignore state_referenced_locally
-  valg = valg === null ? startvalg(u) : oppdatertVederlagskrav(valg, u);
-  // svelte-ignore state_referenced_locally
-  if (!kjernesak.usikkertUtfall) untrack(() => (valg!.iBrevet = undefined));
+  valg ??= startvalg(u);
   const v = $derived(valg!);
 
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
@@ -523,9 +521,6 @@
   ]);
 
   function seBrevet() {
-    // Etter et usikkert utfall er det brevet som ble sendt, som kan være lagret (#3466).
-    if (!mangler.length && !(kjernesak.usikkertUtfall && v.iBrevet))
-      v.iBrevet = $state.snapshot(v.poster);
     return flyt.send({
       mangler: mangler.length ? () => oppsummering : null,
       kommando,

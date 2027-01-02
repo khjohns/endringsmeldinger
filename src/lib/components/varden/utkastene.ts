@@ -80,14 +80,17 @@ export interface Sending {
   valg: string;
 }
 
-/** Det skjemaene holder rede på selv: opplastingen, og postene slik de sto i brevet. */
-const IKKE_VALGT = ['opplasting', 'iBrevet'];
 /** Det parten har valgt og skrevet, slik det står nå. Mellomrom rundt en tekst gir ikke et annet brev. */
 export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
   JSON.stringify(x.valg, (felt, v: unknown) => {
-    if (IKKE_VALGT.includes(felt)) return undefined;
+    if (felt === 'opplasting') return undefined;
     return typeof v === 'string' ? v.trim() : v;
   });
+
+/** Valgene i brevene som kan være lagret uten at parten vet det, det siste først (#3466, #3740). */
+export const valgeneSomKanVaereLagret = <A extends Art>(
+  x: UtkastAv<A>
+): NonNullable<Utkastvalg[A]>[] => (x.sendes ?? []).map((s) => JSON.parse(s.valg)).reverse();
 
 /** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */
 export function utenOpplasting(x: Utkast): Utkast {

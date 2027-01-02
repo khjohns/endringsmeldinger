@@ -5389,6 +5389,64 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendSvaret();
     },
   },
+  'kravet-endret-i-brevkontrollen': {
+    tittel: 'Ventetid ved kabelgrøfta',
+    formaal:
+      '#3740: kravet om vederlagsjustering og fristkravet får en ny versjon mens brevet til totalentreprenøren står i brevkontrollen. Serveren avviser brevet, og varselvalget, datoen og dagene totalentreprenøren har fylt ut, står i skjemaet.',
+    spor: 'vederlag',
+    steg: [
+      ...FRISTKRAVET('Byggherrens entreprenør sperret kabelgrøfta.', 10),
+      { handling: 'krav', spor: 'vederlag', produktivitet: 40000, navn: 'K-v1' },
+    ],
+    async iNettleseren({ te, saksrute, ut, send }) {
+      const vent = { timeout: 30_000 };
+      const sporet = (spor: string) => te.goto(saksrute.replace(/spor=\w+/, `spor=${spor}`));
+      const sendOgBliAvvist = async (kollegaens: Handling) => {
+        await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+        await send(kollegaens);
+        const [svar] = await Promise.all([
+          te.waitForResponse(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+          ),
+          te.getByRole('button', { name: 'Send til byggherren', exact: true }).click(),
+        ]);
+        const { error } = await svar.json();
+        if (svar.status() !== 409 || error !== 'VERSJONSKONFLIKT')
+          throw new Error(`Serveren svarte ${svar.status()} ${error}, ikke 409 VERSJONSKONFLIKT`);
+        await te.getByText('Brevet ble ikke sendt, fordi saken er endret', { exact: false }).first().waitFor(vent);
+      };
+
+      await sporet('vederlag');
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click(vent);
+      await te.getByRole('button', { name: /^Endre P1/ }).click(vent);
+      const varselet = te.locator('li[id*="varselrad-"][id$="-34.1.3"]');
+      await varselet.getByRole('button', { name: 'Endre', exact: true }).click(vent);
+      await varselet.getByRole('checkbox', { name: /^Dette brevet/ }).check();
+      const datoen = te.getByLabel(/^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/);
+      const dagen = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+      await datoen.fill(dagen);
+      await bilderIToBredder(te, `${ut}/vederlagskravet-foer`);
+      await sendOgBliAvvist({ handling: 'krav', spor: 'vederlag', produktivitet: 50000, navn: 'K-v2' });
+      if ((await datoen.inputValue(vent)) !== dagen) throw new Error('Datoen etter punkt 34.1.3 er borte');
+      await bilderIToBredder(te, `${ut}/vederlagskravet-etter-avvisningen`);
+      await kontrollerAxe(te, 'vederlagskravet etter avvisningen');
+
+      await sporet('frist');
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click(vent);
+      await te.getByRole('button', { name: /^Endre / }).first().click(vent);
+      const dagene = te.getByLabel('Antall dager du krever');
+      await dagene.fill('8');
+      await te.getByRole('textbox', { name: 'Begrunnelse' }).fill('Grøfta var sperret i åtte dager.');
+      await sendOgBliAvvist({ ...fristkravet(2, 12) });
+      await te.getByRole('button', { name: /^Endre / }).first().click(vent);
+      if ((await dagene.inputValue(vent)) !== '8') throw new Error('Dagene i fristkravet er borte');
+      const begrunnelsen = await te.getByRole('textbox', { name: 'Begrunnelse' }).inputValue();
+      if (begrunnelsen !== 'Grøfta var sperret i åtte dager.') throw new Error('Begrunnelsen er borte');
+      await bilderIToBredder(te, `${ut}/fristkravet-etter-avvisningen`);
+    },
+  },
   'innsigelsen-mot-varselet': {
     tittel: 'Graving i akse D',
     formaal:

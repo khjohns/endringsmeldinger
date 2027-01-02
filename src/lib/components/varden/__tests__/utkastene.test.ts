@@ -19,9 +19,9 @@ it('vedlegget i et lagret utkast slettes med utkastet, men ikke når et annet ut
   expect(slettVedlegg.mock.calls).toEqual([['v-1']]);
 });
 
-it('en feilet opplasting og postene fra brevet er ikke noe parten har endret i utkastet', () => {
+it('en feilet opplasting er ikke noe parten har endret i utkastet', () => {
   const valg = (mer: object) => ({ valg: { forbehold: 'Vi tar forbehold.', ...mer } as never });
-  const sendt = valgeneI(valg({ opplasting: { venter: [], feil: ['For stor.'] }, iBrevet: [{}] }));
+  const sendt = valgeneI(valg({ opplasting: { venter: [], feil: ['For stor.'] } }));
   expect(valgeneI(valg({}))).toBe(sendt);
   expect(valgeneI(valg({ forbehold: '' }))).not.toBe(sendt);
 });

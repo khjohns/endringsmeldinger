@@ -5,14 +5,15 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Journalrad } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { visKroner } from '#lib/utils/belop.ts';
-import { fristkravet, nyFristpost, startvalg as fristvalg } from '../fristkrav';
-import { oppdatertFristkrav, oppdatertVederlagskrav } from '../oppdatertkrav';
+import { fristkravet, nyFristpost, startvalg as fristvalg, type Fristkravvalg } from '../fristkrav';
+import * as oppdatert from '../oppdatertkrav';
 import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import {
   DETTE_KRAVET,
@@ -25,6 +26,10 @@ import {
 } from '../vederlagskrav';
 
 const u = (j: Journalrad[]) => utledJournal(j, KJERNE);
+const oppdatertVederlagskrav = (v: Kravvalg, x: Utledning, kanVaereLagret: Kravvalg[] = []) =>
+  oppdatert.oppdatertVederlagskrav(v, x, kanVaereLagret);
+const oppdatertFristkrav = (v: Fristkravvalg, x: Utledning, kanVaereLagret: Fristkravvalg[] = []) =>
+  oppdatert.oppdatertFristkrav(v, x, kanVaereLagret);
 type Post = Record<string, unknown>;
 const vederlag = (j: Journalrad[], kravposter: Post[], resten: Post = {}) =>
   skrevet(j, 'TE', { type: 'krav', spor: 'vederlag', innhold: { kravposter, ...resten } });
@@ -203,10 +208,10 @@ describe('det påbegynte vederlagskravet', () => {
         { beskrivelse: 'Riving', beloep: visKroner(60000) },
         { beskrivelse: 'Riving', beloep: visKroner(40000) }
       );
-      v.iBrevet = structuredClone(v.poster);
+      const sendt = structuredClone(v);
       Object.assign(v.poster[1]!, { beskrivelse: 'Riving av vegg', pns: '02', beloep: '45 000' });
       v.poster.splice(0, 1);
-      expect(postene(oppdatertVederlagskrav(v, u(j)))).toEqual([
+      expect(postene(oppdatertVederlagskrav(v, u(j), [sendt]))).toEqual([
         [idene[0], 'Riving', '60 000'],
         [idene[1], 'Riving av vegg', '45 000'],
       ]);
@@ -296,6 +301,37 @@ describe('det påbegynte vederlagskravet', () => {
     ]);
     v.poster[1]!.beloep = '7 000';
     expect(postene(oppdatertVederlagskrav(v, u(naa)))[1]![2]).toBe('7 000');
+  });
+
+  describe('varselvalget og datoen TE har fylt ut i posten, når kravet har fått en ny versjon (#3740)', () => {
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000), saerskilt(5000)]);
+    const [riving, id] = idene(med);
+    const naa = vederlag(med, [tilbud('Riving', 60000, riving), saerskilt(9000, { id, j: med })]);
+    const valgt = { varsler: { '34.1.3': [DETTE_KRAVET] }, klarOver: '2026-09-28' };
+    const paabegynt = () => {
+      const v = vederlagsvalg(u(med));
+      Object.assign(v.poster[1]!, valgt);
+      return v;
+    };
+
+    it('står når brevet ikke er lagret (svaret på spørsmål 53)', () => {
+      const v = paabegynt();
+      expect(oppdatertVederlagskrav(v, u(naa)).poster[1]).toMatchObject({
+        beloep: visKroner(9000),
+        ...valgt,
+      });
+    });
+
+    it('er tømt når brevet kan være lagret, for da bygger kravet på det (#3466)', () => {
+      const v = paabegynt();
+      const ny = oppdatertVederlagskrav(v, u(naa), [structuredClone(v)]);
+      expect(ny.poster[1]).toMatchObject({ varsler: {}, klarOver: '' });
+    });
+
+    it('står når TE har valgt det etter brevet som kan være lagret', () => {
+      const ny = oppdatertVederlagskrav(paabegynt(), u(naa), [vederlagsvalg(u(med))]);
+      expect(ny.poster[1]).toMatchObject(valgt);
+    });
   });
 
   it('en post TE har tatt med igjen selv, er ikke en post TE har endret, og en post som står, står også etter neste krav (svaret 23.12 i #3342)', () => {
@@ -504,9 +540,11 @@ describe('det påbegynte fristkravet', () => {
     Object.assign(v.frister[0]!, { frist: 'annen', navn: 'Prøvedrift', dager: '8' });
     v.begrunnelse = 'Min begrunnelse.';
     const j = skrevet(medGrunnlag, 'TE', fristkravet(v) as Parameters<typeof skrevet>[2]);
-    v.iBrevet = structuredClone(v.frister);
+    const sendt = structuredClone(v);
     v.frister[0]!.navn = 'Prøvedrift av anlegget';
     const id = innholdIFristen(u(j).spor.frist.gjeldendeKrav!).frister[0]!.id;
-    expect(fristene(oppdatertFristkrav(v, u(j)))).toEqual([[id, 'Prøvedrift av anlegget', '8']]);
+    expect(fristene(oppdatertFristkrav(v, u(j), [sendt]))).toEqual([
+      [id, 'Prøvedrift av anlegget', '8'],
+    ]);
   });
 });

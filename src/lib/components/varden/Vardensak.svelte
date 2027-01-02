@@ -127,6 +127,7 @@
     skalLagres,
     utenOpplasting,
     valgeneI,
+    valgeneSomKanVaereLagret,
     type Art,
     type Skjemaart,
     type Utkast,
@@ -494,8 +495,10 @@
     if (erSvar(x)) oppdaterErstatter(x);
     if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u);
     if (x.art === 'fristsvar') foelgFristkravet(x.valg, u);
-    if (x.art === 'vederlagskrav' && x.valg) x.valg = oppdatertVederlagskrav(x.valg, u);
-    if (x.art === 'fristkrav' && x.valg) x.valg = oppdatertFristkrav(x.valg, u);
+    if (x.art === 'vederlagskrav' && x.valg)
+      x.valg = oppdatertVederlagskrav(x.valg, u, valgeneSomKanVaereLagret(x));
+    if (x.art === 'fristkrav' && x.valg)
+      x.valg = oppdatertFristkrav(x.valg, u, valgeneSomKanVaereLagret(x));
     // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
     for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
     for (const f of x.framlagt ?? []) if (f.valg === foer) f.valg = valgeneI(x);
@@ -831,8 +834,8 @@
   }
   async function undersoek(id: string) {
     undersoekes.push(id);
-    // Parten kan ikke endre utkastet imens. Skjemaet tilpasser det til saken når det åpnes, så det
-    // gjøres her først, og valgene brevet ble laget av, følger med.
+    // Parten kan ikke endre utkastet imens. Det tilpasses saken først, og valgene brevet ble laget av,
+    // følger med.
     foelgSaken(utkastet(id)!);
     const valgene = valgeneI(utkastet(id)!);
     let lagret: string | undefined;
@@ -1450,7 +1453,7 @@
    */
   function etterFristvarselet(x: UtkastAv<'fristkrav'>) {
     // Kravet kan være lagt til mens varselet sto.
-    const v = x.valg && u ? oppdatertFristkrav(x.valg, u) : null;
+    const v = x.valg && u ? oppdatertFristkrav(x.valg, u, valgeneSomKanVaereLagret(x)) : null;
     const kravet = v && u ? kravetEtterVarselet(v, u) : null;
     // Kravet lagres ikke herfra når et utkast er endret i en annen fane, så det som er lagret, står.
     if (kravet && lager?.erForeldet()) utkastene = utkastene.filter((y) => y.id !== x.id);

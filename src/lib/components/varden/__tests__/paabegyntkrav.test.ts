@@ -21,6 +21,7 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { startvalg as fristvalg, type Fristkravvalg } from '../fristkrav';
+import { oppdatertFristkrav, oppdatertVederlagskrav } from '../oppdatertkrav';
 import { startvalg } from '../vederlagskrav';
 import { reaktiv } from './reaktiv.svelte.ts';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
@@ -142,7 +143,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     render(Vederlagskrav, {
       kjernesak,
       u: kjernesak.utledning!,
-      valg: reaktiv(valg),
+      valg: reaktiv(oppdatertVederlagskrav(valg, kjernesak.utledning!, [])),
       onbrevkontroll: () => {},
       onforkast: () => {},
     });
@@ -212,7 +213,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     render(Fristkrav, {
       kjernesak,
       u: kjernesak.utledning!,
-      valg: reaktiv(v),
+      valg: reaktiv(oppdatertFristkrav(v, kjernesak.utledning!, [])),
       onbrevkontroll: () => {},
       onforkast: () => {},
     });
