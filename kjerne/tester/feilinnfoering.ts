@@ -11307,7 +11307,7 @@ const MUTASJONER: Mutasjon[] = [
       'et godtatt svar om at dagene blir 0, leses som et avslag, så dagene i posten står (EO-U73 ledd 2)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [['avslaatt: f.avslaatt && dager === 0', 'avslaatt: dager === 0']],
-    mal: ['dagene skal bli 0'],
+    mal: ['er enigheten om 0 dager for den'],
   },
   {
     id: 'F3687a',

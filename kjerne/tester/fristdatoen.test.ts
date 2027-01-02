@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { Forlengelse } from '../spor/frist/utledning.ts';
+import { enighetenOmDagene, type Forlengelse } from '../spor/frist/utledning.ts';
 import { datoVedFristkrav, fristUtenSaken } from '../spor/frist/visning.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
@@ -236,6 +236,7 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
       ],
       forSeg: [['KOE-2', 1, 14]],
     });
+    expect(dageneTilSammen(await sakeneEtter(steg, sammeNavn))).toEqual({ 1: 14, 2: 5 });
   });
 
   it.each([
@@ -253,6 +254,17 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
       expect(dageneTilSammen(await sakeneEtter(steg))).toMatchObject({ 1: 14, 2: 0 });
     }
   );
+
+  it('godtas svaret om at dagene skal bli 0 for den ene fristen, er enigheten om 0 dager for den (EO-U73 ledd 2)', async () => {
+    const steg = [
+      toFrister,
+      ...bestridelsen('KOE-2', 'EO-1', ['F1'], { 1: 14, 2: 9 }),
+      svaret('KOE-2', [14, null]),
+      { handling: 'aksept', sak: 'KOE-2', spor: 'frist', navn: 'A1' } as Handling,
+    ];
+    const { u } = (await sakeneEtter(steg)).find((s) => s.sakId === 'KOE-2')!;
+    expect([...enighetenOmDagene(u)!.dager.values()]).toEqual([14, 0]);
+  });
 
   it('byggherren svarer at dagene skal bli 0 for den eneste fristen: de 10 dagene står ikke', async () => {
     const steg = [...BESTRIDT, svaret('KOE-2', [null])];
