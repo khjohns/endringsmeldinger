@@ -25,7 +25,7 @@ import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { kravsperren } from './nyttelast.ts';
 import type { Kommando } from './kommando.ts';
-import type { Avvisning } from '../typer.ts';
+import type { Avvisning, BestridtUtsagn } from '../typer.ts';
 import {
   erFristvarselhjemmel,
   KRAVSPOR,
@@ -188,13 +188,15 @@ export interface Sporsenighetsvei {
   /**
    * Innholdet i det nye kravet, eller `null` når det gjeldende kravet alt er det byggherren
    * godkjente. `godkjent` er postene med et tall over 0, `besvart` kravversjonen svaret gjelder, og
-   * `krav` kravversjonene i sporet.
+   * `krav` kravversjonene i sporet. `bestridt` er det saken bestrider i en endringsordre. `trekk`
+   * når det byggherren godkjente, er det som alt står.
    */
   kravet: (
     godkjent: ReadonlyMap<string, number>,
     besvart: Krav,
-    krav: readonly Krav[]
-  ) => Record<string, unknown> | null;
+    krav: readonly Krav[],
+    bestridt: readonly BestridtUtsagn[]
+  ) => Record<string, unknown> | 'trekk' | null;
 }
 
 const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
@@ -209,7 +211,8 @@ const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
 function veienEtterSvaret(
   { tallene, innsigelse, kravet }: Sporsenighetsvei,
   svar: Svar,
-  krav: readonly Krav[]
+  krav: readonly Krav[],
+  bestridt: readonly BestridtUtsagn[]
 ): Enighetsvei | null {
   const nyttSvar = (grunn: Nyttsvargrunn) => ({ art: 'nytt_svar', grunn }) as const;
   if (svar.standpunkter.some((s) => (s.art === 'beloep' || s.art === 'dager') && s.blirNull))
@@ -222,7 +225,8 @@ function veienEtterSvaret(
     if (prinsipalt === null) return nyttSvar('uten_tall');
     if (prinsipalt > 0) godkjent.set(id, prinsipalt);
   }
-  const innhold = kravet(godkjent, krav.find((k) => k.id === svar.gjelder)!, krav);
+  const innhold = kravet(godkjent, krav.find((k) => k.id === svar.gjelder)!, krav, bestridt);
+  if (innhold === 'trekk') return { art: 'trekk' };
   return innhold && { art: 'nytt_krav', innhold };
 }
 
@@ -241,7 +245,7 @@ export function enighetsveien(
   const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
   if (forutsetninger({ type: 'krav', spor }, 'TE', u) !== null) return null;
-  const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav);
+  const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav, u.bestridelsen?.utsagn ?? []);
   if (vei === null) return null;
   const nyttSvar = (grunn: Nyttsvargrunn) =>
     ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;

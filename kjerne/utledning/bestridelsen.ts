@@ -44,8 +44,7 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
     return [{ gjelder, bestridt: gjelder.filter((b) => !avslaatt.includes(b)) }];
   };
 
-  // En post som er ute av kravet, er trukket (EO-U76 punkt 1), også når fristen settes tilbake til
-  // dagene som står (EO-U97).
+  // En post som er ute av kravet, er trukket (EO-U76 punkt 1, EO-U97).
   const kravet = (k: Krav): OmPostene => {
     const versjonene = alleKravene(u, k.spor);
     const tidligere = versjonene.slice(

@@ -11739,6 +11739,42 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [["somStaar.some((k) => k.spor === 'frist')", 'true']],
     mal: ['TB-19: fristkravet teller ikke'],
   },
+  {
+    id: 'F3325z',
+    feilklasse: 'en frist kravet ikke nevner, blir 0 dager i stedet for å stå (EO-U84, EO-U97)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['[...frister, ...ikkeNevnt]', 'frister']],
+    mal: ['dagene for F1 står, så versjonen sendes'],
+    forutsetninger: [
+      'TB-23: kravet om F1 trekkes',
+      'dagene for F1 står også i den neste versjonen',
+      'F1 teller fortsatt med 10 dager',
+      'kravet om den ene fristen er trukket, og kravet og svaret',
+      'F-3325-4',
+    ].map((test) => ({ test, melding: 'avvist: KRAVET_ER_LAVERE' })),
+  },
+  {
+    id: 'F3325aa',
+    feilklasse:
+      'en frist settes tilbake til dagene som står uten at kravet om den trekkes (EO-U97)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['!trekker.includes(f.id)', 'false']],
+    mal: ['TB-26: en ny versjon der F1 står på 10 dager'],
+  },
+  {
+    id: 'F3325ab',
+    feilklasse: 'et trekk som ikke lar noe krav stå igjen, godtas som en ny versjon (EO-U97)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['trekker.length && ingenKrav', 'trekker.length < 0 && ingenKrav']],
+    mal: ['var kravet om F1 det eneste'],
+  },
+  {
+    id: 'F3325ac',
+    feilklasse: 'forslaget etter svaret lar en frist stå på dagene som står uten å trekke kravet',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [['dager === undefined || tilbake', 'dager === undefined']],
+    mal: ['forslaget etter svaret trekker kravet om F1'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

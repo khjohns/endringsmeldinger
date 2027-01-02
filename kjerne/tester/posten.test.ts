@@ -108,13 +108,13 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
   });
 
   /**
-   * To poster, der kravet om F1 er satt tilbake til dagene som står, så KOE-2 bare bestrider F2.
-   * Avslaget er godtatt, og byggherren svarer `dager`.
+   * To poster, der F1 står uendret i det nye kravet, så KOE-2 bare bestrider F2. Avslaget er godtatt, og byggherren svarer `dager`.
    */
   const bareF2ErKrevd = (dager: number[]): Handling[] => [
     endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
     bestridelsen(2, 1, ['F1', 'F2']),
     fristkravet(2, [20, 6]),
+    trekket(2),
     fristkravet(2, [10, 6], 'K2-f2'),
     svaret(2, [0, 0]),
     aksepten(2, 'S2-f'),

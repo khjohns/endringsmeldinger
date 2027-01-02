@@ -9,10 +9,10 @@
 import { sakensKode } from '../format/brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
-import { innholdIFristen } from '../spor/frist/format.ts';
+import { betegnelsen, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
-import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, dager, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
 import { endringsteksten } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
@@ -28,7 +28,7 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import { ikkeOpphevet, postenISaken } from '../utledning/bestridelsen.ts';
+import { ikkeOpphevet, postenISaken, virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
@@ -42,6 +42,7 @@ import {
   bestridtAvKravet,
   bestridtAvKravposten,
   dageneBlir,
+  dageneSomStaar,
   erFradrag,
   fellesPoster,
   gjelderFristen,
@@ -486,7 +487,7 @@ export function kravetIBestridelsen(
       'KRAV_UTENFOR_BESTRIDELSEN',
       `KOE-en bestrider ikke noe utsagn om ${k.spor === 'frist' ? 'fristen' : 'vederlaget'}, så kravet gjelder noe nytt og sendes i en ny KOE.`
     );
-  if (k.spor !== 'vederlag') return kravetErLavere(k, u);
+  if (k.spor !== 'vederlag') return fristenUtenKrav(k, u) ?? kravetErLavere(k, u);
   const saerskilte = kravposter.filter((p) => p.saerskilt);
   const vanlige = kravposter.filter((p) => !p.saerskilt);
   const bestrider = (g: 'vederlagsjustering' | 'produktivitet') =>
@@ -512,6 +513,39 @@ export function kravetIBestridelsen(
       );
   }
   return kravetErLavere(k, u);
+}
+
+/**
+ * EO-U97: Skal en frist tilbake til dagene som står, trekkes kravet om den uttrykkelig. Står det da
+ * ikke igjen noe krav, trekkes hele fristkravet.
+ */
+function fristenUtenKrav(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
+  const { frister, trekker } = innholdIFristen({ innhold: k.innhold });
+  const forrige = u.spor.frist.gjeldendeKrav;
+  const staar = dageneSomStaar(virksommeBestridelser(u));
+  const nye = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
+  const tilbake = (forrige ? innholdIFristen(forrige).frister : []).find((f) => {
+    const noekkel = fristnoekkel(f);
+    const staaende = staar.get(noekkel);
+    return (
+      staaende !== undefined &&
+      f.dager !== staaende &&
+      (nye.get(noekkel) ?? staaende) === staaende &&
+      !trekker.includes(f.id)
+    );
+  });
+  if (tilbake)
+    return avvis(
+      'FRISTEN_ER_IKKE_TRUKKET',
+      `Endringsordren gir allerede ${dager(staar.get(fristnoekkel(tilbake))!)} for fristen ${betegnelsen(tilbake)}. Trekk kravet om denne fristen hvis antallet skal stå.`
+    );
+  const ingenKrav = dageneBlir(frister, u.bestridelsen!.utsagn).every((x) => x.forskjellen === 0);
+  return trekker.length && ingenKrav
+    ? avvis(
+        'INGEN_FRIST_ER_KREVD',
+        'Kravet har ikke lenger noen frist med et annet antall dager enn i endringsordren. Trekk hele kravet om fristforlengelse i stedet.'
+      )
+    : null;
 }
 
 /**

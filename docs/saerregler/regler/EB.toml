@@ -1389,7 +1389,7 @@ dekker = ["M:F3175i"]
 [[regel]]
 id = "EB-92"
 steg = 8
-regel = "Er et krav lavere enn posten eller dagene som alt står, stopper løsningen sendingen og viser forskjellen. En frist i posten som kravet ikke nevner, regnes som krevd med 0 dager. Totalentreprenøren må rette kravet eller bekrefte at det skal være lavere. Et krav på det samme trenger ikke en bekreftelse."
+regel = "Er et krav lavere enn posten eller dagene som alt står, stopper løsningen sendingen og viser forskjellen. En frist i posten som kravet ikke nevner, er trukket eller står uendret, så dagene for den står. Totalentreprenøren må rette kravet eller bekrefte at det skal være lavere. Et krav på det samme trenger ikke en bekreftelse."
 sted = [
   "kjerne/kommandoer/bestridelse.ts:kravetErLavere",
   "kjerne/utledning/oppgjoeret.ts:dageneBlir",
@@ -1403,7 +1403,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag", "fristberegning"]
-dekker = ["K:kjerne/kommandoer/bestridelse.ts:kravetErLavere:KRAVET_ER_LAVERE", "M:F3280b"]
+dekker = ["K:kjerne/kommandoer/bestridelse.ts:kravetErLavere:KRAVET_ER_LAVERE", "M:F3280b", "M:F3325z"]
 
 [[regel]]
 id = "EB-93"
@@ -1476,7 +1476,7 @@ utfall = "med videre"
 bygget = [
   "kjerne/tester/bestridelsen.test.ts: %s, og V2 er fortsatt bestridt",
   "kjerne/tester/bestridelsen.test.ts: en ny kravversjon uten kravposten om V2 avslutter bestridelsen av V2 (EO-U76 punkt 1)",
-  "kjerne/tester/bestridelsen.test.ts: TB-23: kravet om F1 settes tilbake til dagene som står, så bestridelsen av F1 er over (EO-U97)",
+  "kjerne/tester/bestridelsen.test.ts: TB-23: kravet om F1 trekkes i en ny versjon, så bestridelsen av F1 er over (EO-U97)",
 ]
 foerst = "Når en bestridelse opphører, avgjøres for hver post."
 dekning = "mangler"
@@ -2343,6 +2343,30 @@ grunn = "Bestridelsen, kravet og aksepten stoppes før to saker bestrider den sa
 bygget = ["kjerne/tester/posten.test.ts: to avslag som lot den samme posten stå, er den samme posten"]
 tema = ["bestridelse og fradrag", "flere saker"]
 dekker = ["X:kjerne/kommandoer/poster.ts:kontrollerBestridtIEnSak", "M:F3325g"]
+
+[[regel]]
+id = "EB-158"
+steg = 8
+regel = "Skal en frist tilbake til dagene som står, trekker totalentreprenøren kravet om den uttrykkelig i den nye versjonen. Står det da ikke igjen noe krav, trekker de hele fristkravet. Forslaget til et nytt krav etter byggherrens svar følger det samme."
+sted = [
+  "kjerne/kommandoer/bestridelse.ts:fristenUtenKrav",
+  "kjerne/spor/frist/kommando.ts:godkjentFristkrav",
+]
+belegg = ["EO-U97", "EO-U84"]
+utfall = "med videre"
+bygget = [
+  "kjerne/tester/bestridelsen.test.ts: TB-26: en ny versjon der F1 står på 10 dager uten at kravet om F1 trekkes, avvises (EO-U97)",
+  "kjerne/tester/bestridelsen.test.ts: var kravet om F1 det eneste, trekkes hele fristkravet (EO-U97)",
+  "kjerne/tester/bestridelsen.test.ts: forslaget etter svaret trekker kravet om F1 når svaret er %s for F1, og kan sendes (EO-U97, KA-U92)",
+]
+tema = ["bestridelse og fradrag", "fristberegning"]
+dekker = [
+  "K:kjerne/kommandoer/bestridelse.ts:fristenUtenKrav:FRISTEN_ER_IKKE_TRUKKET",
+  "K:kjerne/kommandoer/bestridelse.ts:fristenUtenKrav:INGEN_FRIST_ER_KREVD",
+  "M:F3325aa",
+  "M:F3325ab",
+  "M:F3325ac",
+]
 
 [[ikke_regel]]
 grunn = "Tekniske vern for en tilstand serveren eller kjernen selv skal hindre: En sak er ikke lest, eller det kjernen har skrevet, henger ikke sammen."

@@ -28,6 +28,7 @@ import {
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
+import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
@@ -70,6 +71,7 @@ import {
   innholdIFristen,
   innsigelsenIFristen,
   vilkaarForFriststandpunkt,
+  type FristIKravet,
   type InnsigelseIFristen,
 } from './format.ts';
 import {
@@ -772,14 +774,20 @@ export const SKRIVING_I_FRISTEN = {
 
 /**
  * Fristkravet byggherren godkjente (`Sporsenighetsvei.kravet`). Fristene byggherren ikke ga dager
- * for, trekkes. Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88
+ * for, og fristene som skal tilbake til dagene som står (EO-U97), trekkes. Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88
  * punkt 13).
  */
-const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) => {
+const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav, bestridt) => {
   const { sist, forrige } = fristeneISporet(krav, []);
-  const frister = innholdIFristen(besvart).frister.flatMap(({ id }) =>
-    godkjent.has(id) ? [{ ...sist.get(id)!, dager: godkjent.get(id)! }] : []
-  );
+  const staar = dageneSomStaar(bestridt);
+  const staaende = (f: FristIKravet) => staar.get(fristnoekkel(f));
+  const frister = innholdIFristen(besvart).frister.flatMap(({ id }) => {
+    const frist = sist.get(id)!;
+    const dager = godkjent.get(id) ?? staaende(frist);
+    const tilbake = dager === staaende(frist) && (forrige.get(id)?.dager ?? dager) !== dager;
+    return dager === undefined || tilbake ? [] : [{ ...frist, dager }];
+  });
+  if (frister.every((f) => f.dager === staaende(f))) return 'trekk';
   const { trekker, uendret } = motForrigeVersjon(frister, [...forrige.values()]);
   return uendret ? null : { frister, ...(trekker.length ? { trekker } : {}) };
 };

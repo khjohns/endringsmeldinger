@@ -5,6 +5,8 @@
 
 import type { Lesbar } from './klasse.ts';
 
+const FRISTEN_UTEN_KRAV = 'kommandoer/bestridelse.ts:fristenUtenKrav';
+const GODKJENT_FRISTKRAV = 'spor/frist/kommando.ts:godkjentFristkrav';
 const ELEMENTENES_SPOR = 'kommandoer/handlinger.ts:elementenesSpor';
 const KANDIDATER = 'kommandoer/handlinger.ts:kandidater';
 const BREVTEKST_FOR = 'kommandoer/skriving.ts:brevtekstFor';
@@ -2409,4 +2411,23 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['utledning/bestridelsen.ts', 'predikat', 'postenISaken', ['kommandoer/bestridelse.ts']],
   ['utledning/oppgjoeret.ts', 'predikat', 'gjelderSammePost', ['kommandoer/poster.ts']],
+  // #3325: kravet om én frist trekkes uttrykkelig (EO-U97).
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'dageneSomStaar',
+    [FRISTEN_UTEN_KRAV, GODKJENT_FRISTKRAV],
+  ],
+  ['utledning/bestridelsen.ts', 'predikat', 'virksommeBestridelser', [FRISTEN_UTEN_KRAV]],
+  [
+    'spor/frist/format.ts',
+    'relasjon',
+    'fristnoekkel',
+    [FRISTEN_UTEN_KRAV, `${GODKJENT_FRISTKRAV}.staaende`],
+  ],
+  ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', [FRISTEN_UTEN_KRAV]],
+  ['frosset/ordlyd.ts', 'brevtekst', 'dager', [FRISTEN_UTEN_KRAV]],
+  ['Utledning', 'utsagn', 'bestridelsen', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/handlinger.ts:enighetsveien']],
+  [GODKJENT_FRISTKRAV, 'utsagn', 'dager', [GODKJENT_FRISTKRAV]],
 ];

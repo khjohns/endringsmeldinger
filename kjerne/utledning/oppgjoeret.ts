@@ -263,15 +263,27 @@ export const posteneBlir = (
       : [];
   });
 
+/**
+ * Dagene i et krav, eller i svaret på det, mot det som står. En frist kravet ikke nevner, er trukket
+ * eller står uendret, så dagene for den står (EO-U84, EO-U97).
+ */
+function dageneIKravet(
+  frister: readonly Postfrist[],
+  bestridt: readonly BestridtUtsagn[]
+): { staar: StaaendePost[]; dagene: Dagene[] } {
+  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
+  const nevnt = new Set(frister.map(fristnoekkel));
+  const ikkeNevnt = fristeneI(staar).filter((f) => !nevnt.has(fristnoekkel(f)));
+  return { staar, dagene: dageneMotDetSomStaar([...frister, ...ikkeNevnt], staar) };
+}
+
 /** Som `posteneBlir`, for dagene per frist. */
 export function dageneBlir(
   frister: readonly Postfrist[],
   bestridt: readonly BestridtUtsagn[]
 ): Oppgjoersendring[] {
-  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
-  return staar.length
-    ? dageneMotDetSomStaar(frister, staar).map((d) => ({ spor: 'frist', ...d }))
-    : [];
+  const { staar, dagene } = dageneIKravet(frister, bestridt);
+  return staar.length ? dagene.map((d) => ({ spor: 'frist', ...d })) : [];
 }
 
 /** Utsagnene om fristen som `dagene` endrer. En endret frist som ingen av postene har, gjelder alle. */
@@ -322,8 +334,7 @@ export function utsagneneDetGjelder(
       );
     });
   }
-  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
-  const dagene = dageneMotDetSomStaar(innholdIFristen(krav).frister, staar);
+  const { dagene } = dageneIKravet(innholdIFristen(krav).frister, bestridt);
   const iKravet = medEndretFrist(bestridt, dagene);
   if ('avslag' in x) {
     // En uendret frist som svaret lar stå, er ikke et krav svaret kan avslå eller godkjenne (EO-U84).

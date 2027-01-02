@@ -2281,4 +2281,11 @@ export const UTLEDNINGEN: Lesbar[] = [
     'krevdIVederlaget vederlagskravetErAvslaatt',
     ['utledning/oppgjoeret.ts'],
   ],
+  ['spor/frist/format.ts', 'relasjon', 'fristnoekkel', ['utledning/oppgjoeret.ts:dageneIKravet']],
+  [
+    'utledning/oppgjoeret.ts:dageneIKravet',
+    'predikat',
+    'staar dagene',
+    ['utledning/oppgjoeret.ts'],
+  ],
 ];
