@@ -442,7 +442,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Utledning', 'utsagn', 'bestridelsen inngaarIEndringsordre', ['utledning/bestridelsen.ts']],
   ['Utledning', 'utsagn', 'inngaarIEndringsordre', ['utledning/telling.ts']],
   ['Utsagn', 'utsagn', 'endringsordre uten_paalegg utsagn', ['utledning/utled.ts']],
-  ['spor/vederlag/format.ts', 'utsagn', 'vederlagskravetErAvslaatt', ['utledning/bestridelsen.ts']],
   [
     'spor/vederlag/format.ts',
     'utsagn',
@@ -520,17 +519,16 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/oppgjoeret.ts'],
   ],
   ['Endringsordrepost', 'relasjon', 'erstatter', ['utledning/endringsordre.ts']],
-  ['BeloepIPosten', 'utsagn', 'beloep bestrider saerskilt', ['utledning/oppgjoeret.ts']],
+  ['BeloepIPosten', 'utsagn', 'beloep bestrider gjelder saerskilt', ['utledning/oppgjoeret.ts']],
   ['BeloepIPosten', 'utsagn', 'beloep gjelder saerskilt', ['utledning/telling.ts']],
   ['Sporutledning', 'predikat', 'enigheterOmEldreSvar', ['utledning/bestridelsen.ts']],
   ['Enighetsgrunnlag', 'relasjon', 'svar', ['utledning/bestridelsen.ts']],
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'avslaattOmFristen gruppen',
+    'gjelderSammePost gruppen utsagneneDetGjelder',
     ['utledning/bestridelsen.ts'],
   ],
-  ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['utledning/bestridelsen.ts']],
   [
     'utledning/endringsordre.ts',
     'predikat',
@@ -550,7 +548,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/bestridelsen.ts:avslagetErGodtatt',
     'predikat',
-    'e mot svaret versjonen',
+    'e svaret versjonen',
     ['utledning/bestridelsen.ts'],
   ],
   // MM-U43 punkt 6: om brevet strider mot journalen før det.
@@ -1080,7 +1078,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       AVVIK_I_VARSLENE,
     ],
   ],
-  ['Kravet', 'relasjon', 'gjelder', ['utledning/bestridelsen.ts:avslagetErGodtatt']],
   [
     'Kravet',
     'relasjon',
@@ -1963,12 +1960,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/vederlag/format.ts', 'utsagn', 'varsleneMedHjemmel', [MAA_TA_STILLING]],
   [
     'spor/vederlag/format.ts',
-    'predikat',
-    'venterPaaTilbud',
-    ['utledning/bestridelsen.ts:avslagetErGodtatt'],
-  ],
-  [
-    'spor/vederlag/format.ts',
     'relasjon',
     'stedetForVarselet',
     ['spor/vederlag/utledning.ts:avvikIVederlagsvarslene.likt'],
@@ -2271,30 +2262,26 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/varslene.ts:kravgrunnlag'],
   ],
   // #3325: posten når flere saker kan ha bestridt den (EO-U92).
-  ['BeloepIPosten', 'utsagn', 'bestrider saerskilt', ['utledning/posten.ts']],
-  ['BestridtUtsagn', 'frosset', 'staar', ['utledning/posten.ts']],
-  ['Dagene', 'predikat', 'forskjellen frist', ['utledning/posten.ts']],
-  ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/posten.ts']],
-  ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['utledning/posten.ts']],
-  ['StaaendePost', 'relasjon', 'id', ['utledning/posten.ts:fellesPoster']],
-  ['Oppgjoersendring', 'utsagn', 'spor', ['utledning/posten.ts:utsagneneAkseptenGjelder']],
+  ['Dagene', 'predikat', 'frist', ['utledning/oppgjoeret.ts']],
+  ['spor/frist/format.ts', 'utsagn', 'innholdIFristen', ['utledning/oppgjoeret.ts']],
+  ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['utledning/oppgjoeret.ts']],
+  ['Oppgjoersendring', 'utsagn', 'spor', ['utledning/oppgjoeret.ts:utsagneneDetGjelder']],
+  [
+    'KravSvarEllerAvslag',
+    'utsagn',
+    'krav svar avslag',
+    ['utledning/oppgjoeret.ts:utsagneneDetGjelder'],
+  ],
   [
     'utledning/oppgjoeret.ts:dageneEtterSvaret',
     'predikat',
     'endringer',
-    ['utledning/posten.ts:utsagneneAkseptenGjelder'],
-  ],
-  ['spor/vederlag/format.ts', 'utsagn', 'krevdIVederlaget', ['utledning/posten.ts']],
-  [
-    'utledning/bestridelsen.ts',
-    'predikat',
-    'gjortOpp virksommeBestridelser',
-    ['utledning/posten.ts'],
+    ['utledning/oppgjoeret.ts:utsagneneDetGjelder'],
   ],
   [
-    'utledning/oppgjoeret.ts',
-    'predikat',
-    'bestridtAvKravet dageneEtterSvaret dageneMotDetSomStaar erstattesMed gjelderFristen somStaar',
-    ['utledning/posten.ts'],
+    'spor/vederlag/format.ts',
+    'utsagn',
+    'krevdIVederlaget vederlagskravetErAvslaatt',
+    ['utledning/oppgjoeret.ts'],
   ],
 ];

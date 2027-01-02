@@ -9135,7 +9135,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280q',
     feilklasse: 'kravet mot et fradrag bak to avslag regnes for hvert avslag (EO-U63)',
     fil: `${K}/kommandoer/endringsordre.ts`,
-    endringer: [['erstattesMed([x]).some((id) => bak.has(id))', 'x.id === b.id']],
+    endringer: [['gjelderSammePost(b, x)', 'x.id === b.id']],
     mal: ['erstattes av en post når kravene mot det samlet'],
   },
   {
@@ -11589,7 +11589,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325c',
     feilklasse:
       'en frist som står uendret, regnes som et krav om posten en annen sak bestrider (EO-U84)',
-    fil: `${K}/utledning/posten.ts`,
+    fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['(d) => d.forskjellen !== 0', '() => true']],
     mal: ['EO-U84: fristen i posten'],
   },
@@ -11597,7 +11597,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325d',
     feilklasse:
       'en post en ny endringsordre har gjort opp i en annen sak, regnes som ledig (EO-U92, AK-03)',
-    fil: `${K}/utledning/posten.ts`,
+    fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [["  if (gjortOpp(u).some(samme)) return 'gjort_opp';\n", '']],
     mal: ['AK-03 og F5', 'AK-05', 'kjeden på tre ledd'],
   },
@@ -11619,7 +11619,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3325h',
     feilklasse: 'to avslag som lot den samme posten stå, regnes som to poster (EO-U76 punkt 4)',
-    fil: `${K}/utledning/posten.ts`,
+    fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['return erstattesMed([b]).some((id) => ider.has(id));', 'return a.id === b.id;']],
     mal: ['to avslag som lot den samme posten stå'],
   },
@@ -11627,8 +11627,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325i',
     feilklasse:
       'aksepten prøves bare mot postene kravet endrer, ikke mot dem svaret endrer (EO-U92 tilfelle 1)',
-    fil: `${K}/utledning/posten.ts`,
-    endringer: [["  if (krav.spor !== 'frist') return iKravet;\n", '  return iKravet;\n']],
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [["  if (!('svar' in x)) return iKravet;\n", '  return iKravet;\n']],
     mal: ['svaret endrer en post kravet lot stå uendret'],
   },
   {

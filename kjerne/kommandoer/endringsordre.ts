@@ -17,7 +17,7 @@ import {
   gjeldendeKravene,
   utsagneneIEndringsordren,
 } from '../utledning/endringsordre.ts';
-import { erFradrag, erstattesMed } from '../utledning/oppgjoeret.ts';
+import { erFradrag, erstattesMed, gjelderSammePost } from '../utledning/oppgjoeret.ts';
 import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { POSTFRIST_I_KOMMANDOEN, SAK_OPPRETTET, VEDERLAG_I_POSTEN } from '../format/format.ts';
@@ -111,10 +111,7 @@ function bestridteUtsagn(
   const kravene = gjeldendeKravene(u);
   // Avslagene på hver sin kravpost mot samme post er ett oppgjør (`vederlagskravetPerPost`).
   return virker.map((b) => {
-    const bak = new Set(erstattesMed([b]));
-    const samme = new Set(
-      virker.filter((x) => erstattesMed([x]).some((id) => bak.has(id))).map((x) => x.id)
-    );
+    const samme = new Set(virker.filter((x) => gjelderSammePost(b, x)).map((x) => x.id));
     const utsagnet = utsagnene.get(b.id);
     if (!utsagnet) throw new Error(`${b.id} er ikke et utsagn i endringsordren i ${eoSak}`);
     return {

@@ -5,16 +5,11 @@
  * da den ble sendt (`BestridtUtsagn`).
  */
 
-import { dagsvarene } from '../spor/frist/format.ts';
-import {
-  kravposterI,
-  vederlagskravetErAvslaatt,
-  venterPaaTilbud,
-} from '../spor/vederlag/format.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Bestridelsesgruppe, BestridtUtsagn, Krav, Kravet } from '../typer.ts';
 import { gjeldendeKravene, kraveneIVersjonen } from './endringsordre.ts';
 import { enighetenErBetinget } from './gjeldende.ts';
-import { avslaattOmFristen, gruppen } from './oppgjoeret.ts';
+import { gjelderSammePost, gruppen, utsagneneDetGjelder } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
 /**
@@ -64,19 +59,19 @@ function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
     const svaret = svar.find((s) => s.id === e?.grunnlag.svar);
     const versjonen = krav.find((k) => k.id === svaret?.gjelder);
     if (!e || !svaret || !versjonen) return [];
-    const mot = kraveneIVersjonen(u, versjonen).filter((k) => k.bestrider?.includes(b.id));
-    return mot.length ? [{ e, svaret, versjonen, mot }] : [];
+    const gjelderUtsagnet = kraveneIVersjonen(u, versjonen).some((k) =>
+      k.bestrider?.includes(b.id)
+    );
+    return gjelderUtsagnet ? [{ e, svaret, versjonen }] : [];
   });
   const siste = enighetene.at(-1);
   if (!siste || enighetenErBetinget(u, siste.e)) return false;
   // EO-U49 punkt 40: endringsordren gjorde opp utsagnet mens enigheten om avslaget var betinget.
   if (u.avklartVedEndringsordren && siste.e.grunnlag.vilkaar !== null) return false;
-  const { svaret, versjonen, mot } = siste;
-  return b.spor === 'frist'
-    ? avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b)
-    : mot.every(
-        (k) => !venterPaaTilbud(svaret, k.gjelder) && vederlagskravetErAvslaatt(svaret, k.gjelder)
-      );
+  return utsagneneDetGjelder(u.bestridelsen!.utsagn, {
+    krav: siste.versjonen,
+    avslag: siste.svaret,
+  }).includes(b);
 }
 
 /** De bestridte utsagnene der totalentreprenøren har godtatt at hele kravet er avslått (EO-U74). */
@@ -117,3 +112,13 @@ export const virksommeBestridelser = (u: Utledning): BestridtUtsagn[] =>
 /** De bestridte utsagnene en ny endringsordre har gjort opp, og som den derfor har erstattet. */
 export const gjortOpp = (u: Utledning): BestridtUtsagn[] =>
   u.inngaarIEndringsordre ? ikkeOpphevet(u) : [];
+
+/**
+ * Hva saken `u` har gjort med posten bak `b`: en ny endringsordre har gjort den opp der, saken
+ * bestrider den, eller `null`.
+ */
+export function postenISaken(b: BestridtUtsagn, u: Utledning): 'gjort_opp' | 'bestridt' | null {
+  const samme = (x: BestridtUtsagn) => gjelderSammePost(b, x);
+  if (gjortOpp(u).some(samme)) return 'gjort_opp';
+  return virksommeBestridelser(u).some(samme) ? 'bestridt' : null;
+}
