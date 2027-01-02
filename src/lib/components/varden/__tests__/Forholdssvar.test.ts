@@ -807,6 +807,6 @@ it('er endringsordren gitt og beskrivelsen utvidet, sier skjemaet at det nye sen
   await radio('Ingen innsigelse');
   await radio('Enig. Endringsordren i saken står');
   expect(document.querySelector('.virkning')).toHaveTextContent(
-    'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak.'
+    'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak. Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold.'
   );
 });
