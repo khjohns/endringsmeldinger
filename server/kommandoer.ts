@@ -791,8 +791,7 @@ export type Opprettelsesutfall<A> =
  * en henvisningsrad etter påberopelsen, uansett hvilken versjon den har. En sak utenfor prosjektet
  * finnes ikke (RV-07).
  *
- * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`. Bare da venter
- * opprettelsen på godkjenningene i prosjektet.
+ * `bestrider` er EO-saken påberopelsen bestrider utsagn i, som i `skrivHendelse`.
  *
  * @throws SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
