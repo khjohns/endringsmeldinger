@@ -168,7 +168,7 @@
 </ul>
 {#if flere && sumrad !== undefined}
   <!-- Regionen står også uten summer, så den leses opp når summene kommer. -->
-  <div aria-live="polite">
+  <div aria-live="polite" aria-atomic="true">
     {#if sumrad}
       <div class="postlinje sum">
         <h4>{sumrad.navn}</h4>

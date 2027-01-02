@@ -90,6 +90,7 @@
   import type { Part } from '#kjerne/typer.ts';
   import type { Brevref } from './lesing';
   import type { Brevsending } from './nysak';
+  import { medietreff, SMAL } from './medie.svelte';
   import { fokuser } from './mangler';
   import Brev from './Brev.svelte';
   import Brevsteg from './Brevsteg.svelte';
@@ -174,6 +175,7 @@
     framlegging?: Framleggingen | null;
   } = $props();
   const uid = $props.id();
+  const vindu = medietreff(SMAL);
   /** Brevet en lenke i relasjonene viser der utkastet står, til «Tilbake til utkastet». */
   let lest = $state<Brevet | null>(null);
   async function vis(b: Brevet | null) {
@@ -308,6 +310,18 @@
   <p><a href={innlogging} target="_blank" rel="noopener">{SENDEFEIL.loggInn}</a></p>
 {/snippet}
 
+<!-- På smal skjerm står meldingen rett over knappen i den faste linja, så den synes uten å bla (#3760). -->
+{#snippet ukjentUtfall()}
+  {#if proevIgjen && !kjernesak.sender}
+    <Melding art="info" ikon role="alert">
+      <strong>{usikkert.tittel}</strong>
+      <p>{usikkert.forklaring}</p>
+      {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
+      {#if teamhindring}<p>{teamhindring}</p>{/if}
+    </Melding>
+  {/if}
+{/snippet}
+
 <div class="kontroll" style:--sendeknappens-hoeyde={`${sendeknappensHoeyde}px`}>
   <!-- Lenken står over begge kolonnene, så brevet og sendepanelet begynner på samme høyde. -->
   {#if visTilbake && !proevIgjen}<p
@@ -421,6 +435,7 @@
           {/if}
           <p class="visually-hidden" role="status">{sendesHer ? BREVKONTROLL.sender : ''}</p>
           <div class="sendeknapp" bind:this={sendeknapp}>
+            {#if vindu.treff}{@render ukjentUtfall()}{/if}
             <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
               <Send size={16} aria-hidden="true" />
               {sendesHer
@@ -429,14 +444,7 @@
                   ? USIKKERT_UTFALL.proevIgjen
                   : sendTekst}
             </Knapp>
-            {#if proevIgjen && !kjernesak.sender}
-              <Melding art="info" ikon role="alert">
-                <strong>{usikkert.tittel}</strong>
-                <p>{usikkert.forklaring}</p>
-                {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
-                {#if teamhindring}<p>{teamhindring}</p>{/if}
-              </Melding>
-            {/if}
+            {#if !vindu.treff}{@render ukjentUtfall()}{/if}
           </div>
           {#if proevIgjen && !kjernesak.sender}
             {#if gjenopptar}{@render laast?.()}{/if}
@@ -604,10 +612,6 @@
       padding-bottom: max(var(--spacing-3), env(safe-area-inset-bottom));
       background: var(--surface);
       border-top: var(--rule-strong);
-    }
-    /* Forklaringen står rett over knappen i den faste linja, så den synes uten å bla. */
-    .sendeknapp > :global(.melding) {
-      order: -1;
     }
     .kontroll :global(:focus-visible) {
       scroll-margin-bottom: var(--sendeknappens-hoeyde);
