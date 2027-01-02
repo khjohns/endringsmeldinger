@@ -15,6 +15,7 @@ import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, type Kjoering } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
+import { sperrenForPosten } from '../kommandoer/bestridelse.ts';
 
 type Data = Record<string, unknown>;
 
@@ -607,7 +608,11 @@ describe('partene er enige om svaret på fristen etter en ny kravversjon (KA-U92
       svaret(fristsvaret({ frister, utdypninger })),
       { ...fristkravet(2, 30, krevd(30)), navn: 'K2-f2' },
     ]);
-    return enighetsveien(utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE), 'frist');
+    return enighetsveien(
+      utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE),
+      'frist',
+      () => null
+    );
   }
   const nullet = { dager: 0, blir_null: true };
 
@@ -636,7 +641,7 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
     steg: readonly Handling[],
     svarene: Data[],
     nye: Data[],
-    mer: { svar?: Data; krav?: Data } = {}
+    mer: { svar?: Data; krav?: Data; etter?: Handling[] } = {}
   ) {
     const k = await kjoert([
       ...steg,
@@ -646,10 +651,23 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
         ...mer.svar,
       }),
       { ...kravet(2, nye, mer.krav), navn: 'K2-v2' },
+      ...(mer.etter ?? []),
     ]);
-    const vei = enighetsveien(
-      utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE),
-      'vederlag'
+    const lest = async (kode: string) => {
+      const bane = k.saker.get(kode)!;
+      return { sakId: bane.sakId, journal: await bane.journal(), sakskode: bane.sakskode! };
+    };
+    const koe2 = await lest('KOE-2');
+    const u = utledJournal(koe2.journal, KJERNE);
+    const koene = await Promise.all(
+      [...k.saker.keys()].filter((x) => x.startsWith('KOE')).map(lest)
+    );
+    const endringsordren = {
+      ...(await lest('EO-1')),
+      saker: new Map(koene.map((x) => [x.sakId, x])),
+    };
+    const vei = enighetsveien(u, 'vederlag', (kommando) =>
+      sperrenForPosten(kommando, koe2.sakId, u, endringsordren, KJERNE)
     );
     return k.navn.navngi(vei);
   }
@@ -704,6 +722,12 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
           ]),
         },
       });
+    const iKoe3 = await veien(steg, [delvis(200_000)], [p1(280_000)], {
+      svar,
+      krav: { trekker_saerskilt: true },
+      etter: [bestridelsen(3, 1, ['V2'])],
+    });
+    expect(iKoe3, 'KOE-3 bestrider V2').toMatchObject({ art: 'nytt_svar', grunn: 'sperret' });
   });
 
   describe('to bestridte poster (EO-U75)', () => {

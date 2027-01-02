@@ -2338,6 +2338,7 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Forslag til sammenfall: Ingen forslag i modellen eller prøven"
 tema = ["skjemaene og hva som tilbys"]
+dekker = ["M:F3325y"]
 
 [[regel]]
 id = "KO-180"

@@ -1336,7 +1336,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:F3505h", "M:F3505i", "M:F3325r", "M:F3325s"]
+dekker = ["M:F593", "M:F3647k", "M:F3505b", "M:F3505g", "M:F3505h", "M:F3505i", "M:F3325r", "M:F3325s", "M:F3325w"]
 
 [[regel]]
 id = "FT-84"

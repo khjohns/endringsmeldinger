@@ -24,6 +24,8 @@ import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { kravsperren } from './nyttelast.ts';
+import type { Kommando } from './kommando.ts';
+import type { Avvisning } from '../typer.ts';
 import {
   erFristvarselhjemmel,
   KRAVSPOR,
@@ -229,10 +231,12 @@ function veienEtterSvaret(
  * sendt en ny kravversjon, eller `null` når det ikke er noe slikt svar. Tekst under «Forbehold» i
  * svarbrevet er et vilkår, og teksten tolkes ikke. Kan ikke kravet sendes eller trekkes, for
  * eksempel fordi en forseringssak viser til avslaget (KA-U51 punkt 9), sender byggherren et nytt svar.
+ * `iEnAnnenSak` er `sperrenForPosten` med sakene kalleren har lest (EO-U76 punkt 4).
  */
 export function enighetsveien(
   u: Utledning,
-  spor: Kravspor
+  spor: Kravspor,
+  iEnAnnenSak: (k: Kommando) => Avvisning | null
 ): (Enighetsvei & { svar: string }) | null {
   const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
@@ -252,7 +256,7 @@ export function enighetsveien(
       innhold: vei.innhold,
       bekrefter_lavere_krav: true,
     } as const;
-    if (kravsperren(kravet, u) !== null) return nyttSvar('sperret');
+    if ((kravsperren(kravet, u) ?? iEnAnnenSak(kravet)) !== null) return nyttSvar('sperret');
   }
   return { ...vei, svar: sisteSvar.id };
 }

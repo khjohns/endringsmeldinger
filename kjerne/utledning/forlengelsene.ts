@@ -10,7 +10,7 @@ import {
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
 import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
-import { ikkeOpphevet, virksommeBestridelser } from './bestridelsen.ts';
+import { postenISaken, virksommeBestridelser } from './bestridelsen.ts';
 import { bestridtAvKravet, dageneEtterSvaret, erstattesMed, somStaar } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
@@ -119,7 +119,6 @@ export function forlengelseneISakene(
   const bestridelsene = saker.map(({ sakId, u }) => ({
     sakId,
     alle: posteneBak(bestridtOmFristen(u)),
-    ikkeOpphevet: posteneBak(bestridtAvKravet(ikkeOpphevet(u), { spor: 'frist' })),
     virksomme: posteneBak(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' })),
   }));
   const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));
@@ -140,11 +139,15 @@ export function forlengelseneISakene(
   const ikkeTattMed: MedSaken[] = [];
   const iSakene: MedSaken[] = [];
   const erstattetISakene = new Set<string>();
-  // EO-U76 punkt 4 og EO-U92: en annen sak bestrider posten, eller har fått den gjort opp, og denne
-  // bestrider den ikke.
-  const gjoeresOppIEnAnnen = (post: string, sakId: string): boolean =>
-    !bestridelsene.some((s) => s.sakId === sakId && s.virksomme.has(post)) &&
-    bestridelsene.some((s) => s.sakId !== sakId && s.ikkeOpphevet.has(post));
+  // EO-U92 og EO-U77 punkt 4: posten gjøres opp i den siste saken som bestred den i samme
+  // endringsordre. Et avslag i en senere endringsordre bestrides for seg.
+  const gjoeresOppIEnAnnen = (b: BestridtUtsagn, sakId: string, { bestridelsen }: Utledning) =>
+    saker.some(
+      (s) =>
+        s.sakId !== sakId &&
+        s.u.bestridelsen?.endringsordre === bestridelsen?.endringsordre &&
+        postenISaken(b, s.u) !== null
+    );
   for (const { sakId, u } of saker) {
     if (sakId === verdsettes) {
       for (const p of somStaar(bestridtOmFristen(u)))
@@ -155,12 +158,11 @@ export function forlengelseneISakene(
     const iSaken = forlengelseneISaken(u);
     ikkeIEndringsordre.push(...iSaken.tattMed.map(medSaken));
     ikkeTattMed.push(...iSaken.ikkeTattMed.map(medSaken));
+    const bestridt = bestridtOmFristen(u);
+    const andres = bestridt.filter((b) => gjoeresOppIEnAnnen(b, sakId, u));
+    if (andres.length && andres.length === bestridt.length) continue;
     const oppgjoeret = oppgjoeretISaken(u);
-    const iEnAnnenSak = new Set(
-      somStaar(bestridtOmFristen(u))
-        .filter((p) => gjoeresOppIEnAnnen(p.id, sakId))
-        .flatMap(fristeneI)
-    );
+    const iEnAnnenSak = new Set(somStaar(andres).flatMap(fristeneI));
     iSakene.push(...oppgjoeret.dager.filter((f) => !iEnAnnenSak.has(f.fristId)).map(medSaken));
     for (const p of oppgjoeret.erstattet)
       for (const fristId of fristeneI(p))

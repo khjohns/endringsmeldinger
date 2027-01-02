@@ -1929,7 +1929,7 @@ bygget = [
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
 tema = ["bestridelse og fradrag", "rapporten, sakslisten og visningen"]
-dekker = ["M:F3185d", "M:F3325t"]
+dekker = ["M:F3185d", "M:F3325t", "M:F3325x"]
 
 [[regel]]
 id = "EB-129"

@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { kraveneSomStaar, virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import { lesJournal } from '../format/leser.ts';
+import { rapporten } from '../utledning/rapport.ts';
 import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
@@ -220,6 +221,35 @@ describe('fristen', () => {
         svaret(4, [14]),
       ];
       expect(await dagene(steg, ['KOE-3', 'KOE-4', 'EO-1', 'EO-2'])).toEqual([14]);
+      // Avslaget i KOE-4 er godtatt, og byggherren svarer så 14 dager (EO-U77 punkt 4).
+      const godtatt = [
+        ...steg.slice(0, -1),
+        svaret(4, [0]),
+        aksepten(4, 'S4-f'),
+        nyttSvar(4, [14], 'S4b', 'S4-f'),
+      ];
+      expect(await dagene(godtatt, ['KOE-3', 'KOE-4', 'EO-1', 'EO-2'])).toEqual([14]);
+    });
+
+    it('ingen av dagene i den eldre saken teller når alt den bestred, gjøres opp i en nyere (EO-U92)', async () => {
+      const eo2 = endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 12, ['K3-f'])] });
+      const nyFrist = [
+        ...fjorten.slice(0, 2),
+        fristkravet(2, [20, 6]),
+        svaret(2, [0, 0]),
+        aksepten(2, 'S2-f'),
+        nyttSvar(2, [14, 4], 'S2b', 'S2-f'),
+      ];
+      const saker = ['KOE-2', 'KOE-3', 'EO-1', 'EO-2'];
+      expect(await dagene([...nyFrist, ...iKoe3, eo2], saker), 'ny frist').toEqual([12]);
+      // EO-1 avslår et fristkrav som aldri ga noen post.
+      const avslagUtenPost: Handling[] = [
+        { ...bestridelsen(1, 0, []), underkategori: 'irregulaer_endring', bestrider: undefined },
+        fristkravet(1, [7]),
+        endringsordren(1, ['KOE-1'], { avslag: [avslaget('K1-f', 'F1')] }),
+        ...fjorten.slice(1),
+      ];
+      expect(await dagene([...avslagUtenPost, ...iKoe3, eo2], saker), 'uten post').toEqual([12]);
     });
   });
 });
@@ -379,6 +409,9 @@ describe('vederlaget', () => {
         aksept(),
       ];
       expect(await bestrider(steg, 'KOE-2')).toEqual(['V1']);
+      const kjeden = rapporten(await (await kjoert(steg)).sakene(), '2026-10-20').kjedene;
+      const ledd = kjeden.flatMap((x) => x.ledd).filter((l) => l.art === 'krav');
+      expect(ledd.map((l) => l.krevd)).toEqual([300_000]);
     });
   });
 

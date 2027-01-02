@@ -11311,7 +11311,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'dagene for en post telles fra to saker når bestridelsen i den ene er opphevet (EO-U74, EO-U73 ledd 2)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['gjoeresOppIEnAnnen(p.id, sakId)', 'false']],
+    endringer: [['gjoeresOppIEnAnnen(b, sakId, u)', 'false']],
     mal: ['dagene for posten telles én gang', 'før byggherren svarer i den nye saken'],
   },
   {
@@ -11672,6 +11672,30 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et godtatt svar som endrer F1'],
   },
   {
+    id: 'F3325w',
+    feilklasse: 'dagene for en frist ingen post har, teller i den eldre saken (EO-U92)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [['if (andres.length && andres.length === bestridt.length) continue;', '']],
+    mal: ['ingen av dagene i den eldre saken teller'],
+  },
+  {
+    id: 'F3325x',
+    feilklasse: 'rapportkjeden tar med kravet om en post som ikke lenger er bestridt (EO-U93)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      ['import { erstatter, type', 'import { erstatter, gjeldendeKravene, type'],
+      ['kraveneSomStaar(sak.u)', 'gjeldendeKravene(sak.u)'],
+    ],
+    mal: ['BO-17'],
+  },
+  {
+    id: 'F3325y',
+    feilklasse: 'forslaget tar inn et krav en annen sak sperrer (KA-U92, EO-U76 punkt 4)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [[' ?? iEnAnnenSak(kravet)', '']],
+    mal: ['det byggherren godkjente, kan kreves igjen'],
+  },
+  {
     id: 'F3325v',
     feilklasse:
       'to avslag som lot den samme posten stå, er ikke begge bestridt når kravet mot det ene står (EO-U76 punkt 3)',
@@ -11697,16 +11721,14 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'fullmakten regner med svaret i den eldre saken etter at posten er gjort opp i en nyere (EO-U92)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['s.ikkeOpphevet.has(post)', 's.virksomme.has(post)']],
+    endringer: [['postenISaken(b, s.u) !== null', "postenISaken(b, s.u) === 'bestridt'"]],
     mal: ['svaret i KOE-2 teller ikke når en ny endringsordre'],
   },
   {
     id: 'F3325s',
     feilklasse: 'fullmakten regner ikke med svaret i saken som bestrider avslaget (EO-U92)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [
-      ['    !bestridelsene.some((s) => s.sakId === sakId && s.virksomme.has(post)) &&\n', ''],
-    ],
+    endringer: [['s.u.bestridelsen?.endringsordre === bestridelsen?.endringsordre &&', 'true &&']],
     mal: ['svaret i saken som bestrider avslaget, teller'],
   },
   {
