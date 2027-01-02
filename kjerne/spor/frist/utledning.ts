@@ -12,6 +12,7 @@ import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
+import { fristeneSomErKrevd } from '../../utledning/bestridelsen.ts';
 import { bestridtAvFristkravet, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
@@ -127,22 +128,26 @@ export function dageneISaken(u: Utledning): {
   const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.frist;
   // EO-U49 beslutningsdelen og EO-U50: dagene i en sak i en sendt endringsordre telles fra postene.
   if (!krav || !svar || u.inngaarIEndringsordre) return null;
+  const krevd = new Set(fristeneSomErKrevd(u, krav).map((f) => f.id));
+  const fristene = innholdIFristen(krav).frister;
+  const avKravet = (svarene: Dagsvaret[]) => svarene.filter((_, i) => krevd.has(fristene[i]!.id));
   const svarene = dagsvarene(krav, svar);
   if (!enighet)
     return {
-      frister: svarene,
+      frister: avKravet(svarene),
       grunnlag:
         betingelsenFraForholdet(u, 'frist') === undefined
           ? 'godkjent'
           : 'subsidiaert_til_forholdet',
     };
-  const fristene = innholdIFristen(krav).frister;
   const avtalt = new Map(enighet.grunnlag.utfall.frister!.map((f) => [f.gjelder, f.dager]));
   return {
-    frister: svarene.map((f, i) => {
-      const dager = avtalt.get(fristene[i]!.id) ?? 0;
-      return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
-    }),
+    frister: avKravet(
+      svarene.map((f, i) => {
+        const dager = avtalt.get(fristene[i]!.id) ?? 0;
+        return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
+      })
+    ),
     grunnlag: enighetenErBetinget(u, enighet) ? 'avtalt_betinget' : 'avtalt',
   };
 }
@@ -187,7 +192,7 @@ export function forlengelseneISaken(u: Utledning): {
 
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
- * `fristnoekkel`, også en frist med 0 dager. `null` uten en enighet med virkning, etter de samme
+ * `fristnoekkel`, også en frist med 0 dager, og uten en frist som ikke er krevd lenger. `null` uten en enighet med virkning, etter de samme
  * vilkårene som `dageneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
@@ -195,13 +200,13 @@ export function enighetenOmDagene(
 ): { holder: string; dager: ReadonlyMap<string, number> } | null {
   const s = u.spor.frist;
   if (!s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
-  const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
+  const frister = new Map(fristeneSomErKrevd(u, s.gjeldendeKrav).map((f) => [f.id, f]));
   const dager = new Map<string, number>();
   for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
     const f = frister.get(gjelder);
     if (f) dager.set(fristnoekkel(f), d);
   }
-  return { holder: s.enighet.holder, dager };
+  return dager.size ? { holder: s.enighet.holder, dager } : null;
 }
 
 export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>

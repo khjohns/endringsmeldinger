@@ -11917,6 +11917,36 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['krevd.has(fristnoekkel(f)) && !mot.some', 'false && !mot.some']],
     mal: ['en frist bare en annen post har'],
   },
+  {
+    id: 'F3325ar',
+    feilklasse: 'en frist er fortsatt krevd når bestridelsen av posten er trukket (EO-U96)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [
+      ['return !gjelder.length || gjelder.some((b) => !over.get(b)?.trukket);', 'return true;'],
+    ],
+    mal: ['byggherren kan ikke endre F1 i svaret', 'F1 er ikke med i enigheten'],
+  },
+  {
+    id: 'F3325as',
+    feilklasse: 'byggherren kan ikke svare på nytt etter et godtatt avslag (EO-U92)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['!over.get(b)?.trukket', '!over.has(b)']],
+    mal: ['EO-U92: er avslaget godtatt uten et trekk'],
+  },
+  {
+    id: 'F3325at',
+    feilklasse: 'posten gjengir enigheten også når den erstatter mer enn kravet gjelder (EO-U96)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['!x.kravet.bestrider?.includes(b.id)', '!b']],
+    mal: ['en post som også erstatter F2, gjengir ikke'],
+  },
+  {
+    id: 'F3325au',
+    feilklasse: 'bestridelsen av F1 trekkes mens fristen i kravet også gjelder F2 (EO-U96)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['return fristenGjelderOgsaaAndre(k, u, trukne);', 'return null;']],
+    mal: ['kravet må sendes på nytt når F1 og F2'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

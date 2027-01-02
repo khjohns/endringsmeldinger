@@ -6,10 +6,16 @@
 
 import { dokumenterI } from '../format/leser.ts';
 import { KRAVSPOR, type BestridtUtsagn, type Krav, type Kravet } from '../typer.ts';
+import { innholdIFristen, type FristIKravet } from '../spor/frist/format.ts';
 import { enighetenOm } from './aksepten.ts';
 import { alleKravene } from './bortfallet.ts';
 import { gjeldendeKravene } from './endringsordre.ts';
-import { gjelderSammePost, utsagneneDetGjelder } from './oppgjoeret.ts';
+import {
+  bestridtAvFristkravet,
+  gjelderSammePost,
+  utsagneneDetGjelder,
+  utsagneneFristenGjelder,
+} from './oppgjoeret.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
@@ -17,6 +23,8 @@ import type { Utledning } from './typer.ts';
 interface OmPostene {
   gjelder: BestridtUtsagn[];
   bestridt: BestridtUtsagn[];
+  /** Totalentreprenøren har trukket bestridelsen uttrykkelig (EO-U95). */
+  trukket?: true;
 }
 
 /**
@@ -60,11 +68,32 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
       ...(x.art === 'aksept' ? aksepten(x.gjelder) : []),
       // EO-U95, EO-U96.
       ...(x.art === 'trekk_av_bestridelse'
-        ? [{ gjelder: alle.filter((b) => x.utsagn.includes(b.id)), bestridt: [] }]
+        ? [
+            {
+              gjelder: alle.filter((b) => x.utsagn.includes(b.id)),
+              bestridt: [],
+              trukket: true as const,
+            },
+          ]
         : []),
     ]),
     ...d.krav.map(kravet),
   ]);
+}
+
+/** Det siste totalentreprenøren har sagt om utsagnene der bestridelsen er over, og om den er trukket. */
+function erOver(
+  u: Utledning,
+  alle: readonly BestridtUtsagn[]
+): ReadonlyMap<BestridtUtsagn, { trukket: boolean }> {
+  const over = new Map<BestridtUtsagn, { trukket: boolean }>();
+  for (const { gjelder, bestridt, trukket = false } of sagtOmPostene(u, alle)) {
+    for (const b of alle) {
+      if (gjelder.some((x) => gjelderSammePost(b, x))) over.set(b, { trukket });
+      if (bestridt.some((x) => gjelderSammePost(b, x))) over.delete(b);
+    }
+  }
+  return over;
 }
 
 /**
@@ -74,14 +103,25 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
 export function ikkeOpphevet(u: Utledning): BestridtUtsagn[] {
   const alle = u.bestridelsen?.utsagn ?? [];
   if (!alle.length || avsluttetAvTe(u)) return [];
-  const over = new Set<BestridtUtsagn>();
-  for (const { gjelder, bestridt } of sagtOmPostene(u, alle)) {
-    for (const b of alle) {
-      if (gjelder.some((x) => gjelderSammePost(b, x))) over.add(b);
-      if (bestridt.some((x) => gjelderSammePost(b, x))) over.delete(b);
-    }
-  }
+  const over = erOver(u, alle);
   return alle.filter((b) => !over.has(b));
+}
+
+/**
+ * Fristene i `krav` som fortsatt er krevd. En frist er ikke krevd lenger når bestridelsen av alt den
+ * gjaldt da kravet ble sendt, er trukket (EO-U76 punkt 1, EO-U84, EO-U96). Er avslaget godtatt uten et
+ * trekk, er fristen fortsatt med (EO-U92).
+ */
+export function fristeneSomErKrevd(u: Utledning, krav: Pick<Krav, 'innhold'>): FristIKravet[] {
+  const { frister } = innholdIFristen(krav);
+  const alle = u.bestridelsen?.utsagn ?? [];
+  if (!alle.length) return frister;
+  const over = erOver(u, alle);
+  const mot = bestridtAvFristkravet(alle, krav);
+  return frister.filter((f) => {
+    const gjelder = utsagneneFristenGjelder(f, mot);
+    return !gjelder.length || gjelder.some((b) => !over.get(b)?.trukket);
+  });
 }
 
 /**

@@ -196,6 +196,12 @@ function fristenGjelder(
   return !somStaar([b]).length || harFristen([b]) || !harFristen(omFristen);
 }
 
+/** Utsagnene i `mot`, som er dem fristkravet gjelder, en frist i kravet gjelder. */
+export const utsagneneFristenGjelder = (
+  frist: Omit<Postfrist, 'dager'>,
+  mot: readonly BestridtUtsagn[]
+): BestridtUtsagn[] => mot.filter((b) => fristenGjelder(frist, b, mot));
+
 /**
  * En frist i et nytt fristkrav kan gjelde flere poster, og `erOver` sier at minst én av dem ikke lenger
  * er bestridt. Da må kravet oppgi hvilke det gjelder (EO-U76 punkt 4, EO-U96).
@@ -207,7 +213,7 @@ export function uklartHvilkePoster(
 ): boolean {
   const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
   return frister.some((f) => {
-    const utsagnene = omFristen.filter((b) => fristenGjelder(f, b, omFristen));
+    const utsagnene = utsagneneFristenGjelder(f, omFristen);
     return utsagnene.some(erOver) && utsagnene.some((b) => !gjelderSammePost(b, utsagnene[0]!));
   });
 }

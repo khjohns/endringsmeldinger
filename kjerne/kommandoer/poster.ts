@@ -266,7 +266,7 @@ export function postene(
       }),
       dager: f.dager,
     }));
-    const gjengir = gjengirEnigheten(p.gjelder, frister, kravene);
+    const gjengir = gjengirEnigheten(p.gjelder, frister, kravene, erstattede[i]!);
     return {
       id,
       art: 'post',
@@ -500,17 +500,21 @@ function detSomStaarEtterAvslagene(
 
 /**
  * Hendelsen som holder enigheten posten gjengir, eller `null`: posten gjelder fristkravet i én
- * sak, og dagene per frist er de samme som i enigheten (EO-U52). En samlet post for
+ * sak og erstatter bare det kravet gjelder, og dagene per frist er de samme som i enigheten (EO-U52,
+ * EO-U96). En samlet post for
  * flere saker er et tilbud.
  */
 function gjengirEnigheten(
   gjelder: readonly string[],
   frister: readonly Postfrist[],
-  kravene: ReadonlyMap<string, { sak: SakenForPostene }>
+  kravene: ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>,
+  erstatter: readonly BestridtISaken[]
 ): string | null {
   if (gjelder.length !== 1) return null;
-  const enighet = kravene.get(gjelder[0])?.sak.enighet;
+  const x = kravene.get(gjelder[0]);
+  const enighet = x?.sak.enighet;
   if (!enighet) return null;
+  if (erstatter.some(({ b }) => !x.kravet.bestrider?.includes(b.id))) return null;
   const dager = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
   if (dager.size !== enighet.dager.size) return null;
   for (const [k, d] of enighet.dager) if (dager.get(k) !== d) return null;

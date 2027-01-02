@@ -9,7 +9,7 @@
 import { sakensKode } from '../format/brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
-import { betegnelsen, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
+import { betegnelsen, dagsvarene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtalteUtsagn, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, dager, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
@@ -29,7 +29,12 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import { ikkeOpphevet, postenISaken, virksommeBestridelser } from '../utledning/bestridelsen.ts';
+import {
+  fristeneSomErKrevd,
+  ikkeOpphevet,
+  postenISaken,
+  virksommeBestridelser,
+} from '../utledning/bestridelsen.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
@@ -419,7 +424,27 @@ export function trekketAvBestridelsen(k: Kommando, u: Utledning): Avvisning | nu
         : `${emne} er endret i byggherrens svar. Skal bestridelsen trekkes, må totalentreprenøren sende en ny versjon av kravet i samme brev.`
     );
   }
-  return null;
+  return fristenGjelderOgsaaAndre(k, u, trukne);
+}
+
+/**
+ * En frist i kravet som står etter brevet, gjelder både en post bestridelsen trekkes for, og en som
+ * fortsatt er bestridt. Da må en ny versjon av kravet si hva det gjelder (EO-U96).
+ */
+function fristenGjelderOgsaaAndre(
+  k: Kommando,
+  u: Utledning,
+  trukne: readonly BestridtUtsagn[]
+): Avvisning | null {
+  const krav = u.spor.frist.gjeldendeKrav;
+  if (!krav || ('spor' in k && k.spor === 'frist')) return null;
+  const mot = bestridtAvFristkravet(virksommeBestridelser(u), krav);
+  return uklartHvilkePoster(innholdIFristen(krav).frister, mot, (b) => trukne.includes(b))
+    ? avvis(
+        'FRISTKRAVET_ER_UKLART',
+        'Kravet om fristforlengelse har en frist som også gjelder en post eller et avslag som fortsatt er bestridt. Send en ny versjon av kravet i det samme brevet, og oppgi hva det gjelder.'
+      )
+    : null;
 }
 
 /** Utsagnene kravet i sporet gjelder etter brevet med `k`, og dem svaret på det gjelder i tillegg. */
@@ -708,13 +733,16 @@ function fristenUtenKrav(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): 
   const { frister, trekker } = innholdIFristen({ innhold: k.innhold });
   const forrige = u.spor.frist.gjeldendeKrav;
   const staar = dageneSomStaar(bestridtAvFristkravet(virksommeBestridelser(u), k));
+  const stod = forrige
+    ? dageneSomStaar(bestridtAvFristkravet(u.bestridelsen!.utsagn, forrige))
+    : null;
   const nye = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
   const tilbake = (forrige ? innholdIFristen(forrige).frister : []).find((f) => {
     const noekkel = fristnoekkel(f);
     const staaende = staar.get(noekkel);
     return (
       staaende !== undefined &&
-      f.dager !== staaende &&
+      f.dager !== stod?.get(noekkel) &&
       nye.get(noekkel) === staaende &&
       !trekker.includes(f.id)
     );
@@ -751,6 +779,28 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
     ? avvis(
         'KRAVET_ER_LAVERE',
         `${mindre.map((x) => endringsteksten(x, 'krav', bestrider)).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
+      )
+    : null;
+}
+
+/** Byggherren endrer dagene for en frist der bestridelsen er trukket (EO-U95, EO-U96). */
+export function fristenErIkkeKrevd(
+  s: Svarutkast,
+  utregning: Record<string, unknown>,
+  krav: Krav,
+  u: Utledning
+): Avvisning | null {
+  if (s.spor !== 'frist' || !u.bestridelsen || !('frister' in utregning)) return null;
+  const krevd = new Set(fristeneSomErKrevd(u, krav).map(fristnoekkel));
+  const staar = dageneSomStaar(bestridtAvFristkravet(u.bestridelsen.utsagn, krav));
+  const endret = dagsvarene(krav, { utregning }).find(
+    (f) =>
+      !krevd.has(fristnoekkel(f)) && !f.avslaatt && f.dager !== (staar.get(fristnoekkel(f)) ?? 0)
+  );
+  return endret
+    ? avvis(
+        'FRISTEN_ER_IKKE_KREVD',
+        `Totalentreprenøren bestrider ikke lenger dagene for frist ${betegnelsen(endret)}. Endringsordren gir ${dager(staar.get(fristnoekkel(endret)) ?? 0)}, og svaret kan ikke endre det.`
       )
     : null;
 }
