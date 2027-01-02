@@ -124,15 +124,14 @@ export const ENDRINGSORDREN = haerdet({
   antallDagerSamlet: 'Antall dager fristen forlenges for kravene samlet',
   svaretGa: (dager: string, frist: string) => `Byggherrens svar ga ${dager} for ${frist}.`,
   /** Kravet er mot en endringsordre, så dagene kan også komme fra postene som står (EO-U73, EO-U84). */
-  etterSvaret: (dager: string, frist: string) =>
-    `Etter byggherrens svar er det ${dager} for ${frist}.`,
+  etterSvaret: (dager: string) => `Etter byggherrens svar er fristforlengelsen ${dager}.`,
   /** EO-U84: dagene i de bestridte postene som det ikke er krevd noe for. */
   staarUendret: (dager: string, flere: boolean) =>
     `${flere ? 'De bestridte postene gir til sammen' : 'Posten som er bestridt, gir'} ${dager}. Totalentreprenøren krever ingen endring av dem.`,
   medDagerSomStaar: (dager: string) =>
     `De bestridte postene gir også ${dager} som totalentreprenøren ikke krever endret. Ta dem med i antallet.`,
   avvikerFraDagene: 'Posten avviker fra dagene i byggherrens svar.',
-  avvikerFraDageneEtterSvaret: 'Posten avviker fra dagene etter byggherrens svar.',
+  avvikerFraDageneEtterSvaret: 'Du har oppgitt et annet antall dager.',
   brukDagene: (dager: string) => `Bruk ${dager}`,
   ferdig: 'Ferdig',
   fjernPosten: 'Fjern posten',

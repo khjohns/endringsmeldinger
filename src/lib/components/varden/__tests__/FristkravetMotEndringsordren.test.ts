@@ -216,11 +216,9 @@ describe('posten i skjemaet for endringsordren har alle fristene, også dem som 
     (p.valg.poster[0] as { dager: Record<string, string> }).dager['registrert 2'] = '8';
     visPosten(p);
     expect(
-      screen.getByText('Etter byggherrens svar er det 5 dager for 2 Overtakelse.')
+      screen.getByText('Etter byggherrens svar er fristforlengelsen 5 dager.')
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Posten avviker fra dagene etter byggherrens svar\./)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Du har oppgitt et annet antall dager\./)).toBeInTheDocument();
   });
 
   describe('når posten svarer på flere krav', () => {

@@ -336,10 +336,9 @@
         hjelp={f.krevd === null && f.staar !== undefined
           ? ENDRINGSORDREN.staarUendret(dager(f.staar), f.staarIFlere === true)
           : avtalt !== undefined
-            ? (medEndringsordren ? ENDRINGSORDREN.etterSvaret : ENDRINGSORDREN.svaretGa)(
-                dager(avtalt),
-                f.betegnelse
-              )
+            ? medEndringsordren
+              ? ENDRINGSORDREN.etterSvaret(dager(avtalt))
+              : ENDRINGSORDREN.svaretGa(dager(avtalt), f.betegnelse)
             : f.staar !== undefined
               ? ENDRINGSORDREN.medDagerSomStaar(dager(f.staar))
               : null}
