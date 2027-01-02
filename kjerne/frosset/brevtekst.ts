@@ -868,11 +868,11 @@ export function endringsordretekst(
       return [...foerst, ...kravlinjer, ...gjengitt, ...erstatterLinjer(x.id)];
     });
     // Punkt 21, spørsmål 25 i #3670: dagene som er avklart før, er ikke et tilbud.
-    const avklarte = iSporet.flatMap(avklart).length;
+    const noeErAvklart = iSporet.some((x) => x.spor === 'frist' && x.gjengir);
     const alleErAvklart = iSporet.every(
       (x) => x.spor === 'frist' && avklart(x).length === x.frister.length
     );
-    const tilbud = alleErAvklart ? [] : [avklarte ? p.tilbudUtenomGjengivelsen : p.tilbud];
+    const tilbud = alleErAvklart ? [] : [noeErAvklart ? p.tilbudUtenomGjengivelsen : p.tilbud];
     const avslagene = avslaatt.flatMap((a) => {
       const staar = omtaler.staar.get(a.id) ?? [];
       return [

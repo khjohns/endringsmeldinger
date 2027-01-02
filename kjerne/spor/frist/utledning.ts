@@ -208,7 +208,7 @@ export function enighetenOmDagene(u: Utledning): {
     const noekkel = fristnoekkel(frist);
     dager.set(noekkel, (dager.get(noekkel) ?? 0) + blir);
   }
-  const staar = new Set(uendret.map((e) => fristnoekkel(e.frist)));
+  const staar = new Set(uendret.filter((e) => e.blir).map((e) => fristnoekkel(e.frist)));
   const avklart = new Set(
     endringer.map((e) => fristnoekkel(e.frist)).filter((noekkel) => !staar.has(noekkel))
   );

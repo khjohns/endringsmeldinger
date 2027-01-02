@@ -750,6 +750,57 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
       expect(tekst).toContain('Dagene for frist 3 Mekanisk ferdigstillelse ble avklart i brev');
       expect(tekst).toContain('unntatt dagene som ble avklart i et tidligere brev.');
     });
+
+    /** Teksten i EO-2 når F1 og F2 har begge fristene, og kravet gjelder frist 2 i F1 og frist 3 i F2. */
+    async function hverSinPost(f1: Frist[], f2: Frist[], iEo2: Frist[]) {
+      const steg = await medGodtatt(
+        [
+          eo1(posten('F1', f1), posten('F2', f2)),
+          bestridelsen(2, 1, ['F1', 'F2']),
+          kravet([
+            [1, 12, ['F1']],
+            [2, 9, ['F2']],
+          ]),
+        ],
+        svaret(2, [12, 9])
+      );
+      return omFristen(await medGodtatt(steg, eo2(iEo2)));
+    }
+
+    it('har begge fristene også dager som står, er ingen avklart i sin helhet, og tilbudet unntar de avklarte dagene', async () => {
+      const tekst = await hverSinPost(
+        [
+          [1, 10],
+          [2, 3],
+        ],
+        [
+          [1, 5],
+          [2, 7],
+        ],
+        [
+          [1, 17],
+          [2, 12],
+        ]
+      );
+      expect(tekst).not.toContain('ble avklart i brev');
+      expect(tekst).toContain('unntatt dagene som ble avklart i et tidligere brev.');
+    });
+
+    it('står 0 dager i en annen post, er fristen avklart i brevet', async () => {
+      const tekst = await hverSinPost(
+        [[1, 10]],
+        [
+          [1, 0],
+          [2, 7],
+        ],
+        [
+          [1, 12],
+          [2, 9],
+        ]
+      );
+      expect(tekst).toContain('Dagene i posten ble avklart i brev');
+      expect(tekst).not.toContain('tilbud');
+    });
   });
 
   it('er F1 trukket, er svaret på 12 dager for F2 nok til enighet, og F1 er ikke med i den', async () => {

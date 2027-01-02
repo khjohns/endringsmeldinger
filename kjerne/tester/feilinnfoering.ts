@@ -12065,6 +12065,26 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['.filter((noekkel) => !staar.has(noekkel))', '']],
     mal: ['står noen av dagene for frist 2 fra en annen post'],
   },
+  {
+    id: 'F3670f',
+    feilklasse: 'en frist med 0 dager i en annen post regnes ikke som avklart (EO-U49 punkt 21)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['uendret.filter((e) => e.blir)', 'uendret']],
+    mal: ['står 0 dager i en annen post'],
+  },
+  {
+    id: 'F3670g',
+    feilklasse:
+      'brevet kaller alle dagene et tilbud når noen av dem for hver frist er avklart før (EO-U49 punkt 21)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [
+      [
+        "iSporet.some((x) => x.spor === 'frist' && x.gjengir)",
+        'iSporet.some((x) => avklart(x).length > 0)',
+      ],
+    ],
+    mal: ['har begge fristene også dager som står'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
