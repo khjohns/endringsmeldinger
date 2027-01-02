@@ -4,7 +4,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
@@ -62,7 +62,7 @@ async function skjemaet(poster: Record<string, unknown>[], svikt = true, valg?: 
     sendt,
     async sendes() {
       await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
-      expect(sendt).toHaveLength(1);
+      await vi.waitFor(() => expect(sendt).toHaveLength(1));
       const { kommando } = sendt[0]!;
       expect(s.avvist('BH', kommando)).toBeNull();
       const { vurderinger } = (kommando as { svar: { vurderinger: Record<string, unknown> }[] })
@@ -465,3 +465,52 @@ it.each([false, true])(
     expect(tekst.includes('Kravet i P1 er tapt hvis innsigelsen fører frem')).toBe(tapt);
   }
 );
+
+// Forventet resultat 1 i #3760. Kildene for valgene er KA-U71 (kravet om tilbud) og OV-U58 (beløpet).
+describe('snarveiene fyller bare ut det byggherren ikke har besvart (#3760)', () => {
+  const snarveien = (navn: RegExp) => fireEvent.click(screen.getByRole('button', { name: navn }));
+  const medP2 = (p2: Partial<Svarvalg['poster'][string]>): Svarvalg =>
+    reaktiv({ ...tomtSvar(), poster: { P2: { ...tomPost(), ...p2 } } });
+
+  it('«Godkjenn alle beløpene» beholder 20 000 av 40 000 kr for P2 og godkjenner hele P1', async () => {
+    const f = await skjemaet(
+      [fastSum('Betong', 100000), fastSum('Pumping', 40000)],
+      false,
+      medP2({ form: 'godtar', beloep: 'deler', delbeloep: '20 000' })
+    );
+    await snarveien(/^Godkjenn fast sum for alle/);
+    await snarveien(/^Godkjenn alle beløpene/);
+    expect((await f.sendes()).kravposter).toMatchObject([
+      { aksepterer: true, godkjent_beloep: 100000 },
+      { aksepterer: true, godkjent_beloep: 20000 },
+    ]);
+  });
+
+  it('snarveien for oppgjørsformen beholder regningsarbeid for P2 og godtar fast sum for P1', async () => {
+    const f = await skjemaet(
+      [fastSum('Betong', 100000), fastSum('Pumping', 40000)],
+      false,
+      medP2({ form: 'regningsarbeid' })
+    );
+    await snarveien(/^Godkjenn fast sum for alle/);
+    await snarveien(/^Godkjenn alle beløpene/);
+    expect((await f.sendes()).kravposter).toMatchObject([
+      { aksepterer: true, godkjent_beloep: 100000 },
+      { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' },
+    ]);
+  });
+
+  it('snarveien for oppgjørsformen beholder kravet om tilbud, som er et svar uten valgt form (KA-U71)', async () => {
+    const f = await skjemaet(
+      [fastSum('Betong', 100000), { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' }],
+      false,
+      medP2({ kreverTilbud: true, omVarselet: 'ingen' })
+    );
+    await snarveien(/^Godkjenn fast sum og godta/);
+    await snarveien(/^Godkjenn alle kravpostene med fast sum/);
+    expect((await f.sendes()).kravposter[1]).toMatchObject({
+      aksepterer: false,
+      krever_tilbud: true,
+    });
+  });
+});
