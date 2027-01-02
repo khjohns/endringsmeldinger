@@ -23,6 +23,7 @@
     tittel,
     avsnitt,
     utkast = false,
+    ukjentUtfall = false,
     tilGodkjenning = false,
     ramme = 'kant',
     hode = true,
@@ -60,6 +61,8 @@
     >[];
     /** Brevet i brevkontrollen før sending. */
     utkast?: boolean;
+    /** Brevet kan være sendt. Det har kanten til utkastet, men ikke merket «ikke sendt». */
+    ukjentUtfall?: boolean;
     /** Brevet godkjennes før det sendes (`Blankettbrev`). */
     tilGodkjenning?: boolean;
     /**
@@ -105,7 +108,7 @@
     class:rullende={ramme === 'rullende'}
     class:rad={ramme === 'rad'}
     class:dempet
-    class:utkast={utkast || tilGodkjenning}
+    class:utkast={utkast || ukjentUtfall || tilGodkjenning}
     class:bh={avsender === 'BH' && !blankettramme}
     aria-label={tittel}
   >

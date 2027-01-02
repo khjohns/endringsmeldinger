@@ -143,7 +143,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     render(Vederlagskrav, {
       kjernesak,
       u: kjernesak.utledning!,
-      valg: reaktiv(oppdatertVederlagskrav(valg, kjernesak.utledning!, [])),
+      valg: reaktiv(oppdatertVederlagskrav(valg, kjernesak.utledning!, null)),
       onbrevkontroll: () => {},
       onforkast: () => {},
     });
@@ -213,7 +213,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     render(Fristkrav, {
       kjernesak,
       u: kjernesak.utledning!,
-      valg: reaktiv(oppdatertFristkrav(v, kjernesak.utledning!, [])),
+      valg: reaktiv(oppdatertFristkrav(v, kjernesak.utledning!, null)),
       onbrevkontroll: () => {},
       onforkast: () => {},
     });

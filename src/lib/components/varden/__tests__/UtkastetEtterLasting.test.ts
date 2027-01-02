@@ -7,14 +7,21 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import { finnForloep, lagDemosak, type Demosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Part, Spor } from '#kjerne/typer.ts';
-import { medVederlag, linje, MERKING, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import type { Journalrad, Part, Spor } from '#kjerne/typer.ts';
+import {
+  medGrunnlag,
+  medVederlag,
+  linje,
+  MERKING,
+  skrevet,
+} from '#lib/kjernesak/__tests__/provejournal.ts';
+import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
 import { lagretTekst, merkInnlogget, utkastlager } from '../lagredeutkast';
-import { HOVEDLINJER, LEGG_TIL, USENDT } from '../tekster';
+import { HOVEDLINJER, LEGG_TIL, MOTTATT, USENDT, USIKKERT_UTFALL } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -143,7 +150,7 @@ describe('når et utkast i saken er endret i en annen fane', () => {
     await fyllUtKravet();
     endretDer();
     expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
-    expect(screen.getByText('Riving')).toBeVisible();
+    expect(screen.getAllByText('Riving')[0]).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Forkast utkast' })).toBeNull();
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await trykk(FORTSETT);
@@ -453,6 +460,88 @@ it('utkastet står når en kollega har sendt et likt brev, og det egne ikke kom 
   await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
 });
 
+// Kilde: #3748, det samme forløpet som i `Utkastetisaken.test.ts`, etter en ny lasting.
+it.each([
+  ['står når brevet ikke er lagret', false],
+  ['er tømt når brevet er lagret og utkastet er endret siden (#3466)', true],
+])('varselvalget og datoen %s', async (_, lagres) => {
+  const krav = (j: Journalrad[], post: object) =>
+    skrevet(j, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          {
+            beskrivelse: 'Nedsatt produktivitet',
+            saerskilt: 'produktivitet',
+            oppgjoersform: 'tilbud',
+            ...post,
+          },
+        ],
+      },
+      utdypning: 'Begrunnelsen til kollegaen.',
+    });
+  const foer = krav(medGrunnlag, { beloep: 40000 });
+  const gjeldende = utledJournal(foer, KJERNE).spor.vederlag.gjeldendeKrav!;
+  const [{ id }] = kravposterI(gjeldende);
+  let journal = foer;
+  let sendinger = 0;
+  const oppsett: Oppsett = {
+    sakId: 'sak-1',
+    prosjektId: 'demo',
+    part: 'TE',
+    hent: async () => ({
+      versjon: journal.at(-1)!.versjon,
+      part: 'TE',
+      visning: null as never,
+      journal: journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+    send: async (_sak, _versjon, _id, kommando) => {
+      if (!sendinger++) {
+        if (lagres) journal = skrevet(journal, 'TE', kommando);
+        throw new ApiError(0, NETTFEIL);
+      }
+      if (!lagres) throw new ApiError(409, 'Saken er endret.', { error: 'VERSJONSKONFLIKT' });
+      return { event_id: 'h-1', versjon: journal.at(-1)!.versjon };
+    },
+  };
+  const FELTET = /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/;
+  await aapne(oppsett, 'vederlag');
+  await trykk(/^Oppdater kravet/);
+  await trykk(/^Endre P1/);
+  const raden = document.querySelector<HTMLElement>('li[id*="varselrad-"][id$="-34.1.3"]')!;
+  await fireEvent.click(within(raden).getByRole('button', { name: 'Endre' }));
+  await fireEvent.click(within(raden).getByRole('checkbox', { name: /^Dette brevet/ }));
+  await skriv(FELTET, '2026-09-28');
+  await sendBrevet();
+  await screen.findByText(USIKKERT_UTFALL.tittel);
+  if (lagres) {
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    const { utkast } = JSON.parse(localStorage.getItem(key)!);
+    utkast.valg.poster[0].beloep = '45 000';
+    localStorage.setItem(key, lagretTekst(utkast));
+  } else
+    journal = krav(journal, {
+      id,
+      beloep: 50000,
+      varsler: varselvalgetForKravposten(utledJournal(foer, KJERNE), {
+        saerskilt: 'produktivitet',
+      })[0]!.varslene.map((x) => ({ hjemmel: '34.1.3', ...x.valg })),
+    });
+  await aapne(oppsett, 'vederlag');
+  await trykk(FORTSETT);
+  await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
+  await trykk(/^Endre P1/);
+  if (lagres) expect(screen.queryByLabelText(FELTET)).toBeNull();
+  else expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
+});
+
 it('utkastet står med det nye når parten har endret det etter en sending som var lagret', async () => {
   const d = demoen();
   const uteblir: Oppsett['send'] = async (...a) => {
@@ -473,6 +562,34 @@ it('utkastet står med det nye når parten har endret det etter en sending som v
   expect(JSON.stringify(localStorage)).toMatch(/forbehold om omfanget/);
 });
 
+it('er brevet ikke lagret, står skjemaet med det parten har skrevet og grunnen', async () => {
+  const d = demoen();
+  let kollegaen = async () => {};
+  const faller: Oppsett['send'] = async (sak, versjon, _id, kommando, prosjekt) => {
+    kollegaen = async () =>
+      void (await d.send!(sak, versjon, crypto.randomUUID(), kommando, prosjekt));
+    throw new ApiError(0, NETTFEIL);
+  };
+  const kjernesak = await aapne(fraDemoen(d, 'TE', faller), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+  await kollegaen();
+  let nede = true;
+  const ustabil: Oppsett['send'] = async (...a) => {
+    if (nede) throw new ApiError(0, NETTFEIL);
+    return d.send(...a);
+  };
+  await aapne(fraDemoen(d, 'TE', ustabil), 'vederlag');
+  await trykk(FORTSETT);
+  await screen.findByText(USIKKERT_UTFALL.tittel);
+  nede = false;
+  await trykk(USIKKERT_UTFALL.proevIgjen);
+  expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
+  expect(document.querySelector<HTMLElement>('.skjemaet')!.inert).toBe(false);
+  expect(screen.getAllByText('Riving')[0]).toBeVisible();
+});
+
 it('brevet sendes ikke på nytt mens serveren ikke svarer på om det er lagret', async () => {
   const d = demoen();
   const uteblir: Oppsett['send'] = async (...a) => {
@@ -491,11 +608,11 @@ it('brevet sendes ikke på nytt mens serveren ikke svarer på om det er lagret',
   const kjernesak = await aapne(fraDemoen(d, 'TE', ustabil), 'vederlag');
   const versjonen = kjernesak.versjon;
   await trykk(FORTSETT);
-  await trykk(HOVEDLINJER.seBrevet);
-  expect(await screen.findByText(/^Det er usikkert om brevet ble lagret/)).toBeVisible();
-  expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+  expect(await screen.findByText(USIKKERT_UTFALL.tittel)).toBeVisible();
+  expect(document.querySelector('.skjemaet')).toBeNull();
+  expect(screen.queryByText(/ikke sendt/)).toBeNull();
   nede = false;
-  await trykk(HOVEDLINJER.seBrevet);
+  await trykk(USIKKERT_UTFALL.proevIgjen);
   expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
   expect(harUtkast()).toBe(false);
   await kjernesak.last();
@@ -522,9 +639,13 @@ it('et lagret krav sendes ikke på nytt når parten åpner utkastet mens servere
   const versjonen = kjernesak.versjon;
   await trykk(FORTSETT);
   expect(kall).toBe(1);
+  expect(
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' }, { timeout: 3000 }),
+    'brevet vises mens serveren lar vente på seg'
+  ).toBeVisible();
   avbryt();
-  await waitFor(() => expect(document.querySelector('.skjemaet')).not.toHaveAttribute('inert'));
-  await trykk(HOVEDLINJER.seBrevet);
+  await screen.findByText(USIKKERT_UTFALL.tittel);
+  await trykk(USIKKERT_UTFALL.proevIgjen);
   expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
   expect(harUtkast()).toBe(false);
   await kjernesak.last();
@@ -675,7 +796,7 @@ it('et utkast fra et eldre skjema viser bare teksten, og kan forkastes (svar 2 i
   expect(harUtkast()).toBe(false);
   await trykk(USENDT.se);
   expect(screen.getByText(/^Skjemaet er endret siden du begynte på utkastet/)).toBeVisible();
-  expect(screen.getByText('Riving')).toBeVisible();
+  expect(screen.getAllByText('Riving')[0]).toBeVisible();
   expect(document.querySelector('main')).not.toHaveTextContent(/60\s000/);
   await trykk('Forkast utkast');
   await fireEvent.click(

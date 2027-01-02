@@ -90,8 +90,7 @@ it('utkastet kan ikke endres mens brevet sendes, og er borte når det er sendt',
   await skriv();
   await sendBrevet();
   await waitFor(() => expect(kjernesak.sender).toBe(true));
-  await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
-  await knapp(BE_OM);
+  await fireEvent.click(screen.getByRole('button', { name: /^Vederlagsjustering/ }));
   expect(hvaFeltet()).toBeNull();
   expect(await screen.findByTestId('laast-tekst')).toHaveTextContent(GJELDER);
   svar();
@@ -116,8 +115,6 @@ async function lagretUtenSvar() {
 it('en forespørsel som ble lagret uten at svaret kom fram, sendes ikke en gang til', async () => {
   const { vist } = await lagretUtenSvar();
   await vist.kjernesak.last();
-  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
-  await knapp('Se brevet før sending');
   await waitFor(() => expect(lagrede()).toHaveLength(0));
   expect(hvaFeltet()).toBeNull();
   expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
@@ -136,7 +133,7 @@ it('en forespørsel som ble lagret uten at svaret kom fram, er ikke et utkast n�
 
 it('et avsluttende mellomrom etter sendingen gir ikke et nytt utkast av et brev som er lagret', async () => {
   const { s } = await lagretUtenSvar();
-  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
+  await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
   await fireEvent.input(hvaFeltet()!, { target: { value: `${GJELDER} ` } });
   await aapne(s);
   await waitFor(() => expect(lagrede()).toHaveLength(0));
@@ -144,7 +141,7 @@ it('et avsluttende mellomrom etter sendingen gir ikke et nytt utkast av et brev 
 
 it('en ny tekst etter sendingen står som et nytt utkast når brevet er lagret', async () => {
   const { s } = await lagretUtenSvar();
-  await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til utkastet' }));
+  await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
   await fireEvent.input(hvaFeltet()!, { target: { value: 'Noe annet.' } });
   const { kommandoIder } = await aapne(s);
   await waitFor(() => expect(kommandoIder).toHaveLength(1));

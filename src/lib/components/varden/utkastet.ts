@@ -12,6 +12,7 @@
  */
 
 import { utkastlager } from './lagredeutkast';
+import type { Utstedelsesforsoek } from './endringsordre';
 import { FORHOLDENE, type NySak, type Utfylling } from './nysak';
 
 export interface LagretUtkast {
@@ -57,5 +58,44 @@ export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
     fjern: () => lager?.fjern(NY_SAK),
     /** Kaller `naar` når utkastet er endret, sendt eller forkastet i en annen fane. */
     foelg: (naar: () => void) => lager?.foelg(naar),
+  };
+}
+
+export interface LagretEndringsordre {
+  id: string;
+  kommandoId: string;
+  forsoek: Utstedelsesforsoek;
+}
+
+/**
+ * Endringsordrene som er sendt uten at utfallet er kjent, så et nytt forsøk etter en ny lasting sender
+ * den samme med de samme ID-ene (#3745). Flere faner kan sende hver sin.
+ */
+export function endringsordreforsoek(brukerId: string | undefined, prosjektId: string) {
+  const lager = utkastlager<LagretEndringsordre>(brukerId, prosjektId, NY_SAK, 'BH');
+  const lagrede = () =>
+    (lager?.les() ?? []).map((x) => ({ id: x.forstaatt ? x.utkast.id : x.id, lest: x }));
+  const innholdet = (id: string) => JSON.stringify(lagrede().find((x) => x.id === id));
+  /** Forsøket slik denne siden sist leste eller skrev det. En annen fane kan ha sendt det på nytt. */
+  let sett: string | undefined;
+  return {
+    les() {
+      const foerste = lagrede()[0];
+      sett = JSON.stringify(foerste);
+      return foerste?.lest ?? null;
+    },
+    /** `false` når en annen fane har endret forsøket. Da lagres ingenting. */
+    lagre(forsoek: Utstedelsesforsoek, kommandoId: string): boolean {
+      if (innholdet(forsoek.sakId) !== sett) return false;
+      for (const { id } of lagrede()) lager!.behold(id);
+      lager?.lagre([{ id: forsoek.sakId, kommandoId, forsoek }]);
+      sett = innholdet(forsoek.sakId);
+      return true;
+    },
+    fjern(sakId: string) {
+      if (innholdet(sakId) !== sett) return;
+      lager?.fjern(sakId);
+      sett = undefined;
+    },
   };
 }

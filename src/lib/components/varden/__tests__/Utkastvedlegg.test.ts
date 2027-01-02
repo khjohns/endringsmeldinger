@@ -136,6 +136,7 @@ describe('en opplasting eller en sending som er i gang (#3329)', () => {
   it('vedlegget i påberopelsen står når et dokument blir lagt til før forholdet er valgt', async () => {
     const { ferdig, slipp } = signal();
     const { filene, slettVedlegg } = await vis('BF-01', 'start', 'forhold', { sendt: ferdig });
+    await lastOpp('a.pdf');
     await til(/^Vederlagsjustering/);
     await trykk(LEGG_TIL.tittel);
     await fireEvent.click(screen.getByRole('radio', { name: 'E-post' }));
@@ -151,13 +152,10 @@ describe('en opplasting eller en sending som er i gang (#3329)', () => {
       target: { value: 'annet' },
     });
     await trykk('Legg til');
-    await til(/Forholdet/);
-    await trykk('Fortsett utkastet');
-    await lastOpp('a.pdf');
     slipp();
     await screen.findByText(LEGG_TIL.lagtTil);
     await new Promise((r) => setTimeout(r));
     expect(slettVedlegg).not.toHaveBeenCalled();
-    expect(filene()).toEqual(['eposten.pdf', 'a.pdf']);
+    expect(filene()).toEqual(['a.pdf', 'eposten.pdf']);
   });
 });

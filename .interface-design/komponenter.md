@@ -15,7 +15,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Avkrysninger`](../src/lib/components/varden/Avkrysninger.svelte) | 10 | Flere avkrysninger i én gruppe, som kort med samme høyde og flate som valgkortene i `Valg`: kravene en post i endringsordren gjelder (#3000). |
 | [`Blankettdel`](../src/lib/components/varden/Blankettdel.svelte) | 2 | En del av et brev i blankettform (#3165, BL-1–BL-27 i docs/design/prototyper/brevblankett.md): overskriften med delnummeret, rutene, tabellene med fotnotene og partens egne ord. |
 | [`Brev`](../src/lib/components/varden/Brev.svelte) | 4 | Brevet som lesespalte (Varden, skjerm C og D). |
-| [`Brevkontroll`](../src/lib/components/varden/Brevkontroll.svelte) | 25 | Brevet før sending (Varden, skjerm C): den låste teksten kjernen lager for kommandoen som lesespalte, og sendepanelet med virkningen av brevet. |
+| [`Brevkontroll`](../src/lib/components/varden/Brevkontroll.svelte) | 26 | Brevet før sending (Varden, skjerm C): den låste teksten kjernen lager for kommandoen som lesespalte, og sendepanelet med virkningen av brevet. |
 | [`Brevpanel`](../src/lib/components/varden/Brevpanel.svelte) | 6 | Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik det ble sendt, eller registreringene av korrespondanse lagt til. |
 | [`Brevskjema`](../src/lib/components/varden/Brevskjema.svelte) | 6 | Skallet for et skjema som blir et brev (#2119): utkastkortet, oppsummeringen av det som mangler, spørsmålene, knappen til brevkontrollen og «Forkast utkast» nederst (#3020), og høyre kolonne med panelet og tidslinja, eller brevet ved siden av. |
 | [`Brevsteg`](../src/lib/components/varden/Brevsteg.svelte) | 2 | Stegviseren for skjemaet og brevkontrollen (#2190). |
@@ -91,7 +91,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`TilSakslisten`](../src/lib/components/varden/TilSakslisten.svelte) | 2 | Lenken «Saker» foran saken, til sakslisten i prosjektet (#2987 valg 3, #2992). |
 | [`Tilbakelenke`](../src/lib/components/varden/Tilbakelenke.svelte) | 5 | Lenken tilbake til en annen visning, med `ArrowLeft` foran teksten: «Saker», «Tilbake til saken» og «Tilbake til utkastet» (system.md, «Navigasjonsikonene», #2992). |
 | [`Trekkmerknad`](../src/lib/components/varden/Trekkmerknad.svelte) | 3 | Merknaden i sporhodet når sporet er trukket, eller når avslaget på forholdet eller innsigelsen etter punkt 32.2 er godtatt, med brevet det står i (#2642, VS-U146 punkt 12 og 20). |
-| [`Usendtutkast`](../src/lib/components/varden/Usendtutkast.svelte) | 2 | Et utkast som ikke kan sendes lenger: grunnen, det parten har skrevet, så teksten kan kopieres, og «Forkast utkast» (svaret 24.12 i #3344, #2104). |
+| [`Usendtutkast`](../src/lib/components/varden/Usendtutkast.svelte) | 3 | Et utkast som ikke kan sendes lenger: grunnen, det parten har skrevet, så teksten kan kopieres, og «Forkast utkast» (svaret 24.12 i #3344, #2104). |
 | [`Utfelling`](../src/lib/components/varden/Utfelling.svelte) | 2 | Et dempet ord med pil som åpner innholdet under, med streken til venstre (#3024). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 5 | Arket mens brevet skrives. |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 6 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |

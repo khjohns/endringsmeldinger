@@ -31,7 +31,10 @@ function monter() {
   const vist: string[] = [];
   let h!: ReturnType<typeof arbeidshistorikk<string>>;
   const avmonter = $effect.root(() => {
-    h = arbeidshistorikk<string>((v) => vist.push(v));
+    h = arbeidshistorikk<string>(
+      (v) => vist.push(v),
+      () => false
+    );
   });
   flushSync();
   return { h, vist, avmonter };

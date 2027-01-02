@@ -746,8 +746,8 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fyllIrregulaerEndring();
     await sendBrevet();
     await screen.findByText(melding, { exact: false });
+    await vi.waitFor(() => expect(hodefeltet('Brev')).toBe('K305-KOE-017-01'));
     expect(screen.queryByText(SENDEFEIL.nyttNummer)).toBeNull();
-    expect(hodefeltet('Brev')).toBe('K305-KOE-017-01');
     const avkrysning = screen.getByRole('checkbox', {
       name: 'Jeg har kontrollert brevet',
     }) as HTMLInputElement;
@@ -789,7 +789,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(send, 'brevet er ikke kontrollert på nytt').toHaveBeenCalledTimes(1);
   });
 
-  it('parten blir i brevkontrollen mens brevet sendes, og brevet kan ikke krysses av mens nummeret hentes på nytt, så «Prøv å sende igjen» gjelder brevet som vises', async () => {
+  it('parten blir i brevkontrollen mens brevet sendes, og ser avvisningen med en gang, også når nummeret ikke kan hentes på nytt (8 A i #3670)', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     let avvis!: (e: Error) => void;
     let hentet!: (e: Error) => void;
@@ -812,11 +812,11 @@ describe('skjemaet for ny sak (BF-05)', () => {
 
     avvis(new ApiError(409, 'Saksnummeret er tatt.', { error: 'LOEPENUMMER_TATT' }));
     await vi.waitFor(() => expect(hentet).toBeDefined());
-    expect(tilbake(), 'brevet er avvist').toBeVisible();
-    expect(avkrysning).toBeDisabled();
-    hentet(new ApiError(503, 'Serveren svarte ikke.'));
-
     await screen.findByText('Saksnummeret er tatt.', { exact: false });
+    hentet(new ApiError(503, 'Serveren svarte ikke.'));
+    await new Promise((r) => setTimeout(r));
+
+    expect(screen.getByText('Saksnummeret er tatt.', { exact: false })).toBeVisible();
     expect(tilbake()).toBeVisible();
     expect(avkrysning).toBeEnabled();
     expect(avkrysning).not.toBeChecked();

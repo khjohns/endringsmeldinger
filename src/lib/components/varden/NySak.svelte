@@ -17,13 +17,9 @@
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import type { NySakIPanelet } from './Saksomslag.svelte';
   import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { Nysaksending } from './nysaksending.svelte';
+  import { Nysaksending, type HentetBrev } from './nysaksending.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
-  import Brevkontroll, {
-    detSomKontrolleres,
-    kontrollbrev,
-    type TilBrevkontrollen,
-  } from './Brevkontroll.svelte';
+  import Brevkontroll, { kontrollbrev, type TilBrevkontrollen } from './Brevkontroll.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Knapp from './Knapp.svelte';
@@ -68,6 +64,7 @@
     tomtPaaberopelsesskjema,
     type Forholdsvalg,
     type NySak,
+    type NySakGrunnlag,
     type Paaberopelsesskjema,
     type SendNySak,
     type Utfylling,
@@ -146,11 +143,6 @@
   const lasterOpp = $derived(s.opplasting.venter.length > 0);
   let feil = $state<Record<string, string>>({});
   let oppsummering = $state<HTMLElement | null>(null);
-  let kontroll = $state<Omit<TilBrevkontrollen, 'virkninger'> | null>(
-    startForsok?.kontrollertBrev
-      ? { ...startForsok.kontrollertBrev, kommando: startForsok.paaberopelse }
-      : null
-  );
 
   const felt = $derived(s.forhold ? feltene(s.forhold, KJERNE, s.datofelt) : FELTENE_UTEN_FORHOLD);
   const oppgitt = $derived(felt.dato && { felt: felt.dato, dato: s.dato });
@@ -172,7 +164,6 @@
         : sakensNavn(k),
     }))
   );
-  let merking = $state<Saksmerking | null>(null);
   const valgt = $derived(s.forhold ? forholdet(s.forhold) : null);
   const hode = $derived(
     saken
@@ -240,26 +231,38 @@
     ...(s.varsler ? { varsler: s.varsler } : {}),
     ...(fraSaken ? { fraSak: fraSaken.sakId } : {}),
   });
-  /** Kommandoene for utfyllingen, med varslene som er valgt i en sak som finnes. */
-  const kommandoeneNaa = () =>
+  /** Påberopelsen i en sak som finnes, med varslene som er valgt. */
+  const paaberopelsenISaken = () =>
     kommandoene(
       utfylling(),
       KJERNE,
-      saken && velgerVarsel && (felt.punkt322 || s.varsler?.length)
-        ? varslerIKommandoen(saken.u, s.varsler)
+      velgerVarsel && (felt.punkt322 || s.varsler?.length)
+        ? varslerIKommandoen(saken!.u, s.varsler)
         : undefined
-    );
+    ).paaberopelse;
+  /** Det brevet til en ny sak, virkningene og sendingen lages av. */
+  function grunnlaget(): NySakGrunnlag {
+    const utkast = $state.snapshot(utfylling()) as Utfylling;
+    return {
+      ...kommandoene(utkast, KJERNE),
+      ...(utkast.fraSak ? { fraSak: utkast.fraSak } : {}),
+      utkast,
+      virkninger: [
+        NYSAK.virkning,
+        ...(fraSaken ? [NYSAK.viserTilHverandre(sakensNavn(fraSaken))] : []),
+      ],
+    };
+  }
   $effect(() => {
     if (s.forhold) onendret?.($state.snapshot(utfylling()));
   });
   // Panelet viser forkortelsen før sendingen (#2813), også i et gjenopptatt forsøk. Brevet i
   // forsøket er det avsenderen så, og lesingen endrer det ikke (#2188 punkt 3).
-  let lestForkortelse = $state<string | null>(null);
+  let kontraktsforkortelse = $state<string | null>(null);
   untrack(() => hentMerking?.())?.then(
-    (m) => (lestForkortelse = m.kontraktsforkortelse),
+    (m) => (kontraktsforkortelse = m.kontraktsforkortelse),
     (e) => console.error(e)
   );
-  const kontraktsforkortelse = $derived(merking ? merking.kontraktsforkortelse : lestForkortelse);
   $effect(() => onpanel?.({ tittel, forhold: valgt?.navn ?? null, kontraktsforkortelse }));
 
   // Velgeren fra `/mockup` (arbeidsvalg 02.11): gruppene er felt sammen til TE åpner én,
@@ -315,8 +318,8 @@
   }
 
   /**
-   * Øker når parten ber om et brev eller går tilbake fra det. Et svar på noe eldre forkastes, så
-   * brevkontrollen viser det parten ba om sist.
+   * Øker når parten ber om et brev. Et svar på noe eldre forkastes, så brevkontrollen viser det
+   * parten ba om sist.
    */
   let bedtOm = 0;
 
@@ -334,9 +337,13 @@
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
     if (!Object.keys(ny).length) {
       // Kjernen prøver påberopelsen slik serveren gjør, med kravet til beskrivelsen (GR-U15).
-      const brev = saken ? brevetISaken() : await brevetMedNummer();
+      const grunnlag = saken ? null : grunnlaget();
+      const hentet: HentetBrev = grunnlag
+        ? await brevetMedNummer(grunnlag)
+        : { brev: brevetISaken() };
       if (nr !== bedtOm) return;
-      const lest = kontrollbrev(brev);
+      const brev = hentet?.brev;
+      const lest = kontrollbrev(brev ?? null);
       if (!brev) ny.kjernen = NYSAK.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
       else if ('avvisning' in brev) {
@@ -346,15 +353,14 @@
         else ny.kjernen = brev.avvisning.melding;
       } else if (!Object.keys(ny).length && lest) {
         feil = {};
-        const { paaberopelse } = kommandoeneNaa();
-        if (saken)
-          saken.onbrevkontroll({
+        if (grunnlag) sendingen.kontroll = { brevet: lest, grunnlag, sakskode: hentet.sakskode };
+        else
+          saken!.onbrevkontroll({
             ...lest,
-            kommando: paaberopelse,
+            kommando: paaberopelsenISaken(),
             vedlegg: vedleggskart(s.vedlegg),
             virkninger: [NYSAK.iSaken.virkning],
           });
-        else kontroll = { ...lest, kommando: paaberopelse };
         return;
       }
     }
@@ -364,16 +370,14 @@
 
   /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
   function tilUtkastet() {
-    bedtOm++;
-    kontroll = null;
+    sendingen.kontroll = null;
     void fokuser(() => document.getElementById(id('utkast')));
   }
 
   /** Brevet mot saken, med en programfeil i kjernen som `PROGRAMFEIL`, som `brevet` (#898). */
   function brevetISaken() {
     try {
-      const { paaberopelse } = kommandoeneNaa();
-      return saken!.kjernesak.brev(paaberopelse, vedleggskart(s.vedlegg), true);
+      return saken!.kjernesak.brev(paaberopelsenISaken(), vedleggskart(s.vedlegg), true);
     } catch (e) {
       console.error(e);
       return { programfeil: PROGRAMFEIL };
@@ -381,66 +385,37 @@
   }
 
   /** Brevet med nummeret saken vil få nå (LV-U46), eller `null` når nummeret ikke kan hentes. */
-  async function brevetMedNummer() {
+  async function brevetMedNummer({ utkast }: NySakGrunnlag): Promise<HentetBrev> {
     try {
-      merking = await hentMerking!();
-      return brevet(utfylling(), sakId!, merking, KJERNE);
+      const merking = await hentMerking!();
+      kontraktsforkortelse = merking.kontraktsforkortelse;
+      return { brev: brevet(utkast, sakId!, merking, KJERNE), sakskode: merking.sakskode };
     } catch (e) {
       console.error(e);
       return null;
     }
   }
 
-  /** Brevet med nummeret saken får nå. Avsenderen godkjenner det på nytt når det er endret (LV-U46). */
-  async function nyttBrev(): Promise<boolean> {
-    const nr = bedtOm;
-    const foer = merking?.sakskode;
-    const lest = kontrollbrev(await brevetMedNummer());
-    if (
-      nr !== bedtOm ||
-      !lest ||
-      !kontroll ||
-      detSomKontrolleres(lest) === detSomKontrolleres(kontroll)
-    )
-      return false;
-    // En ny kontraktsforkortelse endrer merkingen, men ikke saksnummeret (MM-U58).
-    const naa = merking?.sakskode;
-    const nyttNummer =
-      foer && naa
-        ? foer.kode !== naa.kode || foer.loepenummer !== naa.loepenummer
-        : lest.merking !== kontroll.merking;
-    kontroll = { ...kontroll, ...lest };
-    return nyttNummer;
-  }
-
-  const sendingen = new Nysaksending<NySak>((f) => send!(f), nyttBrev, startForsok);
+  const sendingen = new Nysaksending<NySak, NySakGrunnlag>(
+    (f) => send!(f),
+    brevetMedNummer,
+    startForsok?.kontrollertBrev
+      ? {
+          forsoek: startForsok,
+          kontroll: { brevet: startForsok.kontrollertBrev, grunnlag: startForsok },
+        }
+      : null
+  );
+  const kontroll = $derived(sendingen.kontroll);
   const sending = sendingen.brevsending(
     'TE',
     () => tittel.trim(),
-    (brev) => {
-      const utkast = utfylling();
-      const { opprettelse, paaberopelse, varsel } = kommandoeneNaa();
-      const kontrollertBrev = kontroll && {
-        avsnitt: $state.snapshot(kontroll.avsnitt),
-        brevhode: $state.snapshot(kontroll.brevhode),
-        merking: kontroll.merking,
-        deresRef: $state.snapshot(kontroll.deresRef),
-        tittel: kontroll.tittel,
-        rammetekst: $state.snapshot(kontroll.rammetekst),
-        blankettramme: $state.snapshot(kontroll.blankettramme),
-        inndeling: $state.snapshot(kontroll.inndeling),
-      };
-      return sendingen.forsoek({
-        sakId: sakId!,
-        opprettelse,
-        paaberopelse,
-        ...(varsel ? { varsel: $state.snapshot(varsel) } : {}),
-        ...(utkast.fraSak ? { fraSak: utkast.fraSak } : {}),
-        brev,
-        utkast,
-        kontrollertBrev: kontrollertBrev ?? undefined,
-      });
-    }
+    (brev, { brevet: kontrollertBrev, grunnlag }) => ({
+      ...grunnlag,
+      sakId: sakId!,
+      brev,
+      kontrollertBrev,
+    })
   );
 
   // Feil for et felt som ikke lenger vises, står ikke i oppsummeringen (F-4).
@@ -466,18 +441,21 @@
   const synligeFeil = $derived(FELTENE.filter((f) => feil[f] && vises(f)));
 </script>
 
-{#if kontroll && valgt && tillegg}
-  {@render tillegg.kontroll(kontroll, utfylling(), tilUtkastet)}
-{:else if kontroll && valgt}
+{#if kontroll && tillegg}
+  {@const { brevet, grunnlag } = kontroll}
+  {@render tillegg.kontroll(
+    { ...brevet, kommando: grunnlag.paaberopelse },
+    grunnlag.utkast,
+    tilUtkastet
+  )}
+{:else if kontroll}
   <Brevkontroll
     kjernesak={sending}
     gjenopptar={!!startForsok}
-    {...kontroll}
+    {...kontroll.brevet}
+    kommando={kontroll.grunnlag.paaberopelse}
+    virkninger={kontroll.grunnlag.virkninger ?? [NYSAK.virkning]}
     svarerPaa={null}
-    virkninger={[
-      NYSAK.virkning,
-      ...(fraSaken ? [NYSAK.viserTilHverandre(sakensNavn(fraSaken))] : []),
-    ]}
     sendTekst={NYSAK.sendTekst}
     tilbakeTil={NYSAK.tilbakeTil}
     usikkert={NYSAK.usikkert}
