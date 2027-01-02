@@ -1887,6 +1887,44 @@ export const TESTSAKER: Record<string, Testsak> = {
       console.log('GOD fullmakten ble endret mens brevet ventet, og brevet er sendt med den nye');
     },
   },
+  'virkningene-ved-godkjenningen': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3743 (KA-U87): svaret som er en endringsordre, og svaret som godkjenner hele kravet, hvert med et forbehold, hos saksbehandleren og godkjenneren.',
+    spor: 'forhold',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
+    ],
+    async iNettleseren({ bh, godkjenner, saksrute, ut, leggFram }) {
+      const vent = { timeout: 30_000 };
+      const velg = (navn: string | RegExp) => bh.getByRole('radio', { name: navn }).check(vent);
+      const viser = (side: Side) =>
+        side.getByRole('heading', { name: 'Når brevet er sendt' }).waitFor(vent);
+      for (const [spor, svar, valgene] of [
+        ['vederlag', 'Svar på kravet', [/^Fast sum/, /^Hele/]],
+        ['forhold', 'Svar på påberopelsen', ['Ingen innsigelse', 'Enig. Svaret er en endringsordre']],
+      ] as const) {
+        const bilde = (side: Side, navn: string) => bildene(side, ut, `virkningene-${spor}`)(navn);
+        await bh.goto(saksrute.replace(/spor=\w+/, `spor=${spor}`));
+        await bh.getByRole('button', { name: svar }).first().click(vent);
+        for (const navn of valgene) await velg(navn);
+        await bh.getByRole('button', { name: /^Forbehold/ }).click();
+        await bh.getByRole('textbox', { name: /^Forbehold/ }).fill('Svaret forutsetter at tegningene for akse 4–7 leveres innen to uker.');
+        await bilde(bh, 'skjemaet');
+        await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await tilFramleggingen(bh);
+        await viser(bh);
+        await bilde(bh, 'saksbehandleren');
+        await leggFram('Se på forbeholdet.');
+        await aapneFraKoen(godkjenner, new URL(saksrute).origin);
+        await viser(godkjenner);
+        await bilde(godkjenner, 'godkjenneren');
+        await sendBrevet(godkjenner);
+      }
+      console.log('GOD virkningene står hos saksbehandleren og godkjenneren');
+    },
+  },
   'svaret-venter': {
     tittel: 'Omlegging av fundamenter, akse 4–7',
     formaal:

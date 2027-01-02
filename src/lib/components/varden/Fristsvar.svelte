@@ -85,9 +85,6 @@
     valgfri,
   } from './svarskjema';
   import {
-    BREVKONTROLL,
-    VIRKNING,
-    BREVSTEG,
     FRISTSVAR,
     SKJEMA,
     SVARSKJEMA,
@@ -656,17 +653,6 @@
       }),
     ])
   );
-
-  const virkninger = $derived([
-    BREVSTEG.valgene,
-    ...(nyttSvar?.beslutningsgrunnlag.sammenfall ? [VIRKNING.sammenfall('fristforlengelse')] : []),
-    ...(kjernesak.forbehold ? [VIRKNING.forbehold] : []),
-    ...(nyttSvar?.standpunkter.some(
-      (s) => s.art === 'rettidighet' && s.hjemmel === '33.4' && !s.iTide
-    )
-      ? [BREVKONTROLL.akseptOmfatter]
-      : []),
-  ]);
 </script>
 
 {#snippet forutsetning(f: Forutsetning)}
@@ -707,7 +693,6 @@
       valg.erstatter
     )}
   bind:tekster={valg}
-  {virkninger}
   {mangler}
   {postliste}
   {begrunnelserISkjemaet}

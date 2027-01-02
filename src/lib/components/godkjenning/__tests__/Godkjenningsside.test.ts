@@ -20,12 +20,16 @@ import {
   medVederlag,
   MERKING,
   SAK,
+  skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { brevfeltene, brevTilGodkjenning, harTekst } from '#lib/kjernesak/brevtekst.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { FORHOLDSPUNKTET } from '#kjerne/spor/forhold/tekst.ts';
-import type { Journalrad } from '#kjerne/typer.ts';
+import type { Journalrad, Spor } from '#kjerne/typer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Godkjenningsside from '../Godkjenningsside.svelte';
 
@@ -53,17 +57,21 @@ const BREVHODE = {
   kopi: [],
 };
 
-/** Brevet saksbehandleren la fram for `godkjenner` i saken med påberopelsen. */
-function lagtFram(godkjenner: string): ForhaandsvistBrev {
+/** Brevet saksbehandleren la fram for `godkjenner`. */
+function lagtFram(
+  godkjenner: string,
+  kommando: Record<string, unknown> = avslaget,
+  journal = medGrunnlag
+): ForhaandsvistBrev {
   const brev = brevTilGodkjenning(
-    avslaget,
+    kommando,
     SAK,
     { ...MERKING, brevhode: BREVHODE },
-    medGrunnlag,
+    journal,
     KJERNE,
     { utarbeidetAv: { navn: 'Kari Lund', stilling: 'Prosjektleder' }, stilling: null, godkjenner }
   );
-  if (!harTekst(brev)) throw new Error('Brevet ble ikke laget.');
+  if (!harTekst(brev)) throw new Error(`Brevet ble ikke laget: ${JSON.stringify(brev)}`);
   return brevfeltene(brev);
 }
 
@@ -156,6 +164,154 @@ describe('brevet hos godkjenneren', () => {
     const standpunktet = panelet.querySelector('h2 + p')!.textContent!.replace(/\s+/g, ' ');
     expect(standpunktet).toMatch(/^Byggherren /);
     expect(arket).toHaveTextContent(standpunktet);
+  });
+
+  const medFrist = skrevet(medGrunnlag, 'TE', {
+    type: 'krav',
+    spor: 'frist',
+    innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+    utdypning: 'Pelingen tar to uker lenger.',
+  });
+  const krav = (journal: Journalrad[], spor: Spor) =>
+    utledJournal(journal, KJERNE).spor[spor].gjeldendeKrav!;
+  const VALGENE =
+    'Valgene avgjør om svaret stemmer med kravet, også når begrunnelsen har et forbehold.';
+  it.each<[Spor, Journalrad[], Record<string, unknown>, string[]]>([
+    [
+      'forhold',
+      medGrunnlag,
+      { resultat: 'godkjent', grunnlag_varslet_i_tide: true },
+      [
+        'Svaret er en endringsordre.',
+        'Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold. Kravene om vederlag og frist står for seg.',
+      ],
+    ],
+    [
+      'vederlag',
+      medSvar,
+      {
+        kravposter: [
+          {
+            gjelder: kravposterI(krav(medSvar, 'vederlag'))[0]!.id,
+            vurdering: 'godkjent',
+            aksepterer: true,
+          },
+        ],
+      },
+      [
+        VALGENE,
+        'Svaret samsvarer med totalentreprenørens krav om vederlagsjustering. Totalentreprenøren trenger ikke å godta svaret.',
+      ],
+    ],
+    [
+      'frist',
+      medFrist,
+      {
+        frist_varsel_ok: true,
+        spesifisert_krav_ok: true,
+        vilkar_oppfylt: true,
+        frister: [{ dager: 10 }],
+      },
+      [
+        VALGENE,
+        'Svaret samsvarer med totalentreprenørens krav om fristforlengelse. Totalentreprenøren trenger ikke å godta svaret.',
+        expect.stringMatching(/^Det er ikke registrert svar på påberopelsen\./),
+      ],
+    ],
+  ])(
+    'svaret på %s med et forbehold sier hva det gjør, før godkjenneren sender det (KA-U87)',
+    async (spor, journal, vurderinger, setningene) => {
+      const kommando = {
+        type: 'brev',
+        svar: [
+          {
+            spor,
+            gjelder: krav(journal, spor).id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger,
+            resultat: regnUtSvar(
+              spor,
+              vurderinger,
+              { krav: krav(journal, spor), paaberopelse: krav(journal, 'forhold') },
+              KJERNE.regler
+            ),
+            utdypninger: { [FORBEHOLDET]: 'Forutsatt at tegningene leveres.' },
+          },
+        ],
+      };
+      api.hentPakken.mockResolvedValue(
+        pakken({ kommando, brev: lagtFram('Ola Berg', kommando, journal) })
+      );
+      vis(journal);
+      const delen = (await overskrift('Når brevet er sendt')).parentElement!;
+      expect(knapp(GODKJENN)).toBeVisible();
+      expect([...delen.querySelectorAll('p')].map((p) => p.textContent)).toEqual(setningene);
+    }
+  );
+
+  const virkningeneAv = async (journal: Journalrad[], svar: [Spor, Record<string, unknown>][]) => {
+    const kommando = {
+      type: 'brev',
+      svar: svar.map(([spor, vurderinger]) => ({
+        spor,
+        gjelder: krav(journal, spor).id,
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger,
+        resultat: regnUtSvar(
+          spor,
+          vurderinger,
+          { krav: krav(journal, spor), paaberopelse: krav(journal, 'forhold') },
+          KJERNE.regler
+        ),
+        ...(spor === 'vederlag' ? {} : { utdypninger: { [PUNKTET[spor]]: 'Begrunnelsen.' } }),
+      })),
+    };
+    api.hentPakken.mockResolvedValue(
+      pakken({ kommando, brev: lagtFram('Ola Berg', kommando, journal) })
+    );
+    vis(journal);
+    const delen = (await overskrift('Når brevet er sendt')).parentElement!;
+    return [...delen.querySelectorAll('p')].map((p) => p.textContent!);
+  };
+  const PUNKTET = { forhold: FORHOLDSPUNKTET, frist: '33.4' };
+
+  it('mener byggherren at fristvarselet mangler, sier siden ikke at det kom for sent (VS-U146 punkt 12)', async () => {
+    const setningene = await virkningeneAv(medFrist, [
+      [
+        'frist',
+        {
+          frist_varsel_ok: false,
+          mener_om_varselet: 'mangler',
+          spesifisert_krav_ok: true,
+          vilkar_oppfylt: true,
+          frister: [{ dager: 10 }],
+        },
+      ],
+    ]);
+    expect(setningene).toContain(
+      'Totalentreprenørens aksept omfatter hele svaret, også at varselet mangler.'
+    );
+    expect(setningene.join(' ')).not.toContain('kom for sent');
+  });
+
+  it('svarer brevet også på forholdet, sier siden ikke at svaret på det mangler (GR-U34)', async () => {
+    const setningene = await virkningeneAv(medVederlag, [
+      ['forhold', { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }],
+      [
+        'vederlag',
+        {
+          kravposter: [
+            {
+              gjelder: kravposterI(krav(medVederlag, 'vederlag'))[0]!.id,
+              vurdering: 'godkjent',
+              aksepterer: true,
+            },
+          ],
+        },
+      ],
+    ]);
+    expect(setningene).toContain(VALGENE);
+    expect(setningene.join(' ')).not.toContain('Det er ikke registrert svar på påberopelsen');
   });
 
   it('uten bekreftelsen sendes ingenting, og fokus går til den (GFK-U34 punkt 4)', async () => {
