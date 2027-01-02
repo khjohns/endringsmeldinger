@@ -9,7 +9,16 @@ import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import type { SakIProsjektet } from '#lib/kjernesak/endringsordre.ts';
 import { DEMOMERKING } from '#lib/kjernesak/demosak.ts';
 import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
-import { lagretTekst, merkInnlogget } from '../lagredeutkast';
+import {
+  aksepten,
+  bestridelsen,
+  endringsordren,
+  fristkravet,
+  fristpost,
+  kjoert,
+  svaret,
+} from '#kjerne/tester/postforloep.ts';
+import { lagretTekst, merkInnlogget, UTKASTFORMAT } from '../lagredeutkast';
 import { ENDRINGSORDREN, SENDEFEIL, SKJEMA, USENDT } from '../tekster';
 
 const { goto, send, navigasjon } = vi.hoisted(() => ({
@@ -29,6 +38,8 @@ function koeSaken(): SakIProsjektet {
     journal: s.journal.map((r) => ({ ...r, sak_id: 'koe-a' })),
   };
 }
+/** Saker en test legger til i prosjektet, etter ID-en siden leser dem med. */
+const sakene = new Map<string, SakIProsjektet>();
 vi.mock('$app/state', async () => {
   const { reaktiv } = await import('./reaktiv.svelte.ts');
   return {
@@ -62,7 +73,7 @@ vi.mock('#lib/queries/caseList.ts', () => ({
 }));
 vi.mock('#lib/kjernesak/endringsordre.ts', async (original) => ({
   ...(await original<object>()),
-  lesSakIProsjektet: async () => koeSaken(),
+  lesSakIProsjektet: async (id: string) => sakene.get(id) ?? koeSaken(),
 }));
 vi.mock('#lib/api/kjerne.ts', async (original) => ({
   ...(await original<object>()),
@@ -82,12 +93,13 @@ const trykk = async (navn: string | RegExp) =>
 const proevIgjen = () => screen.findByRole('button', { name: 'Prøv å sende igjen' });
 const lagret = () => Object.keys(localStorage).filter((n) => n.startsWith('sak:utkast:'));
 
-async function fyllUtOgSend(tittel = 'Flytting av teknisk rom') {
+async function fyllUtOgSend(tittel = 'Flytting av teknisk rom', iPosten = async () => {}) {
   await trykk('Legg til sak');
   await trykk(/KOE-0?18/);
   await screen.findByRole('button', { name: /^Fjern KOE-/ });
   await fireEvent.input(screen.getByLabelText('Tittel'), { target: { value: tittel } });
   await fireEvent.input(await beskrivelsen(), { target: { value: 'Rommet flyttes til plan 2.' } });
+  await iPosten();
   await trykk('Se brevet før sending');
   await fireEvent.click(await screen.findByRole('checkbox', { name: /^Jeg har kontrollert/ }));
   await trykk(ENDRINGSORDREN.sendTekst);
@@ -105,6 +117,7 @@ async function lastPaaNytt() {
 
 beforeEach(() => {
   localStorage.clear();
+  sakene.clear();
   goto.mockClear();
   send.mockReset();
   merkInnlogget('bruker-a');
@@ -160,6 +173,67 @@ it('avvises forsøket etter en ny lasting, går byggherren tilbake til skjemaet 
   expect(screen.getByRole('button', { name: /^Fjern KOE-/ })).toBeVisible();
 });
 
+it('står dagene skjemaet fylte ut og dagene byggherren skrev, når forsøket avvises etter en ny lasting (EO-U52, EO-U84)', async () => {
+  const forloepet = await kjoert([
+    endringsordren(1, [], {
+      poster: [
+        {
+          ...fristpost('F1', 1, 1),
+          frister: [
+            { frist_id: 1, dager: 20 },
+            { frist_id: 2, dager: 5 },
+          ],
+        },
+      ],
+    }),
+    bestridelsen(2, 1, ['F1']),
+    fristkravet(2, [], 'K2-f', { frister: [{ frist_id: 1, dager: 40 }] }),
+    svaret(2, [30]),
+    aksepten(2, 'S2-f'),
+  ]);
+  for (const [navn, kode] of [
+    ['KOE-2', 'koe'],
+    ['EO-1', 'eo'],
+  ] as const) {
+    const bane = forloepet.sak(navn);
+    const journal = await bane.journal();
+    const lest: SakIProsjektet = {
+      sakId: bane.sakId,
+      tittel: navn,
+      sakskode: { kode, loepenummer: kode === 'koe' ? 18 : 1 },
+      versjon: journal.at(-1)!.versjon,
+      journal,
+    };
+    sakene.set(kode === 'koe' ? 'koe-a' : bane.sakId, lest);
+  }
+  const dagene = async () => {
+    await trykk(/^(Fyll ut|Endre) F1/);
+    return screen.getAllByRole<HTMLInputElement>('textbox', { name: /^[23] / });
+  };
+  const verdiene = async () => (await dagene()).map((f) => f.value);
+
+  send.mockRejectedValueOnce(NETTBRUDD);
+  render(Siden);
+  await fyllUtOgSend(undefined, async () => {
+    const felt = await dagene();
+    expect(felt.map((f) => f.value)).toEqual(['30', '5']);
+    await fireEvent.input(felt[1]!, { target: { value: '7' } });
+    await trykk('Ferdig');
+  });
+  await proevIgjen();
+  await lastPaaNytt();
+  send.mockRejectedValueOnce(new ApiError(409, 'Saken er endret.', { error: 'VERSJONSKONFLIKT' }));
+  await fireEvent.click(await proevIgjen());
+  await screen.findByText(SENDEFEIL.tittel);
+  expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
+  expect(send.mock.calls[1]![1].kommando.poster[0].frister).toEqual([
+    { frist_id: 1, dager: 30 },
+    { frist_id: 2, dager: 7 },
+  ]);
+  await trykk(/^Tilbake til/);
+  expect(await verdiene()).toEqual(['30', '7']);
+});
+
 it('står forsøket med ukjent utfall når en annen endringsordre sendes i en annen fane', async () => {
   const en = render(Siden);
   send.mockRejectedValueOnce(NETTBRUDD);
@@ -210,7 +284,7 @@ it('vises teksten når forsøket er lagret i en eldre form, og den kan forkastes
   const innholdet = JSON.parse(localStorage.getItem(id!)!);
   localStorage.setItem(
     id!,
-    JSON.stringify({ ...JSON.parse(lagretTekst(innholdet.utkast)), format: 1 })
+    JSON.stringify({ ...JSON.parse(lagretTekst(innholdet.utkast)), format: UTKASTFORMAT - 1 })
   );
   await lastPaaNytt();
   expect(await screen.findByText(new RegExp(ENDRINGSORDREN.usikkert.tittel))).toBeVisible();

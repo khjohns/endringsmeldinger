@@ -1,4 +1,4 @@
-UTKASTFORMAT 8
+UTKASTFORMAT 9
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -823,7 +823,7 @@ Utstedelse
 KoeISkjemaet
   bestrider?: SakIProsjektet | undefined
   journal: [Journalrad]
-  kravene: [{ noekkel: string; sakId: string; gjelder: string; } & { spor: "frist"; frister: KravfristISkjemaet[]; enighet: Readonly<Record<string, number>> | null; } | { noekkel: string; sakId: string; gjelder: string; } & { spor: "vederlag"; saerskilt?: "produktivitet" | undefined; betegnelse: string; beskrivelse: string; oppgjoersform: Oppgjoersform; justert: boolean; beloep: number | null; overslag: number | null; }]
+  kravene: [{ noekkel: string; sakId: string; gjelder: string; } & { spor: "frist"; frister: KravfristISkjemaet[]; enighet: Readonly<Record<string, number>> | null; motEndringsordren?: true | undefined; } | { noekkel: string; sakId: string; gjelder: string; } & { spor: "vederlag"; saerskilt?: "produktivitet" | undefined; betegnelse: string; beskrivelse: string; oppgjoersform: Oppgjoersform; justert: boolean; beloep: number | null; overslag: number | null; }]
   sakId: string
   sakskode: Sakskode | null
   tittel: null | string
@@ -859,10 +859,11 @@ Journalrad
   sakId: string
   spor: "vederlag"
 
-{ noekkel: string; sakId: string; gjelder: string; } & { spor: "frist"; frister: KravfristISkjemaet[]; enighet: Readonly<Record<string, number>> | null; }
+{ noekkel: string; sakId: string; gjelder: string; } & { spor: "frist"; frister: KravfristISkjemaet[]; enighet: Readonly<Record<string, number>> | null; motEndringsordren?: true | undefined; }
   enighet: Readonly<Record<string, number>> | null
   frister: [KravfristISkjemaet]
   gjelder: string
+  motEndringsordren?: true | undefined
   noekkel: string
   sakId: string
   spor: "frist"
@@ -870,10 +871,12 @@ Journalrad
 KravfristISkjemaet
   betegnelse: string
   frist_id?: number | undefined
-  krevd: number
+  krevd: null | number
   navn: string
   noekkel: string
   nummer?: string | undefined
+  staar?: number | undefined
+  staarIFlere?: true | undefined
 
 Readonly<Record<string, number>>
   [ ]: number
