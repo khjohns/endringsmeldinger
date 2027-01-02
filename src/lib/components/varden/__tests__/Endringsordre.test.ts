@@ -5,8 +5,9 @@
  * og kjernens regler for utstedelsen og postene står i `kjerne/tester/endringsordre.test.ts` og
  * `kjerne/tester/endringsordreposter.test.ts`.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { ApiError } from '#lib/api/client.ts';
 import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
 import {
   kravomtale,
@@ -126,13 +127,17 @@ function koeSak(
   };
 }
 
+const medMerkingen = async () => MERKING;
+let hentMerking: () => Promise<Saksmerking> = medMerkingen;
+beforeEach(() => void (hentMerking = medMerkingen));
+
 function aapne(...sakene: SakIProsjektet[]) {
   const send = vi.fn<SendEndringsordre>(async () => ({ sakId: EO_SAK }));
   const onsendt = vi.fn();
   render(Endringsordre, {
     sakId: EO_SAK,
     send,
-    hentMerking: async () => MERKING,
+    hentMerking: () => hentMerking(),
     kandidater: sakene
       .filter((s) => s.sakskode?.kode === 'koe')
       .map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
@@ -192,6 +197,55 @@ const send = async () => {
 };
 
 describe('skjemaet for endringsordren (BF-06, #3000)', () => {
+  it.each([
+    ['kommer svaret på en eldre forhåndsvisning sist', false],
+    ['går byggherren tilbake mens nummeret hentes etter avvisningen', true],
+  ])('%s, står brevet byggherren ba om sist', async (_, avvist) => {
+    const sendt = aapne(koeSak('koe-a')).send;
+    sendt.mockRejectedValueOnce(
+      new ApiError(409, 'Nummeret er tatt.', { error: 'LOEPENUMMER_TATT' })
+    );
+    await fyllUt();
+    if (avvist) {
+      await seBrevet();
+      await screen.findByRole('region', { name: 'Sending' });
+    }
+    const svar: (() => void)[] = [];
+    hentMerking = () =>
+      new Promise((gi) =>
+        svar.push(() => gi({ ...MERKING, sakskode: { kode: 'eo', loepenummer: 4 } }))
+      );
+    if (avvist) {
+      await send();
+      await vi.waitFor(() => expect(svar).toHaveLength(1));
+      await fireEvent.click(await screen.findByRole('button', { name: /^Tilbake til/ }));
+    } else await seBrevet();
+    await fireEvent.input(screen.getByLabelText('Beskrivelse av endringen'), {
+      target: { value: 'Den nye beskrivelsen.' },
+    });
+    await seBrevet();
+    svar[1]!();
+    await screen.findByText('Den nye beskrivelsen.');
+    svar[0]!();
+    await new Promise((r) => setTimeout(r));
+    expect(screen.getByText('Den nye beskrivelsen.')).toBeVisible();
+    await send();
+    await vi.waitFor(() => expect(sendt).toHaveBeenCalledTimes(avvist ? 2 : 1));
+    expect(JSON.stringify(sendt.mock.lastCall)).toContain('Den nye beskrivelsen.');
+  });
+
+  it('byggherren blir i brevkontrollen mens endringsordren sendes', async () => {
+    const sendt = aapne(koeSak('koe-a')).send;
+    sendt.mockImplementation(() => new Promise(() => {}));
+    await fyllUt();
+    await seBrevet();
+    await screen.findByRole('region', { name: 'Sending' });
+    await send();
+    await screen.findByRole('button', { name: /Sender/ });
+    expect(screen.queryByRole('button', { name: /^Tilbake til/ })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /^Jeg har kontrollert brevet/ })).toBeDisabled();
+  });
+
   it('fokus går til tittelen i skjemaet etter «Tilbake» i brevkontrollen (WCAG 2.4.3, #3301)', async () => {
     aapne(koeSak('koe-a'));
     await fyllUt();
