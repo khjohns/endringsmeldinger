@@ -26,7 +26,6 @@ describe('fristtabellsvaret', () => {
   const kode = { kode: 'koe' as const, loepenummer: 4 };
   const lest = (l: Partial<Forlengelsene>): Forlengelsene => ({
     iEndringsordrene: [],
-    forFullmakten: [],
     ikkeIEndringsordre: [],
     ikkeTattMed: [],
     utenNyFrist: [],

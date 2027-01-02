@@ -46,7 +46,6 @@ import {
   LaasIkkeGitt,
   lesNesteSakskode,
   LoepenummerTatt,
-  MidlertidigOpptatt,
   opprettSak,
   opprettSakMedPaaberopelse,
   SakFinnesIkke,
@@ -62,7 +61,6 @@ import {
   type Skrivegrunnlag,
   type Skriveutfall,
 } from './kommandoer.ts';
-import { dageneStaar } from './forlengelser.ts';
 import { filnavn, KontraktsforkortelseMangler, lagOppdrag } from './levering.ts';
 import {
   brevfeltINySak,
@@ -130,8 +128,6 @@ function skriveavvisning(feil: unknown): Svar {
     return feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for en annen kommando.');
   if (feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt) return utfallUsikkert();
   // Totalentreprenøren får også meldingen, så den sier ikke hva brevet ventet på (#3635).
-  if (feil instanceof MidlertidigOpptatt)
-    return feilsvar(503, 'MIDLERTIDIG_OPPTATT', 'Brevet ble ikke sendt. Prøv igjen om litt.');
   loggFeil('Kommandoen ble ikke lagret', feil);
   return feilsvar(500, 'INTERNAL_ERROR', 'Kommandoen ble ikke lagret på grunn av en feil.');
 }
@@ -461,7 +457,6 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
         return vurdert;
       },
       {
-        dageneStaar: dageneStaar(kropp.kommando),
         // Viser saken til seg selv, avviser kjernen den som en sak uten endringsordre.
         bestrider: eo === null || eo === sakId ? undefined : eo,
         kravEllerAksept: gjelderPosten(kropp.kommando),

@@ -875,10 +875,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'utledning/oppgjoeret.ts:dageneEtterSvaret',
     'predikat',
     'endringer',
-    [
-      'spor/frist/utledning.ts:enighetenOmDagene',
-      'utledning/forlengelsene.ts:forlengelseneISakene',
-    ],
+    ['spor/frist/utledning.ts:enighetenOmDagene'],
   ],
   ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'gjelderPosten', ['spor/vederlag/tekst.ts']],
   // VS-U146 punkt 11: det korte brevet om varselet, og LV-U119: en ny versjon nevner den forrige.

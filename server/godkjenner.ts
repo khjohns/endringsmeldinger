@@ -25,9 +25,8 @@ import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjo
 import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
 import {
   fullmaktsverdi,
-  lesFristgrunnlaget,
-  lesFristgrunnlagene,
-  type Fristgrunnlaget,
+  lesDagmulktene,
+  type Dagmulktene,
   type Fullmaktsverdi,
 } from './fullmakt.ts';
 import {
@@ -52,9 +51,9 @@ import {
   type NyHandling,
 } from './godkjenning.ts';
 import { fast, feilsvar, kontraktInaktiv, lagret, ugyldig } from './inngang.ts';
+import { lesJournal } from './lager.ts';
 import {
   kommandosum,
-  LaasIkkeGitt,
   medSkrivegrunnlag,
   skrivHendelse,
   type Skrivegrunnlag,
@@ -174,13 +173,17 @@ const svarene = (kommando: Record<string, unknown>) => [kommando.svar].flat() as
 /** Verdien fullmakten regnes av, lest i samme transaksjon som saken (GFK-U29). */
 async function verdien(
   foresp: Foresp,
-  sakId: string,
   journal: Journalrad[],
   kommando: Record<string, unknown>,
   { kjerne }: Avh
 ): Promise<Fullmaktsverdi> {
-  const { frister } = await lesFristgrunnlaget(foresp, sakId, kjerne);
-  return fullmaktsverdi(svarene(kommando), utledJournal(journal, kjerne), frister, kjerne.regler);
+  const dagmulktene = await lesDagmulktene(foresp);
+  return fullmaktsverdi(
+    svarene(kommando),
+    utledJournal(journal, kjerne),
+    dagmulktene,
+    kjerne.regler
+  );
 }
 
 /** Svaret mot saken slik den er nå. `verdi` er `null` når løsningen ikke kan regne den. */
@@ -193,7 +196,7 @@ interface Naa {
 function svaretNaa(
   pakke: Pick<LagretPakke, 'brev' | 'saksversjon'>,
   u: Utledning,
-  frister: Fristgrunnlaget['frister'],
+  dagmulktene: Dagmulktene,
   { regler }: Kjerne
 ): Naa {
   if (!u.forstaatt) return { verdi: null, kravendring: null };
@@ -211,7 +214,7 @@ function svaretNaa(
   if (kravendring) return { verdi: null, kravendring };
   try {
     return {
-      verdi: fullmaktsverdi(svar, u, frister, regler),
+      verdi: fullmaktsverdi(svar, u, dagmulktene, regler),
       kravendring: null,
     };
   } catch (feil) {
@@ -229,8 +232,7 @@ type MedVerdienNaa<T extends LagretPakke = LagretPakke> = T & {
 
 /**
  * Pakkene med verdien slik den er nå, også når saken selv er endret (GFK-U43). Det gjelder de åpne, og de
- * godkjenneren returnerte uten fullmakt, som legges fram for en med fullmakt til verdien nå. Sakene i
- * prosjektet leses én gang. Kan svaret ikke sendes, er verdien den fra da det ble lagt fram.
+ * godkjenneren returnerte uten fullmakt, som legges fram for en med fullmakt til verdien nå. Kan svaret ikke sendes, er verdien den fra da det ble lagt fram.
  */
 async function medVerdienNaa<T extends LagretPakke>(
   foresp: Foresp,
@@ -241,14 +243,18 @@ async function medVerdienNaa<T extends LagretPakke>(
   const erFerdig = ({ handling: h }: T) =>
     !!h && !(h.handling === 'returnert' && h.grunn === 'fullmakt');
   if (pakker.every(erFerdig)) return pakker.map(somLagtFram);
-  const { sakene, fristgrunnlagetFor } = await lesFristgrunnlagene(foresp, kjerne);
-  return pakker.map((p) => {
-    const sak = sakene.get(p.sakId);
-    if (erFerdig(p) || !sak) return somLagtFram(p);
-    const { frister } = fristgrunnlagetFor(p.sakId);
-    const { verdi, kravendring } = svaretNaa(p, sak.u, frister, kjerne);
-    return { ...p, verdiNaa: verdi ?? p.verdi, kravendring };
-  });
+  const dagmulktene = await lesDagmulktene(foresp);
+  const medVerdien: MedVerdienNaa<T>[] = [];
+  for (const p of pakker) {
+    if (erFerdig(p)) {
+      medVerdien.push(somLagtFram(p));
+      continue;
+    }
+    const u = utledJournal(await lesJournal(foresp, p.sakId, false), kjerne);
+    const { verdi, kravendring } = svaretNaa(p, u, dagmulktene, kjerne);
+    medVerdien.push({ ...p, verdiNaa: verdi ?? p.verdi, kravendring });
+  }
+  return medVerdien;
 }
 
 const vedleggIRaden = (rad: Journalrad) =>
@@ -318,7 +324,7 @@ async function visGrunnlaget(f: Forespoersel, avh: Avh, kontekst: BhKontekst): P
       async (foresp, g) => {
         const laget = lagSvaret(g, kommando, kontekst, sakId, avh);
         if ('avvist' in laget) return new Tilbakerulling(laget.avvist);
-        const verdi = await verdien(foresp, sakId, g.journal, kommando, avh);
+        const verdi = await verdien(foresp, g.journal, kommando, avh);
         const godkjennere = (await lesMuligeGodkjennere(foresp)).map(({ id, navn }) => ({
           id,
           navn: navn || id,
@@ -403,7 +409,7 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
           sakId,
           saksversjon: forventet,
           vedlegg: vedleggIRaden(laget.rad),
-          verdi: await verdien(foresp, sakId, g.journal, kommando, avh),
+          verdi: await verdien(foresp, g.journal, kommando, avh),
           ...lagt,
         });
         return svaret();
@@ -551,10 +557,6 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       stilling: stilling.tekst,
     }),
   };
-  const lukketSvaret = (h: LagretHandling): Svar =>
-    h.handling === 'godkjent'
-      ? lagret([201, sendt(h.eventId, h.fullmakt)], utfallUsikkert)
-      : lukket();
   /** Pakken når den er åpen, eller svaret når den er lukket: brevet er da sendt eller ikke. */
   const lesDen = () =>
     transaksjon<Svar | { pakke: LagretPakke; navn: Map<string, string> }>(
@@ -565,7 +567,11 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         if (!pakke) return ingenPakke();
         if (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id)
           return feilsvar(403, 'PAKKE_NEKTET', 'Svaret venter ikke på din godkjenning.');
-        if (pakke.handling) return lukketSvaret(pakke.handling);
+        const h = pakke.handling;
+        if (h)
+          return h.handling === 'godkjent'
+            ? lagret([201, sendt(h.eventId, h.fullmakt)], utfallUsikkert)
+            : lukket();
         if (erInaktiv(f)) return kontraktInaktiv();
         return { pakke, navn: await lesNavnene(foresp, sakId) };
       }
@@ -575,26 +581,10 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
     const naa = await lesDen();
     return 'pakke' in naa ? null : naa;
   };
-  /** Som `lukketImens` etter en annen feil. Uten en lukket pakke avgjør den opprinnelige feilen svaret. */
-  const lukketTrossFeilen = async (): Promise<Svar | null> => {
-    try {
-      return await transaksjon<Svar | null>(avh.datalag, kontekst, async (foresp) => {
-        const pakke = await lesPakke(foresp, sakId, pakkeId);
-        return pakke?.handling && pakke.godkjennerId === f.bruker.id
-          ? lukketSvaret(pakke.handling)
-          : null;
-      });
-    } catch (feil) {
-      loggFeil('Svaret kunne ikke leses på nytt', feil, 'warn');
-      return null;
-    }
-  };
-  let varAapen = false;
   try {
     // Pakken er uforanderlig. At den er åpen, prøver basen når godkjenningen registreres.
     const lest = await lesDen();
     if (!('pakke' in lest)) return lest;
-    varAapen = true;
     const { pakke, navn } = lest;
     const foerste = await skrivHendelse(
       avh.datalag,
@@ -627,8 +617,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
           pakkeId,
           foer: async (foresp, journal) => {
             const u = utledJournal(journal, avh.kjerne);
-            const { frister } = await lesFristgrunnlaget(foresp, sakId, avh.kjerne);
-            const naa = svaretNaa(pakke, u, frister, avh.kjerne);
+            const naa = svaretNaa(pakke, u, await lesDagmulktene(foresp), avh.kjerne);
             if (naa.kravendring) throw new Stoppet(KRAVET_ER_ENDRET);
             if (!naa.verdi) throw new Stoppet(UKJENT_FULLMAKT);
             if (!dekker(fullmakt, naa.verdi)) throw new Stoppet(FULLMAKTEN_ER_ENDRET);
@@ -650,10 +639,6 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   } catch (feil) {
     if (feil instanceof Stoppet || feil instanceof PakkeAvsluttet || feil instanceof PakkeNektet) {
       const imens = await lukketImens();
-      if (imens) return imens;
-    } else if (varAapen && !(feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt)) {
-      // Dette forsøket er ikke lagret, men svaret kan være sendt fra en annen fane imens (#3635).
-      const imens = await lukketTrossFeilen();
       if (imens) return imens;
     }
     if (feil instanceof Stoppet) return feil.svar;
