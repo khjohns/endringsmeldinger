@@ -16,11 +16,12 @@ import {
   dageneMotDetSomStaar,
   erFradrag,
   erstattesMed,
+  fellesPoster,
+  gjelderSammePost,
   kravetMotDetSomStaar,
   somStaar,
   staarEtterAvslaget,
 } from '../utledning/oppgjoeret.ts';
-import { fellesPoster, gjelderSammePost } from '../utledning/posten.ts';
 import type { Oppgjoersomtaler, Erstatningen } from '../frosset/brevtekst.ts';
 import {
   avvis,

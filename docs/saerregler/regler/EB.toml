@@ -2269,9 +2269,9 @@ steg = 8
 regel = "Totalentreprenøren kan ikke kreve noe for en post, eller godta et svar om den, mens en annen sak bestrider posten eller et avslag som lot den stå. Det samme gjelder når en ny endringsordre har gjort den opp i den andre saken. Det gjelder også et svar om flere poster når en annen sak bestrider én av dem, og en post kravet lot stå uendret når svaret endrer den. Et svar på forholdet kan godtas."
 sted = [
   "kjerne/kommandoer/bestridelse.ts:sperrenForPosten",
-  "kjerne/utledning/posten.ts:postenISaken",
-  "kjerne/utledning/posten.ts:gjelderSammePost",
-  "kjerne/utledning/posten.ts:utsagneneAkseptenGjelder",
+  "kjerne/utledning/bestridelsen.ts:postenISaken",
+  "kjerne/utledning/oppgjoeret.ts:gjelderSammePost",
+  "kjerne/utledning/oppgjoeret.ts:utsagneneDetGjelder",
 ]
 belegg = ["EO-U92", "EO-U76 punkt 4", "VS-U146 punkt 12"]
 tester = [
@@ -2309,7 +2309,7 @@ dekker = ["K:kjerne/kommandoer/bestridelse.ts:sperrenForPosten:SAK_IKKE_FORSTAAT
 id = "EB-156"
 steg = 8
 regel = "En frist som står med de samme dagene som posten, er ikke et krav om posten. En endret frist som ingen av de bestridte postene har, gjelder alle postene om fristen."
-sted = ["kjerne/utledning/posten.ts:utsagneneKravetGjelder"]
+sted = ["kjerne/utledning/oppgjoeret.ts:utsagneneDetGjelder"]
 belegg = ["EO-U84"]
 tester = [
   "kjerne/tester/posten.test.ts: EO-U84: fristen i posten en annen sak bestrider, kan stå uendret i kravet om en annen post",

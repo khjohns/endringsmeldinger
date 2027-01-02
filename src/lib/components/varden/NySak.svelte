@@ -314,7 +314,14 @@
     await Promise.allSettled(vedlegg.map((v) => vedleggForNySak!.slett(v.vedlegg_id)));
   }
 
+  /**
+   * Øker når parten ber om et brev eller går tilbake fra det. Et svar på noe eldre forkastes, så
+   * brevkontrollen viser det parten ba om sist.
+   */
+  let bedtOm = 0;
+
   async function seBrevet() {
+    const nr = ++bedtOm;
     if (tillegg && !tillegg.gyldig()) return;
     const ny: Record<string, string> = {};
     if (!s.forhold) ny.forhold = NYSAK.velgForholdet;
@@ -328,6 +335,7 @@
     if (!Object.keys(ny).length) {
       // Kjernen prøver påberopelsen slik serveren gjør, med kravet til beskrivelsen (GR-U15).
       const brev = saken ? brevetISaken() : await brevetMedNummer();
+      if (nr !== bedtOm) return;
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = NYSAK.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
@@ -356,6 +364,7 @@
 
   /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
   function tilUtkastet() {
+    bedtOm++;
     kontroll = null;
     void fokuser(() => document.getElementById(id('utkast')));
   }
@@ -384,9 +393,15 @@
 
   /** Brevet med nummeret saken får nå. Avsenderen godkjenner det på nytt når det er endret (LV-U46). */
   async function nyttBrev(): Promise<boolean> {
+    const nr = bedtOm;
     const foer = merking?.sakskode;
     const lest = kontrollbrev(await brevetMedNummer());
-    if (!lest || !kontroll || detSomKontrolleres(lest) === detSomKontrolleres(kontroll))
+    if (
+      nr !== bedtOm ||
+      !lest ||
+      !kontroll ||
+      detSomKontrolleres(lest) === detSomKontrolleres(kontroll)
+    )
       return false;
     // En ny kontraktsforkortelse endrer merkingen, men ikke saksnummeret (MM-U58).
     const naa = merking?.sakskode;

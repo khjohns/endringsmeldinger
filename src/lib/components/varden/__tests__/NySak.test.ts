@@ -769,6 +769,117 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(screen.queryByText(SENDEFEIL.nyttNummer)).toBeNull();
   });
 
+  it('kan merkingen ikke hentes etter avvisningen, må avsenderen kontrollere brevet igjen før det sendes (LV-U88 punkt 4)', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const melding = 'Saksnummeret er tatt.';
+    const send = vi
+      .fn<SendNySak>()
+      .mockRejectedValue(new ApiError(409, melding, { error: 'LOEPENUMMER_TATT' }));
+    const hentMerking = vi.fn(async (): Promise<Saksmerking> => {
+      if (send.mock.calls.length) throw new ApiError(503, 'Serveren svarte ikke.');
+      return DEMOMERKING;
+    });
+    aapne(send, { hentMerking });
+    await fyllIrregulaerEndring();
+    await sendBrevet();
+    await screen.findByText(melding, { exact: false });
+    const avkrysning = screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    expect(avkrysning).not.toBeChecked();
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    expect(send, 'brevet er ikke kontrollert på nytt').toHaveBeenCalledTimes(1);
+  });
+
+  it('parten blir i brevkontrollen mens brevet sendes, og brevet kan ikke krysses av mens nummeret hentes på nytt, så «Prøv å sende igjen» gjelder brevet som vises', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let avvis!: (e: Error) => void;
+    let hentet!: (e: Error) => void;
+    const send = vi.fn<SendNySak>(() => new Promise((_, feil) => (avvis = feil)));
+    const hentMerking = vi.fn(async (): Promise<Saksmerking> => {
+      if (send.mock.calls.length) return new Promise((_, feil) => (hentet = feil));
+      return DEMOMERKING;
+    });
+    aapne(send, { hentMerking });
+    await fyllIrregulaerEndring();
+    await seBrevet();
+    const avkrysning = await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    const tilbake = () => screen.queryByRole('button', { name: /^Tilbake til/ });
+    await fireEvent.click(avkrysning);
+    expect(tilbake(), 'kontrollsak: parten kan gå tilbake før sendingen').toBeVisible();
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await screen.findByRole('button', { name: /Sender/ });
+    expect(tilbake()).toBeNull();
+    expect(avkrysning).toBeDisabled();
+
+    avvis(new ApiError(409, 'Saksnummeret er tatt.', { error: 'LOEPENUMMER_TATT' }));
+    await vi.waitFor(() => expect(hentet).toBeDefined());
+    expect(tilbake(), 'brevet er avvist').toBeVisible();
+    expect(avkrysning).toBeDisabled();
+    hentet(new ApiError(503, 'Serveren svarte ikke.'));
+
+    await screen.findByText('Saksnummeret er tatt.', { exact: false });
+    expect(tilbake()).toBeVisible();
+    expect(avkrysning).toBeEnabled();
+    expect(avkrysning).not.toBeChecked();
+  });
+
+  /** Merkingen hver henting får, når testen avgjør det. Den første er til panelet. */
+  function merkinger() {
+    const svar: ((nummer: number) => void)[] = [];
+    const hentMerking = vi.fn(
+      () =>
+        new Promise<Saksmerking>((gi) =>
+          svar.push((loepenummer) =>
+            gi({ ...DEMOMERKING, sakskode: { kode: 'koe' as const, loepenummer } })
+          )
+        )
+    );
+    return { svar, hentMerking };
+  }
+
+  it('kommer svaret på en eldre forhåndsvisning sist, står brevet parten ba om sist', async () => {
+    const { svar, hentMerking } = merkinger();
+    aapne(undefined, { hentMerking });
+    await fyllIrregulaerEndring();
+    await seBrevet();
+    await seBrevet();
+    svar[2]!(18);
+    await vi.waitFor(() => expect(hodefeltet('Brev')).toBe('K201-KOE-018-01'));
+    svar[1]!(17);
+    await new Promise((r) => setTimeout(r));
+    expect(hodefeltet('Brev')).toBe('K201-KOE-018-01');
+  });
+
+  it('går parten tilbake mens nummeret hentes etter avvisningen, kan et nytt brev sendes, og det avviste kommer ikke tilbake', async () => {
+    const { svar, hentMerking } = merkinger();
+    const send = vi
+      .fn<SendNySak>()
+      .mockRejectedValueOnce(new ApiError(409, 'Nummeret er tatt.', { error: 'LOEPENUMMER_TATT' }))
+      .mockResolvedValue({ sakId: 'ny-sak' });
+    const { onsendt } = aapne(send, { hentMerking });
+    await fyllIrregulaerEndring();
+    await seBrevet();
+    svar[1]!(17);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await vi.waitFor(() => expect(svar).toHaveLength(3));
+    await fireEvent.click(await screen.findByRole('button', { name: /^Tilbake til/ }));
+    await seBrevet();
+    svar[3]!(19);
+    const avkrysning = await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    svar[2]!(18);
+    await new Promise((r) => setTimeout(r));
+    expect(hodefeltet('Brev')).toBe('K201-KOE-019-01');
+    expect(avkrysning).toBeEnabled();
+    await fireEvent.click(avkrysning);
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await vi.waitFor(() => expect(onsendt).toHaveBeenCalled());
+    expect(nySakKropp(send.mock.calls[1]![0], 'id')).toMatchObject({
+      brevtittel: expect.stringContaining('KOE-19'),
+    });
+  });
+
   it('5a: «Forkast utkast» spør i dialogen, med de samme knappene som de andre dialogene, før det som er skrevet slettes, og sender ingenting (designvalget 17.11 i #2119, oppdragsgiver 17.12 i #3075)', async () => {
     const { send, onavbrutt } = aapne();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));

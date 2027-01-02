@@ -21,6 +21,8 @@ export class Nysaksending<F> {
   sendeavvisning = $state<Sendeavvisning | null>(null);
   nummerEndret = $state(false);
   ventende = $state<F | null>(null);
+  /** Øker når et nytt forsøk starter, og når avsenderen forlater et avvist brev. */
+  private nr = 0;
 
   /**
    * `send` er grensen skjemaet sender gjennom. `nyttBrev` lager brevet på nytt når teksten kan
@@ -36,8 +38,9 @@ export class Nysaksending<F> {
 
   /** Sender forsøket og svarer om det er lagret. */
   async forsoek(forsoek: F): Promise<boolean> {
-    this.sender = true;
     this.fjernFeil();
+    const nr = ++this.nr;
+    this.sender = true;
     try {
       const utfall = await sendForsoek(forsoek, this.send, this.ventende !== null);
       if (utfall.lagret) {
@@ -48,14 +51,22 @@ export class Nysaksending<F> {
       const e = utfall.feil;
       this.sendeavvisning = sendeavvisningFra(e);
       this.feil = e instanceof Error ? e.message : String(e);
-      if (tekstenKanVaereUtdatert(e)) this.nummerEndret = await this.nyttBrev();
+      if (tekstenKanVaereUtdatert(e)) {
+        const endret = await this.nyttBrev();
+        if (nr === this.nr) this.nummerEndret = endret;
+      }
       return false;
     } finally {
-      this.sender = false;
+      if (nr === this.nr) this.sender = false;
     }
   }
 
+  /** Er brevet avvist, er sendingen over, også når nummeret fortsatt hentes. */
   fjernFeil() {
+    if (this.sendeavvisning) {
+      this.nr++;
+      this.sender = false;
+    }
     this.feil = null;
     this.sendeavvisning = null;
     this.nummerEndret = false;

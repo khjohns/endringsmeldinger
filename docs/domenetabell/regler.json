@@ -4650,8 +4650,8 @@
         "kjerne/utledning/bestridelsen.ts#opphevedeGrupper",
         "kjerne/utledning/bestridelsen.ts#virksommeBestridelser",
         "kjerne/utledning/endringsordre.ts#utledEndringsordre",
-        "kjerne/utledning/posten.ts#postenISaken",
-        "kjerne/utledning/posten.ts#utsagneneKravetGjelder"
+        "kjerne/utledning/bestridelsen.ts#postenISaken",
+        "kjerne/utledning/oppgjoeret.ts#utsagneneDetGjelder"
       ],
       "regelkoder": [
         "BESTRIDELSE_UTEN_PAABEROPELSE",

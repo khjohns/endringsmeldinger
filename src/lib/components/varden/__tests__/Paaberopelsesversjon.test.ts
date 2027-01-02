@@ -183,6 +183,9 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(kontrollen.getByRole('button', { name: 'brev 1' }));
     expect(screen.getByRole('region', { name: 'Brev 1 slik det ble sendt' })).toBeTruthy();
     expect(screen.queryByText('Vi fastholder at pålegget er en endring.')).toBeNull();
+    // LV-U87 punkt 3: avsenderen godkjenner bare brevet som vises.
+    expect(kontrollen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+    expect(kontrollen.queryByRole('button', { name: 'Send til byggherren' })).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til utkastet' }));
     expect(screen.getByText('Vi fastholder at pålegget er en endring.')).toBeTruthy();
     expect(kontrollen.queryByRole('heading', { name: 'Når du sender' })).toBeNull();

@@ -56,9 +56,7 @@ export function vederlagetIEnigheten(u: Utledning, enighet: Enighet): Vederlagse
   const { svar, krav } = svaretOgKravet(u, enighet);
   const kravene = krevdIVederlaget(krav);
   const avslaatt = vederlagskravetPerPost(u.bestridelsen?.utsagn ?? [], kravene).filter((x) =>
-    x.krav.every(
-      (k) => !venterPaaTilbud(svar, k.gjelder) && vederlagskravetErAvslaatt(svar, k.gjelder)
-    )
+    x.krav.every((k) => vederlagskravetErAvslaatt(svar, k.gjelder))
   );
   const avslaatte = new Set(avslaatt.flatMap((x) => x.krav));
   const resten = kravene.filter((k) => !avslaatte.has(k));
