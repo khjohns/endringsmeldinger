@@ -261,13 +261,19 @@ describe('parten blir i brevet til serveren har svart', () => {
     expect(sender()).toHaveFocus();
     expect(meldt()).toContain('Sender …');
     expect(sporet(/^Fristforlengelse/)).toHaveAttribute('aria-disabled', 'true');
-    // Knappene i toppen, som vises på smalere skjermer.
-    const raden = [...document.querySelectorAll('.sporrad button')];
-    expect(raden).toHaveLength(3);
-    for (const k of raden) expect(k).toHaveAttribute('aria-disabled', 'true');
     ferdig();
     await screen.findByText(/er sendt til/);
     expect(sporet(/^Fristforlengelse/)).not.toHaveAttribute('aria-disabled');
     await vi.waitFor(() => expect(document.body).not.toHaveFocus());
+  });
+
+  it('sporene i toppen, som vises på en smal skjerm, sier også at de ikke kan velges', async () => {
+    const { vindusbredde } = await import('./vardenOppsett.ts');
+    vindusbredde(1000);
+    await innleggTilKontrollen(new Promise(() => {}));
+    await send();
+    const sporene = [...document.querySelectorAll('.sporrad button')];
+    expect(sporene).toHaveLength(3);
+    for (const k of sporene) expect(k).toHaveAttribute('aria-disabled', 'true');
   });
 });
