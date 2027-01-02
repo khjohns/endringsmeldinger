@@ -22,7 +22,7 @@ import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
-import { HOVEDLINJER, LEGG_TIL, MOTTATT, SAKEN, USIKKERT_UTFALL } from '../tekster';
+import { HOVEDLINJER, LEGG_TIL, MOTTATT, USIKKERT_UTFALL } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -339,15 +339,13 @@ describe('utkastet når kravet har fått en ny versjon mens brevet sto i brevkon
     await tilSporet(/^Vederlagsjustering/);
     await trykk(FORTSETT);
     await endre(fraKollegaen);
-    expect(sperret(screen.getByLabelText(FELTET))).toBe(true);
+    await usikkert();
+    expect(screen.queryByLabelText(FELTET)).toBeNull();
     feil = versjonskonflikt();
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: SAKEN.proevIgjen })).toBeVisible()
-    );
-    await trykk(SAKEN.proevIgjen);
+    await trykk(USIKKERT_UTFALL.proevIgjen);
     await waitFor(() => expect(sperret(screen.getByLabelText(FELTET))).toBe(false));
-    expect(screen.queryByRole('button', { name: SAKEN.proevIgjen })).toBeNull();
-    expect(document.body).not.toHaveFocus();
+    expect(screen.getByText(MOTTATT.sakenEndret)).toBeVisible();
+    await waitFor(() => expect(document.body).not.toHaveFocus());
     expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
     await trykk(HOVEDLINJER.seBrevet);
     expect(await screen.findByRole('checkbox', kontrollert)).toBeVisible();

@@ -6,42 +6,55 @@
  * nye nummeret, og avsenderen kontrollerer det på nytt (LV-U46).
  */
 
-import { sendefrist, sendForsoek } from '#lib/kjernesak/forsoek.ts';
+import { sendForsoek } from '#lib/kjernesak/forsoek.ts';
+import type { Brev } from '#lib/kjernesak/brevtekst.ts';
 import {
   sendeavvisningFra,
   tekstenKanVaereUtdatert,
+  type Programfeil,
   type Sendeavvisning,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Part } from '#kjerne/typer.ts';
-import type { Brevsending } from './nysak';
+import type { Part, Sakskode } from '#kjerne/typer.ts';
+import { detSomKontrolleres, kontrollbrev } from './Brevkontroll.svelte';
+import type { Brevsending, Kontrollbrev } from './nysak';
 
-export class Nysaksending<F> {
+/** Brevet laget av et grunnlag med nummeret saken får nå, eller `null` når nummeret ikke kan hentes. */
+export type HentetBrev = { brev: Brev | Programfeil | null; sakskode?: Sakskode } | null;
+
+/** Alt brevkontrollen viser og sender, laget samtidig, også om skjemaet endres mens nummeret hentes. */
+export interface Brevet<G> {
+  brevet: Kontrollbrev;
+  grunnlag: G;
+  sakskode?: Sakskode;
+}
+
+export class Nysaksending<F, G> {
   sender = $state(false);
   feil = $state<string | null>(null);
   sendeavvisning = $state<Sendeavvisning | null>(null);
   nummerEndret = $state(false);
   ventende = $state<F | null>(null);
-  /** Øker når et nytt forsøk starter, og når avsenderen forlater et avvist brev. */
-  private nr = 0;
-
   /**
-   * `send` er grensen skjemaet sender gjennom. `nyttBrev` lager brevet på nytt når teksten kan
-   * være utdatert, og svarer om nummeret er endret. `ventende` er et forsøk som ble gjenopptatt.
+   * Brevet i brevkontrollen, eller `null` når skjemaet vises. Hver sending gjør det til et nytt objekt, og et
+   * nummer endrer bare objektet det ble hentet for. Et sent svar treffer derfor aldri et annet brev.
    */
+  kontroll = $state.raw<Brevet<G> | null>(null);
+
+  /** `gjenopptatt` er et forsøk med usikkert utfall fra før siden ble lastet på nytt. */
   constructor(
     private readonly send: (forsoek: F) => Promise<unknown>,
-    private readonly nyttBrev: () => Promise<boolean>,
-    ventende: F | null = null
+    private readonly hentBrevet: (grunnlag: G) => Promise<HentetBrev>,
+    gjenopptatt: { forsoek: F; kontroll: Brevet<G> } | null = null
   ) {
-    this.ventende = ventende;
+    this.ventende = gjenopptatt?.forsoek ?? null;
+    this.kontroll = gjenopptatt?.kontroll ?? null;
   }
 
   /** Sender forsøket og svarer om det er lagret. */
-  async forsoek(forsoek: F): Promise<boolean> {
+  private async forsoek(forsoek: F, brevet: Brevet<G>): Promise<boolean> {
     this.fjernFeil();
-    const nr = ++this.nr;
+    const sendt = (this.kontroll = { ...brevet });
     this.sender = true;
-    const innenFristen = sendefrist();
     try {
       const utfall = await sendForsoek(forsoek, this.send, this.ventende !== null);
       if (utfall.lagret) {
@@ -52,22 +65,29 @@ export class Nysaksending<F> {
       const e = utfall.feil;
       this.sendeavvisning = sendeavvisningFra(e);
       this.feil = e instanceof Error ? e.message : String(e);
-      if (tekstenKanVaereUtdatert(e)) {
-        const endret = await innenFristen(this.nyttBrev()).catch(() => false);
-        if (nr === this.nr) this.nummerEndret = endret;
-      }
+      if (tekstenKanVaereUtdatert(e)) void this.medNyttNummer(sendt);
       return false;
     } finally {
-      if (nr === this.nr) this.sender = false;
+      this.sender = false;
     }
   }
 
-  /** Er brevet avvist, er sendingen over, også når nummeret fortsatt hentes. */
+  /** Avsenderen kontrollerer brevet på nytt når det er endret (LV-U46). */
+  private async medNyttNummer(sendt: Brevet<G>) {
+    const hentet = await this.hentBrevet(sendt.grunnlag);
+    const brevet = kontrollbrev(hentet?.brev ?? null);
+    if (this.kontroll !== sendt || !brevet) return;
+    if (detSomKontrolleres(brevet) === detSomKontrolleres(sendt.brevet)) return;
+    const [foer, naa] = [sendt.sakskode, hentet?.sakskode];
+    // En ny kontraktsforkortelse endrer merkingen, men ikke saksnummeret (MM-U58).
+    this.nummerEndret =
+      foer && naa
+        ? foer.kode !== naa.kode || foer.loepenummer !== naa.loepenummer
+        : brevet.merking !== sendt.brevet.merking;
+    this.kontroll = { brevet, grunnlag: sendt.grunnlag, sakskode: naa };
+  }
+
   fjernFeil() {
-    if (this.sendeavvisning) {
-      this.nr++;
-      this.sender = false;
-    }
     this.feil = null;
     this.sendeavvisning = null;
     this.nummerEndret = false;
@@ -77,7 +97,8 @@ export class Nysaksending<F> {
   brevsending(
     part: Part,
     tittel: () => string,
-    send: (brev: NonNullable<Parameters<Brevsending['send']>[1]>) => Promise<boolean>
+    /** Forsøket med brevet slik avsenderen har kontrollert det. */
+    lagForsoek: (brev: NonNullable<Parameters<Brevsending['send']>[1]>, kontroll: Brevet<G>) => F
   ): Brevsending {
     // eslint-disable-next-line @typescript-eslint/no-this-alias -- getterne under leser tilstanden her
     const s = this;
@@ -102,9 +123,12 @@ export class Nysaksending<F> {
         return s.ventende !== null;
       },
       venterPaa: () => s.ventende !== null,
-      send: (_kommando, brev) => (brev ? send(brev) : Promise.resolve(false)),
+      send: async (_kommando, brev) =>
+        brev && s.kontroll ? s.forsoek(lagForsoek(brev, s.kontroll), s.kontroll) : false,
       provIgjen: async () =>
-        s.ventende && !s.sender ? s.forsoek($state.snapshot(s.ventende) as F) : false,
+        s.ventende && s.kontroll && !s.sender
+          ? s.forsoek($state.snapshot(s.ventende) as F, s.kontroll)
+          : false,
       fjernFeil: () => s.fjernFeil(),
     };
   }

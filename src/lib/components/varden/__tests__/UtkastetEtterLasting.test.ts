@@ -21,7 +21,7 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
 import { lagretTekst, merkInnlogget, utkastlager } from '../lagredeutkast';
-import { HOVEDLINJER, LEGG_TIL, SAKEN, USENDT, USIKKERT_UTFALL } from '../tekster';
+import { HOVEDLINJER, LEGG_TIL, MOTTATT, USENDT, USIKKERT_UTFALL } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -150,7 +150,7 @@ describe('når et utkast i saken er endret i en annen fane', () => {
     await fyllUtKravet();
     endretDer();
     expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
-    expect(screen.getByText('Riving')).toBeVisible();
+    expect(screen.getAllByText('Riving')[0]).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Forkast utkast' })).toBeNull();
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await trykk(FORTSETT);
@@ -562,6 +562,34 @@ it('utkastet står med det nye når parten har endret det etter en sending som v
   expect(JSON.stringify(localStorage)).toMatch(/forbehold om omfanget/);
 });
 
+it('er brevet ikke lagret, står skjemaet med det parten har skrevet og grunnen', async () => {
+  const d = demoen();
+  let kollegaen = async () => {};
+  const faller: Oppsett['send'] = async (sak, versjon, _id, kommando, prosjekt) => {
+    kollegaen = async () =>
+      void (await d.send!(sak, versjon, crypto.randomUUID(), kommando, prosjekt));
+    throw new ApiError(0, NETTFEIL);
+  };
+  const kjernesak = await aapne(fraDemoen(d, 'TE', faller), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+  await kollegaen();
+  let nede = true;
+  const ustabil: Oppsett['send'] = async (...a) => {
+    if (nede) throw new ApiError(0, NETTFEIL);
+    return d.send(...a);
+  };
+  await aapne(fraDemoen(d, 'TE', ustabil), 'vederlag');
+  await trykk(FORTSETT);
+  await screen.findByText(USIKKERT_UTFALL.tittel);
+  nede = false;
+  await trykk(USIKKERT_UTFALL.proevIgjen);
+  expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
+  expect(document.querySelector<HTMLElement>('.skjemaet')!.inert).toBe(false);
+  expect(screen.getAllByText('Riving')[0]).toBeVisible();
+});
+
 it('brevet sendes ikke på nytt mens serveren ikke svarer på om det er lagret', async () => {
   const d = demoen();
   const uteblir: Oppsett['send'] = async (...a) => {
@@ -580,11 +608,11 @@ it('brevet sendes ikke på nytt mens serveren ikke svarer på om det er lagret',
   const kjernesak = await aapne(fraDemoen(d, 'TE', ustabil), 'vederlag');
   const versjonen = kjernesak.versjon;
   await trykk(FORTSETT);
-  expect(await screen.findByText(/^Det er usikkert om brevet ble lagret/)).toBeVisible();
-  const skjemaet = document.querySelector<HTMLElement>('.skjemaet')!;
-  expect(skjemaet.inert).toBe(true);
+  expect(await screen.findByText(USIKKERT_UTFALL.tittel)).toBeVisible();
+  expect(document.querySelector('.skjemaet')).toBeNull();
+  expect(screen.queryByText(/ikke sendt/)).toBeNull();
   nede = false;
-  await trykk(SAKEN.proevIgjen);
+  await trykk(USIKKERT_UTFALL.proevIgjen);
   expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
   expect(harUtkast()).toBe(false);
   await kjernesak.last();
@@ -612,7 +640,7 @@ it('et lagret krav sendes ikke på nytt når parten åpner utkastet mens servere
   await trykk(FORTSETT);
   expect(kall).toBe(1);
   avbryt();
-  await trykk(SAKEN.proevIgjen);
+  await trykk(USIKKERT_UTFALL.proevIgjen);
   expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
   expect(harUtkast()).toBe(false);
   await kjernesak.last();
@@ -763,7 +791,7 @@ it('et utkast fra et eldre skjema viser bare teksten, og kan forkastes (svar 2 i
   expect(harUtkast()).toBe(false);
   await trykk(USENDT.se);
   expect(screen.getByText(/^Skjemaet er endret siden du begynte på utkastet/)).toBeVisible();
-  expect(screen.getByText('Riving')).toBeVisible();
+  expect(screen.getAllByText('Riving')[0]).toBeVisible();
   expect(document.querySelector('main')).not.toHaveTextContent(/60\s000/);
   await trykk('Forkast utkast');
   await fireEvent.click(

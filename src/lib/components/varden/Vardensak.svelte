@@ -12,7 +12,6 @@
     IKKE_SENDT,
     type Kjernesakkontekst,
     type Sendeavvisning,
-    USIKKERT,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
@@ -47,7 +46,11 @@
   } from '#lib/kjernesak/vederlagskrav.ts';
   import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
-  import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Brevkontroll, {
+    kontrollbrev,
+    type Brevrelasjon,
+    type TilBrevkontrollen,
+  } from './Brevkontroll.svelte';
   import type { Sakskortet } from '#lib/kjernesak/endringsordre.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
@@ -178,7 +181,8 @@
     omtalenAvKorrespondansen,
   } from './tekster';
   import { SAKSDELEN } from './tekster/felles';
-  import { harTekst } from '#lib/kjernesak/brevtekst.ts';
+  import { brevAvFeltene, harTekst } from '#lib/kjernesak/brevtekst.ts';
+  import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
   import Godkjenningshistorikk from '#lib/components/godkjenning/Godkjenningshistorikk.svelte';
   import { svaretISaken } from '#lib/components/godkjenning/svaretnaa.ts';
   import Godkjenningskort from '#lib/components/godkjenning/Godkjenningskort.svelte';
@@ -328,6 +332,8 @@
   let foreldet = $state(false);
   /** Utkastene der serveren spørres om brevet er lagret. */
   let undersoekes = $state<string[]>([]);
+  /** Utkastene der serveren ikke har svart. Brevet vises i stedet for skjemaet til den har det. */
+  let utenSvar = $state<string[]>([]);
   /** Utkastet sendes, legges til eller blir undersøkt nå. */
   const erUnderveis = (x: Utkast) => sendes() || undersoekes.includes(x.id);
   /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
@@ -824,26 +830,53 @@
     undersoekes = undersoekes.filter((y) => y !== id);
     const x = utkastet(id);
     if (!x) return;
+    const aapnet =
+      arbeid.art !== 'les' && (arbeid.art === 'utkast' ? arbeid.id : arbeid.utkast) === id;
+    const brevetVistes = aapnet && utenSvar.includes(id);
+    utenSvar = utenSvar.filter((y) => y !== id);
     const sendt = x.sendes?.find((s) => s.forsoek.kommandoId === lagret);
     if (sendt?.valg !== valgeneI(x)) {
       if (sendt) x.sendes = undefined;
       else utenSending(x, avslaatt);
-      if (!uavklarte(x).length) foelgSaken(x, sendt);
+      if (uavklarte(x).length) return void utenSvar.push(id);
+      foelgSaken(x, sendt);
+      if (brevetVistes) melding = sendt ? erSendt() : { tekst: MOTTATT.sakenEndret, art: 'endret' };
       return;
     }
-    const aapnet =
-      arbeid.art !== 'les' && (arbeid.art === 'utkast' ? arbeid.id : arbeid.utkast) === id;
     brevetErSendt(x, sendt.forsoek.kommando.type);
     // Arbeider parten med noe annet, blir parten der. Etter en ny lasting står saken åpen.
     if (aapnet) tilArbeid(LES, valgt, true);
     else if (arbeid.art !== 'les') return;
-    melding = { tekst: MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'), art: 'sendt' };
+    melding = erSendt();
   }
-  /** Knappen forsvinner når det er avklart. */
-  async function undersoekIgjen(id: string) {
-    await undersoek(id);
-    await tick();
-    if (fokusErTapt()) await fokuser(fokuspunktet);
+  const erSendt = () =>
+    ({ tekst: MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'), art: 'sendt' }) as const;
+  /** Brevet i utkastet til brevkontrollen, slik det ble sendt, til serveren har svart. */
+  function brevetUtenSvar({ id }: Utkast, { forsoek: { kommando } }: Sending) {
+    return {
+      ...kontrollbrev(brevAvFeltene(kommando as unknown as ForhaandsvistBrev))!,
+      kommando,
+      virkninger: [],
+      svarerPaa: null,
+      sendTekst: '',
+      tilbakeTil: '',
+      kjernesak: {
+        part: kjernesak.part,
+        saksbilde: kjernesak.saksbilde,
+        sender: undersoekes.includes(id),
+        feil: null,
+        venterPaa: () => true,
+        async provIgjen() {
+          await undersoek(id);
+          // Brevkontrollen forsvinner når det er avklart.
+          await tick();
+          if (fokusErTapt()) await fokuser(fokuspunktet);
+          return false;
+        },
+        send: async () => false,
+        fjernFeil() {},
+      },
+    };
   }
 
   function sendt(k: Kontroll) {
@@ -2178,19 +2211,20 @@
       {:else if aktivt}
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
-          {#if uavklarte(x).length}
-            {@const spoer = undersoekes.includes(x.id)}
-            <div class="melding usikkert">
-              <Melding art="info" ikon tekst={USIKKERT}>
-                <Knapp opptatt={spoer} onclick={() => undersoekIgjen(x.id)}
-                  >{spoer ? SAKEN.proever : SAKEN.proevIgjen}</Knapp
-                >
-              </Melding>
+          {@const sending = utenSvar.includes(x.id) ? uavklarte(x)[0] : undefined}
+          {#if sending}
+            <Brevkontroll
+              {...brevetUtenSvar(x, sending)}
+              gjenopptar
+              visTilbake={false}
+              ontilbake={() => {}}
+              onsendt={() => {}}
+            />
+          {:else}
+            <div class="skjemaet" inert={erLaast(x)}>
+              {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
             </div>
           {/if}
-          <div class="skjemaet" class:laast={uavklarte(x).length > 0} inert={erLaast(x)}>
-            {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
-          </div>
         {/each}
       {:else if usendt}
         <Usendtutkast
@@ -2503,12 +2537,6 @@
   }
   .melding strong ~ p {
     margin-top: var(--spacing-1);
-  }
-  .melding.usikkert :global(.knapp) {
-    margin-top: var(--spacing-3);
-  }
-  .skjemaet.laast > :global(*) {
-    opacity: 0.6;
   }
   .melding.tom {
     display: none;

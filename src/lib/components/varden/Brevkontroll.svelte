@@ -334,7 +334,7 @@
         dato={BREVKONTROLL.datoSettes}
         tittel={tittel ?? ''}
         {avsnitt}
-        utkast
+        utkast={!proevIgjen}
         tilGodkjenning={!!framlegging}
       />
     {/if}
