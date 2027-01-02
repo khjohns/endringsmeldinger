@@ -6264,6 +6264,76 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendEndringsordren(bh, `${ut}/uten-paalegg-2`);
     },
   },
+  'endringsordre-post-uten-krav': {
+    tittel: 'Omlegging av ventilasjon',
+    formaal:
+      '#3303: endringsordren sier at den ikke endrer en post totalentreprenøren er uenig i uten å kreve noe for den (EO-U99).',
+    spor: 'vederlag',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { beskrivelse: 'Omlegging', belop: 180000 },
+          { beskrivelse: 'Rigg', belop: 50000 },
+        ],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut, kall, iSaken }) {
+      // «Ferdig» åpner den neste posten som ikke er fylt ut.
+      const beloepene = async (...beloep: string[]) => {
+        await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
+        for (const [i, b] of beloep.entries()) {
+          await bh.getByRole('heading', { level: 4, name: new RegExp(`V${i + 1}`) }).waitFor();
+          await bh.getByRole('textbox', { name: /^Beløp/ }).fill(b);
+          await bh.getByRole('button', { name: 'Ferdig' }).click();
+        }
+      };
+      await skjemaetForEndringsordren(bh, saksrute, /Omlegging av ventilasjon/);
+      await beloepene('180000', '50000');
+      const eoSak = await sendEndringsordren(bh, `${ut}/uten-krav-1`);
+      // Totalentreprenøren er uenig i V1 og V2. Visningen har ikke handlingen, så den går rett til serveren.
+      const opprettet = await kall('TE', '/api/kjerne/saker', {
+        kommando_id: randomUUID(),
+        kommando: { type: 'opprett_sak', sakstittel: 'Uenighet om beløpene for ventilasjonen' },
+      });
+      if (opprettet.status !== 201) throw new Error(`Saken ble ikke opprettet: ${JSON.stringify(opprettet.kropp)}`);
+      const koe = (opprettet.kropp as { sak_id: string }).sak_id;
+      const k = await iSaken(koe);
+      for (const bane of (await iSaken(eoSak)).saker.values())
+        k.saker.set('EO-1', { ...bane, skriv: async () => {} });
+      const postene = (await k.saker.get('EO-1')!.journal())
+        .flatMap((r) => (r.data.utsagn ?? []) as { id: string; art: string }[])
+        .filter((u) => u.art === 'post');
+      postene.forEach((p, i) => k.navn.sett(`V${i + 1}`, p.id));
+      for (const handling of [
+        {
+          handling: 'krav',
+          spor: 'forhold',
+          underkategori: 'endringsordre',
+          navn: 'K2-g1',
+          bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+        },
+        {
+          handling: 'krav',
+          spor: 'vederlag',
+          navn: 'K2-v1',
+          kravposter: [{ belop: 300000, bestrider: 'V1' }],
+        },
+      ] as Handling[]) {
+        const utfall = await k.send(handling);
+        if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
+      }
+      await skjemaetForEndringsordren(bh, saksrute, /Uenighet om beløpene/);
+      await bh.getByText('Denne endringsordren endrer ikke posten.', { exact: false }).waitFor();
+      await beloepene('240000');
+      await bilderIToBredder(bh, `${ut}/uten-krav-2-skjema-bh`);
+      await kontrollerAxe(bh, 'skjemaet for endringsordren med en post uten krav');
+      await sendEndringsordren(bh, `${ut}/uten-krav-2`);
+    },
+  },
 };
 /** BH åpner skjemaet for endringsordren, legger til saken med tittelen `sak` og fyller ut tekstene. */
 async function skjemaetForEndringsordren(bh: Side, saksrute: string, sak: RegExp) {

@@ -257,25 +257,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('EO-saken låses ved krav og aksept (#332
       return arbeid(laas);
     });
 
-  it('F7: kravet i den eldre saken venter på bestridelsen som er sendt samtidig, og kjernen får saken som bestrider posten nå', async () => {
+  it('F7: kravet i den eldre saken venter på kravet i den nyere som er sendt samtidig, og kjernen får saken som bestrider posten nå', async () => {
     const { eo, v1 } = await medPostene();
     const eldre = await koe(eo, v1);
     await sender(eldre, vederlagskrav(300_000, v1));
     await sender(eldre, { type: 'trekk', spor: 'vederlag' });
     expect(bestriderNaa(await journalen(eldre))).toEqual([]);
-    const nyere = await nySak(eo);
-    const kommando = await bestridelsen(nyere, eo, v1);
+    const nyere = await koe(eo, v1);
+    const kommando = await medLaastTekst(o, nyere, vederlagskrav(250_000, v1));
 
-    let bestridelse!: ReturnType<typeof sendMedTekst>;
+    let nyttKrav!: ReturnType<typeof sendMedTekst>;
     let kravet!: ReturnType<typeof grunnlaget>;
     await mensLaast(eo, async () => {
-      // Låsekøen er i rekkefølge, så bestridelsen får EO-saken først.
-      bestridelse = sendMedTekst(server.url, o, nyere, { versjon: 1, kommando });
+      // Låsekøen er i rekkefølge, så kravet i den nyere saken får EO-saken først.
+      nyttKrav = sendMedTekst(server.url, o, nyere, { versjon: 2, kommando });
       await venter(1);
       kravet = grunnlaget(eldre);
       await venter(2);
     });
-    expect((await bestridelse).status).toBe(201);
+    expect((await nyttKrav).status).toBe(201);
     const { endringsordren } = await kravet;
     expect(endringsordren?.sakId).toBe(eo);
     expect(endringsordren?.sakskode).toMatchObject({ kode: 'eo' });
@@ -403,10 +403,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('EO-saken låses ved krav og aksept (#332
     utdypning: 'Flyttingen forsinker arbeidet.',
   });
 
-  it('F3: kravet i den eldre saken avvises når en annen sak har bestridt posten etter at brevet ble laget', async () => {
+  it('F3: kravet i den eldre saken avvises når det er krevd noe for posten i en annen sak etter at brevet ble laget', async () => {
     const { eo, f1, sakId } = await medTrukketFristkrav();
     const kommando = await medLaastTekst(o, sakId, fristkravet(16));
     const nyere = await koe(eo, f1);
+    await sender(nyere, fristkravet(12));
     const foer = await journalen(sakId);
     const sendes = () => sendMedTekst(server.url, o, sakId, { versjon: foer.length, kommando });
     expect(await sendes()).toMatchObject({

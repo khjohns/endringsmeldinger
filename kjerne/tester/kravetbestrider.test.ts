@@ -234,7 +234,7 @@ describe('to saker om den samme posten', () => {
   });
 });
 
-describe('endringsordren sier at en post uten krav ikke er besvart', () => {
+describe('endringsordren sier at den ikke endrer en post det ikke er krevd noe for', () => {
   const sakene = async (steg: readonly Handling[], eo2: Handling) => {
     const k = await kjoert([...steg, eo2]);
     const brevtekst = (await k.sak('EO-2').journal()).at(-1)!.data.brevtekst as {
@@ -244,10 +244,23 @@ describe('endringsordren sier at en post uten krav ikke er besvart', () => {
     return brevtekst.map((a) => a.laast).join('\n');
   };
   const setningen =
-    'Totalentreprenøren har bestridt post V2 i endringsordre EO-1 i sak KOE-2 («Saken KOE-2»), men har ikke krevd noe. Denne endringsordren endrer ikke posten og svarer ikke på bestridelsen.';
+    'I sak KOE-2 («Saken KOE-2») har totalentreprenøren skrevet at de er uenige i post V2 i endringsordre EO-1, uten å kreve noe for den. Denne endringsordren endrer ikke posten.';
 
-  it('V2 er bestridt uten et krav', async () => {
+  it('totalentreprenøren er uenig i V2 uten å kreve noe', async () => {
     expect(await sakene(BARE_V1, EO2_MED_V1)).toContain(setningen);
+  });
+
+  it('V2 er krevd i KOE-3, som endringsordren ikke omfatter, også når en annen endringsordre har erstattet V2', async () => {
+    const krevdIKoe3 = [
+      ...BARE_V1,
+      bestridelsen(3, 1, ['V2']),
+      krav([mot('V2', 80_000)], { n: 3 }),
+    ];
+    expect(await sakene(krevdIKoe3, EO2_MED_V1)).toContain(setningen);
+    const erstattet = endringsordren(3, ['KOE-3'], {
+      poster: [{ ...vederlagspost('V4', 70_000), gjelder: ['K3-v#P1'] }],
+    });
+    expect(await sakene([...krevdIKoe3, erstattet], EO2_MED_V1)).toContain(setningen);
   });
 
   it('kravet om V2 er trukket, eller V2 er krevd i en annen sak endringsordren omfatter', async () => {
@@ -257,10 +270,10 @@ describe('endringsordren sier at en post uten krav ikke er besvart', () => {
       endringsordren(2, omfatter, {
         poster: [{ ...vederlagspost('V3', 240_000), gjelder: ['K2-v#P1'] }, ...mer],
       });
-    expect(await sakene([...BARE_V1, begge, bare], eo(['KOE-2']))).not.toContain('bestridelsen.');
+    expect(await sakene([...BARE_V1, begge, bare], eo(['KOE-2']))).not.toContain('er uenige i');
     const iKoe3 = [...BARE_V1, bestridelsen(3, 1, ['V2']), krav([mot('V2', 80_000)], { n: 3 })];
     const v4 = { ...vederlagspost('V4', 70_000), gjelder: ['K3-v#P1'] };
-    expect(await sakene(iKoe3, eo(['KOE-2', 'KOE-3'], [v4]))).not.toContain('bestridelsen.');
+    expect(await sakene(iKoe3, eo(['KOE-2', 'KOE-3'], [v4]))).not.toContain('er uenige i');
   });
 });
 

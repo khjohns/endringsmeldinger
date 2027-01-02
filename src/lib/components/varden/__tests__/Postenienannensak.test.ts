@@ -1,6 +1,6 @@
 /**
- * Serveren avviser kravet fordi en annen sak har bestridt den samme posten etter at brevet ble laget
- * (#3325, EO-U92, EO-U76 punkt 4). Totalentreprenøren går tilbake til skjemaet og ser grunnen.
+ * Serveren avviser kravet fordi det er krevd noe for den samme posten i en annen sak etter at brevet ble laget
+ * (#3325, EO-U92, EO-U76 punkt 4, EO-U99). Totalentreprenøren går tilbake til skjemaet og ser grunnen.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
@@ -25,6 +25,13 @@ const bestridelsen = (sak: string): Handling => ({
   underkategori: 'endringsordre',
   bestrider: { sak: 'EO-1', utsagn: ['F1'] },
 });
+const fristkravet = (sak: string): Handling => ({
+  handling: 'krav',
+  sak,
+  spor: 'frist',
+  navn: `${sak}-f`,
+  frister: [{ frist_id: 1, dager: 20 }],
+});
 const STEG: Handling[] = [
   {
     handling: 'utstede_endringsordre',
@@ -43,13 +50,7 @@ const STEG: Handling[] = [
     ],
   },
   bestridelsen('KOE-2'),
-  {
-    handling: 'krav',
-    sak: 'KOE-2',
-    spor: 'frist',
-    navn: 'K2-f',
-    frister: [{ frist_id: 1, dager: 20 }],
-  },
+  fristkravet('KOE-2'),
   { handling: 'trekk', sak: 'KOE-2', spor: 'frist' },
 ];
 
@@ -101,8 +102,11 @@ async function kontrollertKrav({
   );
   const koe2 = k.sak('KOE-2');
   const send = vi.fn(async () => {
-    // Den andre saken bestrider posten etter at brevet ble laget.
-    if (rule === 'UTSAGNET_ER_BESTRIDT' || feiler === 'KOE-3') await k.send(bestridelsen('KOE-3'));
+    // Det kreves dager for posten i den andre saken etter at brevet ble laget.
+    if (rule === 'UTSAGNET_ER_BESTRIDT' || feiler === 'KOE-3') {
+      await k.send(bestridelsen('KOE-3'));
+      await k.send(fristkravet('KOE-3'));
+    }
     if (inaktiv && nyVersjon)
       await k.send({ ...bestridelsen('KOE-2'), navn: 'K2-g2', bestrider: undefined });
     avvist = true;

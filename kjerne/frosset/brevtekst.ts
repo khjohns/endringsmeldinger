@@ -683,7 +683,7 @@ export interface OmfattetSak {
   forholdet: Krav;
   /** EO-U49 punkt 19 (EO-U47): forholdet er en endring. Ellers får saken den faste teksten. */
   gjelderEndring: boolean;
-  /** Postene totalentreprenøren har bestridt i saken uten å kreve noe (`posteneUtenKrav`). */
+  /** Postene totalentreprenøren er uenig i uten å ha krevd noe for dem (`posteneUtenKrav`). */
   utenKrav: readonly StaaendePost[];
   /** Endringsordren saken bestrider, med koden, som «endringsordre EO-1». */
   bestridtEndringsordre: string | null;

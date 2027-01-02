@@ -51,7 +51,7 @@ export function posteneMedEndringsordren(postene: readonly StaaendePost[]): stri
   );
 }
 
-/** Postene totalentreprenøren har bestridt i saken uten å kreve noe (`posteneUtenKrav`), eller ingen setning. */
+/** Setningen om postene i `posteneUtenKrav`, eller ingen. */
 export const utenKravsetningen = (postene: readonly StaaendePost[], sak: string): string[] =>
   postene.length
     ? [

@@ -99,7 +99,7 @@ export function postenISaken(b: BestridtUtsagn, u: Utledning): 'gjort_opp' | 'be
   return virksommeBestridelser(u).some(samme) ? 'bestridt' : null;
 }
 
-/** Postene totalentreprenøren har bestridt i saken `u`, uten å kreve noe for dem der eller i en av `sakene`. */
+/** Postene totalentreprenøren er uenig i i saken `u`, uten å ha krevd noe for dem der eller i en av `sakene`. */
 export function posteneUtenKrav(u: Utledning, sakene: readonly Utledning[]): StaaendePost[] {
   const alle = u.bestridelsen?.utsagn ?? [];
   const krevd = [

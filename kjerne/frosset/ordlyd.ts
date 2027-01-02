@@ -442,7 +442,7 @@ export const ENDRINGSORDRENS_ORD = {
           : ''
       } Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`,
     utenKrav: (postene: string, flere: boolean, sak: string) =>
-      `Totalentreprenøren har bestridt ${postene} i ${sak}, men har ikke krevd noe. Denne endringsordren endrer ikke ${flere ? 'postene' : 'posten'} og svarer ikke på bestridelsen.`,
+      `I ${sak} har totalentreprenøren skrevet at de er uenige i ${postene}, uten å kreve noe for ${flere ? 'dem' : 'den'}. Denne endringsordren endrer ikke ${flere ? 'postene' : 'posten'}.`,
   },
   /** EO-U54: et utsagn i endringsordren omtalt i bestridelsen, og endringsordren. */
   bestridt: {

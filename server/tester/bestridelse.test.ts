@@ -25,6 +25,7 @@ import {
   type KjorendeServer,
   lagOppsett,
   lastOppVedlegg,
+  medLaastTekst,
   opprettKjernesak,
   type Oppsett,
   PAABEROPELSE,
@@ -157,6 +158,24 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
   }
   const opprett = (kropp: Data) => post('/api/kjerne/saker', o.te, kropp);
 
+  const vederlagskrav = (bestrider: string): Data => ({
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: {
+      kravposter: [
+        { beskrivelse: 'Flyttingen', oppgjoersform: 'tilbud', beloep: 300_000, bestrider },
+      ],
+    },
+  });
+  /** Totalentreprenøren krever 300 000 kr for posten i saken, som bare har bestridelsen. */
+  async function krev(sakId: string, post: string) {
+    const svar = await sendKommando(server.url, o, sakId, {
+      versjon: 2,
+      kommando: vederlagskrav(post),
+    });
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+  }
+
   /** Henvisningsradene i saken, med relasjonene basen har for dem. */
   async function henvisningene(sakId: string) {
     const rader = (await journalen(sakId)).filter((r) => r.event_type === 'henvisning_fra_sak');
@@ -194,24 +213,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     expect((await opprett(kropp)).kropp).toEqual(svar.kropp);
     expect(await henvisningene(eo)).toEqual([henvisning]);
 
-    const krevd = await sendKommando(server.url, o, koe, {
-      versjon: 2,
-      kommando: {
-        type: 'krav',
-        spor: 'vederlag',
-        innhold: {
-          kravposter: [
-            {
-              beskrivelse: 'Flyttingen',
-              oppgjoersform: 'tilbud',
-              beloep: 300_000,
-              bestrider: utsagn[0],
-            },
-          ],
-        },
-      },
-    });
-    expect(krevd.status, JSON.stringify(krevd.kropp)).toBe(201);
+    await krev(koe, utsagn[0]!);
     const krav = utledJournal(await journalen(koe), KJERNE).spor.vederlag.gjeldendeKrav!;
     const ny = await utsted([koe], {
       poster: [
@@ -220,7 +222,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
           gjelder: [kravposterI(krav)[0]!.id],
           oppgjoersform: 'tilbud',
           beloep: 240_000,
-          erstatter: utsagn,
         },
       ],
     });
@@ -262,7 +263,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     const utstedt = (k: unknown) => post('/api/kjerne/endringsordrer', o.bh, k);
     const ny = await endringsordrekroppen(o, [koe], {
       paalegger_endring: false,
-      poster: [{ ...posten, beloep: 200_000, erstatter: utsagn }],
+      poster: [{ ...posten, beloep: 200_000 }],
     });
     const avvist = await utstedt({
       ...ny,
@@ -273,9 +274,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
   });
 
-  it('en annen KOE kan ikke bestride det samme utsagnet, og skriver ingenting', async () => {
+  it('er det krevd noe for posten, kan en annen KOE ikke bestride den, og skriver ingenting (EO-U49 punkt 38, EO-U99)', async () => {
     const { eo, utsagn } = await medPosten();
-    expect((await opprett(await nyKoe(bestridelse(eo, utsagn)))).status).toBe(201);
+    const foerste = await nyKoe(bestridelse(eo, utsagn));
+    expect((await opprett(foerste)).status).toBe(201);
+    await krev(foerste.ny_sak_id, utsagn[0]!);
     const foer = await journalen(eo);
     const kropp = await nyKoe(bestridelse(eo, utsagn), { vis: false });
     expect(await opprett(kropp)).toMatchObject({
@@ -290,22 +293,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
     expect(ny.status).toBe(403);
   });
 
-  it('bestrides det samme utsagnet fra to saker samtidig, lagres bare den ene', async () => {
+  it('kreves det noe for den samme posten i tre saker samtidig, lagres bare det ene kravet (EO-U49 punkt 38, EO-U99)', async () => {
     const { eo, utsagn } = await medPosten();
-    const sakId = await opprettKjernesak(o);
-    const krav = bestridelse(eo, utsagn);
-    const iSaken = { ...krav, ...(await brevet(sakId, krav, await journalen(sakId))) };
-    const kropper = [await nyKoe(krav), await nyKoe(krav)];
-    const svar = await Promise.all([
-      ...kropper.map(opprett),
-      sendMedTekst(server.url, o, sakId, { versjon: 1, kommando: iSaken }),
-    ]);
+    const sakene: { id: string; kommando: Data }[] = [];
+    for (let i = 0; i < 3; i++) {
+      const andre = sakene.map((s) => s.id);
+      const kropp = await nyKoe(bestridelse(eo, utsagn), { andre });
+      expect((await opprett(kropp)).status).toBe(201);
+      const kommando = await medLaastTekst(o, kropp.ny_sak_id, vederlagskrav(utsagn[0]!));
+      sakene.push({ id: kropp.ny_sak_id, kommando });
+    }
+    expect(await henvisningene(eo)).toHaveLength(3);
+    const svar = await Promise.all(
+      sakene.map(({ id, kommando }) => sendMedTekst(server.url, o, id, { versjon: 2, kommando }))
+    );
     expect(svar.map((s) => s.status).sort(), JSON.stringify(svar.map((s) => s.kropp))).toEqual([
       201, 400, 400,
     ]);
     for (const s of svar.filter((s) => s.status === 400))
       expect(s.kropp.rule).toBe('UTSAGNET_ER_BESTRIDT');
-    expect(await henvisningene(eo)).toHaveLength(1);
   });
 
   /** Venter til `n` forespørsler venter på en lås i basen. */
@@ -321,7 +327,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
       { timeout: 8000, interval: 25 }
     );
 
-  it('har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre', async () => {
+  it('har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre, og begge lagres (EO-U99)', async () => {
     const { eo, utsagn } = await medPosten();
     const sakId = await opprettKjernesak(o);
     const lastet = await lastOppVedlegg(server.url, {
@@ -359,11 +365,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bestridelsen av en endringsordre (#3506)
       await venter(2);
     });
     const svar = await Promise.all(sendt);
-    expect(svar.map((s) => s.status).sort(), JSON.stringify(svar.map((s) => s.kropp))).toEqual([
-      201, 400,
-    ]);
-    expect(svar.find((s) => s.status === 400)!.kropp.rule).toBe('UTSAGNET_ER_BESTRIDT');
-    expect(await henvisningene(eo)).toHaveLength(1);
+    expect(
+      svar.map((s) => s.status),
+      JSON.stringify(svar.map((s) => s.kropp))
+    ).toEqual([201, 201]);
+    expect(await henvisningene(eo)).toHaveLength(2);
   });
 
   it('en ny sak som bestrider en post, venter på godkjenningene i prosjektet, og en ny sak uten bestridelse gjør ikke det (GFK-U43)', async () => {

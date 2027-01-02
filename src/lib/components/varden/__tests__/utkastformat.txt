@@ -1,4 +1,4 @@
-UTKASTFORMAT 9
+UTKASTFORMAT 10
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -768,14 +768,13 @@ Utstedelse & ForhaandsvistBrev
   merking: null | string
   omfatter: [string]
   paalegger_endring?: false | true | undefined
-  poster?: [Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; } | Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art">] | undefined
+  poster?: [Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "erstatter" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; } | Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "erstatter">] | undefined
   rammetekst?: Rammetekst | undefined
   sakstittel: string
   type: "utstede_endringsordre"
 
-Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art">
+Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "erstatter">
   beloep?: number | undefined
-  erstatter?: [string] | undefined
   fradrag?: true | undefined
   gjelder: [string]
   justert?: true | undefined
@@ -785,8 +784,7 @@ Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?:
   saerskilt?: "produktivitet" | undefined
   spor: "vederlag"
 
-Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; }
-  erstatter?: [string] | undefined
+Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "erstatter" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; }
   frister: [Omit<Postfrist, "navn"> & { navn?: string | undefined; }]
   gjelder: [string]
   omtale?: string | undefined
@@ -816,7 +814,7 @@ Utstedelse
   beskrivelse: string
   omfatter: [string]
   paalegger_endring?: false | true | undefined
-  poster?: [Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; } | Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art">] | undefined
+  poster?: [Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "erstatter" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; } | Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "erstatter">] | undefined
   sakstittel: string
   type: "utstede_endringsordre"
 

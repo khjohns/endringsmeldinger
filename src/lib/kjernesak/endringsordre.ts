@@ -212,7 +212,7 @@ export async function lesEndringsordrenSakenBestrider(
   return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker };
 }
 
-/** Setningen i brevet om postene som er bestridt uten et krav, for hver sak som har dem. */
+/** Setningen i brevet om postene det ikke er krevd noe for (`posteneUtenKrav`), for hver sak som har dem. */
 export function utenKravISakene(
   sakene: readonly { sakId: string; journal: Journalrad[]; omtalt: string }[]
 ): { sakId: string; tekst: string }[] {
