@@ -22,7 +22,7 @@ export const BREVSTEG = {
   kontroller: 'Kontroller og send',
   punktene: 'Punktene i brevet',
   /** KA-U87, designdelen (svar 2A 18.11 i #2194): «Når du sender» i svaret på vederlaget og fristen. */
-  enigheten: 'Enigheten registreres ut fra valgene du har gjort.',
+  valgene: 'Valgene i svaret avgjør om det stemmer med kravet, også når svaret har et forbehold.',
 };
 
 /** Et valgfritt spørsmål med radioknapper (oppdragsgiver 17.11 i #2137). */
@@ -143,7 +143,7 @@ export const BETEGNELSE: Record<Betegnelse, string> = haerdet({
   spesifisert_krav_etterspurt: 'Byggherren har bedt om spesifisert krav (punkt 33.6.2)',
   venter_paa_svar: 'Svar ikke registrert',
   paalegg_frafalt: 'Byggherren har frafalt pålegget',
-  enige: 'Enige',
+  enige: 'Sammenfall',
   byggherren_har_svart: 'Byggherren har svart',
   varslet: 'Varslet',
   ingen_varsel_eller_krav: 'Ingen varsel eller krav i saken',
@@ -161,6 +161,16 @@ export const omtalenAvKorrespondansen = (
 /** VS-U146 punkt 20: hva totalentreprenøren kan gjøre når saken er avsluttet, eller blir det. */
 export const I_EN_NY_SAK =
   'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';
+
+/** Det totalentreprenøren har godtatt, så teksten skiller et avslag fra andre svar (#3622). */
+export const detGodtatte = (avslag: boolean) => (avslag ? 'avslaget' : 'svaret');
+
+/** Hvorfor saken ikke lenger er åpen (VS-U146 «Felles for vedtakene»). */
+export type Lukning = 'avsluttet' | 'stengt';
+export const SAKEN_ER: Record<Lukning, string> = {
+  avsluttet: 'Saken er avsluttet.',
+  stengt: 'Saken er stengt.',
+};
 
 /** Tekstene i de korte brevene fra totalentreprenøren (`Kortbrev`). */
 export const KORTBREV = {

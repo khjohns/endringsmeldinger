@@ -102,7 +102,9 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // (språkfila, «Brev, ikke versjon»; påminnelsen om tilbudet i MM-U34 punkt 1 gjelder kravene).
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
     // #3020: linja under tittelen sier hvilket brev den nye påberopelsen erstatter.
-    expect(document.querySelector('.gjelder')).toHaveTextContent(/^erstatter brev 1 av /);
+    expect(document.querySelector('.gjelder')).toHaveTextContent(
+      /^oppdaterer påberopelsen i brev 1 av /
+    );
     // Påminnelsen står ved knappen, ikke i hodet (oppdragsgiver 17.12 i #3064), og knappen står
     // nederst i arket (#3065).
     const paaminnelsen = skjema.getByText(
@@ -181,6 +183,9 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(kontrollen.getByRole('button', { name: 'brev 1' }));
     expect(screen.getByRole('region', { name: 'Brev 1 slik det ble sendt' })).toBeTruthy();
     expect(screen.queryByText('Vi fastholder at pålegget er en endring.')).toBeNull();
+    // LV-U87 punkt 3: avsenderen godkjenner bare brevet som vises.
+    expect(kontrollen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+    expect(kontrollen.queryByRole('button', { name: 'Send til byggherren' })).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til utkastet' }));
     expect(screen.getByText('Vi fastholder at pålegget er en endring.')).toBeTruthy();
     expect(kontrollen.queryByRole('heading', { name: 'Når du sender' })).toBeNull();

@@ -502,10 +502,10 @@ export const ENDRINGSORDRENS_ORD = {
       frist: (sak: string) => `Posten svarer på kravet om fristforlengelse i ${sak}.`,
     },
     /** Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. */
-    gjengir: (brevet: string) => `Posten gjengir enigheten i ${brevet}.`,
+    gjengir: (brevet: string) => `Dagene i posten ble avklart i ${brevet}.`,
     tilbud: 'Postene er byggherrens tilbud.',
     tilbudUtenomGjengivelsen:
-      'Postene er byggherrens tilbud, unntatt en post som gjengir en enighet.',
+      'Postene er byggherrens tilbud, unntatt der det står at dagene i posten ble avklart i et tidligere brev.',
     /** Punkt 69 og 70, «avslår» etter P5. */
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>

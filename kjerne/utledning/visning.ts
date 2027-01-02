@@ -144,7 +144,7 @@ const STATUSTEKST: Record<Statuskode, string> = {
   avsluttet_trukket: 'Avsluttet: trukket',
   // OV-U99 punkt 6: sier hva som har skjedd, med predikatet i OV-U3 (svar S1 15.11 i #2017).
   alle_krav_avgjort:
-    'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket',
+    'Hvert krav som er sendt i løsningen, er godkjent, trukket eller falt bort, eller svaret på det er godtatt',
 };
 
 /** Om hendelsen er sendt fra løsningen eller er et dokument en part har lagt til (OV-U150). */

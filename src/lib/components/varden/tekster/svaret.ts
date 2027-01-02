@@ -434,7 +434,7 @@ export const FRISTSVAR = haerdet({
 // som er registrert (oppdragsgiver 19.12 i #3147).
 export const VIRKNING = haerdet({
   sammenfall: (kravet: 'fristforlengelse' | 'vederlagsjustering') =>
-    `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Partene er enige uten at totalentreprenøren må godta svaret.`,
+    `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Totalentreprenøren trenger ikke å godta svaret.`,
   forbehold:
     'Det er ikke registrert svar på påberopelsen. Det er heller ikke registrert at byggherren har frafalt pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Kravet faller bort hvis totalentreprenøren godtar et avslag på forholdet eller en innsigelse etter punkt 32.2.',
 });
@@ -462,7 +462,8 @@ export const BREVKONTROLL = haerdet({
   datoSettes: 'Settes ved sending',
   /** Virkningen av sendingen, adskilt fra innholdet (oppdragsgiver 06.11, PR 1650). */
   naarDuSender: 'Når du sender',
-  akseptOmfatter: 'Totalentreprenørens aksept omfatter hele svaret, også at varselet kom for sent.',
+  akseptOmfatter: (mener: MenerOmVarselet) =>
+    `Totalentreprenørens aksept omfatter hele svaret, også at varselet ${FEILET_VED_VARSELET[mener]}.`,
   akseptOmfatterInnsigelsene:
     'Totalentreprenørens aksept omfatter hele svaret, også innsigelsene mot varslene.',
   kontrollert: 'Jeg har kontrollert brevet',

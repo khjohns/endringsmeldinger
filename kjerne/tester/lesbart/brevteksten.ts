@@ -530,7 +530,17 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/forhold/kommando.ts:datosperre',
       'spor/forhold/kommando.ts:kontrollerKorrigering',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
+      'spor/frist/kommando.ts:valgteFristvarsler',
     ],
+  ],
+  // Det svarene gjelder, i meldingen når et brev har flere svar om det samme.
+  ['frosset/ordlyd.ts', 'brevtekst', 'TITLENES_ORDLYD', ['kommandoer/nyttelast.ts:svarbrevet']],
+  ['TITLENES_ORDLYD', 'brevtekst', 'VARSLET_I_SPORET', ['kommandoer/nyttelast.ts:svarbrevet']],
+  [
+    'TITLENES_ORDLYD.VARSLET_I_SPORET',
+    'brevtekst',
+    'forhold vederlag frist',
+    ['kommandoer/nyttelast.ts:svarbrevet'],
   ],
   // A4: vedleggene står i teksten, og et avsnitt kan gjelde dem.
   [

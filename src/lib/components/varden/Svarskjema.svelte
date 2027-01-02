@@ -59,12 +59,11 @@
     VEDERLAGET,
     SVARHISTORIKK,
     SVARSKJEMA,
-    TIDLIGERE_SVAR,
     TIDSLINJE,
   } from './tekster';
   import Forbehold from './Forbehold.svelte';
   import type { Brevet } from './lesing';
-  import { enighetslinjer, senkningslinjer } from './tidligeresvar';
+  import { svarvirkninger } from './svarvirkninger';
   import Knapp from './Knapp.svelte';
 
   let {
@@ -75,7 +74,6 @@
     medTekstene,
     tekster = $bindable(),
     alternativer = false,
-    virkninger,
     mangler,
     postliste,
     stopp = null,
@@ -111,7 +109,6 @@
     };
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
     alternativer?: boolean;
-    virkninger: string[];
     mangler: Mangel[];
     postliste?: Postvelger | null;
     /** Det som hindrer at svaret kan gis nå; skjemaet viser da bare meldingen. */
@@ -364,30 +361,9 @@
         onbrevkontroll({
           kommando,
           ...brevet,
-          virkninger: [...virkninger, ...detTidligereSvaret(kommando)],
+          virkninger: svarvirkninger(kjernesak, kommando),
         }),
     });
-  }
-
-  /**
-   * Det svaret senker, og enighetene det avviker fra, slik kjernen forhåndsviser svaret (S-1 og
-   * S-2 i #2014, HF-U29 punkt 8, OV-U110).
-   */
-  function detTidligereSvaret(kommando: Record<string, unknown>): string[] {
-    // Bare et nytt svar erstatter det gjeldende; et svar på et varsel gjør det ikke (HF-U29 punkt 2).
-    const etter = kommando.type === 'revisjon' ? kjernesak.forhaandsvisning(kommando) : null;
-    if (!etter) return [];
-    const s = etter.visning.spor[spor];
-    return [
-      ...senkningslinjer(etter.utledning, spor, s.senkning, TIDLIGERE_SVAR.svaret),
-      ...enighetslinjer(
-        etter.utledning,
-        spor,
-        s.enigheterOmEldreSvar,
-        TIDLIGERE_SVAR.svaret,
-        (e) => e.gjeldendeSvar === 'avviker'
-      ).map((l) => l.join(' ')),
-    ];
   }
 
   const knapp = $derived({

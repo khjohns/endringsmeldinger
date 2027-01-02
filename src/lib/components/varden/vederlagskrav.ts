@@ -50,8 +50,6 @@ export interface Kravpostvalg extends Oppgjoersvalg, Utkastpost {
 
 export interface Kravvalg extends Kravgrunnlag {
   poster: Kravpostvalg[];
-  /** Postene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
-  iBrevet?: Kravpostvalg[];
   /** Varslene etter § 34.1.2 som er krysset av (`valgteForKravet`). */
   viserTil?: string[];
   /** Forbeholdet i kravet (LV-U74, LV-U95). */

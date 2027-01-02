@@ -6,7 +6,7 @@
  */
 
 import { kravetIBestridelsen, nulletISvaret } from './bestridelse.ts';
-import { PARTEN } from '../frosset/ordlyd.ts';
+import { PARTEN, TITLENES_ORDLYD } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   NYTTELAST_I_VEDERLAGET,
@@ -617,10 +617,13 @@ function svarbrevet(
   utdypningKreves: boolean
 ): Avvisning | null {
   // #2451, VS-U96 punkt 33.
-  if (k.svar.some((s) => k.svar.some((x) => x !== s && x.spor === s.spor) && !svaretsVarsel(u, s)))
+  const utenEgetVarsel = k.svar.find(
+    (s) => k.svar.some((x) => x !== s && x.spor === s.spor) && !svaretsVarsel(u, s)
+  );
+  if (utenEgetVarsel)
     return avvis(
       'FEIL_KRAVREFERANSE',
-      'To svar i samme spor i ett brev må gjelde hvert sitt varsel som står alene.'
+      `Brevet har flere svar om ${TITLENES_ORDLYD.VARSLET_I_SPORET[utenEgetVarsel.spor]} som ikke kan sendes sammen.`
     );
   const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
   for (const s of k.svar) {

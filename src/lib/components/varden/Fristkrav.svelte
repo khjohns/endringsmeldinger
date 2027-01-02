@@ -53,7 +53,7 @@
     type Fristkravvalg,
     type Fristpostvalg,
   } from './fristkrav';
-  import { fjernetFraUtkastet, oppdatertFristkrav } from './oppdatertkrav';
+  import { fjernetFraUtkastet } from './oppdatertkrav';
   import { gjeldendeFrist, sakensNavn, type GjeldendeFrist } from './fristoversikt';
   import { heleDager } from './fristsvar';
   import { brevene, brevetMedDatoen, forholdetISaken, fristtabellen, stedet } from './lesing';
@@ -97,9 +97,7 @@
   const id = (felt: string) => `${uid}-${felt}`;
 
   const utgangspunkt = $derived(u.spor.frist.gjeldendeKrav);
-  valg = untrack(() => (valg ? oppdatertFristkrav(valg, u) : startvalg(u)));
-  // svelte-ignore state_referenced_locally
-  if (!kjernesak.usikkertUtfall) untrack(() => (valg!.iBrevet = undefined));
+  valg ??= untrack(() => startvalg(u));
   const v = $derived(valg!);
 
   const tabell = $derived(kjernesak.kontraktsfrister ?? []);
@@ -619,9 +617,6 @@
   );
 
   function seBrevet() {
-    // Etter et usikkert utfall er det brevet som ble sendt, som kan være lagret (#3466).
-    if (!mangler.length && !(kjernesak.usikkertUtfall && v.iBrevet))
-      v.iBrevet = $state.snapshot(v.frister);
     return flyt.send({
       mangler: mangler.length ? () => oppsummering : null,
       kommando,
@@ -842,7 +837,7 @@
   oppfolging={foresporselsbrev
     ? { linje: HODET.svar(foresporselsbrev), brev: foresporselsbrev }
     : forrige && medDagene
-      ? { linje: HODET.erstatter(forrige), brev: forrige }
+      ? { linje: HODET.oppdaterer('kravet', forrige), brev: forrige }
       : paaberopelsen
         ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
         : null}

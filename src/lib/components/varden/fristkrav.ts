@@ -69,8 +69,6 @@ export interface Fristkravvalg extends Kravgrunnlag {
   sammeAarsak?: boolean | null;
   sammeAarsakIKravet?: boolean | null;
   frister: Fristpostvalg[];
-  /** Fristene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
-  iBrevet?: Fristpostvalg[];
   /** Begrunnelsen, som kjernen krever (`BEGRUNNELSE_MANGLER`). */
   begrunnelse: string;
   /** Begrunnelsen etter punkt 33.6.2 annet ledd b. */

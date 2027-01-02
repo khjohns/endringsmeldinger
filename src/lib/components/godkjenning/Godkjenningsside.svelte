@@ -34,6 +34,7 @@
   import Melding from '#lib/components/varden/Melding.svelte';
   import Tilbakelenke from '#lib/components/varden/Tilbakelenke.svelte';
   import { fokuser } from '#lib/components/varden/mangler.ts';
+  import { svarvirkninger } from '#lib/components/varden/svarvirkninger.ts';
   import {
     brevene,
     sendtBrevhode,
@@ -192,6 +193,9 @@
           .map((t) => /(?:^|\. )(Byggherren .*)$/s.exec(t)?.[1])
           .find((t) => t !== undefined)
       : undefined
+  );
+  const virkninger = $derived(
+    godkjenning && !godkjenning.handling ? svarvirkninger(kjernesak, godkjenning.kommando) : []
   );
   const mottaker = $derived(
     kjernesak.sak?.merking?.brevhode?.mottaker.organisasjon ?? 'totalentreprenøren'
@@ -714,6 +718,14 @@
                     {/each}
                   </div>
                 </section>
+                {#if virkninger.length}
+                  <section>
+                    <h2>{T.naarBrevetErSendt}</h2>
+                    <div class="virkninger">
+                      {#each virkninger as v, i (i)}<p>{v}</p>{/each}
+                    </div>
+                  </section>
+                {/if}
                 <section class="send">
                   <Linjefelt
                     id={`${uid}-stilling`}

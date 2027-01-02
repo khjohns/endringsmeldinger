@@ -332,7 +332,14 @@
   const beskrivelseMangler = () =>
     utenPaalegg ? ENDRINGSORDREN.beskrivUtenPaalegg : ENDRINGSORDREN.beskrivEndringen;
 
+  /**
+   * Øker når byggherren ber om et brev eller går tilbake fra det. Et svar på noe eldre forkastes, så
+   * brevkontrollen viser det byggherren ba om sist.
+   */
+  let bedtOm = 0;
+
   async function seBrevet() {
+    const nr = ++bedtOm;
     const ny: Record<string, string> = {};
     if (!u.tittel.trim()) ny.tittel = ENDRINGSORDREN.skrivTittelen;
     if (spoerres && u.paaleggerEndring === null) ny.paalegget = ENDRINGSORDREN.svarPaaPaalegget;
@@ -358,6 +365,7 @@
         sakene: $state.snapshot(sakene),
       };
       const brev = await brevet(g);
+      if (nr !== bedtOm) return;
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = ENDRINGSORDREN.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
@@ -385,6 +393,7 @@
 
   /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
   function tilUtkastet() {
+    bedtOm++;
     kontroll = null;
     void fokuser(() => document.getElementById(id('utkast')));
   }
@@ -392,9 +401,11 @@
   /** Brevet med nummeret EO-saken får nå. Byggherren kontrollerer det på nytt når det er endret (LV-U46). */
   async function nyttBrev(): Promise<boolean> {
     if (!kontroll || !grunnlaget) return false;
+    const nr = bedtOm;
     const foer = kontroll.merking;
     const lest = kontrollbrev(await brevet(grunnlaget));
-    if (!lest || detSomKontrolleres(lest) === detSomKontrolleres(kontroll)) return false;
+    if (nr !== bedtOm || !lest || detSomKontrolleres(lest) === detSomKontrolleres(kontroll))
+      return false;
     kontroll = { ...kontroll, ...lest };
     return lest.merking !== foer;
   }
@@ -413,12 +424,12 @@
         : Promise.resolve(false)
   );
 
-  // U-28 i BF-06: sakene som lukkes, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70).
+  // U-28 i BF-06: sakene som stenges, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70).
   const virkninger = $derived.by(() => {
     if (!sakene.length) return [ENDRINGSORDREN.sendes];
     const avslag = alleKravene(sakene).filter((k) => valg.avslag.includes(k.noekkel));
     return [
-      ENDRINGSORDREN.lukkes(sakene.map(sakensNavn)),
+      ENDRINGSORDREN.stenges(sakene.map(sakensNavn)),
       ...(avslag.length ? [ENDRINGSORDREN.avslaar(avslag.map((k) => kravomtale(k, sakene)))] : []),
     ];
   });

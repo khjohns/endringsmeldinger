@@ -155,7 +155,7 @@ async function nySakFraEnAnnen(n: Nettleseren): Promise<void> {
     await te.keyboard.press('ArrowDown');
     if ((await velgeren.inputValue()) === '') throw new Error('Pil ned velger ingen sak');
     await velgeren.selectOption(new URL(gammel).pathname.split('/').at(-1)!);
-    await te.getByText(/^Krav, svar og enigheter i KOE-\d+ står som før\./).waitFor(vent);
+    await te.getByText(/^Det som er krevd, svart og godtatt i KOE-\d+, står som før\./).waitFor(vent);
     if (bilde) await visTilBildene(te, `${ut}/${bilde}-valgt`, 'skjemaet med valgt sak');
     await te.setViewportSize({ width: 320, height: 844 });
     const bredden = await te.evaluate(() => document.documentElement.scrollWidth);
@@ -1599,7 +1599,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Kontroller datoene').waitFor(vent);
       await bilde(te, 'ny-sak-gitt-foer');
       await send('ny-sak', 'Send til byggherren', [
-        'bygger på varselet etter punkt 32.2 i totalentreprenørens e-post av 8. september 2026',
+        'Forholdet ble varslet i totalentreprenørens e-post av 8. september 2026',
       ]);
       await te.waitForURL(/\/[0-9a-f-]{36}$/, vent);
       await te.getByText('Påberopelsen er sendt.').waitFor(vent);
@@ -1979,6 +1979,44 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.goto(saksrute);
       await te.getByRole('button', { name: /Svar på krav/ }).first().waitFor(vent);
       console.log('GOD fullmakten ble endret mens brevet ventet, og brevet er sendt med den nye');
+    },
+  },
+  'virkningene-ved-godkjenningen': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3743 (KA-U87): svaret som er en endringsordre, og svaret som godkjenner hele kravet, hvert med et forbehold, hos saksbehandleren og godkjenneren.',
+    spor: 'forhold',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
+    ],
+    async iNettleseren({ bh, godkjenner, saksrute, ut, leggFram }) {
+      const vent = { timeout: 30_000 };
+      const velg = (navn: string | RegExp) => bh.getByRole('radio', { name: navn }).check(vent);
+      const viser = (side: Side) =>
+        side.getByRole('heading', { name: 'Når brevet er sendt' }).waitFor(vent);
+      for (const [spor, svar, valgene] of [
+        ['vederlag', 'Svar på kravet', [/^Fast sum/, /^Hele/]],
+        ['forhold', 'Svar på påberopelsen', ['Ingen innsigelse', 'Enig. Svaret er en endringsordre']],
+      ] as const) {
+        const bilde = (side: Side, navn: string) => bildene(side, ut, `virkningene-${spor}`)(navn);
+        await bh.goto(saksrute.replace(/spor=\w+/, `spor=${spor}`));
+        await bh.getByRole('button', { name: svar }).first().click(vent);
+        for (const navn of valgene) await velg(navn);
+        await bh.getByRole('button', { name: /^Forbehold/ }).click();
+        await bh.getByRole('textbox', { name: /^Forbehold/ }).fill('Svaret forutsetter at tegningene for akse 4–7 leveres innen to uker.');
+        await bilde(bh, 'skjemaet');
+        await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await tilFramleggingen(bh);
+        await viser(bh);
+        await bilde(bh, 'saksbehandleren');
+        await leggFram('Se på forbeholdet.');
+        await aapneFraKoen(godkjenner, new URL(saksrute).origin);
+        await viser(godkjenner);
+        await bilde(godkjenner, 'godkjenneren');
+        await sendBrevet(godkjenner);
+      }
+      console.log('GOD virkningene står hos saksbehandleren og godkjenneren');
     },
   },
   'svaret-venter': {
@@ -5483,6 +5521,64 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendSvaret();
     },
   },
+  'kravet-endret-i-brevkontrollen': {
+    tittel: 'Ventetid ved kabelgrøfta',
+    formaal:
+      '#3740: kravet om vederlagsjustering og fristkravet får en ny versjon mens brevet til totalentreprenøren står i brevkontrollen. Serveren avviser brevet, og varselvalget, datoen og dagene totalentreprenøren har fylt ut, står i skjemaet.',
+    spor: 'vederlag',
+    steg: [
+      ...FRISTKRAVET('Byggherrens entreprenør sperret kabelgrøfta.', 10),
+      { handling: 'krav', spor: 'vederlag', produktivitet: 40000, navn: 'K-v1' },
+    ],
+    async iNettleseren({ te, saksrute, ut, send }) {
+      const vent = { timeout: 30_000 };
+      const sporet = (spor: string) => te.goto(saksrute.replace(/spor=\w+/, `spor=${spor}`));
+      const sendOgBliAvvist = async (kollegaens: Handling) => {
+        await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+        await send(kollegaens);
+        const [svar] = await Promise.all([
+          te.waitForResponse(
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+          ),
+          te.getByRole('button', { name: 'Send til byggherren', exact: true }).click(),
+        ]);
+        const { error } = await svar.json();
+        if (svar.status() !== 409 || error !== 'VERSJONSKONFLIKT')
+          throw new Error(`Serveren svarte ${svar.status()} ${error}, ikke 409 VERSJONSKONFLIKT`);
+        await te.getByText('Brevet ble ikke sendt, fordi saken er endret', { exact: false }).first().waitFor(vent);
+      };
+
+      await sporet('vederlag');
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click(vent);
+      await te.getByRole('button', { name: /^Endre P1/ }).click(vent);
+      const varselet = te.locator('li[id*="varselrad-"][id$="-34.1.3"]');
+      await varselet.getByRole('button', { name: 'Endre', exact: true }).click(vent);
+      await varselet.getByRole('checkbox', { name: /^Dette brevet/ }).check();
+      const datoen = te.getByLabel(/^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/);
+      const dagen = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+      await datoen.fill(dagen);
+      await bilderIToBredder(te, `${ut}/vederlagskravet-foer`);
+      await sendOgBliAvvist({ handling: 'krav', spor: 'vederlag', produktivitet: 50000, navn: 'K-v2' });
+      if ((await datoen.inputValue(vent)) !== dagen) throw new Error('Datoen etter punkt 34.1.3 er borte');
+      await bilderIToBredder(te, `${ut}/vederlagskravet-etter-avvisningen`);
+      await kontrollerAxe(te, 'vederlagskravet etter avvisningen');
+
+      await sporet('frist');
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click(vent);
+      await te.getByRole('button', { name: /^Endre / }).first().click(vent);
+      const dagene = te.getByLabel('Antall dager du krever');
+      await dagene.fill('8');
+      await te.getByRole('textbox', { name: 'Begrunnelse' }).fill('Grøfta var sperret i åtte dager.');
+      await sendOgBliAvvist({ ...fristkravet(2, 12) });
+      await te.getByRole('button', { name: /^Endre / }).first().click(vent);
+      if ((await dagene.inputValue(vent)) !== '8') throw new Error('Dagene i fristkravet er borte');
+      const begrunnelsen = await te.getByRole('textbox', { name: 'Begrunnelse' }).inputValue();
+      if (begrunnelsen !== 'Grøfta var sperret i åtte dager.') throw new Error('Begrunnelsen er borte');
+      await bilderIToBredder(te, `${ut}/fristkravet-etter-avvisningen`);
+    },
+  },
   'innsigelsen-mot-varselet': {
     tittel: 'Graving i akse D',
     formaal:
@@ -5945,9 +6041,9 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     async iNettleseren({ te, bh, saksrute, ut }) {
       await te.goto(saksrute);
-      await te.getByText('Betinget enighet').first().waitFor({ timeout: 30_000 });
+      await te.getByText('Sammenfall med vilkår').first().waitFor({ timeout: 30_000 });
       await skjemaetForEndringsordren(bh, saksrute, /Omlegging av ventilasjon/);
-      await bh.getByText(/og enigheten om vederlagsjusteringen er betinget/).waitFor();
+      await bh.getByText(/Da faller vilkåret bort\./).waitFor();
       await bilderIToBredder(bh, `${ut}/nytt-svar-skjema-bh`);
       await kontrollerAxe(bh, 'skjemaet for endringsordren med det nye svaret');
       await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
@@ -5955,8 +6051,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendEndringsordren(bh, `${ut}/nytt-svar`);
       await te.goto(saksrute);
       await te.getByText('Endringsordren omfatter denne saken').first().waitFor({ timeout: 30_000 });
-      if (await te.getByText(/Betinget enighet/).count())
-        throw new Error('Enigheten er fortsatt betinget etter endringsordren');
+      if (await te.getByText(/Sammenfall med vilkår/).count())
+        throw new Error('Sammenfallet har fortsatt et vilkår etter endringsordren');
       await te.getByText('Endringsordren er byggherrens svar på forholdet.').waitFor();
       await bilderIToBredder(te, `${ut}/nytt-svar-saken-te`);
     },

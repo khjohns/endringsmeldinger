@@ -274,8 +274,6 @@
 
   const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) =>
     leselinjene(f.linjer, p, VEDERLAGET.lagetVilkaar);
-  // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
-  const virkninger: string[] = [];
 </script>
 
 {#snippet nyttSvaret()}
@@ -342,7 +340,6 @@
   {utkast}
   medTekstene={(punktene) => varselsvaret(medValg, varselet, kjernesak.regler, punktene)}
   bind:tekster={valg}
-  {virkninger}
   {mangler}
   begrunnelserISkjemaet={punkteneForVarselet}
   {skjemapunkter}

@@ -158,6 +158,8 @@ export type KravISkjemaet = {
       frister: KravfristISkjemaet[];
       /** Dagene per frist partene er enige om, som en post kan gjengi (EO-U49 punkt 25, EO-U52). */
       enighet: Readonly<Record<string, number>> | null;
+      /** Kravet er mot poster i en endringsordre, så dagene kan også komme fra dem (EO-U73, EO-U84). */
+      motEndringsordren?: true;
     }
 );
 
@@ -281,6 +283,7 @@ export function kraveneIKoeSaken(
             .map((x) => ({ ...medStaar(x.frist), krevd: null })),
         ],
         enighet: enighet ? Object.fromEntries(enighet.dager) : null,
+        ...(k.bestrider ? { motEndringsordren: true as const } : {}),
       };
     }
     const post = kravposter.find((p) => p.id === k.gjelder);

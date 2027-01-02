@@ -508,7 +508,10 @@
     "EO-U94",
     "EO-U95",
     "EO-U96",
-    "EO-U97"
+    "EO-U97",
+    "EO-U98",
+    "GFK-U55",
+    "LV-U126"
   ],
   "venter_paa": [
     "#1525",
@@ -671,6 +674,21 @@
       "dato": "2027-01-01",
       "forhold": "EO-U97, #3325",
       "hva": "Har en bestridt post ikke noe krav når totalentreprenøren godtar avslaget på kravet for en annen post, er den fortsatt bestridt. Skjemaet spør om bestridelsen av den også skal trekkes."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "EO-U97 og EO-U98, #3325",
+      "hva": "Trekker totalentreprenøren kravet for én post i en ny versjon av kravet, er posten ikke lenger bestridt. Blir bare et krav om 0 dager stående når bestridelsen av en annen post trekkes, velger totalentreprenøren i samme brev å trekke det eller oppgi et nytt antall dager."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "GFK-U55, #3746",
+      "hva": "D-5: alle dagene teller i fullmakten, ikke bare hverdagene."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "LV-U126, #3670",
+      "hva": "Setningen om at byggherren er enig i forholdet, viser til beskrivelsen i endringsordren."
     }
   ]
 }

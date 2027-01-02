@@ -10,6 +10,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import {
   MERKING,
   linje,
+  medGrunnlag,
   medVederlag,
   medVederlagssvar,
   opprettet,
@@ -17,21 +18,26 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { Journalrad, Part, Spor } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
-import { HOVEDLINJER, LEGG_TIL, MOTTATT } from '../tekster';
+import { HOVEDLINJER, LEGG_TIL, MOTTATT, USIKKERT_UTFALL } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
 afterEach(cleanup);
 
-/** Saken i minnet. `endre` skriver fra en annen økt og laster saken på nytt. */
+/**
+ * Saken i minnet. `endre` skriver fra en annen økt og laster saken på nytt. `sending` er journalen på
+ * serveren etter at brevet er sendt, og feilen parten får.
+ */
 async function medJournal(
   start: Journalrad[],
   part: Part,
   spor: Spor,
-  opplastingen: Promise<unknown> = Promise.resolve()
+  opplastingen: Promise<unknown> = Promise.resolve(),
+  sending?: (j: Journalrad[], kommando: unknown) => { journal: Journalrad[]; feil: Error }
 ) {
   let journal = start;
   const kjernesak = lagKjernesak({
@@ -50,6 +56,11 @@ async function medJournal(
       kan_foreslaa_sakskode: false,
       merking: MERKING,
     }),
+    send: async (_sak, _versjon, _id, kommando) => {
+      const etter = sending!(journal, kommando);
+      journal = etter.journal;
+      throw etter.feil;
+    },
     lastOppVedlegg: async (_sak, fil) => {
       await opplastingen;
       return {
@@ -248,6 +259,121 @@ describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
       ).toEqual([`P1 ${ny ?? 'Riving'}`])
     );
     expect(krevd.textContent).not.toMatch(/120\s000/);
+  });
+});
+
+describe('utkastet når kravet har fått en ny versjon mens brevet sto i brevkontrollen (svaret på spørsmål 53 i #1065, #3740)', () => {
+  const FELTET = /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/;
+  const kontrollert = { name: 'Jeg har kontrollert brevet' };
+  type Innhold = Record<string, unknown>;
+  const krav = (j: Journalrad[], spor: 'vederlag' | 'frist', innhold: Innhold) =>
+    skrevet(j, 'TE', { type: 'krav', spor, innhold, utdypning: 'Begrunnelsen til kollegaen.' });
+
+  const saerskilt = { beskrivelse: 'Nedsatt produktivitet', saerskilt: 'produktivitet' };
+  const fastSum = (beloep: number) => ({ oppgjoersform: 'tilbud', beloep });
+  const medSaerskilt = krav(medGrunnlag, 'vederlag', {
+    kravposter: [{ ...saerskilt, ...fastSum(40000) }],
+  });
+  const gjeldende = utledJournal(medSaerskilt, KJERNE).spor.vederlag.gjeldendeKrav!;
+  const id = kravposterI(gjeldende)[0]!.id;
+  const fraKollegaen = krav(medSaerskilt, 'vederlag', {
+    kravposter: [
+      {
+        ...saerskilt,
+        ...fastSum(50000),
+        id,
+        varsler: varselvalgetForKravposten(utledJournal(medSaerskilt, KJERNE), {
+          saerskilt: 'produktivitet',
+        })[0]!.varslene.map((x) => ({ hjemmel: '34.1.3', ...x.valg })),
+      },
+    ],
+  });
+
+  const versjonskonflikt = () =>
+    new ApiError(409, 'Saken er endret.', { error: 'VERSJONSKONFLIKT' });
+  /** Totalentreprenøren oppgir når utgiftene ble kjent, og at brevet selv er varselet. */
+  async function medVarselet(svaret?: Parameters<typeof medJournal>[4]) {
+    const oppsett = await medJournal(medSaerskilt, 'TE', 'vederlag', undefined, svaret);
+    await trykk(/^Oppdater kravet/);
+    await trykk(/^Endre P1/);
+    const raden = document.querySelector<HTMLElement>('li[id*="varselrad-"][id$="-34.1.3"]')!;
+    await fireEvent.click(within(raden).getByRole('button', { name: 'Endre' }));
+    await fireEvent.click(within(raden).getByRole('checkbox', { name: /^Dette brevet/ }));
+    await fireEvent.input(screen.getByLabelText(FELTET), { target: { value: '2026-09-28' } });
+    await trykk(HOVEDLINJER.seBrevet);
+    await screen.findByRole('checkbox', kontrollert);
+    return oppsett;
+  }
+  const send = async () => {
+    await fireEvent.click(screen.getByRole('checkbox', kontrollert));
+    await trykk('Send til byggherren');
+  };
+
+  it('står varselvalget og datoen i kravposten når serveren avviser brevet', async () => {
+    await medVarselet(() => ({ journal: fraKollegaen, feil: versjonskonflikt() }));
+    await send();
+    await screen.findByText(MOTTATT.sakenEndret);
+    expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
+  });
+
+  it('er varselvalget og datoen tømt når brevet kan være lagret, for da bygger kravet på det (#3466)', async () => {
+    let lagret: Journalrad[] = [];
+    const endre = await medVarselet((j, kommando) => ({
+      journal: (lagret = skrevet(j, 'TE', kommando)),
+      feil: new ApiError(0, NETTFEIL),
+    }));
+    await send();
+    await screen.findByText(USIKKERT_UTFALL.tittel);
+    await tilSporet(/^Vederlagsjustering/);
+    await trykk(FORTSETT);
+    expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
+    await endre(lagret);
+    await waitFor(() => expect(screen.queryByLabelText(FELTET)).toBeNull());
+  });
+
+  it('står varselvalget og datoen når totalentreprenøren går ut av brevet uten å sende det', async () => {
+    const endre = await medVarselet();
+    await endre(fraKollegaen);
+    await tilSporet(/^Vederlagsjustering/);
+    await trykk(FORTSETT);
+    expect(screen.getByLabelText(FELTET)).toHaveValue('2026-09-28');
+  });
+
+  it('står dagene, fristen som er lagt til, og begrunnelsen i fristkravet når serveren avviser brevet', async () => {
+    const frist = (dager: number) => ({ navn: 'Tett bygg', dager });
+    const foer = krav(medGrunnlag, 'frist', { frister: [frist(10)] });
+    await medJournal(foer, 'TE', 'frist', undefined, (j) => ({
+      journal: krav(j, 'frist', { frister: [frist(12), { navn: 'Prøvedrift', dager: 5 }] }),
+      feil: versjonskonflikt(),
+    }));
+    await trykk(/^Oppdater kravet/);
+    const skriv = (navn: string | RegExp, value: string) =>
+      fireEvent.input(screen.getByLabelText(navn), { target: { value } });
+    await trykk(/^Endre Tett bygg/);
+    await skriv('Antall dager du krever', '8');
+    await trykk('Ferdig');
+    await trykk('Legg til frist');
+    await skriv('Navnet i kontrakten', 'Prøvedrift');
+    await skriv('Antall dager du krever', '7');
+    await trykk('Ferdig');
+    await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
+      target: { value: 'Min begrunnelse.' },
+    });
+    await trykk(HOVEDLINJER.seBrevet);
+    await screen.findByRole('checkbox', kontrollert);
+    await send();
+    await screen.findByText(MOTTATT.sakenEndret);
+    expect(screen.getByRole('textbox', { name: 'Begrunnelse' })).toHaveValue('Min begrunnelse.');
+    for (const [navn, dager] of [
+      ['Tett bygg', '8'],
+      ['Prøvedrift', '7'],
+    ]) {
+      const knappene = screen.getAllByRole('button', { name: new RegExp(`^Endre ${navn}`) });
+      expect(knappene).toHaveLength(1);
+      await fireEvent.click(knappene[0]!);
+      expect(screen.getByLabelText('Antall dager du krever')).toHaveValue(dager);
+      await trykk('Ferdig');
+    }
   });
 });
 

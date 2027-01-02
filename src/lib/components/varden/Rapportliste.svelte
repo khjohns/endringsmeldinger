@@ -1,6 +1,6 @@
 <!--
   Sakene i rapporten som liste under 800 px (U-12 i BF-53): gruppehodet har delsummene med navnet
-  ved siden av verdien, og hver sak har det krevde synlig og svarene bak «Svar og enighet».
+  ved siden av verdien, og hver sak har det krevde synlig og svarene bak «Svar og sammenfall».
 -->
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';

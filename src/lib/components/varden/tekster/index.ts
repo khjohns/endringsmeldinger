@@ -29,6 +29,7 @@ export {
   SPORNAVN,
   VALG,
   VARSELNAVN,
+  type Lukning,
 } from './felles';
 export {
   medInnsigelsene,

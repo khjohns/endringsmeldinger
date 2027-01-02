@@ -5,7 +5,7 @@
   samme som på siden for forholdet (#1898).
 -->
 <script lang="ts">
-  import { akseptfristen, varLukketFoer, beggeDelene } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, beggeDelene } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
@@ -19,6 +19,7 @@
     brevITraaden,
     brevene,
     kunnskapsdatovarslene,
+    lukningenFoer,
     oppfoelgingene,
     type Brevet,
     type Sideprops,
@@ -112,7 +113,7 @@
           {traad}
           {varselet}
           erSvaret={svarbrevene.has(b.id)}
-          lukketVed={(id) => varLukketFoer(u, id, regler)}
+          lukketVed={(id) => lukningenFoer(u, id, regler)}
           kanOppgis={kunnskapsdatoerTilbudt.includes(varselet.id) && !!onkunnskapsdato}
           {ondatohandling}
         />

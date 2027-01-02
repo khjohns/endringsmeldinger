@@ -134,8 +134,8 @@ krever fullmakt til 690 000 kr. «Orientering» er det oppdragsgiver fikk lagt f
 | --- | --- | --- | --- |
 | NB-01 | Totalentreprenøren hever vederlagskravet, og brevet krever nå 890 000 kr | Nina ser det nye beløpet og bekrefter det. Kari gjør ingenting | GFK-U43 |
 | NB-02 | Som NB-01, og Nina mangler fullmakten | Brevet returneres til Kari | GFK-U43 |
-| NB-03 | En fristforlengelse i en annen sak endrer fullmakten | Nina bekrefter på nytt | GFK-U43 |
-| NB-04 | Drift retter dagmulktsatsen, kontraktssummen eller datoen for fristen | Hver godkjenner med et brev som får ny verdi, ser det nye beløpet og bekrefter | GFK-U43 |
+| NB-03 | En annen sak får en fristforlengelse | Endret 2.1.2027: Fullmakten er den samme, og Nina trenger ikke å bekrefte på nytt | [GFK-U55](../plans/vedtak.md#gfk-u55) |
+| NB-04 | Drift retter dagmulktsatsen eller kontraktssummen | Hver godkjenner med et brev som får ny verdi, ser det nye beløpet og bekrefter. Endret 2.1.2027: En rettet dato for fristen endrer ikke verdien | GFK-U43, [GFK-U55](../plans/vedtak.md#gfk-u55) |
 | NB-05 | Lagt til: Beløpet synker | Som NB-01 | Orientering |
 | NB-06 | Lagt til: Verdien kan ikke lenger regnes | Nina må ha ubegrenset fullmakt og bekrefte den. Ellers returneres brevet | Orientering, GFK-U34 punkt 1 |
 | NB-07 | Lagt til: Nina har siden åpen når beløpet endres | Ingenting sendes før det nye beløpet er vist og bekreftet | Orientering |

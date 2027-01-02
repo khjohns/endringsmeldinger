@@ -5,8 +5,9 @@
  * og kjernens regler for utstedelsen og postene står i `kjerne/tester/endringsordre.test.ts` og
  * `kjerne/tester/endringsordreposter.test.ts`.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { ApiError } from '#lib/api/client.ts';
 import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
 import {
   kravomtale,
@@ -16,6 +17,7 @@ import {
   type KoeISkjemaet,
   type SendEndringsordre,
 } from '#lib/components/varden/endringsordre.ts';
+import { ENDRINGSORDREN } from '#lib/components/varden/tekster/index.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import {
   endringsordreMotNySak,
@@ -126,13 +128,17 @@ function koeSak(
   };
 }
 
+const medMerkingen = async () => MERKING;
+let hentMerking: () => Promise<Saksmerking> = medMerkingen;
+beforeEach(() => void (hentMerking = medMerkingen));
+
 function aapne(...sakene: SakIProsjektet[]) {
   const send = vi.fn<SendEndringsordre>(async () => ({ sakId: EO_SAK }));
   const onsendt = vi.fn();
   render(Endringsordre, {
     sakId: EO_SAK,
     send,
-    hentMerking: async () => MERKING,
+    hentMerking: () => hentMerking(),
     kandidater: sakene
       .filter((s) => s.sakskode?.kode === 'koe')
       .map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
@@ -186,12 +192,61 @@ function provdAvKjernen(kommando: object, ...sakene: SakIProsjektet[]) {
 
 const send = async () => {
   await fireEvent.click(
-    screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som lukkes' })
+    screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som stenges' })
   );
   await fireEvent.click(screen.getByRole('button', { name: /Send til totalentreprenøren/ }));
 };
 
 describe('skjemaet for endringsordren (BF-06, #3000)', () => {
+  it.each([
+    ['kommer svaret på en eldre forhåndsvisning sist', false],
+    ['går byggherren tilbake mens nummeret hentes etter avvisningen', true],
+  ])('%s, står brevet byggherren ba om sist', async (_, avvist) => {
+    const sendt = aapne(koeSak('koe-a')).send;
+    sendt.mockRejectedValueOnce(
+      new ApiError(409, 'Nummeret er tatt.', { error: 'LOEPENUMMER_TATT' })
+    );
+    await fyllUt();
+    if (avvist) {
+      await seBrevet();
+      await screen.findByRole('region', { name: 'Sending' });
+    }
+    const svar: (() => void)[] = [];
+    hentMerking = () =>
+      new Promise((gi) =>
+        svar.push(() => gi({ ...MERKING, sakskode: { kode: 'eo', loepenummer: 4 } }))
+      );
+    if (avvist) {
+      await send();
+      await vi.waitFor(() => expect(svar).toHaveLength(1));
+      await fireEvent.click(await screen.findByRole('button', { name: /^Tilbake til/ }));
+    } else await seBrevet();
+    await fireEvent.input(screen.getByLabelText('Beskrivelse av endringen'), {
+      target: { value: 'Den nye beskrivelsen.' },
+    });
+    await seBrevet();
+    svar[1]!();
+    await screen.findByText('Den nye beskrivelsen.');
+    svar[0]!();
+    await new Promise((r) => setTimeout(r));
+    expect(screen.getByText('Den nye beskrivelsen.')).toBeVisible();
+    await send();
+    await vi.waitFor(() => expect(sendt).toHaveBeenCalledTimes(avvist ? 2 : 1));
+    expect(JSON.stringify(sendt.mock.lastCall)).toContain('Den nye beskrivelsen.');
+  });
+
+  it('byggherren blir i brevkontrollen mens endringsordren sendes', async () => {
+    const sendt = aapne(koeSak('koe-a')).send;
+    sendt.mockImplementation(() => new Promise(() => {}));
+    await fyllUt();
+    await seBrevet();
+    await screen.findByRole('region', { name: 'Sending' });
+    await send();
+    await screen.findByRole('button', { name: /Sender/ });
+    expect(screen.queryByRole('button', { name: /^Tilbake til/ })).toBeNull();
+    expect(screen.getByRole('checkbox', { name: /^Jeg har kontrollert brevet/ })).toBeDisabled();
+  });
+
   it('fokus går til tittelen i skjemaet etter «Tilbake» i brevkontrollen (WCAG 2.4.3, #3301)', async () => {
     aapne(koeSak('koe-a'));
     await fyllUt();
@@ -215,16 +270,16 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   // Kilde: EO-U49 punkt 1, 5, 8 og 19 (brevet omfatter saken, er enig i forholdet som ikke er
   // besvart, og saken lukkes), MM-U58 (brevet byggherren så, er det som sendes) og EO-U25
   // (versjonen skjemaet leste).
-  it('EO-U49 punkt 5, 8 og 19: brevet omfatter KOE-saken uten krav og sier at byggherren er enig i forholdet, brevkontrollen sier at saken lukkes, og sendingen har brevet og versjonen', async () => {
+  it('EO-U49 punkt 5, 8 og 19: brevet omfatter KOE-saken uten krav og sier at byggherren er enig i forholdet, brevkontrollen sier at saken stenges, og sendingen har brevet og versjonen', async () => {
     const saken = koeSak('koe-a');
     const { send: sendt, onsendt } = aapne(saken);
     await fyllUt();
     await seBrevet();
     await screen.findByRole('checkbox', {
-      name: 'Jeg har kontrollert brevet og sakene som lukkes',
+      name: 'Jeg har kontrollert brevet og sakene som stenges',
     });
     expect(screen.getByText(/Byggherren er enig i forholdet i sak KOE-18/)).toBeTruthy();
-    expect(screen.getByText(/KOE-18 lukkes\./)).toBeTruthy();
+    expect(screen.getByText(/KOE-18 stenges\./)).toBeTruthy();
     await send();
     await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith(EO_SAK));
 
@@ -489,7 +544,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       'godkjent',
       false,
       true,
-      'I KOE-18 har byggherren en innsigelse etter punkt 32.2, og enigheten om vederlagsjusteringen er betinget. Endringsordren sier at byggherren er enig i forholdet. Da er enigheten om vederlagsjusteringen ikke lenger betinget.',
+      'I KOE-18 har byggherren en innsigelse etter punkt 32.2. Svaret på kravet om vederlagsjustering gjelder bare hvis forholdet gir grunnlag for kravet. Endringsordren sier at byggherren er enig i forholdet. Da faller vilkåret bort.',
     ],
     [
       'avslaatt',
@@ -499,7 +554,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     ],
     ['godkjent', true, false, null],
   ])(
-    'skjemaet sier at endringsordren er et nytt svar når byggherren har svart «%s» (varslet i tide: %s, betinget enighet: %s)',
+    'skjemaet sier at endringsordren er et nytt svar når byggherren har svart «%s» (varslet i tide: %s, betinget sammenfall: %s)',
     async (resultat, iTide, betinget, melding) => {
       aapne(koeSak('koe-18', { vederlag: betinget, svaret: { resultat, iTide } }));
       await leggTil('KOE-18');
@@ -510,12 +565,20 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     }
   );
 
+  it('har svarene på begge kravene vilkåret, nevner skjemaet begge', () => {
+    expect(
+      ENDRINGSORDREN.nyttSvar('KOE-18', { svaret: 'avslag', betinget: ['vederlag', 'frist'] })
+    ).toBe(
+      'I KOE-18 har byggherren avslått forholdet. Svarene på kravene om vederlagsjustering og fristforlengelse gjelder bare hvis forholdet gir grunnlag for dem. Endringsordren sier at byggherren er enig i forholdet. Da faller vilkåret bort.'
+    );
+  });
+
   // OV-U115 punkt 25: en kravpost som venter på tilbud, er ikke med i enigheten.
   it.each([
     [['P1'], true],
     [['P1', 'P2'], false],
   ])(
-    'skjemaet nevner den betingede enigheten når %j venter på tilbud og P1 og P2 er krevd: %s',
+    'skjemaet nevner vilkåret for svaret når %j venter på tilbud og P1 og P2 er krevd: %s',
     async (venterPaaTilbud, nevnt) => {
       aapne(
         koeSak('koe-18', {
@@ -533,9 +596,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       expect(
         screen.getByText(/Endringsordren sier at byggherren er enig i forholdet\./)
       ).toBeTruthy();
-      expect(screen.queryAllByText(/enigheten om vederlagsjusteringen er betinget/)).toHaveLength(
-        nevnt ? 1 : 0
-      );
+      expect(screen.queryAllByText(/Da faller vilkåret bort\./)).toHaveLength(nevnt ? 1 : 0);
     }
   );
 

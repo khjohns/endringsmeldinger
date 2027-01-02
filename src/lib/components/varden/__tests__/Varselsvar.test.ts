@@ -465,7 +465,7 @@ describe('svaret på varselet i Varden (G-9 i BF-14)', () => {
       await screen.findByRole('button', { name: 'Send til totalentreprenøren' })
     ).toBeInTheDocument();
     // VS-U146 punkt 12 og 16: svaret på varselet gir ingen enighet (Codex-reviewet).
-    expect(screen.queryByText(/Partene er enige uten at/)).toBeNull();
+    expect(screen.queryByText(/trenger ikke å godta svaret/)).toBeNull();
   });
 });
 
