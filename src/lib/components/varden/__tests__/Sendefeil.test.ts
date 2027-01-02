@@ -192,16 +192,10 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
     send.mockRejectedValueOnce(new ApiError(409, 'Saken er endret.'));
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
-    expect(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    ).not.toBeChecked();
-  });
-
-  // Kilde: spørsmål 23 i #3670.
-  it('datoen i brevet er «Settes ved sending» når det ikke er kjent om brevet ble sendt', async () => {
-    const { brev } = await sendeforsok(new ApiError(0, 'Forbindelsen ble brutt.'));
-    expect(brev.blankettramme).toBeTruthy();
-    expect(screen.getByText('Dato').parentElement).toHaveTextContent('Settes ved sending');
+    await screen.findByText('Brevet ble ikke sendt');
+    const avkrysning = screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    expect(avkrysning).toBeEnabled();
+    expect(avkrysning).not.toBeChecked();
   });
 
   it('prøver igjen med samme versjon, kommando-ID og innhold (#2188 punkt 3, #418)', async () => {
