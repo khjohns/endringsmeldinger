@@ -2459,7 +2459,14 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/frist/format.ts',
     'frosset svar',
-    'dagtallene',
+    'utregningIFristen',
+    ['kommandoer/bestridelse.ts:fristenErIkkeKrevd'],
+  ],
+  ['Fristutregning', 'frosset svar', 'frister', ['kommandoer/bestridelse.ts:fristenErIkkeKrevd']],
+  [
+    'Fristrad',
+    'frosset svar',
+    'gjelder resultat godkjent_dager subsidiaert_resultat subsidiaert_godkjent_dager',
     ['kommandoer/bestridelse.ts:fristenErIkkeKrevd'],
   ],
   [

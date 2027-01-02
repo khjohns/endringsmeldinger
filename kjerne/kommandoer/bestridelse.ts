@@ -9,7 +9,12 @@
 import { sakensKode } from '../format/brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
-import { betegnelsen, dagtallene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
+import {
+  betegnelsen,
+  fristnoekkel,
+  innholdIFristen,
+  utregningIFristen,
+} from '../spor/frist/format.ts';
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtalteUtsagn, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, dager, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
@@ -793,12 +798,16 @@ export function fristenErIkkeKrevd(
   if (s.spor !== 'frist' || !u.bestridelsen || !('frister' in utregning)) return null;
   const krevd = new Set(fristeneSomErKrevd(u, krav).map(fristnoekkel));
   const staar = dageneSomStaar(bestridtAvFristkravet(u.bestridelsen.utsagn, krav));
-  const dagene = dagtallene(utregning);
-  const endret = innholdIFristen(krav).frister.find(
-    (f) =>
-      !krevd.has(fristnoekkel(f)) &&
-      dagene.get(f.id)!.some((d) => d !== 0 && d !== (staar.get(fristnoekkel(f)) ?? 0))
-  );
+  const rader = new Map(utregningIFristen(utregning).frister.map((r) => [r.gjelder, r]));
+  const endret = innholdIFristen(krav).frister.find((f) => {
+    if (krevd.has(fristnoekkel(f))) return false;
+    const rad = rader.get(f.id)!;
+    const iEndringsordren = staar.get(fristnoekkel(f)) ?? 0;
+    return [
+      { resultat: rad.resultat, dager: rad.godkjent_dager },
+      { resultat: rad.subsidiaert_resultat, dager: rad.subsidiaert_godkjent_dager },
+    ].some((x) => x.resultat && x.resultat !== 'avslaatt' && x.dager !== iEndringsordren);
+  });
   return endret
     ? avvis(
         'FRISTEN_ER_IKKE_KREVD',

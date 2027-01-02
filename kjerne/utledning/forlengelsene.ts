@@ -61,8 +61,9 @@ const dageneIPosten = (id: string, fristId: number): string => `${id} ${fristId}
  * De bestridte utsagnene det gjeldende fristkravet gjelder, og uten et krav alle om fristen. Dagene i en post
  * bestridelsen er trukket for, står i endringsordren (EO-U96).
  */
-function bestridtOmFristen(u: Utledning): BestridtUtsagn[] {
-  const utsagnene = ikkeTrukket(u);
+const bestridtOmFristen = (u: Utledning): BestridtUtsagn[] => iFristkravet(u, ikkeTrukket(u));
+
+function iFristkravet(u: Utledning, utsagnene: readonly BestridtUtsagn[]): BestridtUtsagn[] {
   const krav = u.spor.frist.gjeldendeKrav;
   return krav
     ? bestridtAvFristkravet(utsagnene, krav)
@@ -141,7 +142,7 @@ export function forlengelseneISakene(
   );
   const bestridelsene = saker.map(({ sakId, u }) => ({
     sakId,
-    alle: posteneBak(bestridtOmFristen(u)),
+    alle: posteneBak(iFristkravet(u, u.bestridelsen?.utsagn ?? [])),
     virksomme: posteneBak(bestridtAvKravet(virksommeBestridelser(u), { spor: 'frist' })),
   }));
   const erstattet = new Set(sendt.flatMap(({ post }) => post.erstatter ?? []));

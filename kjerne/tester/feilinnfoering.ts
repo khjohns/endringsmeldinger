@@ -11957,7 +11957,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'dagene i en post bestridelsen er trukket for, erstattes i fullmakten (EO-U96)',
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
-      ['const utsagnene = ikkeTrukket(u);', 'const utsagnene = u.bestridelsen?.utsagn ?? [];'],
+      ['iFristkravet(u, ikkeTrukket(u))', 'iFristkravet(u, u.bestridelsen?.utsagn ?? [])'],
     ],
     mal: ['F1 er ute av det saken bestrider'],
   },

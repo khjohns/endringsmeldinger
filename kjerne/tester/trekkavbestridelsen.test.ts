@@ -638,6 +638,14 @@ describe('fristen', () => {
     it('byggherren kan ikke endre F1 i svaret', async () => {
       const steg = await medGodtatt(krevd, utenF1);
       expect(await regelen(steg, svaret(2, [3, 12]))).toBe('FRISTEN_ER_IKKE_KREVD');
+      const [forhold, frist] = svaret(2, [0, 12]).svar as [Data, Data];
+      const blirNull = [{ dager: 0, blir_null: true }, { dager: 12 }];
+      expect(
+        await regelen(steg, {
+          ...svaret(2, [0, 12]),
+          svar: [forhold, { ...frist, frister: blirNull }],
+        })
+      ).toBe('FRISTEN_ER_IKKE_KREVD');
       for (const dager of [
         [10, 12],
         [0, 12],
@@ -770,8 +778,13 @@ describe('fristen', () => {
       const saker = await Promise.all(
         ['EO-1', 'KOE-2'].map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
       );
-      const { forFullmakten } = forlengelseneISakene(saker, 'KOE-2');
+      const { forFullmakten, iEndringsordrene } = forlengelseneISakene(saker, 'KOE-2');
       expect(forFullmakten.map((f) => [f.fristId, f.dager])).toEqual([[1, 10]]);
+      // Kravet sier fortsatt 10 dager for frist 1, så visningen av det legger dem ikke til.
+      expect(iEndringsordrene.find((f) => f.fristId === 1)).toMatchObject({
+        erstattesAv: ['KOE-2'],
+        bestridtAv: [],
+      });
     });
 
     it('EO-U92: er avslaget godtatt uten et trekk, kan byggherren svare på nytt om den samme fristen', async () => {

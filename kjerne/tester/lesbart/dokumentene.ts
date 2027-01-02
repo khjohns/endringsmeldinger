@@ -13,7 +13,7 @@ const I_SAKENE = 'utledning/forlengelsene.ts:forlengelseneISakene';
 const FRISTENE_I_POSTEN = 'utledning/forlengelsene.ts:fristeneI';
 const POSTENE_BAK = 'utledning/forlengelsene.ts:posteneBak';
 const UTEN_NY_FRIST = 'utledning/forlengelsene.ts:fristeneUtenNyFrist';
-const BESTRIDT = 'utledning/forlengelsene.ts:bestridtOmFristen';
+const I_FRISTKRAVET = 'utledning/forlengelsene.ts:iFristkravet';
 
 export const DOKUMENTENE: Lesbar[] = [
   // Dokumentene og utsagnene i dem (typer.ts).
@@ -144,7 +144,9 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Endringsordrepost', 'utsagn', 'erstatter', [UTEN_NY_FRIST]],
   ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [UTEN_NY_FRIST, POSTENE_BAK]],
   ['StaaendePost', 'frosset', 'id', [UTEN_NY_FRIST, POSTENE_BAK]],
-  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [BESTRIDT, I_SAKENE]],
+  ['Bestridelsen', 'utsagn', 'utsagn', [I_SAKENE]],
+  ['Utledning', 'relasjon', 'bestridelsen', [I_SAKENE]],
+  ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [I_FRISTKRAVET, I_SAKENE]],
   ['utledning/bestridelsen.ts', 'predikat', 'virksommeBestridelser', [I_SAKENE]],
   ['utledning/bestridelsen.ts', 'predikat', 'postenISaken', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],
   ['Utledning', 'relasjon', 'bestridelsen', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],
