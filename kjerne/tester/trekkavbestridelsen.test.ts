@@ -813,9 +813,9 @@ describe('fristen', () => {
         fristkravet(2, [20, 12]),
         svaret(2, [0, 0]),
         { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] },
-        nyttSvar(2, [0, 11], 'S3-f', 'S2-f'),
       ];
-      const godtatt = await medGodtatt(steg, { ...aksepten(2, 'S3-f'), ...mer });
+      const svart = await medGodtatt(steg, nyttSvar(2, [0, 11], 'S3-f', 'S2-f'));
+      const godtatt = await medGodtatt(svart, { ...aksepten(2, 'S3-f'), ...mer });
       expect(await regelen(godtatt, nyttSvar(2, [14, 11], 'S4-f', 'S3-f'))).toBe(
         'FRISTEN_ER_IKKE_KREVD'
       );
