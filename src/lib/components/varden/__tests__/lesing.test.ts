@@ -302,9 +302,59 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
       );
     expect(await med({ vurdering: 'avslaatt' })).toEqual(['Du godtar at kravet er avslått.']);
     expect(await med({ vurdering: 'delvis', godkjent_belop: 100_000 })).toEqual([
-      'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
+      'Det byggherren har godkjent, gjelder bare dersom forholdet gir grunnlag for kravet.',
       `Du godtar en vederlagsjustering på ${kroner(100_000)}.`,
     ]);
+  });
+
+  it('vilkåret gjelder det byggherren har godkjent, ikke kravposten som er avslått ved siden av (EO-U93, HF-U35 punkt 1)', async () => {
+    const post = (navn: string, beloep: number) => ({
+      spor: 'vederlag',
+      gjelder: [],
+      oppgjoersform: 'tilbud',
+      navn,
+      omtale: `Arbeidet i ${navn}.`,
+      beloep,
+    });
+    const u = await utledning(
+      [
+        {
+          handling: 'utstede_endringsordre',
+          sak: 'EO-1',
+          sakstittel: 'Endringsordren',
+          omfatter: [],
+          beskrivelse: 'Endringen byggherren pålegger.',
+          poster: [post('V1', 180_000), post('V2', 50_000)],
+        },
+        {
+          ...PAABEROPELSE,
+          underkategori: 'endringsordre',
+          bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+        },
+        {
+          ...KRAVET,
+          kravposter: [
+            { belop: 300_000, bestrider: 'V1' },
+            { belop: 90_000, bestrider: 'V2' },
+          ],
+        },
+        brevet({
+          spor: 'vederlag',
+          navn: 'S-v1',
+          kravposter: [
+            { post: 'P1', vurdering: 'avslaatt' },
+            { post: 'P2', vurdering: 'delvis', godkjent_belop: 70_000 },
+          ],
+        }),
+        AKSEPTEN,
+      ],
+      [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
+    );
+    const linjene = linjeneEtter(u);
+    expect(linjene[0]).toBe(
+      'Det byggherren har godkjent, gjelder bare dersom forholdet gir grunnlag for kravet.'
+    );
+    expect(linjene).toContain(`V1 i EO-1 står på ${kroner(180_000)} som før.`);
   });
 
   it('0 kr står når en post skal bli 0 kr, også ved siden av en post uten fast beløp (EO-U73 ledd 2, #3308)', async () => {

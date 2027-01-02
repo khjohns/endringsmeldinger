@@ -142,7 +142,7 @@ export const STILLING = haerdet({
     return `${post}${om.length ? ` (${om.join(' og ')})` : ''}. ${STILLING.omfatter(hjemmel, 'vederlag', mener)}`;
   },
   oppgjoer: (post: string, tekst: string) => `${post}. ${tekst}.`,
-  vilkaar: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
+  vilkaar: 'Det byggherren har godkjent, gjelder bare dersom forholdet gir grunnlag for kravet.',
   staarIgjen: (post: string, tekst: string) => `Dette står igjen for ${post}: ${tekst}`,
   tapt: (post: string) => `Kravet i ${post} er tapt.`,
   beloep: (beloep: number) => `Du godtar en vederlagsjustering på ${kroner(beloep)}.`,

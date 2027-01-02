@@ -174,12 +174,6 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       ),
     };
   });
-  // Godkjenner byggherren det samme om innsigelsen fører fram, har beløpet ikke noe vilkår.
-  const sammeBeloep = !!utfall?.poster.every(
-    ({ gjelder, hoved }) =>
-      !hoved.foererIkkeFram.length ||
-      tilstander.find((t) => t.post.id === gjelder)?.svar?.ledd[0]?.beloep === hoved.beloep
-  );
   const ut: KravetOgSvaret = {
     kravbrev,
     svarbrev,
@@ -191,7 +185,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
     vilkaarForAntallet: utfall?.vilkaarForAntallet.map(innsigelsenFor) ?? [],
     poster,
     liste,
-    vilkaar: sammeBeloep ? [] : (utfall?.vilkaar.map(innsigelsenFor) ?? []),
+    vilkaar: utfall?.vilkaar.map(innsigelsenFor) ?? [],
     merknader,
     trukket: tilstander
       .filter((t) => t.tilstand === 'trukket' && !poster.some((p) => p.kravpost.id === t.post.id))

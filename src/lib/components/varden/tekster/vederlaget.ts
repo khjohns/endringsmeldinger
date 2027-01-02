@@ -61,11 +61,12 @@ export const VEDERLAGET = haerdet({
     tidligere ? 'Byggherren godkjente' : 'Byggherren godkjenner',
   /**
    * Under beløpet, for innsigelsen mot varselet etter punkt 34.1.2, som er det eneste vilkåret
-   * summen kan ha (#3728). Sann både når varselet kom for sent og når det mangler.
+   * summen kan ha (#3728). Sann både når varselet kom for sent og når det mangler, og når
+   * byggherren godkjenner det samme beløpet uansett.
    */
-  gjelderBareHvis: ([i]: readonly Innsigelsen[], tidligere: boolean): string | null =>
+  gjelderHvis: ([i]: readonly Innsigelsen[], tidligere: boolean): string | null =>
     i?.art === 'varsel'
-      ? `${tidligere ? 'Gjaldt' : 'Gjelder'} bare hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`
+      ? `${tidligere ? 'Gjaldt' : 'Gjelder'} hvis det ble varslet i tide etter ${punkt(i.hjemmel)}.`
       : null,
 
   /** Brevene kortet leser kravet og svaret av (U-2). */

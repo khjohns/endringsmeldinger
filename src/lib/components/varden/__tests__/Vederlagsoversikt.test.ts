@@ -123,7 +123,7 @@ describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
     return { k, kort, tilknyttet };
   }
 
-  it('viser ikke vilkåret når beløpet er det samme om innsigelsen fører fram (VS-U164)', () => {
+  it('sier ikke at beløpet bare gjelder ved rettidig varsling når det er det samme uansett (VS-U164)', () => {
     const s = svikt();
     forhold(s, { resultat: 'godkjent' });
     s.send('TE', vederlagskrav([FAST]));
@@ -134,8 +134,8 @@ describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
     );
     const { kort, tilknyttet } = kortene(s.u());
     for (const visning of [kort, tilknyttet]) expect(visning).toHaveTextContent('100 000 kr');
-    expect(kort).not.toHaveTextContent('Gjelder bare hvis');
-    expect(tilknyttet).not.toHaveTextContent('Hvis varselet etter punkt 34.1.2 kom i tide');
+    expect(kort).toHaveTextContent('Gjelder hvis det ble varslet i tide etter punkt 34.1.2.');
+    expect(tilknyttet).toHaveTextContent('Hvis varselet etter punkt 34.1.2 kom i tide');
   });
 
   it.each([
@@ -198,7 +198,7 @@ describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
     const { k, kort, tilknyttet } = kortene(s.u());
     expect(k.godkjent).toBe(225000);
     for (const visning of [kort, tilknyttet]) expect(visning).toHaveTextContent('225 000 kr');
-    expect(kort).toHaveTextContent('Gjelder bare hvis det ble varslet i tide etter punkt 34.1.2.');
+    expect(kort).toHaveTextContent('Gjelder hvis det ble varslet i tide etter punkt 34.1.2.');
     expect(tilknyttet).toHaveTextContent(
       'innsigelsen om at varselet etter punkt 34.1.2 ' + ordlyd + ' ikke fører frem'
     );
