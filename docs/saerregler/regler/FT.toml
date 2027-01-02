@@ -506,8 +506,9 @@ sted = [
   "kjerne/regler/frist.ts:kontroller",
   "kjerne/spor/frist/frysing.ts:regnUtFristen",
 ]
-belegg = ["EO-U73 punkt 2"]
-utfall = "med videre"
+belegg = ["EO-U73 punkt 2", "EO-U100"]
+utfall = "faller"
+grunn = "EO-U100: Byggherren kan ikke svare at dagene i en endringsordre skal bli 0. De avslår kravet eller sender en ny endringsordre."
 dekning = "mangler"
 i_det_nye = "Bestridelse: «Skal bli 0 dager» finnes ikke."
 tema = ["bestridelse og fradrag"]
@@ -2044,9 +2045,9 @@ id = "FT-129"
 steg = 6
 regel = "Avslår byggherren hele kravet mot en post om fristen, står dagene i posten, både i datoen og i fullmakten. Svarer byggherren at dagene skal bli 0, er det ikke et avslag, og posten står ikke. En frist i posten som kravet ikke nevner, blir 0 dager når resten godkjennes."
 sted = ["kjerne/utledning/forlengelsene.ts:oppgjoeretISaken"]
-belegg = ["EO-U73 ledd 1", "EO-U73 ledd 2", "GFK-U55"]
+belegg = ["EO-U73 ledd 1", "EO-U73 ledd 2", "GFK-U55", "EO-U100"]
 utfall = "med videre"
-endring = "Gjelder datoen og 30 %-grensen for forsering, ikke lenger fullmakten."
+endring = "Gjelder datoen og 30 %-grensen for forsering, ikke lenger fullmakten. EO-U100: Byggherren kan ikke svare at dagene skal bli 0 eller mindre enn det som står."
 bygget = ["kjerne/tester/fristdatoen.test.ts: byggherren avslår hele kravet: de 10 dagene står for begge (EO-U73 ledd 1)", "kjerne/tester/fristdatoen.test.ts: en frist i posten som kravet ikke nevner, blir 0 dager, slik totalentreprenøren bekrefter i kravet (EO-U73 ledd 2 og 3)", "kjerne/tester/fristdatoen.test.ts: byggherren svarer at dagene skal bli 0 for den ene fristen, %s: dagene i posten står ikke (EO-U73 ledd 2)"]
 tema = ["fullmakt", "fristberegning", "flere saker", "bestridelse og fradrag", "fristdatoen og fullmakten"]
 dekker = ["M:F3505d", "M:F3505f"]

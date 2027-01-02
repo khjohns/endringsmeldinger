@@ -569,8 +569,9 @@ id = "VT-38"
 steg = 8
 regel = "Byggherren kan svare «delvis» med 0 kr for å si at kravposten skal bli 0 kr. Det er ikke et avslag."
 sted = ["kjerne/spor/vederlag/format.ts:vederlagskravetErAvslaatt"]
-belegg = ["EO-U73 ledd 2"]
+belegg = ["EO-U73 ledd 2", "EO-U100"]
 utfall = "med videre"
+endring = "EO-U100: Gjelder bare et krav mot et fradrag (EO-U81). For en post kan byggherren ikke svare 0 kr."
 bygget = [
   "M:F3280f",
   "kjerne/tester/regnetabellen.test.ts: RT-08: byggherren svarer at posten skal bli 0 kr, og det er ikke et avslag",

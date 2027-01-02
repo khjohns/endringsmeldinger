@@ -369,7 +369,8 @@
     "EO-U76",
     "MM-U80",
     "MM-U81",
-    "EO-U81"
+    "EO-U81",
+    "EO-U99"
   ],
   "venter_paa": [
     "#3098",
@@ -453,6 +454,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U81, #3425",
       "hva": "Uenigheten om et fradrag regnes som for en post. Tallet er det samme, og skissen er uendret."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "EO-U99, #3303",
+      "hva": "D-10: en post det ikke er krevd noe for, er ikke bestridt og er ikke med i uenigheten. Skissen er uendret."
     }
   ]
 }

@@ -679,10 +679,10 @@ sted = [
   "kjerne/kommandoer/poster.ts:detPosteneErstatter",
   "kjerne/kommandoer/poster.ts:postene",
 ]
-belegg = ["EO-U49 punkt 39 og 40", "EO-U59 regel 1 og 6"]
+belegg = ["EO-U49 punkt 39 og 40", "EO-U59 regel 1 og 6", "EO-U99"]
 tester = ["kjerne/tester/bestridelsenbrevet.test.ts: V7 erstatter V1 og V2, og V8 erstatter V2"]
-utfall = "med videre"
-grunn = "Feilkoden har ingen egen feilinnføring."
+utfall = "faller"
+grunn = "EO-U99: En post uten krav er ikke bestridt, så byggherren kan ikke si at en ny post erstatter den. Det en post erstatter, følger av kravene den svarer på."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen og hva en post erstatter, finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag"]
@@ -706,8 +706,9 @@ id = "EB-46"
 steg = 8
 regel = "Bestrider totalentreprenøren noe uten å ha sendt et krav mot det, må endringsordren ha en post som erstatter det. Den kan ikke avslå det, for det er ikke noe krav å avslå."
 sted = ["kjerne/kommandoer/poster.ts:detPosteneErstatter"]
-belegg = ["EO-U49 punkt 39", "EO-U59 regel 6"]
-utfall = "med videre"
+belegg = ["EO-U49 punkt 39", "EO-U59 regel 6", "EO-U99"]
+utfall = "faller"
+grunn = "EO-U99: En post det ikke er krevd noe for, er ikke bestridt. Den står, og endringsordren trenger ikke et utsagn om den."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen og hva en post erstatter, finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag"]
@@ -1186,11 +1187,12 @@ id = "EB-79"
 steg = 8
 regel = "Et utsagn kan bare bestrides av én sak om gangen. En ny sak kan bestride det når den første bestridelsen er opphørt."
 sted = ["kjerne/kommandoer/bestridelse.ts:alleredeBestridt"]
-belegg = ["EO-U49 punkt 38", "EO-U59 regel 6", "EO-U76 punkt 4"]
+belegg = ["EO-U49 punkt 38", "EO-U59 regel 6", "EO-U76 punkt 4", "EO-U99"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: posten kan bestrides i en ny KOE når avslaget er godtatt",
 ]
 utfall = "med videre"
+endring = "EO-U99: En post det ikke er krevd noe for, er ikke bestridt. En annen sak kan da kreve noe for den."
 mangler = "Delvis bygget: Et nytt krav og en aksept stoppes når en annen sak bestrider det samme (EB-154). Et nytt svar fra byggherren på forholdet kan fortsatt starte bestridelsen i den første saken igjen (EO-U93, #3325)."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
@@ -1387,12 +1389,13 @@ sted = [
   "kjerne/kommandoer/bestridelse.ts:kravetErLavere",
   "kjerne/utledning/oppgjoeret.ts:dageneBlir",
 ]
-belegg = ["EO-U73 punkt 3", "EO-U73 ledd 3"]
+belegg = ["EO-U73 punkt 3", "EO-U73 ledd 3", "EO-U100"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: RT-12: et krav på det samme som posten tas imot uten bekreftelse",
   "kjerne/tester/regnetabellen.test.ts: RT-35: et krav på færre dager enn det som står, må bekreftes",
 ]
 utfall = "med videre"
+endring = "EO-U100: Kravet kan ikke sendes, heller ikke etter en bekreftelse. Det må være mer enn det som står, så et krav på det samme tas heller ikke imot. En frist kravet ikke nevner, står (EO-U84)."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag", "fristberegning"]
@@ -1416,11 +1419,12 @@ sted = [
   "kjerne/utledning/oppgjoeret.ts:posteneBlir",
   "kjerne/utledning/oppgjoeret.ts:dageneBlir",
 ]
-belegg = ["EO-U64", "MM-U45 punkt 2", "EO-U73 punkt 3"]
+belegg = ["EO-U64", "MM-U45 punkt 2", "EO-U73 punkt 3", "EO-U100"]
 tester = [
   "kjerne/tester/bestridelsenbrevet.test.ts: en post på regningsarbeid har ikke noe beløp å regne fra, og står når kravet avslås",
 ]
 utfall = "med videre"
+endring = "EO-U100: Bekreftelsen faller bort. Kan tallene ikke sammenlignes, tas kravet imot."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
@@ -1479,9 +1483,9 @@ sted = [
   "kjerne/utledning/bestridelsen.ts:trukkedeGrupper",
   "kjerne/utledning/bestridelsen.ts:opphevedeGrupper",
 ]
-belegg = ["EO-U56", "EO-U59 regel 6", "EO-U76 punkt 1"]
+belegg = ["EO-U56", "EO-U59 regel 6", "EO-U76 punkt 1", "EO-U99"]
 utfall = "med videre"
-endring = "EO-U76 (vedtatt 23.12, ikke bygget, #3325) punkt 1 a: Bestridelsen opphører for hver post, når alle kravene mot den er trukket eller totalentreprenøren sier at den ikke lenger er bestridt. Gjelder posten flere frister, må det gjelde kravene om alle fristene."
+endring = "EO-U76 (vedtatt 23.12, ikke bygget, #3325) punkt 1 a: Bestridelsen opphører for hver post, når alle kravene mot den er trukket eller totalentreprenøren sier at den ikke lenger er bestridt. Gjelder posten flere frister, må det gjelde kravene om alle fristene. EO-U99: En post det ikke er krevd noe for, er ikke bestridt, heller ikke før totalentreprenøren har sendt et krav om gruppen. Totalentreprenøren trekker kravet, og ikke bestridelsen."
 foerst = "Når en bestridelse opphører, avgjøres for hver post."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
@@ -1617,11 +1621,12 @@ id = "EB-107"
 steg = 8
 regel = "Byggherren kan svare at posten eller fristen skal bli 0. Det er et nytt oppgjør og ikke et avslag."
 sted = ["kjerne/kommandoer/bestridelse.ts:nulletISvaret"]
-belegg = ["EO-U73 punkt 2", "EO-U46"]
+belegg = ["EO-U73 punkt 2", "EO-U46", "EO-U100"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: RT-08: byggherren svarer at posten skal bli 0 kr, og det er ikke et avslag",
 ]
 utfall = "med videre"
+endring = "EO-U100: Gjelder bare et krav mot et fradrag (EO-U81). For en post eller en frist kan byggherren ikke svare 0. De avslår eller sender en ny endringsordre."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag", "fristberegning"]
@@ -1631,8 +1636,9 @@ id = "EB-108"
 steg = 8
 regel = "Byggherren kan bare svare at noe skal bli 0 når kravet gjelder en post som står. For fristen må posten ha dager for den fristen. Ellers må de avslå kravet."
 sted = ["kjerne/kommandoer/bestridelse.ts:nulletISvaret"]
-belegg = ["EO-U73 punkt 2"]
-utfall = "med videre"
+belegg = ["EO-U73 punkt 2", "EO-U100"]
+utfall = "faller"
+grunn = "EO-U100: Byggherren kan ikke svare at en post eller dager skal bli 0. 0 kr mot et fradrag er et vanlig beløp (EO-U81)."
 dekning = "mangler"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
 tema = ["bestridelse og fradrag", "fristberegning"]
@@ -1969,8 +1975,9 @@ sted = [
   "kjerne/utledning/telling.ts:krevdFor",
   "kjerne/utledning/oppgjoeret.ts:beloepetSomStaar",
 ]
-belegg = ["EO-U59 regel 4", "EO-U64", "MM-U45 punkt 2"]
+belegg = ["EO-U59 regel 4", "EO-U64", "MM-U45 punkt 2", "EO-U99"]
 utfall = "med videre"
+endring = "EO-U99: En post det ikke er krevd noe for, er ikke bestridt og er ikke med i uenigheten."
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
 tema = ["bestridelse og fradrag", "rapporten, sakslisten og visningen"]

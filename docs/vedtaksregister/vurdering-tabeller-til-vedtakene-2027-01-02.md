@@ -1,6 +1,7 @@
 # Regnetabell til vedtakene 2.1.2027
 
-Tabellene til [GFK-U55](../plans/vedtak.md#gfk-u55) og [EO-U98](../plans/vedtak.md#eo-u98). Tabellen til
+Tabellene til [GFK-U55](../plans/vedtak.md#gfk-u55), [EO-U98](../plans/vedtak.md#eo-u98), [EO-U99](../plans/vedtak.md#eo-u99) og
+[EO-U100](../plans/vedtak.md#eo-u100). Tabellen til
 [EO-U97](../plans/vedtak.md#eo-u97) står i [regnetabellen til vedtakene 1.1.2027](vurdering-tabeller-til-vedtakene-2027-01-01.md#post-uten-krav).
 
 **Teksten i vedtaket gjelder ved motstrid.** En rad viser bare det som følger av svaret eller et
@@ -30,6 +31,9 @@ Dager kan ikke være negative.
 
 ## <a id="null-dager-alene"></a>Et krav om 0 dager som blir stående alene (EO-U98)
 
+**Tabellen gjelder ikke lenger.** [EO-U100](../plans/vedtak.md#eo-u100) opphever EO-U98 2.1.2027: Totalentreprenøren kan ikke kreve 0 dager for frist B, for
+endringsordren gir 5 dager. Radene under står som historikk og skal ikke bli tester.
+
 Endringsordren gir 5 dager for frist A og 5 dager for frist B, i hver sin post. Totalentreprenøren bestrider begge og krever 40 dager
 for A og 0 dager for B. De trekker bestridelsen av A når raden ikke sier noe annet.
 
@@ -45,3 +49,48 @@ for A og 0 dager for B. De trekker bestridelsen av A når raden ikke sier noe an
 | ND-08 | Lagt til: De har også krevd 12 dager for frist C, som er i en tredje post | Ikke bestridt. 5 dager står | Bestridt. Kravet om 0 dager står sammen med kravet om C, og de trenger ikke å velge | EO-U98, lesning d |
 | ND-09 | Lagt til: De trekker bestridelsen av både A og B | Ikke bestridt. 5 dager står | Ikke bestridt. 5 dager står | EO-U96 |
 | ND-10 | Lagt til: Som ND-08, men kravet om frist C er også på 0 dager | Brevet kan ikke sendes uten et valg | Brevet kan ikke sendes uten et valg | EO-U98, lesning d, HF-U35 punkt 5 |
+
+## <a id="ikke-krevd"></a>En post det ikke er krevd noe for (EO-U99)
+
+Endringsordre 1 gir 180 000 kr for V1 og 50 000 kr for V2. Totalentreprenøren sier i sak 2 at de er uenige i begge, men krever
+bare 300 000 kr for V1. Ingen annen sak bestrider postene. Raden sier fra når noe er annerledes.
+
+| ID | Det som skjer | V1 | V2 | Følger av |
+| --- | --- | --- | --- | --- |
+| PU-01 | Byggherren sender endringsordre 2 med 240 000 kr for V1 | 240 000 kr | Ikke bestridt. 50 000 kr står, og endringsordren sier det. Summen er 290 000 kr | EO-U99 |
+| PU-02 | Som PU-01. Totalentreprenøren krever så 80 000 kr for V2 i sak 3 | 240 000 kr | Bestridt i sak 3 | EO-U99 |
+| PU-03 | Lagt til: Ingen ny endringsordre er sendt. Uenigheten regnes | 300 000 − 180 000 = 120 000 kr | Ikke med | EO-U99, EO-U76 punkt 3 |
+| PU-04 | Lagt til: Totalentreprenøren krever 80 000 kr for V2 i sak 2, før endringsordre 2 | Bestridt | Bestridt i sak 2 fra det brevet | EO-U99, lesning b |
+| PU-05 | Lagt til: Sak 3 krever 80 000 kr for V2 før endringsordre 2. Etterpå vil totalentreprenøren kreve noe for V2 i sak 2 | Bestridt i sak 2 | Bestridt i sak 3. Kravet i sak 2 tas ikke imot | EO-U99, lesning c, EO-U76 punkt 4 |
+| PU-06 | Lagt til: Totalentreprenøren har varslet i sak 2 at de vil kreve mer for V2. Endringsordre 2 er som i PU-01 | 240 000 kr | Ikke bestridt. 50 000 kr står, og sak 2 er stengt. Varselet kan brukes i en ny sak med datoen det har | EO-U99, lesning d, VS-U146 punkt 10 |
+| PU-07 | Lagt til: Byggherren vil føre én post på 240 000 kr for både V1 og V2 i endringsordre 2 | Kan erstattes | Kan ikke erstattes, så endringsordren kan ikke sendes slik | EO-U99, lesning g, EO-U59 regel 6 |
+| PU-08 | Lagt til: Totalentreprenøren trekker kravet for V1 | Ikke bestridt. 180 000 kr står | Ikke bestridt. 50 000 kr står. Skjemaet spør ikke om den | EO-U99, lesning e, EO-U76 punkt 1 |
+| PU-09 | Lagt til: Byggherren svarer 240 000 kr i sak 2, og totalentreprenøren godtar det | Endringsordre 2 må føre 240 000 kr | Ikke bestridt. 50 000 kr står | EO-U99, lesning f, EO-U74 |
+| PU-10 | Lagt til: V2 er et avslag i endringsordre 1 og ikke en post | Bestridt | Ikke bestridt. Avslaget står | EO-U99, lesning a |
+| PU-11 | Lagt til: Postene er om frist, 10 dager i F1 og 5 dager i F2, for hver sin frist. Totalentreprenøren krever 12 dager for F2 og lar F1 stå. Byggherren sender endringsordre 2 med 12 dager for F2 | – | F1 er ikke bestridt, og 10 dager står. F2 blir 12 dager | EO-U99, lesning a, EO-U84 |
+
+## <a id="mer-enn-det-som-staar"></a>Kravet og svaret må være mer enn det som står (EO-U100)
+
+Endringsordre 1 gir 180 000 kr for V1, og totalentreprenøren krever 300 000 kr i sak 2, når raden ikke sier noe annet.
+
+| ID | Det som står | Kravet | Svaret i saken | Utfallet | Følger av |
+| --- | --- | --- | --- | --- | --- |
+| MS-01 | 180 000 kr | 300 000 kr | 150 000 kr | Svaret tas ikke imot. Byggherren avslår, eller sender en ny endringsordre på 150 000 kr og bekrefter at det er lavere | EO-U100, EO-U83 |
+| MS-02 | 180 000 kr | 300 000 kr | Avslag | 180 000 kr står | EO-U100, EO-U73 punkt 1 |
+| MS-03 | 180 000 kr | 300 000 kr | 240 000 kr | Svaret tas imot | EO-U100 |
+| MS-04 | 180 000 kr | 150 000 kr | – | Kravet kan ikke sendes | EO-U100 |
+| MS-05 | Lagt til: 180 000 kr | 300 000 kr | 180 000 kr | Svaret tas ikke imot. Byggherren avslår | EO-U100, lesning c |
+| MS-06 | 20 dager for frist 1 og 5 dager for frist 2 | 40 og 0 dager | – | Kravet kan ikke sendes. Totalentreprenøren kan kreve 40 dager og la de 5 dagene stå | EO-U100, den kjente ulempen og lesning b, EO-U84 |
+| MS-07 | Lagt til: 20 dager for frist 1 og 5 dager for frist 2 | 40 og 10 dager | 30 dager for frist 1 og 3 dager for frist 2 | Svaret tas ikke imot. Byggherren avslår kravet om frist 2 | EO-U100, lesning b |
+| MS-08 | Lagt til: Fradrag på 100 000 kr | Fradrag på 60 000 kr | Fradrag på 80 000 kr | Svaret tas imot | EO-U100, lesning a, EO-U81 |
+| MS-09 | Lagt til: Fradrag på 100 000 kr | Fradrag på 60 000 kr | Fradrag på 130 000 kr | Svaret tas ikke imot | EO-U100, lesning a |
+| MS-10 | Lagt til: Fradrag på 100 000 kr | 20 000 kr til totalentreprenøren | 0 kr | Svaret tas imot. Fradraget skal bli 0 kr | EO-U100, lesning a, EO-U81 |
+| MS-11 | Lagt til: Regningsarbeid uten beløp | 300 000 kr i fast sum | 150 000 kr i fast sum | Svaret tas imot. Tallene kan ikke sammenlignes | EO-U100, lesning e |
+| MS-12 | Lagt til: Regningsarbeid uten beløp | 300 000 kr i fast sum | 0 kr | Svaret tas ikke imot. 0 kr er alltid lavere | EO-U100, lesning f |
+| MS-13 | Lagt til: Fradrag uten beløp | 0 kr | 0 kr | Svaret tas imot når byggherren bekrefter at fradraget faller helt bort | EO-U100, lesning e, EO-U90 |
+| MS-14 | Lagt til: 180 000 kr | To kravposter på 250 000 og 50 000 kr for V1 | 100 000 kr for den første og avslag på den andre | Svaret tas ikke imot. Summen er 100 000 kr | EO-U100, lesning d |
+| MS-15 | Lagt til: 180 000 kr | To kravposter på 250 000 og 50 000 kr for V1 | 200 000 kr for den første og avslag på den andre | Svaret tas imot. Summen er 200 000 kr | EO-U100, lesning d |
+| MS-16 | Lagt til: 180 000 kr | To kravposter på 200 000 og 100 000 kr for V1. Totalentreprenøren trekker den første | – | Kravet på 100 000 kr kan ikke stå alene. De trekker også det, eller krever mer enn 180 000 kr | EO-U100, lesning d |
+| MS-17 | Lagt til: 10 dager i F1 og 5 dager i F2 for den samme fristen | 15 dager for begge samlet | – | Kravet kan ikke sendes. Det er ikke mer enn de 15 dagene som står | EO-U100, lesning c og d |
+| MS-18 | Lagt til: 180 000 kr | 300 000 kr | Byggherren mener at varselet kom for sent, og ellers at 150 000 kr er riktig | Svaret tas ikke imot. De kan avslå kravet, eller gi mer enn 180 000 kr hvis innsigelsen ikke fører fram | EO-U100, lesning g |
+| MS-19 | Lagt til: Ingen post. Kravet gjelder noe nytt | 300 000 kr | 150 000 kr | Svaret tas imot. Regelen gjelder bare det som står i en endringsordre | EO-U100 |
