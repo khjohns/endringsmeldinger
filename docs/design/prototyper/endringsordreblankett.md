@@ -1,8 +1,9 @@
 # Endringsordreblanketten – reglene for formen
 
 Byggherrens endringsordre i en EO-sak. Prototypen er
-[`endringsordreblankett.html`](endringsordreblankett.html), versjon 4. Den er et utkast og er
-ikke godkjent. Tre spørsmål er åpne («Åpne spørsmål»), og det nye i versjon 4 står under
+[`endringsordreblankett.html`](endringsordreblankett.html), versjon 4. Oppdragsgiver har sagt ja
+til å flette den, og byggingen følger [#3767](https://github.com/khjohns/endringsmeldinger/issues/3767).
+Svarene på versjon 4 står under [«Avklart 2.1.2027»](#avklart-212027), og det nye under
 [«Endringer»](#endringer). Formen på brevet med endringsordren er avgrenset hit fra
 [#3156](https://github.com/khjohns/endringsmeldinger/issues/3156) (svar 7 A i
 [#3172](https://github.com/khjohns/endringsmeldinger/issues/3172)).
@@ -42,12 +43,12 @@ sammen med en annen regel.
 | EB-1 | **Pålegget først, så sakene, vederlaget og fristen.** Brevet har ikke noe sammendrag. «Beløp eks. mva.» står bare når brevet har en del om vederlag. Byggherren har to underskrifter, og totalentreprenøren har ikke noe felt. | EO-U49 punkt 3, 17 og 20, EO-U40, LV-U108 |
 | EB-2 | **Pålegget og beskrivelsen leses som én setning** i én rute. Endringsordren har én beskrivelse, også for flere saker, og den viser ikke til totalentreprenørens krav. Konsekvenser for SHA, kvalitet og annet står i beskrivelsen. | EO-U49 punkt 17 og 20, EO-U79 |
 | EB-4 | **«Omfatter» i hodet viser sakene** og står der brevblanketten har «Svarer på» (BL-14). Uten KOE-sak står feltet ikke. Kodene til brevene står i delen om sakene. | EO-U49 punkt 5 og 20, LV-U117 |
-| EB-5 | **Hver sak har én rad** med brevet med påberopelsen og brevene med kravene. Er det ikke sendt krav, står «Ikke sendt». Er alle kravene trukket, står «Trukket». Under står bare det endringsordren selv sier om saken: at byggherren er enig i forholdet, den faste teksten i EB-14, eller hva totalentreprenøren bestrider i en tidligere endringsordre. At byggherren er enig, står når forholdet ikke er besvart, er avslått eller er besvart med en innsigelse etter punkt 32.2. Et annet tidligere svar nevnes ikke, for det står uten at brevet sier det. En post totalentreprenøren er uenig i uten å kreve noe for, står som før, og brevet sier det. | EO-U49 punkt 19, EO-U80, EO-U86, EO-U99, LV-U118, LV-U126 |
+| EB-5 | **Hver sak har én rad** med brevet med påberopelsen og brevene med kravene. Er det ikke sendt krav, står «Ikke sendt». Er alle kravene trukket, står «Trukket». Under står bare det endringsordren selv sier om saken: at byggherren er enig i forholdet, den faste teksten i EB-14, eller hva totalentreprenøren bestrider i en tidligere endringsordre. At byggherren er enig, står når forholdet ikke er besvart, er avslått eller er besvart med en innsigelse etter punkt 32.2. Et annet tidligere svar nevnes ikke, for det står uten at brevet sier det. Er totalentreprenøren uenig i en post, et fradrag, dager eller et avslag uten å kreve noe, sier brevet det, og at det står som før. Har en annen endringsordre alt erstattet det, utelates begge setningene. | EO-U49 punkt 19, EO-U80, EO-U86, EO-U99, LV-U118, LV-U126, [svar 33 A 2.1](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145) |
 | EB-6 | **Hver post har én blokk** med nummeret, det posten gjelder, kravposten den svarer på, oppgjøret og beløpet. Overslaget og begrunnelsen står rett under. Det som er krevd, står ikke. Uten beløp står «Etter enhetspriser» eller «Etter regning», og anslaget for fullmakten står aldri. Punktet i NS 8407 står ved enhetspriser og regningsarbeid, der det sier hvordan beløpet regnes, og ikke ved en fast sum. Et fradrag har minustegn og «Fradrag for arbeid som går ut» under navnet. Uten beløp står «Fradrag etter enhetspriser». En særskilt vederlagsjustering har hjemmelen under navnet. | EO-U49 punkt 23 og 24, GFK-U35, GFK-U37, GFK-U38, KA-U91, U-33 i BF-06 |
 | EB-9 | **Summen gjelder postene med beløp**, og brevet navngir postene som ikke er med. Den står bare når minst to poster har beløp, og ikke når en post erstatter en annen. | EO-U59, EO-U64 |
 | EB-10 | **Én setning under tabellen sier at postene er byggherrens tilbud.** Er noen av dagene avklart i et tidligere brev, sier posten det, og setningen har unntaket. Er alle dagene avklart før, står setningen ikke. | EO-U49 punkt 21, EO-U52, oppdragsgiver 2.1 (#3761) |
 | EB-11 | **Hvert krav har en post eller et avslag.** Avslagene står i en egen rute uten tall i beløpskolonnen. Gjelder kravet en post, et fradrag eller dager i en tidligere endringsordre, sier samme felt at det står som før, med beløpet eller dagene. Erstatter en ny post det, sier avslaget ikke det. Gjelder kravet et tidligere avslag, står bare avslaget. | EO-U48, EO-U49 punkt 69 og 70, EO-U73 punkt 1, EO-U75 |
-| EB-13 | **Hver forlengelse navngir fristen.** Gir flere poster dager for samme frist, sier brevet at dagene ikke er lagt sammen. Dette er åpent, se spørsmål 1. | EO-U49 punkt 26, svar A 22.12 |
+| EB-13 | **Hver forlengelse navngir fristen.** Gir flere poster i endringsordren dager for samme frist, sier brevet hva de gir til sammen for den. Skjemaet viser summen før sending, så byggherren kan sette dagene ned hvis arbeidene overlapper. | [Svar 32 A 2.1](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145), EO-U49 punkt 26 |
 | EB-14 | **Et forhold som ikke er en endring, har den faste teksten.** Den nevner bare det saken har poster for. Det samme gjelder en sak som bestrider en endringsordre uten pålegg. Delen heter da «Beskrivelse». Pålegget står når en annen sak gjelder en endring, eller når byggherren har svart ja på at endringsordren også pålegger en endring. Det sier da «endringen som er beskrevet her», så følgene av forholdet ikke leses som pålagt. | EO-U22, EO-U47, EO-U71, EO-U87 |
 | EB-15 | **En post som erstatter noe, viser tre tall i samme rekkefølge:** det nye, «Tidligere beløp» og «Forskjell fra før» med pluss eller minus. Under navnet står hva den erstatter. Det samme gjelder fradrag og dager, for hver frist som er endret. Pluss er alltid mer til totalentreprenøren. Kan forskjellen ikke regnes, står «Kan ikke regnes ut», og det tidligere beløpet står likevel. Erstatter flere poster det samme, står tallene samlet nederst i tabellen. | EO-U57, EO-U61, EO-U73 punkt 2, EO-U82, EO-U83, EO-U84 |
 | EB-17 | **PNS og begrunnelse står ved posten** når de er oppgitt. Begrunnelsen kan vise til et tidligere brev. | Oppdragsgiver 22.12, #3145, LV-U118 |
@@ -95,16 +96,17 @@ Kjernens tekst står i `ENDRINGSORDRENS_ORD` i
 | V4 i endringsordre EO-14 står som før. | Post V4 i endringsordre EO-14 står som før, med 180 000 kr. | Leseren slipper å finne beløpet i den tidligere endringsordren. |
 | Posten erstatter V1 i endringsordre EO-14. Totalentreprenøren bestrider det i sak KOE-41. | Erstatter V1 i endringsordre EO-14. Tidligere beløp 650 000 kr. Forskjell fra før +70 000 kr. | Den som kontrollerer en faktura, ser hva som er nytt. Delen om sakene sier hva KOE-41 bestrider. |
 
-## Åpne spørsmål
+## Avklart 2.1.2027
 
-Spørsmålene til oppdragsgiver, med eksempler, alternativer og anbefaling, står i PR-en med
-versjon 4 (#3767).
+Oppdragsgiver svarte «Ja til begge anbefalingene, og du kan flette prototypen» ([svarene](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145)).
 
-1. Hva skal brevet si når flere poster gir dager for samme frist (EB-13)?
-2. Skal brevet si at bare forskjellen faktureres når posten som er erstattet, alt er fakturert
-   (EB-15)?
-3. Ordlyden om en post totalentreprenøren er uenig i uten å kreve noe for (EB-5). Den i eksempel 5
-   er et forslag.
+| Spørsmål | Svar | Forkastet |
+| --- | --- | --- |
+| Hva skal brevet si når to poster gir dager for samme frist? | A: «F1 og F2 gir til sammen 15 dager for Ferdigstillelse.» Byggherren ser summen før sending (EB-13). Endrer svaret fra 22.12 | «Dagene i F1 og F2 er ikke lagt sammen (punkt 33.5).» |
+| Hva skal brevet si om en post totalentreprenøren er uenig i, uten å kreve noe? | A: «Totalentreprenøren har også skrevet at de er uenige i V4, uten å kreve noe for posten. Post V4 i endringsordre EO-14 står som før, med 180 000 kr.» Begge setningene utelates når en annen endringsordre alt har erstattet V4 (EB-5) | «… uten å kreve noe for den. Denne endringsordren endrer ikke posten.» |
+
+At det samme gjelder fradrag, dager og avslag, er en følge av EO-U99 og ikke oppdragsgivers ord.
+Brevet sier ikke noe om fakturering. Det er et arbeidsvalg, og oppdragsgiver er orientert.
 
 ## Avklart 22.12.2026
 
@@ -157,9 +159,9 @@ samme frist to ganger i én post og samme krav i to poster, men ikke samme frist
 Flere KOE-saker kan ha hvert sitt krav om ferdigstillelsen. En post som gjengir en enighet, kan
 bare gjelde én sak (EO-U52), så den må stå for seg.
 
-Oppdragsgiver valgte A 22.12: Flere poster kan gjelde samme frist, og brevet sier at dagene
-ikke er lagt sammen og viser til punkt 33.5 (EB-13). Forkastet: at en frist bare kan stå i én
-post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet er design.
+Oppdragsgiver valgte A 22.12: Flere poster kan gjelde samme frist. Forkastet: at en frist bare kan
+stå i én post i endringsordren. Det gjelder fortsatt. Det brevet skulle si om dagene, er endret av
+[svaret 2.1](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145) (EB-13).
 
 ## Før bygging
 
