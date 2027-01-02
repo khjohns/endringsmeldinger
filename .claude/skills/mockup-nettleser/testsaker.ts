@@ -5584,7 +5584,16 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.waitForTimeout(1_500);
       svaret = 'vent';
       await te.unroute(/\/kommandoer$/);
+      // Serveren svarer ikke på om brevet er lagret, så utkastet er låst.
+      await te.route(/\/kommandoer$/, (route: any) => route.abort());
       await te.reload();
+      await te.getByRole('button', { name: 'Fortsett utkastet' }).click(vent);
+      await te.getByText('Det er usikkert om brevet ble lagret').waitFor(vent);
+      await te.getByRole('button', { name: 'Prøv igjen', exact: true }).waitFor(vent);
+      await bilderIToBredder(te, `${ut}/utkastet-er-laast`);
+      await kontrollerAxe(te, 'det låste utkastet');
+      await te.unroute(/\/kommandoer$/);
+      await te.getByRole('button', { name: 'Prøv igjen', exact: true }).click();
       await te.getByText('Brevet er sendt til byggherren.').first().waitFor(vent);
       krev((await te.getByRole('button', { name: 'Fortsett utkastet' }).count()) === 0, 'Utkastet står etter at brevet er lagret');
 

@@ -2180,7 +2180,7 @@
         {#each [aktivt] as x (x.id)}
           {#if uavklarte(x).length}
             {@const spoer = undersoekes.includes(x.id)}
-            <div class="melding">
+            <div class="melding usikkert">
               <Melding art="info" ikon tekst={USIKKERT}>
                 <Knapp opptatt={spoer} onclick={() => undersoekIgjen(x.id)}
                   >{spoer ? SAKEN.proever : SAKEN.proevIgjen}</Knapp
@@ -2188,7 +2188,7 @@
               </Melding>
             </div>
           {/if}
-          <div class="skjemaet" inert={erLaast(x)}>
+          <div class="skjemaet" class:laast={uavklarte(x).length > 0} inert={erLaast(x)}>
             {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
           </div>
         {/each}
@@ -2503,6 +2503,12 @@
   }
   .melding strong ~ p {
     margin-top: var(--spacing-1);
+  }
+  .melding.usikkert :global(.knapp) {
+    margin-top: var(--spacing-3);
+  }
+  .skjemaet.laast > :global(*) {
+    opacity: 0.6;
   }
   .melding.tom {
     display: none;
