@@ -14,7 +14,7 @@ import {
   varsleneEtterDato,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vederlagsvarsleneI } from '#lib/kjernesak/vederlagskrav.ts';
-import { dokumentene, erAvslag, erRettet, type Brevet, type Registreringen } from './lesing';
+import { avslagene, dokumentene, erRettet, type Brevet, type Registreringen } from './lesing';
 
 /** ID-ene til varslene i dokumenter som et brev bygger på, også etter et bytte (VS-U146 punkt 10 og 11). */
 const varsleneIBrev = (u: Utledning): Set<string> =>
@@ -89,9 +89,7 @@ export type Traaddel = BrevetISporet & {
 
 /** Svaret i brevet avslår det det svarer på i sporet. */
 const harAvslag = (u: Utledning, spor: Spor, dokument: string): boolean =>
-  Object.values(u.svar).some(
-    (x) => x.svar.spor === spor && x.svar.dokument === dokument && erAvslag(x.svar)
-  );
+  avslagene(u).some((s) => s.spor === spor && s.dokument === dokument);
 
 /** Endringsordren er byggherrens siste svar, så svaret i brevet er ikke lenger det gjeldende. */
 function medEndringsordren(u: Utledning, dokument: string, d: BrevetISporet): Traaddel {

@@ -1448,6 +1448,10 @@ export const erAvslag = (svar: Svar): boolean => {
   return avslaatt.length > 0 && avslaatt.every(Boolean);
 };
 
+/** Svarene i saken som er avslag, også de eldre. */
+export const avslagene = (u: Utledning): Svar[] =>
+  Object.values(u.svar).flatMap(({ svar }) => (erAvslag(svar) ? [svar] : []));
+
 /** Om totalentreprenøren har avsluttet saken eller en endringsordre omfatter den, og ellers `null`. */
 export const lukningen = (u: Utledning): Lukning | null =>
   sakenErAapen(u) ? null : avsluttetAvTe(u) ? 'avsluttet' : 'stengt';

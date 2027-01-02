@@ -8,12 +8,12 @@ import {
   tilstandenIVederlaget,
   vederlagetIEnigheten,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { erAvslag, kravposterUtenFastBeloep } from './lesing';
+import { avslagene, erAvslag, kravposterUtenFastBeloep } from './lesing';
 import { SKJEMA, STILLING } from './tekster';
 
 /** Vilkåret når forholdet ikke er avklart. Godtakelsen av et helt avslag gjelder straks (HF-U35 punkt 1). */
 export const vilkaaretFor = (u: Utledning, enighet: Enighet): string[] =>
-  enighetenErBetinget(u, enighet) && !erAvslag(u.svar[enighet.grunnlag.svar]!.svar)
+  enighetenErBetinget(u, enighet) && !avslagene(u).some((s) => s.id === enighet.grunnlag.svar)
     ? [STILLING.vilkaar]
     : [];
 

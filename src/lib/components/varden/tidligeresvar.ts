@@ -11,7 +11,7 @@ import type { Krav, Spor } from '#kjerne/typer.ts';
 import { bortfalletISporet, enighetenOm, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
-import { brevet, brevMedElement, erAvslag, type Brevet } from './lesing';
+import { brevet, brevMedElement, avslagene, type Brevet } from './lesing';
 import { FRISTEN, TIDLIGERE_SVAR } from './tekster';
 
 /** Navnet på hver post eller frist i kravet, når kravet har flere enn én. */
@@ -109,7 +109,7 @@ const setningen = (
   spor: Spor
 ): string =>
   TIDLIGERE_SVAR.sagtFoer(svarbrev, aksepten, {
-    avslag: erAvslag(u.svar[e.svar]!.svar),
+    avslag: avslagene(u).some((s) => s.id === e.svar),
     etterFristen: e.akseptertEtterFristen,
     forholdet: spor === 'forhold',
   });

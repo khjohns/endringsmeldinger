@@ -105,7 +105,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     },
     'src/lib/components/varden/Forholdssvar.svelte': { '-': 2 },
     'src/lib/components/varden/akseptvirkning.ts': { vederlagetIAksepten: 1 },
-    'src/lib/components/varden/lesing.ts': { standpunktene: 1 },
+    'src/lib/components/varden/lesing.ts': { standpunktene: 1, avslagene: 1 },
     'src/lib/components/varden/vederlagsoversikt.ts': { kravetOgSvaret: 1 },
     'src/lib/kjernesak/saksbilde.ts': { akseptEtterFristen: 1 },
   },
