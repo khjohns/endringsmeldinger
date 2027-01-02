@@ -840,16 +840,17 @@
       else utenSending(x, avslaatt);
       if (uavklarte(x).length) return void utenSvar.push(id);
       foelgSaken(x, sendt);
-      if (brevetVistes) melding = sendt ? erSendt() : { tekst: MOTTATT.sakenEndret, art: 'endret' };
+      if (brevetVistes)
+        melding = sendt ? sendtmeldingen() : { tekst: MOTTATT.sakenEndret, art: 'endret' };
       return;
     }
     brevetErSendt(x, sendt.forsoek.kommando.type);
     // Arbeider parten med noe annet, blir parten der. Etter en ny lasting står saken åpen.
     if (aapnet) tilArbeid(LES, valgt, true);
     else if (arbeid.art !== 'les') return;
-    melding = erSendt();
+    melding = sendtmeldingen();
   }
-  const erSendt = () =>
+  const sendtmeldingen = () =>
     ({ tekst: MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'), art: 'sendt' }) as const;
   /** Brevet i utkastet til brevkontrollen, slik det ble sendt, til serveren har svart. */
   function brevetUtenSvar({ id }: Utkast, { forsoek: { kommando } }: Sending) {
@@ -884,7 +885,7 @@
     if (x) brevetErSendt(x, k.kommando.type);
     tilArbeid(LES, valgt, true);
     melding = {
-      tekst: k.kvittering ?? MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'),
+      tekst: k.kvittering ?? sendtmeldingen().tekst,
       art: 'sendt',
     };
     const id = kjernesak.sistSendteHendelse;

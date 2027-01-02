@@ -335,6 +335,7 @@
         tittel={tittel ?? ''}
         {avsnitt}
         utkast={!proevIgjen}
+        ukjentUtfall={!!proevIgjen}
         tilGodkjenning={!!framlegging}
       />
     {/if}
