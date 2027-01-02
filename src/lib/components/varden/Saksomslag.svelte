@@ -252,6 +252,9 @@
     color: var(--ink-3);
     font-weight: 500;
   }
+  .valg[aria-disabled='true'] {
+    cursor: default;
+  }
   .sporene .valg.utenhandling {
     cursor: default;
   }

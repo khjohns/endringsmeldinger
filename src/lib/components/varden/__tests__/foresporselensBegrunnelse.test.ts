@@ -94,8 +94,6 @@ it('teksten står når byggherren går tilbake fra brevkontrollen, og er borte n
   await knapp('Se brevet før sending');
   await screen.findByTestId('laast-tekst');
   await send(vist);
-  // Kvitteringen viser brevet som ble sendt.
-  await fireEvent.click(await screen.findByRole('link', { name: /^Tilbake til/ }));
   expect(await screen.findByRole('button', { name: 'Be om antall dager' })).toBeVisible();
   expect(screen.queryByRole('textbox', { name: /Hva gjelder forespørselen/ })).toBeNull();
   expect(screen.queryByRole('textbox', { name: /^Begrunnelse/ })).toBeNull();

@@ -5529,9 +5529,11 @@ export const TESTSAKER: Record<string, Testsak> = {
 
       await forsinket(te, /\/kommandoer$/);
       await te.goto(saksrute);
-      await te.getByRole('button', { name: 'Send innlegg' }).click(vent);
-      await te.getByRole('textbox', { name: 'Tittel' }).fill('Møtet om kabelgrøfta');
-      await te.getByRole('textbox', { name: 'Tekst' }).fill('Vi foreslår et møte på mandag.');
+      await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).first().click(vent);
+      await te.getByLabel('Beskrivelse av posten').fill('Ventetid for gravelaget');
+      await te.getByRole('radio', { name: /^Fast sum/ }).check();
+      await te.getByLabel('Beløpet du krever').fill('60 000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
 
       // Avvist: parten prøver å gå ut mens brevet sendes.
@@ -5545,11 +5547,11 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
       await te.evaluate(() => (history.back(), history.back()));
       await te.waitForTimeout(500);
-      await te.getByRole('link', { name: 'Saker' }).first().click();
+      krev(await iBrevet(te).evaluate((k: any) => k === document.activeElement), 'Knappen mistet fokus med Tilbake i nettleseren');
+      await te.getByRole('link', { name: /^Saker/ }).first().click();
       await te.waitForTimeout(500);
       krev(te.url() === adressen, `Siden ble forlatt: ${te.url()}`);
       krev(await iBrevet(te).isVisible(), 'Brevet står ikke etter at parten prøvde å gå');
-      console.log(`Fokus etter forsøkene: ${await te.evaluate(() => document.activeElement?.textContent?.trim())}`);
       krev((await te.getByRole('status').allTextContents()).some((t: string) => t.startsWith('Sender')), 'Sendingen er ikke en statusmelding');
       await bilderIToBredder(te, `${ut}/brevet-sendes`);
       await kontrollerAxe(te, 'brevet mens det sendes');
@@ -5557,7 +5559,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Serveren avviste brevet i prøven.').waitFor(vent);
       await bilderIToBredder(te, `${ut}/brevet-er-avvist`);
       await te.getByRole('link', { name: 'Tilbake til utkastet' }).click();
-      krev((await te.getByRole('textbox', { name: 'Tekst' }).inputValue()) === 'Vi foreslår et møte på mandag.', 'Teksten i utkastet er borte');
+      await te.getByRole('button', { name: 'Endre P1' }).click(vent);
+      krev((await te.getByLabel('Beløpet du krever').inputValue()).replace(/\s/g, '') === '60000', 'Beløpet i utkastet er borte');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
 
       // Uten svar i 30 sekunder. Brevet er lagret.
       svaret = 'tapt';
@@ -5586,12 +5590,14 @@ export const TESTSAKER: Record<string, Testsak> = {
       // Endringsordren: ukjent utfall, en ny lasting og det samme brevet igjen.
       await forsinket(bh, /\/endringsordrer$/);
       await skjemaetForEndringsordren(bh, saksrute, /Sperret kabelgrøft/);
+      await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
+      await bh.getByRole('textbox', { name: /^Beløp/ }).fill('60000');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       svaret = 'tapt';
       sendt.length = 0;
       await send(bh, /Send til totalentreprenøren/);
       const skjemaet = bh.url();
-      await bh.getByRole('link', { name: 'Saker' }).first().click();
+      await bh.getByRole('link', { name: /^Saker/ }).first().click();
       await bh.waitForTimeout(500);
       krev(bh.url() === skjemaet && (await iBrevet(bh).isVisible()), 'Byggherren kom ut mens endringsordren ble sendt');
       slipp();
