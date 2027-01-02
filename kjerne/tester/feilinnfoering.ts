@@ -7551,7 +7551,7 @@ const MUTASJONER: Mutasjon[] = [
       'endringsordren sendes uten en post som erstatter et bestridt utsagn uten krav mot seg (EO-U49 punkt 39, EO-U59 regel 6)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [['    if (!erstatterne.length && !mot.length)\n', '    if (false)\n']],
-    mal: ['F-3175-K2'],
+    mal: ['TB-22', 'er fortsatt bestridt'],
   },
   {
     id: 'F3175e',
@@ -8800,7 +8800,10 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['return utsagnene.filter((b) => b.id === id);', 'return utsagnene;']],
     mal: ['RT-39', 'F-3280-1'],
-    forutsetninger: [{ test: 'F-3175-K2', melding: 'avvist: KRAVET_ER_LAVERE' }],
+    forutsetninger: [
+      { test: 'F-3175-K2', melding: 'avvist: KRAVET_ER_LAVERE' },
+      { test: 'F-3325-3', melding: 'avvist: KRAVET_ER_LAVERE' },
+    ],
   },
   {
     id: 'F3280b',
