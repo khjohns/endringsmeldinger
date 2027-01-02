@@ -691,7 +691,7 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
       return omFristen(await medGodtatt(steg, eo2(iEo2)));
     }
 
-    const BREVET = 'ble avklart i brev K201-KOE-002-04 av 20. september 2026.';
+    const avklartIBrevet = 'ble avklart i brev K201-KOE-002-04 av 20. september 2026.';
 
     it('svaret gjelder bare frist 2 av de to i posten, og setningen nevner den', async () => {
       const tekst = await etterGodtatt(
@@ -702,7 +702,7 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
           [2, 5],
         ]
       );
-      expect(tekst).toContain(`Dagene for frist 2 Overtakelse ${BREVET}`);
+      expect(tekst).toContain(`Dagene for frist 2 Overtakelse ${avklartIBrevet}`);
       expect(tekst).not.toContain('Dagene i posten');
     });
 
@@ -718,7 +718,7 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
           [2, 9],
         ]
       );
-      expect(tekst).toContain(`Dagene i posten ${BREVET}`);
+      expect(tekst).toContain(`Dagene i posten ${avklartIBrevet}`);
       expect(tekst).not.toContain('Dagene for frist');
     });
   });
