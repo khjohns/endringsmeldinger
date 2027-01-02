@@ -42,11 +42,11 @@ Posten er på 180 000 kr når raden ikke sier noe annet.
 | RT-05 | 300 000 kr | Godkjenner alt: ny post på 300 000 kr | 300 000 kr | +120 000 kr | EO-U73 ledd 2, EO-U49 punkt 40 |
 | RT-06 | 300 000 kr | Ny post på 150 000 kr | 150 000 kr | −30 000 kr | EO-U73 ledd 2, EO-U49 punkt 40 (en reduksjon). **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83) |
 | RT-07 | 300 000 kr | Ny post på 0 kr i en ny endringsordre | 0 kr | −180 000 kr | EO-U73 ledd 2. En post på 0 er en post, ikke et avslag (EO-U49 punkt 39). **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83) |
-| RT-08 | 300 000 kr | Svarer 0 kr på kravet i KOE-en, ikke avslag | 0 kr | −180 000 kr | EO-U73 ledd 2, orkestratorens lesning ([Å-1](#å-1)). **Endret 1.1.2027:** at 0 kr ikke er et avslag, står nå i EO-U81. Byggherren må bekrefte, for svaret er lavere enn det som står (EO-U89) |
-| RT-09 | 50 000 kr, mot en post på 200 000 kr. Totalentreprenøren mente 50 000 kr i tillegg | Løsningen viser at det er 150 000 kr mindre, og ber om en bekreftelse. Totalentreprenøren retter til 250 000 kr, og byggherren godkjenner alt | 250 000 kr | +50 000 kr | EO-U73 ledd 2 og 3. Eksempel 2 i utredningen |
-| RT-10 | Som RT-09, men totalentreprenøren bekrefter 50 000 kr | Godkjenner alt: ny post på 50 000 kr | 50 000 kr | −150 000 kr | EO-U73 ledd 2 og 3. **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83) |
+| RT-08 | 300 000 kr | Svarer 0 kr på kravet i KOE-en, ikke avslag | 0 kr | −180 000 kr | EO-U73 ledd 2, orkestratorens lesning ([Å-1](#å-1)). **Endret 1.1.2027:** at 0 kr ikke er et avslag, står nå i EO-U81. Byggherren må bekrefte, for svaret er lavere enn det som står (EO-U89). **Endret 2.1.2027:** svaret tas ikke imot, heller ikke etter en bekreftelse. Byggherren avslår eller sender en ny endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| RT-09 | 50 000 kr, mot en post på 200 000 kr. Totalentreprenøren mente 50 000 kr i tillegg | Løsningen viser at det er 150 000 kr mindre, og ber om en bekreftelse. Totalentreprenøren retter til 250 000 kr, og byggherren godkjenner alt | 250 000 kr | +50 000 kr | EO-U73 ledd 2 og 3. Eksempel 2 i utredningen. **Endret 2.1.2027:** løsningen ber ikke om en bekreftelse. Kravet på 50 000 kr kan ikke sendes før det er rettet til mer enn 200 000 kr ([EO-U100](../plans/vedtak.md#eo-u100)) |
+| RT-10 | Som RT-09, men totalentreprenøren bekrefter 50 000 kr | Godkjenner alt: ny post på 50 000 kr | 50 000 kr | −150 000 kr | EO-U73 ledd 2 og 3. **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83). **Endret 2.1.2027:** kravet kan ikke sendes, heller ikke etter en bekreftelse ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | RT-11 | 0 kr | Kravet tas ikke imot | 180 000 kr | 0 kr | HF-U35 punkt 5. **Endret 1.1.2027:** står fortsatt, også etter EO-U81, for et krav mot en post |
-| RT-12 | 180 000 kr, det samme som posten | Kravet tas imot | 180 000 kr | 0 kr | EO-U73 ledd 2. Ledd 3 gjelder bare et krav som er mindre |
+| RT-12 | 180 000 kr, det samme som posten | Kravet tas imot | 180 000 kr | 0 kr | EO-U73 ledd 2. Ledd 3 gjelder bare et krav som er mindre. **Endret 2.1.2027:** kravet tas ikke imot, for det er ikke mer enn posten ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | RT-13 | 300 000 kr | Mener at varselet kom for sent, og svarer subsidiært 250 000 kr. Totalentreprenøren godtar svaret | 180 000 kr | 0 kr | EO-U73 ledd 1, KA-U88 punkt 7 |
 | RT-14 | 300 000 kr. Partene er enige om 240 000 kr i KOE-en | Avslår i den nye endringsordren | 180 000 kr | 0 kr. Avviket fra enigheten vises | EO-U73 ledd 1, EO-U49 punkt 70 |
 
@@ -99,7 +99,7 @@ Endringsordren ga 20 dager.
 | RT-32 | 40 dager | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | 20 dager | 0 dager | EO-U73 ledd 1. Eksempel 4 i utredningen |
 | RT-33 | 40 dager | Godkjenner en del: ny post på 30 dager | 30 dager | +10 dager | EO-U73 ledd 1 og 2 |
 | RT-34 | 40 dager | Godkjenner alt: ny post på 40 dager | 40 dager | +20 dager | EO-U73 ledd 2 |
-| RT-35 | 10 dager. Løsningen viser at det er 10 dager mindre, og totalentreprenøren bekrefter | Godkjenner alt: ny post på 10 dager | 10 dager | −10 dager | EO-U73 ledd 2 og 3. **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83) |
+| RT-35 | 10 dager. Løsningen viser at det er 10 dager mindre, og totalentreprenøren bekrefter | Godkjenner alt: ny post på 10 dager | 10 dager | −10 dager | EO-U73 ledd 2 og 3. **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83). **Endret 2.1.2027:** kravet kan ikke sendes, heller ikke etter en bekreftelse ([EO-U100](../plans/vedtak.md#eo-u100)) |
 | RT-36 | 40 dager | Ny post på 0 dager i en ny endringsordre | 0 dager | −20 dager | EO-U73 ledd 2, EO-U49 punkt 39. **Endret 1.1.2027:** byggherren må bekrefte, for oppgjøret blir lavere enn det som står (EO-U83) |
 | RT-37 | 0 dager | Kravet tas ikke imot | 20 dager | 0 dager | HF-U35 punkt 5 |
 
@@ -297,6 +297,9 @@ bli, og da blir den 0 kr. Det samme gjelder 0 dager.
 
 - **A (anbefalt):** Posten eller dagene blir 0. Avslag er et eget valg, og da står det som før.
 - **B:** 0 er et avslag, og posten eller dagene står som før.
+
+**Endret 2.1.2027:** Byggherren kan ikke lenger svare 0 kr for en post eller 0 dager i saken. De avslår, eller sender en ny
+endringsordre ([EO-U100](../plans/vedtak.md#eo-u100)).
 
 **Avgjort: A.** Det følger av EO-U73 ledd 2: 0 er det posten skal bli. Brevet viser forskjellen,
 «180 000 kr mindre enn før». Mot et krav om et mindre fradrag kan byggherren ikke svare 0 kr, fordi

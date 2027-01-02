@@ -225,7 +225,8 @@
     "EO-U90",
     "KA-U98",
     "VS-U189",
-    "VS-U190"
+    "VS-U190",
+    "EO-U100"
   ],
   "venter_paa": [
     "#1299",
@@ -388,6 +389,11 @@
       "dato": "2027-01-01",
       "forhold": "VS-U190, #3710",
       "hva": "D-21: advarselen viser alle varsler etter punkt 34.3.3 og 34.4 som svaret på kravet ikke gjelder."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "EO-U100, #3303",
+      "hva": "D-13: svaret kan ikke lenger være lavere enn det som står i endringsordren, heller ikke etter en bekreftelse."
     }
   ]
 }
