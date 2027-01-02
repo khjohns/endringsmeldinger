@@ -208,7 +208,7 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
           sak: 'KOE-2',
           navn: 'K2-x',
           spor: 'frist',
-          frister: [frist(1, 40), frist(2, 5)],
+          frister: [frist(1, 40)],
         },
         utstedt(
           'EO-2',
@@ -348,10 +348,10 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       const linjer = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'KOE-2');
       expect(linjer.filter((l) => /trekker kravet|^Med .+ blir /.test(l)).slice(-4)).toEqual([
         'Frist 2 Overtakelse: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i brev 2 av 20. september 2026. Trekket endrer ikke fristforlengelsen i endringsordren.',
-        'Med kravet blir fristforlengelsen 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.',
+        'Med kravet blir fristforlengelsen i F2 i endringsordre EO-1 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.',
         // Det neste brevet sier ikke noe om fristen: Posten kan være gjort opp i en annen sak.
-        'Med kravet blir fristforlengelsen 13 dager for frist 3 Mekanisk ferdigstillelse. Det er 8 dager mer enn før.',
-        'Med byggherrens svar blir fristforlengelsen 8 dager for frist 3 Mekanisk ferdigstillelse. Det er 3 dager mer enn før.',
+        'Med kravet blir fristforlengelsen i F2 i endringsordre EO-1 13 dager for frist 3 Mekanisk ferdigstillelse. Det er 8 dager mer enn før.',
+        'Med byggherrens svar blir fristforlengelsen i F2 i endringsordre EO-1 8 dager for frist 3 Mekanisk ferdigstillelse. Det er 3 dager mer enn før.',
       ]);
     });
 

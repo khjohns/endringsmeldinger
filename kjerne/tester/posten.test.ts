@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import {
+  medBestridteUtsagn,
   sperrenForPosten,
   type LestAnnenSak,
   type LestEndringsordre,
@@ -17,7 +18,7 @@ import { postene, type SakenForPostene } from '../kommandoer/poster.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { BestridtUtsagn } from '../typer.ts';
 import { bestridelseneIEndringsordren } from '../utledning/endringsordre.ts';
-import { utsagneneDetGjelder } from '../utledning/oppgjoeret.ts';
+import { utsagneneDetGjelder, utsagneneFristenGjelder } from '../utledning/oppgjoeret.ts';
 import { KJERNE } from '../versjon.ts';
 import type { Bane } from './bane.ts';
 import type { Handling } from './klient.ts';
@@ -108,31 +109,27 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
   });
 
   /**
-   * To poster, der F1 står uendret i det nye kravet, så KOE-2 bare bestrider F2. Avslaget er godtatt, og byggherren svarer `dager`.
+   * To poster, der det nye kravet bare gjelder F2. Avslaget er godtatt, og byggherren svarer `dager`.
    */
   const bareF2ErKrevd = (dager: number[]): Handling[] => [
     endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
     bestridelsen(2, 1, ['F1', 'F2']),
     fristkravet(2, [20, 6]),
     trekket(2),
-    fristkravet(2, [10, 6], 'K2-f2'),
-    svaret(2, [0, 0]),
+    fristkravet(2, [null, 6], 'K2-f2'),
+    svaret(2, [0]),
     aksepten(2, 'S2-f'),
     nyttSvar(2, dager, 'S2b', 'S2-f'),
   ];
 
-  it('svaret endrer en post kravet lot stå uendret, og kan ikke godtas når en nyere sak bestrider den (EO-U92 tilfelle 1, VS-U146 punkt 12)', async () => {
-    const steg = bareF2ErKrevd([8, 5]);
-    expect(await avvisningen([...steg, ...I_KOE_3], AKSEPTEN)).toMatchObject({
-      regel: 'UTSAGNET_ER_BESTRIDT',
-      melding: expect.stringContaining(BESTRIDT_I_KOE_3),
-    });
-    expect(await avvisningen(steg, AKSEPTEN)).toBeNull();
-  });
-
   it('avvisningen nevner alle postene den andre saken bestrider', async () => {
     const steg = [
-      ...bareF2ErKrevd([8, 5]),
+      endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
+      bestridelsen(2, 1, ['F1', 'F2']),
+      fristkravet(2, [20, 6]),
+      svaret(2, [0, 0]),
+      aksepten(2, 'S2-f'),
+      nyttSvar(2, [8, 5], 'S2b', 'S2-f'),
       bestridelsen(3, 1, ['F1', 'F2']),
       fristkravet(3, [18, 9]),
     ];
@@ -141,11 +138,8 @@ describe('aksepten når posten kan være bestridt i en annen sak (EO-U92)', () =
     );
   });
 
-  it.each([
-    ['bekrefter dagene i', [10, 5]],
-    ['avslår kravet om', [0, 5]],
-  ])('svaret %s posten den nyere saken bestrider, og kan godtas', async (_, dager) => {
-    expect(await avvisningen([...bareF2ErKrevd(dager), ...I_KOE_3], AKSEPTEN)).toBeNull();
+  it('svaret gjelder ikke posten den nyere saken bestrider, og kan godtas', async () => {
+    expect(await avvisningen([...bareF2ErKrevd([5]), ...I_KOE_3], AKSEPTEN)).toBeNull();
   });
 
   it('AK-07: svaret som gir alt som er krevd, kan heller ikke godtas mens en nyere sak bestrider posten', async () => {
@@ -172,25 +166,25 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
 
   it('F3 og FF-08F: et nytt krav i den eldre saken stoppes mens en nyere sak bestrider posten', async () => {
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15])];
-    expect(await avvisningen(steg, fristkravet(2, [16, 3], 'K2-f2'))).toEqual({
+    expect(await avvisningen(steg, fristkravet(2, [16], 'K2-f2'))).toEqual({
       regel: 'UTSAGNET_ER_BESTRIDT',
       melding: `${BESTRIDT_I_KOE_3} Kravet kan ikke sendes så lenge posten er bestridt der.`,
     });
   });
 
   it('FF-08: kravet tas imot når ingen annen sak bestrider posten', async () => {
-    expect(await avvisningen(trukket, fristkravet(2, [16, 3], 'K2-f2'))).toBeNull();
+    expect(await avvisningen(trukket, fristkravet(2, [16], 'K2-f2'))).toBeNull();
   });
 
-  it('EO-U84: fristen i posten en annen sak bestrider, kan stå uendret i kravet om en annen post', async () => {
+  it('EO-U84: et krav om en annen post kan sendes når en annen sak bestrider F1', async () => {
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15])];
-    expect(await avvisningen(steg, fristkravet(2, [10, 7], 'K2-f2'))).toBeNull();
+    expect(await avvisningen(steg, fristkravet(2, [null, 7], 'K2-f2'))).toBeNull();
   });
 
   it('en ny endringsordre har gjort opp posten i den nyere saken', async () => {
     const eo2 = endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 12, ['K3-f'])] });
     const steg = [...trukket, bestridelsen(3, 1, ['F1']), fristkravet(3, [15]), eo2];
-    expect(await avvisningen(steg, fristkravet(2, [16, 3], 'K2-f2'))).toEqual({
+    expect(await avvisningen(steg, fristkravet(2, [16], 'K2-f2'))).toEqual({
       regel: 'UTSAGNET_ER_GJORT_OPP',
       melding: behandletIKoe3('Kravet kan derfor ikke sendes her.'),
     });
@@ -205,7 +199,7 @@ describe('kravet når en annen sak har bestridt posten (EO-U76 punkt 4)', () => 
       bestridelsen(4, 2, ['A1']),
       fristkravet(4, [15]),
     ];
-    const eldste = fristkravet(2, [16, 3], 'K2-f2');
+    const eldste = fristkravet(2, [16], 'K2-f2');
     expect((await avvisningen(steg, eldste))?.regel).toBe('UTSAGNET_ER_GJORT_OPP');
     // Saken som bestrider avslaget, er den eneste som bestrider posten nå.
     expect(await avvisningen(steg, fristkravet(4, [14], 'K4-f2'))).toBeNull();
@@ -271,10 +265,11 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
       )
     );
     const koe2 = k.sak('KOE-2');
+    const u = utledJournal(await koe2.journal(), KJERNE);
     return sperrenForPosten(
-      kommando,
+      medBestridteUtsagn(kommando, u),
       koe2.sakId,
-      utledJournal(await koe2.journal(), KJERNE),
+      u,
       endre({ sakId: eo.sakId, ...(await lest(eo)), saker }),
       KJERNE
     );
@@ -372,7 +367,8 @@ describe('EO-saken kjernen prøver kravet og aksepten mot', () => {
   });
 });
 
-describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
+// Arbeidsvalg 2 i https://github.com/khjohns/endringsmeldinger/issues/3325#issuecomment-8300503822.
+describe('utsagnene en frist i kravet gjelder (EO-U73, EO-U96)', () => {
   const utsagnet = (id: string, ...frister: [number, number][]): BestridtUtsagn => ({
     id,
     spor: 'frist',
@@ -390,42 +386,33 @@ describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
         }
       : {}),
   });
-  const kravet = (...frister: [number, number][]) => ({
-    spor: 'frist' as const,
-    innhold: {
-      frister: frister.map(([id, dager]) => ({ frist_id: id, navn: 'Fristen', dager })),
-    },
-  });
   const f1 = utsagnet('F1', [1, 10]);
   const f2 = utsagnet('F2', [2, 3]);
+  const f3 = utsagnet('F3', [1, 5]);
   const a1 = utsagnet('A1');
 
   it.each([
-    ['en endret frist gjelder posten med fristen', [f1, f2], kravet([1, 20], [2, 3]), ['F1']],
-    ['ingen endret frist gjelder ingen post', [f1, f2], kravet([1, 10], [2, 3]), []],
-    [
-      'en frist ingen av postene har, gjelder alle',
-      [f1, f2],
-      kravet([1, 10], [2, 3], [3, 5]),
-      ['F1', 'F2'],
-    ],
-    ['et avslag uten post har ingen dager som står', [f1, a1], kravet([1, 20]), ['F1', 'A1']],
-    [
-      'dagene i to poster for samme frist legges sammen',
-      [f1, utsagnet('F3', [1, 5])],
-      kravet([1, 15]),
-      [],
-    ],
-  ] as const)('%s', (_, bestridt, krav, gjelder) => {
-    expect(utsagneneDetGjelder(bestridt, { krav }).map((b) => b.id)).toEqual(gjelder);
+    ['gjelder posten med fristen', [f1, f2], 1, ['F1']],
+    ['gjelder det eneste som er bestridt, når ingen post har den', [f1], 3, ['F1']],
+    ['kan gjelde begge når ingen av postene har den', [f1, f2], 3, null],
+    ['kan gjelde posten eller et avslag uten en post', [f1, a1], 1, null],
+    ['gjelder to poster samlet når begge har den', [f1, f3], 1, ['F1', 'F3']],
+    ['er uklar når en av postene med den ikke er bestridt lenger', [f1, f3], 1, null, 'F3'],
+  ] as const)('en frist %s', (_, bestridt, fristId, gjelder, over?: string) => {
+    const utsagnene = utsagneneFristenGjelder(
+      { frist_id: fristId, navn: 'Fristen' },
+      bestridt,
+      (b) => b.id === over
+    );
+    expect(utsagnene?.map((b) => b.id) ?? null).toEqual(gjelder);
   });
 
-  it('avslaget på en uendret frist gjelder ikke posten med den', async () => {
+  it('avslaget gjelder ikke posten det ikke er krevd noe for', async () => {
     const k = await kjoert([
       endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
       bestridelsen(2, 1, ['F1', 'F2']),
-      fristkravet(2, [10, 6]),
-      svaret(2, [0, 0]),
+      fristkravet(2, [null, 6]),
+      svaret(2, [0]),
     ]);
     const u = await utledningen(k, 'KOE-2');
     const { gjeldendeKrav: krav, gjeldendeSvar: avslag } = u.spor.frist;
@@ -449,36 +436,30 @@ describe('avslaget på et fristkrav mot flere utsagn', () => {
         ],
       }),
       bestridelsen(2, 1, ['A1', 'A2']),
-      fristkravet(2, [20]),
+      fristkravet(2, [20], 'K2-f', { bestrider: ['A1', 'A2'] }),
       svaret(2, [0]),
     ];
     expect(await bestrider(steg, 'KOE-2')).toEqual(['A1', 'A2']);
     expect(await bestrider([...steg, aksepten(2, 'S2-f')], 'KOE-2')).toEqual([]);
   });
 
-  it.each([
-    ['avslår', [0, 0]],
-    ['bekrefter dagene i', [10, 0]],
-  ])(
-    'brevet som %s en post kravet lot stå uendret, omtaler den ikke (EO-U84)',
-    async (_, dager) => {
-      const k = await kjoert([
-        endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
-        bestridelsen(2, 1, ['F1', 'F2']),
-        fristkravet(2, [20, 6]),
-        trekket(2),
-        fristkravet(2, [10, 7], 'K2-f2'),
-        bestridelsen(3, 1, ['F1']),
-        fristkravet(3, [18]),
-        endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 14, ['K3-f'])] }),
-        svaret(2, dager),
-      ]);
-      const brevet = JSON.stringify((await k.sak('KOE-2').journal()).at(-1)!.data.brevtekst);
-      expect(brevet).toContain('F2 i endringsordre EO-1 står som før.');
-      expect(brevet).not.toContain('F1');
-      expect(brevet).not.toContain('samme som før');
-    }
-  );
+  it('brevet med avslaget omtaler ikke en post det ikke er krevd noe for (EO-U84)', async () => {
+    const k = await kjoert([
+      endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
+      bestridelsen(2, 1, ['F1', 'F2']),
+      fristkravet(2, [20, 6]),
+      trekket(2),
+      fristkravet(2, [null, 7], 'K2-f2'),
+      bestridelsen(3, 1, ['F1']),
+      fristkravet(3, [18]),
+      endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 14, ['K3-f'])] }),
+      svaret(2, [0]),
+    ]);
+    const brevet = JSON.stringify((await k.sak('KOE-2').journal()).at(-1)!.data.brevtekst);
+    expect(brevet).toContain('F2 i endringsordre EO-1 står som før.');
+    expect(brevet).not.toContain('F1');
+    expect(brevet).not.toContain('samme som før');
+  });
 });
 
 describe('vederlagskravet og postene det gjelder (EO-U75)', () => {

@@ -9,7 +9,7 @@ import { enighetsveien } from '../kommandoer/handlinger.ts';
 import { lesJournal } from '../format/leser.ts';
 import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
-import { fristeneSomErKrevd } from '../utledning/krevdefrister.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { forlengelseneISakene } from '../utledning/forlengelsene.ts';
 import type { Handling } from './klient.ts';
 import {
@@ -494,12 +494,12 @@ describe('fristen', () => {
   });
 
   describe('F1 og F2 gjelder hver sin frist', () => {
-    const krevd = (dager: number[]): Handling[] => [
+    const krevd = (dager: (number | null)[]): Handling[] => [
       endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 5)] }),
       bestridelsen(2, 1, ['F1', 'F2']),
       fristkravet(2, dager),
     ];
-    const avslaatt = [...krevd([10, 12]), svaret(2, [0, 0])];
+    const avslaatt = [...krevd([null, 12]), svaret(2, [0])];
     const godtattMedF1 = { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] };
 
     it('TB-20: bestridelsen av F1 trekkes når avslaget godtas', async () => {
@@ -516,12 +516,6 @@ describe('fristen', () => {
       expect(await regelen(steg, bestridelsen(3, 1, ['F1']))).toBe('UTSAGNET_ER_BESTRIDT');
       const trukket = [...steg, trekketAvBestridelsen(2, ['F1'])];
       expect(await regelen(trukket, bestridelsen(3, 1, ['F1']))).toBeNull();
-    });
-
-    it('et svar som endrer F1, kan ikke godtas i samme brev som bestridelsen av F1 trekkes', async () => {
-      const endret = [...krevd([10, 12]), svaret(2, [3, 0])];
-      expect(await regelen(endret, godtattMedF1)).toBe('KRAVET_GJELDER_POSTEN');
-      expect(await regelen(endret, trekketAvBestridelsen(2, ['F1']))).toBe('KRAVET_GJELDER_POSTEN');
     });
 
     it('kravet om F1 trekkes med bestridelsen, og kravet om F2 fortsetter', async () => {
@@ -554,7 +548,9 @@ describe('fristen', () => {
 
         Frist 2 Overtakelse: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i brev 2 av 20. september 2026. Trekket endrer ikke fristforlengelsen i endringsordren.
 
-        Med kravet blir fristforlengelsen 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.
+        Kravet gjelder post F2 i endringsordre EO-1.
+
+        Med kravet blir fristforlengelsen i F2 i endringsordre EO-1 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.
 
         Totalentreprenørens begrunnelse
         4 Ikke lenger bestridt
@@ -591,7 +587,7 @@ describe('fristen', () => {
           avslag: [{ gjelder: 'K4-f', navn: 'A1' }],
         }),
         bestridelsen(2, 1, ['F1', 'A1']),
-        fristkravet(2, [14]),
+        fristkravet(2, [14], 'K2-f', { bestrider: ['F1', 'A1'] }),
       ];
       const ny = await medGodtatt(steg, fristkravet(2, [12], 'K2-f2', { bestrider: ['F1'] }));
       expect(await bestrider(ny, 'KOE-2')).toEqual(['F1']);
@@ -602,11 +598,11 @@ describe('fristen', () => {
   });
 
   describe('en frist er ikke krevd når bestridelsen av det den gjaldt, er trukket', () => {
-    /** F1 gjelder frist 1 og F2 frist 2, og kravet lar F1 stå på 10 dager. */
+    /** F1 gjelder frist 1 og F2 frist 2, og kravet gjelder bare F2. */
     const krevd: Handling[] = [
       endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 5)] }),
       bestridelsen(2, 1, ['F1', 'F2']),
-      fristkravet(2, [10, 12]),
+      fristkravet(2, [null, 12]),
     ];
     const utenF1 = trekketAvBestridelsen(2, ['F1']);
     const fristene = (...dager: [number, number][]) =>
@@ -635,29 +631,14 @@ describe('fristen', () => {
       return postene.map((p) => p.gjengir !== undefined);
     };
 
-    it('byggherren kan ikke endre F1 i svaret', async () => {
-      const steg = await medGodtatt(krevd, utenF1);
-      expect(await regelen(steg, svaret(2, [3, 12]))).toBe('FRISTEN_ER_IKKE_KREVD');
-      const [forhold, frist] = svaret(2, [0, 12]).svar as [Data, Data];
-      const blirNull = [{ dager: 0, blir_null: true }, { dager: 12 }];
-      expect(
-        await regelen(steg, {
-          ...svaret(2, [0, 12]),
-          svar: [forhold, { ...frist, frister: blirNull }],
-        })
-      ).toBe('FRISTEN_ER_IKKE_KREVD');
-      for (const dager of [
-        [10, 12],
-        [0, 12],
-      ]) {
-        const svart = await medGodtatt(steg, svaret(2, dager));
-        expect(await perFrist(svart)).toEqual({ 1: 10, 2: 12 });
-        expect(await bestrider(svart, 'KOE-2')).toEqual(['F2']);
-      }
+    it('F1 står på 10 dager når svaret bare gjelder F2', async () => {
+      const svart = await medGodtatt(await medGodtatt(krevd, utenF1), svaret(2, [12]));
+      expect(await perFrist(svart)).toEqual({ 1: 10, 2: 12 });
+      expect(await bestrider(svart, 'KOE-2')).toEqual(['F2']);
     });
 
     it('F1 er ikke med i enigheten neste endringsordre gjengir', async () => {
-      const steg = [...krevd, utenF1, svaret(2, [10, 12])];
+      const steg = [...krevd, utenF1, svaret(2, [12])];
       const bareF2 = await medGodtatt(
         steg,
         endringsordren(2, ['KOE-2'], { poster: [endringen('F3', [[2, 12]])] })
@@ -703,13 +684,12 @@ describe('fristen', () => {
         fristkravet(3, [18]),
         endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 18, ['K3-f'])] }),
       ];
-      const svart = await medGodtatt(steg, svaret(2, [10, 12]));
+      const svart = await medGodtatt(steg, svaret(2, [12]));
       expect(await perFrist(svart, ['EO-1', 'EO-2', 'KOE-2', 'KOE-3'])).toEqual({ 1: 18, 2: 12 });
-      expect(await regelen(steg, svaret(2, [3, 12]))).toBe('FRISTEN_ER_IKKE_KREVD');
     });
 
     it('kravet må sendes på nytt når F1 og F2 har dager for den samme fristen', async () => {
-      const steg = [
+      const foer = [
         endringsordren(1, [], {
           poster: [
             fristpost('F1', 1, 10),
@@ -717,9 +697,11 @@ describe('fristen', () => {
           ],
         }),
         bestridelsen(2, 1, ['F1', 'F2']),
-        fristkravet(2, [15, 12]),
       ];
-      expect(await regelen(steg, utenF1)).toBe('FRISTKRAVET_ER_UKLART');
+      // 15 dager samlet er det som står, så frist 1 er ikke krevd.
+      expect(await regelen([...foer, fristkravet(2, [null, 12])], utenF1)).toBeNull();
+      const steg = [...foer, fristkravet(2, [20, 12])];
+      expect(await regelen(steg, utenF1)).toBe('KRAVET_GJELDER_POSTEN');
       const ny = await medGodtatt(
         steg,
         fristkravet(2, [8, 12], 'K2-f2', { bestrider: ['F2'], trekker_bestridelsen: ['F1'] })
@@ -730,10 +712,10 @@ describe('fristen', () => {
     });
 
     it('en frist ingen av postene har, er fortsatt krevd når F1 er ute av kravet', async () => {
-      const ny3 = { nummer: '9', navn: 'Tett bygg', dager: 7 };
+      const ny3 = { nummer: '9', navn: 'Tett bygg', dager: 7, bestrider: ['F2'] };
       const steg = [
         ...krevd.slice(0, 2),
-        fristkravet(2, [], 'K2-f', { frister: [...fristene([1, 10], [2, 12]), ny3] }),
+        fristkravet(2, [], 'K2-f', { frister: [...fristene([1, 20], [2, 12]), ny3] }),
       ];
       expect(await regelen(steg, utenF1)).toBe('KRAVET_GJELDER_POSTEN');
       const ny = await medGodtatt(
@@ -747,7 +729,7 @@ describe('fristen', () => {
       );
       const svart = await medGodtatt(ny, svaret(2, [12, 6]));
       const u = await utledningen(await kjoert(svart), 'KOE-2');
-      expect(fristeneSomErKrevd(u, u.spor.frist.gjeldendeKrav!).map((f) => f.navn)).toContain(
+      expect(innholdIFristen(u.spor.frist.gjeldendeKrav!).frister.map((f) => f.navn)).toContain(
         'Tett bygg'
       );
       expect(await perFrist(svart)).toEqual({ 1: 10, 2: 12 });
@@ -761,14 +743,11 @@ describe('fristen', () => {
     });
 
     it('TB-20: bestridelsen trekkes i samme brev som avslaget godtas, og byggherren svarer på nytt', async () => {
-      const steg = await medGodtatt([...krevd, svaret(2, [0, 0])], {
+      const steg = await medGodtatt([...krevd, svaret(2, [0])], {
         ...aksepten(2, 'S2-f'),
         trekker_bestridelsen: ['F1'],
       });
-      expect(await regelen(steg, nyttSvar(2, [3, 12], 'S3-f', 'S2-f'))).toBe(
-        'FRISTEN_ER_IKKE_KREVD'
-      );
-      const svart = await medGodtatt(steg, nyttSvar(2, [10, 12], 'S3-f', 'S2-f'));
+      const svart = await medGodtatt(steg, nyttSvar(2, [12], 'S3-f', 'S2-f'));
       expect(await perFrist(svart)).toEqual({ 1: 10, 2: 12 });
       expect(await bestrider([...svart, aksepten(2, 'S3-f')], 'KOE-2')).toEqual(['F2']);
     });
@@ -780,9 +759,8 @@ describe('fristen', () => {
       );
       const { forFullmakten, iEndringsordrene } = forlengelseneISakene(saker, 'KOE-2');
       expect(forFullmakten.map((f) => [f.fristId, f.dager])).toEqual([[1, 10]]);
-      // Kravet sier fortsatt 10 dager for frist 1, så visningen av det legger dem ikke til.
       expect(iEndringsordrene.find((f) => f.fristId === 1)).toMatchObject({
-        erstattesAv: ['KOE-2'],
+        erstattesAv: [],
         bestridtAv: [],
       });
     });
@@ -799,9 +777,7 @@ describe('fristen', () => {
       expect(await perFrist([...svart, aksepten(2, 'S3-f')])).toEqual({ 1: 14 });
       const trukket = { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] };
       const utenF1Her = await medGodtatt(steg.slice(0, -1), trukket);
-      expect(await regelen(utenF1Her, nyttSvar(2, [14], 'S3-f', 'S2-f'))).toBe(
-        'FRISTEN_ER_IKKE_KREVD'
-      );
+      expect(await regelen(utenF1Her, nyttSvar(2, [14], 'S3-f', 'S2-f'))).toBe('KRAV_TRUKKET');
     });
 
     it.each([
@@ -814,25 +790,20 @@ describe('fristen', () => {
         svaret(2, [0, 0]),
         { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] },
       ];
-      const svart = await medGodtatt(steg, nyttSvar(2, [0, 11], 'S3-f', 'S2-f'));
+      const svart = await medGodtatt(steg, nyttSvar(2, [11], 'S3-f', 'S2-f'));
       const godtatt = await medGodtatt(svart, { ...aksepten(2, 'S3-f'), ...mer });
-      expect(await regelen(godtatt, nyttSvar(2, [14, 11], 'S4-f', 'S3-f'))).toBe(
-        'FRISTEN_ER_IKKE_KREVD'
-      );
+      expect(await bestrider(godtatt, 'KOE-2')).not.toContain('F1');
       expect(await perFrist(godtatt)).toEqual({ 1: 10, 2: 11 });
     });
 
-    it('byggherren kan ikke endre F1 i det subsidiære svaret, og dagene er ikke med i grunnlaget', async () => {
+    it('dagene for F1 er ikke med i grunnlaget når varselet om F2 kom for sent', async () => {
       const steg = [...krevd, utenF1];
-      const forSent = (f1: number): Handling => {
-        const [forhold, frist] = svaret(2, [f1, 12]).svar as [Data, Data];
-        return {
-          ...svaret(2, [f1, 12]),
-          svar: [forhold, { ...frist, varsel_i_tide: false }],
-        };
+      const [forhold, frist] = svaret(2, [12]).svar as [Data, Data];
+      const forSent: Handling = {
+        ...svaret(2, [12]),
+        svar: [forhold, { ...frist, varsel_i_tide: false }],
       };
-      expect(await regelen(steg, forSent(7))).toBe('FRISTEN_ER_IKKE_KREVD');
-      const k = await kjoert(await medGodtatt(steg, forSent(10)));
+      const k = await kjoert(await medGodtatt(steg, forSent));
       const saker = await Promise.all(
         ['EO-1', 'KOE-2'].map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
       );
@@ -841,12 +812,12 @@ describe('fristen', () => {
     });
 
     it('et svar i et dokument med en eldre dato endrer ikke F1', async () => {
-      const steg = [...krevd, utenF1, svaret(2, [10, 12])];
+      const steg = [...krevd, utenF1, svaret(2, [12])];
       const medDokumentet = await medGodtatt(steg, {
         handling: 'brev',
         sak: 'KOE-2',
         navn: 'S0',
-        svar: [{ ...(svaret(2, [3, 12]).svar as Data[])[1], navn: 'S0-f' }],
+        svar: [{ ...(svaret(2, [3]).svar as Data[])[1], navn: 'S0-f' }],
         sendt: '2026-09-20',
       });
       expect(await perFrist(medDokumentet)).toEqual({ 1: 10, 2: 12 });
