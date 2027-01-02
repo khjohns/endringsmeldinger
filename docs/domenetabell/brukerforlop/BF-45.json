@@ -434,6 +434,11 @@
       "dato": "2027-01-01",
       "forhold": "Oppdragsgiver 01.01 i #3417",
       "hva": "U-16: veiledningen om punkt 33.7 og punkt 5 står én gang, og bare i det åpne brevet."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "GFK-U55, #3746",
+      "hva": "U-10 og D-13: fullmakten regnes av alle dagene, og ikke bare av hverdagene."
     }
   ],
   "prototype": {

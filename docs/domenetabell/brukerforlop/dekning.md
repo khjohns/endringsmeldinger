@@ -127,6 +127,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U95](../../plans/vedtak.md#eo-u95) | — | — | BF-06 |
 | [EO-U96](../../plans/vedtak.md#eo-u96) | — | — | BF-06 |
 | [EO-U97](../../plans/vedtak.md#eo-u97) | — | — | BF-06 |
+| [EO-U98](../../plans/vedtak.md#eo-u98) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -165,6 +166,7 @@ på kilden, men har ingen kontroller ennå.
 | [GFK-U52](../../plans/vedtak.md#gfk-u52) | — | — | BF-56 |
 | [GFK-U53](../../plans/vedtak.md#gfk-u53) | — | — | BF-56 |
 | [GFK-U54](../../plans/vedtak.md#gfk-u54) | — | — | BF-56 |
+| [GFK-U55](../../plans/vedtak.md#gfk-u55) | — | — | BF-06, BF-20, BF-56 |
 | [GR-U1](../../plans/vedtak.md#gr-u1) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret | — |
 | [GR-U7](../../plans/vedtak.md#gr-u7) | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-08 te-har-mottatt-svaret, BF-44 bh-har-mottatt-kravet, BF-44 te-har-mottatt-svaret, BF-45 bh-har-mottatt-kravet, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-08 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-01V, BF-14 |
 | [GR-U8](../../plans/vedtak.md#gr-u8) | — | BF-44 te-har-mottatt-svaret | — |
@@ -344,6 +346,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U115](../../plans/vedtak.md#lv-u115) | — | — | BF-54 |
 | [LV-U122](../../plans/vedtak.md#lv-u122) | — | BF-44 te-har-mottatt-svaret | BF-14 |
 | [LV-U125](../../plans/vedtak.md#lv-u125) | — | — | BF-55 |
+| [LV-U126](../../plans/vedtak.md#lv-u126) | — | — | BF-06 |
 | [MM-U1](../../plans/vedtak.md#mm-u1) | — | — | BF-20 |
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
 | [MM-U9](../../plans/vedtak.md#mm-u9) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |

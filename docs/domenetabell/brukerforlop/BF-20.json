@@ -265,7 +265,8 @@
     "VS-U181",
     "KA-U97",
     "VS-U185",
-    "VS-U186"
+    "VS-U186",
+    "GFK-U55"
   ],
   "venter_paa": [
     "#1427"
@@ -397,6 +398,11 @@
       "dato": "2027-01-01",
       "forhold": "VS-U146, #3687",
       "hva": "U-2: fristen sier at byggherren har godkjent dagene, også ved sammenfall. Er sammenfallet betinget, står det at dagene bare er godkjent subsidiært."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "GFK-U55, #3746",
+      "hva": "S-2: fullmakten regnes av alle dagene, og ikke bare av hverdagene."
     }
   ]
 }

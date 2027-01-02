@@ -27250,7 +27250,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u76" },
 ]
 folge = '''
-**Lesning, og ikke oppdragsgivers ord:** (a) Den samme regelen gjelder poster om vederlag og frist, og avslag: I en åpen sak avslutter et trekk eller et godtatt avslag bare bestridelsen av de postene og avslagene som dermed mister sitt siste krav, eller der totalentreprenøren uttrykkelig trekker bestridelsen. Skjemaet spør om hver bestridelse som står igjen uten krav (EO-U76 punkt 1, EO-U95). En frist som står uendret, er ikke et krav (EO-U84). Gjelder kravet flere poster samlet, mister alle kravet samtidig (EO-U73). Legges godtakelsen til i ettertid, gjelder EO-U76 punkt 2. (b) Avsluttes saken fordi totalentreprenøren også godtar at forholdet er avslått, er bestridelsen over for alle postene (OV-U151). (c) Hadde F1 først et krav, og skal den tilbake til dagene som står, trekker totalentreprenøren kravet om F1 uttrykkelig i den nye versjonen av kravet, og brevet sier det (VS-U88 punkt 14, OV-U115 punkt 21). En ny versjon uten det uttrykkelige trekket avvises, fordi en frist som står uendret, ikke er et krav (EO-U84). Var kravet om F1 det eneste i fristkravet, trekker de hele fristkravet i stedet. Trekket av kravet avslutter bestridelsen av F1 som i (a), og skjemaet sier at F1 da ikke lenger er bestridt. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#post-uten-krav) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+**Godkjent av oppdragsgiver 2.1** ([8301524283](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8301524283)), ordrett: «Forklar 8 nærmere. Ellers som anbefalt på alle og ja til fletting (samle-merge hvis det er hensiktsmessig)». Det gjelder spørsmål 6 og 7 i [8294998767](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8294998767), der «ja» og A var anbefalt. **Regelen for både penger og dager**, ordrett fra spørsmål 6: «Trekker totalentreprenøren et krav, eller godtar de at det er avslått, er bestridelsen over for postene som da ikke har noe krav igjen. De andre postene er fortsatt bestridt til totalentreprenøren trekker bestridelsen eller en ny endringsordre gjør dem opp. Skjemaet spør om hver bestridt post som står igjen uten krav.» **Kravet for én post trekkes i en ny versjon av kravet.** Eksempelet, ordrett fra spørsmål 7: «Endringsordren ga 10 dager i post F1. Totalentreprenøren krevde 20 dager, og trekker så kravet om F1 i en ny versjon. Er F1 fortsatt bestridt?» Svaret er A, ordrett derfra: «Nei. Trekker de kravet, er uenigheten om F1 over, og skjemaet sier det før de sender.» **Forkastet**, ordrett derfra: «Ja. Skjemaet spør om bestridelsen også skal trekkes.» **Kjent ulempe**, ordrett derfra: «Lot de F1 stå på 10 dager fra starten, er posten fortsatt bestridt. To like krav får da ulikt utfall.» **Lesning, og ikke oppdragsgivers ord:** (a) «Postene som da ikke har noe krav igjen» er postene som mister sitt siste krav. En post totalentreprenøren ikke har krevd noe for, er en av «de andre postene», som F1 i vedtaket. En frist som står uendret, er ikke et krav (EO-U84). Gjelder kravet flere poster samlet, mister alle kravet samtidig (EO-U73). Regelen gjelder også når det bestridte er et avslag (EO-U76 punkt 1, EO-U95). Legges godtakelsen til i ettertid, gjelder EO-U76 punkt 2. (b) Avsluttes saken fordi totalentreprenøren også godtar at forholdet er avslått, er bestridelsen over for alle postene (OV-U151). (c) Trekket i den nye versjonen er uttrykkelig, og brevet sier det (VS-U88 punkt 14, OV-U115 punkt 21). En ny versjon der F1 bare er satt tilbake til dagene som står, uten trekket, avvises, fordi en frist som står uendret, ikke er et krav (EO-U84). Var kravet om F1 det eneste i fristkravet, trekker de hele fristkravet i stedet. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-01.md#post-uten-krav) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -27262,6 +27262,38 @@ Endringsordren gir 10 dager i post F1 og 5 dager i post F2. Totalentreprenøren 
 navn = "B"
 tekst = '''
 Endringsordren gir 10 dager i post F1 og 5 dager i post F2. Totalentreprenøren bestrider begge i sak 2. I kravet lar de F1 stå på 10 dager og krever 12 for F2. Byggherren avslår, og totalentreprenøren godtar avslaget. Er F1 fortsatt bestridt? Nei. Bestridelsen er over for begge, fordi det ikke står igjen noe krav.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U98"
+dato = 2027-01-02
+hvem = "oppdragsgiver"
+kilde = ["#3325", "#3670"]
+klasse = "vedtak"
+designdel = '''
+Hvordan skjemaet lar totalentreprenøren velge.'''
+sporsmal = '''
+Spørsmål 10 i [8294998767](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8294998767), med overskriften «Et krav om 0 dager som blir stående alene», ordrett: «Endringsordren gir 5 dager for frist A og 5 dager for frist B. Totalentreprenøren krever 40 dager for A og vil at B skal bli 0. Så trekker de bestridelsen av dagene for A. Da står bare kravet om 0 dager igjen.» A og B er ordrett derfra, med eksempelet foran. Om valget sto det også, ordrett: «Det sterkeste argumentet mot A: Totalentreprenøren kan ikke rette 5 dager til 0 uten å kreve noe annet samtidig.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 2.1, ordrett: «Forklar 8 nærmere. Ellers som anbefalt på alle og ja til fletting (samle-merge hvis det er hensiktsmessig)» ([8301524283](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8301524283)). A var anbefalt. Valgt: A.'''
+forhold = [
+  { art = "utvider", vedtak = "eo-u96" },
+  { art = "bygger på", vedtak = "hf-u35" },
+]
+folge = '''
+**Kjent ulempe**, ordrett fra spørsmålet: «Totalentreprenøren kan ikke rette 5 dager til 0 uten å kreve noe annet samtidig.» Det er slik også i dag: En kravversjon på bare 0 dager avvises (HF-U35 punkt 5). **Lesning, og ikke oppdragsgivers ord:** (a) Dagene for A og B står i hver sin post, så trekket gjelder bare A. (b) Trekker totalentreprenøren også kravet om B, er hele fristkravet trukket, og B er heller ikke lenger bestridt ([EO-U97](#eo-u97)). De 5 dagene i hver post står. (c) Det nye antallet kan ikke være 0 (HF-U35 punkt 5). Det kan heller ikke være 5, for en frist som står uendret, er ikke et krav (EO-U84). Er antallet lavere enn 5, bekrefter de det (EO-U73 punkt 3). Byggherren svarer på kravet med det nye antallet, også når de alt har svart (EO-U96). (d) Gjenstår det et krav om en annen frist, står kravet om 0 dager, og de trenger ikke å velge. (e) For vederlag oppstår ikke dette. Et krav om 0 kr gjelder bare et fradrag, og det kan stå alene (EO-U81). [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md#null-dager-alene) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3325.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Endringsordren gir 5 dager for frist A og 5 dager for frist B. Totalentreprenøren krever 40 dager for A og vil at B skal bli 0. Så trekker de bestridelsen av dagene for A. Da står bare kravet om 0 dager igjen. Totalentreprenøren velger i samme brev: trekke også kravet om B, eller oppgi et nytt antall dager.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Endringsordren gir 5 dager for frist A og 5 dager for frist B. Totalentreprenøren krever 40 dager for A og vil at B skal bli 0. Så trekker de bestridelsen av dagene for A. Da står bare kravet om 0 dager igjen. Kravet om 0 dager kan stå alene.'''
 forkastet = true
 
 [[gruppe]]
@@ -41674,6 +41706,40 @@ navn = "B"
 tekst = '''
 Fullmakt etter godtatt innsigelse etter punkt 32.2. Er saken fortsatt åpen, er verdien av et krav som falt bort med innsigelsen, ukjent til nytt krav er sendt. Godkjenner byggherren forholdet i mellomtiden, kreves hele fullmaktskjeden. Dette gjelder både vederlaget og fristen.'''
 
+[[gruppe.vedtak]]
+id = "GFK-U55"
+dato = 2027-01-02
+hvem = "oppdragsgiver"
+kilde = ["#3746", "#3670"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 9 i [8294998767](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8294998767), med overskriften «Hvem må godkjenne dager, regnet i kroner», ordrett: «Byggherren godkjenner 14 dager. Dagmulkten er 100 000 kr per hverdag. Hvilken verdi skal avgjøre hvem som må godkjenne svaret?» A og B er ordrett derfra, med spørsmålet foran. Om valget sto det også, ordrett: «Med B må løsningen vite hvilke datoer dagene faller på, ut fra alt som er godkjent i andre saker. Den tellingen har hatt feil i fire runder. Med A kan den slettes, og verdien blir aldri for lav. Det sterkeste argumentet mot A: En leder på et høyere nivå kan måtte godkjenne, selv om den virkelige verdien er innenfor fullmakten. A endrer svaret ditt fra 25. desember, men bare for fullmakten og ikke for forseringen. Claude og Codex er enige.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 2.1, ordrett: «Forklar 8 nærmere. Ellers som anbefalt på alle og ja til fletting (samle-merge hvis det er hensiktsmessig)» ([8301524283](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8301524283)). A var anbefalt. Valgt: A.'''
+forhold = [
+  { art = "endrer", vedtak = "gfk-u29" },
+  { art = "endrer", vedtak = "eo-u77" },
+  { art = "endrer", vedtak = "eo-u49" },
+  { art = "endrer", vedtak = "eo-u50" },
+  { art = "endrer", vedtak = "eo-u52" },
+  { art = "endrer", vedtak = "gr-u39" },
+]
+folge = '''
+**Kjent ulempe**, ordrett fra spørsmålet: «En leder på et høyere nivå kan måtte godkjenne, selv om den virkelige verdien er innenfor fullmakten.» **Lesning av hva svaret endrer, og ikke oppdragsgivers ord:** (a) GFK-U29 punkt 3 og 7: For fullmakten er verdien satsen ganger alle dagene, også søndager og helligdager. Det var regelen når datoen for fristen ikke var registrert, og gjelder nå alltid. Utregningen sier fortsatt at det gir en høyere verdi. Det er det alternativet oppdragsgiver forkastet i GFK-U17 31.10. (b) Fullmakten regnes ikke lenger ut fra dagene i andre saker. Det disse sier om hvilke dager som teller for fullmakten, og hvor de telles fra, gjelder derfor ikke lenger for den: GFK-U29 punkt 7 og 8, EO-U77 punkt 4 første setning, EO-U49 punkt 71 og «Fullmakt og verdi», EO-U50, EO-U52 og GR-U39. (c) EO-U77, arbeidsvalg (b): Et svar om at 10 dager i en endringsordre skal bli 14, teller fortsatt 14 dager og ikke 24. **Står:** Forseringen er uendret. 30 %-grensen regnes av hverdagene, fra fristen med de godkjente dagene i andre saker, også før endringsordren er sendt (GFK-U29 punkt 3, 7 og 8, FO-U10 punkt 12, FO-U12 og EO-U77, arbeidsvalg (a)). Reglene i (b) gjelder fortsatt for den. Datoen følger EO-U77 punkt 1 og 2. Hver frist har sin sats, og verdien er summen (GFK-U29 punkt 4 og 6). Mangler satsen, eller er fristen ikke dagmulktbelagt, kreves ubegrenset fullmakt (GFK-U29 punkt 9, GFK-U34). Alle dagene i en ny endringsordre teller, også dem som er uendret (EO-U88). **Lesning, og ikke oppdragsgivers ord:** (d) Det samme gjelder dagene i en endringsordre, og dagene i et krav brevet ikke svarer på når det godkjenner forholdet (GFK-U29 punkt 2, GFK-U41). (e) Flere dager i en annen sak endrer ikke lenger fullmakten et brev krever mens det venter. GFK-U43 gjelder fortsatt når beløpet endres av andre grunner. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md#dagene-i-fullmakten) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3746.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Byggherren godkjenner 14 dager. Dagmulkten er 100 000 kr per hverdag. Hvilken verdi skal avgjøre hvem som må godkjenne svaret? 1 400 000 kr. Alle 14 dagene teller.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Byggherren godkjenner 14 dager. Dagmulkten er 100 000 kr per hverdag. Hvilken verdi skal avgjøre hvem som må godkjenne svaret? 1 200 000 kr. Bare de 12 hverdagene teller, som i dag.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
 etter = '''
@@ -52317,6 +52383,31 @@ navn = "B"
 tekst = '''
 Som i dag.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U126"
+dato = 2027-01-02
+hvem = "oppdragsgiver"
+kilde = ["#3738", "#3670"]
+klasse = "beslutning"
+bindende_i = ["lv-u84", "eo-u49"]
+sporsmal = '''
+Spørsmål 5 i [8294998767](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8294998767), ordrett: «To setninger som står i tidligere vedtak (#3738). Kan de endres slik? (anbefalt: ja)» De gamle setningene, ordrett derfra: «I dag: «… er enig i beløpet, men ikke i …»» og «I dag: «… slik endringsordren beskriver og omfatter det.»» Hele setningene og når de brukes, står i [8292747175](https://github.com/khjohns/endringsmeldinger/pull/3738#issuecomment-8292747175), del B.'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 2.1, ordrett: «Forklar 8 nærmere. Ellers som anbefalt på alle og ja til fletting (samle-merge hvis det er hensiktsmessig)» ([8301524283](https://github.com/khjohns/endringsmeldinger/issues/3670#issuecomment-8301524283)). «Ja» var anbefalt. Valgt: Ja.'''
+forhold = [
+  { art = "endrer", vedtak = "lv-u84" },
+  { art = "endrer", vedtak = "eo-u49" },
+]
+folge = '''
+Endrer bare ordlyden, i LV-U84 punkt 17 og EO-U49 punkt 19 (fra EO-U22). Budskapet i dem står: Godtakelsen gjelder ikke byggherrens standpunkt til forholdet, og byggherren er ikke enig i mer av forholdet enn det endringsordren beskriver. Når setningene brukes, er også som før. Et sendt brev står som det er (MM-U50). **Lesning, og ikke oppdragsgivers ord:** Den første setningen bruker «godtar» også når det som godtas, er antallet dager eller det som står om varselet. Oppdragsgiver fikk bare vist beløpet. Bygges i #3622.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+To setninger i brevene endres. I brevet der totalentreprenøren godtar et svar, men ikke standpunktet til forholdet: «Totalentreprenøren godtar beløpet, men ikke byggherrens standpunkt til forholdet.» I endringsordren: «Byggherren er enig i forholdet i sak KOE-17 slik det er beskrevet i endringsordren.»'''
 
 [[gruppe.vedtak]]
 id = "GR-U46"
