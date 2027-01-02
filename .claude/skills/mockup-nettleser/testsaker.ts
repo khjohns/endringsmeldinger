@@ -5667,6 +5667,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       const ventet = Math.round((Date.now() - start) / 1000);
       console.log(`Uten svar: utfallet er ukjent etter ${ventet} s`);
       krev(ventet >= 28 && ventet <= 32, `Fristen er ${ventet} s, ikke 30`);
+      // Spørsmål 23 i #3670.
+      krev((await te.getByRole('checkbox', { name: /kontrollert brevet/ }).count()) === 0, 'Avkrysningen står ved «Prøv å sende igjen»');
+      krev((await te.getByText('Settes ved sending').count()) === 1, 'Brevet har en dato selv om utfallet er ukjent');
       await bilderIToBredder(te, `${ut}/uten-svar-i-30-sekunder`);
       await kontrollerAxe(te, 'brevet etter 30 sekunder');
       await sporet(/^Fristforlengelse/).click();
