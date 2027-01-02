@@ -31,6 +31,12 @@ import {
 const regelen = async (steg: readonly Handling[], siste: Handling) =>
   (await avvisningen(steg, siste))?.regel ?? null;
 
+/** Forløpet med `siste`, som er prøvd og godtatt. */
+async function medGodtatt(steg: readonly Handling[], siste: Handling): Promise<Handling[]> {
+  expect(await regelen(steg, siste)).toBeNull();
+  return [...steg, siste];
+}
+
 /** Den låste teksten i det siste brevet i saken. */
 async function brevet(steg: readonly Handling[], sak = 'KOE-2'): Promise<string> {
   const journal = await (await kjoert(steg)).sak(sak).journal();
@@ -101,7 +107,7 @@ describe('vederlaget', () => {
     const angrer = krav([mot('V1', 300_000, { post: 'P1' }), mot('V2', 80_000)], 'K2-v2');
     const steg = [...bareV1, utenV2];
     expect(await bestrider([...steg, angrer], 'KOE-2')).toEqual(['V1', 'V2']);
-    const iKoe3 = [...steg, bestridelsen(3, 1, ['V2'])];
+    const iKoe3 = await medGodtatt(steg, bestridelsen(3, 1, ['V2']));
     expect(await regelen(iKoe3, angrer)).toBe('UTSAGNET_ER_BESTRIDT');
     expect(await bestrider(iKoe3, 'KOE-3')).toEqual(['V2']);
   });
@@ -356,14 +362,14 @@ describe('fristen', () => {
     ])(
       '%s: kravet for F1 alene, godkjent, og dagene i F2 blir til sammen riktig antall dager',
       async (_, f1, f2, krevd, ny, sum) => {
-        const trukket = [...samlet(f1, f2, krevd), bareF1(ny)];
+        const trukket = await medGodtatt(samlet(f1, f2, krevd), bareF1(ny));
         expect(await bestrider(trukket, 'KOE-2')).toEqual(['F1']);
         expect(await dagene([...trukket, svaret(2, [ny])])).toBe(sum);
       }
     );
 
     it('TB-18: det samme antallet må besvares på nytt', async () => {
-      const steg = [...samlet(10, 5, 20), svaret(2, [18]), bareF1(18)];
+      const steg = await medGodtatt([...samlet(10, 5, 20), svaret(2, [18])], bareF1(18));
       expect(await bestrider(steg, 'KOE-2')).toEqual(['F1']);
       const u = await utledningen(await kjoert(steg), 'KOE-2');
       expect(u.spor.frist.gjeldendeSvar).toBeNull();
@@ -376,13 +382,14 @@ describe('fristen', () => {
     });
 
     it('godtas avslaget på kravet for F1, er ingen av postene bestridt', async () => {
-      const steg = [...samlet(10, 5, 20), bareF1(15), svaret(2, [0]), aksepten(2, 'S2-f')];
+      const trukket = await medGodtatt(samlet(10, 5, 20), bareF1(15));
+      const steg = [...trukket, svaret(2, [0]), aksepten(2, 'S2-f')];
       expect(await bestrider(steg, 'KOE-2')).toEqual([]);
       expect(await dagene(steg)).toBe(15);
     });
 
     it('endringsordren erstatter bare F1, og dagene i F2 står', async () => {
-      const steg = [...samlet(10, 5, 20), bareF1(15)];
+      const steg = await medGodtatt(samlet(10, 5, 20), bareF1(15));
       const eo2 = (erstatter?: string[]) =>
         endringsordren(2, ['KOE-2'], {
           poster: [{ ...fristpost('F3', 1, 15, ['K2-f2']), ...(erstatter && { erstatter }) }],
@@ -393,13 +400,13 @@ describe('fristen', () => {
     });
 
     it('M6: kravet sier hvilke poster det gjelder når F2 ikke lenger er bestridt', async () => {
-      const steg = [...samlet(8, 7, 24), bareF1(15)];
+      const steg = await medGodtatt(samlet(8, 7, 24), bareF1(15));
       const nytt = (gjelder?: string[]) =>
         fristkravet(2, [16], 'K2-f3', gjelder ? { bestrider: gjelder } : {});
       expect(await regelen(steg, nytt())).toBe('FRISTKRAVET_ER_UKLART');
       expect(await bestrider([...steg, nytt(['F1'])], 'KOE-2')).toEqual(['F1']);
       expect(await bestrider([...steg, nytt(['F1', 'F2'])], 'KOE-2')).toEqual(['F1', 'F2']);
-      const iKoe3 = [...steg, bestridelsen(3, 1, ['F2'])];
+      const iKoe3 = await medGodtatt(steg, bestridelsen(3, 1, ['F2']));
       expect(await regelen(iKoe3, nytt(['F1']))).toBeNull();
       expect(await regelen(iKoe3, nytt(['F1', 'F2']))).toBe('UTSAGNET_ER_BESTRIDT');
       const trukketIKoe3 = [...iKoe3, trekketAvBestridelsen(3, ['F2'])];
@@ -429,7 +436,7 @@ describe('fristen', () => {
     });
 
     it('brevet sier hvilken post kravet gjelder, og at dagene i F2 kommer i tillegg', async () => {
-      expect(await brevet([...samlet(10, 5, 20), bareF1(15)])).toMatchInlineSnapshot(`
+      expect(await brevet(await medGodtatt(samlet(10, 5, 20), bareF1(15)))).toMatchInlineSnapshot(`
         "1 Forholdet
 
         Påberopt i Brev 1 av 20. september 2026
