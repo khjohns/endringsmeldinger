@@ -66,8 +66,10 @@ export const FORHOLDSSVAR = haerdet({
   // GR-U46: endringsordren for noe nytt i beskrivelsen av pålegget sendes i en egen sak.
   virkningEndringsordrenStaar:
     'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak.',
-  virkningValgene:
-    'Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold. Kravene om vederlag og frist står for seg.',
+  // KA-U87, designdelen.
+  valgene:
+    'Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold.',
+  kraveneStaarForSeg: 'Kravene om vederlag og frist står for seg.',
   virkningFrafall:
     'Pålegget er frafalt, og forholdet er avklart. Kravene om vederlag og frist for det utførte arbeidet behandles i saken.',
   virkningSubsidiaertAvslag:

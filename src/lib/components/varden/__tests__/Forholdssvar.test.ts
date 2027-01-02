@@ -423,6 +423,9 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
       /Totalentreprenøren kan godta at varselet etter punkt\s32\.2 kom for sent\./
     );
     expect(virkning).toContain('Kravene i saken faller da bort, men saken er fortsatt åpen.');
+    // KA-U87, designdelen, og U-7 i BF-08.
+    expect(virkning).toContain('Valgene avgjør om svaret stemmer med påberopelsen');
+    expect(virkning).not.toContain('står for seg');
     expect(virkning).not.toContain('da avsluttes saken');
   });
 

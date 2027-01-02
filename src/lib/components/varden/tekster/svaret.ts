@@ -462,7 +462,8 @@ export const BREVKONTROLL = haerdet({
   datoSettes: 'Settes ved sending',
   /** Virkningen av sendingen, adskilt fra innholdet (oppdragsgiver 06.11, PR 1650). */
   naarDuSender: 'Når du sender',
-  akseptOmfatter: 'Totalentreprenørens aksept omfatter hele svaret, også at varselet kom for sent.',
+  akseptOmfatter: (mener: MenerOmVarselet) =>
+    `Totalentreprenørens aksept omfatter hele svaret, også at varselet ${FEILET_VED_VARSELET[mener]}.`,
   akseptOmfatterInnsigelsene:
     'Totalentreprenørens aksept omfatter hele svaret, også innsigelsene mot varslene.',
   kontrollert: 'Jeg har kontrollert brevet',

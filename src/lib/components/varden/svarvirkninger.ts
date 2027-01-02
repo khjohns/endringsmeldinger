@@ -7,7 +7,7 @@ import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
 import { kravposterI, svarenePaaKravpostene } from '#kjerne/spor/vederlag/format.ts';
 import type { Spor, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+import { harForbeholdOmForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { tilfellet } from './forholdssvar';
 import { nyttSvarIUtkastet } from './lesing';
 import { enighetslinjer, senkningslinjer } from './tidligeresvar';
@@ -34,25 +34,28 @@ export function forholdsvirkninger(
         : tilfellet({ resultat, omVarselet }, krav, kjernesak.regler, u) === 'endringsordren_staar'
           ? [FORHOLDSSVAR.virkningEndringsordrenStaar]
           : []),
-      FORHOLDSSVAR.virkningValgene,
+      `${FORHOLDSSVAR.valgene} ${FORHOLDSSVAR.kraveneStaarForSeg}`,
     ];
   }
-  if (!innsigelsen || resultat === 'avslaatt') return [FORHOLDSSVAR.virkningSubsidiaertAvslag];
+  if (!innsigelsen || resultat === 'avslaatt')
+    return [FORHOLDSSVAR.virkningSubsidiaertAvslag, FORHOLDSSVAR.valgene];
   return [
     ...(resultat === 'paalegg_frafalt' ? [FORHOLDSSVAR.virkningSubsidiaertFrafall] : []),
     FORHOLDSSVAR.virkningSubsidiaertEnig(innsigelsen),
+    FORHOLDSSVAR.valgene,
   ];
 }
 
 function kravsvarvirkninger(
-  kjernesak: Kjernesakkontekst,
   svar: Svar,
   etter: Utledning,
-  spor: 'vederlag' | 'frist'
+  spor: 'vederlag' | 'frist',
+  medForbehold: boolean
 ): string[] {
   const innsigelser = svar.standpunkter.flatMap((s) =>
-    s.art === 'rettidighet' && !s.iTide ? [s.hjemmel] : []
+    s.art === 'rettidighet' && !s.iTide ? [s] : []
   );
+  const motFristvarselet = innsigelser.find((s) => s.hjemmel === '33.4');
   const krav = etter.spor[spor].krav.find((k) => k.id === svar.gjelder)!;
   const poster = spor === 'vederlag' ? kravposterI(krav) : [];
   return [
@@ -65,12 +68,14 @@ function kravsvarvirkninger(
     ...(svar.beslutningsgrunnlag.sammenfall
       ? [VIRKNING.sammenfall(spor === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse')]
       : []),
-    ...(kjernesak.forbehold ? [VIRKNING.forbehold] : []),
+    ...(medForbehold ? [VIRKNING.forbehold] : []),
     // KA-U64: varselet etter § 34.4 har ingen virkning.
-    ...(spor === 'vederlag' && innsigelser.some((h) => h !== '34.4')
+    ...(spor === 'vederlag' && innsigelser.some((s) => s.hjemmel !== '34.4')
       ? [BREVKONTROLL.akseptOmfatterInnsigelsene]
       : []),
-    ...(spor === 'frist' && innsigelser.includes('33.4') ? [BREVKONTROLL.akseptOmfatter] : []),
+    ...(spor === 'frist' && motFristvarselet
+      ? [BREVKONTROLL.akseptOmfatter(motFristvarselet.mener ?? 'for_sent')]
+      : []),
   ];
 }
 
@@ -107,14 +112,19 @@ export function svarvirkninger(
   const u = kjernesak.utledning;
   const etter = kjernesak.forhaandsvist(kommando);
   if (!u || !etter) return [];
-  return (['forhold', 'vederlag', 'frist'] as const).flatMap((spor) => {
+  const svarene = (['forhold', 'vederlag', 'frist'] as const).flatMap((spor) => {
     const svar = nyttSvarIUtkastet(u, etter, spor);
+    return svar ? [{ spor, svar }] : [];
+  });
+  // GR-U34: brevet har ikke forbeholdet når det selv svarer på forholdet.
+  const medForbehold = harForbeholdOmForholdet(u, svarene);
+  return svarene.flatMap(({ spor, svar }) => {
     // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
-    if (!svar || erVarselsvar(svar)) return [];
+    if (erVarselsvar(svar)) return [];
     return [
       ...(spor === 'forhold'
         ? forholdsvirkninger(kjernesak, svar, etter)
-        : kravsvarvirkninger(kjernesak, svar, etter, spor)),
+        : kravsvarvirkninger(svar, etter, spor, medForbehold)),
       ...tidligereSvaret(kjernesak, kommando, spor),
     ];
   });

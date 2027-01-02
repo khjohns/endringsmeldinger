@@ -831,10 +831,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get saksbilde() {
       return bilde;
     },
-    /** Brevet setter forbeholdet etter GR-U26 foran et svar på vederlag eller frist (#1393). */
-    get forbehold() {
-      return !!utledning && harForbeholdOmForholdet(utledning, [{ spor: 'vederlag' }]);
-    },
     vederlagsutkastet(utkast: Svarutkast) {
       if (!utledning) return null;
       try {

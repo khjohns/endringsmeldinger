@@ -249,6 +249,71 @@ describe('brevet hos godkjenneren', () => {
     }
   );
 
+  const virkningeneAv = async (journal: Journalrad[], svar: [Spor, Record<string, unknown>][]) => {
+    const kommando = {
+      type: 'brev',
+      svar: svar.map(([spor, vurderinger]) => ({
+        spor,
+        gjelder: krav(journal, spor).id,
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger,
+        resultat: regnUtSvar(
+          spor,
+          vurderinger,
+          { krav: krav(journal, spor), paaberopelse: krav(journal, 'forhold') },
+          KJERNE.regler
+        ),
+        ...(spor === 'vederlag' ? {} : { utdypninger: { [PUNKTET[spor]]: 'Begrunnelsen.' } }),
+      })),
+    };
+    api.hentPakken.mockResolvedValue(
+      pakken({ kommando, brev: lagtFram('Ola Berg', kommando, journal) })
+    );
+    vis(journal);
+    const delen = (await overskrift('Når brevet er sendt')).parentElement!;
+    return [...delen.querySelectorAll('p')].map((p) => p.textContent!);
+  };
+  const PUNKTET = { forhold: FORHOLDSPUNKTET, frist: '33.4' };
+
+  it('mener byggherren at fristvarselet mangler, sier siden ikke at det kom for sent (VS-U146 punkt 12)', async () => {
+    const setningene = await virkningeneAv(medFrist, [
+      [
+        'frist',
+        {
+          frist_varsel_ok: false,
+          mener_om_varselet: 'mangler',
+          spesifisert_krav_ok: true,
+          vilkar_oppfylt: true,
+          frister: [{ dager: 10 }],
+        },
+      ],
+    ]);
+    expect(setningene).toContain(
+      'Totalentreprenørens aksept omfatter hele svaret, også at varselet mangler.'
+    );
+    expect(setningene.join(' ')).not.toContain('kom for sent');
+  });
+
+  it('svarer brevet også på forholdet, sier siden ikke at svaret på det mangler (GR-U34)', async () => {
+    const setningene = await virkningeneAv(medVederlag, [
+      ['forhold', { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }],
+      [
+        'vederlag',
+        {
+          kravposter: [
+            {
+              gjelder: kravposterI(krav(medVederlag, 'vederlag'))[0]!.id,
+              vurdering: 'godkjent',
+              aksepterer: true,
+            },
+          ],
+        },
+      ],
+    ]);
+    expect(setningene).toContain(VALGENE);
+    expect(setningene.join(' ')).not.toContain('Det er ikke registrert svar på påberopelsen');
+  });
+
   it('uten bekreftelsen sendes ingenting, og fokus går til den (GFK-U34 punkt 4)', async () => {
     vis();
     await overskrift('Brev til godkjenning');
