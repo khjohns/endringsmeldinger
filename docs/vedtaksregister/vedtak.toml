@@ -27366,6 +27366,37 @@ tekst = '''
 Endringsordre EO-1 gir 180 000 kr for V1. Totalentreprenøren er uenig og krever 300 000 kr. Byggherren mener nå at 150 000 kr er riktig. Kan et krav eller et svar i saken gi mindre enn det som står? Byggherren kan skrive 150 000 kr rett i svaret, etter en bekreftelse.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "EO-U101"
+dato = 2027-01-02
+hvem = "oppdragsgiver"
+kilde = ["#3767", "#3768"]
+klasse = "vedtak"
+designdel = '''
+Ordlyden i brevet, og hvordan skjemaet viser summen.'''
+sporsmal = '''
+Spørsmål 32 i [8307283145](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145), ordrett: «Hva skal brevet si når to poster gir dager for samme frist?» A og B er ordrett derfra, med spørsmålet foran. Eksempelet er fra prototypen av endringsordreblanketten (#3768): F1 gir 12 dager og F2 gir 3 dager for Ferdigstillelse.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 2.1, ordrett: «Ja til begge anbefalingene, og du kan flette prototypen» ([8307283145](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145)). Valgt: A.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u49" },
+]
+folge = '''
+**Oppdragsgiver fikk opplyst** ([8307283145](https://github.com/khjohns/endringsmeldinger/issues/3767#issuecomment-8307283145)) at dette endrer svaret fra 22.12 om hva brevet skal si. Det svaret er ikke ført som vedtak. **Hva svaret presiserer:** EO-U49 punkt 26 sier at dagene ikke summeres uten videre ved flere KOE-saker (punkt 33.5). Nå sier endringsordren summen når flere av postene i den gir dager for samme frist. Byggherren har da sett summen før sending. **Lesning, og ikke oppdragsgivers ord:** (a) Punkt 26 står ellers. Løsningen vurderer ikke den samlede virkningen på fremdriften. Det gjør byggherren når de setter dagene. (b) Summen er for hver frist. Dager for ulike frister legges ikke sammen. (c) Den gjelder postene i den samme endringsordren, og ikke dager i andre endringsordrer. (d) Dager som ble avklart i et tidligere brev, er med i summen. (e) Skjemaet viser summen. Det krever ikke en egen bekreftelse. (f) Flere poster kan fortsatt gjelde samme frist. (g) OV-U63 står: Den gjelder kravet og svaret i KOE-saken. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2027-01-02.md#dager-for-samme-frist) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3767.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Hva skal brevet si når to poster gir dager for samme frist? «F1 og F2 gir til sammen 15 dager for Ferdigstillelse.» Byggherren ser summen før sending og kan sette dagene ned hvis arbeidene overlapper.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hva skal brevet si når to poster gir dager for samme frist? «Dagene i F1 og F2 er ikke lagt sammen (punkt 33.5).»'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''

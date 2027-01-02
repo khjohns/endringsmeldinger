@@ -1,7 +1,7 @@
 # Regnetabell til vedtakene 2.1.2027
 
-Tabellene til [GFK-U55](../plans/vedtak.md#gfk-u55), [EO-U98](../plans/vedtak.md#eo-u98), [EO-U99](../plans/vedtak.md#eo-u99) og
-[EO-U100](../plans/vedtak.md#eo-u100). Tabellen til
+Tabellene til [GFK-U55](../plans/vedtak.md#gfk-u55), [EO-U98](../plans/vedtak.md#eo-u98), [EO-U99](../plans/vedtak.md#eo-u99),
+[EO-U100](../plans/vedtak.md#eo-u100) og [EO-U101](../plans/vedtak.md#eo-u101). Tabellen til
 [EO-U97](../plans/vedtak.md#eo-u97) står i [regnetabellen til vedtakene 1.1.2027](vurdering-tabeller-til-vedtakene-2027-01-01.md#post-uten-krav).
 
 **Teksten i vedtaket gjelder ved motstrid.** En rad viser bare det som følger av svaret eller et
@@ -95,3 +95,15 @@ Endringsordre 1 gir 180 000 kr for V1, og totalentreprenøren krever 300 000 kr 
 | MS-18 | Lagt til: 180 000 kr | 300 000 kr | Byggherren mener at varselet kom for sent, og ellers at 150 000 kr er riktig | Svaret tas ikke imot. De kan avslå kravet, eller gi mer enn 180 000 kr hvis innsigelsen ikke fører fram | EO-U100, lesning g |
 | MS-19 | Lagt til: Ingen post. Kravet gjelder noe nytt | 300 000 kr | 150 000 kr | Svaret tas imot. Regelen gjelder bare det som står i en endringsordre | EO-U100 |
 | MS-20 | Lagt til: 10 dager | 20 dager | 15 dager. Byggherren mener at de bare måtte forstå 8 dager hvis innsigelsen etter punkt 33.6.1 fører fram | Svaret tas imot med 15 dager, og med at de 10 dagene står hvis innsigelsen fører fram. De 8 dagene kan ikke oppgis | EO-U100, lesning g |
+
+## <a id="dager-for-samme-frist"></a>To poster gir dager for samme frist (EO-U101)
+
+F1 gir 12 dager og F2 gir 3 dager for Ferdigstillelse, i den samme endringsordren. Raden sier fra når noe er annerledes.
+
+| ID | Det som skjer | Endringsordren sier | Følger av |
+| --- | --- | --- | --- |
+| SF-01 | Byggherren sender endringsordren | F1 og F2 gir til sammen 15 dager for Ferdigstillelse | EO-U101 |
+| SF-02 | Lagt til: Byggherren ser summen, mener at arbeidene overlapper, og setter F1 til 10 dager før sending | F1 og F2 gir til sammen 13 dager for Ferdigstillelse | EO-U101 |
+| SF-03 | Lagt til: F1 gir også 6 dager for en delfrist | Til sammen 15 dager for Ferdigstillelse. De 6 dagene står bare i F1 | EO-U101, lesning b |
+| SF-04 | Lagt til: Dagene i F2 ble avklart i et tidligere brev | Til sammen 15 dager for Ferdigstillelse | EO-U101, lesning d |
+| SF-05 | Lagt til: Bare F1 gjelder Ferdigstillelse. En tidligere endringsordre ga 3 dager for den | 12 dager for Ferdigstillelse, uten noen sum | EO-U101, lesning c |
