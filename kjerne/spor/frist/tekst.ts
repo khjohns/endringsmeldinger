@@ -256,11 +256,10 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             : [];
         }),
         ...trukket.map(({ frist, krav }) => {
-          const staaende = staar.get(fristnoekkel(frist));
           return felt(
             ledd(
               ...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)),
-              ...(staaende === undefined ? [] : [BLANKETT.dageneStaar(staaende)])
+              ...(staar.has(fristnoekkel(frist)) ? [BLANKETT.trekketOgEndringsordren] : [])
             )
           );
         }),

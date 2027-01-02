@@ -1247,6 +1247,11 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   // #3325: brevet sier at dagene står når kravet om en frist trekkes (EO-U97).
   ['utledning/oppgjoeret.ts', 'predikat', 'dageneSomStaar', ['spor/frist/tekst.ts:kravetsDeler']],
-  ['FRISTEN_I_BLANKETTEN', 'brevtekst', 'dageneStaar', ['spor/frist/tekst.ts:kravetsDeler']],
+  [
+    'FRISTEN_I_BLANKETTEN',
+    'brevtekst',
+    'trekketOgEndringsordren',
+    ['spor/frist/tekst.ts:kravetsDeler'],
+  ],
   ['spor/frist/format.ts', 'relasjon', 'fristnoekkel', ['spor/frist/tekst.ts:kravetsDeler']],
 ];

@@ -7544,6 +7544,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [['gjelder: krevdI(tidligere)', 'gjelder: []']],
     mal: ['TB-23', 'en ny kravversjon uten kravposten om V2'],
+    forutsetninger: [
+      {
+        test: 'F1 teller én gang når den er bestridt på nytt',
+        melding: 'avvist: UTSAGNET_ER_BESTRIDT',
+      },
+    ],
   },
   {
     id: 'F3175d',
@@ -11281,7 +11287,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['const staaende = new Set(staar.map((p) => p.id));', 'const staaende = new Set<string>();'],
     ],
-    mal: ['byggherren avslår hele kravet'],
+    mal: ['byggherren avslår kravet om den ene fristen'],
   },
   {
     id: 'F3505e',
@@ -11624,6 +11630,12 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['TB-01 og PI-10', 'PI-01', 'TB-19 og TB-24'],
+    forutsetninger: [
+      {
+        test: 'F1 teller én gang når den er bestridt på nytt',
+        melding: 'avvist: UTSAGNET_ER_BESTRIDT',
+      },
+    ],
   },
   {
     id: 'F3325l',

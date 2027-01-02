@@ -175,7 +175,7 @@ export const gjelderFristen = (p: StaaendePost, frist: Omit<Postfrist, 'dager'>)
 /**
  * Utsagnene om fristen der svaret avslår hele kravet mot posten bak dem (EO-U73 ledd 1, EO-U75):
  * kravet om fristene i posten, og om fristene ingen av de bestridte postene har. Er det ingen av
- * dem, er det hele kravet som er avslått.
+ * dem, gjelder ikke svaret posten.
  */
 export function avslaattOmFristen(
   svarene: readonly Dagsvaret[],
@@ -187,7 +187,7 @@ export function avslaattOmFristen(
     somStaar(utsagn).some((p) => gjelderFristen(p, f));
   return omFristen.filter((b) => {
     const beroert = svarene.filter((f) => harFristen([b], f) || !harFristen(omFristen, f));
-    return (beroert.length ? beroert : svarene).every((f) => f.avslaatt);
+    return beroert.length > 0 && beroert.every((f) => f.avslaatt);
   });
 }
 

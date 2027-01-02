@@ -6,7 +6,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { enighetsveien } from '../kommandoer/handlinger.ts';
-import { innholdIFristen } from '../spor/frist/format.ts';
+import { dagsvarene, innholdIFristen } from '../spor/frist/format.ts';
+import { dageneEtterSvaret } from '../utledning/oppgjoeret.ts';
 import { kraveneSomStaar, virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import { lesJournal } from '../format/leser.ts';
 import { rapporten } from '../utledning/rapport.ts';
@@ -263,6 +264,14 @@ describe('fristen', () => {
         [1, 14],
         [2, 8],
       ]);
+    });
+
+    it('avslaget på kravet om F2 gjelder ikke posten med F1, som ikke lenger er i kravet (EO-U97)', async () => {
+      const k = await kjoert([...krevd, utenF1(12), svaret(2, [0])]);
+      const u = await utledningen(k, 'KOE-2');
+      const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor.frist;
+      const { staar } = dageneEtterSvaret(dagsvarene(krav!, svar!), u.bestridelsen!.utsagn);
+      expect(staar.map((p) => p.navn)).toEqual(['F2']);
     });
 
     it('kravet mot et avslag uten en post står igjen når kravet om den andre fristen trekkes (EO-U76 punkt 1)', async () => {
