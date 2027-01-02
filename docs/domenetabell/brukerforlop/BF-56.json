@@ -38,7 +38,8 @@
     "LV-U86",
     "LV-U87",
     "LV-U88",
-    "DL-U17"
+    "DL-U17",
+    "GFK-U55"
   ],
   "venter_paa": [
     "#3038",
@@ -1727,6 +1728,11 @@
       "dato": "2027-01-01",
       "forhold": "EO-U90, #3425",
       "hva": "D-3: godkjenneren bekrefter også at et fradrag ikke blir mindre når det ikke kan regnes ut. Skissen er ikke endret."
+    },
+    {
+      "dato": "2027-01-02",
+      "forhold": "GFK-U55, #3746",
+      "hva": "D-14, G-17 og beløpene i skissen: fullmakten regnes av alle dagene, og en annen sak endrer den ikke. Skissen er ikke endret."
     }
   ]
 }
