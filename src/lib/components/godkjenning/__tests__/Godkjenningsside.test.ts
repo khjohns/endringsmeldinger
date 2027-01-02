@@ -175,7 +175,7 @@ describe('brevet hos godkjenneren', () => {
   const krav = (journal: Journalrad[], spor: Spor) =>
     utledJournal(journal, KJERNE).spor[spor].gjeldendeKrav!;
   const VALGENE =
-    'Valgene avgjør om svaret stemmer med kravet, også når begrunnelsen har et forbehold.';
+    'Valgene i svaret avgjør om det stemmer med kravet, også når svaret har et forbehold.';
   it.each<[Spor, Journalrad[], Record<string, unknown>, string[]]>([
     [
       'forhold',
@@ -183,7 +183,7 @@ describe('brevet hos godkjenneren', () => {
       { resultat: 'godkjent', grunnlag_varslet_i_tide: true },
       [
         'Svaret er en endringsordre.',
-        'Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold. Kravene om vederlag og frist står for seg.',
+        'Valgene i svaret avgjør om det stemmer med påberopelsen, også når svaret har et forbehold. Kravene om vederlag og frist står for seg.',
       ],
     ],
     [

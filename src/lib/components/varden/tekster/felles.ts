@@ -22,7 +22,7 @@ export const BREVSTEG = {
   kontroller: 'Kontroller og send',
   punktene: 'Punktene i brevet',
   /** KA-U87, designdelen (svar 2A 18.11 i #2194): «Når du sender» i svaret på vederlaget og fristen. */
-  valgene: 'Valgene avgjør om svaret stemmer med kravet, også når begrunnelsen har et forbehold.',
+  valgene: 'Valgene i svaret avgjør om det stemmer med kravet, også når svaret har et forbehold.',
 };
 
 /** Et valgfritt spørsmål med radioknapper (oppdragsgiver 17.11 i #2137). */

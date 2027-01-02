@@ -145,7 +145,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     // KA-U87, designdelen, og svar 2A 18.11 i #2194.
     expect(
       brevkontrollen.getByText(
-        'Valgene avgjør om svaret stemmer med kravet, også når begrunnelsen har et forbehold.'
+        'Valgene i svaret avgjør om det stemmer med kravet, også når svaret har et forbehold.'
       )
     ).toBeVisible();
     expect(

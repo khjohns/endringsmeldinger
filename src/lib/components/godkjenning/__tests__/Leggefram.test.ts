@@ -214,7 +214,7 @@ describe('framleggingen', () => {
     await fireEvent.click(screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }));
     const setningene = [
       'Svaret er en endringsordre.',
-      'Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold. Kravene om vederlag og frist står for seg.',
+      'Valgene i svaret avgjør om det stemmer med påberopelsen, også når svaret har et forbehold. Kravene om vederlag og frist står for seg.',
     ];
     expect(screen.getByText(setningene.join(' '))).toBeVisible();
     await skrivForbeholdet();
@@ -231,7 +231,7 @@ describe('framleggingen', () => {
     await skrivForbeholdet();
     await tilBrevet();
     expect(await virkningene()).toEqual([
-      'Valgene avgjør om svaret stemmer med kravet, også når begrunnelsen har et forbehold.',
+      'Valgene i svaret avgjør om det stemmer med kravet, også når svaret har et forbehold.',
       'Svaret samsvarer med totalentreprenørens krav om vederlagsjustering. Totalentreprenøren trenger ikke å godta svaret.',
     ]);
   });

@@ -424,7 +424,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     );
     expect(virkning).toContain('Kravene i saken faller da bort, men saken er fortsatt åpen.');
     // KA-U87, designdelen, og U-7 i BF-08.
-    expect(virkning).toContain('Valgene avgjør om svaret stemmer med påberopelsen');
+    expect(virkning).toContain('Valgene i svaret avgjør om det stemmer med påberopelsen');
     expect(virkning).not.toContain('står for seg');
     expect(virkning).not.toContain('da avsluttes saken');
   });
@@ -810,6 +810,6 @@ it('er endringsordren gitt og beskrivelsen utvidet, sier skjemaet at det nye sen
   await radio('Ingen innsigelse');
   await radio('Enig. Endringsordren i saken står');
   expect(document.querySelector('.virkning')).toHaveTextContent(
-    'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak. Valgene avgjør om svaret stemmer med påberopelsen, også når begrunnelsen har et forbehold.'
+    'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak. Valgene i svaret avgjør om det stemmer med påberopelsen, også når svaret har et forbehold.'
   );
 });
