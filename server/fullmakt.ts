@@ -262,8 +262,8 @@ function kravverdi(
 }
 
 /**
- * Dagmulktene i prosjektet. Leses når svaret legges fram og igjen når det godkjennes, for satsen kan
- * være endret imens (GFK-U43).
+ * Dagmulktene i prosjektet. Leses når svaret legges fram og igjen når det godkjennes, for
+ * fristen kan være rettet imens (GFK-U43).
  */
 export async function lesDagmulktene(foresp: Foresp): Promise<Dagmulktene> {
   const { frister } = await lesKontraktsfrister(foresp);

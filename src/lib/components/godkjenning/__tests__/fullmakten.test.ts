@@ -50,9 +50,9 @@ describe('fullmakten godkjenneren må ha', () => {
         beloep: null,
         deler: [
           { spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'bare_varselet' },
-          { spor: 'frist', kilde: 'kravet', beloep: 60000, ukjent: null },
+          { spor: 'frist', kilde: 'kravet', beloep: 70000, ukjent: null },
         ],
-        frister: [{ fristId: 1, dager: 14, hverdager: 12, sats: 5000, verdi: 60000 }],
+        frister: [{ fristId: 1, dager: 14, sats: 5000, verdi: 70000 }],
       }),
       svar('godkjent')
     );
@@ -78,38 +78,22 @@ describe('fullmakten godkjenneren må ha', () => {
     }
   );
 
-  it('godkjente dager uten hverdager har verdien 0 kr, men kalles ikke et avslag (GFK-U24)', () => {
+  it('kravene brevet ikke svarer på, står med hvorfor de teller og dagmulkten de er regnet av (GFK-U41, GFK-U55)', () => {
     const v = fullmaktsvisning(
       verdi({
-        deler: [{ spor: 'frist', kilde: 'svaret', beloep: 0, ukjent: null }],
-        frister: [{ fristId: 1, dager: 2, hverdager: 0, sats: 50000, verdi: 0 }],
-      }),
-      {}
-    );
-    expect(v.overskrift).toBe('Du må ha fullmakt til å godkjenne brevet');
-    expect(v.forklaringer[0]).not.toContain('ingen beløp eller dager');
-  });
-
-  it('kravene brevet ikke svarer på, står med hvorfor de teller og dagmulkten de er regnet av (GFK-U41, GFK-U17)', () => {
-    const v = fullmaktsvisning(
-      verdi({
-        beloep: 690000,
+        beloep: 740000,
         deler: [
           vederlag({ kilde: 'kravet', beloep: 240000 }),
-          { spor: 'frist', kilde: 'kravet', beloep: 450000, ukjent: null },
+          { spor: 'frist', kilde: 'kravet', beloep: 500000, ukjent: null },
         ],
-        frister: [{ fristId: 1, dager: 10, hverdager: 9, sats: 50000, verdi: 450000 }],
+        frister: [{ fristId: 1, dager: 10, sats: 50000, verdi: 500000 }],
       }),
       svar('godkjent')
     );
     expect(v.forklaringer[0]).toContain('Kravene brevet ikke svarer på, teller');
     expect(v.linjer.map((l) => [l.navn, tall(l.under), tall(l.beloep)])).toEqual([
       ['Kravet om vederlagsjustering', 'Beløpet totalentreprenøren krever', '240 000 kr'],
-      [
-        'Kravet om fristforlengelse',
-        '10 dager gir 9 hverdager × 50 000 kr i dagmulkt',
-        '450 000 kr',
-      ],
+      ['Kravet om fristforlengelse', '10 dager × 50 000 kr i dagmulkt', '500 000 kr'],
     ]);
   });
 

@@ -22,6 +22,7 @@ import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Kontekst } from '../datalag.ts';
 import { betegnelsen as betegnelse } from '../../kjerne/spor/frist/format.ts';
 import {
+  fristtabell,
   lesKontraktsfrister,
   regnSats,
   STANDARDSATSER,
@@ -68,6 +69,28 @@ describe('regnSats', () => {
   it('GFK-U29 punkt 4: et avtalt fast beløp per dag gjelder i stedet for promillen', () => {
     expect(regnSats({ beloepPerDag: 7500 }, 120_000_000)).toBe(7500);
     expect(regnSats({ beloepPerDag: 7500 }, null)).toBe(7500);
+  });
+
+  it('GFK-U20: en frist som ikke er dagmulktbelagt, har ingen sats, også når typen har en', () => {
+    const fristen = (dagmulktbelagt: boolean) => ({
+      frist_id: 1,
+      nummer: null,
+      navn: 'Tett bygg',
+      dato: '2026-12-15',
+      fristtype: 'delfrist' as const,
+      dagmulktbelagt,
+      delens_verdi: null,
+    });
+    const sats = {
+      fristtype: 'delfrist' as const,
+      promille: null,
+      minstebeloep: null,
+      beloep_per_dag: 5000,
+    };
+    const satsen = (dagmulktbelagt: boolean) =>
+      fristtabell([[], [sats], [fristen(dagmulktbelagt)]]).frister[0]!.sats;
+    expect(satsen(true)).toBe(5000);
+    expect(satsen(false)).toBeNull();
   });
 
   it('satsen avrundes til nærmeste øre, halve øre opp, uten flyttallsfeil', () => {

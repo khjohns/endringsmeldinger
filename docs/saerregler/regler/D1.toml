@@ -1941,7 +1941,6 @@ dekning = "utenfor kjernen"
 dekker = [
   "DK:koe_api.bind_vedlegg:51000",
   "DK:koe_api.flytt_vedlegg_til_sak:51000",
-  "DK:koe_api.laas_godkjenningene:51000",
   "DK:koe_api.kontraktsfrister:51000",
   "DK:koe_api.kvittering:51000",
   "DK:koe_api.kvittert_sak:51000",

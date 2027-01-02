@@ -323,7 +323,7 @@ dekker = [
 [[regel]]
 id = "SR-28"
 steg = 8
-regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, vurderes mot endringsordren. Serveren låser EO-saken, leser sakene den omfatter og sakene som har bestridt utsagn i den, og skriver henvisningen i EO-saken i samme transaksjon. To samtidige bestridelser av det samme gir én avvisning. En ny sak som bestrider noe, venter på godkjenningene i prosjektet. Et krav eller en aksept i en sak som bestrider, låser og leser de samme sakene, med EO-saken og saken i stigende saks-ID. Andre brev låser ikke EO-saken, og et krav i en sak som ikke bestrider noe, leser ikke mer."
+regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, vurderes mot endringsordren. Serveren låser EO-saken, leser sakene den omfatter og sakene som har bestridt utsagn i den, og skriver henvisningen i EO-saken i samme transaksjon. To samtidige bestridelser av det samme gir én avvisning. Et krav eller en aksept i en sak som bestrider, låser og leser de samme sakene, med EO-saken og saken i stigende saks-ID. Andre brev låser ikke EO-saken, og et krav i en sak som ikke bestrider noe, leser ikke mer."
 sted = [
   "server/saker.ts:opprettMedPaaberopelse",
   "server/saker.ts:sendKommando",
@@ -337,7 +337,6 @@ tester = [
   "server/tester/bestridelse.test.ts: en annen KOE kan ikke bestride det samme utsagnet, og skriver ingenting",
   "server/tester/bestridelse.test.ts: bestrides det samme utsagnet fra to saker samtidig, lagres bare den ene",
   "server/tester/bestridelse.test.ts: har den ene saken alt fått nummeret sitt, venter bestridelsene på hverandre",
-  "server/tester/bestridelse.test.ts: en ny sak som bestrider en post, venter på godkjenningene i prosjektet, og en ny sak uten bestridelse gjør ikke det (GFK-U43)",
   "server/tester/bestridelse.test.ts: påberopelsen i en sak som alt er opprettet, kan bestride utsagnet",
   "server/tester/bestridelse.test.ts: en EO-sak i et annet prosjekt får samme svar som en som ikke finnes, fra begge inngangene (RV-07)",
   "server/tester/bestridelse.test.ts: et avslag i endringsordren bestrides med kravet i saken endringsordren omfatter",
@@ -351,7 +350,7 @@ tester = [
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["bestridelse og fradrag", "flere saker"]
-dekker = ["M:S3506a", "M:S3506b", "M:S3506d", "M:S3506e", "M:S3506f", "M:S3506g", "M:S3325a", "M:S3325b", "M:S3325c", "M:S3325d", "M:S3325e", "M:S3325f"]
+dekker = ["M:S3506a", "M:S3506b", "M:S3506d", "M:S3506e", "M:S3325a", "M:S3325b", "M:S3325c", "M:S3325d", "M:S3325e", "M:S3325f"]
 
 [[regel]]
 id = "SR-29"
@@ -582,22 +581,22 @@ dekker = ["M:S114"]
 [[regel]]
 id = "SR-51"
 steg = 6
-regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten: dagene i de sendte endringsordrene for datoen, og de godkjente dagene for fullmakten. For fullmakten holdes dagene i saken svaret gjelder, og i posten den bestrider, utenfor."
+regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes i fristtabellen: dagene i de sendte endringsordrene for datoen, og de andre dagene for seg. Fullmakten leser dem ikke."
 sted = ["server/forlengelser.ts:lesForlengelsene"]
-belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 1", "EO-U77 punkt 4", "EO-U73 ledd 2", "GFK-U55"]
+belegg = ["EO-U77 punkt 1", "EO-U77 punkt 2", "GFK-U55"]
 utfall = "med videre"
-endring = "Fullmakten regnes av alle dagene i brevet og trenger ikke forlengelsene i de andre sakene. Datoen i fristtabellen trenger dem fortsatt."
 dekning = "utenfor kjernen"
-tema = ["fristberegning", "fullmakt", "flere saker"]
+tema = ["fristberegning", "flere saker"]
 dekker = ["M:S2999c"]
+tester = ["server/tester/kontraktsfrister.test.ts: MM-U2: en sak kjernen ikke har skrevet, gjør datoen ukjent og nevnes"]
+
 
 [[regel]]
 id = "SR-52"
 regel = "En sak kjernen ikke forstår eller ikke har skrevet, hoppes ikke over når fristene regnes. Den nevnes, og datoen etter forlengelsene er da ukjent."
-sted = ["server/forlengelser.ts:lesForlengelsene", "server/fullmakt.ts:fristgrunnlaget"]
-belegg = ["MM-U43 punkt 1", "GFK-U55"]
+sted = ["server/forlengelser.ts:lesForlengelsene"]
+belegg = ["MM-U43 punkt 1"]
 utfall = "med videre"
-endring = "For fullmakten trengs ikke datoen, så en sak kjernen ikke forstår, gjør ikke verdien ukjent."
 dekning = "utenfor kjernen"
 tema = ["fristberegning", "flere saker"]
 dekker = ["M:S118"]
@@ -608,7 +607,7 @@ regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien 
 sted = ["server/fullmakt.ts:fullmaktsverdi", "server/fullmakt.ts:kravverdi"]
 belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41", "VS-U163 punkt 2"]
 tester = [
-  "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene har verdien i TEs krav, hverdagene ganget med satsen",
+  "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene har verdien i TEs krav, alle dagene ganget med satsen (GFK-U55, DF-10)",
   "server/tester/fullmakt.test.ts: svar bare på vederlag tar ikke med fristkravet",
   "server/tester/fullmaktFristvarsel.test.ts",
 ]
@@ -660,10 +659,7 @@ id = "SR-57"
 regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises det subsidiære standpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
 belegg = ["GFK-U29 punkt 9", "GFK-U29 designdelen", "GFK-U4"]
-tester = [
-  "server/tester/fullmakt.test.ts: ved lik verdi viser fullmakten også søndagen i den subsidiære fristforlengelsen",
-]
-grunn = "GFK-U29 punkt 7 skiller hverdager fra kalenderdager. Ved lik verdi vises alle kalenderdagene med vilkårene, også når den siste dagen er en søndag uten dagmulkt (visningsvalg i #3629)."
+tester = ["server/tester/fullmakt.test.ts: presiseringen 24.09: linjene er fra laget som gir den største verdien, her det subsidiære"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["fullmakt"]
@@ -684,36 +680,32 @@ tema = ["fullmakt", "godkjenning"]
 
 [[regel]]
 id = "SR-59"
-regel = "Verdien av dagene for en frist er satsen ganger hverdagene i forlengelsen. Søndager, helligdager og høytidsdager regnes ikke med. Gjelder kravet flere frister, verdsettes hver for seg, og summen gjelder."
+regel = "Verdien av dagene for en frist er satsen ganger alle dagene, også søndager, helligdager og høytidsdager. Gjelder kravet flere frister, verdsettes hver for seg, og summen gjelder."
 sted = ["server/fullmakt.ts:fristverdi"]
-belegg = ["GFK-U29 punkt 3", "GFK-U29 punkt 6", "GFK-U29 punkt 7", "NS 8407 punkt 40.3", "GFK-U55"]
+belegg = ["GFK-U55", "GFK-U29 punkt 6"]
 utfall = "med videre"
-endring = "Alle dagene teller for fullmakten, også søndager, helligdager og høytidsdager. 30 %-grensen for forsering regnes fortsatt av hverdagene."
-grunn = "GFK-U29 punkt 7 sier også at kalenderdagene brukes når satsen er kjent, men datoen ikke er registrert. Det skjer ikke i dag, fordi hver frist må ha en dato."
 dekning = "utenfor kjernen"
-tema = ["fullmakt", "fristberegning"]
+tema = ["fullmakt"]
 dekker = ["M:S109"]
+tester = ["server/tester/fullmakt.test.ts: DF-01: 14 dager med 100 000 kr per hverdag er 1 400 000 kr"]
+
 
 [[regel]]
 id = "SR-60"
-regel = "Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. Gjelder flere av grunnene, vises den første i denne rekkefølgen. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten hverdager, sats og verdi, også når noen av dem er kjent, og med grunnen."
-sted = ["server/fullmakt.ts:fristverdi"]
-belegg = ["GFK-U29 punkt 9", "VS-U88", "MM-U43 punkt 1", "GFK-U3", "GFK-U20", "KA-U79", "GFK-U55"]
+regel = "Dager for en frist som ikke er registrert, ikke er dagmulktbelagt eller mangler sats, kan ikke verdsettes. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten sats og verdi."
+sted = ["server/fullmakt.ts:fristverdi", "server/kontraktsfrister.ts:fristtabell"]
+belegg = ["GFK-U29 punkt 9", "VS-U88", "GFK-U3", "GFK-U20", "KA-U79"]
 utfall = "med videre"
-endring = "En ukjent dato er ikke lenger en grunn til at dagene ikke kan verdsettes for fullmakten."
 dekning = "utenfor kjernen"
-tema = ["fullmakt", "fristberegning"]
+tema = ["fullmakt"]
 dekker = ["M:S111"]
 
 [[regel]]
 id = "SR-61"
 regel = "Hverdagene telles fra datoen fristen har etter dagene som er avtalt eller godkjent i de andre sakene i kontrakten, også før endringsordren er sendt."
-sted = ["server/fullmakt.ts:fristgrunnlaget", "server/fullmakt.ts:lesFristgrunnlaget"]
 belegg = ["EO-U77 punkt 4", "GFK-U29 punkt 7", "GFK-U29 punkt 8", "GFK-U55"]
-tester = ["server/tester/fullmakt.test.ts"]
 utfall = "faller"
 grunn = "GFK-U55: Alle dagene teller for fullmakten, så datoen trengs ikke. For 30 %-grensen gjelder tellingen fortsatt (EO-U77, arbeidsvalg (a)), se FT-83."
-mangler = "Feil i dag: Dagene i en post en senere endringsordre har erstattet, telles i tillegg til dagene i den nye (SV-58, FR-53, EO-U59 regel 1)."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "fristberegning", "flere saker"]
 
@@ -721,10 +713,7 @@ tema = ["fullmakt", "fristberegning", "flere saker"]
 id = "SR-62"
 steg = 6
 regel = "Enigheten i en sak teller i datoen, men ikke for fullmakten, når endringsordren som omfatter saken, ikke gjengir den."
-sted = [
-  "server/fullmakt.ts:fristgrunnlaget",
-  "kjerne/spor/frist/utledning.ts:forlengelseneISaken",
-]
+sted = ["kjerne/spor/frist/utledning.ts:forlengelseneISaken"]
 belegg = ["EO-U50"]
 utfall = "faller"
 grunn = "EO-U77 punkt 1: Bare en endringsordre som er sendt, flytter datoen. Leddet om fullmakten står (EO-U50), se FT-89."
@@ -766,53 +755,15 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-65"
-regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene og brevene som kan endre dagene i en sak, går etter hverandre i en kontrakt, så en forlengelse i en annen sak er med i verdien. Et brev som ikke slipper til innen ti sekunder, er ikke sendt, og avsenderen får vite at de kan prøve igjen, men ikke hva brevet ventet på."
-sted = [
-  "server/fullmakt.ts:lesFristgrunnlaget",
-  "server/godkjenner.ts:verdien",
-  "server/godkjenner.ts:medVerdienNaa",
-  "server/kommandoer.ts:skrivHendelse",
-  "server/kommandoer.ts:utstedEndringsordre",
-  "server/forlengelser.ts:dageneStaar",
-  "server/saker.ts:skriveavvisning",
-  "database/objekter/koe_api.laas_godkjenningene.sql",
-]
-belegg = ["GFK-U34 punkt 1", "GFK-U43", "GFK-U29 punkt 7", "GFK-U29 punkt 8", "EO-U77 punkt 4", "GFK-U55"]
+regel = "Satsene for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningen regner verdien av saken slik den er når den er låst. Et brev i en annen sak endrer ikke verdien."
+sted = ["server/fullmakt.ts:lesDagmulktene", "server/godkjenner.ts:verdien", "server/godkjenner.ts:medVerdienNaa", "server/kommandoer.ts:skrivHendelse"]
+belegg = ["GFK-U34 punkt 1", "GFK-U43", "GFK-U55"]
 utfall = "med videre"
-endring = "En forlengelse i en annen sak endrer ikke verdien for fullmakten, så godkjenningene trenger ikke å gå etter hverandre av den grunn."
-tester = [
-  "server/tester/godkjenning.test.ts: godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den",
-  "server/tester/dagenestaar.test.ts: endrer ikke dagene i noen av bevis-sakene og brukerforløpene",
-  "server/tester/nySakMedDokumenter.test.ts: byggesteg 5 nr. 3: en forespørsel om dager leser og låser ikke andre saker i prosjektet",
-]
+tester = ["server/tester/godkjenning.test.ts: to svar om den samme fristen i hver sin sak venter ikke på hverandre, og det ene endrer ikke fullmakten for det andre (GFK-U55, DF-07)", "server/tester/godkjenning.test.ts: har fristen ikke lenger dagmulkt når svaret godkjennes, må godkjenneren bekrefte ubegrenset fullmakt (GFK-U43, DF-06)", "server/tester/nySakMedDokumenter.test.ts: byggesteg 5 nr. 3: en forespørsel om dager leser og låser ikke andre saker i prosjektet"]
 grunn = "At verdien må være den godkjenneren bekreftet, står i SR-69."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "godkjenning"]
-dekker = [
-  "M:S3533a",
-  "M:S3533b",
-  "M:S3557d",
-  "M:S3557f",
-  "M:S3533h",
-  "M:S3533i",
-  "M:S3635a",
-  "M:S3635b",
-  "M:S3635c",
-  "M:S3635d",
-  "M:S3635e",
-  "M:S3635f",
-  "M:S3635g",
-  "M:S3635h",
-  "M:S3635i",
-  "M:S3671a",
-  "M:S3671b",
-  "M:S3671c",
-  "K:server/saker.ts:skriveavvisning:MIDLERTIDIG_OPPTATT",
-  "DM:koe_api.laas_godkjenningene",
-  "DK:koe_api.laas_godkjenningene:51403",
-  "DK:koe_api.laas_godkjenningene:51407",
-  "DK:koe_api.laas_godkjenningene:51414",
-]
+dekker = ["M:S3533b", "M:S3557d", "M:S3557f", "M:S3533h", "M:S3533i", "M:S3671b", "M:S3671c"]
 
 [[regel]]
 id = "SR-66"

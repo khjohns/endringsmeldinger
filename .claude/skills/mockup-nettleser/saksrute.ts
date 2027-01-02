@@ -1247,10 +1247,10 @@ try {
       await bh.getByRole('heading', { name: tittel, level: 1 }).waitFor({ timeout: 30_000 });
       await bh.waitForLoadState('networkidle');
     },
-    async rettOvertakelsesfristen(dato) {
+    async fjernDagmulkten() {
       const { frister } = await lesFristtabell(base.pool, katalog.prosjekt);
       const lest = frister.find((f) => f.fristtype === 'overtakelsesfrist')!;
-      await rettKontraktsfrist(base.pool, katalog.prosjekt, { dato }, lest);
+      await rettKontraktsfrist(base.pool, katalog.prosjekt, { dagmulktbelagt: false }, lest);
     },
   });
   if (values.stanset) {

@@ -127,7 +127,6 @@ function skriveavvisning(feil: unknown): Svar {
   if (feil instanceof KommandoIdBrukt)
     return feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for en annen kommando.');
   if (feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt) return utfallUsikkert();
-  // Totalentreprenøren får også meldingen, så den sier ikke hva brevet ventet på (#3635).
   loggFeil('Kommandoen ble ikke lagret', feil);
   return feilsvar(500, 'INTERNAL_ERROR', 'Kommandoen ble ikke lagret på grunn av en feil.');
 }
