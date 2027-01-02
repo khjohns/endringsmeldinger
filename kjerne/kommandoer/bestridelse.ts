@@ -636,7 +636,7 @@ export function kravetIBestridelsen(
 export function medBestridteUtsagn<K extends Kommando>(k: K, u: Utledning): K {
   if (k.type !== 'krav' || k.spor !== 'frist' || !u.bestridelsen) return k;
   // Før det første kravet er ingen post trukket eller avslått.
-  const staar = u.spor.frist.gjeldendeKrav ? virksommeBestridelser(u) : u.bestridelsen.utsagn;
+  const staar = alleKravene(u, 'frist').length ? virksommeBestridelser(u) : u.bestridelsen.utsagn;
   const frister = innholdIFristen(k).frister.map((f) => {
     if (f.bestrider) return f;
     const mot = utsagneneFristenGjelder(f, u.bestridelsen!.utsagn, (b) => !staar.includes(b));

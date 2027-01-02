@@ -10,7 +10,7 @@ import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import type { LestAnnenSak } from './bestridelse.ts';
 import { ENDRINGSORDRENS_ORD, type Kravbrev } from '../frosset/ordlyd.ts';
-import { posteneUtenKrav, virksommeBestridelser } from '../utledning/bestridelsen.ts';
+import { uenigUtenKrav, virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import {
   endringsordrebrevet,
   postensNavn,
@@ -202,7 +202,7 @@ const regelbrudd = (avvisning: Avvisning): Utstedelsesutfall => ({
   avvisning,
 });
 
-/** En sak endringsordren kan omfatte. Hvilke poster som er uten krav, avgjøres av alle sakene sammen. */
+/** En sak endringsordren kan omfatte. Hva som er uten krav, avgjøres av alle sakene sammen. */
 interface Omfattet {
   u: Utledning;
   sak: Omit<OmfattetSak, 'utenKrav'>;
@@ -444,7 +444,7 @@ export function utstedelse(
   const utledningene = omfattede.map(({ u }) => u);
   const sakene = omfattede.map(({ u, sak }) => ({
     ...sak,
-    utenKrav: posteneUtenKrav(u, utledningene),
+    utenKrav: uenigUtenKrav(u, utledningene),
   }));
   const paalegget = hindrerPaalegget(k, sakene);
   if (paalegget) return regelbrudd(paalegget);

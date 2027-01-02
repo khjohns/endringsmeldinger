@@ -441,8 +441,9 @@ export const ENDRINGSORDRENS_ORD = {
           ? ` For dette forholdet gjelder endringsordren ${liste(sporene.map((s) => (s === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse')))}.`
           : ''
       } Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`,
-    utenKrav: (postene: string, flere: boolean, sak: string) =>
-      `I ${sak} har totalentreprenøren skrevet at de er uenige i ${postene}, uten å kreve noe for ${flere ? 'dem' : 'den'}. Denne endringsordren endrer ikke ${flere ? 'postene' : 'posten'}.`,
+    avslagene: (antall: number) => (antall > 1 ? `${antall} avslag` : 'et avslag'),
+    utenKrav: (utsagn: string[], endringsordre: string, sak: string) =>
+      `I ${sak} har totalentreprenøren skrevet at de er uenige i ${liste(utsagn)} i ${endringsordre}, uten å kreve noe for det. Denne endringsordren endrer ikke det.`,
   },
   /** EO-U54: et utsagn i endringsordren omtalt i bestridelsen, og endringsordren. */
   bestridt: {

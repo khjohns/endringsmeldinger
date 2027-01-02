@@ -6327,7 +6327,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         if (!utfall?.godtatt) throw new Error(`Bestridelsen ble avvist: ${JSON.stringify(utfall)}`);
       }
       await skjemaetForEndringsordren(bh, saksrute, /Uenighet om beløpene/);
-      await bh.getByText('Denne endringsordren endrer ikke posten.', { exact: false }).waitFor();
+      await bh.getByText('Denne endringsordren endrer ikke det.', { exact: false }).waitFor();
       await beloepene('240000');
       await bilderIToBredder(bh, `${ut}/uten-krav-2-skjema-bh`);
       await kontrollerAxe(bh, 'skjemaet for endringsordren med en post uten krav');

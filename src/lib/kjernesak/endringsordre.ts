@@ -22,14 +22,15 @@ import {
   kraveneISaken,
   kravposterI,
   kravetsNoekkel,
+  ENDRINGSORDRENS_ORD,
   kroner,
   lesJournal,
   paaleggetErEtValg,
-  posteneUtenKrav,
   preklusjonPaaberopt,
   sakenForPaalegget,
   sakensKode,
   sakstittelen,
+  uenigUtenKrav,
   utled,
   venterPaaTilbud,
   utenKravsetningen,
@@ -212,23 +213,28 @@ export async function lesEndringsordrenSakenBestrider(
   return { sakId: eo, sakskode: lest.sakskode, journal: lest.journal, saker };
 }
 
-/** Setningen i brevet om postene det ikke er krevd noe for (`posteneUtenKrav`), for hver sak som har dem. */
+/** Setningen i brevet om det i `uenigUtenKrav`, for hver sak som har den. `bestrider` er EO-saken. */
 export function utenKravISakene(
-  sakene: readonly { sakId: string; journal: Journalrad[]; omtalt: string }[]
+  sakene: readonly {
+    sakId: string;
+    journal: Journalrad[];
+    omtalt: string;
+    bestrider?: Pick<SakIProsjektet, 'sakskode'>;
+  }[]
 ): { sakId: string; tekst: string }[] {
   const lest = sakene.map((s) => ({
     ...s,
     u: utled(lesJournal(s.journal, KJERNE.leserformat), KJERNE.regler),
   }));
-  return lest.flatMap(({ sakId, omtalt, u }) =>
-    utenKravsetningen(
-      posteneUtenKrav(
-        u,
-        lest.map((x) => x.u)
-      ),
+  const utledningene = lest.map((x) => x.u);
+  return lest.flatMap(({ sakId, omtalt, u, bestrider }) => {
+    const kode = bestrider?.sakskode;
+    return utenKravsetningen(
+      uenigUtenKrav(u, utledningene),
+      kode ? ENDRINGSORDRENS_ORD.bestridt.endringsordre(sakensKode(kode)) : null,
       omtalt
-    ).map((tekst) => ({ sakId, tekst }))
-  );
+    ).map((tekst) => ({ sakId, tekst }));
+  });
 }
 
 /** Det endringsordren endrer i saken når den sier at byggherren er enig i forholdet (EO-U80, EO-U86). */

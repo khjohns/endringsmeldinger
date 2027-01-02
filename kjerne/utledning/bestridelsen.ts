@@ -5,13 +5,7 @@
  */
 
 import { innholdIFristen, type FristIKravet } from '../spor/frist/format.ts';
-import {
-  KRAVSPOR,
-  type BestridtUtsagn,
-  type Kravet,
-  type Kravspor,
-  type StaaendePost,
-} from '../typer.ts';
+import { KRAVSPOR, type BestridtUtsagn, type Kravet, type Kravspor } from '../typer.ts';
 import { alleKravene } from './bortfallet.ts';
 import { gjeldendeKravene } from './endringsordre.ts';
 import {
@@ -19,7 +13,6 @@ import {
   dageneBlir,
   dageneUtenEndring,
   gjelderSammePost,
-  somStaar,
   utsagneneDetGjelder,
 } from './oppgjoeret.ts';
 import { avsluttetAvTe } from './predikater.ts';
@@ -99,8 +92,8 @@ export function postenISaken(b: BestridtUtsagn, u: Utledning): 'gjort_opp' | 'be
   return virksommeBestridelser(u).some(samme) ? 'bestridt' : null;
 }
 
-/** Postene totalentreprenøren er uenig i i saken `u`, uten å ha krevd noe for dem der eller i en av `sakene`. */
-export function posteneUtenKrav(u: Utledning, sakene: readonly Utledning[]): StaaendePost[] {
+/** Utsagnene totalentreprenøren er uenig i i saken `u`, uten å ha krevd noe for dem der eller i en av `sakene`. */
+export function uenigUtenKrav(u: Utledning, sakene: readonly Utledning[]): BestridtUtsagn[] {
   const alle = u.bestridelsen?.utsagn ?? [];
   const krevd = [
     ...KRAVSPOR.flatMap((spor) => alleKravene(u, spor)).flatMap((krav) =>
@@ -108,5 +101,5 @@ export function posteneUtenKrav(u: Utledning, sakene: readonly Utledning[]): Sta
     ),
     ...sakene.flatMap(ikkeOpphevet),
   ];
-  return somStaar(alle.filter((b) => !krevd.some((x) => gjelderSammePost(b, x))));
+  return alle.filter((b) => !krevd.some((x) => gjelderSammePost(b, x)));
 }

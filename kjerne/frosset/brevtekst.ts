@@ -96,8 +96,8 @@ import {
   erVarselhjemmel,
   VARSELSPOR,
   erKravspor,
+  type BestridtUtsagn,
   type Sakskode,
-  type StaaendePost,
 } from '../typer.ts';
 import type {
   Avsnitt,
@@ -683,8 +683,8 @@ export interface OmfattetSak {
   forholdet: Krav;
   /** EO-U49 punkt 19 (EO-U47): forholdet er en endring. Ellers får saken den faste teksten. */
   gjelderEndring: boolean;
-  /** Postene totalentreprenøren er uenig i uten å ha krevd noe for dem (`posteneUtenKrav`). */
-  utenKrav: readonly StaaendePost[];
+  /** Det totalentreprenøren er uenig i uten å ha krevd noe (`uenigUtenKrav`). */
+  utenKrav: readonly BestridtUtsagn[];
   /** Endringsordren saken bestrider, med koden, som «endringsordre EO-1». */
   bestridtEndringsordre: string | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
@@ -773,7 +773,9 @@ export function endringsordretekst(
               ]
             : []
         ),
-        ...sakene.flatMap((s, i) => utenKravsetningen(s.utenKrav, omtalt[i])),
+        ...sakene.flatMap((s, i) =>
+          utenKravsetningen(s.utenKrav, s.bestridtEndringsordre, omtalt[i])
+        ),
       ])
     );
   }

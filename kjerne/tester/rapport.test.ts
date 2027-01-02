@@ -9,6 +9,7 @@ import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, MAALMODELL, type Forloep, type Kjoering } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
+import * as postforloep from './postforloep.ts';
 
 const DATO = '2026-10-20';
 
@@ -476,6 +477,22 @@ describe('stillingen til kravene (MM-U45 punkt 2 og 8, EO-U59 regel 3)', () => {
       { handling: 'varsel', sak: kode, spor: 'frist' },
     ]);
     expect(koen(r, kode as string).frist.stilling).toBe('varslet');
+    expect(r.hele_prosjektet.frist).toMatchObject({ varslet: 1, bestrider: 0 });
+  });
+
+  it('varselet om fristen er med i antallet også når det er krevd noe for en post om vederlag (EO-U99)', async () => {
+    const r = await rapportFor([
+      postforloep.endringsordren(1, [], {
+        poster: [postforloep.vederlagspost('V1', 180_000), postforloep.fristpost('F1', 1, 10)],
+      }),
+      postforloep.bestridelsen(2, 1, ['V1', 'F1']),
+      { handling: 'varsel', sak: 'KOE-2', spor: 'frist' },
+      vederlagskravet('KOE-2', [{ belop: 300_000, bestrider: 'V1' }]),
+    ]);
+    expect(koen(r, 'KOE-2')).toMatchObject({
+      vederlag: { stilling: 'bestrider' },
+      frist: { stilling: 'varslet' },
+    });
     expect(r.hele_prosjektet.frist).toMatchObject({ varslet: 1, bestrider: 0 });
   });
 });

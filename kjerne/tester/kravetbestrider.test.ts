@@ -190,6 +190,12 @@ describe('kravet er bestridelsen', () => {
   });
 });
 
+it('er fristkravet trukket, gjelder et nytt krav ikke postene som er trukket, uten at det sies (EO-U76 punkt 4, EO-U96)', async () => {
+  const steg = [...F1_OG_F2, fristkravet(2, [20]), trekket(2, 'frist')];
+  expect(await regelen(steg, fristkravet(2, [16], 'K2-f2'))).toBe('FRISTKRAVET_ER_UKLART');
+  expect(await regelen(steg, fristkravet(2, [16], 'K2-f2', { bestrider: ['F1'] }))).toBeNull();
+});
+
 describe('to saker om den samme posten', () => {
   const iKoe3 = [...BARE_V1, bestridelsen(3, 1, ['V2'])];
   const kravetIKoe3 = krav([mot('V2', 80_000)], { n: 3 });
@@ -234,17 +240,17 @@ describe('to saker om den samme posten', () => {
   });
 });
 
-describe('endringsordren sier at den ikke endrer en post det ikke er krevd noe for', () => {
-  const sakene = async (steg: readonly Handling[], eo2: Handling) => {
-    const k = await kjoert([...steg, eo2]);
-    const brevtekst = (await k.sak('EO-2').journal()).at(-1)!.data.brevtekst as {
+describe('endringsordren sier at den ikke endrer det totalentreprenøren er uenig i uten å kreve noe', () => {
+  const sakene = async (steg: readonly Handling[], ny: Handling, kode = 'EO-2') => {
+    const k = await kjoert([...steg, ny]);
+    const brevtekst = (await k.sak(kode).journal()).at(-1)!.data.brevtekst as {
       punkt: string;
       laast: string;
     }[];
     return brevtekst.map((a) => a.laast).join('\n');
   };
   const setningen =
-    'I sak KOE-2 («Saken KOE-2») har totalentreprenøren skrevet at de er uenige i post V2 i endringsordre EO-1, uten å kreve noe for den. Denne endringsordren endrer ikke posten.';
+    'I sak KOE-2 («Saken KOE-2») har totalentreprenøren skrevet at de er uenige i post V2 i endringsordre EO-1, uten å kreve noe for det. Denne endringsordren endrer ikke det.';
 
   it('totalentreprenøren er uenig i V2 uten å kreve noe', async () => {
     expect(await sakene(BARE_V1, EO2_MED_V1)).toContain(setningen);
@@ -261,6 +267,41 @@ describe('endringsordren sier at den ikke endrer en post det ikke er krevd noe f
       poster: [{ ...vederlagspost('V4', 70_000), gjelder: ['K3-v#P1'] }],
     });
     expect(await sakene([...krevdIKoe3, erstattet], EO2_MED_V1)).toContain(setningen);
+  });
+
+  it('totalentreprenøren er uenig i avslaget i EO-2, ikke i V1, som avslaget lar stå', async () => {
+    const steg = [
+      ...BARE_V1,
+      endringsordren(2, ['KOE-2'], { avslag: [{ gjelder: 'K2-v#P1', navn: 'A1' }] }),
+      bestridelsen(3, 2, ['A1']),
+    ];
+    const brevtekst = await sakene(steg, endringsordren(3, ['KOE-3'], {}), 'EO-3');
+    expect(brevtekst).toContain(
+      'I sak KOE-3 («Saken KOE-3») har totalentreprenøren skrevet at de er uenige i et avslag i endringsordre EO-2, uten å kreve noe for det. Denne endringsordren endrer ikke det.'
+    );
+    expect(brevtekst).not.toContain('V1');
+  });
+
+  it('totalentreprenøren er uenig i to poster og et avslag av et krav uten en post', async () => {
+    const steg = [
+      {
+        handling: 'krav',
+        sak: 'KOE-4',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K4-g',
+      } as Handling,
+      fristkravet(4, [20]),
+      endringsordren(1, ['KOE-4'], {
+        poster: [vederlagspost('V1', 180_000), vederlagspost('V2', 50_000), fristpost('F1', 2, 5)],
+        avslag: [{ gjelder: 'K4-f', navn: 'A1' }],
+      }),
+      bestridelsen(2, 1, ['V1', 'V2', 'F1', 'A1']),
+      krav([mot('V1', 300_000)]),
+    ];
+    expect(await sakene(steg, EO2_MED_V1)).toContain(
+      'uenige i postene V2 og F1 og et avslag i endringsordre EO-1, uten å kreve noe for det.'
+    );
   });
 
   it('kravet om V2 er trukket, eller V2 er krevd i en annen sak endringsordren omfatter', async () => {
