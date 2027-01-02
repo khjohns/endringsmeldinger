@@ -81,7 +81,10 @@ function sagtOmPostene(u: Utledning, alle: readonly BestridtUtsagn[]): OmPostene
   ]);
 }
 
-/** Det siste totalentreprenøren har sagt om utsagnene der bestridelsen er over, og om den er trukket. */
+/**
+ * Utsagnene der bestridelsen er over, og om den er trukket. Et trekk står til totalentreprenøren bestrider
+ * utsagnet igjen, også når de senere godtar et svar på kravet det var med i (EO-U96).
+ */
 function erOver(
   u: Utledning,
   alle: readonly BestridtUtsagn[]
@@ -89,7 +92,8 @@ function erOver(
   const over = new Map<BestridtUtsagn, { trukket: boolean }>();
   for (const { gjelder, bestridt, trukket = false } of sagtOmPostene(u, alle)) {
     for (const b of alle) {
-      if (gjelder.some((x) => gjelderSammePost(b, x))) over.set(b, { trukket });
+      if (gjelder.some((x) => gjelderSammePost(b, x)))
+        over.set(b, { trukket: trukket || over.get(b)?.trukket === true });
       if (bestridt.some((x) => gjelderSammePost(b, x))) over.delete(b);
     }
   }
@@ -107,6 +111,14 @@ export function ikkeOpphevet(u: Utledning): BestridtUtsagn[] {
   return alle.filter((b) => !over.has(b));
 }
 
+/** De bestridte utsagnene totalentreprenøren ikke har trukket bestridelsen av (EO-U95). */
+export function ikkeTrukket(u: Utledning): BestridtUtsagn[] {
+  const alle = u.bestridelsen?.utsagn ?? [];
+  if (!alle.length) return [];
+  const over = erOver(u, alle);
+  return alle.filter((b) => !over.get(b)?.trukket);
+}
+
 /**
  * Fristene i `krav` som fortsatt er krevd. En frist er ikke krevd lenger når bestridelsen av alt den
  * gjaldt da kravet ble sendt, er trukket (EO-U76 punkt 1, EO-U84, EO-U96). Er avslaget godtatt uten et
@@ -116,13 +128,22 @@ export function fristeneSomErKrevd(u: Utledning, krav: Pick<Krav, 'innhold'>): F
   const { frister } = innholdIFristen(krav);
   const alle = u.bestridelsen?.utsagn ?? [];
   if (!alle.length) return frister;
-  const over = erOver(u, alle);
+  const staar = new Set(ikkeTrukket(u));
   const mot = bestridtAvFristkravet(alle, krav);
   return frister.filter((f) => {
     const gjelder = utsagneneFristenGjelder(f, mot);
-    return !gjelder.length || gjelder.some((b) => !over.get(b)?.trukket);
+    return !gjelder.length || gjelder.some((b) => staar.has(b));
   });
 }
+
+/**
+ * Fristkravet med bare fristene som fortsatt er krevd. Den som regner med dagene i kravet eller i svaret
+ * på det, leser dem herfra. Brevene og visningen av dem viser hele kravet (MM-U50).
+ */
+export const detSomErKrevd = (u: Utledning, krav: Krav): Krav => ({
+  ...krav,
+  innhold: { ...krav.innhold, frister: fristeneSomErKrevd(u, krav) },
+});
 
 /**
  * Kravene byggherren må ta stilling til i en ny endringsordre, med de bestridte utsagnene hvert av

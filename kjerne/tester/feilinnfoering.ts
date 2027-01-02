@@ -11921,9 +11921,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325ar',
     feilklasse: 'en frist er fortsatt krevd når bestridelsen av posten er trukket (EO-U96)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [
-      ['return !gjelder.length || gjelder.some((b) => !over.get(b)?.trukket);', 'return true;'],
-    ],
+    endringer: [['return !gjelder.length || gjelder.some((b) => staar.has(b));', 'return true;']],
     mal: ['byggherren kan ikke endre F1 i svaret', 'F1 er ikke med i enigheten'],
   },
   {
@@ -11946,6 +11944,22 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [['return fristenGjelderOgsaaAndre(k, u, trukne);', 'return null;']],
     mal: ['kravet må sendes på nytt når F1 og F2'],
+  },
+  {
+    id: 'F3325av',
+    feilklasse: 'et trekk glemmes når et senere svar godtas (EO-U96)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['trukket || over.get(b)?.trukket === true', 'trukket']],
+    mal: ['et trekk står når et senere svar godtas'],
+  },
+  {
+    id: 'F3325aw',
+    feilklasse: 'dagene i en post bestridelsen er trukket for, erstattes i fullmakten (EO-U96)',
+    fil: `${K}/utledning/forlengelsene.ts`,
+    endringer: [
+      ['const utsagnene = ikkeTrukket(u);', 'const utsagnene = u.bestridelsen?.utsagn ?? [];'],
+    ],
+    mal: ['F1 er ute av det saken bestrider'],
   },
 ];
 /** En kopi av arbeidstreet. */

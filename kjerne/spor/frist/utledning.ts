@@ -12,7 +12,7 @@ import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betingelsenFraForholdet, enighetenErBetinget } from '../../utledning/gjeldende.ts';
-import { fristeneSomErKrevd } from '../../utledning/bestridelsen.ts';
+import { detSomErKrevd, fristeneSomErKrevd } from '../../utledning/bestridelsen.ts';
 import { bestridtAvFristkravet, dageneSomStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betegnelsen,
@@ -72,17 +72,18 @@ export const begrunnelsenKanAvvisesSomSvar = (
 
 /** FO-U10–12, EO-U73. Godtakelse av dagtallet avgrenser kravet, også ved avslag på forholdet. */
 function avslaatteDager(u: Utledning, dagtalletGodtatt: boolean) {
-  const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor.frist;
-  if (!krav || svar?.gjelder !== krav.id || !('frister' in svar.utregning)) return [];
+  const { gjeldendeKrav, gjeldendeSvar: svar } = u.spor.frist;
+  if (!gjeldendeKrav || svar?.gjelder !== gjeldendeKrav.id) return [];
+  const krav = detSomErKrevd(u, gjeldendeKrav);
   const avvist = betingelsenFraForholdet(u, 'frist') === 'avvist';
   const staar = dageneSomStaar(bestridtAvFristkravet(u.bestridelsen?.utsagn ?? [], krav));
-  const rader = utregningIFristen(svar.utregning).frister;
-  return innholdIFristen(krav).frister.flatMap((frist, i) => {
-    const { gjelder, godkjent_dager: godkjent } = rader[i]!;
-    const krevd = dagtalletGodtatt ? godkjent : frist.dager;
+  const { frister } = innholdIFristen(krav);
+  return dagsvarene(krav, svar).flatMap(({ dager: godkjent, krevd: iKravet }, i) => {
+    const frist = frister[i]!;
+    const krevd = dagtalletGodtatt ? godkjent : iKravet;
     const gitt = staar.get(fristnoekkel(frist)) ?? 0;
     const dager = krevd - Math.max(gitt, avvist ? 0 : godkjent);
-    return dager > 0 ? [{ gjelder, dager }] : [];
+    return dager > 0 ? [{ gjelder: frist.id, dager }] : [];
   });
 }
 
@@ -125,16 +126,15 @@ export function dageneISaken(u: Utledning): {
   frister: Dagsvaret[];
   grunnlag: 'avtalt' | 'avtalt_betinget' | 'godkjent' | 'subsidiaert_til_forholdet';
 } | null {
-  const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.frist;
+  const { gjeldendeKrav, gjeldendeSvar: svar, enighet } = u.spor.frist;
   // EO-U49 beslutningsdelen og EO-U50: dagene i en sak i en sendt endringsordre telles fra postene.
-  if (!krav || !svar || u.inngaarIEndringsordre) return null;
-  const krevd = new Set(fristeneSomErKrevd(u, krav).map((f) => f.id));
+  if (!gjeldendeKrav || !svar || u.inngaarIEndringsordre) return null;
+  const krav = detSomErKrevd(u, gjeldendeKrav);
   const fristene = innholdIFristen(krav).frister;
-  const avKravet = (svarene: Dagsvaret[]) => svarene.filter((_, i) => krevd.has(fristene[i]!.id));
   const svarene = dagsvarene(krav, svar);
   if (!enighet)
     return {
-      frister: avKravet(svarene),
+      frister: svarene,
       grunnlag:
         betingelsenFraForholdet(u, 'frist') === undefined
           ? 'godkjent'
@@ -142,12 +142,10 @@ export function dageneISaken(u: Utledning): {
     };
   const avtalt = new Map(enighet.grunnlag.utfall.frister!.map((f) => [f.gjelder, f.dager]));
   return {
-    frister: avKravet(
-      svarene.map((f, i) => {
-        const dager = avtalt.get(fristene[i]!.id) ?? 0;
-        return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
-      })
-    ),
+    frister: svarene.map((f, i) => {
+      const dager = avtalt.get(fristene[i]!.id) ?? 0;
+      return { ...f, dager, avslaatt: f.avslaatt && dager === 0 };
+    }),
     grunnlag: enighetenErBetinget(u, enighet) ? 'avtalt_betinget' : 'avtalt',
   };
 }
@@ -179,11 +177,17 @@ export function forlengelseneISaken(u: Utledning): {
   if (grunnlag === 'avtalt' || grunnlag === 'avtalt_betinget')
     return { tattMed: dageneISvaret, ikkeTattMed: [] };
   const { gjeldendeKrav, gjeldendeSvar } = u.spor.frist;
-  const fristen = new Map(innholdIFristen(gjeldendeKrav!).frister.map((f) => [f.id, f.frist_id]));
-  const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.map((r) => ({
-    frist_id: fristen.get(r.gjelder),
-    dager: r.godkjent_dager > 0 ? 0 : (r.subsidiaert_godkjent_dager ?? 0),
-  }));
+  const fristen = new Map(fristeneSomErKrevd(u, gjeldendeKrav!).map((f) => [f.id, f.frist_id]));
+  const iFristen = utregningIFristen(gjeldendeSvar!.utregning).frister.flatMap((r) =>
+    fristen.has(r.gjelder)
+      ? [
+          {
+            frist_id: fristen.get(r.gjelder),
+            dager: r.godkjent_dager > 0 ? 0 : (r.subsidiaert_godkjent_dager ?? 0),
+          },
+        ]
+      : []
+  );
   const bareSubsidiaert = registrerte(iFristen, 'subsidiaert_i_fristen');
   return grunnlag === 'godkjent'
     ? { tattMed: dageneISvaret, ikkeTattMed: bareSubsidiaert }
@@ -192,8 +196,8 @@ export function forlengelseneISaken(u: Utledning): {
 
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
- * `fristnoekkel`, også en frist med 0 dager, og uten en frist som ikke er krevd lenger. `null` uten en enighet med virkning, etter de samme
- * vilkårene som `dageneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * `fristnoekkel`, også en frist med 0 dager, og uten en frist som ikke er krevd lenger. `null` uten en
+ * enighet med virkning, etter de samme vilkårene som `dageneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
   u: Utledning

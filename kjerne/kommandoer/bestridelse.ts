@@ -9,7 +9,7 @@
 import { sakensKode } from '../format/brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
-import { betegnelsen, dagsvarene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
+import { betegnelsen, dagtallene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtalteUtsagn, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, dager, ENDRINGSORDRENS_ORD, stor } from '../frosset/ordlyd.ts';
@@ -783,7 +783,7 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
     : null;
 }
 
-/** Byggherren endrer dagene for en frist der bestridelsen er trukket (EO-U95, EO-U96). */
+/** Byggherren endrer dagene, også subsidiært, for en frist der bestridelsen er trukket (EO-U95, EO-U96). */
 export function fristenErIkkeKrevd(
   s: Svarutkast,
   utregning: Record<string, unknown>,
@@ -793,9 +793,11 @@ export function fristenErIkkeKrevd(
   if (s.spor !== 'frist' || !u.bestridelsen || !('frister' in utregning)) return null;
   const krevd = new Set(fristeneSomErKrevd(u, krav).map(fristnoekkel));
   const staar = dageneSomStaar(bestridtAvFristkravet(u.bestridelsen.utsagn, krav));
-  const endret = dagsvarene(krav, { utregning }).find(
+  const dagene = dagtallene(utregning);
+  const endret = innholdIFristen(krav).frister.find(
     (f) =>
-      !krevd.has(fristnoekkel(f)) && !f.avslaatt && f.dager !== (staar.get(fristnoekkel(f)) ?? 0)
+      !krevd.has(fristnoekkel(f)) &&
+      dagene.get(f.id)!.some((d) => d !== 0 && d !== (staar.get(fristnoekkel(f)) ?? 0))
   );
   return endret
     ? avvis(

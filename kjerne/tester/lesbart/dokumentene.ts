@@ -144,8 +144,6 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Endringsordrepost', 'utsagn', 'erstatter', [UTEN_NY_FRIST]],
   ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [UTEN_NY_FRIST, POSTENE_BAK]],
   ['StaaendePost', 'frosset', 'id', [UTEN_NY_FRIST, POSTENE_BAK]],
-  ['Bestridelsen', 'utsagn', 'utsagn', [BESTRIDT]],
-  ['Utledning', 'relasjon', 'bestridelsen', [BESTRIDT]],
   ['utledning/oppgjoeret.ts', 'predikat', 'bestridtAvKravet', [BESTRIDT, I_SAKENE]],
   ['utledning/bestridelsen.ts', 'predikat', 'virksommeBestridelser', [I_SAKENE]],
   ['utledning/bestridelsen.ts', 'predikat', 'postenISaken', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],

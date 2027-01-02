@@ -795,7 +795,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'FellesSvar',
     'frosset svar',
     'utregning',
-    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:forlengelseneISaken', UTFALLET_I_KRAVSPORET],
+    ['spor/frist/utledning.ts:forlengelseneISaken', UTFALLET_I_KRAVSPORET],
   ],
   [
     'FellesSvar',
@@ -975,12 +975,11 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/varslene.ts:egetFristvarsel',
     ],
   ],
-  ['Fristrad', 'frosset svar', 'gjelder', [AVSLAATTE_DAGER]],
   [
     'Fristrad',
     'frosset svar',
     'godkjent_dager',
-    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:forlengelseneISaken', UTFALLET_I_KRAVSPORET],
+    ['spor/frist/utledning.ts:forlengelseneISaken', UTFALLET_I_KRAVSPORET],
   ],
   ['Fristrad', 'frosset svar', 'innsigelser', [UTFALLET_I_KRAVSPORET]],
   [
@@ -989,7 +988,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'subsidiaert_godkjent_dager',
     ['spor/frist/utledning.ts:forlengelseneISaken'],
   ],
-  ['Fristutregning', 'frosset svar', 'frister', [AVSLAATTE_DAGER, UTFALLET_I_KRAVSPORET]],
+  ['Fristutregning', 'frosset svar', 'frister', [UTFALLET_I_KRAVSPORET]],
   ['Fristvarsel', 'relasjon', 'id', [BYGGER_PAA_VARSELET]],
   ['Fristvarsel', 'utsagn', 'hjemmel', [ENDRET_I_BREV, BYGGER_PAA_VARSELET]],
   [
@@ -1846,12 +1845,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'sted',
     ['spor/forhold/utledning.ts:varseletIBrevet', 'spor/forhold/utledning.ts:varsleneIEtBrev'],
   ],
-  [
-    'spor/frist/format.ts',
-    'frosset svar',
-    'utregningIFristen',
-    [AVSLAATTE_DAGER, UTFALLET_I_KRAVSPORET],
-  ],
+  ['spor/frist/format.ts', 'frosset svar', 'utregningIFristen', [UTFALLET_I_KRAVSPORET]],
   ['spor/frist/format.ts', 'predikat', 'svaretGjelderFristvarselet', [ALLE_FOR_POSTEN]],
   [
     'spor/frist/format.ts',
@@ -2173,6 +2167,17 @@ export const UTLEDNINGEN: Lesbar[] = [
   [UTFALLET_I_KRAVSPORET, 'predikat', 'art', [UTFALLET_I_KRAVSPORET]],
   [UTFALLET_I_KRAVSPORET, 'relasjon', 'gjelder', [UTFALLET_I_KRAVSPORET]],
   ['utledning/oppgjoeret.ts', 'predikat', 'dageneSomStaar', [AVSLAATTE_DAGER]],
+  // EO-U96: den som regner med dagene, leser bare fristene som fortsatt er krevd.
+  [
+    'utledning/bestridelsen.ts',
+    'predikat',
+    'detSomErKrevd',
+    [AVSLAATTE_DAGER, 'spor/frist/utledning.ts:dageneISaken'],
+  ],
+  ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', [AVSLAATTE_DAGER]],
+  ['Postfrist', 'utsagn', 'dager', [AVSLAATTE_DAGER]],
+  ['Dagsvaret', 'frosset svar', 'krevd', [AVSLAATTE_DAGER]],
+  ['utledning/bestridelsen.ts', 'predikat', 'ikkeTrukket', ['utledning/forlengelsene.ts']],
   [
     'utledning/predikater.ts',
     'predikat',
@@ -2309,7 +2314,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/bestridelsen.ts:erOver',
     'predikat',
     'trukket',
-    ['utledning/bestridelsen.ts:fristeneSomErKrevd'],
+    ['utledning/bestridelsen.ts:erOver', 'utledning/bestridelsen.ts:ikkeTrukket'],
   ],
   ['utledning/bestridelsen.ts', 'predikat', 'fristeneSomErKrevd', ['spor/frist/utledning.ts']],
   [

@@ -765,6 +765,15 @@ describe('fristen', () => {
       expect(await bestrider([...svart, aksepten(2, 'S3-f')], 'KOE-2')).toEqual(['F2']);
     });
 
+    it('F1 er ute av det saken bestrider når fullmakten regnes', async () => {
+      const k = await kjoert(await medGodtatt(krevd, utenF1));
+      const saker = await Promise.all(
+        ['EO-1', 'KOE-2'].map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
+      );
+      const { forFullmakten } = forlengelseneISakene(saker, 'KOE-2');
+      expect(forFullmakten.map((f) => [f.fristId, f.dager])).toEqual([[1, 10]]);
+    });
+
     it('EO-U92: er avslaget godtatt uten et trekk, kan byggherren svare på nytt om den samme fristen', async () => {
       const steg = [
         endringsordren(1, [], { poster: [fristpost('F1', 1, 10)] }),
@@ -780,6 +789,42 @@ describe('fristen', () => {
       expect(await regelen(utenF1Her, nyttSvar(2, [14], 'S3-f', 'S2-f'))).toBe(
         'FRISTEN_ER_IKKE_KREVD'
       );
+    });
+
+    it.each([
+      ['i løsningen', {}],
+      ['i et dokument lagt til i ettertid', { sendt: '2026-09-20' }],
+    ])('et trekk står når et senere svar godtas %s', async (_, mer: Data) => {
+      const steg = [
+        ...krevd.slice(0, 2),
+        fristkravet(2, [20, 12]),
+        svaret(2, [0, 0]),
+        { ...aksepten(2, 'S2-f'), trekker_bestridelsen: ['F1'] },
+        nyttSvar(2, [0, 11], 'S3-f', 'S2-f'),
+      ];
+      const godtatt = await medGodtatt(steg, { ...aksepten(2, 'S3-f'), ...mer });
+      expect(await regelen(godtatt, nyttSvar(2, [14, 11], 'S4-f', 'S3-f'))).toBe(
+        'FRISTEN_ER_IKKE_KREVD'
+      );
+      expect(await perFrist(godtatt)).toEqual({ 1: 10, 2: 11 });
+    });
+
+    it('byggherren kan ikke endre F1 i det subsidiære svaret, og dagene er ikke med i grunnlaget', async () => {
+      const steg = [...krevd, utenF1];
+      const forSent = (f1: number): Handling => {
+        const [forhold, frist] = svaret(2, [f1, 12]).svar as [Data, Data];
+        return {
+          ...svaret(2, [f1, 12]),
+          svar: [forhold, { ...frist, varsel_i_tide: false }],
+        };
+      };
+      expect(await regelen(steg, forSent(7))).toBe('FRISTEN_ER_IKKE_KREVD');
+      const k = await kjoert(await medGodtatt(steg, forSent(10)));
+      const saker = await Promise.all(
+        ['EO-1', 'KOE-2'].map(async (sakId) => ({ sakId, u: await utledningen(k, sakId) }))
+      );
+      const { ikkeTattMed } = forlengelseneISakene(saker);
+      expect(ikkeTattMed.map((f) => [f.fristId, f.dager])).toEqual([[2, 12]]);
     });
 
     it('et svar i et dokument med en eldre dato endrer ikke F1', async () => {

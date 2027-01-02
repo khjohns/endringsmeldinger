@@ -2459,7 +2459,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/frist/format.ts',
     'frosset svar',
-    'dagsvarene',
+    'dagtallene',
     ['kommandoer/bestridelse.ts:fristenErIkkeKrevd'],
   ],
   [
@@ -2468,8 +2468,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'dageneSomStaar',
     ['kommandoer/bestridelse.ts:fristenErIkkeKrevd'],
   ],
-  ['Dagsvaret', 'frosset svar', 'avslaatt', ['kommandoer/bestridelse.ts:fristenErIkkeKrevd']],
-  ['Postfrist', 'utsagn', 'dager', ['kommandoer/bestridelse.ts:fristenErIkkeKrevd']],
   [
     'spor/frist/format.ts',
     'brevtekst',

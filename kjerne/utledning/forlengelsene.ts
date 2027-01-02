@@ -10,7 +10,7 @@ import {
   type Forlengelse,
 } from '../spor/frist/utledning.ts';
 import type { BestridtUtsagn, Endringsordrepost, StaaendePost } from '../typer.ts';
-import { postenISaken, virksommeBestridelser } from './bestridelsen.ts';
+import { ikkeTrukket, postenISaken, virksommeBestridelser } from './bestridelsen.ts';
 import {
   bestridtAvFristkravet,
   bestridtAvKravet,
@@ -57,9 +57,12 @@ const fristeneI = (p: StaaendePost | Endringsordrepost): number[] =>
 
 const dageneIPosten = (id: string, fristId: number): string => `${id} ${fristId}`;
 
-/** De bestridte utsagnene det gjeldende fristkravet gjelder, og uten et krav alle om fristen. */
+/**
+ * De bestridte utsagnene det gjeldende fristkravet gjelder, og uten et krav alle om fristen. Dagene i en post
+ * bestridelsen er trukket for, står i endringsordren (EO-U96).
+ */
 function bestridtOmFristen(u: Utledning): BestridtUtsagn[] {
-  const utsagnene = u.bestridelsen?.utsagn ?? [];
+  const utsagnene = ikkeTrukket(u);
   const krav = u.spor.frist.gjeldendeKrav;
   return krav
     ? bestridtAvFristkravet(utsagnene, krav)
