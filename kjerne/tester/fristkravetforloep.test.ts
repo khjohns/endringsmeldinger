@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { betegnelsen, innholdIFristen } from '../spor/frist/format.ts';
 import { fristvurderinger } from '../spor/frist/frysing.ts';
 import { enighetenOmDagene, forserbareDager } from '../spor/frist/utledning.ts';
+import { gjengi } from '../frosset/brevtekst.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { Handling } from './klient.ts';
 import {
@@ -548,6 +549,13 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
     const post = brevet?.art === 'dokument' && brevet.dokument.utsagn.find((x) => x.art === 'post');
     return (post && post.art === 'post' && post.spor === 'frist' && post.gjengir) || null;
   }
+  /** Setningene om fristen i EO-2. */
+  async function omFristen(steg: readonly Handling[]) {
+    const k = await kjoert(steg);
+    const brevet = (await utledningen(k, 'EO-2')).journal.find((h) => h.art === 'dokument');
+    const tekst = brevet?.art === 'dokument' ? gjengi(brevet.dokument.brevtekst!) : '';
+    return tekst.slice(tekst.indexOf('F1: '));
+  }
   const alleSakene = ['EO-1', 'EO-2', 'KOE-2'];
   const delvisFelles = [
     eo1(
@@ -670,6 +678,49 @@ describe('dagene etter svaret, med dem som står (EO-U73, EO-U84)', () => {
     );
     expect(await gjengir(neste)).not.toBeNull();
     expect(await dagene(neste, alleSakene)).toEqual({ 1: 30, 2: 5 });
+  });
+
+  describe('setningen om dagene som ble avklart i et tidligere brev (EO-U49 punkt 21 og 25, #3670)', () => {
+    /** Teksten om fristen i EO-2, etter at svaret på kravet om `krevd` er godtatt. */
+    async function etterGodtatt(krevd: Frist[], svart: number[], iEo2: Frist[]) {
+      const steg = await medGodtatt(
+        [...enPost(20, 5), kravet(krevd)],
+        svaret(2, svart),
+        aksepten(2, 'S2-f')
+      );
+      return omFristen(await medGodtatt(steg, eo2(iEo2)));
+    }
+
+    const BREVET = 'ble avklart i brev K201-KOE-002-04 av 20. september 2026.';
+
+    it('svaret gjelder bare frist 2 av de to i posten, og setningen nevner den', async () => {
+      const tekst = await etterGodtatt(
+        [[1, 40]],
+        [30],
+        [
+          [1, 30],
+          [2, 5],
+        ]
+      );
+      expect(tekst).toContain(`Dagene for frist 2 Overtakelse ${BREVET}`);
+      expect(tekst).not.toContain('Dagene i posten');
+    });
+
+    it('kontrollsak: svaret gjelder begge fristene, og setningen gjelder posten', async () => {
+      const tekst = await etterGodtatt(
+        [
+          [1, 40],
+          [2, 9],
+        ],
+        [30, 9],
+        [
+          [1, 30],
+          [2, 9],
+        ]
+      );
+      expect(tekst).toContain(`Dagene i posten ${BREVET}`);
+      expect(tekst).not.toContain('Dagene for frist');
+    });
   });
 
   it('er F1 trukket, er svaret på 12 dager for F2 nok til enighet, og F1 er ikke med i den', async () => {

@@ -473,7 +473,7 @@ describe('fristen', () => {
         Frist	Krevd
         2 Overtakelse	15 dager
 
-        Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg.
+        Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg til kravet.
 
         Med kravet blir fristforlengelsen i post F1 15 dager for frist 2 Overtakelse. Det er 5 dager mer enn før.
 
@@ -504,7 +504,7 @@ describe('fristen', () => {
       const steg = await medGodtatt(samlet(10, 5, 20), ny);
       expect(await bestrider(steg, 'KOE-2')).toEqual(['F1']);
       expect(await brevet(steg)).toContain(
-        'Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg.'
+        'Kravet gjelder post F1 i endringsordre EO-1. Totalentreprenøren trekker kravet for post F2. Dagene i post F2 kommer i tillegg til kravet.'
       );
     });
   });

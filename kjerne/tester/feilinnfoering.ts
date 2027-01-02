@@ -12029,6 +12029,26 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['dageneFristenHar(f, resten) ?? 0', '0']],
     mal: ['er enigheten om 5 dager for den, ikke 0'],
   },
+  {
+    id: 'F3670b',
+    feilklasse:
+      'brevet sier at alle dagene i posten ble avklart, når svaret bare gjelder én av fristene (EO-U49 punkt 21 og 25)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      [
+        'new Set(endringer.map((e) => fristnoekkel(e.frist)))',
+        'new Set([...endringer, ...uendret].map((e) => fristnoekkel(e.frist)))',
+      ],
+    ],
+    mal: ['svaret gjelder bare frist 2 av de to i posten'],
+  },
+  {
+    id: 'F3670c',
+    feilklasse: 'brevet nevner fristene også når svaret gjelder alle i posten',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['iBrevet.length < x.frister.length ?', 'x.frister.length ?']],
+    mal: ['kontrollsak: svaret gjelder begge fristene'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

@@ -316,7 +316,7 @@ export const BREVTEKSTENS_ORDLYD = {
       `Totalentreprenøren godtar byggherrens svar på ${svaretGjelder} i ${brevet}.`,
     forutsetterForholdet: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
     ikkeForholdet: (godtar: string, enigI: string) =>
-      `${godtar} Totalentreprenøren er enig i ${enigI}, men ikke i byggherrens standpunkt til forholdet.`,
+      `${godtar} Totalentreprenøren godtar ${enigI}, men ikke byggherrens standpunkt til forholdet.`,
     etterFristen: (aksept: string, frist: string) =>
       `${aksept} Aksepten er sendt etter akseptfristen ${frist} i byggherrens svar.`,
     innsigelsen: (
@@ -440,7 +440,7 @@ export const ENDRINGSORDRENS_ORD = {
     },
     /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
-      `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
+      `Byggherren er enig i forholdet i ${sak} slik det er beskrevet i endringsordren.`,
     /**
      * EO-U49 punkt 19 (EO-U47, EO-U22): den faste teksten. Setningen om sporene nevner sporene med en
      * post for saken, og står ikke uten.
@@ -501,8 +501,12 @@ export const ENDRINGSORDRENS_ORD = {
         `Posten svarer på kravposten «${betegnelse}» i ${sak}.`,
       frist: (sak: string) => `Posten svarer på kravet om fristforlengelse i ${sak}.`,
     },
-    /** Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. */
-    gjengir: (brevet: string) => `Dagene i posten ble avklart i ${brevet}.`,
+    /**
+     * Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. `fristene` er de
+     * brevet gjelder, når det ikke gjelder alle i posten.
+     */
+    gjengir: (brevet: string, fristene: string[]) =>
+      `Dagene ${fristene.length ? `for ${liste(fristene)}` : 'i posten'} ble avklart i ${brevet}.`,
     tilbud: 'Postene er byggherrens tilbud.',
     tilbudUtenomGjengivelsen:
       'Postene er byggherrens tilbud, unntatt der det står at dagene i posten ble avklart i et tidligere brev.',

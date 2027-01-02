@@ -259,7 +259,7 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     s.send(...svaret(s, 'forhold', INNSIGELSE));
     s.send(...svaret(s, 'vederlag', vurderingen(s, 'vederlag')));
     expect(teksten(s.send(...godta(s, 'vederlag')))).toContain(
-      'Totalentreprenøren er enig i beløpet, men ikke i byggherrens standpunkt til forholdet.'
+      'Totalentreprenøren godtar beløpet, men ikke byggherrens standpunkt til forholdet.'
     );
   });
 

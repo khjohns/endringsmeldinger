@@ -754,10 +754,21 @@ export const BREVTEKSTEN: Lesbar[] = [
     'beloep erstatter fradrag frister gjelder gjengir justert omtale oppgjoersform overslag saerskilt spor',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
+  [
+    'Endringsordrepost',
+    'utsagn',
+    'frister gjelder',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
+  ],
   ['Postfrist', 'utsagn', 'dager', ['frosset/brevtekst.ts:endringsordretekst']],
   ['Utsagn', 'utsagn', 'saerskilt', ['frosset/brevtekst.ts:endringsordretekst']],
   ['OmfattetSak', 'relasjon', 'enigheten kravene', ['frosset/brevtekst.ts:endringsordretekst']],
-  ['OmfattetSak.enigheten', 'relasjon', 'brevet', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'OmfattetSak.enigheten',
+    'relasjon',
+    'brevet fristene',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
+  ],
   [
     'Kravet',
     'relasjon',
@@ -767,8 +778,26 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/brevtekst.ts:endringsordretekst',
     'relasjon',
-    'enigheten k sak',
+    'k sak',
     ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.linjen'],
+  ],
+  [
+    'frosset/brevtekst.ts:endringsordretekst',
+    'relasjon',
+    'enigheten',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
+  ],
+  [
+    'spor/frist/format.ts',
+    'predikat',
+    'fristnoekkel',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
+  ],
+  [
+    'spor/frist/tekst.ts',
+    'brevtekst',
+    'fristenIPosten',
+    ['frosset/brevtekst.ts:endringsordretekst.gjengivelsen'],
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
   [

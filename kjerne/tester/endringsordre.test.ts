@@ -320,7 +320,7 @@ describe('A6, EO-U49 punkt 19: byggherren er enig i forholdet som ikke er besvar
     const u = utstedelse(sett(kommando(['koe-17']), omfattet), kontekst(), omfattet, KJERNE);
     if (!u.godtatt) throw new Error(u.avvisning.melding);
     return (u.brev.data.brevtekst as { laast: string }[])[1].laast.includes(
-      'Byggherren er enig i forholdet i sak KOE-17 («Endret fundamentering»), slik endringsordren beskriver og omfatter det.'
+      'Byggherren er enig i forholdet i sak KOE-17 («Endret fundamentering») slik det er beskrevet i endringsordren.'
     );
   };
 

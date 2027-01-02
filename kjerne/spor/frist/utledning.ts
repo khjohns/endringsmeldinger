@@ -192,11 +192,13 @@ export function forlengelseneISaken(u: Utledning): {
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
  * `fristnoekkel`, også en frist med 0 dager og dagene i postene som står uendret (EO-U84). `null` uten en
  * enighet med virkning, etter de samme vilkårene som `dageneISaken`, og når enigheten bare er at postene
- * står. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * står. `fristene` er dem kravet og svaret gjelder, uten dem som bare står uendret. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
-export function enighetenOmDagene(
-  u: Utledning
-): { holder: string; dager: ReadonlyMap<string, number> } | null {
+export function enighetenOmDagene(u: Utledning): {
+  holder: string;
+  dager: ReadonlyMap<string, number>;
+  fristene: ReadonlySet<string>;
+} | null {
   const { enighet } = u.spor.frist;
   const dagene = enighet && dageneISaken(u);
   if (!dagene) return null;
@@ -206,7 +208,8 @@ export function enighetenOmDagene(
     const noekkel = fristnoekkel(frist);
     dager.set(noekkel, (dager.get(noekkel) ?? 0) + blir);
   }
-  return dager.size ? { holder: enighet.holder, dager } : null;
+  const fristene = new Set(endringer.map((e) => fristnoekkel(e.frist)));
+  return dager.size ? { holder: enighet.holder, dager, fristene } : null;
 }
 
 export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>

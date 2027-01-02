@@ -19,7 +19,7 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { beloepsendringen, dagendringen, type Beloepsendringen } from './oppgjoerstekst.ts';
 import type { Dagene } from '../utledning/oppgjoeret.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
-import { betegnelsen } from '../spor/frist/format.ts';
+import { betegnelsen, fristnoekkel } from '../spor/frist/format.ts';
 import { deleneIBlanketten, tabelltekst } from '../format/blanketten.ts';
 import {
   ENDRINGSORDREPUNKTENE,
@@ -84,6 +84,7 @@ import {
 } from '../spor/vederlag/tekst.ts';
 import {
   BREVTEKSTEN_I_FRISTEN,
+  fristenIPosten,
   fristhenvisningstekst,
   godtakelsenIFristen,
 } from '../spor/frist/tekst.ts';
@@ -686,8 +687,8 @@ export interface OmfattetSak {
   bestridtEndringsordre: string | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
   kravene: readonly Kravet[];
-  /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25). */
-  enigheten: { holder: string; brevet: string } | null;
+  /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25), og fristene brevet gjelder (`fristnoekkel`). */
+  enigheten: { holder: string; brevet: string; fristene: ReadonlySet<string> } | null;
 }
 
 /**
@@ -798,6 +799,14 @@ export function endringsordretekst(
     return k.spor === 'frist' ? ordene.frist(sak) : ordene.kravpost(k.betegnelse ?? '', sak);
   };
   const p = ord.poster;
+  const gjengivelsen = (x: Extract<Endringsordrepost, { spor: 'frist' }>): string => {
+    const { enigheten } = kravet(x.gjelder[0]);
+    const iBrevet = x.frister.filter((f) => enigheten?.fristene.has(fristnoekkel(f)));
+    return p.gjengir(
+      enigheten?.brevet ?? '',
+      iBrevet.length < x.frister.length ? iBrevet.map(fristenIPosten) : []
+    );
+  };
   // EO-U49 punkt 39 og 40, EO-U73 ledd 2: det posten erstatter, og det den blir.
   const erstatterLinjer = (id: string): string[] => {
     const e = omtaler.erstatning.get(id);
@@ -845,10 +854,7 @@ export function endringsordretekst(
       const kravlinjer = x.gjelder.map((g) =>
         linjen(p.svarerPaa, g, x.spor === 'vederlag' ? x.saerskilt : undefined)
       );
-      const gjengitt =
-        x.spor === 'frist' && x.gjengir
-          ? [p.gjengir(kravet(x.gjelder[0]).enigheten?.brevet ?? '')]
-          : [];
+      const gjengitt = x.spor === 'frist' && x.gjengir ? [gjengivelsen(x)] : [];
       return [...foerst, ...kravlinjer, ...gjengitt, ...erstatterLinjer(x.id)];
     });
     // Punkt 21: en post som gjengir en enighet, er ikke et tilbud.
