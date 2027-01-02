@@ -44,7 +44,12 @@ import {
   posteneEtterSvaret,
   type GodkjentIPosten,
 } from '../../frosset/oppgjoerstekst.ts';
-import { bestridtAvKravet, gruppen, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
+import {
+  bestridtAvKravposten,
+  gruppen,
+  posteneBlir,
+  somStaar,
+} from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import {
@@ -525,10 +530,9 @@ function kravtabellen(
 
 /** EO-U75: posten i endringsordren kravposten gjelder, når KOE-en bestrider flere. */
 function postenKravetGjelder(p: Kravpost, bestridt: readonly BestridtUtsagn[]): Blankettradrute[] {
-  const kravet = { spor: 'vederlag', saerskilt: p.saerskilt } as const;
-  const mot = p.bestrider ? bestridtAvKravet(bestridt, kravet, p.bestrider) : [];
-  const staar = somStaar(mot);
-  const iGruppen = bestridt.filter((b) => gruppen(b) === gruppen(kravet));
+  const staar = p.bestrider ? somStaar(bestridtAvKravposten(bestridt, p)) : [];
+  const gruppenTilPosten = gruppen({ spor: 'vederlag', saerskilt: p.saerskilt });
+  const iGruppen = bestridt.filter((b) => gruppen(b) === gruppenTilPosten);
   return staar.length && somStaar(iGruppen).length > 1
     ? [felt(ledd(liste(staar.map(omtalenAvPosten))), BLANKETT.gjelderPosten)]
     : [];

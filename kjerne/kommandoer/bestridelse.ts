@@ -28,7 +28,12 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import { godtattAvslaatt, ikkeOpphevet, opphevedeGrupper } from '../utledning/bestridelsen.ts';
+import {
+  godtattAvslaatt,
+  ikkeOpphevet,
+  opphevedeGrupper,
+  postenISaken,
+} from '../utledning/bestridelsen.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
@@ -40,22 +45,19 @@ import {
 } from '../utledning/endringsordre.ts';
 import {
   bestridtAvKravet,
+  bestridtAvKravposten,
   dageneBlir,
   erFradrag,
+  fellesPoster,
   gjelderFristen,
+  gjelderSammePost,
   gruppen,
   posteneBlir,
   somStaar,
   staarEtterAvslaget,
+  utsagneneDetGjelder,
   utsagnetKravpostenBestrider,
 } from '../utledning/oppgjoeret.ts';
-import {
-  fellesPoster,
-  gjelderSammePost,
-  postenISaken,
-  utsagneneAkseptenGjelder,
-  utsagneneKravetGjelder,
-} from '../utledning/posten.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
 import { type Kommando, type Svarutkast } from './kommando.ts';
@@ -377,7 +379,7 @@ export function sperrenForPosten(
     throw new Error(`Kalleren leste EO-saken ${endringsordren.sakId}, ikke den KOE-en bestrider`);
   const mine =
     k.type === 'krav'
-      ? utsagneneKravetGjelder(u.bestridelsen.utsagn, k)
+      ? utsagneneDetGjelder(u.bestridelsen.utsagn, { krav: k })
       : utsagneneISvaret(u, u.bestridelsen.utsagn, k.spor);
   if (!mine.length) return null;
 
@@ -437,7 +439,9 @@ function utsagneneISvaret(
 ): BestridtUtsagn[] {
   const { krav, gjeldendeSvar } = u.spor[spor];
   const besvart = krav.find((x) => x.id === gjeldendeSvar?.gjelder);
-  return besvart && gjeldendeSvar ? utsagneneAkseptenGjelder(bestridt, besvart, gjeldendeSvar) : [];
+  return besvart && gjeldendeSvar
+    ? utsagneneDetGjelder(bestridt, { krav: besvart, svar: gjeldendeSvar })
+    : [];
 }
 
 /** Henvisningsraden i EO-saken for bestridelsen i brevet `rad`, eller `null` uten bestridelse. */
@@ -531,10 +535,8 @@ export function kravetIBestridelsen(
   }
   return (
     avslagetErGodtatt(
-      krevdIVederlaget({ innhold: k.innhold }).flatMap(({ saerskilt, bestrider }) =>
-        bestridtAvKravet(b.utsagn, { spor: 'vederlag', saerskilt }, bestrider).filter((x) =>
-          godtatt.includes(x)
-        )
+      kravposter.flatMap((p) =>
+        bestridtAvKravposten(b.utsagn, p).filter((x) => godtatt.includes(x))
       )
     ) ?? kravetErLavere(k, u)
   );
@@ -593,15 +595,7 @@ export function nulletISvaret(s: Svarutkast, krav: Krav, u: Utledning): Avvisnin
     for (const p of (v.kravposter as { gjelder?: unknown }[] | undefined) ?? []) {
       if (!blirNull(p)) continue;
       const post = kravposterI(krav).find((x) => x.id === p.gjelder);
-      staarBak.push(
-        somStaar(
-          bestridtAvKravet(
-            bestridt,
-            { spor: 'vederlag', saerskilt: post?.saerskilt },
-            post?.bestrider
-          )
-        )
-      );
+      staarBak.push(somStaar(bestridtAvKravposten(bestridt, post ?? {})));
     }
   }
   return staarBak.some((staar) => !staar.length || staar.some(erFradrag))

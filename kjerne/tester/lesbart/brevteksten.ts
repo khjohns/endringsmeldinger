@@ -826,7 +826,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet gruppen posteneBlir somStaar',
+    'bestridtAvKravposten gruppen posteneBlir somStaar',
     ['spor/vederlag/tekst.ts'],
   ],
   [
