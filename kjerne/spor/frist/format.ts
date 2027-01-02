@@ -280,17 +280,17 @@ export const godkjennerDager = (utregning: Record<string, unknown>): boolean =>
   [...dagtallene(utregning).values()].some((tall) => tall.some((d) => d > 0));
 
 /**
- * Det svaret prinsipalt sier om en frist i kravet. `avslaatt` er at kravet om fristen er avslått,
- * også når varselet kom for sent (EO-U73 ledd 1).
+ * Det svaret prinsipalt sier om en frist i kravet, og dagene kravet har for den. `avslaatt` er at
+ * kravet om fristen er avslått, også når varselet kom for sent (EO-U73 ledd 1).
  */
-export type Dagsvaret = Postfrist & { avslaatt: boolean };
+export type Dagsvaret = Postfrist & { krevd: number; avslaatt: boolean };
 
 /** Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. Tomt uten en utregning. */
 export function dagsvarene(krav: Krav, { utregning }: Pick<Svar, 'utregning'>): Dagsvaret[] {
   if (!('frister' in utregning)) return [];
   return innholdIFristen(krav).frister.map((f) => {
     const { resultat, godkjent_dager: dager } = radenFor(utregning, f.id, 'svaret');
-    return { ...f, dager, avslaatt: resultat === 'avslaatt' };
+    return { ...f, dager, krevd: f.dager, avslaatt: resultat === 'avslaatt' };
   });
 }
 

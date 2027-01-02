@@ -11295,7 +11295,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [
       ['    const noekkel = fristnoekkel(f);\n', '    const noekkel = f.navn;\n'],
-      ['foer.get(fristnoekkel(frist))', 'foer.get(frist.navn)'],
+      ['foer.get(fristnoekkel(f))', 'foer.get(f.navn)'],
     ],
     mal: ['CF-12'],
   },
@@ -11665,14 +11665,16 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325n',
     feilklasse: 'en frist som står uendret, holder bestridelsen av posten i gang (EO-U84)',
     fil: `${K}/utledning/oppgjoeret.ts`,
-    endringer: [['!(f.avslaatt || f.dager === somStaar)', 'true']],
+    endringer: [['!(f.avslaatt || f.dager === f.krevd)', 'true']],
     mal: ['FR-03'],
   },
   {
     id: 'F3325o',
     feilklasse: 'avslaget avslutter bestridelsen av en post kravet ikke gjelder (EO-U97)',
     fil: `${K}/utledning/oppgjoeret.ts`,
-    endringer: [['somStaar === undefined || !(f.avslaatt || f.dager === somStaar)', 'true']],
+    endringer: [
+      ['staar.get(fristnoekkel(f)) !== f.krevd || !(f.avslaatt || f.dager === f.krevd)', 'true'],
+    ],
     mal: ['avslaget på en uendret frist gjelder ikke posten'],
   },
   {
@@ -11804,6 +11806,21 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [['iSvaret.has(fristId) ? ', 'iSvaret ? ']],
     mal: ['F1 teller fortsatt med 10 dager'],
+  },
+  {
+    id: 'F3325ae',
+    feilklasse:
+      'et fristkrav gjelder ikke avslaget uten post når en annen bestridt post har fristen (EO-U76 punkt 1)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['!somStaar([b]).length || harFristen([b])', 'harFristen([b])']],
+    mal: ['avslutter også bestridelsen av et avslag uten post'],
+  },
+  {
+    id: 'F3325af',
+    feilklasse: 'svaret på en frist som står uendret, omtales som en endring av posten (EO-U84)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['svarenePaaKravet(svarene, bestridt).flatMap(', 'svarene.flatMap(']],
+    mal: ['en post kravet lot stå uendret, omtaler den ikke'],
   },
 ];
 /** En kopi av arbeidstreet. */

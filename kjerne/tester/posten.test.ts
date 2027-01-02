@@ -434,6 +434,53 @@ describe('utsagnene et fristkrav gjelder (EO-U84)', () => {
   });
 });
 
+describe('avslaget på et fristkrav mot flere utsagn', () => {
+  it('avslutter også bestridelsen av et avslag uten post når det er godtatt (EO-U76 punkt 1, EO-U97)', async () => {
+    const steg: Handling[] = [
+      endringsordren(2, [], { poster: [fristpost('F1', 1, 10)] }),
+      bestridelsen(4, 2, ['F1']),
+      fristkravet(4, [14]),
+      { ...bestridelsen(5, 0, []), underkategori: 'irregulaer_endring', bestrider: undefined },
+      fristkravet(5, [7]),
+      endringsordren(1, ['KOE-4', 'KOE-5'], {
+        avslag: [
+          { gjelder: 'K4-f', navn: 'A1' },
+          { gjelder: 'K5-f', navn: 'A2' },
+        ],
+      }),
+      bestridelsen(2, 1, ['A1', 'A2']),
+      fristkravet(2, [20]),
+      svaret(2, [0]),
+    ];
+    expect(await bestrider(steg, 'KOE-2')).toEqual(['A1', 'A2']);
+    expect(await bestrider([...steg, aksepten(2, 'S2-f')], 'KOE-2')).toEqual([]);
+  });
+
+  it.each([
+    ['avslår', [0, 0]],
+    ['bekrefter dagene i', [10, 0]],
+  ])(
+    'brevet som %s en post kravet lot stå uendret, omtaler den ikke (EO-U84)',
+    async (_, dager) => {
+      const k = await kjoert([
+        endringsordren(1, [], { poster: [fristpost('F1', 1, 10), fristpost('F2', 2, 3)] }),
+        bestridelsen(2, 1, ['F1', 'F2']),
+        fristkravet(2, [20, 6]),
+        trekket(2),
+        fristkravet(2, [10, 7], 'K2-f2'),
+        bestridelsen(3, 1, ['F1']),
+        fristkravet(3, [18]),
+        endringsordren(2, ['KOE-3'], { poster: [fristpost('F3', 1, 14, ['K3-f'])] }),
+        svaret(2, dager),
+      ]);
+      const brevet = JSON.stringify((await k.sak('KOE-2').journal()).at(-1)!.data.brevtekst);
+      expect(brevet).toContain('F2 i endringsordre EO-1 står som før.');
+      expect(brevet).not.toContain('F1');
+      expect(brevet).not.toContain('samme som før');
+    }
+  );
+});
+
 describe('vederlagskravet og postene det gjelder (EO-U75)', () => {
   const krav = (n: number, kravposter: Data[], navn = `K${n}-v`): Handling => ({
     handling: 'krav',

@@ -545,13 +545,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['utledning/endringsordre.ts', 'predikat', 'gjeldendeKravene', ['utledning/bestridelsen.ts']],
   ['Kravet', 'relasjon', 'bestrider', ['utledning/bestridelsen.ts']],
-  ['Dagsvaret', 'frosset svar', 'avslaatt', ['utledning/oppgjoeret.ts']],
-  [
-    'utledning/oppgjoeret.ts:dageneEtterSvaret(?)',
-    'predikat',
-    'frist',
-    ['utledning/oppgjoeret.ts'],
-  ],
+  ['Dagsvaret', 'frosset svar', 'avslaatt krevd', ['utledning/oppgjoeret.ts']],
   ['StaaendePost', 'frosset', 'id', ['utledning/telling.ts']],
   ['Differansen.kravposter', 'relasjon', 'gjelder', ['utledning/telling.ts']],
   // MM-U43 punkt 6: om brevet strider mot journalen før det.
@@ -1872,7 +1866,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/oppgjoeret.ts:dageneMotDetSomStaar',
       'utledning/oppgjoeret.ts:dageneSomStaar',
       'utledning/oppgjoeret.ts:gjelderFristen',
-      'utledning/oppgjoeret.ts:utsagneneDetGjelder',
+      'utledning/oppgjoeret.ts:svarenePaaKravet',
     ],
   ],
   [
