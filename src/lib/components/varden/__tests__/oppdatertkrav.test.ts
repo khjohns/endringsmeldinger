@@ -26,10 +26,10 @@ import {
 } from '../vederlagskrav';
 
 const u = (j: Journalrad[]) => utledJournal(j, KJERNE);
-const oppdatertVederlagskrav = (v: Kravvalg, x: Utledning, kanVaereLagret: Kravvalg[] = []) =>
-  oppdatert.oppdatertVederlagskrav(v, x, kanVaereLagret);
-const oppdatertFristkrav = (v: Fristkravvalg, x: Utledning, kanVaereLagret: Fristkravvalg[] = []) =>
-  oppdatert.oppdatertFristkrav(v, x, kanVaereLagret);
+const oppdatertVederlagskrav = (v: Kravvalg, x: Utledning, sendt: Kravvalg | null = null) =>
+  oppdatert.oppdatertVederlagskrav(v, x, sendt);
+const oppdatertFristkrav = (v: Fristkravvalg, x: Utledning, sendt: Fristkravvalg | null = null) =>
+  oppdatert.oppdatertFristkrav(v, x, sendt);
 type Post = Record<string, unknown>;
 const vederlag = (j: Journalrad[], kravposter: Post[], resten: Post = {}) =>
   skrevet(j, 'TE', { type: 'krav', spor: 'vederlag', innhold: { kravposter, ...resten } });
@@ -211,18 +211,17 @@ describe('det påbegynte vederlagskravet', () => {
       const sendt = structuredClone(v);
       Object.assign(v.poster[1]!, { beskrivelse: 'Riving av vegg', pns: '02', beloep: '45 000' });
       v.poster.splice(0, 1);
-      expect(postene(oppdatertVederlagskrav(v, u(j), [sendt]))).toEqual([
+      expect(postene(oppdatertVederlagskrav(v, u(j), sendt))).toEqual([
         [idene[0], 'Riving', '60 000'],
         [idene[1], 'Riving av vegg', '45 000'],
       ]);
     });
 
-    it('også når et nytt brev med en annen beskrivelse også kan være lagret', () => {
+    it('også når TE har endret bare beskrivelsen etterpå', () => {
       const { v, j, idene } = lagret({ beskrivelse: 'Riving', beloep: visKroner(60000) });
-      const foerste = structuredClone(v);
+      const sendt = structuredClone(v);
       v.poster[0]!.beskrivelse = 'Riving av vegg';
-      const andre = structuredClone(v);
-      expect(postene(oppdatertVederlagskrav(v, u(j), [andre, foerste]))).toEqual([
+      expect(postene(oppdatertVederlagskrav(v, u(j), sendt))).toEqual([
         [idene[0], 'Riving av vegg', visKroner(60000).replace(/\s/g, ' ')],
       ]);
     });
@@ -332,22 +331,22 @@ describe('det påbegynte vederlagskravet', () => {
       });
     });
 
-    it('er tømt når brevet kan være lagret, for da bygger kravet på det (#3466)', () => {
+    it('er tømt når brevet er lagret, for da bygger kravet på det (#3466)', () => {
       const v = paabegynt();
-      const ny = oppdatertVederlagskrav(v, u(naa), [structuredClone(v)]);
+      const ny = oppdatertVederlagskrav(v, u(naa), structuredClone(v));
       expect(ny.poster[1]).toMatchObject({ varsler: {}, klarOver: '' });
     });
 
-    it('står når TE har rettet datoen etter brevet som kan være lagret (svaret på spørsmål 53)', () => {
+    it('står når TE har rettet datoen etter brevet som er lagret (svaret på spørsmål 53)', () => {
       const v = paabegynt();
       const sendt = structuredClone(v);
       v.poster[1]!.klarOver = '2026-09-29';
-      const ny = oppdatertVederlagskrav(v, u(naa), [sendt]);
+      const ny = oppdatertVederlagskrav(v, u(naa), sendt);
       expect(ny.poster[1]).toMatchObject({ ...valgt, klarOver: '2026-09-29' });
     });
 
-    it('står når TE har valgt det etter brevet som kan være lagret', () => {
-      const ny = oppdatertVederlagskrav(paabegynt(), u(naa), [vederlagsvalg(u(med))]);
+    it('står når TE har valgt det etter brevet som er lagret', () => {
+      const ny = oppdatertVederlagskrav(paabegynt(), u(naa), vederlagsvalg(u(med)));
       expect(ny.poster[1]).toMatchObject(valgt);
     });
   });
@@ -561,7 +560,7 @@ describe('det påbegynte fristkravet', () => {
     const sendt = structuredClone(v);
     v.frister[0]!.navn = 'Prøvedrift av anlegget';
     const id = innholdIFristen(u(j).spor.frist.gjeldendeKrav!).frister[0]!.id;
-    expect(fristene(oppdatertFristkrav(v, u(j), [sendt]))).toEqual([
+    expect(fristene(oppdatertFristkrav(v, u(j), sendt))).toEqual([
       [id, 'Prøvedrift av anlegget', '8'],
     ]);
   });

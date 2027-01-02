@@ -39,6 +39,7 @@
     kontrakt,
     sakskode,
     saksliste,
+    sendes = false,
     onvelg,
   }: {
     kjernesak: Kjernesakkontekst;
@@ -51,6 +52,8 @@
     sakskode: string | null;
     /** Lenken til sakslisten, over sakstittelen (#1473, #2987). */
     saksliste?: string;
+    /** Et brev sendes, så sporene ikke kan velges. */
+    sendes?: boolean;
     onvelg: (spor: Spor) => void;
   } = $props();
 
@@ -109,6 +112,7 @@
     class="valg {sportilstand(l.kode)}"
     class:forholdet={s === 'forhold'}
     aria-current={valgt === s ? 'page' : undefined}
+    aria-disabled={sendes ? 'true' : undefined}
     onclick={() => onvelg(s)}
   >
     <span class="navn">{s === 'forhold' ? forholdsnavn : SPORNAVN[s]}</span>
@@ -247,6 +251,9 @@
   .valg[aria-current='page'] .navn.ikkevalgt {
     color: var(--ink-3);
     font-weight: 500;
+  }
+  .valg[aria-disabled='true'] {
+    cursor: default;
   }
   .sporene .valg.utenhandling {
     cursor: default;

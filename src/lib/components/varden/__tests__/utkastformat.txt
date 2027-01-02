@@ -469,6 +469,7 @@ NySak
   sakId: string
   utkast: Utfylling
   varsel?: VarseletINySak | undefined
+  virkninger?: [string] | undefined
 
 { type: "opprett_sak"; sakstittel: string; }
   sakstittel: string
@@ -740,3 +741,156 @@ Avsnitt
   poster?: [string] | undefined
   punkt?: string | undefined
   utdypning?: string | undefined
+
+LagretEndringsordre
+  forsoek: Utstedelsesforsoek
+  id: string
+  kommandoId: string
+
+Utstedelsesforsoek
+  grunnlag: Brevgrunnlag
+  kommando: Utstedelse & ForhaandsvistBrev
+  kontrollertBrev: Kontrollbrev
+  sakId: string
+  skjemaet: Skjemaet
+  versjoner: [{ sak_id: string; versjon: number; }]
+
+Utstedelse & ForhaandsvistBrev
+  avslag?: [AvslagIKommandoen] | undefined
+  beskrivelse: string
+  blankettramme?: Blankettramme | undefined
+  brevhode?: Brevhode | undefined
+  brevtekst: [string]
+  brevtittel: null | string
+  deres_ref: [string]
+  inndeling: [Avsnittsinndeling]
+  ledetekster?: [null | string] | undefined
+  merking: null | string
+  omfatter: [string]
+  paalegger_endring?: false | true | undefined
+  poster?: [Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; } | Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art">] | undefined
+  rammetekst?: Rammetekst | undefined
+  sakstittel: string
+  type: "utstede_endringsordre"
+
+Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art">
+  beloep?: number | undefined
+  erstatter?: [string] | undefined
+  fradrag?: true | undefined
+  gjelder: [string]
+  justert?: true | undefined
+  omtale?: string | undefined
+  oppgjoersform: "enhetspriser" | "regningsarbeid" | "tilbud"
+  overslag?: number | undefined
+  saerskilt?: "produktivitet" | undefined
+  spor: "vederlag"
+
+Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; }
+  erstatter?: [string] | undefined
+  frister: [Omit<Postfrist, "navn"> & { navn?: string | undefined; }]
+  gjelder: [string]
+  omtale?: string | undefined
+  spor: "frist"
+
+Omit<Postfrist, "navn"> & { navn?: string | undefined; }
+  dager: number
+  frist_id?: number | undefined
+  navn?: string | undefined
+  nummer?: string | undefined
+
+AvslagIKommandoen
+  gjelder: string
+  saerskilt?: "produktivitet" | undefined
+
+{ sak_id: string; versjon: number; }
+  sak_id: string
+  versjon: number
+
+Brevgrunnlag
+  kommando: Utstedelse
+  sakene: [KoeISkjemaet]
+  virkninger: [string]
+
+Utstedelse
+  avslag?: [AvslagIKommandoen] | undefined
+  beskrivelse: string
+  omfatter: [string]
+  paalegger_endring?: false | true | undefined
+  poster?: [Omit<{ id: string; art: "post"; spor: "frist"; gjelder: string[]; omtale?: string | undefined; frister: Postfrist[]; gjengir?: string | undefined; erstatter?: string[] | undefined; }, "id" | "art" | "gjengir" | "frister"> & { frister: (Omit<Postfrist, "navn"> & { navn?: string | undefined; })[]; } | Omit<{ id: string; art: "post"; spor: "vederlag"; gjelder: string[]; saerskilt?: "produktivitet" | undefined; omtale?: string | undefined; oppgjoersform: Oppgjoersform; justert?: true | undefined; beloep?: number | undefined; fradrag?: true | undefined; overslag?: number | undefined; erstatter?: string[] | undefined; }, "id" | "art">] | undefined
+  sakstittel: string
+  type: "utstede_endringsordre"
+
+KoeISkjemaet
+  bestrider?: SakIProsjektet | undefined
+  journal: [Journalrad]
+  kravene: [{ noekkel: string; sakId: string; gjelder: string; } & { spor: "frist"; frister: KravfristISkjemaet[]; enighet: Readonly<Record<string, number>> | null; } | { noekkel: string; sakId: string; gjelder: string; } & { spor: "vederlag"; saerskilt?: "produktivitet" | undefined; betegnelse: string; beskrivelse: string; oppgjoersform: Oppgjoersform; justert: boolean; beloep: number | null; overslag: number | null; }]
+  sakId: string
+  sakskode: Sakskode | null
+  tittel: null | string
+  versjon: number
+
+Sakskode
+  kode: "eo" | "koe"
+  loepenummer: number
+
+Journalrad
+  aktor_id: string
+  aktor_rolle: "BH" | "TE"
+  aktor_team_id: null | string
+  data: Record<string, unknown>
+  event_id: string
+  event_type: string
+  format: null | number
+  refererer_til_event_id: null | string
+  sak_id: string
+  tidsstempel: string
+  versjon: number
+
+{ noekkel: string; sakId: string; gjelder: string; } & { spor: "vederlag"; saerskilt?: "produktivitet" | undefined; betegnelse: string; beskrivelse: string; oppgjoersform: Oppgjoersform; justert: boolean; beloep: number | null; overslag: number | null; }
+  beloep: null | number
+  beskrivelse: string
+  betegnelse: string
+  gjelder: string
+  justert: false | true
+  noekkel: string
+  oppgjoersform: "enhetspriser" | "regningsarbeid" | "tilbud"
+  overslag: null | number
+  saerskilt?: "produktivitet" | undefined
+  sakId: string
+  spor: "vederlag"
+
+{ noekkel: string; sakId: string; gjelder: string; } & { spor: "frist"; frister: KravfristISkjemaet[]; enighet: Readonly<Record<string, number>> | null; }
+  enighet: Readonly<Record<string, number>> | null
+  frister: [KravfristISkjemaet]
+  gjelder: string
+  noekkel: string
+  sakId: string
+  spor: "frist"
+
+KravfristISkjemaet
+  betegnelse: string
+  frist_id?: number | undefined
+  krevd: number
+  navn: string
+  noekkel: string
+  nummer?: string | undefined
+
+Readonly<Record<string, number>>
+  [ ]: number
+
+SakIProsjektet
+  journal: [Journalrad]
+  sakId: string
+  sakskode: Sakskode | null
+  tittel: null | string
+  versjon: number
+
+Skjemaet
+  sakene: [KoeISkjemaet]
+  u: EoUtfylling
+  valg: Postvalg
+
+EoUtfylling
+  beskrivelse: string
+  paaleggerEndring: false | null | true
+  tittel: string

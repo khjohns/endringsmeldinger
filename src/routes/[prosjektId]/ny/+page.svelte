@@ -4,14 +4,13 @@
   sakslisten uten melding (S2). Serveren avgjør siden med kontraktsteamet; skjemaet er TEs.
 -->
 <script lang="ts">
-  import { onDestroy } from 'svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import NySak from '#lib/components/varden/NySak.svelte';
   import Usendtutkast from '#lib/components/varden/Usendtutkast.svelte';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
-  import { type SendNySak, type VedleggForNySak } from '#lib/components/varden/nysak.ts';
+  import type { SendNySak, Utfylling, VedleggForNySak } from '#lib/components/varden/nysak.ts';
   import { bliMensDetSendes } from '#lib/components/varden/sendingigang.svelte.ts';
   import { NYSAK, USENDT } from '#lib/components/varden/tekster/index.ts';
   import { tekstene } from '#lib/components/varden/usendt.ts';
@@ -24,7 +23,7 @@
     sendNySak,
     slettVedleggForNySak,
   } from '#lib/api/kjerne.ts';
-  import { kanVaereLagret } from '#lib/kjernesak/forsoek.ts';
+  import { kanVaereLagret, sendefrist } from '#lib/kjernesak/forsoek.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
@@ -50,15 +49,14 @@
   });
   /** Teksten som ikke er lagret i utkastet fra den andre fanen, og hvorfor den ikke ble sendt. */
   let ulagret = $state.raw<{ hvorfor: string; utfylling: unknown } | null>(null);
+  /** Skjemaet slik det sist ble endret. Det kan være endret etter at brevet ble laget. */
+  let sist: Utfylling | null = null;
   let sender = $state(false);
   bliMensDetSendes(() => sender);
-  /** Parten kan ha gått videre før svaret kommer, når fristen i `bliMensDetSendes` er ute. */
-  let forlatt = false;
-  onDestroy(() => (forlatt = true));
   const send: SendNySak = async (nySak) => {
     // Etter `await` kan ruta gjelde et annet prosjekt, så utkastet og ID-ene leses før.
     const her = utkastet;
-    const uten = { sakId, kommandoId, utfylling: nySak.utkast };
+    const uten = { sakId, kommandoId, utfylling: sist ?? nySak.utkast };
     const gjentak = sendt;
     her.lagre({ ...uten, forsok: nySak });
     // Et brev som kan være lagret, kan alltid sendes uendret igjen.
@@ -66,7 +64,7 @@
     sender = true;
     sendt = true;
     try {
-      const svar = await sendNySak(prosjektId, uten.kommandoId)(nySak);
+      const svar = await sendefrist()(sendNySak(prosjektId, uten.kommandoId)(nySak));
       her.fjern();
       return svar;
     } catch (feil) {
@@ -143,12 +141,12 @@
           bind:skjema
           gjenoppta={lagret?.forsok ?? null}
           onsendt={(s) => {
-            if (forlatt) return;
             goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
               state: { nySakSendt: true },
             });
           }}
           onendret={(utfylling) => {
+            sist = utfylling;
             if (!sendt) utkastet.lagre({ sakId, kommandoId, utfylling });
           }}
           onavbrutt={forkast}

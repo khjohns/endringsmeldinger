@@ -84,7 +84,7 @@
 
 <script lang="ts">
   import { Send } from 'lucide-svelte';
-  import { onMount, untrack, type Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import type { Part } from '#kjerne/typer.ts';
@@ -123,7 +123,6 @@
     visTilbake = true,
     gjenopptar = false,
     usikkert = USIKKERT_UTFALL,
-    sendes = false,
     ontilbake,
     onsending,
     laast,
@@ -157,8 +156,6 @@
     gjenopptar?: boolean;
     /** Meldingen etter et usikkert utfall. En ny sak sier at saken kan være opprettet (#1530). */
     usikkert?: { tittel: string; forklaring: string };
-    /** Brevet sendes alt når brevkontrollen åpnes, fordi parten gikk ut og kom tilbake. */
-    sendes?: boolean;
     ontilbake: () => void;
     /** Sendingen har begynt (`true`) eller er ferdig, også når den feilet. */
     onsending?: (paagaar: boolean) => void;
@@ -180,6 +177,7 @@
   /** Brevet en lenke i relasjonene viser der utkastet står, til «Tilbake til utkastet». */
   let lest = $state<Brevet | null>(null);
   async function vis(b: Brevet | null) {
+    if (sendesHer) return;
     lest = b;
     await fokuser(() => document.getElementById(`${uid}-brevet`));
   }
@@ -232,7 +230,7 @@
     blankettramme,
     inndeling,
   });
-  let kontrollert = $state(untrack(() => sendes));
+  let kontrollert = $state(false);
   // Et brev som er endret, for eksempel med et nytt nummer eller en ny Deres ref., kontrolleres
   // på nytt (LV-U46, LV-U51).
   let kontrollertTekst: string | null = null;
@@ -257,7 +255,7 @@
   });
   let stegviseren = $state<HTMLOListElement | null>(null);
   // Bare en feil fra sendingen her vises, ikke en som står igjen fra et tidligere forsøk (#1393).
-  let harSendt = $state(untrack(() => sendes));
+  let harSendt = $state(false);
   /** Brevet her sendes, til utfallet er kjent og brevet er laget på nytt. */
   const sendesHer = $derived(kjernesak.sender && harSendt);
   const proevIgjen = $derived(
@@ -298,7 +296,6 @@
         : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
     } finally {
       onsending?.(false);
-      lest = null;
     }
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.(kjernesak.sendeavvisning ?? null);
@@ -337,7 +334,8 @@
         dato={BREVKONTROLL.datoSettes}
         tittel={tittel ?? ''}
         {avsnitt}
-        utkast
+        utkast={!proevIgjen}
+        ukjentUtfall={!!proevIgjen}
         tilGodkjenning={!!framlegging}
       />
     {/if}
@@ -418,6 +416,7 @@
             >
               {BREVKONTROLL.hvorforIkke}
             </p>{/if}
+          <p class="visually-hidden" role="status">{sendesHer ? BREVKONTROLL.sender : ''}</p>
           <div class="sendeknapp" bind:this={sendeknapp}>
             <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
               <Send size={16} aria-hidden="true" />

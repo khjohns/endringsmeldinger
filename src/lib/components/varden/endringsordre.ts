@@ -19,6 +19,7 @@ import {
   type SakIProsjektet,
 } from '#lib/kjernesak/endringsordre.ts';
 import { beloepet } from './kommandoer';
+import type { Kontrollbrev } from './nysak';
 import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 
 /**
@@ -390,11 +391,40 @@ export const bestridteEndringsordrer = (sakene: readonly KoeISkjemaet[]): Map<st
 export const versjonene = (sakene: readonly KoeISkjemaet[]) =>
   sakene.map((s) => ({ sak_id: s.sakId, versjon: s.versjon }));
 
+/** Det brevet, virkningene og sendingen er laget av, slik skjemaet var da byggherren ba om brevet (#3745). */
+export interface Brevgrunnlag {
+  kommando: Utstedelse;
+  sakene: KoeISkjemaet[];
+  /** U-28 i BF-06. */
+  virkninger: string[];
+}
+
+/** Skjemaet slik det sto, så byggherren kan gå tilbake til det også etter en ny lasting. */
+export interface Skjemaet {
+  u: EoUtfylling;
+  sakene: KoeISkjemaet[];
+  valg: Postvalg;
+}
+
 /** Forsøket som sendes, og sendes uendret igjen etter et usikkert utfall (#418). */
 export interface Utstedelsesforsoek {
   sakId: string;
   kommando: Utstedelse & ForhaandsvistBrev;
   versjoner: { sak_id: string; versjon: number }[];
+  grunnlag: Brevgrunnlag;
+  skjemaet: Skjemaet;
+  /** Brevet byggherren så. */
+  kontrollertBrev: Kontrollbrev;
+}
+
+/** Sakene som stenges, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70). */
+export function virkningene(sakene: readonly KoeISkjemaet[], valg: Postvalg): string[] {
+  if (!sakene.length) return [ENDRINGSORDREN.sendes];
+  const avslag = alleKravene(sakene).filter((k) => valg.avslag.includes(k.noekkel));
+  return [
+    ENDRINGSORDREN.stenges(sakene.map(sakensNavn)),
+    ...(avslag.length ? [ENDRINGSORDREN.avslaar(avslag.map((k) => kravomtale(k, sakene)))] : []),
+  ];
 }
 
 export type SendEndringsordre = (f: Utstedelsesforsoek) => Promise<{ sakId: string }>;

@@ -165,10 +165,12 @@ export const godkjennBrevet = (
     brev: ForhaandsvistBrev;
     fullmakt: Fullmakt;
     stilling: string | null;
-  }
+  },
+  signal?: AbortSignal
 ) =>
   apiFetch<{ event_id: string; fullmakt: Fullmakt }>(`${sti(sakId, pakkeId)}/godkjenn`, {
     method: 'POST',
+    signal,
     headers: prosjekthode(prosjektId),
     body: JSON.stringify(kropp),
   });

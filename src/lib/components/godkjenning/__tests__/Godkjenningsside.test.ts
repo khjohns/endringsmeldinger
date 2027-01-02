@@ -1,6 +1,6 @@
 /** Godkjennerens side (BF-56, GFK-U34, GFK-U7), med kjernen i minnet og svarene fra serveren satt i testen. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 
 const api = vi.hoisted(() => ({
   hentKoen: vi.fn(),
@@ -725,6 +725,32 @@ it('feiler lesingen etter at fullmakten er endret, står ikke den gamle bekrefte
 });
 
 describe('et ukjent utfall (U-20)', () => {
+  // Kilde: svaret 2.1.2027 (8 A i #3670).
+  it('godkjenneren blir ved brevet til serveren har svart, og utfallet er ukjent når det ikke kommer noe svar på 30 sekunder', async () => {
+    api.godkjennBrevet.mockImplementation(() => new Promise(() => {}));
+    vis();
+    await overskrift('Brev til godkjenning');
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await godkjennMedBekreftelse();
+      expect(screen.getAllByRole('status').map((x) => x.textContent)).toContain('Sender …');
+      const brevene = screen.getByRole('navigation', { name: 'Brevene' });
+      for (const b of within(brevene).getAllByRole('button')) {
+        expect(b).toHaveAttribute('aria-disabled', 'true');
+        await fireEvent.click(b);
+      }
+      await fireEvent.click(screen.getByRole('button', { name: /^Returner brevet/ }));
+      expect(screen.getByRole('button', { name: 'Sender …' })).toBeVisible();
+      const signalet = api.godkjennBrevet.mock.lastCall![4] as AbortSignal;
+      expect(signalet.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(30_500);
+      await overskrift('Vi vet ikke om brevet er sendt');
+      expect(signalet.aborted, 'forespørselen sendes ikke etterpå').toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('eneste handling er å kontrollere, og brevet kan godkjennes igjen når det ikke er sendt', async () => {
     api.godkjennBrevet.mockRejectedValue(new ApiError(0, NETTFEIL));
     vis();

@@ -7,7 +7,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
-import { ApiError } from '#lib/api/client.ts';
+import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
 import {
   kravomtale,
@@ -17,7 +17,7 @@ import {
   type KoeISkjemaet,
   type SendEndringsordre,
 } from '#lib/components/varden/endringsordre.ts';
-import { ENDRINGSORDREN } from '#lib/components/varden/tekster/index.ts';
+import { ENDRINGSORDREN, SENDEFEIL } from '#lib/components/varden/tekster/index.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import {
   endringsordreMotNySak,
@@ -235,6 +235,63 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(JSON.stringify(sendt.mock.lastCall)).toContain('Den nye beskrivelsen.');
   });
 
+  // Kilde: 8 A i #3670 og LV-U46.
+  describe('når brevet er avvist fordi nummeret er tatt', () => {
+    const tatt = () => new ApiError(409, 'Nummeret er tatt.', { error: 'LOEPENUMMER_TATT' });
+    /** Brevet er avvist én gang, og hver henting av nummeret venter til `svar[i](nummeret)`. */
+    async function avvistBrev() {
+      const sendt = aapne(koeSak('koe-a')).send;
+      sendt.mockRejectedValueOnce(tatt());
+      await fyllUt();
+      await seBrevet();
+      await screen.findByRole('region', { name: 'Sending' });
+      const svar: ((loepenummer: number) => void)[] = [];
+      hentMerking = () =>
+        new Promise((gi) =>
+          svar.push((loepenummer) => gi({ ...MERKING, sakskode: { kode: 'eo', loepenummer } }))
+        );
+      await send();
+      await vi.waitFor(() => expect(svar).toHaveLength(1));
+      return { sendt, svar };
+    }
+
+    it('vises avvisningen med en gang, også mens det nye nummeret hentes', async () => {
+      await avvistBrev();
+      expect(await screen.findByText('Nummeret er tatt.')).toBeVisible();
+      expect(screen.queryByRole('button', { name: /Sender/ })).toBeNull();
+      expect(screen.getByRole('button', { name: /^Tilbake til/ })).toBeVisible();
+    });
+
+    it('erstatter ikke et sent nummer fra den første avvisningen brevet etter den andre', async () => {
+      const { sendt, svar } = await avvistBrev();
+      sendt.mockRejectedValueOnce(tatt());
+      await send();
+      await vi.waitFor(() => expect(svar).toHaveLength(2));
+      svar[1]!(5);
+      expect(await screen.findByText(SENDEFEIL.nyttNummer)).toBeVisible();
+      svar[0]!(4);
+      await new Promise((r) => setTimeout(r));
+      await send();
+      await vi.waitFor(() => expect(sendt).toHaveBeenCalledTimes(3));
+      expect(sendt.mock.lastCall![0].kommando).toMatchObject({
+        merking: expect.stringContaining('5'),
+      });
+    });
+
+    it('endrer ikke et sent nummer brevet som er sendt på nytt med ukjent utfall', async () => {
+      const { sendt, svar } = await avvistBrev();
+      sendt.mockRejectedValueOnce(new ApiError(0, NETTFEIL));
+      const brevet = screen.getByRole('article').textContent;
+      await send();
+      await screen.findByText(ENDRINGSORDREN.usikkert.tittel);
+      svar[0]!(4);
+      await new Promise((r) => setTimeout(r));
+      expect(screen.getByRole('article')).toHaveTextContent(/EO-3/);
+      expect(screen.queryByText(/ikke sendt/)).toBeNull();
+      expect(brevet).toMatch(/ikke sendt/);
+    });
+  });
+
   it('byggherren blir i brevkontrollen mens endringsordren sendes', async () => {
     const sendt = aapne(koeSak('koe-a')).send;
     sendt.mockImplementation(() => new Promise(() => {}));
@@ -245,6 +302,52 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     await screen.findByRole('button', { name: /Sender/ });
     expect(screen.queryByRole('button', { name: /^Tilbake til/ })).toBeNull();
     expect(screen.getByRole('checkbox', { name: /^Jeg har kontrollert brevet/ })).toBeDisabled();
+  });
+
+  // Kilde: U-28 og U-29 i BF-06, og punkt 1 i #3745.
+  describe('brevkontrollen viser virkningene av brevet som sendes, også når byggherren endrer skjemaet mens nummeret hentes', () => {
+    /** Byggherren ber om brevet, og `endre` skjer før nummeret kommer. */
+    async function seBrevetOg(endre: () => Promise<unknown>) {
+      let gi = () => {};
+      hentMerking = () => new Promise((svar) => (gi = () => svar(MERKING)));
+      await seBrevet();
+      await endre();
+      gi();
+      await screen.findByRole('region', { name: 'Sending' });
+    }
+
+    it('en sak som fjernes, står i virkningene og bekreftelsen når brevet omfatter den', async () => {
+      const sendt = aapne(koeSak('koe-a')).send;
+      await fyllUt();
+      await seBrevetOg(() => fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-18' })));
+      expect(screen.getByText(/KOE-18 stenges\./)).toBeVisible();
+      await send();
+      await vi.waitFor(() => expect(sendt).toHaveBeenCalled());
+      expect(sendt.mock.calls[0][0].kommando).toMatchObject({ omfatter: ['koe-a'] });
+    });
+
+    it('et avslag som velges bort, står i virkningene når brevet har det', async () => {
+      aapne(koeSak('koe-a', { frist: true }));
+      await fyllUt();
+      await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut F1' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
+      const svar = { name: 'Svar på KOE-18 Fristforlengelse' };
+      await fireEvent.click(screen.getByRole('button', svar));
+      await fireEvent.click(screen.getByRole('radio', { name: /^Avslå kravet/ }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      await seBrevetOg(async () => {
+        await fireEvent.click(
+          screen.getByRole('button', {
+            name: ENDRINGSORDREN.endreValget('KOE-18 Fristforlengelse'),
+          })
+        );
+        await fireEvent.click(screen.getByRole('radio', { name: /^Gi kravet en egen post/ }));
+        await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      });
+      expect(
+        screen.getByText('Endringsordren avslår kravet om fristforlengelse i KOE-18.')
+      ).toBeVisible();
+    });
   });
 
   it('fokus går til tittelen i skjemaet etter «Tilbake» i brevkontrollen (WCAG 2.4.3, #3301)', async () => {
