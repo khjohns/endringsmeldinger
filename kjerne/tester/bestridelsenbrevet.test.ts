@@ -325,7 +325,7 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       }
     );
 
-    it('kravet om den ene fristen er trukket, og brevet med trekket sier at dagene for den er som før (EO-U84, EO-U97)', async () => {
+    it('kravet om den ene fristen er trukket, og brevet med trekket sier at dagene i endringsordren står (EO-U84, EO-U97)', async () => {
       const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
       const krav = { handling: 'krav', sak: 'KOE-2', spor: 'frist' };
       const steg = [
@@ -346,10 +346,9 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       ] as Forloep['steg'];
       const saker = ['EO-1', 'KOE-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
       const linjer = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'KOE-2');
-      expect(linjer.filter((l) => /trekker kravet|^Med .+ blir /.test(l)).slice(-5)).toEqual([
-        'Frist 2 Overtakelse: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i brev 2 av 20. september 2026.',
+      expect(linjer.filter((l) => /trekker kravet|^Med .+ blir /.test(l)).slice(-4)).toEqual([
+        'Frist 2 Overtakelse: Totalentreprenøren trekker kravet om forlengelse av fristen, fremsatt i brev 2 av 20. september 2026. Fristforlengelsen på 20 dager i endringsordren står.',
         'Med kravet blir fristforlengelsen 12 dager for frist 3 Mekanisk ferdigstillelse. Det er 7 dager mer enn før.',
-        'Med kravet blir fristforlengelsen 20 dager for frist 2 Overtakelse. Det er det samme som før.',
         // Det neste brevet sier ikke noe om fristen: Posten kan være gjort opp i en annen sak.
         'Med kravet blir fristforlengelsen 13 dager for frist 3 Mekanisk ferdigstillelse. Det er 8 dager mer enn før.',
         'Med byggherrens svar blir fristforlengelsen 8 dager for frist 3 Mekanisk ferdigstillelse. Det er 3 dager mer enn før.',

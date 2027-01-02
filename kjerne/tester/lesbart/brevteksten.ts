@@ -1245,8 +1245,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     'svareneTil',
     ['frosset/brevtekst.ts:detRettidighetenGjelder'],
   ],
-  // #3325: brevet nevner bare fristene i kravet og dem det trekker (EO-U97).
+  // #3325: brevet sier at dagene står når kravet om en frist trekkes (EO-U97).
+  ['utledning/oppgjoeret.ts', 'predikat', 'dageneSomStaar', ['spor/frist/tekst.ts:kravetsDeler']],
+  ['FRISTEN_I_BLANKETTEN', 'brevtekst', 'dageneStaar', ['spor/frist/tekst.ts:kravetsDeler']],
   ['spor/frist/format.ts', 'relasjon', 'fristnoekkel', ['spor/frist/tekst.ts:kravetsDeler']],
-  ['Oppgjoersendring', 'predikat', 'spor', ['spor/frist/tekst.ts:kravetsDeler']],
-  ['Dagene', 'predikat', 'frist', ['spor/frist/tekst.ts:kravetsDeler']],
 ];

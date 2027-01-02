@@ -112,6 +112,7 @@ export const FRISTEN_I_BLANKETTEN = {
     brevet,
     '.',
   ],
+  dageneStaar: (antall: number) => ` Fristforlengelsen på ${dager(antall)} i endringsordren står.`,
 
   foerKravet,
   alleredeKrevd: (frister: readonly { navn: string; dager: number }[]) =>

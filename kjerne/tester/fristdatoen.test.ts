@@ -320,8 +320,8 @@ describe('fristene i en post kjennes igjen på ID-en (D1-91, EO-U59)', () => {
       svaret('KOE-2', [14]),
     ];
     expect((await dagene(steg)).fullmakten).toEqual([
+      ['EO-1', 2, 5],
       ['KOE-2', 1, 14],
-      ['KOE-2', 2, 5],
     ]);
   });
 });

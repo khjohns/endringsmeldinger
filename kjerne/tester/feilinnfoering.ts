@@ -11279,10 +11279,7 @@ const MUTASJONER: Mutasjon[] = [
       'posten tas ut av fullmakten når byggherren avslår hele kravet mot den (EO-U73 ledd 1)',
     fil: `${K}/utledning/forlengelsene.ts`,
     endringer: [
-      [
-        'const staaende = new Set([...staar, ...uberoert].map((p) => p.id));',
-        'const staaende = new Set<string>();',
-      ],
+      ['const staaende = new Set(staar.map((p) => p.id));', 'const staaende = new Set<string>();'],
     ],
     mal: ['byggherren avslår hele kravet'],
   },
@@ -11749,7 +11746,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3325z',
     feilklasse: 'en frist kravet ikke nevner, blir 0 dager i stedet for å stå (EO-U84, EO-U97)',
     fil: `${K}/utledning/oppgjoeret.ts`,
-    endringer: [['[...frister, ...ikkeNevnt]', 'frister']],
+    endringer: [['dagene.filter((d) => nevnt.has(fristnoekkel(d.frist)))', 'dagene']],
     mal: ['dagene for F1 står, så versjonen sendes'],
     forutsetninger: [
       'TB-23: kravet om F1 trekkes',
@@ -11785,11 +11782,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3325ad',
-    feilklasse:
-      'en post svaret ikke gjelder, regnes som endret i saken, og teller to ganger (EO-U77 punkt 4)',
+    feilklasse: 'dagene i en frist svaret ikke gjelder, faller ut av fullmakten (EO-U84, EO-U97)',
     fil: `${K}/utledning/forlengelsene.ts`,
-    endringer: [['...staar, ...uberoert', '...staar']],
-    mal: ['F1 teller én gang når den er bestridt på nytt'],
+    endringer: [['iSvaret.has(fristId) ? ', 'iSvaret ? ']],
+    mal: ['F1 teller fortsatt med 10 dager'],
   },
 ];
 /** En kopi av arbeidstreet. */

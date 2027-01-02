@@ -58,23 +58,31 @@ const posteneBak = (bestridt: readonly BestridtUtsagn[]): Set<string> =>
   new Set(somStaar(bestridt).map((p) => p.id));
 
 /**
- * Det dagene i saken gjør med postene den bestrider (EO-U73): postene som ikke teller lenger, og
+ * Det dagene i saken gjør med postene den bestrider (EO-U73): fristene i dem som ikke teller lenger, og
  * dagene som gjelder i stedet. Uten en post som står bak bestridelsen, er det dagene i saken.
  */
-function oppgjoeretISaken(u: Utledning): { erstattet: StaaendePost[]; dager: Forlengelse[] } {
+function oppgjoeretISaken(u: Utledning): {
+  erstattet: { post: string; fristId: number }[];
+  dager: Forlengelse[];
+} {
   const dagene = dageneISaken(u);
   const bestridt = bestridtOmFristen(u);
   const poster = somStaar(bestridt);
   if (!dagene || dagene.grunnlag === 'subsidiaert_til_forholdet' || !poster.length)
     return { erstattet: [], dager: forlengelseneISaken(u).tattMed };
-  const { staar, endringer, uberoert } = dageneEtterSvaret(dagene.frister, bestridt);
-  const staaende = new Set([...staar, ...uberoert].map((p) => p.id));
+  const { staar, endringer } = dageneEtterSvaret(dagene.frister, bestridt);
+  const staaende = new Set(staar.map((p) => p.id));
+  const blir = endringer.flatMap((e) =>
+    e.spor === 'frist' ? [{ ...e.frist, dager: e.blir }] : []
+  );
+  const iSvaret = new Set(blir.map((f) => f.frist_id));
   return {
-    erstattet: poster.filter((p) => !staaende.has(p.id)),
-    dager: registrerte(
-      endringer.flatMap((e) => (e.spor === 'frist' ? [{ ...e.frist, dager: e.blir }] : [])),
-      dagene.grunnlag
+    erstattet: poster.flatMap((p) =>
+      staaende.has(p.id)
+        ? []
+        : fristeneI(p).flatMap((fristId) => (iSvaret.has(fristId) ? [{ post: p.id, fristId }] : []))
     ),
+    dager: registrerte(blir, dagene.grunnlag),
   };
 }
 
@@ -164,9 +172,8 @@ export function forlengelseneISakene(
     const oppgjoeret = oppgjoeretISaken(u);
     const iEnAnnenSak = new Set(somStaar(andres).flatMap(fristeneI));
     iSakene.push(...oppgjoeret.dager.filter((f) => !iEnAnnenSak.has(f.fristId)).map(medSaken));
-    for (const p of oppgjoeret.erstattet)
-      for (const fristId of fristeneI(p))
-        if (!iEnAnnenSak.has(fristId)) erstattetISakene.add(dageneIPosten(p.id, fristId));
+    for (const { post, fristId } of oppgjoeret.erstattet)
+      if (!iEnAnnenSak.has(fristId)) erstattetISakene.add(dageneIPosten(post, fristId));
   }
   return {
     iEndringsordrene: postene.map((p) => p.dager),

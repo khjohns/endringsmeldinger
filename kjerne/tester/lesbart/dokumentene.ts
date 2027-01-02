@@ -153,12 +153,7 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Bestridelsen', 'relasjon', 'endringsordre', [`${I_SAKENE}.gjoeresOppIEnAnnen`]],
   ['utledning/oppgjoeret.ts', 'predikat', 'somStaar', [OPPGJOERET, I_SAKENE]],
   ['utledning/oppgjoeret.ts', 'predikat', 'dageneEtterSvaret', [OPPGJOERET]],
-  [
-    'utledning/oppgjoeret.ts:dageneEtterSvaret',
-    'predikat',
-    'endringer staar uberoert',
-    [OPPGJOERET],
-  ],
+  ['utledning/oppgjoeret.ts:dageneEtterSvaret', 'predikat', 'endringer staar', [OPPGJOERET]],
   ['StaaendePost', 'frosset', 'id', [OPPGJOERET, I_SAKENE]],
   ['Oppgjoersendring', 'predikat', 'spor', [OPPGJOERET]],
   ['Dagene', 'predikat', 'blir frist', [OPPGJOERET]],
@@ -448,4 +443,7 @@ export const DOKUMENTENE: Lesbar[] = [
   ],
 
   ['VarselOmFristen', 'utsagn', 'hjemmel', ['typer.ts:erFristvarsler']],
+  // #3325: fristene svaret endrer i postene saken bestrider (EO-U97).
+  ['Postfrist', 'relasjon', 'frist_id', [OPPGJOERET]],
+  ['utledning/forlengelsene.ts:oppgjoeretISaken.erstattet', 'relasjon', 'post fristId', [I_SAKENE]],
 ];
